@@ -1,6 +1,6 @@
 # Stream 1 · передача на перекрёстную рецензию
 
-Статус потока **BLOCKED/PARTIAL**. Черновики пригодны для перекрёстной рецензии по закреплённому пакету. Собственные выводы сверены с доступными облаку опубликованными входами. Полную проверку оригиналов ведёт главный инженер с локальными рецензентами. [Проверенная производная](https://github.com/Burn2288/Genezis-Platform/blob/878e5387c223a69f3a960567ba8e2c99d4f19be3/docs/d1/v1/02_BASELINE_AND_DECISIONS.md) · [Общий каркас](https://github.com/Burn2288/Genezis-Platform/blob/7ace5dcfc7a42fafc373ac0b005ef4aa4250a940/docs/d1/v1/COORDINATION_BASELINE.md) Утверждение решений Q и согласование терминов §5 остаются открытыми.
+Статус потока **BLOCKED/PARTIAL**. Черновики пригодны для перекрёстной рецензии по закреплённому пакету. Собственные выводы сверены с доступными облаку опубликованными входами. Главный инженер подтвердил завершение локального распределённого чтения оригиналов. Облачный поток использовал проверенную производную. [Проверенная производная](https://github.com/Burn2288/Genezis-Platform/blob/878e5387c223a69f3a960567ba8e2c99d4f19be3/docs/d1/v1/02_BASELINE_AND_DECISIONS.md) · [Общий каркас](https://github.com/Burn2288/Genezis-Platform/blob/7ace5dcfc7a42fafc373ac0b005ef4aa4250a940/docs/d1/v1/COORDINATION_BASELINE.md) Утверждение решений Q и согласование терминов §5 остаются открытыми.
 
 Репозиторий Burn2288/Genezis-Platform. При старте GitHub HEAD и main указывали на `c40fefe4fd4641304b2aeb902df1263f8fd292a0`, tree `ee49cf1f2ec4f3f7ee55418943aa5d10cc6beb61` (README и .gitignore). Родитель ветки и версия задания — `a8b1f89bfbce7140a2756491eb2502afc7f1e106`, tree `a1849ad37052101040b7412d5a82d484e0641840`. [Закреплённый пакет](https://github.com/Burn2288/Genezis-Platform/tree/a8b1f89bfbce7140a2756491eb2502afc7f1e106/docs/auditor/D1-2026-11-27)
 
@@ -23,4 +23,4 @@ ID задач Codex: `/root/baseline` (S1-01/02), `/root/product` (S1-03), `/roo
 
 В частности, Q-01 определяет единицу оформления. State-имена §5 и идентификаторы UX, capability и контракта в матрице предложены для сверки. Утверждённые BYOB, support tickets, CORE FIRST и добровольность профиля сохранены в изложении пакета. Продуктовое расписание, политика доступа и условия пилота требуют последующих решений и доказательств.
 
-[Проверки Stream 1](VALIDATION.md)
+[Проверки Stream 1](VALIDATION.md) · [Итоговая рецензия W3](W3_NORMATIVE_REVIEW.md)
