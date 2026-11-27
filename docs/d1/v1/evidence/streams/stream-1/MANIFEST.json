@@ -1,0 +1,55 @@
+{
+  "scope": "Stream 1",
+  "base_commit": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+  "self_excluded": "MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d1/v1/01_SOURCE_REGISTER.md",
+      "sha256": "be32b4bbac0c7b6735736f2154dc899c1e84a168512066a921039288dfcbd334"
+    },
+    {
+      "path": "docs/d1/v1/02_BASELINE_AND_DECISIONS.md",
+      "sha256": "7b615aaac4dd2f55f7b995ef9f6e83bfec97b1de5c920a734b6c0234e1b1be92"
+    },
+    {
+      "path": "docs/d1/v1/03_PRODUCT_SPEC.md",
+      "sha256": "35928614e1fb2f1738aa9edbbc736dc1e610b066428d51d4349b3aa22a0c2fef"
+    },
+    {
+      "path": "docs/d1/v1/04_DOMAIN_MODEL.md",
+      "sha256": "b621a0e8c3ee82134cff90191dcce666c2973de8bbd9fc5678f54e2ffcda772a"
+    },
+    {
+      "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+      "sha256": "4f344da4fa93a85ece08427513b644d09d10ebf6e94c96c7d693ed7ae1ef98bc"
+    },
+    {
+      "path": "docs/d1/v1/15_OPEN_DECISIONS_AND_CONFLICTS.md",
+      "sha256": "95ed6f610a8d0b73a7ef2e0d2045bab79b6acb2d92d2462ab8ca9c74cdad0832"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/COORDINATION_BASELINE.md",
+      "sha256": "fad9016d00aa718a913cafd27269904a0efc343c37faa85eba768733bb7fbeb3"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/README.md",
+      "sha256": "1be42af14d20e7d08a9c6349fd87634edc2ddb71d4b390705c4bc59b01a53f68"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/SOURCE_CHECKS.md",
+      "sha256": "3fa3d2786d08afee6311760594959813afe5b2f3011f7c9b95cffea18e3e5160"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/U_TRACEABILITY.csv",
+      "sha256": "76c2cc1481ea213c19e4ef4c8ea734eef29de5ddca20b36c2cd6e7da3208d497"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/U_TRACEABILITY.md",
+      "sha256": "4302cc279bac134cbfc7d540befa1fb6852d0ac1b5b4e76597dd63222649f529"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/VALIDATION.md",
+      "sha256": "94ae45b8c65884e96d598b831ea30ac10c1ac22f767816b826560b27a84a72a3"
+    }
+  ]
+}
