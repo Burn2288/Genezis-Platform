@@ -1,0 +1,47 @@
+{
+  "scope": "GENEZIS D1 / Stream 5 documentation only",
+  "status": "PARTIAL",
+  "base_commit": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+  "coordination_commit": "7ace5dcfc7a42fafc373ac0b005ef4aa4250a940",
+  "verified_derivative_commit": "878e5387c223a69f3a960567ba8e2c99d4f19be3",
+  "hash_algorithm": "sha256",
+  "self_excluded": "docs/d1/v1/evidence/streams/stream-5/MANIFEST.json",
+  "commit_sha_location": "GitHub handoff",
+  "files": [
+    {
+      "path": "docs/d1/v1/12_MODERATION_AND_MARKET.md",
+      "bytes": 33623,
+      "sha256": "a67951aaa6af2aed08fc4018f60da0ed2803d1acb8bd2e01d8c5952993ff5f5d"
+    },
+    {
+      "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+      "bytes": 50599,
+      "sha256": "7d9aba6f9ab6f31e6de3fc26be79f31bfaa514f75e5b1f7991cb2e596a5bdb35"
+    },
+    {
+      "path": "docs/d1/v1/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 32362,
+      "sha256": "7d3ded4b52bb3f26a6a612e1f3f9ae468a426e9e196a09328599b6c9d0c640af"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/QUALITY_AND_REVIEW.md",
+      "bytes": 13531,
+      "sha256": "bad089b842abaa4da4b03b4e8ff46ff5cb1d33d06786be1037439d88fcc1a226"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/README.md",
+      "bytes": 4167,
+      "sha256": "c60f9af93d861e1e8f3dd7e9f38b774dd3e33202c3ade832cca7448cbc127275"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/TRACEABILITY_REVIEW.md",
+      "bytes": 9035,
+      "sha256": "ef992be57b7d996a3e41e199795b84ca725fa7dc906228476c5d4b90dc0a6e42"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/VALIDATION.md",
+      "bytes": 2966,
+      "sha256": "e30924272ece5b7e81cddcf307316ca2d42effe73cae934224b508d12f721846"
+    }
+  ]
+}
