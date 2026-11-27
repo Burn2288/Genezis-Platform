@@ -50,6 +50,10 @@
     {
       "path": "docs/d1/v1/evidence/streams/stream-1/VALIDATION.md",
       "sha256": "2663d14520f8986e83616f6fb186f39bef523c2626913dda4dd61409410e4dc7"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-1/W3_NORMATIVE_REVIEW.md",
+      "sha256": "e8e6d752bc82d2c08c98a6fbe85898aaf186b68a5491f6fc34b1a82c120a9f2e"
     }
   ]
 }
