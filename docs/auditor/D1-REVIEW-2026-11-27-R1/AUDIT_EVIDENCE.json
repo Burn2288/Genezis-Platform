@@ -1,0 +1,110 @@
+{
+  "git_blobs": {
+    "checked": 55,
+    "mismatches": []
+  },
+  "manifest": {
+    "entries": 54,
+    "missing": [],
+    "extra": [],
+    "mismatches": []
+  },
+  "source_inventory": {
+    "rows": 211,
+    "unique_paths": 211,
+    "mismatches": [],
+    "readers": {
+      "/root/archive_baseline + /root": 48,
+      "/root/archive_status": 50,
+      "/root/archive_architecture": 113
+    },
+    "statuses": {
+      "INTEGRITY_VERIFIED_CONTENT_REVIEWED": 144,
+      "INTEGRITY_VERIFIED_EVIDENCE_INSPECTED": 67
+    }
+  },
+  "archive_payload": {
+    "checked": 210,
+    "mismatches": []
+  },
+  "inputs": [
+    {
+      "filename": "GENEZIS_Developer_Documentation_Handoff_2026-11-20.zip",
+      "bytes_match": true,
+      "hash_match": true
+    },
+    {
+      "filename": "PROJECT_INTENT_AND_PROGRESS_RU.md",
+      "bytes_match": true,
+      "hash_match": true
+    }
+  ],
+  "relative_links": {
+    "count": 188,
+    "broken": []
+  },
+  "github_paths": {
+    "unique": 44,
+    "refs": [
+      "088557e6326e374a007bf803e856d17b6f1047fd",
+      "1b3b0c019f57cebbcb5d8c0e6923cc57a13c8da4",
+      "1ce253473f60b54f58f32f75466ede283400ccb4",
+      "1d1911a22aa0e7eedaff37fa511962d47892e30b",
+      "31ca042ac0fb7c1eb3e5603d51ef95f06c358db7",
+      "74e3cb4423fcc4179233c4109829d1200688718a",
+      "7800ce96ad9efa7f7623954f509a14c3167c0cf1",
+      "7ace5dcfc7a42fafc373ac0b005ef4aa4250a940",
+      "878e5387c223a69f3a960567ba8e2c99d4f19be3",
+      "88c4451c3dbefdc2f688fe8879091810b3a29988",
+      "8fdd76746e2d0dc87163377d2ca4499dbd401a14",
+      "99c7cba564629baa3c0643455144c10a525af335",
+      "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+      "aa01dac69f7d2772dca166979bd8089d1601f581",
+      "b2aad8a620e6c90292243834af21320a3d30fac8",
+      "d0d72b57e96a45c5aa2efafbb49386419f3f365e",
+      "d58eaab2c995e23e85d09b63e68a3c2a136f9e6f",
+      "d636e806ee0c24a7cff613de1ff7c19164cc4f38",
+      "f9f00d45c8f9a05e7c8b1ee42915a7c67f1e42c5"
+    ]
+  },
+  "traceability": {
+    "rows": 65,
+    "unique_ids": 65,
+    "kinds": {
+      "U": 11,
+      "O": 11,
+      "B": 3,
+      "F": 25,
+      "SCOPE": 10,
+      "SRC": 5
+    },
+    "normative_statuses": {
+      "OWNER_REQUEST_REPORTED": 11,
+      "BASELINE_DERIVATIVE_VERIFIED": 16,
+      "D1_REQUIRED": 13,
+      "CATALOG_PROPOSAL": 25
+    }
+  },
+  "subject_commit": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+  "subject_tree": "9eb39b4a0d0885cf8fc7200d952932b0e4b73c2f",
+  "assignment_commit": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+  "main_at_review": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "branch_at_review": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+  "assignment_files_checked": 8,
+  "assignment_unchanged": true,
+  "changed_file_count": 55,
+  "scope_only_docs_d1": true,
+  "removed": [],
+  "github_links": {
+    "refs": 19,
+    "unique_paths": 44,
+    "issues": []
+  },
+  "audit_date_utc": "2026-11-27",
+  "verdict": "CHANGES_REQUIRED",
+  "runtime_tests_performed": false,
+  "process_completion_verification": "PUBLISHED_REPORTS_ONLY; no direct Codex execution telemetry",
+  "note": "Mechanical checks do not prove normative completeness or semantic ID resolution.",
+  "future_acceptance_scenarios": 54,
+  "open_decisions": 22
+}

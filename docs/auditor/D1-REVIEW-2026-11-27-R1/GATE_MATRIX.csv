@@ -1,0 +1,19 @@
+criterion_id,status,basis,finding_ids
+D1-01,PASS_WITH_EVIDENCE_LIMIT,Источник/инвентарь/хеши подтверждены; чтение отражено в отчётах,O-01
+D1-02,PARTIAL,Неполный перенос принятой исходной базы,R1-01;R1-02;R1-03;R1-04
+D1-03,PARTIAL,Основные решения сохранены; профиль и security неполны,R1-01;R1-02
+D1-04,PASS,U-01…U-11 присутствуют; Q заданы,
+D1-05,PASS,Identity/membership/access/Telegram observation/operation разделены,
+D1-06,PARTIAL,Нет полного Profile/Handle UX/контрактов; stale ссылки,R1-02;O-02
+D1-07,PASS_WITH_NOTE,Актуальный guard-контракт подтверждён; runtime gaps названы,O-02;O-03
+D1-08,PARTIAL,Scope/revoke корректны; отсутствует сильная аутентификация,R1-01
+D1-09,PASS,"Анкеты, атрибуция, версии и неизвестность разделены",
+D1-10,PASS,"Тема, приложение, приватный чат различаются",
+D1-11,PARTIAL,Модерация и апелляции есть; нет bounded evaluation,R1-04
+D1-12,PASS_DOCUMENTARY_SCOPE,Рынок и приоритеты помечены; runtime конкурентов не проверен,
+D1-13,PARTIAL,CORE FIRST сохранён; Registry и Profile/Handle не обеспечены gate,R1-02;R1-03
+D1-14,PASS,Числа предложены; budget/support/live gates сохранены,
+D1-15,PARTIAL,Механическая проверка успешна; смысловая traceability неполна,R1-01;R1-02;R1-03;R1-04
+D1-16,PARTIAL_EVIDENCE_CLOSURE,Артефакты доставлены; нужен актуальный closure старых blocked/draft,O-01
+D1-17,PASS,GitHub материалы доступны на точных SHA,
+D1-18,PASS,Документационные и будущие/live проверки различаются,
