@@ -1,27 +1,30 @@
 {
   "scope": "GENEZIS D1 / Stream 5 documentation only",
-  "status": "PARTIAL",
+  "status": "READY_FOR_INTEGRATION",
   "base_commit": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
   "coordination_commit": "7ace5dcfc7a42fafc373ac0b005ef4aa4250a940",
   "verified_derivative_commit": "878e5387c223a69f3a960567ba8e2c99d4f19be3",
+  "reviewed_stream_1_commit": "8fdd76746e2d0dc87163377d2ca4499dbd401a14",
+  "reviewed_stream_3_commit": "d58eaab2c995e23e85d09b63e68a3c2a136f9e6f",
+  "reviewed_stream_4_commit": "99c7cba564629baa3c0643455144c10a525af335",
   "hash_algorithm": "sha256",
   "self_excluded": "docs/d1/v1/evidence/streams/stream-5/MANIFEST.json",
   "commit_sha_location": "GitHub handoff",
   "files": [
     {
       "path": "docs/d1/v1/12_MODERATION_AND_MARKET.md",
-      "bytes": 33623,
-      "sha256": "a67951aaa6af2aed08fc4018f60da0ed2803d1acb8bd2e01d8c5952993ff5f5d"
+      "bytes": 34048,
+      "sha256": "7bf27b986809d08c1defad99fe2748e9af54f6e6d3360c8869ee80510956aef3"
     },
     {
       "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
-      "bytes": 50599,
-      "sha256": "7d9aba6f9ab6f31e6de3fc26be79f31bfaa514f75e5b1f7991cb2e596a5bdb35"
+      "bytes": 56680,
+      "sha256": "bded02af5f443743f145d7f2274b1e4e357b0c77982b2e3638ab5148298e7edd"
     },
     {
       "path": "docs/d1/v1/REQUIREMENTS_TRACEABILITY.csv",
-      "bytes": 32362,
-      "sha256": "7d3ded4b52bb3f26a6a612e1f3f9ae468a426e9e196a09328599b6c9d0c640af"
+      "bytes": 33354,
+      "sha256": "f1e0a5617434fb9f067e27a3e3902f5a75835dec9d1f975d2f903a604972b3af"
     },
     {
       "path": "docs/d1/v1/evidence/streams/stream-5/QUALITY_AND_REVIEW.md",
@@ -30,8 +33,8 @@
     },
     {
       "path": "docs/d1/v1/evidence/streams/stream-5/README.md",
-      "bytes": 4167,
-      "sha256": "c60f9af93d861e1e8f3dd7e9f38b774dd3e33202c3ade832cca7448cbc127275"
+      "bytes": 4314,
+      "sha256": "bf88626a35e35861e4feb6cd6174f7171c01fe5c25cf42ff4b547a53607ad108"
     },
     {
       "path": "docs/d1/v1/evidence/streams/stream-5/TRACEABILITY_REVIEW.md",
@@ -42,6 +45,16 @@
       "path": "docs/d1/v1/evidence/streams/stream-5/VALIDATION.md",
       "bytes": 2966,
       "sha256": "e30924272ece5b7e81cddcf307316ca2d42effe73cae934224b508d12f721846"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/W3_CROSS_STREAM_REVIEW.md",
+      "bytes": 15371,
+      "sha256": "627dd05c4885cf69101897245a713ea132655556404ceaa201148aa801f99361"
+    },
+    {
+      "path": "docs/d1/v1/evidence/streams/stream-5/W3_FINAL_RESPONSES.md",
+      "bytes": 6372,
+      "sha256": "a3873390d447a4cf3cf6c12b352029d66e1d8bf5443a0720ef1a546b878b5f7f"
     }
   ]
 }
