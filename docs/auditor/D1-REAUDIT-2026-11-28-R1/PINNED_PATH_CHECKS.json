@@ -1,0 +1,1032 @@
+[
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+    "path": "docs/auditor/D1-2026-11-27",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "9e4ff19dcc52656d55be0f3ddd30b018a28733be",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "878e5387c223a69f3a960567ba8e2c99d4f19be3",
+    "path": "docs/d1/v1/02_BASELINE_AND_DECISIONS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "b2d8b9092ba26d612384f9dcd846f871a1a75c0e",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "7ace5dcfc7a42fafc373ac0b005ef4aa4250a940",
+    "path": "docs/d1/v1/COORDINATION_BASELINE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "de598fd6ca3bf563d632abe7dbc56d1b24588f71",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+    "path": "docs/auditor/D1-2026-11-27/PRODUCT_BRIEF_AND_SOURCE_ALIGNMENT.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "5a6b052c8f35c311ab47e158cc1c4172ef92365b",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+    "path": "docs/auditor/D1-2026-11-27/SOURCE_REGISTER.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "4cba2bb201c198939a66a2084a7beba871506121",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+    "path": "docs/auditor/D1-2026-11-27/PREPARATION_CHECKS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "e6216f8bce9b56b23a8be672a5923a7f8a9e091d",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "ce38d53a35ff18efcc2fc1df9cdd81022dcd9e70",
+    "path": "docs/d1/v2/10_IDENTITY_AND_PERMISSIONS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "4893fdc0738cba04d792a35c55a0414361232e33",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "95473df821f542212a22bdfd35e810e4e5294020",
+    "path": "docs/d1/v2/08_CORE_AND_API_CONTRACTS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "0708b35ad6bb6899543283c48f8596a84d3830d6",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
+    "path": "docs/auditor/D1-REVIEW-2026-11-27-R1/AUDIT_REPORT.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "b39928055d5642c9031c802fda9edf972ad5d094",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+    "path": "docs/auditor/D1-2026-11-27/CHIEF_ENGINEER_PROMPT.txt",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "20dcee2cdaff7dd08313c900661dec3633ef0d91",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
+    "path": "docs/auditor/D1-REVIEW-2026-11-27-R1/BASELINE_EXCERPTS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "33d57a58cfd3b89da9cb8f95df3bd6c9d90e70a5",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-3/TRANSITIONS_AND_FAILURES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "77e643f978361d42a906bdb02f76fddfa3f15427",
+    "valid": true
+  },
+  {
+    "repository": "1inch/shieldy",
+    "ref": "579cb1faf82ed6b31011f8198c73449eb70c262f",
+    "path": "src/helpers/localizations.ts",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "84808b0aa3758b78de347b34f4551e353449c984",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "99c7cba564629baa3c0643455144c10a525af335",
+    "path": "docs/d1/v1/evidence/streams/stream-4/RULE_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "76f215cc31399b7fe0a495b91114354777236851",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "33c135ec96b2261c8a2779f9d7ce678aad8183c8",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "74e3cb4423fcc4179233c4109829d1200688718a",
+    "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "9460a0af84c3b5f23cef0e23cc68af7b347d46e9",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "01ee0efac41cb2579097d6637bc84fdb9b04c036",
+    "path": "docs/d1/v2/evidence/r1/stream-1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "72bdd549bf611efad8dbf749cbb1b6e94a1dce13",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "fe457d21ddde481eb7ba50f2ba3b1ffccf64d84a",
+    "path": "docs/d1/v2/evidence/r1/stream-2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "ceabf2995aeebd9b8b55c1843ddeb6edffc686bc",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "0521ceeec59183d7f634b349c1c56ef322cdd464",
+    "path": "docs/d1/v2/evidence/r1/stream-3",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "8d58895b3f820ecb69bcedcf40a4c9a1e0b5eeb8",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "91711f92509b1cefb2cebb0560c9d0b7a52e71b6",
+    "path": "docs/d1/v2/evidence/r1/stream-4",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "f7110c6b1e45a2f3611a52f2f538bee121c57278",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "bad257c80659856ca5295073c28f6e7430aa9560",
+    "path": "docs/d1/v2/evidence/r1/stream-5",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "ae26d3529412dc0192323e5c0a67f11cad528568",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "eb6a54acbd5cae35e16983ddc4f023aead874a20",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
+    "path": "docs/auditor/D1-REVIEW-2026-11-27-R1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "231d2b60e882ee02a931cb06430791a0d74f076b",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "b2aad8a620e6c90292243834af21320a3d30fac8",
+    "path": "docs/d1/v1/evidence/streams/stream-2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "470d8d8e9c4e5a6210515cd526e507e9f0ebedbb",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "88c4451c3dbefdc2f688fe8879091810b3a29988",
+    "path": "docs/d1/v1/evidence/streams/stream-3",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "160f0ef5f8edb32177d800edef184a4bbeac5fb7",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
+    "path": "docs/auditor/D1-REVIEW-2026-11-27-R1/MANIFEST.json",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "f0c32bad137454585d2be2522367d5e337c219db",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "1b3b0c019f57cebbcb5d8c0e6923cc57a13c8da4",
+    "path": "docs/d1/v1/evidence/streams/stream-1/README.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "2655ffaa723dfc2b844ffe08172999f0c7118e18",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/SOURCE_INVENTORY.csv",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "e08b9007f36a2d2faaa520c4dc749a346532978d",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/01_SOURCE_REGISTER.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "db835a39fe75a2fe866356958b2daf92ac9a7a22",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/INTEGRATION_REVIEW.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "d1594740397252857ac6e336f29b2922a53a4c96",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/03_PRODUCT_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "f8b92e7b6b471a4938eadd545281c9495512e600",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/04_DOMAIN_MODEL.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "a16beb40371ed505672399fe39f80b9c1fa0aaad",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/REQUIREMENTS_TRACEABILITY.csv",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "0bb8d07c12e901bcbb100498ba1352222ac69f7f",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "b2aad8a620e6c90292243834af21320a3d30fac8",
+    "path": "docs/d1/v1/evidence/streams/stream-2/README.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "908c405573d186eb3af4a1e7f79c92dd1bf817a3",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/05_USER_JOURNEYS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "a4e5ded97e14828b98fc91959f29932f4cbce996",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-2/W3_RESPONSES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "14090518858b9a6a0247cb3d1e19d9335eeff76c",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-2/03-04-participant-forms.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "1f4889a4aabd614e4f2a8085cb316dbafbcd25b3",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/06_MINI_APP_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "cc4c7fec854be577660f42b2dceffd6bd2deadea",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "88c4451c3dbefdc2f688fe8879091810b3a29988",
+    "path": "docs/d1/v1/evidence/streams/stream-3/README.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "0185236dc522d4d93a7ba88a4ac688d616953447",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/07_TELEGRAM_CAPABILITIES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "cac0ff070cefa73690e9ede55ab9b2d25a3b2714",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-3/W3_RESPONSES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "42be7d25aae6d583ff8708fbe6465be124e78b7b",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/08_CORE_AND_API_CONTRACTS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "1e1e7399c19c029c96e107d0d0c6cb8123bc0e6b",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/09_STATES_AND_RECOVERY.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "ac4de7fdfa85fa7feb196289da2bb7baf6a423f7",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "aa01dac69f7d2772dca166979bd8089d1601f581",
+    "path": "docs/d1/v1/evidence/streams/stream-4/README.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "80ccd696c76d3247155fa6a4943d3eb9bc429acd",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/10_IDENTITY_AND_PERMISSIONS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "a5702aff7f7907dc65bd60b7c7cc9d0c784b2731",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/11_DATA_PRIVACY_AND_ABUSE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "5243fecf9b9910422d011faa0e81b8d4e22d6f46",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-4/RULE_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "76f215cc31399b7fe0a495b91114354777236851",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/13_OPERATIONS_AND_NFR.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "42fc81384fad3ff22fee01e140727b3b67b5b267",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "f9f00d45c8f9a05e7c8b1ee42915a7c67f1e42c5",
+    "path": "docs/d1/v1/evidence/streams/stream-5/README.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "d8f6de68db013a49b7993722033aa75a6ab1b159",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/12_MODERATION_AND_MARKET.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "e5ac803c0363d55837c62e406bdb33862f085215",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-5/VALIDATION.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "2263d1f75e1234e780229045be0d71ccdc231f32",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/AUDITOR_HANDOFF.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "f69d8653a3ca30e35597d6b3e619adef7b0677f8",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
+    "path": "docs/auditor/D1-REVIEW-2026-11-27-R1/AUDIT_EVIDENCE.json",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "2a6d2146f9387a8356926cac7a8aacebd1345850",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "19c092697db0661fb441f9807ed97d91ce945a2d",
+    "path": "docs/d1/v2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "e3f180efe986664432930925b0254a8e767840e7",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "673bca767c3e5ce2ea5f69d50cda4b7f4b9e2b11",
+    "path": "docs/d1/v2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "43fd12ff8e5dd78277c1cb42c565778ce816f54a",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "95473df821f542212a22bdfd35e810e4e5294020",
+    "path": "docs/d1/v2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "f09ba9bd0c58daf2b236938671598809954acde6",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "ce38d53a35ff18efcc2fc1df9cdd81022dcd9e70",
+    "path": "docs/d1/v2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "598871bf28047dba9ecbcc925ee3ef4b35b55679",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "f59a3759de7c9f78835ad7e1bf3ecd0c400e5870",
+    "path": "docs/d1/v2",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "4141bd80f67c258c812cb19d0cfa63bc39559aed",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "32fcf69a0d8bdd352f2c04ffa5a0e18122ff571d",
+    "path": "docs/d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "b6d98474717353de65475f505cd3aed97f5d4696",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "f59a3759de7c9f78835ad7e1bf3ecd0c400e5870",
+    "path": "docs/d1/v2/14_ROADMAP_AND_ACCEPTANCE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "243d8a1c2424356ebcc59650ee8348e00f4ce9fd",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "ce38d53a35ff18efcc2fc1df9cdd81022dcd9e70",
+    "path": "docs/d1/v2/12_MODERATION_AND_MARKET.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "6466a7ba52423f93b1871c3969b7663f0efdad4d",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "19c092697db0661fb441f9807ed97d91ce945a2d",
+    "path": "docs/d1/v2/evidence/r1/stream-1/FINAL_CLOSURE_MATRIX_RECONCILIATION.csv",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "e5a77a5c48abdca1e6e3c645e18c1c51aba775b2",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "f59a3759de7c9f78835ad7e1bf3ecd0c400e5870",
+    "path": "docs/d1/v2/evidence/r1/stream-5/CLOSURE_RECOMMENDATIONS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "0b5de3c6e7ff032b83a34d1768782727f5e5d577",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "95473df821f542212a22bdfd35e810e4e5294020",
+    "path": "docs/d1/v2/09_STATES_AND_RECOVERY.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "d579f613ad89e235a2494d218f8e99970ff2522d",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "673bca767c3e5ce2ea5f69d50cda4b7f4b9e2b11",
+    "path": "docs/d1/v2/05_USER_JOURNEYS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "bdf55d58311c8b9ac7624299ec804637e41b7828",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "ce38d53a35ff18efcc2fc1df9cdd81022dcd9e70",
+    "path": "docs/d1/v2/11_DATA_PRIVACY_AND_ABUSE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "be7054a780348b7bca98de7edc860952e34b0a74",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "673bca767c3e5ce2ea5f69d50cda4b7f4b9e2b11",
+    "path": "docs/d1/v2/06_MINI_APP_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "ca68b6d89ab2688ffad7050235393d95cc087b79",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "19c092697db0661fb441f9807ed97d91ce945a2d",
+    "path": "docs/d1/v2/02_BASELINE_AND_DECISIONS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "5d862e244467f6a2222bcd05ed33914860c5def0",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "ce38d53a35ff18efcc2fc1df9cdd81022dcd9e70",
+    "path": "docs/d1/v2/13_OPERATIONS_AND_NFR.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "843802b5dbe3ebbfa10ab1992713fbacae93c436",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "95473df821f542212a22bdfd35e810e4e5294020",
+    "path": "docs/d1/v2/07_TELEGRAM_CAPABILITIES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "598065a254f4f746ec24c8e3e270a992d7227884",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "19c092697db0661fb441f9807ed97d91ce945a2d",
+    "path": "docs/d1/v2/03_PRODUCT_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "384a84b0d979d42886b6d554579b1dbfff87cf12",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+    "path": "docs/d1/v1/evidence/streams/stream-5/README.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "d8f6de68db013a49b7993722033aa75a6ab1b159",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "19c092697db0661fb441f9807ed97d91ce945a2d",
+    "path": "docs/d1/v2/04_DOMAIN_MODEL.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "74ff4565d286c52371fffbbb91b4298726580743",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "878e5387c223a69f3a960567ba8e2c99d4f19be3",
+    "path": "docs/d1/v1/COORDINATION_BASELINE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "de598fd6ca3bf563d632abe7dbc56d1b24588f71",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "7800ce96ad9efa7f7623954f509a14c3167c0cf1",
+    "path": "docs/d1/v1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "6281b1dcbfe72d186310a2f382fb4d63be4f4fe3",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "088557e6326e374a007bf803e856d17b6f1047fd",
+    "path": "docs/d1/v1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "40995513acb134f3b42cd4ec2e78ab73daf10ad5",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "31ca042ac0fb7c1eb3e5603d51ef95f06c358db7",
+    "path": "docs/d1/v1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "6d916f490c089b43dafec042158dbd6c87ba24fe",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "1d1911a22aa0e7eedaff37fa511962d47892e30b",
+    "path": "docs/d1/v1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "666c7271552b01aa1038f18e062950dee833a268",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "31ca042ac0fb7c1eb3e5603d51ef95f06c358db7",
+    "path": "docs/d1/v1/08_CORE_AND_API_CONTRACTS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "0b6257555a546335cc3ae36799fda598d119072b",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "31ca042ac0fb7c1eb3e5603d51ef95f06c358db7",
+    "path": "docs/d1/v1/evidence/streams/stream-3/TRANSITIONS_AND_FAILURES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "77e643f978361d42a906bdb02f76fddfa3f15427",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "7800ce96ad9efa7f7623954f509a14c3167c0cf1",
+    "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "85490b1b3d765df1bf89e36279f50c43636243bc",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "1d1911a22aa0e7eedaff37fa511962d47892e30b",
+    "path": "docs/d1/v1/14_ROADMAP_AND_ACCEPTANCE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "edf4f06c9491b4eb379402483fce497c8662c639",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "1d1911a22aa0e7eedaff37fa511962d47892e30b",
+    "path": "docs/d1/v1/REQUIREMENTS_TRACEABILITY.csv",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "3ab9861dfe6cc0f459ccaf47036df9b2040dc3a2",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "1d1911a22aa0e7eedaff37fa511962d47892e30b",
+    "path": "docs/d1/v1/12_MODERATION_AND_MARKET.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "136c9c7de26842ca14cb0aa4cc907be2cfa70d35",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "088557e6326e374a007bf803e856d17b6f1047fd",
+    "path": "docs/d1/v1/06_MINI_APP_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "e3c5689272a1df823c03683697462474693b6d4a",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "088557e6326e374a007bf803e856d17b6f1047fd",
+    "path": "docs/d1/v1/05_USER_JOURNEYS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "cfc91a314f4f4a2f1fefb31db93daabb64a2fa3a",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "088557e6326e374a007bf803e856d17b6f1047fd",
+    "path": "docs/d1/v1/evidence/streams/stream-2/03-04-participant-forms.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "17fb7a17079b4d75f7385c447166480afa339a38",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "99c7cba564629baa3c0643455144c10a525af335",
+    "path": "docs/d1/v1",
+    "kind": "tree",
+    "exists": true,
+    "object_type": "tree",
+    "sha": "6d217804980127f105396019d17e7e9d4307520d",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "99c7cba564629baa3c0643455144c10a525af335",
+    "path": "docs/d1/v1/10_IDENTITY_AND_PERMISSIONS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "4fb34fbd892f01d5335d68d47777eb303bdf342a",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "99c7cba564629baa3c0643455144c10a525af335",
+    "path": "docs/d1/v1/11_DATA_PRIVACY_AND_ABUSE.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "ebd5ca36319a7b8214730c497db53bde3abcb18c",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "99c7cba564629baa3c0643455144c10a525af335",
+    "path": "docs/d1/v1/13_OPERATIONS_AND_NFR.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "37407ea65af90f74d650d5950049b0e276ccfa72",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "a8b1f89bfbce7140a2756491eb2502afc7f1e106",
+    "path": "docs/auditor/D1-2026-11-27/TELEGRAM_AND_MARKET_RESEARCH.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "2d4f28a1a3560b69f7641f26518f5e567c122711",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "d58eaab2c995e23e85d09b63e68a3c2a136f9e6f",
+    "path": "docs/d1/v1/evidence/streams/stream-3/UX_REVIEW.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "4b18b484b998799268516dcf846d05924e41744f",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "99c7cba564629baa3c0643455144c10a525af335",
+    "path": "docs/d1/v1/evidence/streams/stream-4/W3_REVIEW.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "ab7438a7aec8de65d8f453ab7b52d18bef53780f",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "31ca042ac0fb7c1eb3e5603d51ef95f06c358db7",
+    "path": "docs/d1/v1/09_STATES_AND_RECOVERY.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "9d9b6283f97efe71d72a11ab3cede59ce50db7d2",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "31ca042ac0fb7c1eb3e5603d51ef95f06c358db7",
+    "path": "docs/d1/v1/07_TELEGRAM_CAPABILITIES.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "c90c9bd2b0a9edf1d32e87d010c9cb7495f082bd",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "74e3cb4423fcc4179233c4109829d1200688718a",
+    "path": "docs/d1/v1/04_DOMAIN_MODEL.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "3200cc168e9dd661606517eb883f353646af7626",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "d636e806ee0c24a7cff613de1ff7c19164cc4f38",
+    "path": "docs/d1/v1/05_USER_JOURNEYS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "667fe9abd124d8b8d35c86e5807a47302adeef73",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "d636e806ee0c24a7cff613de1ff7c19164cc4f38",
+    "path": "docs/d1/v1/06_MINI_APP_SPEC.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "1a4faba39ad139e71ca74c8b381810378dfdbbe2",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "d0d72b57e96a45c5aa2efafbb49386419f3f365e",
+    "path": "docs/d1/v1/evidence/streams/stream-2/W3_STREAM_3_REVIEW.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "cefc81c1d905a86e13e2a9ef7179cde08c8fe99b",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "1ce253473f60b54f58f32f75466ede283400ccb4",
+    "path": "docs/d1/v1/12_MODERATION_AND_MARKET.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "136c9c7de26842ca14cb0aa4cc907be2cfa70d35",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "8fdd76746e2d0dc87163377d2ca4499dbd401a14",
+    "path": "docs/d1/v1/evidence/streams/stream-1/W3_NORMATIVE_REVIEW.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "8f29e6fec04c8b29e52ebc1b94de6a7230249ef6",
+    "valid": true
+  },
+  {
+    "repository": "Burn2288/Genezis-Platform",
+    "ref": "d58eaab2c995e23e85d09b63e68a3c2a136f9e6f",
+    "path": "docs/d1/v1/08_CORE_AND_API_CONTRACTS.md",
+    "kind": "blob",
+    "exists": true,
+    "object_type": "blob",
+    "sha": "8ef74d06e7b0fa1cc2a4a6107582ec63a9dec6c0",
+    "valid": true
+  }
+]

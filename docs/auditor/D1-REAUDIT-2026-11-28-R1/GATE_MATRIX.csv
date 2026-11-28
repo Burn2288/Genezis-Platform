@@ -1,0 +1,8 @@
+finding_id,verdict,evidence_in_subject,reason,boundary_or_next_action
+R1-01,PASS,08 §5; 10 AUTH-01; 09 proof/Operation; 06 UX; A-55/A-60,Обязательные assurance и OP/JIT восстановлены; scope и effect gate согласованы,MFA/provider/TTL остаются допустимо открытыми для R1
+R1-02,PASS,08 §6; 10 HANDLE-01; 09 lifecycle; 05–06 UX; A-33/A-56/A-57,Глобальный atomic registry; добровольность; unpublish/release/delete; generation-aware reissue,Нормализация/audience/cooldown требуют D2/решения
+R1-03,PASS,08 §7; 09 admission/effect; 14 Core gate/A-58,Versioned registration; scoped ports; общий policy path; расширение без изменения dispatcher,Rust interface не был обязательным результатом R1
+R1-04,PASS,08 §8; 12 RULE-BOUND-01; 09 evaluation; A-59,Bounded grammar/evaluation/causal path; atomic quota; preview isolation; queued kill switch,Численные пределы и engine проектируются в D2
+O-01,PASS_WITH_NONBLOCKING_NOTE,INDEX; FINAL_CLOSURE_MATRIX; AUDITOR_HANDOFF; evidence/r1/INTEGRATION_REVIEW,30 пакетов reconciled; текущие 5 потоков и старые 11 детей разделены,N-01: разделять reported чтение и независимо проверенные bytes
+O-02,PASS_WITH_EDITORIAL_DEBT,06 строки 16/27; 07 TG-05; official Bot API,CR-12/13 синхронизированы; BotFullInfo/setMySettings актуальны,N-02: очистить вводные ссылки и старый голос потоков в D2
+O-03,PASS_WITH_EDITORIAL_DEBT,evidence/r1/TIMESTAMP_PROVENANCE; VERIFIED_SOURCE_LEDGER; VALIDATION,UNKNOWN старой зоны; отдельные новые UTC проверки; commit time не время чтения,N-03: назвать временной объект аудиторским пакетом R1

@@ -1,0 +1,36 @@
+{
+  "package": "D2-CONTRACT-MANIFEST-2026-11-28",
+  "date_utc": "2026-11-28",
+  "scope": "DOCUMENTATION_ONLY",
+  "subject_commit": "cff2e1bce49084af8aed615217e292dd752ca9ed",
+  "subject_tree": "a84f77313ad1c26a949f45bf6c8ca09c724d1046",
+  "owner_directives_commit": "c5889f8d8996f3f46d2f6cb97e21d6720aa06036",
+  "self_excluded": "docs/auditor/D2-CONTRACT-MANIFEST-2026-11-28/MANIFEST.json",
+  "publication_commit_location": "external handoff; no self-reference",
+  "files": [
+    {
+      "path": "docs/auditor/D2-CONTRACT-MANIFEST-2026-11-28/ACCEPTANCE_GATES.csv",
+      "bytes": 6404,
+      "sha256": "388d88c186a6b99766111a354e86d2d445f39ce9b9162441c90c6366498c074d",
+      "git_blob_sha": "0dce139f1f2770c4e4d26f85f3d16df92e412ffb"
+    },
+    {
+      "path": "docs/auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt",
+      "bytes": 47757,
+      "sha256": "43e701de1c4d0ae3bcf0c1bd25fddc59fb8546ec5574f539a52ef7424000cbdf",
+      "git_blob_sha": "4e6c843d07436bbcc522189390d4eb56e81171fe"
+    },
+    {
+      "path": "docs/auditor/D2-CONTRACT-MANIFEST-2026-11-28/README.md",
+      "bytes": 3119,
+      "sha256": "9ce3af1b47911ee19754a70fd78519e7e6ae3574522198c87118fd162c01a8be",
+      "git_blob_sha": "e7debffa36135714e369828ec59e1e5987e0feb5"
+    },
+    {
+      "path": "docs/auditor/D2-CONTRACT-MANIFEST-2026-11-28/WORK_PACKAGES.csv",
+      "bytes": 12360,
+      "sha256": "29510ca77ff3d341dc726c489037c4d6ae50cd8fd7ea760741ed6a9cdbbda529",
+      "git_blob_sha": "210226c81a3a99b5a7c9680ec310c50d1ddaab2c"
+    }
+  ]
+}

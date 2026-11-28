@@ -1,0 +1,54 @@
+{
+  "package": "D1-REAUDIT-2026-11-28-R1",
+  "date_utc": "2026-11-28",
+  "scope": "DOCUMENTATION_ONLY",
+  "subject_commit": "cff2e1bce49084af8aed615217e292dd752ca9ed",
+  "subject_tree": "a84f77313ad1c26a949f45bf6c8ca09c724d1046",
+  "owner_directives_commit": "c5889f8d8996f3f46d2f6cb97e21d6720aa06036",
+  "self_excluded": "docs/auditor/D1-REAUDIT-2026-11-28-R1/MANIFEST.json",
+  "publication_commit_location": "external handoff; no self-reference",
+  "files": [
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/AUDIT_EVIDENCE.json",
+      "bytes": 5127,
+      "sha256": "6e5612320dc2e0353243e723931a7c057e50171c8f2c65bd9c6eb0e1061e9336",
+      "git_blob_sha": "ccf844398f0234e81b9c2b0c4ff3f0f9effee5b3"
+    },
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/AUDIT_REPORT.md",
+      "bytes": 21185,
+      "sha256": "630aecffc7665299f5cb6a03ac7eb0145c1ca941dcd77eac8cfcfb67080694fa",
+      "git_blob_sha": "18e1d460d50476139c2da7a550116229b0eceb8a"
+    },
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/GATE_MATRIX.csv",
+      "bytes": 1992,
+      "sha256": "77e3171e0c17846c7634c83bf0289e5cc99e71d1b109deb760d897a180a9d4ba",
+      "git_blob_sha": "40dd5a5aa85f6ca173a695baf2a238b1feca91c0"
+    },
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/PINNED_PATH_CHECKS.json",
+      "bytes": 31400,
+      "sha256": "f8cfa91b13666427901c98fcd40400ff9fce6615415f8c83d9ac1975aa9bba9b",
+      "git_blob_sha": "222c811660e6bf807945c2734aef006c2d0c573b"
+    },
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/PROGRESS_ASSESSMENT.md",
+      "bytes": 6787,
+      "sha256": "495c91c37a78afbd4e2c0fd81712a9ff885054728e916da3782350a7de16fcac",
+      "git_blob_sha": "019ad5853ab0d98e4254b7d607711d6ad49df966"
+    },
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/PROGRESS_BASELINE.csv",
+      "bytes": 3137,
+      "sha256": "9846a0e7fa0048e875dd6ad660988c5cc57757ac4d1eac976dacd4dd3e5c500a",
+      "git_blob_sha": "0eefaded49c3d726a9c1f2d2f183f1ea9da9c011"
+    },
+    {
+      "path": "docs/auditor/D1-REAUDIT-2026-11-28-R1/README.md",
+      "bytes": 2379,
+      "sha256": "96cefb0a1dc9762edbb542d692d9c5bf9358681d38ee89bf61a64b901459e5e6",
+      "git_blob_sha": "bacb397400a7a67dfd0afc08d3ac34824457cb4b"
+    }
+  ]
+}
