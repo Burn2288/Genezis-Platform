@@ -8,7 +8,7 @@ RuleSpec хранит ruleId, tenantId, resourceId, version, enabled, trigger, p
 
 Predicate — ограниченное дерево all/any/not, eq, contains, in, regex. Поля разрешены только event.type, event.text, event.contentType и subject.isNewcomer, полученные разрешённым портом. Отсутствующее поле даёт false, not(false) даёт true. Сравнение строк exact Unicode, contains literal case-sensitive. Regex — RE2-compatible bounded engine, backreferences/lookaround запрещены. Внешние запросы, импорт, код, доступ к credentials, часам и глобальному профилю запрещены. Действия — warn, review, restrict с целочисленным durationSeconds и измерением sendMessages. Scope темы ограничивает выбор входа, а мера применяется только при поддержке ресурса.
 
-Candidate limitsVersion=1: JSON input 65536 bytes UTF-8, text 8192 Unicode scalars, rule 32768 bytes, 128 predicate nodes, depth 8, 16 actions, regex 256 UTF-8 bytes, in list 32 strings по 128 scalars. Runtime 10000 logical units и 10 ms monotonic deadline, 1 MiB evaluator memory. eq/contains стоят 1+число просматриваемых scalars, regex 10+число обработанных engine transitions. Все операции обязаны иметь инструментируемую конечную стоимость. Корневая цепочка ограничена depth 4, 32 созданными событиями и 100000 units. Эти численные значения PROPOSED, наличие ограничений ACCEPTED.
+Candidate limitsVersion=1: JSON input 65536 bytes UTF-8, text 4096 UTF-8 bytes, rule 32768 bytes, 128 predicate nodes, depth 8, 16 actions, regex 256 UTF-8 bytes, in list 32 strings по 128 scalars. Runtime 10000 logical units и 10 ms monotonic deadline, 1 MiB evaluator memory. eq/contains стоят 1+число просматриваемых scalars, regex 10+число обработанных engine transitions. Все операции обязаны иметь инструментируемую конечную стоимость. Корневая цепочка ограничена depth 4, 8 action intents и 100000 units. Эти численные значения PROPOSED, наличие ограничений ACCEPTED.
 
 ## Операции
 
@@ -25,7 +25,7 @@ Candidate limitsVersion=1: JSON input 65536 bytes UTF-8, text 8192 Unicode scala
 
 CR-18 causal context создаётся сервером для внешнего ingress. Производное событие наследует root, depth, path и root budget. Клиент не задаёт root authority. Пара (ruleId,version) повторно на активном пути запрещена. В одной транзакции root ledger резервирует стоимость и число выходов CAS/lock, включая параллельные ветви. Не хватает квоты — весь текущий план отбрасывается. Успешные предыдущие evaluations остаются отдельными фактами. Evaluator возвращает allowlisted intent, runner заново проверяет права, правило, epoch, ограничения и proof. Возможная отправка даёт UNKNOWN до сверки.
 
-Idempotency для мутаций — tenant/actor/contract/target/key, semantic payload hash, candidate retention 24 h PROPOSED. Повтор после проверки текущей видимости возвращает прежний результат. Другой payload — IDEMPOTENCY_CONFLICT. Evaluate dedup — tenant/ruleVersion/eventId/mode, marker и plan атомарны. Restore сначала применяет выключения и revocation watermarks. Потеря хранилища до commit даёт retryable отказ без принятого эффекта.
+Idempotency для мутаций — tenant/actor/contract/target/key, semantic payload hash, candidate retention 7 days PROPOSED. Повтор после проверки текущей видимости возвращает прежний результат. Другой payload — IDEMPOTENCY_CONFLICT. Evaluate dedup — tenant/ruleVersion/eventId/mode, marker и plan атомарны. Restore сначала применяет выключения и revocation watermarks. Потеря хранилища до commit даёт retryable отказ без принятого эффекта.
 
 Пример request — {"contractId":"CR-18.evaluate.v1","requestId":"req1","ruleId":"r1","ruleVersion":1,"eventId":"e1","causeRootId":"root1","mode":"RUNTIME"}. Событие message с text="sale" и predicate contains(event.text,"sale") даёт MATCH, один warn intent. Повтор e1 возвращает прежний evaluation после проверки scope. Цепочка r1→r2→r1 с новыми eventId даёт RULE_RECURSION_BLOCKED, ноль intents текущей оценки. Превышение 10000 units даёт RULE_BUDGET_EXCEEDED, ноль текущих intents. Повтор с другим payload — IDEMPOTENCY_CONFLICT. Эти примеры являются документальными векторами, продуктовый runtime NOT_RUN.
 
@@ -123,3 +123,6 @@ Valid JSON fixture
   "limitsVersion": 1
 }
 ```
+
+
+Final shared PROPOSED candidate P-R1-04: at most16 rules per evaluation batch, causal depth4 and8 committed action intents per root. Per-rule evaluation is the atomic no-partial-plan unit. Fields inspected by regex are at most4096 UTF-8 bytes, pattern256 bytes. Ledger counts action intents, not provider callback events. Canonical wire mapping is CR-09.rule.* and CR-18.rule.evaluate.v1 in S3 dba61c5. S4 short IDs above are draft aliases. Root quota, cost and GC parameter reconciliation remains D2-W3-S4-04 OPEN.

@@ -39,7 +39,7 @@ PROPOSED retention: эксплуатационные записи 14 суток,
 | unknown_operations | Любой UNKNOWN старше 15 min создаёт case; автоматического replay нет. |
 | audit_write_failures | Любая ошибка блокирует защищённые мутации и OP/JIT до восстановления записи. |
 | rule_budget_stops | 3 остановки одной версии за 5 min — предложенное auto-disable и review; опубликованное правило не удаляется. |
-| restore_age / restore_duration | RPO <=24 h, RTO <=4 h дневного окна — предложенные цели. Измерять по последней пригодной копии и времени до завершения reconciliation. |
+| restore_age / restore_duration | RPO <=1 h, RTO <=4 h дневного окна — предложенные цели. Измерять по последней пригодной копии и времени до завершения reconciliation. |
 | local_read_latency | p95 <=1 s при 1 Tenant, 2 Resource и 20 синтетических одновременных сессиях. Внешнее ожидание измеряется отдельно. |
 
 ## Runbooks
@@ -55,7 +55,7 @@ PROPOSED retention: эксплуатационные записи 14 суток,
 | Rule runaway | Kill switch по rule/version; остановить неотправленные планы, сохранить budget/causal diagnostic. Уже отправленные меры не отменять автоматически. Исправить новой версией, preview по тем же лимитам, publish со step-up. |
 | Переполненная очередь | Ограничить admission по Tenant, сохранить fairness и deadline tasks. Не удалять принятые записи ради места. После снижения глубины проверить proof, deadline и версии каждой Operation. |
 
-Backup candidate: encrypted snapshot каждые 24 h, rolling retention 30 дней (PROPOSED) в отдельном контуре; ключ backup отдельно от payload и DB. Restore выполняется в изолированном контуре с effects_enabled=false. Проверить digest, manifest и schema; восстановить данные; применить актуальные deletion/privacy watermarks, session/membership/binding epochs, JIT/proof revocations, handle generation и disabled rule versions из авторитетного журнала; перестроить проекции и инвалидировать кэши; классифицировать незавершённые attempts; сверить внешние UNKNOWN; только затем открыть чтения и admission. Если авторитетный журнал недоступен, затронутые чтения и эффекты закрыты. Restore не восстанавливает удалённый UID из tombstone и не выдаёт прежние ссылки новому владельцу handle. Будущий сценарий A-57/A-60 проверяет это до пилота.
+Backup candidate: encrypted snapshot каждый час, rolling retention 30 дней (PROPOSED) в отдельном контуре; ключ backup отдельно от payload и DB. Restore выполняется в изолированном контуре с effects_enabled=false. Проверить digest, manifest и schema; восстановить данные; применить актуальные deletion/privacy watermarks, session/membership/binding epochs, JIT/proof revocations, handle generation и disabled rule versions из авторитетного журнала; перестроить проекции и инвалидировать кэши; классифицировать незавершённые attempts; сверить внешние UNKNOWN; только затем открыть чтения и admission. Если авторитетный журнал недоступен, затронутые чтения и эффекты закрыты. Restore не восстанавливает удалённый UID из tombstone и не выдаёт прежние ссылки новому владельцу handle. Будущий сценарий A-57/A-60 проверяет это до пилота.
 
 ## Secret custody и threat map
 
@@ -76,3 +76,6 @@ BYOB token хранится только в secret store по secret_ref/credent
 ACCEPTED O-02: потолок 3000 RUB за календарный месяц включает hosting, DB/objects, backup, diagnostics, месячную долю домена и резерв. AI/API, налоги и legal отдельно. Candidate allocation PROPOSED: compute 1400, storage 400, backup 250, diagnostics 200, domain 150, reserve 600 RUB. Сумма 3000, это рамка выбора без ценовой котировки и без разрешения тратить. До закупки нужны актуальные предложения, оператор, регион РФ-first, провайдер и условия обработки данных. Дневная поддержка сохраняется; Q-20 выбирает часы и ответственного. При прогнозе превышения лимита оператор приостанавливает расширение пилота и передаёт смету владельцу.
 
 FUNCTIONAL_TEST допускает только согласованный синтетический контур и явные mock integrations, с демонстрацией runbooks по документальным vectors. STANDARD требует измеренных restore/latency/custody проверок и отдельных live-gates. HIGH_PRODUCTION добавляет нагрузку, fault combinations, disaster drill и конечный threat review. Каждый уровень будущей реализации требует двух отдельных аудитов и merge evidence. Нынешний документ не присваивает достигнутый runtime level. После окончательной приёмки документации действует DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND.
+
+
+Shared PROPOSED capacity supersedes the initial one-Tenant example:10 tenants,5 ingress events/s, burst25/s for60s, local decision p95<=500ms, RTO4h, RPO1h. Support candidate10:00–18:00 in a configured published local zone on weekdays; deployment must provide explicit IANA zone before activation. Rolling backup30d remains PROPOSED. Initial UTC07:00–15:00 is only a possible zone conversion and has no independent authority.

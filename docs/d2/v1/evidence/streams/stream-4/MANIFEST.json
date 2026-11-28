@@ -1,27 +1,31 @@
 {
-  "candidate_id": "D2-S4-PUB-02",
-  "base": "f0d28357a1d5912b86778ead93d6ebbc6d172101",
+  "base": "bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6",
   "self_excluded": true,
   "files": [
     {
       "path": "12_AUTH_PRIVACY.md",
-      "bytes": 24440,
-      "sha256": "41dbb0af6b4fdf8f587da0e819d40ced54037e73e1aed00c3161705698983b44"
+      "bytes": 25292,
+      "sha256": "f1dd1cc8f4f0fadbd98e499621ecb06b123192db25de2c2257ed0b922e2aaa5e"
     },
     {
       "path": "13_RULESPEC.md",
-      "bytes": 21851,
-      "sha256": "ed2c671ddba771ae099b4ea62f76d0eeb69badc29c8e2d62d0d101cb0f7900d5"
+      "bytes": 22341,
+      "sha256": "35a9de9febce86292a21d4608395d0fc72d1ece3cc182ae473d60c5890cb605f"
     },
     {
       "path": "14_OPERATIONS.md",
-      "bytes": 18247,
-      "sha256": "d762a551537e8ee7fd477112b9b9769cbc1279d4d5dd06e787f75bd1cb68b3cf"
+      "bytes": 18680,
+      "sha256": "d642af39101eb56c1abe82cabb8282b230baae38edeed729d48e977ef0df02ec"
     },
     {
       "path": "CAPABILITY_MATRIX.csv",
-      "bytes": 6815,
-      "sha256": "bea2a4e65d2d484bb985b3d921a99339101f151a8e6523e17dfdf103928b7c0a"
+      "bytes": 58710,
+      "sha256": "43ce8b3c4da6b650297d752c7cd3585c136dd8df4c39912c7e809823ff8e9f9c"
+    },
+    {
+      "path": "evidence/streams/stream-4/FINAL_RECHECK.md",
+      "bytes": 1515,
+      "sha256": "fe57483d1ced78f924635587806367f92c7069e8e04a40a79edc1ce231ad6478"
     },
     {
       "path": "evidence/streams/stream-4/PUBLICATION_REVIEW.md",
