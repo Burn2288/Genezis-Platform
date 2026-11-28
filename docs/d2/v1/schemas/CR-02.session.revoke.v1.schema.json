@@ -67,10 +67,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "ACTIVE",
-                "REVOKED"
-              ]
+              "const": "REVOKED"
             },
             "expires_at": {
               "type": "string",

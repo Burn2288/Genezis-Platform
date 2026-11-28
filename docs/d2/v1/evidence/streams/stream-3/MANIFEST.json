@@ -1,6 +1,6 @@
 {
-  "scope": "D2 continuation S3",
-  "created_at": "2026-11-28T18:18:23.889902+00:00",
+  "scope": "seven post-state corrections",
+  "created_at": "2026-11-28T18:20:29.588147+00:00",
   "self_excluded": "docs/d2/v1/evidence/streams/stream-3/MANIFEST.json",
   "files": [
     {
@@ -25,8 +25,8 @@
     },
     {
       "path": "docs/d2/v1/COMMAND_CATALOG.json",
-      "bytes": 545221,
-      "sha256": "4d711ee9a8a980237f2dc9df6cbbc51b64b87ca8174b3e09be1c3a826af467fc"
+      "bytes": 550216,
+      "sha256": "ef539e128f3c9a318142cfdc303350e3a5c3b842f1633f78556109f9efa55108"
     },
     {
       "path": "docs/d2/v1/DATA_DICTIONARY.csv",
@@ -57,6 +57,16 @@
       "path": "docs/d2/v1/evidence/streams/stream-3/CONTINUATION_STATUS.md",
       "bytes": 1777,
       "sha256": "736fabce1ba9bd65f96d1926291f8910f73a98a790c837d11f975ea45bd9fcc1"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-3/POST_STATE_RESPONSES.md",
+      "bytes": 2023,
+      "sha256": "bca1f7c7c868377c7227517e22add02e013ee3d6d39cdf658c53310914713639"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-3/POST_STATE_VECTORS.json",
+      "bytes": 4475,
+      "sha256": "a093f3c5bd1997c60b21818e16601bfb3864dbe19ad71e087d30813f981928e0"
     },
     {
       "path": "docs/d2/v1/evidence/streams/stream-3/README.md",
@@ -90,8 +100,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-01.binding.disconnect.v1.schema.json",
-      "bytes": 4703,
-      "sha256": "b68a97cada5db3e47a467568bcfc4778c8eff40f0688594e3223b1eddaaf77ff"
+      "bytes": 4618,
+      "sha256": "0f892831ff975a231f03a695af008873b50e9a8d99d943a9245e9e5122626327"
     },
     {
       "path": "docs/d2/v1/schemas/CR-01.binding.list.v1.schema.json",
@@ -175,8 +185,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-02.session.revoke.v1.schema.json",
-      "bytes": 4551,
-      "sha256": "12ab6a0a5af9b3b0bb147776e8e3fc94b8b37e983ce621af1c004d21594cfbbc"
+      "bytes": 4492,
+      "sha256": "25d35aa51c4c221c833a9c2e95a89ac77a8997b88dc4c5987338740fb04287fb"
     },
     {
       "path": "docs/d2/v1/schemas/CR-03.entitlements.read.v1.schema.json",
@@ -305,8 +315,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-08.grant.expire.v1.schema.json",
-      "bytes": 5153,
-      "sha256": "4092e8dff560809624cc900825ce64472eb6d71f3d3ac50e6da1dba1e1bca571"
+      "bytes": 5066,
+      "sha256": "b15821c13e88c71d8a0c943985e9460679f2d9ab8d1bfc45152f2d0ff566bfb5"
     },
     {
       "path": "docs/d2/v1/schemas/CR-08.grant.grant.v1.schema.json",
@@ -325,8 +335,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-08.grant.revoke.v1.schema.json",
-      "bytes": 5153,
-      "sha256": "dfc5d945a6afc66f8863d857541a9e0496dad223e6bd30f4859e26114e0f3a71"
+      "bytes": 5066,
+      "sha256": "3a6c4b8f40ea03b13a217f40ecd15758a3b015a44f508862b4cf305295069ad9"
     },
     {
       "path": "docs/d2/v1/schemas/CR-08.restriction.apply.v1.schema.json",
@@ -340,8 +350,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-09.rule.disable.v1.schema.json",
-      "bytes": 4907,
-      "sha256": "b17c35d1398b11b24c64d5d43344d43e2166757d0e443833e63aa010bbb27e20"
+      "bytes": 4820,
+      "sha256": "63f7da327437e7f22a0d25257615e891c8e10084c8907142fede2f32722fe37a"
     },
     {
       "path": "docs/d2/v1/schemas/CR-09.rule.draft.save.v1.schema.json",
@@ -480,8 +490,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-12.capability.revoke.v1.schema.json",
-      "bytes": 4604,
-      "sha256": "4da9caf10a752b1c384d04a9ef9edc8ea9ce607949908820f0dcb9f659bcc4cc"
+      "bytes": 4577,
+      "sha256": "7c0d16593fb186f4af35b19d0e70114ce3aab57e88950e2ab27f275ca93f4b23"
     },
     {
       "path": "docs/d2/v1/schemas/CR-12.owner.transfer.accept.v1.schema.json",
@@ -590,8 +600,8 @@
     },
     {
       "path": "docs/d2/v1/schemas/CR-15.profile.delete.v1.schema.json",
-      "bytes": 4796,
-      "sha256": "3d9b2ecfe9b95751ea6486763bc91e0324686c090fda258e6224456ffa2a2935"
+      "bytes": 4734,
+      "sha256": "be496ea555720c2ab09f5af368752e1b2d8736d4e201bf6d7df5ffb379edb430"
     },
     {
       "path": "docs/d2/v1/schemas/CR-15.profile.lookup.v1.schema.json",

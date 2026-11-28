@@ -76,11 +76,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "DRAFT",
-                "PUBLISHED",
-                "DISABLED"
-              ]
+              "const": "DISABLED"
             },
             "evaluation": {
               "type": "string",

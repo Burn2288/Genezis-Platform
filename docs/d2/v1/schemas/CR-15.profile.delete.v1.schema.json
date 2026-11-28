@@ -74,15 +74,12 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "PRIVATE",
-                "PUBLISHED",
-                "DISABLED",
-                "DELETED"
-              ]
+              "const": "DELETION_PENDING"
             },
             "fields": {
-              "$ref": "common.schema.json#/$defs/ProfileFields"
+              "type": "object",
+              "maxProperties": 0,
+              "additionalProperties": false
             }
           },
           "required": [

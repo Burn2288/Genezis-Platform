@@ -34,7 +34,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -119,7 +119,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -197,7 +197,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -277,7 +277,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -373,7 +373,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -467,7 +467,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -561,7 +561,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -643,7 +643,7 @@
       "result_schema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/error",
       "transaction": "Binding CAS + epoch + audit + outbox + idempotency",
-      "semantics": "Increment binding epoch, revoke sessions and pending intents; external cleanup separately confirmed.",
+      "semantics": "Increment binding epoch, revoke sessions and pending intents; external cleanup separately confirmed. Successful result state is exactly DISABLED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -655,7 +655,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -678,8 +678,8 @@
           "request_id": "demo_request_id",
           "result": {
             "binding_id": "demo_binding_id",
-            "version": 1,
-            "state": "STAGED",
+            "version": 2,
+            "state": "DISABLED",
             "operation_id": "demo_operation_id"
           },
           "correlation_id": "demo_correlation_id"
@@ -709,6 +709,19 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "binding_id": "demo_binding_id",
+              "version": 1,
+              "state": "STAGED",
+              "operation_id": "demo_operation_id"
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -747,7 +760,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -827,7 +840,7 @@
       ],
       "source": [
         "D1-v2 CR-02",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -917,7 +930,7 @@
       ],
       "source": [
         "D1-v2 CR-02",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -990,7 +1003,7 @@
       "result_schema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/error",
       "transaction": "Session epoch + audit + idempotency",
-      "semantics": "Refresh rotates cookie and detects reuse; revoke invalidates session and linked proofs. Expired refresh returns UNAUTHENTICATED.",
+      "semantics": "Refresh rotates cookie and detects reuse; revoke invalidates session and linked proofs. Expired refresh returns UNAUTHENTICATED. Successful result state is exactly REVOKED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -1002,7 +1015,7 @@
       ],
       "source": [
         "D1-v2 CR-02",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1022,7 +1035,7 @@
           "request_id": "demo_request_id",
           "result": {
             "session_id": "demo_session_id",
-            "state": "ACTIVE",
+            "state": "REVOKED",
             "expires_at": "2026-11-28T00:00:00Z"
           },
           "correlation_id": "demo_correlation_id"
@@ -1049,6 +1062,18 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "session_id": "demo_session_id",
+              "state": "ACTIVE",
+              "expires_at": "2026-11-28T00:00:00Z"
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1087,7 +1112,7 @@
       ],
       "source": [
         "D1-v2 CR-02",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1165,7 +1190,7 @@
       ],
       "source": [
         "D1-v2 CR-03",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1258,7 +1283,7 @@
       ],
       "source": [
         "D1-v2 CR-03",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1338,7 +1363,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1425,7 +1450,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1512,7 +1537,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1594,7 +1619,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1688,7 +1713,7 @@
       ],
       "source": [
         "D1-v2 CR-05",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1785,7 +1810,7 @@
       ],
       "source": [
         "D1-v2 CR-05",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1870,7 +1895,7 @@
       ],
       "source": [
         "D1-v2 CR-05",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -1955,7 +1980,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2042,7 +2067,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2127,7 +2152,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2207,7 +2232,7 @@
       ],
       "source": [
         "D1-v2 CR-07",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2297,7 +2322,7 @@
       ],
       "source": [
         "D1-v2 CR-07",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2387,7 +2412,7 @@
       ],
       "source": [
         "D1-v2 CR-08",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2467,7 +2492,7 @@
       "result_schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/error",
       "transaction": "Grant CAS + version watermark + audit + outbox + idempotency",
-      "semantics": "Grant exact resource; release onboarding cause cannot remove independent sanction; external membership tracked separately.",
+      "semantics": "Grant exact resource; release onboarding cause cannot remove independent sanction; external membership tracked separately. Successful result state is exactly REVOKED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -2479,7 +2504,7 @@
       ],
       "source": [
         "D1-v2 CR-08",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2502,8 +2527,8 @@
           "request_id": "demo_request_id",
           "result": {
             "grant_id": "demo_grant_id",
-            "version": 1,
-            "state": "GRANTED",
+            "version": 2,
+            "state": "REVOKED",
             "operation_id": "demo_operation_id"
           },
           "correlation_id": "demo_correlation_id"
@@ -2533,6 +2558,19 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "grant_id": "demo_grant_id",
+              "version": 1,
+              "state": "GRANTED",
+              "operation_id": "demo_operation_id"
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2559,7 +2597,7 @@
       "result_schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/error",
       "transaction": "Grant CAS + version watermark + audit + outbox + idempotency",
-      "semantics": "Grant exact resource; release onboarding cause cannot remove independent sanction; external membership tracked separately.",
+      "semantics": "Grant exact resource; release onboarding cause cannot remove independent sanction; external membership tracked separately. Successful result state is exactly EXPIRED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -2571,7 +2609,7 @@
       ],
       "source": [
         "D1-v2 CR-08",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2594,8 +2632,8 @@
           "request_id": "demo_request_id",
           "result": {
             "grant_id": "demo_grant_id",
-            "version": 1,
-            "state": "GRANTED",
+            "version": 2,
+            "state": "EXPIRED",
             "operation_id": "demo_operation_id"
           },
           "correlation_id": "demo_correlation_id"
@@ -2625,6 +2663,19 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "grant_id": "demo_grant_id",
+              "version": 1,
+              "state": "GRANTED",
+              "operation_id": "demo_operation_id"
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2663,7 +2714,7 @@
       ],
       "source": [
         "D1-v2 CR-09",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2765,7 +2816,7 @@
       ],
       "source": [
         "D1-v2 CR-09",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2851,7 +2902,7 @@
       ],
       "source": [
         "D1-v2 CR-09",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -2945,7 +2996,7 @@
       ],
       "source": [
         "D1-v2 CR-09",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3027,7 +3078,7 @@
       "result_schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/error",
       "transaction": "Rule version CAS + audit + idempotency",
-      "semantics": "Same bounded grammar for SIMPLE/ADVANCED. Preview scoped permitted data only, no outbox or durable quota. Publish/rollback requires static validation; rollback creates new version; disable blocks pending effects.",
+      "semantics": "Same bounded grammar for SIMPLE/ADVANCED. Preview scoped permitted data only, no outbox or durable quota. Publish/rollback requires static validation; rollback creates new version; disable blocks pending effects. Successful result state is exactly DISABLED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -3039,7 +3090,7 @@
       ],
       "source": [
         "D1-v2 CR-09",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3060,8 +3111,8 @@
           "request_id": "demo_request_id",
           "result": {
             "rule_id": "demo_rule_id",
-            "version": 1,
-            "state": "DRAFT",
+            "version": 2,
+            "state": "DISABLED",
             "evaluation": "NOT_EVALUATED"
           },
           "correlation_id": "demo_correlation_id"
@@ -3089,6 +3140,19 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "rule_id": "demo_rule_id",
+              "version": 1,
+              "state": "DRAFT",
+              "evaluation": "NOT_EVALUATED"
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3127,7 +3191,7 @@
       ],
       "source": [
         "D1-v2 CR-09",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3207,7 +3271,7 @@
       ],
       "source": [
         "D1-v2 CR-10",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3289,7 +3353,7 @@
       ],
       "source": [
         "D1-v2 CR-10",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3375,7 +3439,7 @@
       ],
       "source": [
         "D1-v2 CR-10",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3461,7 +3525,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3550,7 +3614,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3639,7 +3703,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3727,7 +3791,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3812,7 +3876,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3899,7 +3963,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -3987,7 +4051,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4069,7 +4133,7 @@
       ],
       "source": [
         "D1-v2 CR-12",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4164,7 +4228,7 @@
       ],
       "source": [
         "D1-v2 CR-12",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4237,7 +4301,7 @@
       "result_schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/error",
       "transaction": "Capability grant/invitation CAS + revocation graph + audit + idempotency",
-      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual.",
+      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Successful result state is exactly REVOKED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -4249,7 +4313,7 @@
       ],
       "source": [
         "D1-v2 CR-12",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4273,8 +4337,8 @@
           "request_id": "demo_request_id",
           "result": {
             "id": "demo_id",
-            "version": 1,
-            "state": "demo_state"
+            "version": 2,
+            "state": "REVOKED"
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -4304,6 +4368,18 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "id": "demo_id",
+              "version": 1,
+              "state": "demo_state"
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4342,7 +4418,7 @@
       ],
       "source": [
         "D1-v2 CR-12",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4422,7 +4498,7 @@
       ],
       "source": [
         "D1-v2 CR-13",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4514,7 +4590,7 @@
       ],
       "source": [
         "D1-v2 CR-13",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4600,7 +4676,7 @@
       ],
       "source": [
         "D1-v2 CR-13",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4687,7 +4763,7 @@
       ],
       "source": [
         "D1-v2 CR-13",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4756,7 +4832,7 @@
       "result_schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. For CREATE_APPROVAL continuation server returns state APPROVAL_REQUIRED, approval_status PENDING, next_action REQUEST_APPROVAL and approval_reference_id. Actor cannot self-approve. A proof challenge and independent approval are distinct records. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. For CREATE_APPROVAL continuation server returns state APPROVAL_REQUIRED, approval_status PENDING, next_action REQUEST_APPROVAL and approval_reference_id. Actor cannot self-approve. A proof challenge and independent approval are distinct records. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE\u2192BOUND\u2192EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -4768,7 +4844,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4849,7 +4925,7 @@
       "result_schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE\u2192BOUND\u2192EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -4861,7 +4937,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -4951,7 +5027,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5038,7 +5114,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5123,7 +5199,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5212,7 +5288,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5297,7 +5373,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5379,7 +5455,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5457,7 +5533,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5543,7 +5619,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5631,7 +5707,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5701,7 +5777,7 @@
       "result_schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/error",
       "transaction": "Profile CAS + projection watermark + audit + idempotency",
-      "semantics": "Private default explicit opt-in; owner from session. Publish only chosen fields/audience. Delete immediately disables visibility, cleanup/release asynchronous if needed; group rights retained. Optional reason_code is bounded enum-policy selector, confirmation_ref selects server-issued single-intent confirmation; server checks applicable requirement. Confirmation never substitutes authentication/capability/step-up. User text/UID cannot select owner. Profile deletion does not delete operational identity; submission deletion targets permitted answer data and correction watermark.",
+      "semantics": "Private default explicit opt-in; owner from session. Publish only chosen fields/audience. Delete immediately disables visibility, cleanup/release asynchronous if needed; group rights retained. Optional reason_code is bounded enum-policy selector, confirmation_ref selects server-issued single-intent confirmation; server checks applicable requirement. Confirmation never substitutes authentication/capability/step-up. User text/UID cannot select owner. Profile deletion does not delete operational identity; submission deletion targets permitted answer data and correction watermark. Successful result state is exactly DELETION_PENDING. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5713,7 +5789,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5731,8 +5807,8 @@
           "request_id": "demo_request_id",
           "result": {
             "profile_id": "demo_profile_id",
-            "version": 1,
-            "state": "PRIVATE",
+            "version": 2,
+            "state": "DELETION_PENDING",
             "fields": {}
           },
           "correlation_id": "demo_correlation_id"
@@ -5757,6 +5833,19 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "schema_negative_result": {
+          "value": {
+            "request_id": "demo_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "demo_correlation_id"
+          },
+          "reason": "pre-state cannot be a successful committed post-state"
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5795,7 +5884,7 @@
       ],
       "source": [
         "D1-v2 CR-15",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5866,7 +5955,7 @@
       "result_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
       "transaction": "bounded read",
-      "semantics": "PROPOSED ASCII lowercase normalization, 3–24 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
+      "semantics": "PROPOSED ASCII lowercase normalization, 3\u201324 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5878,7 +5967,7 @@
       ],
       "source": [
         "D1-v2 CR-16",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -5946,7 +6035,7 @@
       "result_schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error",
       "transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
-      "semantics": "PROPOSED ASCII lowercase normalization, 3–24 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
+      "semantics": "PROPOSED ASCII lowercase normalization, 3\u201324 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5958,7 +6047,7 @@
       ],
       "source": [
         "D1-v2 CR-16",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6030,7 +6119,7 @@
       "result_schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/error",
       "transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
-      "semantics": "PROPOSED ASCII lowercase normalization, 3–24 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
+      "semantics": "PROPOSED ASCII lowercase normalization, 3\u201324 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -6042,7 +6131,7 @@
       ],
       "source": [
         "D1-v2 CR-16",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6128,7 +6217,7 @@
       ],
       "source": [
         "D1-v2 CR-17",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6214,7 +6303,7 @@
       ],
       "source": [
         "D1-v2 CR-17",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6303,7 +6392,7 @@
       ],
       "source": [
         "D1-v2 CR-18",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6397,7 +6486,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6494,7 +6583,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6571,7 +6660,7 @@
       ],
       "source": [
         "D1-v2 CR-01",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6661,7 +6750,7 @@
       ],
       "source": [
         "D1-v2 CR-02",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6738,7 +6827,7 @@
       ],
       "source": [
         "D1-v2 CR-02",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6825,7 +6914,7 @@
       ],
       "source": [
         "D1-v2 CR-03",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6902,7 +6991,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -6991,7 +7080,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7075,7 +7164,7 @@
       ],
       "source": [
         "D1-v2 CR-04",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7164,7 +7253,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7259,7 +7348,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7350,7 +7439,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7441,7 +7530,7 @@
       ],
       "source": [
         "D1-v2 CR-06",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "AUTH-01"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7532,7 +7621,7 @@
       ],
       "source": [
         "D1-v2 CR-08",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7625,7 +7714,7 @@
       ],
       "source": [
         "D1-v2 CR-08",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7712,7 +7801,7 @@
       ],
       "source": [
         "D1-v2 CR-10",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7795,7 +7884,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7880,7 +7969,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -7965,7 +8054,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8050,7 +8139,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8135,7 +8224,7 @@
       ],
       "source": [
         "D1-v2 CR-14",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8222,7 +8311,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8307,7 +8396,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8397,7 +8486,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8486,7 +8575,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8573,7 +8662,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8653,7 +8742,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8733,7 +8822,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -8815,7 +8904,7 @@
       ],
       "source": [
         "D1-v2 CR-11",
-        "U-01…U-11",
+        "U-01\u2026U-11",
         "B-08"
       ],
       "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -9829,7 +9918,7 @@
       "result_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/error",
       "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
-      "semantics": "Read own challenge/proof metadata only, without factor/proof secret. Authority clock and epoch invalidate display; status never authorizes mutation. Consumed same-intent result visibility rechecked. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
+      "semantics": "Read own challenge/proof metadata only, without factor/proof secret. Authority clock and epoch invalidate display; status never authorizes mutation. Consumed same-intent result visibility rechecked. Authoritative proof lifecycle ACTIVE\u2192BOUND\u2192EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9930,7 +10019,7 @@
       "result_schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/error",
       "transaction": "OwnershipTransfer CAS + tenant owner/ownership epoch + revocation of prior ownership-derived chain + pending invitations cancellation + audit + idempotency atomically. Binding transfer separate.",
-      "semantics": "Confirmed addressed recipient session only; fresh proof binds transfer acceptance intent. Recheck source owner current epoch, recipient identity, independent approval and immutable target tenant. CAS transfer PENDING_ACCEPTANCE→COMPLETED; atomically owner reference+ownership epoch increment+prior owner derived capability invalidation+pending invitation cancellation+audit+idempotency. Other independently held grants keep independent authority. On conflict no ownership change. Binding transfer remains separate CR01 operation and Telegram outcome.",
+      "semantics": "Confirmed addressed recipient session only; fresh proof binds transfer acceptance intent. Recheck source owner current epoch, recipient identity, independent approval and immutable target tenant. CAS transfer PENDING_ACCEPTANCE\u2192COMPLETED; atomically owner reference+ownership epoch increment+prior owner derived capability invalidation+pending invitation cancellation+audit+idempotency. Other independently held grants keep independent authority. On conflict no ownership change. Binding transfer remains separate CR01 operation and Telegram outcome.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",

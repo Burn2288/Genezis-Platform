@@ -71,11 +71,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "STAGED",
-                "ACTIVE",
-                "DISABLED"
-              ]
+              "const": "DISABLED"
             },
             "operation_id": {
               "type": "string",

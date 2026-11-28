@@ -88,11 +88,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "GRANTED",
-                "REVOKED",
-                "EXPIRED"
-              ]
+              "const": "REVOKED"
             },
             "operation_id": {
               "type": "string",
