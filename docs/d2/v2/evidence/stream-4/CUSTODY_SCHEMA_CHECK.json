@@ -1,0 +1,46 @@
+{
+  "scope": "DOCUMENT_SCHEMA_ONLY",
+  "runtime": "NOT_RUN",
+  "notes": "Synthetic shapes only. No signature verification, encryption, provider call or transaction execution. Root rerun after final fields.",
+  "results": [
+    {
+      "schema": "CustodyIntakeAdmission",
+      "positive": "VALID",
+      "unknown_field": "REJECTED"
+    },
+    {
+      "case": "SEALED null receipt",
+      "result": "REJECTED"
+    },
+    {
+      "schema": "CustodyObject",
+      "positive": "VALID",
+      "unknown_field": "REJECTED"
+    },
+    {
+      "schema": "CustodyReceipt",
+      "positive": "VALID",
+      "unknown_field": "REJECTED"
+    },
+    {
+      "case": "CONSUMED missing binding",
+      "result": "REJECTED"
+    },
+    {
+      "schema": "WrappedKeyMaterial",
+      "positive_shape": "VALID"
+    },
+    {
+      "case": "short wrapped DEK",
+      "result": "REJECTED"
+    },
+    {
+      "schema": "CustodyHead",
+      "positive_shape": "VALID"
+    },
+    {
+      "schema": "ExternalNonceReservation",
+      "positive_shape": "VALID"
+    }
+  ]
+}

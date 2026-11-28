@@ -29,7 +29,8 @@ Config examples revised for manifest2, versioned secret references and auth star
   ],
   "webauthn_rp_id": "127.0.0.1",
   "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
-  "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+  "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1",
+  "custody_connection_descriptor_ref": "file:///synthetic_custody_connection?version=1"
 }
 ```
 
@@ -42,3 +43,9 @@ CE operational continuation: OPERATIONAL_STORAGE.md and OPERATIONAL_INVENTORY.js
 S3 retry alignment: RETRY-BOUNDED-1 accepted under chief delegation,8 total attempts, exponential1 cap300 full jitter with provider retry_after floor. Replaced config fixed array and max5. Static profile values checked by consts. UNKNOWN remains reconciliation-only; scheduled jitter/deadline/current auth rechecked. S3 must persist chosen next_eligible_at and count initial attempt in total8.
 
 Current chief correction supersedes prior eight/full-jitter delta: RETRY-INDEXED-1 default5 total attempts, hard10, exact[1,5,30,120,600], saturating600 after fifth retry, provider floor and no UNKNOWN retry. Sources read: chief5b85af8 decision registry and S3 766a681 §10; S3 previous wording is a synchronization delta, not current authority. Schema default5/bounds1..10 and fixed array validated;5/10 pass11 fails.
+
+Final operational crossreview: explicit install --installer-db-ref and postREADY --maintenance-db-ref with signed1h source descriptor outside runtime digest; permission activation/revoke and provenance checked. External CUSTODY-LEDGER-1 independent DB head/entry/checkpoint with strict schemas, CAS, durable writer, bounded retention and restore fence added. Machine inventory13 record types. CustodyHead positive fixture passes;version0 rejected. No payload secrets/runtime/publish.
+
+Final machine inventory has9 application tables,3 separate custody tables and3 external descriptor/checkpoint types. Original command tables updated directly with full input flags. Independent custody nonce authority and runtime connection survive application restore/installer disable.
+
+Critical dynamic-key closure: WrappedKeyMaterial independent custody store uses mounted static WRAP_ONLY KEK, external nonce reserve before AES-GCM wrap, SEALED material before product activation, no writable mount or DEK file. Product restore retires DEKs only; root KEK continues KEY_WRAP under independent nonce authority. Schema positive wrapped material passes; short ciphertext rejected. Inventory16 record types.

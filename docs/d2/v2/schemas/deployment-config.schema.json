@@ -178,6 +178,10 @@
         120,
         600
       ]
+    },
+    "custody_connection_descriptor_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
     }
   },
   "required": [
@@ -194,7 +198,8 @@
     "allowed_browser_origins",
     "webauthn_rp_id",
     "trusted_issuer_registry_ref",
-    "trusted_reviewer_registry_ref"
+    "trusted_reviewer_registry_ref",
+    "custody_connection_descriptor_ref"
   ],
   "allOf": [
     {

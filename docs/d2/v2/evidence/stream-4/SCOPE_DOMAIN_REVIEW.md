@@ -1,2 +1,9 @@
-# Distinct scope domains
-Subject766a6815221946a8b942e68df367a34b4c38bfc7; rechecked from07595d0. S4-SCOPE-01 P1 OPEN: automation_window.entity.schema.json#/properties/scope_kind permits TENANT/GLOBAL_OWNER. Normative AutomationWindow is tenant-contained rate-budget domain TENANT/RESOURCE and requires resource_id-derived scope_id for RESOURCE. AuthorityScope is separate TENANT/GLOBAL_OWNER identity/data authority. Sharing the property name cannot share these enums. A RESOURCE automation-window row must validate, GLOBAL_OWNER budget row must fail, while an actual global-owner privacy ACK remains valid. Align schema/DDL/dictionary/IP/fixtures without weakening either domain.
+# Distinct scope domains — current review
+
+Subject S3 `7acb11f7b73805eaa06f368495461db70f12c4cb`. This review supersedes earlier OPEN scope status from766a681/07595d0.
+
+**S4-SCOPE-01 CLOSED_DOCUMENTARY.** automation_window.entity.scope_kind now has exactly RESOURCE/TENANT; privacy_store_ack.scope_kind retains TENANT/GLOBAL_OWNER. Full-instance Draft202012Validator checks passed for RESOURCE and TENANT accounting rows and GLOBAL_OWNER privacy ACK. Full GLOBAL_OWNER accounting and RESOURCE privacy instances rejected. §09 defines trusted corresponding scope_id and mandatory accounting tenant. Scope domain typing is closed without broadening authority enum. Future foreign-resource SQL/port enforcement remains runtime NOT_RUN.
+
+**S4-RETRY-01 CLOSED_DOCUMENTARY_PROPAGATION.** Exact §10 line35 now selects5 total attempts/default,hard10, delays[1,5,30,120,600],retry ordinal1, saturated tail,provider retry_after lower bound,deadline upper bound,current authority and proven-unsent gate. §09 final retry clauses agree. Earlier8/jitter variant absent from current §10. Finite arithmetic controls: total5 admits initial+4 retries with delays1,5,30,120; total10 admits initial+9 retries with indices1..5 then600 tail; retry_after300 at retry2 gives300 rather than5; deadline before due blocks retry; UNKNOWN never schedules resend. These are specification/arithmetic checks,not delivery runtime.
+
+Method: exact committed schemas/prose,complete synthetic entity instances,FormatChecker. A synthetic manifest digest was generated as64hex to satisfy existing schema; no real identity or deployment value used. No manifest edit/publication.
