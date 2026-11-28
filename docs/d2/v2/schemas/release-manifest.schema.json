@@ -81,6 +81,10 @@
     "vendor_lock_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "phase0_checksum": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "required": [
@@ -97,6 +101,7 @@
     "toolchain_revision",
     "built_at",
     "files",
-    "vendor_lock_sha256"
+    "vendor_lock_sha256",
+    "phase0_checksum"
   ]
 }

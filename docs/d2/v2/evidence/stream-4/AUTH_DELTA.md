@@ -1,7 +1,7 @@
-# Current auth integration delta — S3 a1213d1
+# Current AUTH delta — 766a681 and CE-R1-AUTH-01/02
 
-This replaces the earlier four-route proposal. Public additions exactly CR-02.bootstrap.session.establish.v1, CR-14.bootstrap.admit.v1, CR-14.assurance.recovery.authorization.read.v1. Matrix122 = baseline119 + these3; other5 nonauth additions remain S3 integration for canonical127.
+Current S3 activation FIRST_OWNER branch of CR-01.binding.activate.v1 and WEBAUTHN-NETWORK-1 options/raw-response DTOs now exist; own12 reflects actual writer/branches. FIRST_OWNER uses Tenant.version CAS, local receipt and owner grant/session promotion, no Telegram effect.
 
-Internal nomination/control-review signed receipts feed bootstrap.admit; no four new public bootstrap endpoints. Restricted GLOBAL_OWNER session from trusted provider receipt; public selector GLOBAL_OWNER{} and server AuthorityScope GLOBAL_OWNER{owner_subject_id}. Permit ISSUED one-use only FIRST_FACTOR. Existing enrollment.begin discriminant FIRST_FACTOR{bootstrap_permit_id}/ADDITIONAL{proof selector}/RECOVERY{recovery_authorization_id}; FactorEnrollment PENDING→VERIFIED/EXPIRED/REVOKED. Recovery authorization is separate durable one-use record after two independent reviews.
+Remaining selected CE-R1-AUTH-02 integration: INVITED_FIRST_FACTOR{invited_enrollment_permit_id} for zero-factor addressed Admin/Moderator/owner-transfer recipient in ACTIVE tenant. Add typed one-use permit store and issuer/read/writer/status mapping; TTL<=300 and upstream expiry; parent invitation/transfer/address/audience/issuer epochs/revoke checked at issuance, begin and completion. No privilege until existing guarded acceptance with new fresh proof and applicable approval. Current766 enrollment schema has no INVITED discriminant; marked S4-R1-INVITED-01 OPEN.
 
-StepUpProof LOCAL_MUTATION{mutation_receipt_id} XOR EXTERNAL_OPERATION{operation_id}; Operation carries receipt link. Local publish proof bind+receipt+policy CAS atomic; no external Operation. Project activation existing coordinator requires fresh first-factor proof after control admission. No enrollment proof cycle.
+AuthorityScope TENANT/GLOBAL_OWNER is distinct from AutomationWindow TENANT/RESOURCE. Bootstrap one nominee+ONE independent reviewer; lost-all recovery TWO independent reviewers. No new public routes invented by this delta.

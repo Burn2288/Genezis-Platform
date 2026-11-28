@@ -62,7 +62,9 @@
         "RULE_RECURSION_BLOCKED",
         "RULE_DISABLED",
         "RESTORE_WATERMARK_UNAVAILABLE",
-        "OPERATION_SUCCEEDED"
+        "OPERATION_SUCCEEDED",
+        "RESTORE_LOCKED",
+        "CRYPTO_NONCE_ALLOCATION_FAILED"
       ]
     },
     "config_version": {
