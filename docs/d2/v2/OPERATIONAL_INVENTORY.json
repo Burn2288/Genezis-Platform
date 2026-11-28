@@ -2265,5 +2265,19 @@
       "meaning": "local signed external head projection only; no nonce allocation",
       "topology": "same application PostgreSQL restricted custody schema"
     }
-  ]
+  ],
+  "custody_candidate_retention": {
+    "decision_sha": "5ab1c8abdded9347c9df9afc81d1693b2ea48848",
+    "decision": "CE-R1-CUSTODY-01",
+    "candidate_validity_max_seconds": 300,
+    "receipt_expiry": "min(publication+300,intake_expiry)",
+    "purge_trigger": "min(terminal_invalidation,candidate_expiry)",
+    "scan_max_seconds": 60,
+    "hard_live_candidate_expiry_bound_seconds_from_created": 360,
+    "active_excluded": true,
+    "nonsecret_tombstones_min_days": 37,
+    "encrypted_backup_days": 30,
+    "restore": "current denial before any use; no resurrection",
+    "external_journal": "independent key/ciphertext/backup/unresolved horizon"
+  }
 }
