@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
-      "bytes": 29710,
-      "sha256": "f56a219ff8a763074315f698b853ce15b613f30d85658a33f363bd18c0651a63"
+      "bytes": 30611,
+      "sha256": "ca8279437a3ac0db01a15b427e37cf4437fb3ef097a1895e6ceb157558865c1e"
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 8030,
-      "sha256": "aca9a352f9faf1e3de6d74e3276ed0346a30bf7b54c529af52d91d602de9dbaa"
+      "bytes": 8969,
+      "sha256": "b0159163d101facbea89c5625e3c3dc6d64e9bab870341ac00d58b14c87d0964"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
@@ -39,6 +39,11 @@
       "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
       "bytes": 3199,
       "sha256": "99c70098a53970f9e22bc4227b58adf5846a9e5f2ef0037e324f553dd4948d26"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",
+      "bytes": 2446,
+      "sha256": "2b8d626c7c44f4dc82d59944ee82bb6aac775500c15874983be17e562b140177"
     }
   ]
 }
