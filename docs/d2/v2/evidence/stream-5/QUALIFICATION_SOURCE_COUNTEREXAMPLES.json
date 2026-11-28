@@ -1,0 +1,38 @@
+{
+  "status": "INTERMEDIATE_SOURCE_PINNED",
+  "cases": [
+    {
+      "id": "Q-SOURCE-RESOURCE-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "CONCRETE_DOCUMENTED_PRODUCER_GAP_REQUIRES_OWNER_STREAM_REVIEW",
+      "primary_norm": "FC-BYOB-RESOURCE/O-01 multiple confirmed resources per tenant",
+      "bounded_witness": {
+        "prestate": "A current ACTIVE tenant with one initial Community/resource; Owner/Admin wants to add another verified Telegram group. No preseeded second resource.",
+        "required_result": "New same-tenant Resource with server-generated ID, verified kind/provider_chat_id and independent control; safe input/output IDs must let binding custody/stage continue.",
+        "observed_contracts": [
+          "COMMAND_CATALOG has only CR-01.resource.update.v1 for resource/public admission; input intents CONFIGURE/PROTECTION_START/PROTECTION_STOP operate an existing resource.",
+          "IP-resource.write.v1 coordinator.allowed_actions contains only CR-01.resource.update.v1; root_commands empty, producer_ports generic MOD06 ingress/scheduler.",
+          "Resource has exactly ST-122 ACTIVE->ACTIVE, not creation.",
+          "binding.stage input requires resource_id and custody_receipt_id; custody.intake requires resource scope/control before token verification.",
+          "project.create GLOBAL_OWNER name-only creates a new STAGED tenant and initial Community/Resource, not a second resource in an existing tenant."
+        ],
+        "inference_boundary": "These selected Registry/typed-owner/state contracts do not provide the documented legal second-resource creation step. Not a runtime or universal code absence claim; source may be corrected by an exact existing producer if one is supplied."
+      },
+      "fix_required": "S3 select and register exact protected resource admission input/coordinator/action/state+server getChat/control source, same-tenant uniqueness/FKs/receipt/CAS and safe resource ID projection; S2 wire its reachable add-resource entry. No new route is invented by S5.",
+      "exact_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-resource.write.v1/coordinator",
+        "STATE_TRANSITIONS.csv#ST-122",
+        "schemas/CR-01.resource.update.v1.schema.json#/$defs/request/properties/input",
+        "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request/properties/input",
+        "schemas/CR-01.project.create.v1.schema.json#/$defs/request"
+      ],
+      "runtime": "NOT_RUN",
+      "related_features": [
+        "FC-BYOB-RESOURCE",
+        "FC-BYOB-BIND",
+        "FC-BYOB-CUSTODY",
+        "FC-BYOB-TRANSFER"
+      ]
+    }
+  ]
+}

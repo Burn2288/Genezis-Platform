@@ -1,0 +1,201 @@
+{
+  "status": "PERSONAL_REVIEW_IN_PROGRESS",
+  "not_a_mechanical_join_verdict": true,
+  "rows": [
+    {
+      "feature_id": "FC-BYOB-VERIFY-OWNER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 requires resource-control evidence independent of token knowledge; O-05 scoped roles do not arise from profile/public identity.",
+      "actor_assurance": "Nominated verified GLOBAL_OWNER subject, own restricted session; one distinct authorized phishing-resistant control reviewer. FIRST_FACTOR has no circular step-up. Independent approval and newly enrolled factor precede owner activation.",
+      "reachable_input": "bootstrap.session.establish -> STAGED project -> bootstrap.admit FIRST_OWNER -> enrollment.begin FIRST_FACTOR -> factor.enroll -> assurance evaluate/establish plus independent approval -> binding.activate FIRST_OWNER. Browser WebAuthn raw response producer is explicit.",
+      "exact_producer": "COORD-first-owner.activate; first-owner branch consumes current nomination/permit lineage, verified enrollment/factor, proof and approval. BINDING branch is separate; token/getMe is not first-owner proof.",
+      "authoritative_storage": "bootstrap_nomination.prospective_project_id/subject/audience; bootstrap_permit; factor_enrollment.admission_kind/permit_id; factor_registration.state; tenant.owner_subject_id/state/version; capability_grant; session.state/epoch; mutation_receipt and proof.binding_kind/reference.",
+      "state_TX_outcome": "ST183/109/101/77/78 lead to ST218/219/220 one UOW: tenant ACTIVE, first CapabilityGrant ACTIVEv1, Session ACTIVE/version increment, immutable receipt/proof LOCAL_MUTATION. No BotBinding or provider effect.",
+      "read_projection": "project.read only after ACTIVE visibility; assurance.read own enrollment/proof status before it. A restricted bootstrap session cannot read tenant content.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Nominated subject+one independent reviewer reaches factor then FIRST_OWNER; token-only/wrong audience/second self-review returns denial and zero active grants.",
+        "STANDARD": "Concurrent FIRST_OWNER attempts produce one grant/session promotion and one receipt; fail before commit rolls back all5 changes; same-key replay never renews proof.",
+        "HIGH_PRODUCTION": "Restart/restore stale nomination/approval/epochs cannot activate owner; fresh current independent sources required; no installation credential can stand in for OP identity."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Exact first-session to activation path",
+        "COMMAND_CATALOG.json#CR-02.bootstrap.session.establish.v1",
+        "COMMAND_CATALOG.json#CR-14.bootstrap.admit.v1",
+        "COMMAND_CATALOG.json#CR-14.assurance.factor.enrollment.begin.v1",
+        "COMMAND_CATALOG.json#CR-01.binding.activate.v1",
+        "STATE_TRANSITIONS.csv#ST-218;ST-219;ST-220"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-BIND",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 one bot has at most one simultaneously ACTIVE tenant binding; independent target-resource control is required.",
+      "actor_assurance": "Current tenant Owner/Admin with binding.manage, fresh intent proof and applicable independent approval; restricted bootstrap session denied custody intake.",
+      "reachable_input": "SETUP secure input -> custody.intake/status -> READY receipt -> binding.stage -> rights refresh -> binding.activate BINDING. Resource selector must denote an admitted current resource; it cannot create authority.",
+      "exact_producer": "MOD03 SECRET_INTAKE/typed prepare/T0/T1 produces scoped receipt. Binding coordinator resolves safe receipt, exact PUBLISHED verification phase, bot identity and current resource rights before consume.",
+      "authoritative_storage": "custody_receipt.state/actor/audience/resource/purpose/epochs/credential; bot_binding.provider_bot_id/state; binding_resource.rights_snapshot/observed_at; active_bot_once partial unique(provider_bot_id) WHERE ACTIVE.",
+      "state_TX_outcome": "ST001 creates STAGED via atomic receipt consume+binding links; ST002 CAS ACTIVE after current rights/control. Failed final commit has neither consume nor ACTIVE binding; external seal allocation remains burned.",
+      "read_projection": "binding.read/list and diagnostics report per-resource current checks; SQL VERIFIED alone is not receipt_usable READY or binding ACTIVE.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Same verified bot cannot be ACTIVE in two tenants; wrong receipt actor/resource/purpose denied with no binding mutation.",
+        "STANDARD": "Race two activation/stage consumers under active_bot_once and receipt CAS; at most one active owner scope and one consume; expired read never green.",
+        "HIGH_PRODUCTION": "Crash after external seal/T0/T1 or during transfer cannot bypass PUBLISHED/head barrier; restore and old callback epochs keep inactive work fenced."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-RESOURCE-01: documented producer for an additional/first Telegram Resource is not reachable from the published resource writer action set; setup cannot assume seeded Resource rows."
+      ],
+      "source_refs": [
+        "BYOB_CUSTODY.md#Registry and secret boundary",
+        "BYOB_CUSTODY.md#Receipt use and current status",
+        "09_DATA.md#active_bot_once",
+        "STATE_TRANSITIONS.csv#ST-001;ST-002",
+        "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request/properties/input"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-RESOURCE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 multiple confirmed resources in one tenant, current rights separate per resource.",
+      "actor_assurance": "binding.manage owner/admin and scoped resource authority; settings CONFIGURE requires fresh proof and shared Community.version. An external chat ID or client Resource.id is not permission.",
+      "reachable_input": "UI SETUP resources Add/Check exists in journey, but the only public resource child is resource.update requiring an already ACTIVE resource. binding.stage and custody.intake also require existing resource_id.",
+      "exact_producer": "IP-resource.write.v1 has getChat.type/id sources but COORD-resource allowed_actions only CR-01.resource.update.v1; no create action or actual ABSENT->ACTIVE transition. Generic verified-ingress/scheduler text does not identify a typed new-resource admission.",
+      "authoritative_storage": "resource.tenant_id/community_id/kind/provider_chat_id/name/state; binding_resource binding/resource FK and rights_snapshot/observed_at. Same-tenant keys exist, but they do not produce a missing Resource.",
+      "state_TX_outcome": "ST122 ACTIVE->ACTIVE configuration exists; no resource create lifecycle/unique admitted-control receipt is selected for second Telegram resource. Community initialization prose creates an initial pair, not an explicit multiple-resource user entry.",
+      "read_projection": "binding.list/read returns safe assignment and separate resource rights only for existing rows; cannot prove new-resource reachability.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "From one tenant with initial resource, owner can add second verified Telegram group and read two distinct current snapshots; currently blocked by missing producer.",
+        "STANDARD": "Foreign chat/current-rights mismatch must leave both existing resource and binding links unchanged; independent resource failure does not mark all resources unhealthy.",
+        "HIGH_PRODUCTION": "Race detach/control revocation/refresh and restart; old resource generations cannot restore rights or route effects."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-RESOURCE-01: missing exact input/coordinator/action/transition for admitting another Telegram Resource; no new route is invented by S5."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#operations CR-01.resource.update.v1",
+        "INTERNAL_PROTOCOLS.json#IP-resource.write.v1/coordinator",
+        "STATE_TRANSITIONS.csv#ST-122",
+        "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request/properties/input",
+        "09_DATA.md#resource;binding_resource"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-CUSTODY",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 secret is private write-only intake; Browser/audit/diagnostics expose safe references/status, never reusable token/ciphertext/key.",
+      "actor_assurance": "Current scoped Owner/Admin binding.manage, CSRF/session/Origin, control evidence, bound proof/applicable approval; getMe verifies identity only. Custodian SERVICE_POLICY admission is independent signed operational authority.",
+      "reachable_input": "Registry canonical CR-01.custody.intake.v1/status.v1, SECRET_INTAKE decoder -> server sealed_handler_input. Source S4 expressly retires separate /v2/custody/bot-credentials adapter route and PROCESS_LOST design.",
+      "exact_producer": "MOD03 -> custody.prepare.admit -> external ReserveNonce/Encrypt/Seal -> local T0 actual admission receipt/proof bind -> fenced getMe -> fresh T1 verified phase seal -> SQL publish -> external PUBLISHED confirmation. No SQL lock spans external call.",
+      "authoritative_storage": "Same restricted application PG four product records custody_intake/sealed_credential/custody_receipt/custody_nonce_counter, external journal/PrepareCase/PreparePhase current authority. Keyed MAC/version, original_request_id locator, validation_attempts/fencing, attestation and phase refs persist; no raw preimage.",
+      "state_TX_outcome": "T0 PENDING_VALIDATION commits ciphertext+MAC+receipt+LOCAL_MUTATION before I/O. Retry resumes encrypted payload <=5 attempts while bound proof current; T1 VERIFIED/STAGED/ISSUED has no second consume. READY requires confirmed PUBLISHED exact phase/head, not SQL state alone. Candidate<=300s, scan<=60s, hard purge<=created+360s; ACTIVE excluded.",
+      "read_projection": "Own status by original_request_id/receipt returns state/version/readiness only, no secret resolve. Foreign hidden ID NOT_FOUND; expired authority prevents use, not necessarily safe status read.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Canonical Registry intake validates synthetic body bounds/auth before provider, commits proof at T0, and exposes no usable receipt before PUBLISHED T1; no raw token in any normal DTO/log.",
+        "STANDARD": "Restart pending ciphertext resumes same intent/MAC/proof/fence; <=5 getMe attempts; different token conflicts; two stage/rotate consumers one winner; purge300/60/360 exercised without active-key deletion.",
+        "HIGH_PRODUCTION": "Restore appDB cannot roll external journal/nonce/key/revocation head back; stale phase or missing retained material denies decryption/consume. Fault at every seal/SQL/publish boundary burns allocation and keeps safe not-ready status."
+      },
+      "concrete_gaps": [
+        "Dependency Q-SOURCE-RESOURCE-01 for real setup resource admission. Existing levels still describe obsolete separate-payload-DB/AD-BYOB/attach/PROCESS_LOST topology and require rewrite, not source contract emulation. S4 pinned3bced remaining markers need disposition against later S3/T1 fixes."
+      ],
+      "source_refs": [
+        "BYOB_CUSTODY.md",
+        "BYOB_STORAGE.md",
+        "09_DATA.md#CE-R1-16",
+        "schemas/custody-preparation-continuation.schema.json",
+        "schemas/custody-prepare-port.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-custody-intake.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-ROTATE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 changing secret fences old callbacks and queued effects; local revoke does not prove remote provider token invalidation.",
+      "actor_assurance": "Current owner/admin, separate fresh ROTATE custody-intake proof and final binding.rotate proof with applicable approval; exact expected binding/credential epochs and same bot required.",
+      "reachable_input": "Secure input ROTATE -> own custody status READY -> binding.rotate -> binding.read/operation.read. No browser credential_ref or token in rotate DTO.",
+      "exact_producer": "MOD03 scoped receipt issuer and binding coordinator; T1 verifier bot must equal current bot. Receipt consumption and new credential activation occur with old credential local revoke.",
+      "authoritative_storage": "bot_binding.credential_epoch/binding_epoch/version/secret_ref; sealed_credential state/payload version; custody_receipt purpose ROTATE/binding/version/expiry; outbox/Operation old epochs.",
+      "state_TX_outcome": "ST003 ACTIVE->ACTIVE CAS and version+1; one TX switches credential, consumes receipt, revokes old local material, records immutable receipt and epoch fence. Remote cleanup remains separate evidence/UNKNOWN.",
+      "read_projection": "binding.read current rights/epochs and safe diagnostics; operation.read distinguishes possible-send uncertainty from successful local credential switch.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Same bot current scoped receipt rotates once; wrong bot/expired receipt leaves prior ACTIVE credential and version untouched.",
+        "STANDARD": "Old callback/queued intent cannot use prior epoch after commit; same-key visible receipt adds no second epoch; two concurrent rotations one CAS winner.",
+        "HIGH_PRODUCTION": "Lease/send/rotation/restart/restore interleavings never resend UNKNOWN or resolve revoked material; remote provider invalidation remains typed evidence gate."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-01.binding.rotate.v1",
+        "STATE_TRANSITIONS.csv#ST-003",
+        "BYOB_CUSTODY.md#Receipt use and current status",
+        "09_DATA.md#sealed_credential;bot_binding"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-DISCONNECT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 disconnect revokes local binding and new effects; previously possible external effects are reconciled honestly.",
+      "actor_assurance": "binding.manage with current proof/applicable approval, actor scope and binding version. Operation reconciliation requires current operation.manage visibility, not a resurrected binding token.",
+      "reachable_input": "SETUP Disconnect -> protected confirmation -> diagnostics/operation.read; UNKNOWN reconcile schedules read-back, not mutation replay.",
+      "exact_producer": "binding.disconnect updates local fence; MOD03 worker checks latest epoch before provably unsent effect. CR10 operation.reconcile closes only on exact current readback/evidence.",
+      "authoritative_storage": "bot_binding.state/binding_epoch/version; dependent sessions/pending intents/outbox Operation state and immutable evidence refs.",
+      "state_TX_outcome": "ST006 ACTIVE|DEGRADED->DISABLED, epoch++, pending cancellation. Possibly-sent attempt stays UNKNOWN; ST051 CONFIRMED or ST052 FAILED requires evidence, not a timeout assumption.",
+      "read_projection": "Success result DISABLED/version+1 for local binding; external status separate. No green membership/removal state from local-only success.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Disconnect returns canonical DISABLED and blocks every new authorized effect under old epoch.",
+        "STANDARD": "Provably unsent attempt cancels; possible prior send remains UNKNOWN until exact reconcile. Same-key disconnect no second increment.",
+        "HIGH_PRODUCTION": "Disconnect races leased send/restart/app restore: no stale-epoch resend; evidence distinguishes achieved external state from authorship of a particular effect."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-01.binding.disconnect.v1",
+        "COMMAND_CATALOG.json#CR-10.operation.reconcile.v1",
+        "STATE_TRANSITIONS.csv#ST-006;ST-051;ST-052"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-TRANSFER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-01 binding transfer verifies authority in both tenant scopes and never leaves simultaneous active routing.",
+      "actor_assurance": "Source and target binding.manage authority, fresh proof and independently approved transfer. This is bot-binding movement, not project OwnerTransfer/invited-first-factor enrollment.",
+      "reachable_input": "SETUP Transfer -> assurance -> binding.transfer -> target verification -> separate binding.activate BINDING; existing target resource/admission dependency remains explicit.",
+      "exact_producer": "Binding transfer coordinator disables source before exposing target STAGED. Target activation has its own current target control and rights checks; no automatic ACTIVE target.",
+      "authoritative_storage": "Source bot_binding state/version/epoch; new target bot_binding ID/version1; safe result binding_id and source_version. active_bot_once prevents dual ACTIVE bot routing.",
+      "state_TX_outcome": "ST110 source ACTIVE|DEGRADED->DISABLED plus new target STAGED in same TX. Source_version=old+1; target version1 is not the source CAS version. Later ST002 target activation separate.",
+      "read_projection": "Result identifies target staged binding and source_version; each scope reads only its safe current projection. Old source queued effects are fenced.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Successful transfer yields source DISABLED+epoch increment and target STAGEDv1; no ACTIVE overlap.",
+        "STANDARD": "Wrong target authority/withdrawn approval/CAS conflict leaves source unchanged; same-key replay produces no second target.",
+        "HIGH_PRODUCTION": "Transfer/rotation/disconnect/restore races preserve unique ACTIVE routing and UNKNOWN semantics. Project-owner invited enrollment is tested under auth/team scope, not used as a binding-transfer substitute."
+      },
+      "concrete_gaps": [
+        "Existing level criteria conflate project OwnerTransfer invited enrollment with bot-binding transfer; remove that conflation. Additional target Resource admission depends Q-SOURCE-RESOURCE-01."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-01.binding.transfer.v1",
+        "STATE_TRANSITIONS.csv#ST-110",
+        "09_DATA.md#active_bot_once",
+        "schemas/CR-01.binding.transfer.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    }
+  ]
+}

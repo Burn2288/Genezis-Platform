@@ -1,0 +1,8 @@
+"""Extract exact resource-admission evidence; no global absence/runtime verdict."""
+import argparse,csv,hashlib,json
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+ops=json.loads((a.root/'COMMAND_CATALOG.json').read_text())['operations'];ips=json.loads((a.root/'INTERNAL_PROTOCOLS.json').read_text())['protocols'];states=list(csv.DictReader((a.root/'STATE_TRANSITIONS.csv').open()))
+files=['COMMAND_CATALOG.json','INTERNAL_PROTOCOLS.json','STATE_TRANSITIONS.csv','schemas/CR-01.resource.update.v1.schema.json','schemas/CR-01.binding.stage.v1.schema.json','schemas/CR-01.project.create.v1.schema.json']
+result={'source_sha':a.source_sha,'scope':'Exact selected resource Registry/protocol/action/state evidence, not universal code absence or execution','public_resource_children':[{'pointer':'COMMAND_CATALOG.json#/operations/'+str(i),'value':o}for i,o in enumerate(ops)if'resource'in o['id']or o['id']=='CR-01.project.create.v1'],'resource_writer':[{'pointer':'INTERNAL_PROTOCOLS.json#/protocols/'+str(i),'value':o}for i,o in enumerate(ips)if o['entity']=='resource'],'resource_transitions':[{'csv_row':i+2,'value':o}for i,o in enumerate(states)if o['machine']=='Resource'],'request_inputs':{name:json.loads((a.root/name).read_text())['$defs']['request']['properties'].get('input')for name in files if name.startswith('schemas/')},'source_sha256':{name:hashlib.sha256((a.root/name).read_bytes()).hexdigest()for name in files},'runtime':'NOT_RUN'}
+a.output.write_text(json.dumps(result,indent=2)+'\n')

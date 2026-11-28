@@ -1,0 +1,627 @@
+{
+  "source_sha": "c55cb121874dada67395185891c8d0127f53704d",
+  "scope": "Exact selected resource Registry/protocol/action/state evidence, not universal code absence or execution",
+  "public_resource_children": [
+    {
+      "pointer": "COMMAND_CATALOG.json#/operations/0",
+      "value": {
+        "id": "CR-01.project.create.v1",
+        "family": "CR-01",
+        "kind": "mutation",
+        "transport": {
+          "method": "POST",
+          "path": "/v2/contracts/CR-01.project.create.v1",
+          "content_type": "application/json",
+          "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+          "headers": {
+            "X-Contract-Manifest": "2",
+            "Content-Type": "application/json"
+          }
+        },
+        "owner": "MOD-01",
+        "capability": "project.create",
+        "assurance": "SESSION_WITH_SIGNED_BOOTSTRAP_NOMINATION",
+        "allowed_state": "CURRENT",
+        "request_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/error",
+        "transaction": "Nomination CAS NOMINATED\u2192PROJECT_STAGED + STAGED Tenant using prospective ID + provisional ownership metadata + audit+receipt; no active owner grant or outbox effect",
+        "semantics": "BOOTSTRAP_RESTRICTED session resolves active signed bootstrap_nomination whose nominated subject/audience matches. Resolve prospective_project_id from persisted signed claims, never client authority. Create STAGED tenant/project once and mark nomination PROJECT_STAGED in one transaction. No ACTIVE owner CapabilityGrant, tenant-content read, bot effect or StepUpProof is issued by preparation. Ordinary session path also creates staged project only under project.create capability; owner activation later requires first ACTIVE factor, fresh proof and independent review/approval. No owner-decision wait remains.",
+        "errors": [
+          "INVALID_REQUEST",
+          "UNAUTHENTICATED",
+          "NOT_FOUND",
+          "FORBIDDEN",
+          "VERSION_CONFLICT",
+          "INVALID_STATE",
+          "TEMPORARILY_UNAVAILABLE"
+        ],
+        "source": [
+          "D1-v2 CR-01",
+          "U-01\u2026U-11",
+          "B-08",
+          "ea3167e7b4751532341fb3df81c72e1861ae2130 correction delegated decision"
+        ],
+        "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+        "examples": {
+          "valid_request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "GLOBAL_OWNER"
+            },
+            "input": {
+              "name": "demo_name"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "valid_result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "id": "demo_id",
+              "version": 1,
+              "state": "STAGED"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "valid_error": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "schema_invalid": {
+            "value": {
+              "unexpected": true
+            },
+            "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+          },
+          "semantic_negative": {
+            "request": {
+              "request_id": "demo_request_id",
+              "scope": {
+                "kind": "GLOBAL_OWNER"
+              },
+              "input": {
+                "name": "demo_name"
+              },
+              "idempotency_key": "demo_idempotency_key",
+              "expected_version": 1
+            },
+            "precondition": "actor lacks capability project.create or does not satisfy selected admission authority",
+            "expected_error": "FORBIDDEN",
+            "expected_effect_count": 0,
+            "runtime_status": "NOT_RUN"
+          }
+        },
+        "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
+        "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+        "pagination": null,
+        "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+        "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+        "postcondition": {
+          "audit_id": "CONT-SEM-08",
+          "fresh_result_state": {
+            "type": "string",
+            "const": "STAGED"
+          },
+          "version_class": "CREATE_OR_ISSUE",
+          "version_field": "version",
+          "fresh_commit_rule": "New aggregate version=1; expected_version=1 is absent-object sentinel. Existing idempotent create/deduplicated start returns original authorized aggregate version, no increment. Ancillary existing aggregate CAS increments separately.",
+          "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+          "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old\u2192new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        },
+        "scope_policy": {
+          "allowed_kinds": [
+            "GLOBAL_OWNER"
+          ],
+          "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+        },
+        "manifest_version": 2,
+        "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      }
+    },
+    {
+      "pointer": "COMMAND_CATALOG.json#/operations/73",
+      "value": {
+        "id": "CR-01.resource.update.v1",
+        "family": "CR-01",
+        "kind": "mutation",
+        "transport": {
+          "method": "POST",
+          "path": "/v2/contracts/CR-01.resource.update.v1",
+          "content_type": "application/json",
+          "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+          "headers": {
+            "X-Contract-Manifest": "2",
+            "Content-Type": "application/json"
+          }
+        },
+        "owner": "MOD-01",
+        "capability": "SERVER_DERIVED_RESOURCE_OR_PROTECTION_POLICY",
+        "assurance": "STEP_UP",
+        "allowed_state": "CURRENT",
+        "request_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/error",
+        "transaction": "CONFIGURE retains resource/Community sharedCAS; PROTECTION_START/STOP commit named MOD05 semantics via MOD06UOW with mode record+LOCAL_MUTATIONreceipt/proofbind+generationfence+audit/events. Start creates new modeversion1; stop changes same modeversion+1; no direct mass effect.",
+        "semantics": "CONFIGURE persists name/EntryPolicy/InitialSpacePolicy using mandatory shared Community.version token. PROTECTION_START validates current published preset policy_revision/resource version, activegeneration absence and expected_mode_generation under resource lock; maxone start/minute, duration60..3600 default900, new mode ID/version1/generationprevious+1. Only review-only NEWCOMER_REVIEW mode, no automatic ban/mute. PROTECTION_STOP checks same tenant/resource/mode/generation/version, commits STOPPED+version1increment+stopped_at+revocationfence atomically; terminal mode returns authorized terminal status without restart or another proof binding. Expiry worker CAS\u2192EXPIRED at now>=expires_at. Both branches require server-derived moderation.protection.manage+AUTH01 fresh intent proof/applicableapproval at actualmutation. Stale generation/version VERSION_CONFLICT; activegeneration INVALID_STATE; start rate RATE_LIMITED. Same-key replay returns original authorized receipt. New observed joins require verified membership episode, current binding/privacy/source epochs; missing history UNKNOWN not newcomer. Fact quotas100/minute1000/mode setLIMITED and stop individual intents, no eviction or deadline extension; rolling24h PROTECTION notification gate distinct from FLOOD/reminder. Runner rechecks exact active generation/expiry before every unsent effect; possible prior send staysUNKNOWN. Typed read is settings.read viewPROTECTION.",
+        "errors": [
+          "INVALID_REQUEST",
+          "UNAUTHENTICATED",
+          "NOT_FOUND",
+          "FORBIDDEN",
+          "VERSION_CONFLICT",
+          "INVALID_STATE",
+          "TEMPORARILY_UNAVAILABLE"
+        ],
+        "source": [
+          "D1-v2 CR-01",
+          "U-01\u2026U-11",
+          "AUTH-01",
+          "ea3167e7b4751532341fb3df81c72e1861ae2130 correction delegated decision"
+        ],
+        "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+        "examples": {
+          "valid_request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "intent": "CONFIGURE",
+              "resource_id": "fixture_resource_id",
+              "name": "fixture_name",
+              "entry_mode": "STRICT",
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "proof_demo"
+            }
+          },
+          "valid_result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "id": "fixture_id",
+              "version": 2,
+              "state": "ACTIVE",
+              "initial_space_policy_id": "fixture_initial_space_policy_id",
+              "initial_space_policy_revision": 1,
+              "entry_policy_revision": 1,
+              "protection_mode": null,
+              "intent": "CONFIGURE"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "valid_error": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "schema_invalid": {
+            "value": {
+              "unexpected": true
+            },
+            "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+          },
+          "semantic_negative": {
+            "request": {
+              "request_id": "demo_request_id",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "fixture_tenant_id"
+              },
+              "input": {
+                "intent": "CONFIGURE",
+                "resource_id": "fixture_resource_id",
+                "name": "fixture_name",
+                "entry_mode": "STRICT",
+                "initial_space_ids": [],
+                "expected_policy_revision": 1
+              },
+              "idempotency_key": "demo_idempotency_key",
+              "expected_version": 1,
+              "security_references": {
+                "proof_id": "proof_demo"
+              }
+            },
+            "precondition": "actor lacks capability SERVER_DERIVED_RESOURCE_OR_PROTECTION_POLICY or does not satisfy selected admission authority",
+            "expected_error": "FORBIDDEN",
+            "expected_effect_count": 0,
+            "runtime_status": "NOT_RUN"
+          }
+        },
+        "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
+        "concurrency": "Branch-specific: CONFIGURE ResourceCAS+Communitytoken; START locked current Resource.version readcheck and expectedlastgeneration, creates modev1 without resourceversionincrement; STOP exactMode.version/generationCAS+1 or terminalreadunchanged. Return originalsamekeyreceipt aftercurrentauthorization; never generic mutation+1 across targets.",
+        "pagination": null,
+        "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+        "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+        "postcondition": {
+          "version_class": "DISCRIMINATED_TARGETS",
+          "branches": {
+            "CONFIGURE": {
+              "result_target": "Resource",
+              "version": "expected_version+1",
+              "policy_token": "expected_policy_revision equals current Community.version; update pointer and incrementCommunity.version atomically."
+            },
+            "PROTECTION_START": {
+              "read_source": "settings.read viewPROTECTION resource_version and last_generation",
+              "expected_version_target": "Resource.version read validation; lock/read exact current version, no resource mutation increment",
+              "expected_mode_generation": "current last generation or0absent",
+              "result_target": "NEW ProtectionMode",
+              "version": "1",
+              "generation": "previous generation+1"
+            },
+            "PROTECTION_STOP": {
+              "read_source": "settings.read PROTECTION current_mode/history mode.version+generation",
+              "expected_version_target": "ProtectionMode.version",
+              "result_target": "same ProtectionMode",
+              "version": "old+1 on ACTIVE\u2192STOPPED; unchanged on authorized terminal replay",
+              "generation": "same selected generation"
+            }
+          }
+        },
+        "scope_policy": {
+          "allowed_kinds": [
+            "TENANT"
+          ],
+          "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+        },
+        "manifest_version": 2,
+        "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+        "branch_contracts": {
+          "CONFIGURE": "resource.manage, existing shared configuration CAS and expected_policy_revision=Community.version.",
+          "PROTECTION_START": "moderation.protection.manage + AUTH01 strong proof/applicable approval; expected_version selects resource snapshot, expected_mode_generation selects current terminal generation or0absent; server locks resource and current generation.",
+          "PROTECTION_STOP": "moderation.protection.manage + AUTH01, selected mode_id/generation, expected_version=selected mode.version; stop CAS and dependent unsent generation fence."
+        }
+      }
+    }
+  ],
+  "resource_writer": [
+    {
+      "pointer": "INTERNAL_PROTOCOLS.json#/protocols/1",
+      "value": {
+        "protocol_id": "IP-resource.write.v1",
+        "entity": "resource",
+        "inputs": {
+          "trusted_context": "verified actor/tenant/audience and required epochs",
+          "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
+          "source_records": [
+            "authorized same-tenant Community.id",
+            "validated resource-type discriminator from verified Telegram getChat.type or APP_SECTION declaration",
+            "lossless signed decimal getChat.id from trusted adapter",
+            "verified trusted context tenant after exact owner-port scope check",
+            "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE",
+            "validated resource.update input.name within owner resource capability"
+          ]
+        },
+        "writes": [
+          {
+            "field": "community_id",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/community_id",
+            "sql_type": "varchar(128)",
+            "nullable": false,
+            "assignment": "authorized same-tenant Community.id"
+          },
+          {
+            "field": "kind",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/kind",
+            "sql_type": "text",
+            "nullable": false,
+            "assignment": "validated resource-type discriminator from verified Telegram getChat.type or APP_SECTION declaration"
+          },
+          {
+            "field": "provider_chat_id",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/provider_chat_id",
+            "sql_type": "text",
+            "nullable": true,
+            "assignment": "lossless signed decimal getChat.id from trusted adapter"
+          },
+          {
+            "field": "id",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/id",
+            "sql_type": "varchar(128)",
+            "nullable": false,
+            "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+          },
+          {
+            "field": "version",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/version",
+            "sql_type": "bigint",
+            "nullable": false,
+            "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+          },
+          {
+            "field": "created_at",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/created_at",
+            "sql_type": "timestamptz",
+            "nullable": false,
+            "assignment": "authoritative server UTC creation instant, immutable on update"
+          },
+          {
+            "field": "updated_at",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/updated_at",
+            "sql_type": "timestamptz",
+            "nullable": false,
+            "assignment": "authoritative server UTC successful commit instant"
+          },
+          {
+            "field": "tenant_id",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/tenant_id",
+            "sql_type": "varchar(128)",
+            "nullable": false,
+            "assignment": "verified trusted context tenant after exact owner-port scope check"
+          },
+          {
+            "field": "state",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/state",
+            "sql_type": "text",
+            "nullable": false,
+            "assignment": "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE"
+          },
+          {
+            "field": "name",
+            "schema_pointer": "schemas/resource.entity.schema.json#/properties/name",
+            "sql_type": "text",
+            "nullable": false,
+            "assignment": "validated resource.update input.name within owner resource capability"
+          }
+        ],
+        "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+        "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+        "errors": [
+          "NOT_FOUND for hidden/absent reference",
+          "VERSION_CONFLICT for stale visible target or changed authority",
+          "INVALID_STATE for inactive source",
+          "TEMPORARILY_UNAVAILABLE when authoritative source cannot be verified",
+          "IDEMPOTENCY_CONFLICT for different semantic payload under same key"
+        ],
+        "retry": "Same key and same semantic source snapshot reauthorizes visibility then returns recorded receipt. A changed source version requires fresh intent; no blind overwrite or external resend.",
+        "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
+        "state_transitions": [
+          "ST-122"
+        ],
+        "acceptance_ids": [
+          "A-04",
+          "A-05",
+          "A-31"
+        ],
+        "runtime_status": "NOT_RUN",
+        "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
+        "owner_module": "MOD-01",
+        "callers": [
+          "COORD-resource.v1"
+        ],
+        "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
+        "request_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/error",
+        "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema.",
+        "coordinator": {
+          "coordinator_id": "COORD-resource.v1",
+          "owner_module": "MOD-01",
+          "input_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
+          "output_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/result",
+          "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+          "root_commands": [],
+          "producer_ports": [
+            "MOD-06 verified ingress/application scheduler"
+          ],
+          "calls_writer": "IP-resource.write.v1",
+          "allowed_actions": [
+            "CR-01.resource.update.v1"
+          ]
+        }
+      }
+    }
+  ],
+  "resource_transitions": [
+    {
+      "csv_row": 123,
+      "value": {
+        "transition_id": "ST-122",
+        "machine": "Resource",
+        "from_state": "ACTIVE",
+        "action": "CR-01.resource.update.v1",
+        "guard": "current owner/scoped subject; expected version; no implicit grants",
+        "to_state": "ACTIVE",
+        "atomic_changes": "resource CAS + published entry policy revision + pointer",
+        "event_id": "ResourceUpdate.v1",
+        "external_effect": "none",
+        "error": "INVALID_STATE",
+        "ui": "Refresh scoped view",
+        "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+        "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+        "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+        "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content",
+        "transition_kind": "ACTIVE",
+        "alias_of_transition": "",
+        "result_target_entity": "Resource",
+        "result_target_role": "SAME_AGGREGATE",
+        "result_state_pointer": "/result/state",
+        "result_projection": "IDENTITY",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT",
+        "result_fixture_branch": "DEFAULT"
+      }
+    }
+  ],
+  "request_inputs": {
+    "schemas/CR-01.resource.update.v1.schema.json": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "const": "CONFIGURE"
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "entry_mode": {
+              "type": "string",
+              "enum": [
+                "STRICT",
+                "FLEXIBLE"
+              ]
+            },
+            "initial_space_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "minItems": 0,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "expected_policy_revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "intent",
+            "resource_id",
+            "name",
+            "entry_mode",
+            "initial_space_ids",
+            "expected_policy_revision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "const": "PROTECTION_START"
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_mode_generation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "policy_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "duration_seconds": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600,
+              "default": 900
+            },
+            "reason_code": {
+              "enum": [
+                "MANUAL_RAID",
+                "NEWCOMER_REVIEW"
+              ]
+            }
+          },
+          "required": [
+            "intent",
+            "resource_id",
+            "expected_mode_generation",
+            "policy_revision",
+            "reason_code"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "const": "PROTECTION_STOP"
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "mode_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reason_code": {
+              "enum": [
+                "MANUAL_RAID",
+                "NEWCOMER_REVIEW"
+              ]
+            }
+          },
+          "required": [
+            "intent",
+            "resource_id",
+            "mode_id",
+            "generation",
+            "reason_code"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "schemas/CR-01.binding.stage.v1.schema.json": {
+      "type": "object",
+      "properties": {
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "custody_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "resource_id",
+        "custody_receipt_id"
+      ],
+      "additionalProperties": false
+    },
+    "schemas/CR-01.project.create.v1.schema.json": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "source_sha256": {
+    "COMMAND_CATALOG.json": "c5db1a3860eace3f076c87de61305716841893423f31fe67dd63e09a0b565685",
+    "INTERNAL_PROTOCOLS.json": "ed69a5e53e05bae1916e51f74a9ee822e3f1fe430c9d7c4e3912a48a07361820",
+    "STATE_TRANSITIONS.csv": "97b378ca1c70728465b5b8e681f7d489a80261ce02e764630502b496a55b429a",
+    "schemas/CR-01.resource.update.v1.schema.json": "45e4cc9e75a294fe8328a69d6a0ae7dd9c791997e490981a8c1f1c6c9648f482",
+    "schemas/CR-01.binding.stage.v1.schema.json": "992be5d57facacdaff3ad9f340994a86a0e8aa8afea1cc93dc0ef92404be633c",
+    "schemas/CR-01.project.create.v1.schema.json": "9733d6e96c19ac7e0d7adb54f5bd3566f84291eda3d28ab489159626a07b57b0"
+  },
+  "runtime": "NOT_RUN"
+}
