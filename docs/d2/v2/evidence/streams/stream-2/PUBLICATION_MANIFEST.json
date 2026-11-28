@@ -12,18 +12,18 @@
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
-      "bytes": 5429,
-      "sha256": "0758198677b5fd24a91f652ccdbc02f5a42ea51ee2ed08caf608f35663a86808"
+      "bytes": 5369,
+      "sha256": "f14b7bdbe69a2668d5c7f0598814281335ab88cb3deb8b29e07c5b95180d9bb3"
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 18221,
-      "sha256": "a18acf9c2b3471810aeec2b5211f59cb0a71bce80074beb52df690c03dab41ec"
+      "bytes": 13378,
+      "sha256": "f7661144c392bd1fa8fa203edb1dbc79c785e0e24e4438f2601dc011e45ef5a4"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
-      "bytes": 478900,
-      "sha256": "3ceea2e13bc85ffe0ef222a856fef092e9c31b25b302b366926467e79c5b2d11"
+      "bytes": 481377,
+      "sha256": "788596b7e73e70ac4c141105e074dfec0fadd8c9b65300fdf15cf14ebe800551"
     },
     {
       "path": "docs/d2/v2/06_ONBOARDING.md",
@@ -39,6 +39,11 @@
       "path": "docs/d2/v2/evidence/streams/stream-2/FINAL_DTO_REQUIREMENTS.md",
       "bytes": 2923,
       "sha256": "1ecd983609ff05515a4d3898a3bd2082ba9da44bbf2e410de536b6567a8df6f3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_UX_PERSONAL_PASS.md",
+      "bytes": 1810,
+      "sha256": "9528dc1e309dbf6acbeebf8bd5220daf79b9376d47af8f63b8074f7b0554ac1d"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
