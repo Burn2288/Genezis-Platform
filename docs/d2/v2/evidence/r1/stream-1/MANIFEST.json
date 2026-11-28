@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "docs/d2/v2/01_MANIFEST.md",
-      "bytes": 31516,
-      "sha256": "6fe7b5f85fb1b0dae0d0d4787822abfb9271d9385f64d2d0885add8c8f0c6029"
+      "bytes": 33349,
+      "sha256": "6bd5045447c5e70fce733b852d2ca504641f40e45cdb501fb2a23b8ca0353103"
     },
     {
       "path": "docs/d2/v2/02_DECISIONS.md",
@@ -17,13 +17,13 @@
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 33594,
-      "sha256": "1dde56fa183b95125b695b8245e68a142d50ebfdd622189be30203313f714770"
+      "bytes": 35427,
+      "sha256": "b89c1dbea58373581ccb7df565325890a7ca2a7003567b5e383bad6c124a0481"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
-      "bytes": 20783,
-      "sha256": "611c6c9fd50d7aec93c822bf507d4a702a507d0ff9c136275d4fb878886b6eef"
+      "bytes": 22616,
+      "sha256": "c2c1ecf0c3918d88814b37d6e073c59c350fe0caa22e60bbd64d0c43a49193e5"
     },
     {
       "path": "docs/d2/v2/FEATURE_CATALOG.csv",
@@ -32,8 +32,8 @@
     },
     {
       "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 17984,
-      "sha256": "8277d0dbe27d7ae7670e8722a1e55b065279b9768a9462531540649af038e7ca"
+      "bytes": 18491,
+      "sha256": "5e09aefd83f12c498b34a7d1bfb5dfd4790dece170d8e518210c2e17551efff9"
     },
     {
       "path": "docs/d2/v2/decisions/CORE-STRATEGY.md",
@@ -201,6 +201,16 @@
       "sha256": "bbe035092c3c0acec07e2666b9fb7f2f017f6b4af11c38f7822cc208871cfd0d"
     },
     {
+      "path": "docs/d2/v2/evidence/r1/stream-1/CHECKPOINT.json",
+      "bytes": 396,
+      "sha256": "738d3993c3989bf14bb068a3cab52c292230014141b5698920fa779bfb842c5c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/CUSTODY_STAGE_A_REVIEW.md",
+      "bytes": 2887,
+      "sha256": "8078a799fd8c709a18fb632abb8c4036c1baa19756156cb58e83e3c7c2403576"
+    },
+    {
       "path": "docs/d2/v2/evidence/r1/stream-1/DELIVERY.md",
       "bytes": 2515,
       "sha256": "3623122375cbc54fd529581887a704bb9fd8a18c327d73c8da166bdb671a09d8"
@@ -241,5 +251,6 @@
       "sha256": "afff67c3719426ed8d7d06df18344dc240f73b7a491a50a953a25a03f4c5c147"
     }
   ],
-  "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload"
+  "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
+  "publication_review": "Reviewed synthetic normative payload, no credential/personal data; public Burn2288/Genezis-Platform docs/d2-r1-stream-1"
 }

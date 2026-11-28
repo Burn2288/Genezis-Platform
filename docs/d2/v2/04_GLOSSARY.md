@@ -91,3 +91,9 @@ ACCEPTED_UNDER_OWNER_DELEGATION обозначает документарный 
 ## Интеграционное уточнение CE-R1-02/03
 
 FactorEnrollment начальное persisted state PENDING, завершение VERIFIED; permit — ISSUED. Видимость не создаёт alias нового persisted state. OtherNote ограничен120 Unicode scalars. Draft retention7d считается от последнего успешного write, чтение не обновляет clock.
+
+## CE-R1-16 · согласованный custody baseline
+
+Канонический custody baseline выбран главным инженером по делегации: два Registry child CR-01.custody.intake.v1 и CR-01.custody.status.v1, POST /v2/contracts/{child}, manifest2. SECRET_INTAKE — bounded nonlogging body boundary; generic handlers не принимают raw token. MOD03 — единственный writer restricted domain ciphertext schema в той же authoritative PostgreSQL DB. До getMe сохраняется encrypted PENDING, original_request_id и безопасный статус; getMe вне SQL проверяет только bot identity, затем VERIFIED receipt. Binding stage/rotation потребляют purpose-bound receipt CAS атомарно с binding/epoch/audit/outbox, не обращаясь к provider внутри SQL. Статус восстанавливает исход неизвестного ответа без повторной передачи token.
+
+CUSTODY-LEDGER-1 — независимая current nonce/key-generation/revocation authority за пределами SQL snapshot и SQL transaction. Только custodian ReserveNonce/Encrypt/Seal с current generation/fence; KEK WRAP_ONLY, PRODUCT_DEK не выходит в приложение. Domain ciphertext и receipt могут участвовать в локальной SQL transaction, внешний reserve/seal не участвует и требует orphan reconciliation. Отдельная custody DB S4 хранит journal/wrapped DEK, а не альтернативный product token payload. S4 post-getMe-first и отдельные AD routes superseded этим выбранным intake. Реальные refs/instance/keys остаются typed deployment inputs.

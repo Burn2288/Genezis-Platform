@@ -48,3 +48,7 @@
 | HIST-STATUS | `02_PROJECT_STATUS/VERIFIED_STATUS_AND_BLOCKERS.md`, статус исполнения, `825f092a4bbd8be66200b899eee43190fb3fec0c002be3d7c12fd414eb21797b` | Handoff указывает границы synthetic/Core/P0. Для переноса результатов или реального поведения требуются прямые артефакты. S1/S3/S4/S5. |
 
 Нормативный контекст и строки используются по [проверенному реестру R1](https://github.com/Burn2288/Genezis-Platform/blob/cff2e1bce49084af8aed615217e292dd752ca9ed/docs/d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md) и [проверенной интеграционной производной](https://github.com/Burn2288/Genezis-Platform/blob/cff2e1bce49084af8aed615217e292dd752ca9ed/docs/d1/v2/02_BASELINE_AND_DECISIONS.md). Сведения о внешнем API относятся к официальному контракту с версией и датой в спецификации Telegram Stream 3. Маркетинговый обзор служит контекстом отбора возможностей.
+
+## Актуальные custody источники
+
+S3 ef8e1648b8f384b1d2b71ccdde9e90635878f66b, §08/09/10/11 и custody intake/status schemas; S4 6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae, OPERATIONAL_STORAGE/BUILD_RUN_CONFIG. Выбор общего baseline дан главным инженером текущим заданием и атрибутирован CHIEF_ENGINEER_UNDER_OWNER_DELEGATION. Provider validation остаётся NOT_RUN, getMe не доказывает владение tenant.
