@@ -1,11 +1,13 @@
 {
-  "base": "47c5caa500ad1d4b9a8a97573ddfa70847d7444b",
+  "base": "7a8c8d4daec600afb48b1dab4c146dda4eba5fb6",
+  "source_sha": "8b10f93e7a70821935ba14e14ba66d98f5b1431d",
   "self_excluded": true,
+  "scope": "Exact bytes of owned documentation; runtime/crypto/SQL NOT_RUN",
   "files": [
     {
       "path": "12_AUTH_PRIVACY.md",
-      "bytes": 26334,
-      "sha256": "532a1eb74beb1b703bf8cb0bd6995005bc3b9a504f49da7134d1ce05942bcb9d"
+      "bytes": 27392,
+      "sha256": "8cf9fc79d369833a65c34c1095adcddaba51a28eaf05607982312468518aa762"
     },
     {
       "path": "13_RULESPEC.md",
@@ -14,33 +16,33 @@
     },
     {
       "path": "14_OPERATIONS.md",
-      "bytes": 19565,
-      "sha256": "ff4d121191b8f89120ee6496e9fe932921018a327b8ac074e08f26aff1331c12"
+      "bytes": 20890,
+      "sha256": "b62d9bc25df12588e9bf71782bd4f980cacfc6d52dbd3d444757a4a77966e1a5"
     },
     {
       "path": "BUILD_RUN_CONFIG.md",
-      "bytes": 27465,
-      "sha256": "1cc4b6afd5eea34ea623c0be3daf3c9623479ab0a2d9fd50f296ce2b15845523"
+      "bytes": 29061,
+      "sha256": "fdc2ece2a3774451b6fe91d1daf7c0e1cd5236aed2520ec04fa61c1b3d7c4240"
     },
     {
       "path": "BYOB_CUSTODY.md",
-      "bytes": 10574,
-      "sha256": "a707f1cd3bb988afea5ec8f540c6fefbb203850407c7fdcffc0d843a32be2415"
+      "bytes": 11893,
+      "sha256": "020dacafdcc8ee3812c0bf2efa827f3fd043e731052ae22449e8d7ece4812018"
     },
     {
       "path": "BYOB_INVENTORY.json",
-      "bytes": 5264,
-      "sha256": "46833b5d6019aeabf0b531116a7b176c9a5d39824d89d0c27f0276555350eb09"
+      "bytes": 5540,
+      "sha256": "6a1dca5648481697bfbc1a348d9a0767d184dac5371ed7e40fa646d9f4e8f2f3"
     },
     {
       "path": "BYOB_STORAGE.md",
-      "bytes": 6300,
-      "sha256": "a462ef983766ef88c44c4498c6f21db15f779b522cdc55c58d391e1b01d8ee02"
+      "bytes": 7619,
+      "sha256": "04a304d82dc25c2592c2dd9faa090aac7bb3e8447eeab0849c0bef19d8b0c07d"
     },
     {
       "path": "CAPABILITY_MATRIX.csv",
-      "bytes": 241443,
-      "sha256": "aabc4e9ae896677a7739da256cd748852430801e49110106becd327149dc046e"
+      "bytes": 250718,
+      "sha256": "d0155ab7f6fb81e847cddad18884cd4ac3edc11565d25731783e841bfd7ba349"
     },
     {
       "path": "OPERATIONAL_INVENTORY.json",
@@ -49,8 +51,38 @@
     },
     {
       "path": "OPERATIONAL_STORAGE.md",
-      "bytes": 60370,
-      "sha256": "eece1dd63d453e771af56b2c528bef4d56e9660543e0ad430cb6e497eb53f833"
+      "bytes": 62560,
+      "sha256": "a2fa9f90de8859f901e1046668e2eb23e0b805e93445f01ad1cd4d820ff6e0df"
+    },
+    {
+      "path": "OP_CONTRACTS.json",
+      "bytes": 22685,
+      "sha256": "8635b22dc2fbf176b366c19d24bb1bb0b6eb134c154cec293147aaaaef9f01e3"
+    },
+    {
+      "path": "OP_INTERNAL_PORTS.json",
+      "bytes": 21633,
+      "sha256": "c6bb5f00e023521ddbe78ec18022fa87c14ee7785573b2ae3691e8aca194af93"
+    },
+    {
+      "path": "OP_INVENTORY.json",
+      "bytes": 126010,
+      "sha256": "624421ce39b3352b9e371b8d7217b48620e7c67b169a881ba41765c1ed1892c1"
+    },
+    {
+      "path": "OP_S3_DELTA.md",
+      "bytes": 8724,
+      "sha256": "adf0861eba9d9947137afb074615186926da443200d001b027420b5e3696fecb"
+    },
+    {
+      "path": "OP_SECURITY.md",
+      "bytes": 33730,
+      "sha256": "bb5d39987f1d5457a8ccd92d78e9eb6769961cdc192afae2d30159b1bf1df145"
+    },
+    {
+      "path": "OP_STORAGE.md",
+      "bytes": 26896,
+      "sha256": "2a7197001afd6407094a495fbe2e5956017a84611e0c239029337cff894e4664"
     },
     {
       "path": "RELEASE_TRUST.md",
@@ -64,8 +96,8 @@
     },
     {
       "path": "evidence/stream-4/BUILD_DELTA.md",
-      "bytes": 7901,
-      "sha256": "646535f10df914b77fc7e8d8be17b26a1a3d4acb39f17a6c9deaeee4d95cfe7d"
+      "bytes": 8823,
+      "sha256": "d839577aaa46a4af5caa3b8c9421e81209d578f41cdbe9ed969ccb3a10dac483"
     },
     {
       "path": "evidence/stream-4/CE11_13_REVIEW.md",
@@ -74,8 +106,8 @@
     },
     {
       "path": "evidence/stream-4/CLOSURE.csv",
-      "bytes": 875,
-      "sha256": "644c8b1cd44b7bc38ba8913c8a636945f68388ec9bb6b1c3dc1da294ec2ef799"
+      "bytes": 1110,
+      "sha256": "a6749c7a8067957b4c83d85a5dbb9174cd8254f9b644f155820aaac2daa6831c"
     },
     {
       "path": "evidence/stream-4/CONTINUATION_SECURITY_REVIEW.md",
@@ -99,13 +131,28 @@
     },
     {
       "path": "evidence/stream-4/FINAL_SECURITY_REVIEW.md",
-      "bytes": 7176,
-      "sha256": "155d34644f807b612be99fa40a9befb9dbde0d007d40dce66f0d0828db140ae0"
+      "bytes": 9662,
+      "sha256": "d1b3b33fe2f8b8e6e64a21384b8356f97639a6156d8c0070d1b9328c30f4c666"
     },
     {
       "path": "evidence/stream-4/GETME_ATTESTATION_VECTOR.json",
       "bytes": 1730,
       "sha256": "130b5e030cb56f21de317bdae5d5911be8380fa36660ddfa593a7a31552db2ba"
+    },
+    {
+      "path": "evidence/stream-4/OP_BOUNDARY_CHECK.json",
+      "bytes": 595,
+      "sha256": "910b3ce00aecef90a623ec097595b12b9836c57bd7e6a980443d3f54c2e32304"
+    },
+    {
+      "path": "evidence/stream-4/OP_BOUNDARY_VECTORS.json",
+      "bytes": 258625,
+      "sha256": "9d9226543c4fc10f0f343dcd2897952d18b7266954989fbbde026a4c843e4711"
+    },
+    {
+      "path": "evidence/stream-4/OP_PUBLICATION_REVIEW.json",
+      "bytes": 714,
+      "sha256": "630a49ede51226be5cd9c9d779a7acfd35a275ed93ad632d391824459ec1e300"
     },
     {
       "path": "evidence/stream-4/PREPARE_CASE_VECTORS.json",
@@ -124,8 +171,8 @@
     },
     {
       "path": "evidence/stream-4/README.md",
-      "bytes": 2131,
-      "sha256": "ee3ec8ccf0022f98e2ea9325aa97b95528a74ca8825d7bd54afec5bf64f79c05"
+      "bytes": 3298,
+      "sha256": "94b229f7e69ef69ba2186b574026c7325727c0146e66a7564fe2af54391b9119"
     },
     {
       "path": "evidence/stream-4/RETENTION_SYNC.json",
@@ -158,9 +205,19 @@
       "sha256": "ed370f68fe0ad50bef8a0e784d756695805aee047f9f170e07230200ebdd924a"
     },
     {
+      "path": "evidence/stream-4/checks/check_op_boundary.py",
+      "bytes": 4591,
+      "sha256": "4d13720963d1c059decc0e12fc484f711bd3dc14eae13738f2ae3786976f8562"
+    },
+    {
+      "path": "evidence/stream-4/checks/op_predicates.py",
+      "bytes": 3535,
+      "sha256": "5e37985e6034885a3c19c0594b20a4f3bcfd8bc16c09b99f1786d691c593704d"
+    },
+    {
       "path": "schemas/deployment-config.schema.json",
-      "bytes": 5108,
-      "sha256": "13bed4e3ae4b981a6abce6d535106949ed63e17284e7012008fac590259ec0e2"
+      "bytes": 6645,
+      "sha256": "d532204c6bc5064c9ae1ac804d664d8a3ff2bff6ef1521b9ac7f83aa0b0de101"
     },
     {
       "path": "schemas/diagnostic-record.schema.json",
@@ -168,9 +225,19 @@
       "sha256": "c0965c311005805b61ed58c854a5f61d40b78b55022d5697529f0ae5e9b1b522"
     },
     {
+      "path": "schemas/op-registry-descriptor.schema.json",
+      "bytes": 13795,
+      "sha256": "17898027dcf4b48a90310d8298331f68b3209472ad83281d3ec9a744140b61a9"
+    },
+    {
+      "path": "schemas/op-security.schema.json",
+      "bytes": 128390,
+      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+    },
+    {
       "path": "schemas/operational-records.schema.json",
-      "bytes": 80091,
-      "sha256": "4f8becdaac49a797692387296444bf1082485b58d2d52c5d0ee1e56a70b67981"
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28"
     },
     {
       "path": "schemas/release-authorization.schema.json",
@@ -179,8 +246,8 @@
     },
     {
       "path": "schemas/release-manifest.schema.json",
-      "bytes": 2295,
-      "sha256": "63e8721552d25f89e1b07bd03e31283fa2299fcd26e1183787f5e25122ae64c9"
+      "bytes": 2381,
+      "sha256": "8bcf039049d5263d33a5aece6f06946e1124a7ac7a23523978af59168f138cbe"
     },
     {
       "path": "schemas/rules.schema.json",
@@ -196,6 +263,23 @@
       "path": "schemas/trusted-reviewer-registry.schema.json",
       "bytes": 1887,
       "sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99"
+    }
+  ],
+  "external_artifacts": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 4587,
+      "sha256": "0f1b61b3f00072c0cd963d313a764bda62f074e656f5a139e5691e64b8a9c8c6"
+    },
+    {
+      "path": "CURRENT_D2R1_TASK.md",
+      "bytes": 2694,
+      "sha256": "efeac0f96ededcb4fe280453eaa1690aa490f2eb46a545e3be5585f0056a6de5"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "bytes": 6474,
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
     }
   ]
 }

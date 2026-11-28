@@ -34,3 +34,17 @@ S1 review51c3190 closes its trusted-verifier predicate: installed verifier/trust
 D2R1-S4-01 auth/custody: current129 mapping reviewed, PrepareCase adopted; two custody integration gaps above remain. S4-02 anti-flood/protection: previous physical/rolling source findings closed on3bced1b. S4-03 evaluator: two previous literal P1 closed on3bced1b. S4-04 security/storage: targeted reverse review delivered, later correction SHA and custody gaps remain. S4-05 build/config/SEC08: typed operational adoption delivered, S1 predicate accepted, S5 review pending. S4-06 operations: chief retention/current external head/restore constraints preserved, product recovery NOT_RUN.
 
 Manifest binds final reviewed bytes/SHA256 excluding itself. Credential/private-key/token/contact and content review finds no actual secret or PII; synthetic records and public source references only. Children /root/auth,/root/ops,/root/rules completed scoped turns; no additional children. No main merge, build, product handler, provider call or deployment. No global D2 READY/PASS.
+
+
+## Current post-B custody source (supersedes Stage B open findings)
+
+Reviewed S3 8b10f93e7a70821935ba14e14ba66d98f5b1431d. CUSTODY-RETENTION-3BCED and PREPARE-T1-INTEGRATION are CLOSED_DOCUMENTARY_ON_CURRENT_SOURCE for the exact producer/schema joins in OP_S3_DELTA. T0 prepare_ref and actual receipt confirmation are durable before getMe; full signed safe attestation is persisted before external append, verified_phase_ref before external version2 reseal. T1 confirmation binds actual custody_receipt.id; receipt_usable stays false/EXTERNAL_CONFIRMATION_PENDING until confirmed. Lost acknowledgments reuse exact persisted bodies/refs, never a new proof or version3 fallback.
+
+Never-active candidates retain validity<=300s, scan<=60s, hard T0+360s. A formerly ACTIVE credential revoked later uses revoked_at+60s; expiry is set to revoked_at in the revoke transaction. ACTIVE ciphertext is excluded from orphan purge; tombstones37d+/backup30d/current external denial remain separate. CREATE absent-binding uses server-reserved prospective epoch1 with expected absent version1; NULL issuance proof snapshot stays genuinely inapplicable. Existing targets use locked actual epochs. Earlier3bced1b observations above are historical snapshot evidence. No runtime/provider/SQL or independent whole-product PASS is claimed.
+
+
+## Current personal OP-entry result
+
+OP-ENTRY-V1 specifies the first separate local OP principal/factor/session from externally pre-enrolled FIDO2, independently pinned threshold trust and current roster. No existing local factor/JIT or tenant/installation promotion is required. Independent case/JIT approval and fresh proof lead to private auth-fd ConfigMigrate in an OP-only control plane that survives product drain. See OP_SECURITY, OP_STORAGE, OP_CONTRACTS and OP_S3_DELTA for exact producer, DTO, namespace, keys, CAS, expiry/revoke/recovery/restore and integration changes.
+
+OP_BOUNDARY_CHECK.json records reproducible static/model checks via checks/check_op_boundary.py --source <exact8b10f93/docs/d2/v2>. Proposed Registry denominator139=129 current S3+10 explicit OP children. This is owned documentation ready for canonical integration, not a claim that S3 already merged the children. Real people/provider/trust inputs, FIDO2/Ed25519 verification, SQL concurrency/migrations and runtime acceptance are NOT_RUN. Independent S1/S3/S5 review remains required. No global PASS or documentation freeze is assigned. No child agents participated in this pass.

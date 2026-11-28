@@ -1,7 +1,8 @@
 package_id,artifact,status,reviewer,residual
-D2R1-S4-01,12_AUTH_PRIVACY.md;BYOB_CUSTODY.md,STAGE_B_REVERSE_MAPPING_REVIEWED,S2/S3/S5,S3 retention and typed T1 prepare continuation integration
+D2R1-S4-01,12_AUTH_PRIVACY.md;BYOB_CUSTODY.md,POST_B_CUSTODY_JOINS_REVIEWED,S2/S3/S5,OP canonical integration and independent review pending; runtime NOT_RUN
 D2R1-S4-02,13_RULESPEC.md;schemas/rules.schema.json,PREVIOUS_PHYSICAL_AND_ROLLING_FINDINGS_CLOSED,S2/S3/S5,no whole-product acceptance
 D2R1-S4-03,13_RULESPEC.md;RULES_DELTA.md,PRECHARGE_AND_ZERO_BUDGET_FINDINGS_CLOSED,S3/S5,product execution NOT_RUN
-D2R1-S4-04,FINAL_SECURITY_REVIEW.md,TARGETED_STAGE_B_REVERSE_REVIEW_DELIVERED,S3/S5,retention and T1 gap; CE17–19 separate future SHA
+D2R1-S4-04,FINAL_SECURITY_REVIEW.md,POST_B_CUSTODY_JOINS_REVIEWED,S3/S5,OP canonical integration and independent review pending; runtime NOT_RUN
 D2R1-S4-05,BUILD_RUN_CONFIG.md;OPERATIONAL_STORAGE.md,PREPARE_CASE_TYPED_ADOPTED,S1/S3/S5,S1 SEC08 verifier predicate closed; S5 common source review pending
 D2R1-S4-06,14_OPERATIONS.md;OPERATIONAL_STORAGE.md,CHIEF_RETENTION_AND_EXTERNAL_RESTORE_PRESERVED,S1/S2/S5,no live recovery or global PASS
+D2R1-S4-OP-ENTRY,OP_SECURITY.md;OP_S3_DELTA.md;OP_BOUNDARY_CHECK.json,OWNED_CONTRACT_COMPLETE_FOR_S3_INTEGRATION,S1/S3/S5,Canonical10-child integration and independent review; real deployment inputs/runtime NOT_RUN

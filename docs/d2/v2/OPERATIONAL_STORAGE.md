@@ -51,7 +51,7 @@ CREATE TABLE active_config (
 );
 CREATE TABLE process_config_application (
  deployment_id varchar(128) NOT NULL, process_instance_id varchar(128) NOT NULL,
- applied_version bigint NOT NULL, mode text NOT NULL CHECK(mode IN ('ingress','worker','all')),
+ applied_version bigint NOT NULL, mode text NOT NULL CHECK(mode IN ('ingress','worker','all','op-auth')),
  release_id varchar(128) NOT NULL, heartbeat_at timestamptz NOT NULL,
  readiness text NOT NULL CHECK(readiness IN ('READY','NOT_READY','DRAINING')),
  PRIMARY KEY(deployment_id,process_instance_id), FOREIGN KEY(deployment_id,applied_version) REFERENCES config_revision
@@ -312,3 +312,14 @@ custody.prepare.publish.confirm.v1 is the fixed authenticated publication-confir
 ```sql
 ALTER TABLE custody_prepare_phase ADD COLUMN publication_ref varchar(128);
 ```
+
+## OP-ENTRY-V1 record boundary
+
+[OP_STORAGE](OP_STORAGE.md) and OP_INVENTORY are the exhaustive new separate OP-auth local/external record families. Same primary PG op_private proof/execution/migration UOW is distinct from independently current external_op trust/head. Eight initial generic phase0 tables are unchanged; new OP tables are installed by signed initial migration, not silently folded into those eight or the S3 product97 entities. OpTrustAuthority signatures, not installation roles, provision external trust/head. Initial principal/factor/session comes only from the verified provider import. `op serve` keeps compatible OP schema available through product maintenance. Existing --auth-fd uses exact OpAuthFdEnvelope and private session-secret authentication, not bearer IDs alone. Tenant descriptors and configuration cannot mint OP principals.
+
+
+## Current post-B custody source (supersedes Stage B open findings)
+
+Reviewed S3 8b10f93e7a70821935ba14e14ba66d98f5b1431d. CUSTODY-RETENTION-3BCED and PREPARE-T1-INTEGRATION are CLOSED_DOCUMENTARY_ON_CURRENT_SOURCE for the exact producer/schema joins in OP_S3_DELTA. T0 prepare_ref and actual receipt confirmation are durable before getMe; full signed safe attestation is persisted before external append, verified_phase_ref before external version2 reseal. T1 confirmation binds actual custody_receipt.id; receipt_usable stays false/EXTERNAL_CONFIRMATION_PENDING until confirmed. Lost acknowledgments reuse exact persisted bodies/refs, never a new proof or version3 fallback.
+
+Never-active candidates retain validity<=300s, scan<=60s, hard T0+360s. A formerly ACTIVE credential revoked later uses revoked_at+60s; expiry is set to revoked_at in the revoke transaction. ACTIVE ciphertext is excluded from orphan purge; tombstones37d+/backup30d/current external denial remain separate. CREATE absent-binding uses server-reserved prospective epoch1 with expected absent version1; NULL issuance proof snapshot stays genuinely inapplicable. Existing targets use locked actual epochs. Earlier3bced1b observations above are historical snapshot evidence. No runtime/provider/SQL or independent whole-product PASS is claimed.
