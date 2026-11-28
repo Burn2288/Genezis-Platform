@@ -1,7 +1,7 @@
 [
   {
     "operationId": "CR-01.project.create.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.project.create.v1.schema.json#/$defs/error",
@@ -22,7 +22,7 @@
         "result": {
           "id": "demo_id",
           "version": 1,
-          "state": "demo_state"
+          "state": "STAGED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -58,7 +58,7 @@
   },
   {
     "operationId": "CR-01.project.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.project.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.project.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.project.read.v1.schema.json#/$defs/error",
@@ -108,7 +108,7 @@
   },
   {
     "operationId": "CR-01.project.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.project.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.project.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.project.list.v1.schema.json#/$defs/error",
@@ -160,7 +160,7 @@
   },
   {
     "operationId": "CR-01.binding.stage.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/error",
@@ -228,7 +228,7 @@
   },
   {
     "operationId": "CR-01.binding.activate.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/error",
@@ -252,8 +252,8 @@
         "request_id": "demo_request_id",
         "result": {
           "binding_id": "demo_binding_id",
-          "version": 1,
-          "state": "STAGED",
+          "version": 2,
+          "state": "ACTIVE",
           "operation_id": "demo_operation_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -294,7 +294,7 @@
   },
   {
     "operationId": "CR-01.binding.rotate.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/error",
@@ -318,8 +318,8 @@
         "request_id": "demo_request_id",
         "result": {
           "binding_id": "demo_binding_id",
-          "version": 1,
-          "state": "STAGED",
+          "version": 2,
+          "state": "ACTIVE",
           "operation_id": "demo_operation_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -360,7 +360,7 @@
   },
   {
     "operationId": "CR-01.binding.transfer.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/error",
@@ -384,7 +384,7 @@
         "request_id": "demo_request_id",
         "result": {
           "binding_id": "demo_binding_id",
-          "version": 1,
+          "version": 2,
           "state": "STAGED",
           "operation_id": "demo_operation_id"
         },
@@ -426,7 +426,7 @@
   },
   {
     "operationId": "CR-01.binding.disconnect.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/error",
@@ -503,7 +503,7 @@
   },
   {
     "operationId": "CR-01.binding.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.list.v1.schema.json#/$defs/error",
@@ -555,7 +555,7 @@
   },
   {
     "operationId": "CR-02.session.establish.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/error",
@@ -579,7 +579,8 @@
           "session_id": "demo_session_id",
           "subject_id": "demo_subject_id",
           "expires_at": "2026-11-28T00:00:00Z",
-          "audience_bot_id": "demo_audience_bot_id"
+          "audience_bot_id": "demo_audience_bot_id",
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -617,7 +618,7 @@
   },
   {
     "operationId": "CR-02.session.refresh.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/error",
@@ -638,7 +639,8 @@
         "result": {
           "session_id": "demo_session_id",
           "state": "ACTIVE",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -674,7 +676,7 @@
   },
   {
     "operationId": "CR-02.session.revoke.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/error",
@@ -695,7 +697,8 @@
         "result": {
           "session_id": "demo_session_id",
           "state": "REVOKED",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -743,7 +746,7 @@
   },
   {
     "operationId": "CR-02.session.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-02.session.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.read.v1.schema.json#/$defs/error",
@@ -793,7 +796,7 @@
   },
   {
     "operationId": "CR-03.home.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/error",
@@ -858,7 +861,7 @@
   },
   {
     "operationId": "CR-03.spaces.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/error",
@@ -910,7 +913,7 @@
   },
   {
     "operationId": "CR-04.onboarding.start.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error",
@@ -969,7 +972,7 @@
   },
   {
     "operationId": "CR-04.onboarding.resume.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/error",
@@ -1028,7 +1031,7 @@
   },
   {
     "operationId": "CR-04.form.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.read.v1.schema.json#/$defs/error",
@@ -1082,7 +1085,7 @@
   },
   {
     "operationId": "CR-04.form.publish.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/error",
@@ -1107,7 +1110,7 @@
         "request_id": "demo_request_id",
         "result": {
           "form_id": "demo_form_id",
-          "version": 1
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -1148,7 +1151,7 @@
   },
   {
     "operationId": "CR-05.source.submit.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/error",
@@ -1174,7 +1177,7 @@
         "request_id": "demo_request_id",
         "result": {
           "submission_id": "demo_submission_id",
-          "version": 1,
+          "version": 2,
           "state": "SUBMITTED"
         },
         "correlation_id": "demo_correlation_id"
@@ -1217,7 +1220,7 @@
   },
   {
     "operationId": "CR-05.source.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-05.source.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-05.source.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-05.source.read.v1.schema.json#/$defs/error",
@@ -1274,7 +1277,7 @@
   },
   {
     "operationId": "CR-05.analytics.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/error",
@@ -1331,7 +1334,7 @@
   },
   {
     "operationId": "CR-06.access.request.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/error",
@@ -1353,7 +1356,7 @@
         "result": {
           "id": "demo_id",
           "version": 1,
-          "state": "demo_state"
+          "state": "PENDING"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -1390,7 +1393,7 @@
   },
   {
     "operationId": "CR-06.access.cancel.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.access.cancel.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.access.cancel.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.access.cancel.v1.schema.json#/$defs/error",
@@ -1410,8 +1413,8 @@
         "request_id": "demo_request_id",
         "result": {
           "id": "demo_id",
-          "version": 1,
-          "state": "demo_state"
+          "version": 2,
+          "state": "CANCELLED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -1447,7 +1450,7 @@
   },
   {
     "operationId": "CR-06.access.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.access.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.access.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.access.list.v1.schema.json#/$defs/error",
@@ -1499,7 +1502,7 @@
   },
   {
     "operationId": "CR-07.request.decide.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/error",
@@ -1521,7 +1524,7 @@
         "request_id": "demo_request_id",
         "result": {
           "request_id": "demo_request_id",
-          "version": 1,
+          "version": 2,
           "decision": "APPROVE",
           "operation_id": "demo_operation_id"
         },
@@ -1561,7 +1564,7 @@
   },
   {
     "operationId": "CR-07.request.override.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-07.request.override.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-07.request.override.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-07.request.override.v1.schema.json#/$defs/error",
@@ -1583,7 +1586,7 @@
         "request_id": "demo_request_id",
         "result": {
           "request_id": "demo_request_id",
-          "version": 1,
+          "version": 2,
           "decision": "APPROVE",
           "operation_id": "demo_operation_id"
         },
@@ -1623,7 +1626,7 @@
   },
   {
     "operationId": "CR-08.grant.grant.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/error",
@@ -1646,7 +1649,7 @@
         "request_id": "demo_request_id",
         "result": {
           "grant_id": "demo_grant_id",
-          "version": 1,
+          "version": 2,
           "state": "GRANTED",
           "operation_id": "demo_operation_id"
         },
@@ -1687,7 +1690,7 @@
   },
   {
     "operationId": "CR-08.grant.revoke.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/error",
@@ -1764,7 +1767,7 @@
   },
   {
     "operationId": "CR-08.grant.expire.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/error",
@@ -1841,7 +1844,7 @@
   },
   {
     "operationId": "CR-09.rule.draft.save.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/error",
@@ -1869,7 +1872,7 @@
         "request_id": "demo_request_id",
         "result": {
           "rule_id": "demo_rule_id",
-          "version": 1,
+          "version": 2,
           "state": "DRAFT",
           "evaluation": "NOT_EVALUATED"
         },
@@ -1915,7 +1918,7 @@
   },
   {
     "operationId": "CR-09.rule.preview.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/error",
@@ -1973,7 +1976,7 @@
   },
   {
     "operationId": "CR-09.rule.publish.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/error",
@@ -1997,8 +2000,8 @@
         "request_id": "demo_request_id",
         "result": {
           "rule_id": "demo_rule_id",
-          "version": 1,
-          "state": "DRAFT",
+          "version": 2,
+          "state": "PUBLISHED",
           "evaluation": "NOT_EVALUATED"
         },
         "correlation_id": "demo_correlation_id"
@@ -2039,7 +2042,7 @@
   },
   {
     "operationId": "CR-09.rule.rollback.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-09.rule.rollback.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.rollback.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.rollback.v1.schema.json#/$defs/error",
@@ -2063,8 +2066,8 @@
         "request_id": "demo_request_id",
         "result": {
           "rule_id": "demo_rule_id",
-          "version": 1,
-          "state": "DRAFT",
+          "version": 2,
+          "state": "PUBLISHED",
           "evaluation": "NOT_EVALUATED"
         },
         "correlation_id": "demo_correlation_id"
@@ -2105,7 +2108,7 @@
   },
   {
     "operationId": "CR-09.rule.disable.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/error",
@@ -2178,7 +2181,7 @@
   },
   {
     "operationId": "CR-09.rule.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-09.rule.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.list.v1.schema.json#/$defs/error",
@@ -2230,7 +2233,7 @@
   },
   {
     "operationId": "CR-10.operation.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/error",
@@ -2284,7 +2287,7 @@
   },
   {
     "operationId": "CR-10.operation.cancel.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/error",
@@ -2304,9 +2307,10 @@
         "request_id": "demo_request_id",
         "result": {
           "operation_id": "demo_operation_id",
-          "state": "QUEUED",
+          "state": "CANCELLED",
           "reason_code": "demo_reason_code",
-          "observed_at": "2026-11-28T00:00:00Z"
+          "observed_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -2342,7 +2346,7 @@
   },
   {
     "operationId": "CR-10.operation.reconcile.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/error",
@@ -2400,7 +2404,7 @@
   },
   {
     "operationId": "CR-11.ticket.create.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/error",
@@ -2461,7 +2465,7 @@
   },
   {
     "operationId": "CR-11.ticket.assign.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/error",
@@ -2483,8 +2487,8 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
-          "state": "OPEN"
+          "version": 2,
+          "state": "ASSIGNED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -2522,7 +2526,7 @@
   },
   {
     "operationId": "CR-11.ticket.reply.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/error",
@@ -2544,7 +2548,7 @@
         "result": {
           "ticket_id": "demo_ticket_id",
           "message_id": "demo_message_id",
-          "version": 1,
+          "version": 2,
           "state": "OPEN"
         },
         "correlation_id": "demo_correlation_id"
@@ -2582,7 +2586,7 @@
   },
   {
     "operationId": "CR-11.ticket.close.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/error",
@@ -2602,7 +2606,7 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
+          "version": 2,
           "state": "CLOSED"
         },
         "correlation_id": "demo_correlation_id"
@@ -2639,7 +2643,7 @@
   },
   {
     "operationId": "CR-11.ticket.reopen.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/error",
@@ -2660,7 +2664,7 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
+          "version": 2,
           "state": "OPEN"
         },
         "correlation_id": "demo_correlation_id"
@@ -2698,7 +2702,7 @@
   },
   {
     "operationId": "CR-11.ticket.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.read.v1.schema.json#/$defs/error",
@@ -2758,7 +2762,7 @@
   },
   {
     "operationId": "CR-11.ticket.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.list.v1.schema.json#/$defs/error",
@@ -2812,7 +2816,7 @@
   },
   {
     "operationId": "CR-12.capability.invite.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/error",
@@ -2838,7 +2842,7 @@
         "result": {
           "id": "demo_id",
           "version": 1,
-          "state": "demo_state"
+          "state": "PENDING"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -2879,7 +2883,7 @@
   },
   {
     "operationId": "CR-12.capability.accept.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/error",
@@ -2899,8 +2903,8 @@
         "request_id": "demo_request_id",
         "result": {
           "id": "demo_id",
-          "version": 1,
-          "state": "demo_state"
+          "version": 2,
+          "state": "ACTIVE"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -2936,7 +2940,7 @@
   },
   {
     "operationId": "CR-12.capability.revoke.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/error",
@@ -3013,7 +3017,7 @@
   },
   {
     "operationId": "CR-12.team.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-12.team.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.team.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.team.list.v1.schema.json#/$defs/error",
@@ -3065,7 +3069,7 @@
   },
   {
     "operationId": "CR-13.submission.correct.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/error",
@@ -3088,7 +3092,7 @@
         "request_id": "demo_request_id",
         "result": {
           "submission_id": "demo_submission_id",
-          "version": 1,
+          "version": 2,
           "state": "CORRECTED",
           "correction_id": "demo_correction_id"
         },
@@ -3129,7 +3133,7 @@
   },
   {
     "operationId": "CR-13.submission.delete.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/error",
@@ -3149,8 +3153,8 @@
         "request_id": "demo_request_id",
         "result": {
           "submission_id": "demo_submission_id",
-          "version": 1,
-          "state": "CORRECTED",
+          "version": 2,
+          "state": "DELETION_PENDING",
           "correction_id": "demo_correction_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -3187,7 +3191,7 @@
   },
   {
     "operationId": "CR-13.export.request.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-13.export.request.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.export.request.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.export.request.v1.schema.json#/$defs/error",
@@ -3209,7 +3213,8 @@
         "result": {
           "export_id": "demo_export_id",
           "state": "QUEUED",
-          "operation_id": "demo_operation_id"
+          "operation_id": "demo_operation_id",
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3246,7 +3251,7 @@
   },
   {
     "operationId": "CR-13.export.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-13.export.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.export.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.export.read.v1.schema.json#/$defs/error",
@@ -3299,7 +3304,7 @@
   },
   {
     "operationId": "CR-14.assurance.evaluate.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/error",
@@ -3326,7 +3331,8 @@
           "proof_status": "NOT_ISSUED",
           "approval_status": "NOT_REQUIRED",
           "next_action": "VERIFY_FACTOR",
-          "approval_reference_id": null
+          "approval_reference_id": null,
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3364,7 +3370,7 @@
   },
   {
     "operationId": "CR-14.assurance.establish.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/error",
@@ -3385,11 +3391,13 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "CHALLENGE",
+          "state": "ACTIVE",
           "expires_at": "2026-11-28T00:00:00Z",
-          "proof_status": "NOT_ISSUED",
+          "proof_status": "ACTIVE",
           "approval_status": "NOT_REQUIRED",
-          "next_action": "VERIFY_FACTOR"
+          "next_action": "REQUEST_APPROVAL",
+          "challenge_version": 2,
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3426,7 +3434,7 @@
   },
   {
     "operationId": "CR-14.assurance.approve.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/error",
@@ -3447,8 +3455,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "CHALLENGE",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "APPROVED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3485,7 +3494,7 @@
   },
   {
     "operationId": "CR-14.assurance.revoke.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.revoke.v1.schema.json#/$defs/error",
@@ -3505,8 +3514,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "CHALLENGE",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3542,7 +3552,7 @@
   },
   {
     "operationId": "CR-14.assurance.jit.request.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/error",
@@ -3564,8 +3574,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "CHALLENGE",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "PENDING",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3603,7 +3614,7 @@
   },
   {
     "operationId": "CR-14.assurance.jit.close.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/error",
@@ -3623,8 +3634,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "CHALLENGE",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "CLOSED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -3660,7 +3672,7 @@
   },
   {
     "operationId": "CR-15.profile.create.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/error",
@@ -3714,7 +3726,7 @@
   },
   {
     "operationId": "CR-15.profile.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.read.v1.schema.json#/$defs/error",
@@ -3764,7 +3776,7 @@
   },
   {
     "operationId": "CR-15.profile.update.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.update.v1.schema.json#/$defs/error",
@@ -3784,7 +3796,7 @@
         "request_id": "demo_request_id",
         "result": {
           "profile_id": "demo_profile_id",
-          "version": 1,
+          "version": 2,
           "state": "PRIVATE",
           "fields": {}
         },
@@ -3822,7 +3834,7 @@
   },
   {
     "operationId": "CR-15.profile.publish.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/error",
@@ -3843,8 +3855,8 @@
         "request_id": "demo_request_id",
         "result": {
           "profile_id": "demo_profile_id",
-          "version": 1,
-          "state": "PRIVATE",
+          "version": 2,
+          "state": "PUBLISHED",
           "fields": {}
         },
         "correlation_id": "demo_correlation_id"
@@ -3882,7 +3894,7 @@
   },
   {
     "operationId": "CR-15.profile.unpublish.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/error",
@@ -3900,7 +3912,7 @@
         "request_id": "demo_request_id",
         "result": {
           "profile_id": "demo_profile_id",
-          "version": 1,
+          "version": 2,
           "state": "PRIVATE",
           "fields": {}
         },
@@ -3936,7 +3948,7 @@
   },
   {
     "operationId": "CR-15.profile.delete.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/error",
@@ -4003,7 +4015,7 @@
   },
   {
     "operationId": "CR-15.profile.lookup.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-15.profile.lookup.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.lookup.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.lookup.v1.schema.json#/$defs/error",
@@ -4058,7 +4070,7 @@
   },
   {
     "operationId": "CR-16.handle.availability.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
@@ -4110,7 +4122,7 @@
   },
   {
     "operationId": "CR-16.handle.claim.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error",
@@ -4129,8 +4141,9 @@
       "valid_result": {
         "request_id": "demo_request_id",
         "result": {
-          "availability": "AVAILABLE",
-          "reservation_generation": 1
+          "availability": "UNAVAILABLE",
+          "reservation_generation": 1,
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -4166,7 +4179,7 @@
   },
   {
     "operationId": "CR-16.handle.release.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/error",
@@ -4186,8 +4199,9 @@
       "valid_result": {
         "request_id": "demo_request_id",
         "result": {
-          "availability": "AVAILABLE",
-          "reservation_generation": 1
+          "availability": "UNAVAILABLE",
+          "reservation_generation": 1,
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -4224,7 +4238,7 @@
   },
   {
     "operationId": "CR-17.registry.register.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-17.registry.register.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-17.registry.register.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-17.registry.register.v1.schema.json#/$defs/error",
@@ -4244,7 +4258,7 @@
       "valid_result": {
         "request_id": "demo_request_id",
         "result": {
-          "registry_generation": 1,
+          "registry_generation": 2,
           "registered_ids": []
         },
         "correlation_id": "demo_correlation_id"
@@ -4282,7 +4296,7 @@
   },
   {
     "operationId": "CR-17.registry.dispatch.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-17.registry.dispatch.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-17.registry.dispatch.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-17.registry.dispatch.v1.schema.json#/$defs/error",
@@ -4343,7 +4357,7 @@
   },
   {
     "operationId": "CR-18.rule.evaluate.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/error",
@@ -4367,8 +4381,8 @@
         "request_id": "demo_request_id",
         "result": {
           "evaluation_id": "demo_evaluation_id",
-          "state": "MATCH",
-          "planned_action_count": 1,
+          "state": "NO_MATCH",
+          "planned_action_count": 0,
           "reason": "OK"
         },
         "correlation_id": "demo_correlation_id"
@@ -4409,7 +4423,7 @@
   },
   {
     "operationId": "CR-01.resource.update.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/error",
@@ -4435,8 +4449,8 @@
         "request_id": "demo_request_id",
         "result": {
           "id": "demo_id",
-          "version": 1,
-          "state": "demo_state"
+          "version": 2,
+          "state": "ACTIVE"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -4478,7 +4492,7 @@
   },
   {
     "operationId": "CR-01.settings.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/error",
@@ -4527,7 +4541,7 @@
   },
   {
     "operationId": "CR-01.settings.update.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/error",
@@ -4550,7 +4564,7 @@
         "request_id": "demo_request_id",
         "result": {
           "locale": "ru",
-          "version": 1
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -4589,7 +4603,7 @@
   },
   {
     "operationId": "CR-02.preferences.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/error",
@@ -4638,7 +4652,7 @@
   },
   {
     "operationId": "CR-02.preferences.update.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/error",
@@ -4660,7 +4674,7 @@
         "result": {
           "locale": "ru",
           "reduced_motion": false,
-          "version": 1
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -4697,7 +4711,7 @@
   },
   {
     "operationId": "CR-03.entitlements.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/error",
@@ -4746,7 +4760,7 @@
   },
   {
     "operationId": "CR-04.form.draft.save.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/error",
@@ -4768,7 +4782,7 @@
         "request_id": "demo_request_id",
         "result": {
           "form_id": "demo_form_id",
-          "version": 1,
+          "version": 2,
           "state": "DRAFT"
         },
         "correlation_id": "demo_correlation_id"
@@ -4807,7 +4821,7 @@
   },
   {
     "operationId": "CR-04.form.preview.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.form.preview.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.preview.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.preview.v1.schema.json#/$defs/error",
@@ -4863,7 +4877,7 @@
   },
   {
     "operationId": "CR-04.onboarding.draft.save.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/error",
@@ -4885,7 +4899,7 @@
         "request_id": "demo_request_id",
         "result": {
           "submission_id": "demo_submission_id",
-          "version": 1,
+          "version": 2,
           "state": "IN_PROGRESS"
         },
         "correlation_id": "demo_correlation_id"
@@ -4924,7 +4938,7 @@
   },
   {
     "operationId": "CR-06.migration.plan.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/error",
@@ -4991,7 +5005,7 @@
   },
   {
     "operationId": "CR-06.migration.start.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/error",
@@ -5014,7 +5028,7 @@
         "request_id": "demo_request_id",
         "result": {
           "migration_id": "demo_migration_id",
-          "version": 1,
+          "version": 2,
           "state": "RUNNING"
         },
         "correlation_id": "demo_correlation_id"
@@ -5054,7 +5068,7 @@
   },
   {
     "operationId": "CR-06.migration.pause.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.migration.pause.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.pause.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.pause.v1.schema.json#/$defs/error",
@@ -5077,8 +5091,8 @@
         "request_id": "demo_request_id",
         "result": {
           "migration_id": "demo_migration_id",
-          "version": 1,
-          "state": "RUNNING"
+          "version": 2,
+          "state": "PAUSED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5117,7 +5131,7 @@
   },
   {
     "operationId": "CR-06.migration.resume.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/error",
@@ -5140,7 +5154,7 @@
         "request_id": "demo_request_id",
         "result": {
           "migration_id": "demo_migration_id",
-          "version": 1,
+          "version": 2,
           "state": "RUNNING"
         },
         "correlation_id": "demo_correlation_id"
@@ -5180,7 +5194,7 @@
   },
   {
     "operationId": "CR-08.restriction.apply.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.restriction.apply.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.restriction.apply.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.restriction.apply.v1.schema.json#/$defs/error",
@@ -5205,7 +5219,8 @@
         "result": {
           "restriction_id": "demo_restriction_id",
           "version": 1,
-          "operation_id": "demo_operation_id"
+          "operation_id": "demo_operation_id",
+          "state": "IN_FORCE"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5245,7 +5260,7 @@
   },
   {
     "operationId": "CR-08.restriction.lift.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.restriction.lift.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.restriction.lift.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.restriction.lift.v1.schema.json#/$defs/error",
@@ -5266,8 +5281,9 @@
         "request_id": "demo_request_id",
         "result": {
           "restriction_id": "demo_restriction_id",
-          "version": 1,
-          "operation_id": "demo_operation_id"
+          "version": 2,
+          "operation_id": "demo_operation_id",
+          "state": "LIFTED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5304,7 +5320,7 @@
   },
   {
     "operationId": "CR-10.diagnostics.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/error",
@@ -5359,7 +5375,7 @@
   },
   {
     "operationId": "CR-14.assurance.factor.enroll.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
@@ -5379,8 +5395,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "PENDING",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "ACTIVE",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5416,7 +5433,7 @@
   },
   {
     "operationId": "CR-14.assurance.factor.revoke.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.factor.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.factor.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.factor.revoke.v1.schema.json#/$defs/error",
@@ -5436,8 +5453,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "PENDING",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5473,7 +5491,7 @@
   },
   {
     "operationId": "CR-14.assurance.recovery.start.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.recovery.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.recovery.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.recovery.start.v1.schema.json#/$defs/error",
@@ -5493,8 +5511,9 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "PENDING",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "PENDING_REVIEW",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5530,7 +5549,7 @@
   },
   {
     "operationId": "CR-14.assurance.browser.start.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.browser.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.browser.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.browser.start.v1.schema.json#/$defs/error",
@@ -5551,7 +5570,8 @@
         "result": {
           "reference_id": "demo_reference_id",
           "state": "PENDING",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5587,7 +5607,7 @@
   },
   {
     "operationId": "CR-14.assurance.browser.complete.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/error",
@@ -5608,8 +5628,10 @@
         "request_id": "demo_request_id",
         "result": {
           "reference_id": "demo_reference_id",
-          "state": "PENDING",
-          "expires_at": "2026-11-28T00:00:00Z"
+          "state": "CONFIRMED_ADAPTER_RESPONSE",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "handoff_version": 2,
+          "handoff_state": "CONSUMED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -5646,7 +5668,7 @@
   },
   {
     "operationId": "CR-11.ticket.start_review.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/error",
@@ -5666,7 +5688,7 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
+          "version": 2,
           "state": "IN_REVIEW"
         },
         "correlation_id": "demo_correlation_id"
@@ -5703,7 +5725,7 @@
   },
   {
     "operationId": "CR-11.ticket.resolve.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error",
@@ -5725,7 +5747,7 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
+          "version": 2,
           "state": "RESOLVED",
           "operation_id": null
         },
@@ -5765,7 +5787,7 @@
   },
   {
     "operationId": "CR-11.ticket.escalate.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.escalate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.escalate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.escalate.v1.schema.json#/$defs/error",
@@ -5787,7 +5809,7 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
+          "version": 2,
           "state": "OPEN"
         },
         "correlation_id": "demo_correlation_id"
@@ -5826,7 +5848,7 @@
   },
   {
     "operationId": "CR-11.ticket.link_diagnostic.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/error",
@@ -5847,7 +5869,7 @@
         "request_id": "demo_request_id",
         "result": {
           "ticket_id": "demo_ticket_id",
-          "version": 1,
+          "version": 2,
           "link_id": "demo_link_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -5885,7 +5907,7 @@
   },
   {
     "operationId": "CR-11.ticket.list_messages.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.list_messages.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.list_messages.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.list_messages.v1.schema.json#/$defs/error",
@@ -5937,7 +5959,7 @@
   },
   {
     "operationId": "CR-11.ticket.list_assignees.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.list_assignees.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.list_assignees.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.list_assignees.v1.schema.json#/$defs/error",
@@ -5989,7 +6011,7 @@
   },
   {
     "operationId": "CR-11.ticket.get_availability.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/error",
@@ -6043,7 +6065,7 @@
   },
   {
     "operationId": "CR-01.binding.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/error",
@@ -6104,7 +6126,7 @@
   },
   {
     "operationId": "CR-03.interests.update.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/error",
@@ -6126,7 +6148,7 @@
         "result": {
           "community_id": "demo_community_id",
           "interest_ids": [],
-          "version": 1
+          "version": 2
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -6163,7 +6185,7 @@
   },
   {
     "operationId": "CR-03.interests.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/error",
@@ -6216,7 +6238,7 @@
   },
   {
     "operationId": "CR-04.form.versions.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/error",
@@ -6269,7 +6291,7 @@
   },
   {
     "operationId": "CR-08.grant.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/error",
@@ -6325,7 +6347,7 @@
   },
   {
     "operationId": "CR-08.grant.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/error",
@@ -6377,7 +6399,7 @@
   },
   {
     "operationId": "CR-10.operation.list.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/error",
@@ -6429,7 +6451,7 @@
   },
   {
     "operationId": "CR-11.appeal.review.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/error",
@@ -6452,7 +6474,7 @@
         "result": {
           "ticket_id": "demo_ticket_id",
           "decision": "UPHOLD",
-          "version": 1,
+          "version": 2,
           "sanction_change_required": false
         },
         "correlation_id": "demo_correlation_id"
@@ -6491,7 +6513,7 @@
   },
   {
     "operationId": "CR-12.owner.transfer.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/error",
@@ -6564,7 +6586,7 @@
   },
   {
     "operationId": "CR-13.correction.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/error",
@@ -6618,7 +6640,7 @@
   },
   {
     "operationId": "CR-14.assurance.read.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/error",
@@ -6672,7 +6694,7 @@
   },
   {
     "operationId": "CR-12.owner.transfer.accept.v1",
-    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+    "canonicalSchemaCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "requestSchema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/error",
@@ -6697,7 +6719,7 @@
         "result": {
           "transfer_id": "demo_transfer_id",
           "state": "COMPLETED",
-          "version": 1,
+          "version": 2,
           "ownership_epoch": 1
         },
         "correlation_id": "demo_correlation_id"

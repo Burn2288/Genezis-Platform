@@ -46,8 +46,9 @@
   "expectedResult": {
     "request_id": "demo_request_id",
     "result": {
-      "availability": "AVAILABLE",
-      "reservation_generation": 1
+      "availability": "UNAVAILABLE",
+      "reservation_generation": 1,
+      "version": 1
     },
     "correlation_id": "demo_correlation_id"
   },
@@ -100,7 +101,7 @@
   },
   "operationId": "CR-16.handle.claim.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
     "result": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
     "error": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error"
@@ -190,7 +191,7 @@
         "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links",
         "profile_delete_state": "DELETION_PENDING with immediate empty public fields; DELETED only after purge transition ST-034"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
       "authorityInvariants": [
         {
@@ -251,7 +252,7 @@
         "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links",
         "profile_delete_state": "DELETION_PENDING with immediate empty public fields; DELETED only after purge transition ST-034"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
       "authorityInvariants": [
         {
@@ -318,7 +319,7 @@
         "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links",
         "profile_delete_state": "DELETION_PENDING with immediate empty public fields; DELETED only after purge transition ST-034"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
       "authorityInvariants": [
         {
@@ -330,7 +331,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

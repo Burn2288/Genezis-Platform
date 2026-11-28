@@ -105,7 +105,7 @@
   },
   "operationId": "CR-01.binding.stage.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
     "result": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
     "error": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/error"
@@ -198,7 +198,7 @@
         "external_effect": "separate Operation after commit; never in local transaction",
         "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Binding CAS + epoch + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -258,7 +258,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Binding CAS + epoch + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -324,7 +324,7 @@
         "second_write_set": [],
         "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Binding CAS + epoch + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -336,7 +336,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

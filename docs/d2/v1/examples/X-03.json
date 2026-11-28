@@ -104,7 +104,7 @@
   },
   "operationId": "CR-04.onboarding.start.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
     "result": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
     "error": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error"
@@ -194,7 +194,7 @@
         "external_effect": "separate Operation after commit; never in local transaction",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission + membership episode + audit + idempotency",
       "authorityInvariants": [
         {
@@ -252,7 +252,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission + membership episode + audit + idempotency",
       "authorityInvariants": [
         {
@@ -320,7 +320,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission + membership episode + audit + idempotency",
       "authorityInvariants": [
         {
@@ -332,7 +332,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

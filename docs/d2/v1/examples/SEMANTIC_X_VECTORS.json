@@ -1,5 +1,5 @@
 {
-  "base_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "base_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "runtime_status": "NOT_RUN",
   "vectors": [
     {
@@ -69,7 +69,7 @@
         "external_effect": "separate Operation after commit; never in local transaction",
         "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Binding CAS + epoch + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -129,7 +129,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Binding CAS + epoch + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -195,7 +195,7 @@
         "second_write_set": [],
         "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Binding CAS + epoch + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -285,7 +285,7 @@
         "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
         "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
       "authorityInvariants": [
         {
@@ -372,7 +372,7 @@
         "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
         "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
       "authorityInvariants": [
         {
@@ -465,7 +465,7 @@
         "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
         "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
       "authorityInvariants": [
         {
@@ -557,7 +557,7 @@
         "external_effect": "separate Operation after commit; never in local transaction",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission + membership episode + audit + idempotency",
       "authorityInvariants": [
         {
@@ -615,7 +615,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission + membership episode + audit + idempotency",
       "authorityInvariants": [
         {
@@ -683,7 +683,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission + membership episode + audit + idempotency",
       "authorityInvariants": [
         {
@@ -760,7 +760,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Session + provider proof + audit + idempotency",
       "authorityInvariants": [
         {
@@ -819,7 +819,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Session + provider proof + audit + idempotency",
       "authorityInvariants": [
         {
@@ -884,7 +884,7 @@
         "second_write_set": [],
         "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Session + provider proof + audit + idempotency",
       "authorityInvariants": [
         {
@@ -954,7 +954,7 @@
         "external_effect": "separate Operation after commit; never in local transaction",
         "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "AccessRequest CAS + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1014,7 +1014,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "AccessRequest CAS + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1084,7 +1084,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "AccessRequest CAS + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1175,7 +1175,7 @@
         "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back",
         "operation_precision": "QUEUED before send; revoke cancels if no attempt; possible prior send UNKNOWN; local APPROVED decision is not Telegram confirmation"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Request CAS + grant + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -1234,7 +1234,7 @@
         "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back",
         "operation_precision": "QUEUED before send; revoke cancels if no attempt; possible prior send UNKNOWN; local APPROVED decision is not Telegram confirmation"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Request CAS + grant + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -1300,7 +1300,7 @@
         "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back",
         "operation_precision": "QUEUED before send; revoke cancels if no attempt; possible prior send UNKNOWN; local APPROVED decision is not Telegram confirmation"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Request CAS + grant + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -1386,7 +1386,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1446,7 +1446,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1513,7 +1513,7 @@
         "second_write_set": [],
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1590,7 +1590,7 @@
         "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links",
         "profile_delete_state": "DELETION_PENDING with immediate empty public fields; DELETED only after purge transition ST-034"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1651,7 +1651,7 @@
         "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links",
         "profile_delete_state": "DELETION_PENDING with immediate empty public fields; DELETED only after purge transition ST-034"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1718,7 +1718,7 @@
         "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links",
         "profile_delete_state": "DELETION_PENDING with immediate empty public fields; DELETED only after purge transition ST-034"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
       "authorityInvariants": [
         {
@@ -1804,7 +1804,7 @@
         "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
         "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
       "authorityInvariants": [
         {
@@ -1872,7 +1872,7 @@
         "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
         "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
       "authorityInvariants": [
         {
@@ -1941,7 +1941,7 @@
         "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
         "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
       "authorityInvariants": [
         {
@@ -2022,7 +2022,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Ticket CAS + message/assignment + audit + idempotency",
       "authorityInvariants": [
         {
@@ -2084,7 +2084,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Ticket CAS + message/assignment + audit + idempotency",
       "authorityInvariants": [
         {
@@ -2156,7 +2156,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Ticket CAS + message/assignment + audit + idempotency",
       "authorityInvariants": [
         {
@@ -2244,7 +2244,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68"
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000"
     },
     {
       "operation_id": "INTERNAL.restoreReconcile.v1",
@@ -2297,7 +2297,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68"
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000"
     },
     {
       "operation_id": "INTERNAL.restoreReconcile.v1",
@@ -2356,7 +2356,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68"
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000"
     },
     {
       "operation_id": "CR-03.home.read.v1",
@@ -2408,7 +2408,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "consistent read model",
       "authorityInvariants": [
         {
@@ -2469,7 +2469,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "consistent read model",
       "authorityInvariants": [
         {
@@ -2537,7 +2537,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "consistent read model",
       "authorityInvariants": [
         {

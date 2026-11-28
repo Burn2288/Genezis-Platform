@@ -51,8 +51,8 @@
     "request_id": "demo_request_id",
     "result": {
       "evaluation_id": "demo_evaluation_id",
-      "state": "MATCH",
-      "planned_action_count": 1,
+      "state": "NO_MATCH",
+      "planned_action_count": 0,
       "reason": "OK"
     },
     "correlation_id": "demo_correlation_id"
@@ -114,7 +114,7 @@
   },
   "operationId": "CR-18.rule.evaluate.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
     "result": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
     "error": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/error"
@@ -217,7 +217,7 @@
         "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
         "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
       "authorityInvariants": [
         {
@@ -285,7 +285,7 @@
         "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
         "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
       "authorityInvariants": [
         {
@@ -354,7 +354,7 @@
         "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
         "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
       "authorityInvariants": [
         {
@@ -366,7 +366,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

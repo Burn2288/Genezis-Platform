@@ -59,3 +59,15 @@ SEMANTIC_JOINS.csv содержит предметный маршрут кажд
 Свежий UX a15600a524e8e1778a4364a2491405e483b67968 содержит113 action rows;226 request/result definitions совпадают с S3dba. Это новый объём покрытия, не возрождение исправленных трёх issues.
 
 По сообщению главного инженера S4 прошёл source review, владелец разрешил публикацию в основном чате, но локальный auto-review требует прямую команду в чате S4. Публикация ещё отсутствует. Этот процессный статус REPORTED_BY_CHIEF_ENGINEER не означает получения нормативного пакета и не служит разрешением обходить отказ.
+
+## Нормативная интеграция ec62ce7 + bb6fd7e
+
+S4 доставлен в bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 после прямого подтверждения владельца. Проверены12_AUTH_PRIVACY,13_RULESPEC,14_OPERATIONS,CAPABILITY_MATRIX и rules.schema. Прежняя публикационная блокировка историческая; текущий статус — доставлено, требуется согласование четырёх нормативных W3-разногласий.
+
+Ожидаемый S3 получен в ec62ce753ae19dfacc7a44fcd669fee7b26c2000. Все23 прежних concrete post-state/CAS defects подтверждены исправленными;113 корректных/113 прежних неправильных результатов проверены по schema,52 относительных CAS assertions исполнены на документах. Семантические runtime outcomes NOT_RUN.
+
+Реальная RuleSpec schema позволяет завершить все539 entity field проверки:1158valid1903rejected безblocked. Два ранее пропущенных draft-save request примера теперь проверены и FAIL из-за несовместимой RuleSpec формы. Предложенный корректный пример не заменяет исходник S3; передаётся его редактору.
+
+Поправка к происхождению UX-проверки: ранний вспомогательный скрипт сохранял source S3=9e73 checkpoint, хотя сопровождающий текст называл более новый S3. Точный повтор с S3ec62 выявил226 новых stale embedded definitions. Проверено также последнее опубликованное UX7327188aa02fb7f74eb1912bd5d6a376d201b840:226 расхождений остаются. CURRENT_FINDINGS содержит отдельный CONT-UX-LATEST-DRIFT. Исходные3UX findings действительно закрыты16fe4e/base и не открываются повторно.
+
+Остаток конкретизирован в SEMANTIC_JOINS и EXAMPLE_GAPS: точные capability names, assurance epoch/decision lifecycle и недостающие маршруты, profile audience и delete state, RuleSpec child/wire/mode/root units, idempotency replay horizon. Owner PROPOSED числа и policy choices отделены от необходимости единого точного контракта.

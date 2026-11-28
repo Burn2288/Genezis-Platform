@@ -109,7 +109,7 @@
   },
   "operationId": "CR-11.ticket.create.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
     "result": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
     "error": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/error"
@@ -205,7 +205,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Ticket CAS + message/assignment + audit + idempotency",
       "authorityInvariants": [
         {
@@ -267,7 +267,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Ticket CAS + message/assignment + audit + idempotency",
       "authorityInvariants": [
         {
@@ -339,7 +339,7 @@
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Ticket CAS + message/assignment + audit + idempotency",
       "authorityInvariants": [
         {
@@ -351,7 +351,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

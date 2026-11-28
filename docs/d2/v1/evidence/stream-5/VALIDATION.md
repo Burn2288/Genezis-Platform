@@ -15,3 +15,5 @@ Final pinned pass4e43eee:113 canonical records;112request113result113error113inv
 D2-CONTINUATION-01 base9e73: CURRENT_FINDINGS unique877 IDs;36semantic vectors;33public DTO shape checks;420 level rows/140features denom105accepted product. Checkpoint076f three manifest entries matched. Three old UX result gaps closed98 exact definitions at base. Seven catalog post-state semantic contradictions remain CHANGES_REQUIRED. RuntimeNOT_RUN; no S4 replacement.
 
 S3dba61c5 final:7original SEMSTATE resolved;113semantic join records individually dispositioned52documented14namedS4dependencies23concrete defects24documentedtxprotocols. UXa156113action226schema definitions exact. Current877findings retain historical status origins; no PASS inferred.
+
+Normative final ec62/S4bb6:113positive/113negative result checks52CAS;23 prior defects resolved. All539 field3061cases1158valid1903rejected0blocked. Canonicalrequests112matched+1invalid andsemantic112matched+1invalid,113result/error113invalidreject33X shapes. Source correction UX comparator documented W3_REVIEW; latest732 versusec62 has226stale embedded defs. RuntimeNOT_RUN.

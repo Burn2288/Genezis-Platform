@@ -50,7 +50,7 @@
     "result": {
       "id": "demo_id",
       "version": 1,
-      "state": "demo_state"
+      "state": "PENDING"
     },
     "correlation_id": "demo_correlation_id"
   },
@@ -104,7 +104,7 @@
   },
   "operationId": "CR-12.capability.invite.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
     "result": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
     "error": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/error"
@@ -210,7 +210,7 @@
         "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
         "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
       "authorityInvariants": [
         {
@@ -297,7 +297,7 @@
         "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
         "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
       "authorityInvariants": [
         {
@@ -390,7 +390,7 @@
         "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
         "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
       "authorityInvariants": [
         {
@@ -417,7 +417,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

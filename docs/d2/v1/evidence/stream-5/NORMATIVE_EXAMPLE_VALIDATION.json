@@ -1,0 +1,130 @@
+{
+  "s3": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+  "s4": "bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6",
+  "counts": {
+    "request_matched": 112,
+    "result_matched": 113,
+    "error_matched": 113,
+    "semantic_request_matched": 112,
+    "schema_invalid_matched": 113,
+    "X_request_matched": 33
+  },
+  "failures": [
+    {
+      "operation": "CR-09.rule.draft.save.v1",
+      "kind": "request",
+      "expectedSchemaValid": true,
+      "errors": [
+        {
+          "instancePointer": "/input/rule/trigger",
+          "schemaPointer": "/properties/input/properties/rule/properties/trigger/enum",
+          "message": "'message' is not one of ['MESSAGE', 'JOIN_OBSERVED']"
+        },
+        {
+          "instancePointer": "/input/rule/actions",
+          "schemaPointer": "/properties/input/properties/rule/properties/actions/minItems",
+          "message": "[] should be non-empty"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'ruleId' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'tenantId' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'resourceId' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'version' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'enabled' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'predicate' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'limitsVersion' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/additionalProperties",
+          "message": "Additional properties are not allowed ('conditions', 'rule_id', 'schema_version' were unexpected)"
+        }
+      ]
+    },
+    {
+      "operation": "CR-09.rule.draft.save.v1",
+      "kind": "semantic_request",
+      "expectedSchemaValid": true,
+      "errors": [
+        {
+          "instancePointer": "/input/rule/trigger",
+          "schemaPointer": "/properties/input/properties/rule/properties/trigger/enum",
+          "message": "'message' is not one of ['MESSAGE', 'JOIN_OBSERVED']"
+        },
+        {
+          "instancePointer": "/input/rule/actions",
+          "schemaPointer": "/properties/input/properties/rule/properties/actions/minItems",
+          "message": "[] should be non-empty"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'ruleId' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'tenantId' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'resourceId' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'version' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'enabled' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'predicate' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/required",
+          "message": "'limitsVersion' is a required property"
+        },
+        {
+          "instancePointer": "/input/rule",
+          "schemaPointer": "/properties/input/properties/rule/additionalProperties",
+          "message": "Additional properties are not allowed ('conditions', 'rule_id', 'schema_version' were unexpected)"
+        }
+      ]
+    }
+  ],
+  "rule_schema_negatives_rejected": 5,
+  "runtime": "NOT_RUN"
+}

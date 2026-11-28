@@ -51,7 +51,8 @@
       "session_id": "demo_session_id",
       "subject_id": "demo_subject_id",
       "expires_at": "2026-11-28T00:00:00Z",
-      "audience_bot_id": "demo_audience_bot_id"
+      "audience_bot_id": "demo_audience_bot_id",
+      "version": 1
     },
     "correlation_id": "demo_correlation_id"
   },
@@ -106,7 +107,7 @@
   },
   "operationId": "CR-02.session.establish.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
     "result": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
     "error": "schemas/CR-02.session.establish.v1.schema.json#/$defs/error"
@@ -198,7 +199,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Session + provider proof + audit + idempotency",
       "authorityInvariants": [
         {
@@ -257,7 +258,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Session + provider proof + audit + idempotency",
       "authorityInvariants": [
         {
@@ -322,7 +323,7 @@
         "second_write_set": [],
         "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Session + provider proof + audit + idempotency",
       "authorityInvariants": [
         {
@@ -334,7 +335,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

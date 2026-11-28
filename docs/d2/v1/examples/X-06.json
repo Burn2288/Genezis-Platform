@@ -49,7 +49,7 @@
     "request_id": "demo_request_id",
     "result": {
       "request_id": "demo_request_id",
-      "version": 1,
+      "version": 2,
       "decision": "APPROVE",
       "operation_id": "demo_operation_id"
     },
@@ -105,7 +105,7 @@
   },
   "operationId": "CR-07.request.decide.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
     "result": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
     "error": "schemas/CR-07.request.decide.v1.schema.json#/$defs/error"
@@ -211,7 +211,7 @@
         "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back",
         "operation_precision": "QUEUED before send; revoke cancels if no attempt; possible prior send UNKNOWN; local APPROVED decision is not Telegram confirmation"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Request CAS + grant + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -270,7 +270,7 @@
         "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back",
         "operation_precision": "QUEUED before send; revoke cancels if no attempt; possible prior send UNKNOWN; local APPROVED decision is not Telegram confirmation"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Request CAS + grant + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -336,7 +336,7 @@
         "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back",
         "operation_precision": "QUEUED before send; revoke cancels if no attempt; possible prior send UNKNOWN; local APPROVED decision is not Telegram confirmation"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Request CAS + grant + audit + outbox + idempotency",
       "authorityInvariants": [
         {
@@ -348,7 +348,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

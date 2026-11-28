@@ -1,0 +1,39 @@
+{
+  "status": "PROPOSED_SOURCE_CATALOG_FIXTURE_CORRECTION",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "rule_id": "demo_rule_id",
+      "rule_version": 1,
+      "rule": {
+        "ruleId": "demo_rule_id",
+        "tenantId": "demo_tenant_id",
+        "resourceId": "demo_resource_id",
+        "version": 1,
+        "enabled": true,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "contains",
+          "field": "event.text",
+          "value": "sale"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 1
+      }
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
+  },
+  "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/request",
+  "s3_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "s4_commit": "bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6",
+  "schema_validation": "MATCHED",
+  "runtime": "NOT_RUN"
+}

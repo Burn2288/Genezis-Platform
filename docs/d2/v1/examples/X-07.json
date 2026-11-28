@@ -50,7 +50,7 @@
     "request_id": "demo_request_id",
     "result": {
       "submission_id": "demo_submission_id",
-      "version": 1,
+      "version": 2,
       "state": "CORRECTED",
       "correction_id": "demo_correction_id"
     },
@@ -107,7 +107,7 @@
   },
   "operationId": "CR-13.submission.correct.v1",
   "canonicalSchemas": {
-    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
     "request": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
     "result": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
     "error": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/error"
@@ -209,7 +209,7 @@
         "external_effect": "none in this local step",
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
       "authorityInvariants": [
         {
@@ -269,7 +269,7 @@
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
       "authorityInvariants": [
         {
@@ -336,7 +336,7 @@
         "second_write_set": [],
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
       },
-      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
       "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
       "authorityInvariants": [
         {
@@ -348,7 +348,7 @@
       ]
     }
   ],
-  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "continuationBaseCommit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }
