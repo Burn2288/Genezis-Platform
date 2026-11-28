@@ -1,0 +1,83 @@
+{
+  "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "subject_tree": "1e6d4c841b8b7f0b47e49306750e95a3ba4c6c0f",
+  "scope": "DOCUMENTARY_VALIDATION_ONLY",
+  "tools": {
+    "python": "3.12.14",
+    "jsonschema": "4.26.0",
+    "date_time_validation": "Explicit Gregorian calendar checker for the supplied finite timestamp fixtures; optional RFC3339 plugin absent; no claim for untested leap-second syntax"
+  },
+  "tree_files": 388,
+  "manifest_payloads": 387,
+  "bytes": 14940199,
+  "byte_integrity_failures": [],
+  "inputs": [
+    {
+      "name": "GENEZIS_Developer_Documentation_Handoff_2026-11-20.zip",
+      "bytes": 640819,
+      "sha256": "e3eefd0db284555846a8c1e907ca26e5d5dcbfc5530d1cfdb9dba6d1b39f644b",
+      "entries": 211,
+      "file_entries": 211
+    },
+    {
+      "name": "PROJECT_INTENT_AND_PROGRESS_RU.md",
+      "bytes": 22608,
+      "sha256": "f96b1101be4a23b88bf1c2b8fa17f211fbf8d9c68ae365a1489f6c6413d295f2"
+    }
+  ],
+  "reproduced_engineer_checks": {
+    "check_contracts.py": {
+      "exit_code": 0,
+      "result": {
+        "stats": {
+          "schemas": 218,
+          "operations": 119,
+          "valid": 357,
+          "invalid": 119,
+          "state_assertions": 7
+        },
+        "errors": []
+      },
+      "stderr": ""
+    },
+    "check_references.py": {
+      "exit_code": 0,
+      "result": {
+        "counts": {
+          "refs": 1430,
+          "links": 151,
+          "anchors": 1,
+          "UX_ACTIONS.csv": 119,
+          "CAPABILITY_MATRIX.csv": 119
+        },
+        "errors": []
+      },
+      "stderr": ""
+    }
+  },
+  "counts": {
+    "operations": 119,
+    "unique_operations": 119,
+    "internal_protocols": 36,
+    "fields": 630,
+    "events": 102,
+    "transitions": 97,
+    "features": 140,
+    "levels": 420
+  },
+  "field_vector_recheck_with_format_checker": {
+    "rows": 630,
+    "checks": 3599,
+    "valid_expected": 1369,
+    "invalid_expected": 2230,
+    "mismatches": []
+  },
+  "internal_protocol_vector_recheck_with_format_checker": {
+    "procedures": 36,
+    "positive": 72,
+    "negative": 72,
+    "mismatches": []
+  },
+  "runtime_live": "NOT_RUN",
+  "limits": "Schema and byte checks do not establish semantic sufficiency, execution, authority or provider effects."
+}

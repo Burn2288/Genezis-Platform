@@ -1,0 +1,130 @@
+{
+  "subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "scope": "DOCUMENT_SCHEMA_ONLY_NOT_PRODUCT_RUNTIME",
+  "expected_counterexamples_reproduced": true,
+  "checks": [
+    {
+      "case": "enrollment status COMPLETED",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "value": {
+        "request_id": "audit_rq",
+        "result": {
+          "reference_id": "enrollment_a",
+          "state": "COMPLETED",
+          "expires_at": "2026-11-28T20:00:00Z",
+          "version": 2,
+          "record_kind": "ENROLLMENT"
+        },
+        "correlation_id": "audit_corr"
+      },
+      "valid": false,
+      "errors": [
+        "'COMPLETED' is not one of ['ACTIVE', 'APPROVED', 'BOUND', 'CLOSED', 'CONSUMED', 'DECLINED', 'EXPIRED', 'ISSUED', 'PENDING', 'PENDING_REVIEW', 'REJECTED', 'REVOKED', 'VERIFIED']",
+        "'COMPLETED' is not one of ['PENDING', 'VERIFIED', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "case": "enrollment status VERIFIED",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "value": {
+        "request_id": "audit_rq",
+        "result": {
+          "reference_id": "enrollment_a",
+          "state": "VERIFIED",
+          "expires_at": "2026-11-28T20:00:00Z",
+          "version": 2,
+          "record_kind": "ENROLLMENT"
+        },
+        "correlation_id": "audit_corr"
+      },
+      "valid": true,
+      "errors": []
+    },
+    {
+      "case": "proof state INVALID",
+      "schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+      "value": "INVALID",
+      "valid": false,
+      "errors": [
+        "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "case": "proof state EXPIRED",
+      "schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+      "value": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "case": "proof state REVOKED",
+      "schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+      "value": "REVOKED",
+      "valid": true,
+      "errors": []
+    }
+  ],
+  "source_transitions": [
+    {
+      "transition_id": "ST-029",
+      "machine": "StepUpProof",
+      "from_state": "ACTIVE|BOUND",
+      "action": "internal.proof.invalidate.v1",
+      "guard": "deadline/revoke/epoch mismatch",
+      "to_state": "INVALID",
+      "atomic_changes": "revocation watermark; block definitely unsent effects",
+      "event_id": "StepUpInvalidated.v1",
+      "external_effect": "none",
+      "error": "INVALID_STATE",
+      "ui": "Refresh scoped view",
+      "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+      "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+      "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+      "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+    },
+    {
+      "transition_id": "ST-077",
+      "machine": "FactorEnrollment",
+      "from_state": "ABSENT",
+      "action": "CR-14.assurance.factor.enrollment.begin.v1",
+      "guard": "reauthenticated subject; enrollment policy allows",
+      "to_state": "PENDING",
+      "atomic_changes": "one-use enrollment challenge + expiry + event/audit/receipt; no active factor",
+      "event_id": "FactorEnrollmentStarted.v1",
+      "external_effect": "none",
+      "error": "INVALID_STATE",
+      "ui": "Refresh scoped view",
+      "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+      "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+      "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+      "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+    },
+    {
+      "transition_id": "ST-078",
+      "machine": "FactorEnrollment",
+      "from_state": "PENDING",
+      "action": "CR-14.assurance.factor.enroll.v1",
+      "guard": "trusted adapter verifies exact enrollment/session/audience/challenge; unexpired; OP phishing resistant",
+      "to_state": "COMPLETED",
+      "atomic_changes": "consume enrollment CAS + new ACTIVE factor version1 + event/audit/receipt",
+      "event_id": "FactorEnrollmentCompleted.v1",
+      "external_effect": "none",
+      "error": "INVALID_STATE",
+      "ui": "Refresh scoped view",
+      "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+      "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+      "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+      "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+    }
+  ],
+  "enrollment_admission_evidence": {
+    "operation_id": "CR-14.assurance.factor.enrollment.begin.v1",
+    "json_pointer": "/operations/113",
+    "assurance": "STEP_UP",
+    "allowed_state": "Reauthentication verified; approved recovery may substitute independently verified path",
+    "semantics": "Bound subject/session/audience; candidate TTL300s. OP requires phishing-resistant factor. No ACTIVE factor at begin.",
+    "capability_matrix_assurance": "STEP_UP",
+    "capability_matrix_proof": "required for protected intent",
+    "boundary": "These exact fields require STEP_UP and name approved recovery as an alternative. Absence of a complete first-factor bootstrap mapping is a documentary review finding, not a property this script proves by keyword search."
+  }
+}

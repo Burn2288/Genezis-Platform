@@ -1,0 +1,13 @@
+area_id,area,weight,previous_stage,current_stage,weighted_points,basis
+DOC-01,Нормативная база и состав,7,0.5,0.75,5.25,Full catalog/source candidate; delegated decisions and current normative layer need closure
+DOC-02,Архитектура и компоненты,8,0.5,0.75,6.0,Module ownership/ports and composition; packaging/run contract still incomplete
+DOC-03,Данные и хранение,12,0.5,0.5,6.0,Typed physical model but mandatory migration/enrollment/markers/default policy mappings missing
+DOC-04,Команды API события,14,0.5,0.75,10.5,119 typed public operations and102events; semantic closure defects remain
+DOC-05,Состояния и алгоритмы,8,0.5,0.5,4.0,97 transitions; omitted migration and conflicting auth/binding states
+DOC-06,Конкуренция и доставка,10,0.5,0.5,5.0,Precise local/external and concurrency principles; durable reservations/ACK domains not closed
+DOC-07,Identity auth permissions,10,0.5,0.75,7.5,Typed auth/capability candidate; first-factor and local proof lifecycle fixes remain
+DOC-08,Telegram и интеграции,8,0.5,0.75,6.0,Official Telegram boundaries and adapter matrix checked; linked binding-state correction remains
+DOC-09,Mini App и пути,8,0.5,0.75,6.0,119-action schema map and role journeys; initial enrollment/defaults/migration need completion
+DOC-10,Правила и модерация,5,0.5,0.5,2.5,Formal RuleSpec and bounds; accepted anti-flood and durable evaluator model incomplete
+DOC-11,Сборка и эксплуатация,6,0.25,0.5,3.0,Runbooks/config candidate; full build/run/config interface and single profile missing
+DOC-12,NFR и приёмка,4,0.5,0.75,3.0,"Finite three levels, vectors and future evidence; targets and semantic coverage need correction"
