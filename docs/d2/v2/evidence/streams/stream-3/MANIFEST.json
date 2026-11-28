@@ -1,12 +1,13 @@
 {
-  "scope": "Personal S3 M1 checkpoint; selected S4 OP-entry integration still pending",
-  "created_at_utc": "2026-11-28T22:16:20.115497+00:00",
+  "scope": "Personal S3 M1 correction checkpoint; main OP integration WAITING_FOR_SELECTED_S4_SOURCE",
+  "created_at_utc": "2026-11-28T22:26:51.740373+00:00",
   "base_commit": "8b10f93e7a70821935ba14e14ba66d98f5b1431d",
+  "previous_checkpoint": "24f335526d8595794e1ebd9792df43f2ee92948f",
   "owner_directive": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
   "destination": "docs/d2-r1-stream-3",
   "other_AI_sessions_started_or_resumed": 0,
   "self_excluded": "docs/d2/v2/evidence/streams/stream-3/MANIFEST.json",
-  "publication_boundary": "Checked synthetic documents only; IN_PROGRESS, no independent/global PASS, no runtime/development",
+  "publication_boundary": "Checked synthetic documents only, OP source pending on S4; no independent/global PASS, no runtime/development or freeze",
   "files": [
     {
       "path": "docs/d2/v2/08_CONTRACTS.md",
@@ -45,8 +46,8 @@
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
-      "bytes": 1306758,
-      "sha256": "23ed5b376ad9be938a82b5e3cc5a9f67bb089749d0d8f863d3f36c42798cdd7d"
+      "bytes": 1307118,
+      "sha256": "dd6e8f2abd2a83089e4edd83f900c1657bd826464028b481690713a9f2c4bdc7"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -219,14 +220,19 @@
       "sha256": "c59b8cdbc7f39fed1c4af5783d9586e7a9b44cf018ccc52c3b5dfbd612206548"
     },
     {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_EVENT_METADATA_DISPOSITION.json",
+      "bytes": 6814,
+      "sha256": "eff93b0976c01e122becdd4953ddfe83be31ea7b0047cc42f489131f7891a554"
+    },
+    {
       "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_INVOCATION_HISTORY.json",
       "bytes": 355,
       "sha256": "10a5259cd016c04372d7980794e3f68ad83717b578370e1712e4df972dc4b331"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_M1_CLOSURE.md",
-      "bytes": 2876,
-      "sha256": "34f67e038b728ee9bf741454d44e9f72c526f455167ec84fcf6841619c1537bf"
+      "bytes": 3639,
+      "sha256": "90a25f19c8b0a575b8ec8b9d3f9ff3867354bb545c8cefb21df85bc76870d6fd"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_NAMED_NEGATIVE_CONTROLS.json",
@@ -235,8 +241,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_PUBLICATION_CHECK.json",
-      "bytes": 645,
-      "sha256": "b303f03a3ad31716a971c741c6e213086f4b8ecff9543d79b6d1a5861784a977"
+      "bytes": 785,
+      "sha256": "c2379eac5b4a778a4d9c794be8afc8b9687fef20a988022f03d995e398975647"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_R1_8B10_BASELINE.json",
@@ -257,6 +263,11 @@
       "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_SOURCE_VECTOR_DISPOSITION.json",
       "bytes": 68985,
       "sha256": "74b669a956849e70708e577993773f30ea6c52396c086800fc09e93f3657ae53"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_UPSTREAM_OP_STATUS.json",
+      "bytes": 623,
+      "sha256": "b8d575631d42eba0ef8a02613875dfcc548f4874b608ae881d9e6917af326416"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/POSTB_ASSIGNMENTS_CONTRACTS.csv",
@@ -480,8 +491,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_current_event_graph.py",
-      "bytes": 2554,
-      "sha256": "82cbc79b1fbb87c1e3971677a9fc22c89862b802f3ccda8d87b77c4bd0c1fdcb"
+      "bytes": 2901,
+      "sha256": "bcffa4b0c5c78a3f00b2464999e0603481fc8602a68b96e5af2c1934b87887f5"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_current_r1_corpora.py",
@@ -2205,8 +2216,8 @@
     },
     {
       "path": "CURRENT_D2R1_TASK.md",
-      "bytes": 2481,
-      "sha256": "0eb1a0e375739158821aa11a6faca18d2f3b234cf8f4f3485966af5d6709e9d3"
+      "bytes": 3938,
+      "sha256": "2f6dfa454ef025d7e49e888c7a033b6284ae135767604a80b327986f925b40c0"
     }
   ]
 }

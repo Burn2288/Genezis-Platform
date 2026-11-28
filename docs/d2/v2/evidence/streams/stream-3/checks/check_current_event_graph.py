@@ -9,6 +9,9 @@ for key,vals in [('event_id',[e['event_id']for e in events]),('schema_id',[e['sc
 by={e['event_id']:e for e in events}
 for e in events:
  if e['schema']['properties']['event_type'].get('const')!=e['event_id']:errors.append(['event_type const mismatch',e['event_id']])
+for e in events:
+ prop=e['schema'].get('properties',{}).get('payload',{}).get('properties',{}).get('state',{});vals=[prop['const']]if'const'in prop else prop.get('enum',[])
+ if vals and 'state'in e.get('payload',{}) and e['payload']['state']!='|'.join(vals):errors.append(['descriptive target state diverges from canonical schema',e['event_id']])
 for row in st:
  if row['alias_of_transition'] and not row['event_id']:continue
  e=by.get(row['event_id'])

@@ -10281,7 +10281,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
-        "state": "SAME",
+        "state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -11963,7 +11963,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "OPEN|ASSIGNED|IN_REVIEW",
-        "state": "SAME",
+        "state": "OPEN|ASSIGNED|IN_REVIEW",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -22382,7 +22382,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "PRIVATE|PUBLISHED",
-        "state": "SAME",
+        "state": "PRIVATE|PUBLISHED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -22942,7 +22942,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "CURRENT",
-        "state": "SAME",
+        "state": "CURRENT",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23128,7 +23128,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "CURRENT",
-        "state": "SAME",
+        "state": "CURRENT",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23314,7 +23314,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "DRAFT",
-        "state": "SAME",
+        "state": "DRAFT",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23500,7 +23500,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "IN_PROGRESS",
-        "state": "SAME",
+        "state": "IN_PROGRESS",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -39962,7 +39962,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ISSUED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -40148,7 +40148,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "REVIEWED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -40334,7 +40334,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "CONSUMED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -40520,7 +40520,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "EXPIRED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -40707,7 +40707,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "REVOKED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -40894,7 +40894,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -41080,7 +41080,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "RETIRED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -41448,7 +41448,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "OVERFLOW",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -41816,7 +41816,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -42002,7 +42002,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -42188,7 +42188,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -42374,7 +42374,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -42560,7 +42560,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -42746,7 +42746,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "DRAFT",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -42932,7 +42932,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "DRAFT",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -43118,7 +43118,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "ISSUED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -43300,7 +43300,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "CONSUMED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -43482,7 +43482,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "EXPIRED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -43664,7 +43664,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "STAGED",
+        "state": "REVOKED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -47980,5 +47980,6 @@
       ],
       "current_admission": "Reject/quarantine old unqualified event_type as UNKNOWN_LEGACY_EVENT; no automatic routing/upcast, no fresh root/effect. Historical records are validated against their source-pinned schema and transition provenance only. Canonical producers emit the two exact new identities. No runtime legacy data migration is claimed."
     }
-  ]
+  ],
+  "payload_metadata_policy": "payload is descriptive metadata, never a wire instance. Pipe-separated state names describe the canonical schema enum. Actual wire state is one committed target value; SAME is a transition preservation operation, never a stored/emitted state."
 }
