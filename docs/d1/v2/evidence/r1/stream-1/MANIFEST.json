@@ -1,0 +1,33 @@
+{
+  "self_excluded": "docs/d1/v2/evidence/r1/stream-1/MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d1/v2/02_BASELINE_AND_DECISIONS.md",
+      "sha256": "b09afaa434662a695fc11a9b1e147dd3beb3b56d43c806dfdb3650e214f1d032"
+    },
+    {
+      "path": "docs/d1/v2/03_PRODUCT_SPEC.md",
+      "sha256": "9693d17f62f19df92b18b9db6c2f1cfaa53267be05774f1170536359640e8da2"
+    },
+    {
+      "path": "docs/d1/v2/04_DOMAIN_MODEL.md",
+      "sha256": "dbb68742e4a9ffdbe02121cd1eb7eb2f69b0402366e60e28d514bb490a4ef5f9"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-1/FINAL_CLOSURE_MATRIX_RECONCILIATION.csv",
+      "sha256": "e04700fa93729207f3203a21e871eeb1aba1bb8de4cff37383bea4e4b52a7dad"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-1/README.md",
+      "sha256": "60058bd9b8be35a3e9dde2b37e1d3f6b214c157bbf1513b545f31972ad909ded"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-1/SOURCE_LEDGER.md",
+      "sha256": "e5ced043e6f7c418e6dbe7ebd843b0199e3405f3442dbd6faa5a6a4431480cb2"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-1/VALIDATION.md",
+      "sha256": "a47af7a277af5c4fb5306a96ef8e13bd56d420fbf286cf0e35c20b0cf241c5f6"
+    }
+  ]
+}
