@@ -1,0 +1,167 @@
+{
+  "status": "INTERMEDIATE_OBSERVATION_NOT_FINAL_COMPLETION",
+  "observed_date_utc": "2026-11-28",
+  "source": "Codex read_thread metadata and subAgentActivity; recent ten-turn windows, not complete historical capacity telemetry",
+  "cloud_context_count_observed": 22,
+  "cloud_peak_simultaneity": "UNKNOWN",
+  "cloud_capacity_limit": "UNKNOWN",
+  "cloud_working_file_sharing": "UNKNOWN",
+  "exchange_verified": "GitHub branches and immutable blobs",
+  "local_collaboration_slots_exposed": 4,
+  "local_slots_do_not_establish_cloud_capacity": true,
+  "final_completion_required": true,
+  "streams": [
+    {
+      "stream": 1,
+      "name": "Genezis_Platform_Stream 1",
+      "id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "host": "durable",
+      "observed_status": "idle",
+      "orchestrator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "children": [
+        {
+          "id": "6b0a02e7-5bf4-83ed-8a52-b8545242807a",
+          "path": "/root/roadmap",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047"
+        },
+        {
+          "id": "6b0a02e1-d528-83ed-b8af-b73dbc68504a",
+          "path": "/root/trace",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047"
+        },
+        {
+          "id": "6b0a02d7-da50-83ed-9a5e-ef0d6df05070",
+          "path": "/root/baseline",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047"
+        },
+        {
+          "id": "6b0a02dc-8c84-83ed-9b14-b621258d305f",
+          "path": "/root/product",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047"
+        }
+      ]
+    },
+    {
+      "stream": 2,
+      "name": "Genezis_Platform_Stream 2",
+      "id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "host": "durable",
+      "observed_status": "active",
+      "orchestrator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "children": [
+        {
+          "id": "6b0a02cf-23ec-83ed-9e5f-1596f40e2075",
+          "path": "/root/participant_forms",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09df4a-ced4-83eb-8ee3-346b45201072"
+        },
+        {
+          "id": "6b0a02ca-05a4-83ed-bdb5-0807ed6d705a",
+          "path": "/root/team_owner",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09df4a-ced4-83eb-8ee3-346b45201072"
+        }
+      ]
+    },
+    {
+      "stream": 3,
+      "name": "Genezis_Platform_Stream 3",
+      "id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "host": "durable",
+      "observed_status": "active",
+      "orchestrator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "children": [
+        {
+          "id": "6b0aff87-834c-83eb-af5e-9474f943904b",
+          "path": "/root/d2_contracts",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078"
+        },
+        {
+          "id": "6b0aff8e-9f5c-83eb-ac61-f38e0a6c206b",
+          "path": "/root/d2_data",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078"
+        },
+        {
+          "id": "6b0aff95-09ec-83eb-b803-90543dd3007f",
+          "path": "/root/d2_states",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078"
+        },
+        {
+          "id": "6b0aff9a-d5e0-83eb-9dec-24d559b0e053",
+          "path": "/root/d2_telegram",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078"
+        }
+      ]
+    },
+    {
+      "stream": 4,
+      "name": "Genezis_Platform_Stream 4",
+      "id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "host": "durable",
+      "observed_status": "active",
+      "orchestrator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "children": [
+        {
+          "id": "6b0aff88-562c-83ed-a9a8-94c46cbf005f",
+          "path": "/root/auth",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077"
+        },
+        {
+          "id": "6b0aff8f-ef0c-83ed-8a45-9732865e6075",
+          "path": "/root/ops",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077"
+        },
+        {
+          "id": "6b0aff82-4aec-83ed-998e-897241b78074",
+          "path": "/root/rules",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077"
+        }
+      ]
+    },
+    {
+      "stream": 5,
+      "name": "Genezis_Platform_Stream 5",
+      "id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "host": "durable",
+      "observed_status": "active",
+      "orchestrator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "children": [
+        {
+          "id": "6b0aff95-3194-83ed-8c4e-612761a6e060",
+          "path": "/root/d2_trace",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064"
+        },
+        {
+          "id": "6b0aff8e-b6bc-83ed-a431-fd9db6906068",
+          "path": "/root/d2_examples",
+          "last_observed_activity": "interacted",
+          "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064"
+        },
+        {
+          "id": "6b0aff88-64e0-83ed-829c-52bbe9cac078",
+          "path": "/root/d2_levels",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064"
+        },
+        {
+          "id": "6b0aff82-bde4-83ed-a869-c00f5e39206f",
+          "path": "/root/d2_acceptance",
+          "last_observed_activity": "completed",
+          "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064"
+        }
+      ]
+    }
+  ]
+}

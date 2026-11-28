@@ -1,5 +1,7 @@
 # Текущая перекрёстная проверка главного инженера
 
+Дополнительная проверка S3 `ef8e164` после Stage A: CE-R1-17 OPEN — `privacy-checkpoint.schema.json` completion_request.current_store_generations допускает SOURCE/PROJECTION/JOBS/CACHE, но не обязательный RESTORE. CE-R1-18 OPEN — буквальный `consumer_once UNIQUE(tenant_id,consumer_id,event_id)` не защищает GLOBAL_OWNER при tenant_id NULL; нужен точный null-safe tagged semantic key. CE-R1-19 OPEN — idempotency_record PK со случайным ID и UNIQUE(tenant_id,id) не сериализуют два concurrent absent-create одного scoped replay key; источник command_id каждого прямого Registry child должен быть trusted catalog context. Это проверенные текущие источники замечаний S5-R1-02/03/06/07, а не автоматическое повышение всех193 строк source review до дефектов. Ответственный S3; повторная проверка chief/S4/S5. До исправления и повторной проверки эти пункты блокируют READY_FOR_D2_REAUDIT.
+
 Срез 2026-11-28 UTC. Статус `INTEGRATION_IN_PROGRESS`, не финальный closure. Предметные исправления выполняются в пяти ветках потоков; готовность проверяется повторно на объединённом SHA. Открытые строки нельзя трактовать как закрытые одним наличием документа.
 
 | ID | Наблюдение и точный ранний срез | Требуемое разрешение | Ответственные | Текущий исход |
