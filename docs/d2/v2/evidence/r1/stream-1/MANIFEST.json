@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 30244,
-      "sha256": "2039c4ef569117cc4f50fa805e938182ecab2eb33489f23081498081422a4f97"
+      "bytes": 31441,
+      "sha256": "da59ae82e4c81fc710f93ec79c685320595eaed8179f5b00a74f6bbb1af62b2b"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
@@ -72,13 +72,13 @@
     },
     {
       "path": "docs/d2/v2/decisions/P-R1-04.md",
-      "bytes": 2776,
-      "sha256": "cf63c33b6239468bfe4d18a56e686cd9d36b1133d498ae85870db5af50fd156b"
+      "bytes": 3838,
+      "sha256": "94f0a296963a6bab56efd06aaddff22e7dcbb25c6b4104a370a7c1a3c5759bb4"
     },
     {
       "path": "docs/d2/v2/decisions/PARAMETER_REGISTRY.md",
-      "bytes": 14581,
-      "sha256": "7967208623e441ed48bdd0199a9b26123a155657d0e2c3aabcddc67a55082d37"
+      "bytes": 15923,
+      "sha256": "0ac4cf10ebf1236bb18208c8ec44896a351cf0743f87e554f3aa36aee2d11e7e"
     },
     {
       "path": "docs/d2/v2/decisions/Q-01.md",
@@ -147,8 +147,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/Q-14.md",
-      "bytes": 3215,
-      "sha256": "effed6c39da64970c770dc36718c0fd359f0167244be58a8ea65565c84b9355a"
+      "bytes": 4999,
+      "sha256": "419b695b3066bccf5e2183320e6705e8e1acbdfe3870c84580953bd835ea6389"
     },
     {
       "path": "docs/d2/v2/decisions/Q-15.md",
@@ -204,6 +204,11 @@
       "path": "docs/d2/v2/evidence/r1/stream-1/EARLY_DECISION_MAP.md",
       "bytes": 3142,
       "sha256": "cef9b7d034ac4272915f3127ff7200ea424e52e1d055c7b974877a869ddd1e28"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/EVAL_SLIDING_REVIEW.md",
+      "bytes": 2207,
+      "sha256": "778534bcb1648620dd80277fb4e7992e084f430dd23fe4216b9694428cd22e4f"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/FEATURE_IMPACT.md",
