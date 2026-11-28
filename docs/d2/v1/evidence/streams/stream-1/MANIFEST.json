@@ -15,8 +15,8 @@
     },
     {
       "path": "docs/d2/v1/03_ARCHITECTURE.md",
-      "bytes": 28258,
-      "sha256": "459e40b88daf0e643b50a4bfa85c66c06d1cfb5165450df8079ed8d10b86128a"
+      "bytes": 29813,
+      "sha256": "e2c4ce14765c4cf76c37206516609a366b825be00ba9711aac479f1aaf9717c9"
     },
     {
       "path": "docs/d2/v1/04_GLOSSARY.md",
@@ -52,6 +52,21 @@
       "path": "docs/d2/v1/evidence/streams/stream-1/CLASSIFICATION_RESPONSE.md",
       "bytes": 1629,
       "sha256": "3bbba960634c63410d56b1afed7e219f420d0f334b4c0a894964e9fa68fc7afb"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/CONTINUATION_01.md",
+      "bytes": 1878,
+      "sha256": "641fea84038e6eb214d634ab6916d46ad8e6ed27d99c48bc09df085db7aea2cd"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/CURRENT_FINDINGS_LEDGER.csv",
+      "bytes": 1687,
+      "sha256": "cb88e3290bce7508d4f7dbefbf4f362ce6ed6c00c57beea3bf26d2785d4a435e"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/CURRENT_OPERATION_OWNERSHIP.csv",
+      "bytes": 12272,
+      "sha256": "78f542afb879bece1fe6753caa26a91d188c81f57b3216c73d7c6af17a9574c8"
     },
     {
       "path": "docs/d2/v1/evidence/streams/stream-1/README.md",
