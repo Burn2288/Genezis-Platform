@@ -1,0 +1,59 @@
+{
+  "destination": "Burn2288/Genezis-Platform docs/d2-r1-stream-2",
+  "reviewer": "/root",
+  "authority": "OWNER_DELEGATION ea3167e7b4751532341fb3df81c72e1861ae2130 + chief engineer task",
+  "self_excluded": true,
+  "scope": "manual specification and synthetic examples; no real credentials/person data observed; pattern scan limited",
+  "files": [
+    {
+      "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
+      "bytes": 30611,
+      "sha256": "ca8279437a3ac0db01a15b427e37cf4437fb3ef097a1895e6ceb157558865c1e"
+    },
+    {
+      "path": "docs/d2/v2/SCREEN_CATALOG.csv",
+      "bytes": 5087,
+      "sha256": "29840776c52f74214e8b2a74b71217837301d15490e76bb8bdbadee65fad9219"
+    },
+    {
+      "path": "docs/d2/v2/05_UX.md",
+      "bytes": 8969,
+      "sha256": "b0159163d101facbea89c5625e3c3dc6d64e9bab870341ac00d58b14c87d0964"
+    },
+    {
+      "path": "docs/d2/v2/UX_ACTIONS.csv",
+      "bytes": 358890,
+      "sha256": "f4455561ec8929ff7b51f1fe4769f402f51b6585fb84822a8348189b04570825"
+    },
+    {
+      "path": "docs/d2/v2/06_ONBOARDING.md",
+      "bytes": 65588,
+      "sha256": "468a21477f8179b01cf1d9b8559f46a3c37d69c66d3e61ddea4325a55d104559"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CLOSURE.md",
+      "bytes": 2870,
+      "sha256": "aa443c1c0b0cb24e5b8037f3bfd7c00fff0830856b7d64c0b1fceab36a04b75d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/FINAL_DTO_REQUIREMENTS.md",
+      "bytes": 2923,
+      "sha256": "1ecd983609ff05515a4d3898a3bd2082ba9da44bbf2e410de536b6567a8df6f3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
+      "bytes": 76233,
+      "sha256": "8ee1fd25ac7904cca00db554d5deeef9c7f1473a9d1fe49c0078c106e499217b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
+      "bytes": 3199,
+      "sha256": "99c70098a53970f9e22bc4227b58adf5846a9e5f2ef0037e324f553dd4948d26"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",
+      "bytes": 2446,
+      "sha256": "2b8d626c7c44f4dc82d59944ee82bb6aac775500c15874983be17e562b140177"
+    }
+  ]
+}
