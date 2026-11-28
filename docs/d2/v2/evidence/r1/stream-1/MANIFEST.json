@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 35427,
-      "sha256": "b89c1dbea58373581ccb7df565325890a7ca2a7003567b5e383bad6c124a0481"
+      "bytes": 36978,
+      "sha256": "6987f0df828a6cb7bac94b5d1c566b16b484bad5e86fb83f20e083a03a787efa"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
@@ -77,8 +77,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/PARAMETER_REGISTRY.md",
-      "bytes": 17467,
-      "sha256": "5f788e5a27f0c5b5bf8ca7b89cc82f060177ed0352d14e84c6d33fc885edd842"
+      "bytes": 18313,
+      "sha256": "11de541e9607a3a5477c483efc8f82058669e4f81832c123b71d6e1c29ff9c00"
     },
     {
       "path": "docs/d2/v2/decisions/Q-01.md",
@@ -142,8 +142,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/Q-13.md",
-      "bytes": 3092,
-      "sha256": "1125e97195d86bb1848eb3fa7b2129106ac3e5ba9e9be8e9b7530aa343053023"
+      "bytes": 3938,
+      "sha256": "5c4706fb0aab334a1dd7068bcff9d764f9c30f8d3df896eb8d049f8042ae2000"
     },
     {
       "path": "docs/d2/v2/decisions/Q-14.md",
@@ -249,6 +249,11 @@
       "path": "docs/d2/v2/evidence/r1/stream-1/PENDING_LINKS.json",
       "bytes": 1868,
       "sha256": "afff67c3719426ed8d7d06df18344dc240f73b7a491a50a953a25a03f4c5c147"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RELEASE_TRUST_REVIEW.md",
+      "bytes": 2627,
+      "sha256": "136ef8cc2c22df94f2b1403f81d85859b8a5f713a7fbe9e59871c0855202064c"
     }
   ],
   "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
