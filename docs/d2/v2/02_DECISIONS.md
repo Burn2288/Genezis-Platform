@@ -4,35 +4,35 @@
 
 | Решение | Исходная норма | Действующий выбор |
 | --- | --- | --- |
-| [Q-01](decisions/Q-01.md) | U-03, отдельное оформление |  |
-| [Q-02](decisions/Q-02.md) | U-07, достижимая гарантия |  |
-| [Q-03](decisions/Q-03.md) | A-15, миграция отдельно |  |
-| [Q-04](decisions/Q-04.md) | U-03, достоверный self-report |  |
-| [Q-05](decisions/Q-05.md) | U-03, A-25 |  |
-| [Q-06](decisions/Q-06.md) | U-05, решение отдельно от эффекта |  |
-| [Q-07](decisions/Q-07.md) | U-09, различие ресурсов |  |
-| [Q-08](decisions/Q-08.md) | U-04, tenant isolation |  |
-| [Q-09](decisions/Q-09.md) | U-05, scoped override |  |
-| [Q-10](decisions/Q-10.md) | B-01, текущие права |  |
-| [Q-11](decisions/Q-11.md) | U-03, минимизация |  |
-| [Q-12](decisions/Q-12.md) | purpose-bound UID, tenant isolation |  |
-| [Q-13](decisions/Q-13.md) | §5.10, purpose/удаление |  |
-| [Q-14](decisions/Q-14.md) | RULE-BOUND-01, U-06/U-08 |  |
-| [Q-15](decisions/Q-15.md) | обязательная независимость мер |  |
-| [Q-16](decisions/Q-16.md) | O-02/O-03 в своей области |  |
-| [Q-17](decisions/Q-17.md) | CORE FIRST, новые директивы |  |
-| [Q-18](decisions/Q-18.md) | реальные различия Telegram |  |
-| [Q-19](decisions/Q-19.md) | API capability отдельно от фактического guard |  |
-| [Q-20](decisions/Q-20.md) | O-04, дневная поддержка |  |
-| [Q-21](decisions/Q-21.md) | обязательность оформления |  |
-| [Q-22](decisions/Q-22.md) | честный UNKNOWN и отсутствие тихого допуска |  |
-| [P-R1-01](decisions/P-R1-01.md) | AUTH-01 |  |
-| [P-R1-02](decisions/P-R1-02.md) | HANDLE-01 |  |
-| [P-R1-03](decisions/P-R1-03.md) | REG-01 |  |
-| [P-R1-04](decisions/P-R1-04.md) | RULE-BOUND-01 |  |
-| [D2-D01](decisions/D2-D01.md) | AUTH-01/X-01, первый owner |  |
-| [D2-D02](decisions/D2-D02.md) | O-05/§6.8, freemium |  |
-| [D2-D03](decisions/D2-D03.md) | §6.9, стек и размещение |  |
+| [Q-01](decisions/Q-01.md) | U-03, отдельное оформление | Один primary resource на Community; дополнительные ресурсы имеют отдельные scoped grants. Новое Community требует нового onboarding и вопроса источника. |
+| [Q-02](decisions/Q-02.md) | U-07, достижимая гарантия | Owner выбирает STRICT либо FLEXIBLE только из подтверждённых маршрутов. Default STRICT для нового закрытого ресурса; невозможная конфигурация блокирует публикацию. |
+| [Q-03](decisions/Q-03.md) | A-15, миграция отдельно | Миграция по известному snapshot cohort, grace14 календарных дней, DRAFT→RUNNING с ручной активацией; UNKNOWN coverage не включается автоматически. |
+| [Q-04](decisions/Q-04.md) | U-03, достоверный self-report | Источник допускает UNKNOWN и OTHER; other_text необязателен и ограничен120 Unicode scalars. Owner публикует versioned choices. |
+| [Q-05](decisions/Q-05.md) | U-03, A-25 | Повторный вход в то же Community добавляет отдельный touch, сохраняет первый ответ; новая версия/явная policy запускает новый опрос. |
+| [Q-06](decisions/Q-06.md) | U-05, решение отдельно от эффекта | Default ручное рассмотрение. Автодопуск только явно включённой опубликованной policy на подтверждённом чистом маршруте. |
+| [Q-07](decisions/Q-07.md) | U-09, различие ресурсов | Стартовые пространства — versioned InitialSpacePolicy, frozen revision на начале onboarding; новые defaults только для новых попыток. Private Telegram access через отдельный чат, app ACL отдельно. |
+| [Q-08](decisions/Q-08.md) | U-04, tenant isolation | Ролевые шаблоны плюс action/resource CapabilityGrant с ограниченным делегированием, сроком и ancestry; запрет self-escalation. |
+| [Q-09](decisions/Q-09.md) | U-05, scoped override | Owner может решить свою заявку и пересмотреть решение с reason, CAS version и audit. Системные запреты и независимые санкции сохраняются. |
+| [Q-10](decisions/Q-10.md) | B-01, текущие права | Передача требует свежего step-up, двух различных проверенных субъектов и независимого approval; отсутствие approver оставляет STAGED. Recovery только через case-bound independent review. |
+| [Q-11](decisions/Q-11.md) | U-03, минимизация | Обязательные местные поля — источник и принятие правил. Телефон, документы и публичный профиль не обязательны; дополнительные данные требуют отдельной цели. |
+| [Q-12](decisions/Q-12.md) | purpose-bound UID, tenant isolation | Operational identity reuse только по verified audience и purpose-bound opt-in связыванию с fresh proofs обеих сторон. При отсутствии proof отдельные scoped subjects. |
+| [Q-13](decisions/Q-13.md) | §5.10, purpose/удаление | Draft7d от активности; attribution90d после выхода/замены; diagnostic14d; security audit90d; Operation30d; closed ticket/restriction90d после appeal; backup30d; profile deny немедленно, cleanup<=24h; watermark>=37d с запретом GC при незавершённом replay/restore/ACK. |
+| [Q-14](decisions/Q-14.md) | RULE-BOUND-01, U-06/U-08 | Bounded durable detector: больше5 различных наблюдаемых сообщений в10s для subject/resource вызывает review; event dedup отдельно от identical text; notification<=1/24h/subject/community. Пороговая мера только published policy. |
+| [Q-15](decisions/Q-15.md) | обязательная независимость мер | Effective restrictions — композиция всех активных причин по измерениям; снимается только собственная причина; неизвестное внешнее ограничение блокирует разрешающее изменение до reconciliation. |
+| [Q-16](decisions/Q-16.md) | O-02/O-03 в своей области | Пилот10tenant,5events/s normal,25events/s burst60s,p95 internal<=500ms; daily verified encrypted snapshot00UTC rolling30d,RPO24h,RTO4 рабочих часа; бюджет<=3000RUB/месяц в принятой области. |
+| [Q-17](decisions/Q-17.md) | CORE FIRST, новые директивы | CORE FIRST; первый внутренний slice Community Home/onboarding/status после Core. Первый общий FUNCTIONAL_TEST build охватывает весь согласованный scope; synthetic adapters явно обозначены. |
+| [Q-18](decisions/Q-18.md) | реальные различия Telegram | Канал, subscription, publish и linked discussion — отдельные resource scopes; guest comment проверяется отдельным маршрутом. |
+| [Q-19](decisions/Q-19.md) | API capability отдельно от фактического guard | Guard применяется только при подтверждённой поддержке и назначении; client compatibility имеет явный matrix и fallback обычной заявки. |
+| [Q-20](decisions/Q-20.md) | O-04, дневная поддержка | Support Mon–Fri [07:00,15:00) UTC; очередь доступна вне окна. RTO4 накопленных рабочих часа; IANA zone только display; duty subject typed deployment input. |
+| [Q-21](decisions/Q-21.md) | обязательность оформления | Исключение имеет type,scope,reason,expiry,version и audit; migration/service exception не выдаёт глобальный доступ и отзывается отдельно. |
+| [Q-22](decisions/Q-22.md) | честный UNKNOWN и отсутствие тихого допуска | При временной неопределённости ожидание bounded reconciliation; затем scoped human review. Possible-send effect сохраняет UNKNOWN без слепого повтора. |
+| [P-R1-01](decisions/P-R1-01.md) | AUTH-01 | WebAuthn user-verification через trusted adapter; challenge300s,proof120s,approval900s,JIT1800s. OP phishing-resistant, case-bound JIT, deny при audit failure. Первый enrollment через одноразовый independently approved permit. |
+| [P-R1-02](decisions/P-R1-02.md) | HANDLE-01 | Handle lowercase ASCII ^[a-z][a-z0-9_]{2,23}$; global atomic registry; claim5/min/subject; cooldown30d+independent impersonation review; PRIVATE/EXPLICIT_CONTEXT1–32; generation-fenced reissue. |
+| [P-R1-03](decisions/P-R1-03.md) | REG-01 | Statично скомпонованный versioned Registry descriptor: command ID/version/schema/ports/capability; duplicate/unknown/version reject; server context и неизбежный policy path до handler/effect. |
+| [P-R1-04](decisions/P-R1-04.md) | RULE-BOUND-01 | Bounded RuleSpec: input65536bytes,rule32768bytes,128nodes,depth8,16actions,regex256bytes,text8192scalars; regex field дополнительно4096bytes;10000units/10ms/1MiB evaluation; root depth4/events32/units100000/intents8; atomic whole-plan quota, no partial intents. |
+| [D2-D01](decisions/D2-D01.md) | AUTH-01/X-01, первый owner | Bootstrap trust-anchor registry: signed nomination + independent control review двух verified subjects, receipt/permit subject/audience/project/version/expiry/nonce. Permit только FIRST_FACTOR enrollment, не activation/tenant reads. Recovery всех факторов требует двух reviewers. |
+| [D2-D02](decisions/D2-D02.md) | O-05/§6.8, freemium | FREE1primary resource/10published rules; ручные EntitlementGrant с provenance и expiry. Billing не активируется. Downgrade сохраняет read/support/export/correction, запрещает новое увеличение; старые actions не replay. |
+| [D2-D03](decisions/D2-D03.md) | §6.9, стек и размещение | Один Rust modular monolith/PostgreSQL single-primary; Linuxx86-64 backend ingress/worker, отдельный MiniApp artifact. Daily encrypted backup00UTC,30d,RPO24h,UTC support07–15,RTO4 рабочих часа; реальные provider/secret/domain/operator typed inputs. |
 | [CORE-STRATEGY](decisions/CORE-STRATEGY.md) | CORE FIRST и подтверждённые границы наследия | Target независимо от legacy. В будущем новая реализация с выборочным повторным использованием подтверждённых единиц при доступном checkout. |
 
 После окончательной независимой документарной приёмки действует `DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND`. Отдельная команда владельца требуется до начала разработки.

@@ -1,0 +1,9 @@
+# GOV-01 correction and own closure
+
+2131ff96 contained empty selection cells and bare «Выбран». That defect invalidated the claimed selected record completeness. All30 individual records now contain explicit subject-specific variants/parameters plus preserved alternatives/rationale/impact and dated delegation authority. 02_DECISIONS selection cells contain the same concrete choices. Source each includes exact subjectSHA/path/line/SHA256. Relative v2 ../v1 and decisions ../../v1 resolve to docs/d2/v1.
+
+Read S2 dee1220380afb679e1a7683d047afe846a3f9b5e interface delta and S3 a1213d13d6110090381242c4b8e7f57738fe8b47 INTERFACE_CANDIDATE. Compatible foundations: FIRST_FACTOR restricted permit with independent trust anchor; LOCAL_MUTATION receipt versus EXTERNAL_OPERATION; immutable initial policy; Migration DRAFT and terminal state pending exact schema; manifest2 endpoint keeps versioned child IDs. They remain early interfaces, not published complete schemas. Chief94f91d93dea8766845c2ff9eeab0e44c09b78508 foundations used as integration reference.
+
+Watermark37d is now minimum with explicit no-GC unresolved ACK/replay/restore/pending-effect guards. Backup30d explicitly supersedes prior35d design choice; RPO24h depends on verified completed backup and reports breach when unavailable. S2/S4 must propagate those predicates to availability/restore fixtures.
+
+Own six-package closure: S1-01 delegated authority documented; S1-02 all30 concrete records corrected; S1-03 current normative layer; S1-04 selected Core strategy; S1-05 artifact ownership delta; S1-06 unchanged105accepted scope and impact mapping. DELIVERED_FOR_REVIEW, neighboring full graph integration remains pending. No children started for this correction. Four prior children completed. Payload checked as synthetic documentation without credentials or personal records; hashes and public destination retained in manifest.

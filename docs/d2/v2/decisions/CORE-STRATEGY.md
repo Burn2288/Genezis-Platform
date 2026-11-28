@@ -48,3 +48,13 @@ Triage после новой авторизации: закрепить reposito
 | Verification assets | `contract-fixtures/` | Future synthetic integration fixtures to implement the documented vectors. No credentials/live effects by default. |
 
 Роли зависимостей backend: Tokio for async, Axum for HTTP, Serde for DTO, SQLx PostgreSQL implementation, rustls for TLS, tracing for structured redacted events. Конкретные версии, system requirements, migration compatibility and release steps сверяет эксплуатационный пакет. Выбор тянет transaction and recovery protocols Stream 3, эксплуатационную смету Stream 4 и A-58/A-59. Перед работами по Core требуется отдельная команда владельца. [Целевая архитектура](../03_ARCHITECTURE.md)
+
+## Действующий конкретный выбор
+
+Выбрать target-first новую реализацию после отдельной команды разработки. Reuse документов/контрактов, adapt совместимых артефактов только после evidence review; исторический code UNKNOWN до законного checkout, автоматического переноса нет.
+
+## Границы записи
+
+Область — CORE-STRATEGY в согласованном scope. Выбор выполнен по OWNER_DELEGATION ea3167e7b4751532341fb3df81c72e1861ae2130; корректирующая запись 2026-11-28T19:56:30.846976+00:00. Источник нормы и хеши первичных файлов: [SOURCE_REGISTER](../SOURCE_REGISTER.md). Реальные значения deployment inputs проверяются до запуска, принятие дизайна не подменяет их фактическое наличие.
+
+Проверенный исторический source: [docs/d2/v1/02_DECISIONS.md, строка 1](https://github.com/Burn2288/Genezis-Platform/blob/3564b6bc4273e6098aec05bdac487e7b91ca189b/docs/d2/v1/02_DECISIONS.md#L1), SHA-256 `d7ffc319c63b8fc68a20b98f2e0b1029f9add5a1527e9a0892a72d5c8da868ac`. Параметры нового решения выше имеют приоритет в пределах делегации.
