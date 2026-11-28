@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
-      "bytes": 32956,
-      "sha256": "41ac815fc7fc14aacc5320191c823f8ccf24d93020948727b67acf6e82c59f4c"
+      "bytes": 32966,
+      "sha256": "91db7d237c6d10b67628fba04c3ba8ea11ac33cc0a2e676d1616601dd664fb89"
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
@@ -27,8 +27,8 @@
     },
     {
       "path": "docs/d2/v2/06_ONBOARDING.md",
-      "bytes": 67235,
-      "sha256": "ff58c97b5e09fb08d3674ab4248c50fea92cff82a9374801c7495b2d72f8bab9"
+      "bytes": 57972,
+      "sha256": "276867d2558de4606c680b6e8fd563b8d7d3d0492480ec54d385850219d88060"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/CLOSURE.md",
@@ -42,13 +42,13 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_UX_PERSONAL_PASS.md",
-      "bytes": 1810,
-      "sha256": "9528dc1e309dbf6acbeebf8bd5220daf79b9376d47af8f63b8074f7b0554ac1d"
+      "bytes": 2990,
+      "sha256": "5f227fc0ed3eaee04eaa05b558d318a6b2e4d2cacd8e326f098030edef32c33f"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
-      "bytes": 93030,
-      "sha256": "c08d9481458a2e1231a2ebc5fa6c64a2c237ab4717c47192a7ae0355ba764a6d"
+      "bytes": 92610,
+      "sha256": "ab76c925514277762808267ac7b4b72aa1d07da4ffac30b10858ff304941772f"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/STAGE_B_REVERSE_REVIEW.md",
