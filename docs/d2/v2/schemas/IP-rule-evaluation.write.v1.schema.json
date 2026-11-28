@@ -659,7 +659,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Computed inside trusted owner: READY admission;EVALUATING while durable RESERVED compute holds;PLANNED successful matched plan;STOPPED terminal zero-plan stop;semantic NO_MATCH from EvaluationCommit"
             },
             "event_id": {
               "type": "object",

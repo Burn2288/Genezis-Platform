@@ -194,9 +194,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "bot_id": "demo_bot_id",
-              "secret_receipt_id": "demo_secret_receipt_id",
-              "resource_id": "demo_resource_id"
+              "resource_id": "demo_resource_id",
+              "custody_receipt_id": "receipt_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -210,9 +209,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "bot_id": "demo_bot_id",
-              "secret_receipt_id": "demo_secret_receipt_id",
-              "resource_id": "demo_resource_id"
+              "resource_id": "demo_resource_id",
+              "custody_receipt_id": "receipt_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -272,8 +270,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "binding_id": "demo_binding_id",
-              "verification_id": "demo_verification_id",
+              "binding_id": "fixture_binding_id",
+              "verification_id": "fixture_verification_id",
               "intent": "BINDING"
             },
             "idempotency_key": "demo_idempotency_key",
@@ -288,8 +286,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "binding_id": "demo_binding_id",
-              "verification_id": "demo_verification_id",
+              "binding_id": "fixture_binding_id",
+              "verification_id": "fixture_verification_id",
               "intent": "BINDING"
             },
             "idempotency_key": "demo_idempotency_key",
@@ -304,10 +302,10 @@
           "positive": {
             "request_id": "fixture_request_id",
             "result": {
-              "binding_id": "demo_binding_id",
+              "binding_id": "fixture_binding_id",
               "version": 2,
               "state": "ACTIVE",
-              "operation_id": "demo_operation_id",
+              "operation_id": "fixture_operation_id",
               "intent": "BINDING"
             },
             "correlation_id": "fixture_correlation_id"
@@ -315,10 +313,10 @@
           "negative": {
             "request_id": "fixture_request_id",
             "result": {
-              "binding_id": "demo_binding_id",
+              "binding_id": "fixture_binding_id",
               "version": 2,
               "state": "__INVALID_STATE__",
-              "operation_id": "demo_operation_id",
+              "operation_id": "fixture_operation_id",
               "intent": "BINDING"
             },
             "correlation_id": "fixture_correlation_id"
@@ -353,7 +351,7 @@
             },
             "input": {
               "binding_id": "demo_binding_id",
-              "secret_receipt_id": "demo_secret_receipt_id"
+              "custody_receipt_id": "receipt_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -368,7 +366,7 @@
             },
             "input": {
               "binding_id": "demo_binding_id",
-              "secret_receipt_id": "demo_secret_receipt_id"
+              "custody_receipt_id": "receipt_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -3404,9 +3402,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "capability_grant_id": "demo_capability_grant_id",
-              "reason": "demo_reason",
-              "target_kind": "CAPABILITY"
+              "target_kind": "CAPABILITY",
+              "capability_grant_id": "fixture_capability_grant_id",
+              "reason": "fixture_reason"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -3420,9 +3418,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "capability_grant_id": "demo_capability_grant_id",
-              "reason": "demo_reason",
-              "target_kind": "CAPABILITY"
+              "target_kind": "CAPABILITY",
+              "capability_grant_id": "fixture_capability_grant_id",
+              "reason": "fixture_reason"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -5204,26 +5202,28 @@
           "positive": {
             "request_id": "fixture_request_id",
             "result": {
-              "id": "demo_id",
+              "id": "fixture_id",
               "version": 2,
               "state": "ACTIVE",
               "initial_space_policy_id": "fixture_initial_space_policy_id",
               "initial_space_policy_revision": 1,
               "entry_policy_revision": 1,
-              "protection_mode": null
+              "protection_mode": null,
+              "intent": "CONFIGURE"
             },
             "correlation_id": "fixture_correlation_id"
           },
           "negative": {
             "request_id": "fixture_request_id",
             "result": {
-              "id": "demo_id",
+              "id": "fixture_id",
               "version": 2,
               "state": "__INVALID_STATE__",
               "initial_space_policy_id": "fixture_initial_space_policy_id",
               "initial_space_policy_revision": 1,
               "entry_policy_revision": 1,
-              "protection_mode": null
+              "protection_mode": null,
+              "intent": "CONFIGURE"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -5273,7 +5273,8 @@
               "locale": "ru",
               "timezone": "UTC",
               "version": 1,
-              "community": null
+              "community": null,
+              "view": "SETTINGS"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -5282,7 +5283,8 @@
               "locale": "ru",
               "timezone": "UTC",
               "version": 1,
-              "community": null
+              "community": null,
+              "view": "SETTINGS"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -8548,7 +8550,7 @@
               "bootstrap_permit_id": "fixture_bootstrap_permit_id",
               "version": 1,
               "state": "ISSUED",
-              "expires_at": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-11-28T20:00:00Z",
               "kind": "FIRST_OWNER"
             },
             "correlation_id": "fixture_correlation_id"
@@ -8559,7 +8561,7 @@
               "bootstrap_permit_id": "fixture_bootstrap_permit_id",
               "version": 1,
               "state": "__INVALID_STATE__",
-              "expires_at": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-11-28T20:00:00Z",
               "kind": "FIRST_OWNER"
             },
             "correlation_id": "fixture_correlation_id"
@@ -9037,6 +9039,178 @@
               "enforcement_authorized": false,
               "next_actions": [],
               "preview": null
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "negative": {
+            "code": "__INVALID_ERROR__",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-01.custody.intake.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "intake_demo",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "resource_id": "fixture_resource_id",
+              "intent_id": "fixture_intent_id",
+              "control_evidence_id": "fixture_control_evidence_id",
+              "expected_binding_version": 1,
+              "token": "fixture_token",
+              "purpose": "STAGE",
+              "binding_id": null,
+              "expected_credential_epoch": 1
+            },
+            "idempotency_key": "key_demo",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "proof_demo"
+            }
+          },
+          "negative": {
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "resource_id": "fixture_resource_id",
+              "intent_id": "fixture_intent_id",
+              "control_evidence_id": "fixture_control_evidence_id",
+              "expected_binding_version": 1,
+              "token": "fixture_token",
+              "purpose": "STAGE",
+              "binding_id": null,
+              "expected_credential_epoch": 1
+            },
+            "idempotency_key": "key_demo",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "proof_demo"
+            }
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "intake_request_id": "intake_demo",
+              "intake_version": 1,
+              "custody_receipt_id": null,
+              "receipt_version": null,
+              "receipt_state": null,
+              "state": "PENDING_VALIDATION",
+              "bot_identity": null,
+              "credential_version": 1,
+              "expires_at": "2026-11-28T20:05:00Z"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "negative": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "intake_request_id": "intake_demo",
+              "intake_version": 1,
+              "custody_receipt_id": null,
+              "receipt_version": null,
+              "receipt_state": null,
+              "state": "__INVALID_STATE__",
+              "bot_identity": null,
+              "credential_version": 1,
+              "expires_at": "2026-11-28T20:05:00Z"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "negative": {
+            "code": "__INVALID_ERROR__",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-01.custody.status.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "status_demo",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "custody_receipt_id": "fixture_custody_receipt_id"
+            }
+          },
+          "negative": {
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "custody_receipt_id": "fixture_custody_receipt_id"
+            }
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "intake_request_id": "intake_demo",
+              "intake_version": 1,
+              "custody_receipt_id": null,
+              "receipt_version": null,
+              "receipt_state": null,
+              "state": "PENDING_VALIDATION",
+              "bot_identity": null,
+              "credential_version": 1,
+              "expires_at": "2026-11-28T20:05:00Z"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "negative": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "intake_request_id": "intake_demo",
+              "intake_version": 1,
+              "custody_receipt_id": null,
+              "receipt_version": null,
+              "receipt_state": null,
+              "state": "__INVALID_STATE__",
+              "bot_identity": null,
+              "credential_version": 1,
+              "expires_at": "2026-11-28T20:05:00Z"
             },
             "correlation_id": "fixture_correlation_id"
           },

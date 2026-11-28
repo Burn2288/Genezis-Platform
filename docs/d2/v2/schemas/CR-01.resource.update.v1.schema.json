@@ -88,40 +88,76 @@
               "type": "object",
               "properties": {
                 "intent": {
-                  "const": "PROTECTION"
+                  "const": "PROTECTION_START"
                 },
                 "resource_id": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 128
                 },
-                "manual_protection": {
-                  "type": "object",
-                  "properties": {
-                    "intent": {
-                      "type": "string",
-                      "enum": [
-                        "ACTIVATE",
-                        "DEACTIVATE"
-                      ]
-                    },
-                    "duration_seconds": {
-                      "type": "integer",
-                      "minimum": 60,
-                      "maximum": 3600,
-                      "default": 900
-                    }
-                  },
-                  "required": [
-                    "intent"
-                  ],
-                  "additionalProperties": false
+                "expected_mode_generation": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "policy_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "duration_seconds": {
+                  "type": "integer",
+                  "minimum": 60,
+                  "maximum": 3600,
+                  "default": 900
+                },
+                "reason_code": {
+                  "enum": [
+                    "MANUAL_RAID",
+                    "NEWCOMER_REVIEW"
+                  ]
                 }
               },
               "required": [
                 "intent",
                 "resource_id",
-                "manual_protection"
+                "expected_mode_generation",
+                "policy_revision",
+                "reason_code"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "PROTECTION_STOP"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "mode_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason_code": {
+                  "enum": [
+                    "MANUAL_RAID",
+                    "NEWCOMER_REVIEW"
+                  ]
+                }
+              },
+              "required": [
+                "intent",
+                "resource_id",
+                "mode_id",
+                "generation",
+                "reason_code"
               ],
               "additionalProperties": false
             }
@@ -158,40 +194,220 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "DISABLED"
+                  ]
+                },
+                "initial_space_policy_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "initial_space_policy_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "entry_policy_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "protection_mode": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mode_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "state": {
+                          "enum": [
+                            "ACTIVE",
+                            "STOPPED",
+                            "EXPIRED"
+                          ]
+                        },
+                        "expires_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "Z$"
+                        }
+                      },
+                      "required": [
+                        "mode_id",
+                        "version",
+                        "state",
+                        "expires_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "intent": {
+                  "const": "CONFIGURE"
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "state",
+                "initial_space_policy_id",
+                "initial_space_policy_revision",
+                "entry_policy_revision",
+                "protection_mode",
+                "intent"
+              ],
+              "additionalProperties": false
             },
-            "version": {
-              "type": "integer",
-              "minimum": 2
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "PROTECTION_START"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "resource_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mode": {
+                  "type": "object",
+                  "properties": {
+                    "mode_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "version": {
+                      "const": 1
+                    },
+                    "generation": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "state": {
+                      "const": "ACTIVE"
+                    },
+                    "policy_revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "reason_code": {
+                      "enum": [
+                        "MANUAL_RAID",
+                        "NEWCOMER_REVIEW"
+                      ]
+                    },
+                    "starts_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    "stopped_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "Z$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "coverage": {
+                      "enum": [
+                        "OBSERVED_ONLY",
+                        "LIMITED"
+                      ]
+                    },
+                    "fact_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "current_minute_start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    "current_minute_fact_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "mode_id",
+                    "version",
+                    "generation",
+                    "state",
+                    "policy_revision",
+                    "reason_code",
+                    "starts_at",
+                    "expires_at",
+                    "stopped_at",
+                    "coverage",
+                    "fact_count",
+                    "current_minute_start",
+                    "current_minute_fact_count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "intent",
+                "resource_id",
+                "resource_version",
+                "mode"
+              ],
+              "additionalProperties": false
             },
-            "state": {
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "DISABLED"
-              ]
-            },
-            "initial_space_policy_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "initial_space_policy_revision": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "entry_policy_revision": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "protection_mode": {
-              "anyOf": [
-                {
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "PROTECTION_STOP"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "mode": {
                   "type": "object",
                   "properties": {
                     "mode_id": {
@@ -203,43 +419,100 @@
                       "type": "integer",
                       "minimum": 1
                     },
+                    "generation": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
                     "state": {
                       "enum": [
-                        "ACTIVE",
                         "STOPPED",
                         "EXPIRED"
                       ]
+                    },
+                    "policy_revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "reason_code": {
+                      "enum": [
+                        "MANUAL_RAID",
+                        "NEWCOMER_REVIEW"
+                      ]
+                    },
+                    "starts_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
                     },
                     "expires_at": {
                       "type": "string",
                       "format": "date-time",
                       "pattern": "Z$"
+                    },
+                    "stopped_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "Z$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "coverage": {
+                      "enum": [
+                        "OBSERVED_ONLY",
+                        "LIMITED"
+                      ]
+                    },
+                    "fact_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "current_minute_start": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    "current_minute_fact_count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
                     }
                   },
                   "required": [
                     "mode_id",
                     "version",
+                    "generation",
                     "state",
-                    "expires_at"
+                    "policy_revision",
+                    "reason_code",
+                    "starts_at",
+                    "expires_at",
+                    "stopped_at",
+                    "coverage",
+                    "fact_count",
+                    "current_minute_start",
+                    "current_minute_fact_count"
                   ],
                   "additionalProperties": false
                 },
-                {
-                  "type": "null"
+                "terminal_replay": {
+                  "type": "boolean"
                 }
-              ]
+              },
+              "required": [
+                "intent",
+                "resource_id",
+                "mode",
+                "terminal_replay"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "id",
-            "version",
-            "state",
-            "initial_space_policy_id",
-            "initial_space_policy_revision",
-            "entry_policy_revision",
-            "protection_mode"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

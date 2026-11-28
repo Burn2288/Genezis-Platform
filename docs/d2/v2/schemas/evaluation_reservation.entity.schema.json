@@ -164,5 +164,72 @@
     "tenant_window_id",
     "resource_window_id"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "RESERVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action_units": {
+            "const": 0
+          },
+          "event_units": {
+            "const": 0
+          },
+          "actual_compute_units": {
+            "type": "null"
+          },
+          "compute_refunded": {
+            "const": 0
+          },
+          "completion_proven": {
+            "const": false
+          },
+          "committed_plan_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "COMMITTED",
+              "CLOSED"
+            ]
+          },
+          "completion_proven": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action_units": {
+            "const": 0
+          },
+          "event_units": {
+            "const": 0
+          },
+          "actual_compute_units": {
+            "type": "null"
+          },
+          "compute_refunded": {
+            "const": 0
+          },
+          "committed_plan_id": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
 }

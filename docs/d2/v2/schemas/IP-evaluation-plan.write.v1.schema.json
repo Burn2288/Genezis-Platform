@@ -483,7 +483,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: COMMITTED at atomic root reservation and outbox commit"
+              "description": "Computed inside trusted owner: READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill"
             },
             "intent_count": {
               "type": "object",

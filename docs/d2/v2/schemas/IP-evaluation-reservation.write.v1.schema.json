@@ -483,7 +483,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: bounded evaluator metered completed computation cost"
+              "description": "Computed inside trusted owner: E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost"
             },
             "action_units": {
               "type": "object",
@@ -527,7 +527,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: complete validated plan action count"
+              "description": "Computed inside trusted owner: E1=0;E2MATCH only afterwholeplanquota success exactactioncount;NO_MATCH/STOPPED/quotaloser/R=0"
             },
             "state": {
               "type": "object",
@@ -835,7 +835,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: complete planned descendant event count"
+              "description": "Computed inside trusted owner: E1=0;E2MATCH only afterwholeplanquota success exactgeneratedeventcount;NO_MATCH/STOPPED/quotaloser/R=0"
             },
             "compute_debited": {
               "type": "object",
@@ -879,7 +879,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(bounded measured compute_units,locked root remaining compute capacity)"
+              "description": "Computed inside trusted owner: E1compute_upper_bound;E2proven actual_compute_units;Rambiguous fullcompute_upper_bound;never min(measured,remaining)"
             },
             "compute_upper_bound": {
               "type": "object",
@@ -923,7 +923,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: fixed validated profile maximum compute units before any work"
+              "description": "Computed inside trusted owner: validated fixed per-evaluation upperbound10000 checked against locked tenant/resource/root remaining before E1"
             },
             "actual_compute_units": {
               "type": "object",
@@ -967,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: bounded evaluator measured units only after proven completion elseNULL"
+              "description": "Computed inside trusted owner: E1NULL;E2provencomplete boundedmeasuredactual;RambiguousNULL"
             },
             "compute_refunded": {
               "type": "object",
@@ -1011,7 +1011,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: upperbound minus proven actual only otherwise0"
+              "description": "Computed inside trusted owner: E1=0;E2onlyproven upperbound-actual;Rambiguous=0"
             },
             "completion_proven": {
               "type": "object",
@@ -1055,7 +1055,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: true only exact fenced completion evidence persisted; ambiguousfalse"
+              "description": "Computed inside trusted owner: E1false;E2trueonlycurrentfencedcompleteevidence;Rambiguousfalse"
             },
             "tenant_window_id": {
               "type": "object",

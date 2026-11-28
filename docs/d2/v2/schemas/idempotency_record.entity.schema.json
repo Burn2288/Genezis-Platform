@@ -439,6 +439,12 @@
             },
             {
               "$ref": "CR-06.migration.read.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-01.custody.intake.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-01.custody.status.v1.schema.json#/$defs/result"
             }
           ]
         },

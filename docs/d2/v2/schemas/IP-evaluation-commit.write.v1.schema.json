@@ -440,7 +440,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked evaluation_reservation.id"
+              "description": "Computed inside trusted owner: NULL only pre-admission capacity refusal STOPPEDactual0/nocharge/no interpreter;otherwise exact reservation.id"
             },
             "status": {
               "type": "object",

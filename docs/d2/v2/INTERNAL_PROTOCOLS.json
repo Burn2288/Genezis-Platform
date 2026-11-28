@@ -5733,7 +5733,7 @@
           "schema_pointer": "schemas/factor_enrollment.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "ISSUED at begin VERIFIED only after trusted adapter response then EXPIRED or REVOKED by exact transition"
+          "assignment": "PENDING at begin;VERIFIED only trusted factor completion;EXPIRED/REVOKED exact terminal transition"
         },
         {
           "field": "invited_permit_id",
@@ -6207,7 +6207,7 @@
           "schema_pointer": "schemas/consumer_application.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "PENDING at admission APPLYING after lease APPLIED same domain commit"
+          "assignment": "CLAIMED at durable consumer lease admission;APPLIED only same atomic domain commit"
         },
         {
           "field": "applied_at",
@@ -6381,14 +6381,14 @@
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_units",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "bounded evaluator metered completed computation cost"
+          "assignment": "E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost"
         },
         {
           "field": "action_units",
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/action_units",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "complete validated plan action count"
+          "assignment": "E1=0;E2MATCH only afterwholeplanquota success exactactioncount;NO_MATCH/STOPPED/quotaloser/R=0"
         },
         {
           "field": "state",
@@ -6437,42 +6437,42 @@
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/event_units",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "complete planned descendant event count"
+          "assignment": "E1=0;E2MATCH only afterwholeplanquota success exactgeneratedeventcount;NO_MATCH/STOPPED/quotaloser/R=0"
         },
         {
           "field": "compute_debited",
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_debited",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "min(bounded measured compute_units,locked root remaining compute capacity)"
+          "assignment": "E1compute_upper_bound;E2proven actual_compute_units;Rambiguous fullcompute_upper_bound;never min(measured,remaining)"
         },
         {
           "field": "compute_upper_bound",
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_upper_bound",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "fixed validated profile maximum compute units before any work"
+          "assignment": "validated fixed per-evaluation upperbound10000 checked against locked tenant/resource/root remaining before E1"
         },
         {
           "field": "actual_compute_units",
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/actual_compute_units",
           "sql_type": "bigint",
           "nullable": true,
-          "assignment": "bounded evaluator measured units only after proven completion elseNULL"
+          "assignment": "E1NULL;E2provencomplete boundedmeasuredactual;RambiguousNULL"
         },
         {
           "field": "compute_refunded",
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_refunded",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "upperbound minus proven actual only otherwise0"
+          "assignment": "E1=0;E2onlyproven upperbound-actual;Rambiguous=0"
         },
         {
           "field": "completion_proven",
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/completion_proven",
           "sql_type": "boolean",
           "nullable": false,
-          "assignment": "true only exact fenced completion evidence persisted; ambiguousfalse"
+          "assignment": "E1false;E2trueonlycurrentfencedcompleteevidence;Rambiguousfalse"
         },
         {
           "field": "tenant_window_id",
@@ -6489,7 +6489,7 @@
           "assignment": "locked E1 original resource_window.id"
         }
       ],
-      "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Root lock BEFORE remainingcheck+reservation+countercommit beforecompute; insuffbudget evaluationSTOPPED reservation_idNULL/no row/zerocharge/nocompute.",
+      "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Root lock BEFORE remainingcheck+reservation+countercommit beforecompute; insuffbudget evaluationSTOPPED reservation_idNULL/no row/zerocharge/nocompute. Fixed10000 uppercharge mustnotexceedconfiguredruleceiling;insufficientlockedwindow/rootcapacity produceszeroreservationSTOPPED/noCPU.",
       "transaction": "E1 locks tenantAutomationWindow→resourceAutomationWindow→root→evaluation/reservation;uppercomputehold commit beforework. E2/R sameorder settles original persistedwindows then complete action/eventplan or zeroactions with EvaluationCommit outcome. Canonical reservation COMMITTED for all terminalaccounting.",
       "errors": [
         "NOT_FOUND",
@@ -6538,6 +6538,41 @@
           "internal.evaluation.terminal.stopped.v1",
           "internal.reservation.close.v1"
         ]
+      },
+      "phase_assignments": {
+        "E1": {
+          "guard": "durable root/window remaining>=upper;beforeinterpreter",
+          "compute_units": "compute_upper_bound",
+          "compute_debited": "compute_upper_bound",
+          "actual_compute_units": null,
+          "compute_refunded": 0,
+          "completion_proven": false,
+          "action_units": 0,
+          "event_units": 0,
+          "state": "RESERVED"
+        },
+        "E2_PROVEN": {
+          "guard": "samecurrentfence+provencompletion+originalwindowlocks",
+          "compute_units": "unchanged compute_upper_bound",
+          "compute_debited": "actual_compute_units",
+          "compute_refunded": "compute_upper_bound-actual_compute_units",
+          "completion_proven": true,
+          "state": "COMMITTED",
+          "action_units": "fullMATCH plan count else0",
+          "event_units": "fullMATCH generated-event count else0"
+        },
+        "AMBIGUOUS_R": {
+          "guard": "compute mayhavestarted and completioncannotbeproven",
+          "compute_units": "unchanged compute_upper_bound",
+          "compute_debited": "compute_upper_bound",
+          "actual_compute_units": null,
+          "compute_refunded": 0,
+          "completion_proven": false,
+          "action_units": 0,
+          "event_units": 0,
+          "state": "COMMITTED",
+          "outcome": "STOPPED;no rerun"
+        }
       }
     },
     {
@@ -6607,7 +6642,7 @@
           "schema_pointer": "schemas/evaluation_plan.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "COMMITTED at atomic root reservation and outbox commit"
+          "assignment": "READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill"
         },
         {
           "field": "intent_count",
@@ -7695,7 +7730,7 @@
           "schema_pointer": "schemas/migration_progress.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "PENDING WAITING_EXTERNAL COMPLETED FAILED by canonical member transition"
+          "assignment": "PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch"
         },
         {
           "field": "job_kind",
@@ -10349,7 +10384,7 @@
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "READY admission;EVALUATING while durable RESERVED compute holds;PLANNED successful matched plan;STOPPED terminal zero-plan stop;semantic NO_MATCH from EvaluationCommit"
         },
         {
           "field": "event_id",
@@ -11828,8 +11863,9 @@
       "entity": "protection_mode",
       "owner_module": "MOD-05",
       "callers": [
+        "COORD-protection-mode.v1",
         "CR-01.resource.update.v1",
-        "COORD-protection-mode.v1"
+        "scheduler.protection.expire.v1"
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
@@ -11904,7 +11940,7 @@
           "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "starts_at+validated input duration_seconds in60..3600 default900"
+          "assignment": "min(active mode.expires_at,newcomer_until)"
         },
         {
           "field": "state",
@@ -11912,10 +11948,73 @@
           "sql_type": "text",
           "nullable": false,
           "assignment": "ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked resource prior protection generation+1 onSTART;unchangedonfact"
+        },
+        {
+          "field": "activation_mutation_receipt_id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/activation_mutation_receipt_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "START samecommit localmutationreceipt.id"
+        },
+        {
+          "field": "reason_code",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/reason_code",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "validated START MANUAL_RAID/NEWCOMER_REVIEW"
+        },
+        {
+          "field": "coverage",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/coverage",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
+        },
+        {
+          "field": "stopped_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/stopped_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "DBUTC protectedSTOP otherwiseNULL"
+        },
+        {
+          "field": "fact_count",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/fact_count",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "oldcount+1 onlynew unique episodefact accepted"
+        },
+        {
+          "field": "current_minute_start",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/current_minute_start",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "UTCfloor DBnow minute underresource lock"
+        },
+        {
+          "field": "current_minute_fact_count",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/current_minute_fact_count",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "0onnewminute then+1onlyacceptedfact bounded100"
+        },
+        {
+          "field": "last_diagnostic_minute",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/last_diagnostic_minute",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "currentUTCminute onlyaggregatequota diagnostic committed elseprior"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "transaction": "STARTprotectedlocalproof underresourcelock:checknoACTIVEandstart/minute;allocate nextgeneration;createACTIVEv1 mode+counters0+coverageOBSERVED_ONLY+mutationreceipt/proofLOCALbinding+audit/event. STOPexpectedversion+generationCAS ACTIVE→STOPPED stopped_atnow+generationrevoke fence+receipt/audit/event. EXPIREservernow>=expires CASACTIVE→EXPIRED samefence. OBSERVE ST222 onlycounter/coverage updates samefactcommit,neverextendsmodeexpiry.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -11928,7 +12027,9 @@
       "state_transitions": [
         "ST-203",
         "ST-204",
-        "ST-205"
+        "ST-205",
+        "ST-222",
+        "ST-248"
       ],
       "acceptance_ids": [
         "D2-A03"
@@ -11946,13 +12047,33 @@
         "root_commands": [
           "CR-01.resource.update.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "scheduler.protection.expire.v1",
+          "COORD-protection.observe.v1"
+        ],
         "calls_writer": "IP-protection-mode.write.v1",
         "allowed_actions": [
-          "internal.protection.activate.v1",
-          "internal.protection.cancel.v1",
-          "internal.protection.expire.v1"
-        ]
+          "CR-01.resource.update.v1",
+          "internal.protection.expire.v1",
+          "CR-01.resource.update.v1",
+          "internal.protection.observe.v1",
+          "internal.protection.limit.v1"
+        ],
+        "expiry_port": {
+          "port_id": "scheduler.protection.expire.v1",
+          "input": {
+            "mode_id": "opaque exact mode id",
+            "generation": "positive persisted generation",
+            "expected_version": "positive current mode revision"
+          },
+          "server_context": "configured scheduler service principal;tenant derived from locked mode;DBUTC now",
+          "capability": "internal.protection.expire only;cannot START or change scope/duration",
+          "transition_id": "ST-204",
+          "action": "internal.protection.expire.v1",
+          "guard": "sameACTIVEgeneration and DBnow>=expires_at;currentversionCAS",
+          "transaction": "mode EXPIRED +generation fence+audit/event atomically;unsent dependents blocked;possible prior effectUNKNOWN",
+          "retry": "terminal exact generation is safe idempotent read;oldgeneration cannot expire a newer mode"
+        }
       }
     },
     {
@@ -12071,7 +12192,7 @@
           "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "NOMINATED after verification PROJECT_STAGED at create REVOKED orEXPIRED"
+          "assignment": "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -12838,11 +12959,25 @@
           "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "UTC date start+7days"
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        },
+        {
+          "field": "last_accepted_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/last_accepted_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DBUTC successfulnoticeintent admission"
+        },
+        {
+          "field": "next_eligible_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/next_eligible_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "last_accepted_at+86400seconds"
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
+      "guard": "notice_type FLOODorPROTECTION,exact sameCommunitysubject acrossresources/episodes;rolling24h;privacycurrent",
+      "transaction": "locksharedtenant/community/subject/notice_type rollingrow;now>=nexteligible;facteligible+lastaccepted+nexteligible=now+86400+intentoutbox atomically;UTCdate secondaryonly;UNKNOWN no refund",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -13277,8 +13412,8 @@
           "field": "reservation_id",
           "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/reservation_id",
           "sql_type": "varchar(128)",
-          "nullable": false,
-          "assignment": "locked evaluation_reservation.id"
+          "nullable": true,
+          "assignment": "NULL only pre-admission capacity refusal STOPPEDactual0/nocharge/no interpreter;otherwise exact reservation.id"
         },
         {
           "field": "status",
@@ -14168,7 +14303,10 @@
         "X-BYOB-CUSTODY-01"
       ],
       "runtime_status": "NOT_RUN",
-      "stage": "A_ONLY"
+      "stage": "A_ONLY",
+      "request_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/error"
     },
     {
       "protocol_id": "IP-sealed-credential.write.v1",
@@ -14270,9 +14408,9 @@
         {
           "field": "encrypted_blob",
           "sql_type": "text",
-          "nullable": false,
+          "nullable": true,
           "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/encrypted_blob",
-          "assignment": "base64 ciphertext+tag returned by custodian Encrypt/Seal holdingDEK after currentgeneration/fence checks"
+          "assignment": "custodian sealed ciphertext forlive states;NULL onlyREVOKED/EXPIRED purged tombstone retaining externalfences"
         },
         {
           "field": "aead_nonce",
@@ -14407,7 +14545,10 @@
         "X-BYOB-CUSTODY-01"
       ],
       "runtime_status": "NOT_RUN",
-      "stage": "A_ONLY"
+      "stage": "A_ONLY",
+      "request_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/error"
     },
     {
       "protocol_id": "IP-custody-receipt.write.v1",
@@ -14615,7 +14756,10 @@
         "X-BYOB-CUSTODY-01"
       ],
       "runtime_status": "NOT_RUN",
-      "stage": "A_ONLY"
+      "stage": "A_ONLY",
+      "request_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/error"
     },
     {
       "protocol_id": "IP-custody-nonce-counter.write.v1",
@@ -14713,7 +14857,566 @@
       ],
       "runtime_status": "NOT_RUN",
       "stage": "A_ONLY",
-      "no_machine_reason": "Local immutable-generation/high-water projection of external journal, not nonce allocator or independent lifecycle."
+      "no_machine_reason": "Local immutable-generation/high-water projection of external journal, not nonce allocator or independent lifecycle.",
+      "request_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-newcomer-observation.write.v1",
+      "entity": "newcomer_observation",
+      "owner_module": "MOD-05",
+      "callers": [
+        "adapter.telegram.join.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified resource/mode/episode/authority snapshots",
+        "expected_version": "locked current modeversion"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "serveropaqueid onceuniqueproducer"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1immutablefact orparentCAS+1"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedcurrentresource tenant"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedtargetresource.id"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified observed local subject"
+        },
+        {
+          "field": "membership_episode_id",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/membership_episode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified membership observed episode.id"
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "verified current BotBinding.binding_epoch"
+        },
+        {
+          "field": "verified_join_event_id",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/verified_join_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted join/admission observation event.id"
+        },
+        {
+          "field": "provider_join_event_key",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/provider_join_event_key",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "canonical binding/chat/provider join identity"
+        },
+        {
+          "field": "observed_join_at",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/observed_join_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "verified provider joinUTC,never inferred absenthistory"
+        },
+        {
+          "field": "first_received_at",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/first_received_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "immutable DBUTC firstreceivedjoin"
+        },
+        {
+          "field": "newcomer_until",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/newcomer_until",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "observed_join_at+86400seconds"
+        },
+        {
+          "field": "source_revision",
+          "schema_pointer": "schemas/newcomer_observation.entity.schema.json#/properties/source_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "verified observation aggregate.version"
+        }
+      ],
+      "guard": "VerifiedTelegram join transition or explicitlyverifiedadmission only;exactbinding/resource/subject/episode;futurejoin>received+2squarantine;missinghistoryUNKNOWN;noactivemodeprerequisite.",
+      "transaction": "Unique join key insert immutable newcomer episode with observedjoin/firstreceive/newcomer_until fixed+consumerapplication marker+safeevent/audit in one UOW independent of protectionmode. Duplicate returnssameepisode without changingexpiry. Optional later protectioncoordinator reads thiscommittedhistory.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "retry": "samejoin/episode returnssamefact,neverextendsnewcomerexpiry orrechargesquota",
+      "restore": "currentgeneration/expiry/privacy beforework;retainmode/fact/dedup37d andunresolvedhorizons",
+      "state_transitions": [
+        "N/A_IMMUTABLE_VERIFIED_JOIN_EPISODE"
+      ],
+      "no_machine_reason": "Verified join history immutable;producer source dedup and consumerapplication atomic,not protectionfact or mutablemode",
+      "acceptance_ids": [
+        "S4-07595-03",
+        "D2-A06"
+      ],
+      "runtime_status": "NOT_RUN",
+      "coordinator": {
+        "coordinator_id": "COORD-protection.observe.v1",
+        "producer_ports": [
+          "adapter.telegram.join.observe.v1"
+        ],
+        "root_commands": [],
+        "input_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-newcomer-observation.write.v1",
+        "allowed_actions": [
+          "APPEND_VERIFIED_JOIN_EPISODE"
+        ],
+        "source_adapter": {
+          "port_id": "adapter.telegram.join.observe.v1",
+          "capability": "internal.verified_join.observe",
+          "authority": "configured authenticated Telegram adapter bound to current bot/binding epoch,verified join/admission identity;notHTTPcommand",
+          "input_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/request",
+          "output_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/result"
+        },
+        "call_graph": [
+          "adapter.telegram.join.observe.v1 verifies join and active binding scope",
+          "IP-newcomer-observation.write.v1 commits immutable episode+source dedup+consumer marker independent of mode",
+          "typed episode-committed source event invokes COORD-protection.observe.v1",
+          "COORD-protection.observe.v1 checks exact active mode/generation/episode/expiry/privacy and quota",
+          "ST-222 commits IP-protection-fact.write.v1 + IP-protection-mode-item.write.v1 + mode counters + rollingPROTECTIONsuppression + consumer marker/audit/outbox atomically",
+          "ST-248 records LIMITED diagnostic only when exhausted"
+        ],
+        "observer_port": {
+          "port_id": "COORD-protection.observe.v1",
+          "input": {
+            "observation_id": "opaque committed newcomer_observation.id",
+            "mode_id": "opaque selected active protection_mode.id",
+            "expected_mode_version": "positive locked mode revision"
+          },
+          "server_context": "trusted committed join event producer;tenant/resource/subject resolved from immutable observation",
+          "capability": "internal.protection.observe,review-only bounded fact production",
+          "allowed_action": "internal.protection.observe.v1",
+          "errors": [
+            "NOT_FOUND",
+            "VERSION_CONFLICT",
+            "INVALID_STATE",
+            "TEMPORARILY_UNAVAILABLE"
+          ],
+          "result": "existing or new fact/item IDs and current mode coverage;no direct Telegram effect"
+        }
+      },
+      "request_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-protection-fact.write.v1",
+      "entity": "protection_fact",
+      "owner_module": "MOD-05",
+      "callers": [
+        "COORD-protection.observe.v1",
+        "IP-moderation.protection.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified resource/mode/episode/authority snapshots",
+        "expected_version": "locked current modeversion"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "serveropaqueid onceuniqueproducer"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1immutablefact orparentCAS+1"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedcurrentresource tenant"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedtargetresource.id"
+        },
+        {
+          "field": "community_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/community_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified resource community.id"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified observed local subject"
+        },
+        {
+          "field": "mode_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/mode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked active protection_mode.id"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked resource prior protection generation+1 onSTART;unchangedonfact"
+        },
+        {
+          "field": "membership_episode_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/membership_episode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified membership observed episode.id"
+        },
+        {
+          "field": "mode_revision",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/mode_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked protection_mode.version"
+        },
+        {
+          "field": "observed_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/observed_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "verified observation commitUTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        },
+        {
+          "field": "kind",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "NEWCOMER_PROTECTION_REVIEW"
+        },
+        {
+          "field": "coverage",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/coverage",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
+        },
+        {
+          "field": "source_join_event_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/source_join_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "newcomer_observation.verified_join_event_id"
+        },
+        {
+          "field": "causal_root_id",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/causal_root_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified independent observation causalroot.id"
+        },
+        {
+          "field": "notification_eligible",
+          "schema_pointer": "schemas/protection_fact.entity.schema.json#/properties/notification_eligible",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "successfulrolling PROTECTION suppression claim"
+        }
+      ],
+      "guard": "current mode generationACTIVE unexpired;verifiedjoin notfuture beyondreceive+2s;episodeunexpired;sourcebinding/privacyepochs current;uniqueepisodefact;100minute/1000modequota",
+      "transaction": "Read committed verifiednewcomerepisode;lockmode/generation then episode;checkactive/exclusiveexpiry/currentepochs;uniqueModeItem;counterquota andcoverage;immutablefact+item+rollingPROTECTIONsuppression+factoutbox+consumerapplication+audit atomically. Noobservationexpiryreset.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "retry": "samejoin/episode returnssamefact,neverextendsnewcomerexpiry orrechargesquota",
+      "restore": "currentgeneration/expiry/privacy beforework;retainmode/fact/dedup37d andunresolvedhorizons",
+      "state_transitions": [
+        "ST-222"
+      ],
+      "no_machine_reason": "Immutable scoped observation/fact/admission identity;producer transaction ownsCAS on parentmode",
+      "acceptance_ids": [
+        "S4-07595-03",
+        "D2-A06"
+      ],
+      "runtime_status": "NOT_RUN",
+      "coordinator": {
+        "coordinator_id": "COORD-protection.observe.v1",
+        "producer_ports": [
+          "COORD-protection.observe.v1"
+        ],
+        "root_commands": [],
+        "input_schema": "schemas/IP-protection-fact.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-protection-fact.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-protection-fact.write.v1",
+        "allowed_actions": [
+          "internal.protection.observe.v1"
+        ],
+        "source_adapter": {
+          "port_id": "adapter.telegram.join.observe.v1",
+          "capability": "internal.verified_join.observe",
+          "authority": "configured authenticated Telegram adapter bound to current bot/binding epoch,verified join/admission identity;notHTTPcommand",
+          "input_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/request",
+          "output_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/result"
+        },
+        "call_graph": [
+          "adapter.telegram.join.observe.v1 verifies join and active binding scope",
+          "IP-newcomer-observation.write.v1 commits immutable episode+source dedup+consumer marker independent of mode",
+          "typed episode-committed source event invokes COORD-protection.observe.v1",
+          "COORD-protection.observe.v1 checks exact active mode/generation/episode/expiry/privacy and quota",
+          "ST-222 commits IP-protection-fact.write.v1 + IP-protection-mode-item.write.v1 + mode counters + rollingPROTECTIONsuppression + consumer marker/audit/outbox atomically",
+          "ST-248 records LIMITED diagnostic only when exhausted"
+        ],
+        "observer_port": {
+          "port_id": "COORD-protection.observe.v1",
+          "input": {
+            "observation_id": "opaque committed newcomer_observation.id",
+            "mode_id": "opaque selected active protection_mode.id",
+            "expected_mode_version": "positive locked mode revision"
+          },
+          "server_context": "trusted committed join event producer;tenant/resource/subject resolved from immutable observation",
+          "capability": "internal.protection.observe,review-only bounded fact production",
+          "allowed_action": "internal.protection.observe.v1",
+          "errors": [
+            "NOT_FOUND",
+            "VERSION_CONFLICT",
+            "INVALID_STATE",
+            "TEMPORARILY_UNAVAILABLE"
+          ],
+          "result": "existing or new fact/item IDs and current mode coverage;no direct Telegram effect"
+        }
+      },
+      "request_schema": "schemas/IP-protection-fact.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-protection-fact.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-protection-fact.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-protection-mode-item.write.v1",
+      "entity": "protection_mode_item",
+      "owner_module": "MOD-05",
+      "callers": [
+        "COORD-protection.observe.v1",
+        "IP-moderation.protection.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified resource/mode/episode/authority snapshots",
+        "expected_version": "locked current modeversion"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "serveropaqueid onceuniqueproducer"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1immutablefact orparentCAS+1"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verifiedcurrentresource tenant"
+        },
+        {
+          "field": "mode_id",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/mode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked active protection_mode.id"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked resource prior protection generation+1 onSTART;unchangedonfact"
+        },
+        {
+          "field": "membership_episode_id",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/membership_episode_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified membership observed episode.id"
+        },
+        {
+          "field": "fact_id",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/fact_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "samecommit protection_fact.id"
+        },
+        {
+          "field": "review_kind",
+          "schema_pointer": "schemas/protection_mode_item.entity.schema.json#/properties/review_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "NEWCOMER_REVIEW"
+        }
+      ],
+      "guard": "current mode generationACTIVE unexpired;verifiedjoin notfuture beyondreceive+2s;episodeunexpired;sourcebinding/privacyepochs current;uniqueepisodefact;100minute/1000modequota",
+      "transaction": "Read committed verifiednewcomerepisode;lockmode/generation then episode;checkactive/exclusiveexpiry/currentepochs;uniqueModeItem;counterquota andcoverage;immutablefact+item+rollingPROTECTIONsuppression+factoutbox+consumerapplication+audit atomically. Noobservationexpiryreset.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "retry": "samejoin/episode returnssamefact,neverextendsnewcomerexpiry orrechargesquota",
+      "restore": "currentgeneration/expiry/privacy beforework;retainmode/fact/dedup37d andunresolvedhorizons",
+      "state_transitions": [
+        "ST-222"
+      ],
+      "no_machine_reason": "Immutable scoped observation/fact/admission identity;producer transaction ownsCAS on parentmode",
+      "acceptance_ids": [
+        "S4-07595-03",
+        "D2-A06"
+      ],
+      "runtime_status": "NOT_RUN",
+      "coordinator": {
+        "coordinator_id": "COORD-protection.observe.v1",
+        "producer_ports": [
+          "COORD-protection.observe.v1"
+        ],
+        "root_commands": [],
+        "input_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-protection-mode-item.write.v1",
+        "allowed_actions": [
+          "internal.protection.observe.v1"
+        ],
+        "source_adapter": {
+          "port_id": "adapter.telegram.join.observe.v1",
+          "capability": "internal.verified_join.observe",
+          "authority": "configured authenticated Telegram adapter bound to current bot/binding epoch,verified join/admission identity;notHTTPcommand",
+          "input_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/request",
+          "output_schema": "schemas/IP-newcomer-observation.write.v1.schema.json#/$defs/result"
+        },
+        "call_graph": [
+          "adapter.telegram.join.observe.v1 verifies join and active binding scope",
+          "IP-newcomer-observation.write.v1 commits immutable episode+source dedup+consumer marker independent of mode",
+          "typed episode-committed source event invokes COORD-protection.observe.v1",
+          "COORD-protection.observe.v1 checks exact active mode/generation/episode/expiry/privacy and quota",
+          "ST-222 commits IP-protection-fact.write.v1 + IP-protection-mode-item.write.v1 + mode counters + rollingPROTECTIONsuppression + consumer marker/audit/outbox atomically",
+          "ST-248 records LIMITED diagnostic only when exhausted"
+        ],
+        "observer_port": {
+          "port_id": "COORD-protection.observe.v1",
+          "input": {
+            "observation_id": "opaque committed newcomer_observation.id",
+            "mode_id": "opaque selected active protection_mode.id",
+            "expected_mode_version": "positive locked mode revision"
+          },
+          "server_context": "trusted committed join event producer;tenant/resource/subject resolved from immutable observation",
+          "capability": "internal.protection.observe,review-only bounded fact production",
+          "allowed_action": "internal.protection.observe.v1",
+          "errors": [
+            "NOT_FOUND",
+            "VERSION_CONFLICT",
+            "INVALID_STATE",
+            "TEMPORARILY_UNAVAILABLE"
+          ],
+          "result": "existing or new fact/item IDs and current mode coverage;no direct Telegram effect"
+        }
+      },
+      "request_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/error"
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",

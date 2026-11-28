@@ -515,8 +515,8 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "binding_id": "demo_binding_id",
-            "verification_id": "demo_verification_id",
+            "binding_id": "fixture_binding_id",
+            "verification_id": "fixture_verification_id",
             "intent": "BINDING"
           },
           "idempotency_key": "demo_idempotency_key",
@@ -528,10 +528,10 @@
         "valid_result": {
           "request_id": "fixture_request_id",
           "result": {
-            "binding_id": "demo_binding_id",
+            "binding_id": "fixture_binding_id",
             "version": 2,
             "state": "ACTIVE",
-            "operation_id": "demo_operation_id",
+            "operation_id": "fixture_operation_id",
             "intent": "BINDING"
           },
           "correlation_id": "fixture_correlation_id"
@@ -555,8 +555,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "binding_id": "demo_binding_id",
-              "verification_id": "demo_verification_id"
+              "binding_id": "fixture_binding_id",
+              "verification_id": "fixture_verification_id",
+              "intent": "BINDING"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -2243,7 +2244,8 @@
             "input": {
               "community_id": "demo_community_id",
               "choices": [],
-              "rules_text": "demo_rules_text"
+              "rules_text": "demo_rules_text",
+              "form_id": "form_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -3744,7 +3746,8 @@
                   }
                 ],
                 "limitsVersion": 2
-              }
+              },
+              "write_mode": "UPDATE"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5902,9 +5905,9 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "capability_grant_id": "demo_capability_grant_id",
-            "reason": "demo_reason",
-            "target_kind": "CAPABILITY"
+            "target_kind": "CAPABILITY",
+            "capability_grant_id": "fixture_capability_grant_id",
+            "reason": "fixture_reason"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -5941,8 +5944,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "capability_grant_id": "demo_capability_grant_id",
-              "reason": "demo_reason"
+              "target_kind": "CAPABILITY",
+              "capability_grant_id": "fixture_capability_grant_id",
+              "reason": "fixture_reason"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -8899,14 +8903,14 @@
         }
       },
       "owner": "MOD-01",
-      "capability": "resource.configure",
+      "capability": "SERVER_DERIVED_RESOURCE_OR_PROTECTION_POLICY",
       "assurance": "STEP_UP",
       "allowed_state": "CURRENT",
       "request_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/error",
-      "transaction": "Resource CAS + CONFIGURE versioned policies OR PROTECTION_MODE scoped CAS + proof LOCAL_MUTATION receipt + audit/idempotency; no activation-time egress",
-      "semantics": "CONFIGURE validates same-community resource/name/entry_mode/initial_space_ids and atomically persists resource name+EntryPolicy/InitialSpacePolicy pointer. PROTECTION is separate closed intent: current protection.manage/STEP_UP/local receipt required, coordinator creates scoped ACTIVE manual protection for duration_seconds60..3600(default900) or CAS-stops it to STOPPED; policy revision resolved from published newcomer-review preset, no generic privileged tool or arbitrary mode string. Activation itself performs no mass restriction or effect. Future observed new joins with newcomer-age<24h use same bounded review/intent path; removal/expiry denies new mode effects at worker gate. CE-R1-11: lock Community current policy pointer, compare mandatory expected_policy_revision equal to Community.version (shared monotonic configuration token, never immutable policy.version1); mismatch VERSION_CONFLICT before any writes. Resource aggregate CAS cannot substitute. Both publication routes atomically replace the same pointer; immutable prior policy/items remain unchanged.",
+      "transaction": "CONFIGURE retains resource/Community sharedCAS; PROTECTION_START/STOP commit named MOD05 semantics via MOD06UOW with mode record+LOCAL_MUTATIONreceipt/proofbind+generationfence+audit/events. Start creates new modeversion1; stop changes same modeversion+1; no direct mass effect.",
+      "semantics": "CONFIGURE persists name/EntryPolicy/InitialSpacePolicy using mandatory shared Community.version token. PROTECTION_START validates current published preset policy_revision/resource version, activegeneration absence and expected_mode_generation under resource lock; maxone start/minute, duration60..3600 default900, new mode ID/version1/generationprevious+1. Only review-only NEWCOMER_REVIEW mode, no automatic ban/mute. PROTECTION_STOP checks same tenant/resource/mode/generation/version, commits STOPPED+version1increment+stopped_at+revocationfence atomically; terminal mode returns authorized terminal status without restart or another proof binding. Expiry worker CAS→EXPIRED at now>=expires_at. Both branches require server-derived moderation.protection.manage+AUTH01 fresh intent proof/applicableapproval at actualmutation. Stale generation/version VERSION_CONFLICT; activegeneration INVALID_STATE; start rate RATE_LIMITED. Same-key replay returns original authorized receipt. New observed joins require verified membership episode, current binding/privacy/source epochs; missing history UNKNOWN not newcomer. Fact quotas100/minute1000/mode setLIMITED and stop individual intents, no eviction or deadline extension; rolling24h PROTECTION notification gate distinct from FLOOD/reminder. Runner rechecks exact active generation/expiry before every unsent effect; possible prior send staysUNKNOWN. Typed read is settings.read viewPROTECTION.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -8947,13 +8951,14 @@
         "valid_result": {
           "request_id": "fixture_request_id",
           "result": {
-            "id": "demo_id",
+            "id": "fixture_id",
             "version": 2,
             "state": "ACTIVE",
             "initial_space_policy_id": "fixture_initial_space_policy_id",
             "initial_space_policy_revision": 1,
             "entry_policy_revision": 1,
-            "protection_mode": null
+            "protection_mode": null,
+            "intent": "CONFIGURE"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -8989,32 +8994,41 @@
               "proof_id": "proof_demo"
             }
           },
-          "precondition": "actor lacks capability resource.configure or does not satisfy selected admission authority",
+          "precondition": "actor lacks capability SERVER_DERIVED_RESOURCE_OR_PROTECTION_POLICY or does not satisfy selected admission authority",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
         }
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
-      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "concurrency": "Branch-specific: CONFIGURE ResourceCAS+Communitytoken; START locked current Resource.version readcheck and expectedlastgeneration, creates modev1 without resourceversionincrement; STOP exactMode.version/generationCAS+1 or terminalreadunchanged. Return originalsamekeyreceipt aftercurrentauthorization; never generic mutation+1 across targets.",
       "pagination": null,
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
-        "audit_id": "CONT-SEM-08",
-        "fresh_result_state": {
-          "type": "string",
-          "enum": [
-            "ACTIVE",
-            "DISABLED"
-          ]
-        },
-        "version_class": "EXISTING_CAS",
-        "version_field": "version",
-        "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
-        "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
-        "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN.",
-        "action_specific_guard": "Retain current ACTIVE/DISABLED resource lifecycle; presentation/config update does not activate disabled resource."
+        "version_class": "DISCRIMINATED_TARGETS",
+        "branches": {
+          "CONFIGURE": {
+            "result_target": "Resource",
+            "version": "expected_version+1",
+            "policy_token": "expected_policy_revision equals current Community.version; update pointer and incrementCommunity.version atomically."
+          },
+          "PROTECTION_START": {
+            "read_source": "settings.read viewPROTECTION resource_version and last_generation",
+            "expected_version_target": "Resource.version read validation; lock/read exact current version, no resource mutation increment",
+            "expected_mode_generation": "current last generation or0absent",
+            "result_target": "NEW ProtectionMode",
+            "version": "1",
+            "generation": "previous generation+1"
+          },
+          "PROTECTION_STOP": {
+            "read_source": "settings.read PROTECTION current_mode/history mode.version+generation",
+            "expected_version_target": "ProtectionMode.version",
+            "result_target": "same ProtectionMode",
+            "version": "old+1 on ACTIVE→STOPPED; unchanged on authorized terminal replay",
+            "generation": "same selected generation"
+          }
+        }
       },
       "scope_policy": {
         "allowed_kinds": [
@@ -9023,7 +9037,12 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "CONFIGURE": "resource.manage, existing shared configuration CAS and expected_policy_revision=Community.version.",
+        "PROTECTION_START": "moderation.protection.manage + AUTH01 strong proof/applicable approval; expected_version selects resource snapshot, expected_mode_generation selects current terminal generation or0absent; server locks resource and current generation.",
+        "PROTECTION_STOP": "moderation.protection.manage + AUTH01, selected mode_id/generation, expected_version=selected mode.version; stop CAS and dependent unsent generation fence."
+      }
     },
     {
       "id": "CR-01.settings.read.v1",
@@ -9040,14 +9059,14 @@
         }
       },
       "owner": "MOD-01",
-      "capability": "settings.read",
+      "capability": "SERVER_DERIVED_SETTINGS_OR_PROTECTION_READ",
       "assurance": "SESSION",
       "allowed_state": "CURRENT",
       "request_schema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/error",
       "transaction": "read snapshot",
-      "semantics": "Tenant presentation configuration; UTC wire timestamps irrespective display locale.",
+      "semantics": "SETTINGS preserves current tenant/community description/locale read. PROTECTION resolves current resource under moderation.protection.read, returns closed current mode or null plus bounded terminal generation history and actor/resource/filter/snapshot-bound cursor15min. Exposes mode/generation/expiry/coverage/counters only, no subject list or hidden activation route. Current_authority rechecked on each read; hidden/foreign resource NOT_FOUND. Read never activates/stops/renews mode or consumes proof. Separate protected resource.update PROTECTION_START/PROTECTION_STOP handle mutation. PROTECTION result.resource_version is authoritative Resource.version for START expected_version; result.last_generation is resource latest persisted mode generation or0 if none, for expected_mode_generation. Current/history modes expose their own versions for STOP; these are distinct authorities.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9079,7 +9098,8 @@
             "locale": "ru",
             "timezone": "UTC",
             "version": 1,
-            "community": null
+            "community": null,
+            "view": "SETTINGS"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -9103,7 +9123,7 @@
             },
             "input": {}
           },
-          "precondition": "actor lacks capability settings.read or does not satisfy selected admission authority",
+          "precondition": "actor lacks capability SERVER_DERIVED_SETTINGS_OR_PROTECTION_READ or does not satisfy selected admission authority",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -9115,15 +9135,11 @@
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
-        "audit_id": "CONT-SEM-08",
-        "fresh_result_state": {
-          "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
-        },
-        "version_class": "READ_SNAPSHOT",
-        "version_field": "version",
-        "fresh_commit_rule": "No write. Return stored/visible snapshot revisions; never expected_version+1.",
-        "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
-        "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        "version_class": "READ_ONLY",
+        "branches": {
+          "SETTINGS": "Read current scoped presentation/community settings only.",
+          "PROTECTION": "Read currentresourceversion,lastgeneration,mode/history counters only; no mode/Resource version increment."
+        }
       },
       "scope_policy": {
         "allowed_kinds": [
@@ -9132,7 +9148,11 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "SETTINGS": "Original current scoped settings.read; omitted view defaultsSETTINGS.",
+        "PROTECTION": "moderation.protection.read in current resource scope; no subject list, no proof consumption or mutation."
+      }
     },
     {
       "id": "CR-01.settings.update.v1",
@@ -9679,7 +9699,8 @@
             "input": {
               "community_id": "demo_community_id",
               "choices": [],
-              "rules_text": "demo_rules_text"
+              "rules_text": "demo_rules_text",
+              "write_mode": "UPDATE"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -14864,7 +14885,7 @@
             "bootstrap_permit_id": "fixture_bootstrap_permit_id",
             "version": 1,
             "state": "ISSUED",
-            "expires_at": "2026-11-28T00:00:00Z",
+            "expires_at": "2026-11-28T20:00:00Z",
             "kind": "FIRST_OWNER"
           },
           "correlation_id": "fixture_correlation_id"
@@ -14889,7 +14910,8 @@
             "input": {
               "project_id": "fixture_project_id",
               "nomination_receipt_id": "fixture_nomination_receipt_id",
-              "control_review_receipt_id": "fixture_control_review_receipt_id"
+              "control_review_receipt_id": "fixture_control_review_receipt_id",
+              "kind": "FIRST_OWNER"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -15775,17 +15797,17 @@
           "request_id": "intake_demo",
           "scope": {
             "kind": "TENANT",
-            "tenant_id": "tenant_demo"
+            "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "purpose": "STAGE",
-            "resource_id": "resource_demo",
-            "binding_id": null,
-            "intent_id": "intent_demo",
-            "control_evidence_id": "control_demo",
+            "resource_id": "fixture_resource_id",
+            "intent_id": "fixture_intent_id",
+            "control_evidence_id": "fixture_control_evidence_id",
             "expected_binding_version": 1,
-            "expected_credential_epoch": 0,
-            "token": "SYNTHETIC_NOT_A_CREDENTIAL"
+            "token": "fixture_token",
+            "purpose": "STAGE",
+            "binding_id": null,
+            "expected_credential_epoch": 1
           },
           "idempotency_key": "key_demo",
           "expected_version": 1,
@@ -15794,7 +15816,7 @@
           }
         },
         "valid_result": {
-          "request_id": "intake_demo",
+          "request_id": "fixture_request_id",
           "result": {
             "intake_request_id": "intake_demo",
             "intake_version": 1,
@@ -15806,14 +15828,47 @@
             "credential_version": 1,
             "expires_at": "2026-11-28T20:05:00Z"
           },
-          "correlation_id": "correlation_demo"
+          "correlation_id": "fixture_correlation_id"
         },
         "valid_error": {
-          "code": "CREDENTIAL_UNVERIFIED",
+          "code": "FORBIDDEN",
           "correlation_id": "correlation_demo",
           "retryable": false
         },
-        "fixture_notice": "Synthetic syntax-only token marker; no real credential or provider call; VERIFIED result assumes synthetic custody adapter."
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "intake_demo",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "resource_id": "fixture_resource_id",
+              "intent_id": "fixture_intent_id",
+              "control_evidence_id": "fixture_control_evidence_id",
+              "expected_binding_version": 1,
+              "token": "fixture_token",
+              "purpose": "STAGE",
+              "binding_id": null,
+              "expected_credential_epoch": 1
+            },
+            "idempotency_key": "key_demo",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "proof_demo"
+            }
+          },
+          "precondition": "actor lacks capability binding.manage or does not satisfy selected admission authority",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
       },
       "idempotency": "Key=(tenant,actor,key), semantic uniqueness=(tenant,actor,purpose,intent). Compare versioned HMAC of canonical secret semantic payload in restricted store, never log hash/token. Same-key current-authorized replay returns safe status with current receipt version/state; different MAC IDEMPOTENCY_CONFLICT. No duplicate provider identity job or new credential on response loss.",
       "concurrency": "T0 unique proof binding and intake semantic/key uniqueness; create expected_version1; expected binding version/epoch checked before admission and T1 publication/consume. Lease+fence serializes worker; external nonce authority never rolls back; local counter is projection only; stale worker cannot publish. Proof bound once at T0.",
@@ -15949,14 +16004,14 @@
           "request_id": "status_demo",
           "scope": {
             "kind": "TENANT",
-            "tenant_id": "tenant_demo"
+            "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "original_request_id": "intake_demo"
+            "custody_receipt_id": "fixture_custody_receipt_id"
           }
         },
         "valid_result": {
-          "request_id": "status_demo",
+          "request_id": "fixture_request_id",
           "result": {
             "intake_request_id": "intake_demo",
             "intake_version": 1,
@@ -15968,12 +16023,34 @@
             "credential_version": 1,
             "expires_at": "2026-11-28T20:05:00Z"
           },
-          "correlation_id": "correlation_demo"
+          "correlation_id": "fixture_correlation_id"
         },
         "valid_error": {
-          "code": "NOT_FOUND",
+          "code": "FORBIDDEN",
           "correlation_id": "correlation_demo",
           "retryable": false
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "status_demo",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "custody_receipt_id": "fixture_custody_receipt_id"
+            }
+          },
+          "precondition": "actor lacks capability binding.custody.status.read or does not satisfy selected admission authority",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
         }
       },
       "idempotency": "N/A read-only; original_request_id/custody_receipt_id resolve same scoped actor-owned intake. Repeated read reauthorizes and returns current safe state/versions.",

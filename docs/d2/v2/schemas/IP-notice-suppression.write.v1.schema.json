@@ -615,7 +615,95 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: UTC date start+7days"
+              "description": "Computed inside trusted owner: min(active mode.expires_at,newcomer_until)"
+            },
+            "last_accepted_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "notice_suppression.entity.schema.json#/properties/last_accepted_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: DBUTC successfulnoticeintent admission"
+            },
+            "next_eligible_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "notice_suppression.entity.schema.json#/properties/next_eligible_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: last_accepted_at+86400seconds"
             }
           },
           "required": [
@@ -629,7 +717,9 @@
             "notice_type",
             "utc_date",
             "claimed_fact_id",
-            "expires_at"
+            "expires_at",
+            "last_accepted_at",
+            "next_eligible_at"
           ],
           "additionalProperties": false
         }
@@ -696,6 +786,12 @@
             },
             "expires_at": {
               "$ref": "notice_suppression.entity.schema.json#/properties/expires_at"
+            },
+            "last_accepted_at": {
+              "$ref": "notice_suppression.entity.schema.json#/properties/last_accepted_at"
+            },
+            "next_eligible_at": {
+              "$ref": "notice_suppression.entity.schema.json#/properties/next_eligible_at"
             }
           },
           "required": [
@@ -709,7 +805,9 @@
             "notice_type",
             "utc_date",
             "claimed_fact_id",
-            "expires_at"
+            "expires_at",
+            "last_accepted_at",
+            "next_eligible_at"
           ],
           "additionalProperties": false,
           "allOf": [

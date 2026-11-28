@@ -616,7 +616,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: PENDING WAITING_EXTERNAL COMPLETED FAILED by canonical member transition"
+              "description": "Computed inside trusted owner: PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch"
             },
             "job_kind": {
               "type": "object",
