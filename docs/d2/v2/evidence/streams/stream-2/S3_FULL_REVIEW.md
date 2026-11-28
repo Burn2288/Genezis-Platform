@@ -1,0 +1,21 @@
+# Full S3 review a59c7f9 · current findings
+
+Source a59c7f980ec550147647bdef509dbd779c8259a9, exact tree dd3cbfdfba08123541499d6956b022a705031d74. Compared canonical catalog, request/result schemas, data dictionary, early foundations and S5 COVERAGE_FINDINGS ee2fb37. All 127 exact request/result definitions and381 schema refs are now bound in UX_ACTIONS. That equality does not close semantic gaps.
+
+| ID | Exact evidence / outcome | Required delta and current status |
+|---|---|---|
+| S2-FINAL-01 | project.create request scope GLOBAL_OWNER, input name; bootstrap.session.establish allows staged project and first admission. Restricted entry is reachable without a tenant/factor. Catalog project.create still says initial bootstrap is candidate requiring owner decision. | Remove obsolete owner-decision text under current delegation and bind exact admission predicates. Functional path reachable; wording/state authority check open S3. |
+| S2-FINAL-02 | factor.enrollment.begin result state const ISSUED; chief foundations require PENDING. | Align final persisted/status/event/schema enum to PENDING or record explicit chief decision changing it. UX label cannot resolve persisted mismatch. Open S3/chief. |
+| S2-FINAL-03 | New initial_spaces publish/read accept immutable policy ownership. Historical read through policy_id is described, but exact revision selector/read projection must satisfy frozen onboarding lookup. | Authorize frozen policy identity and version read, independent of current pointer; S2 onboarding review provides detailed field check. |
+| S2-FINAL-04 | Migration plan/start branches must represent PREVIEW/COMMIT and ACTIVATE/AUTHORIZE_ENFORCEMENT. Existing endpoint names alone do not establish those semantics. | Missing branch is substantive defect, not owner decision. See ONBOARDING_FINAL_REVIEW for exact schema evidence. |
+| S2-FINAL-05 | S5-R1-01/02: no locale/reduced_motion/description fields found by exact dictionary text search in this source. Request/result fields alone cannot establish persistence. | S3 must name authoritative source/writer/key for preferences and Home description, with save/restart/read vectors. Open pending explicit mapping. |
+| S2-FINAL-06 | S5-R1-03/05: reminder and newcomer/raid producer cannot be inferred from generic outbox or static isNewcomer. | Exact bounded episode/window keys, scheduling/dedup producer and expiry needed; UX suppresses automatic certainty with missing coverage. Open S3/S4. |
+| S2-FINAL-07 | Support availability and state-preserving reply/assign reviewed separately. | See SUPPORT_FINAL_REVIEW; do not substitute operation counts for state evidence. |
+
+Current six-package result: S2-01/02/03/04 require final schema/state/storage corrections above; S2-05 support profile fixed; S2-06 individual 105-feature semantic review completed with integration findings retained. No final all-package conformance until those deltas are resolved. No S4 unpublished payload accessed.
+
+Direct schema observation S2-FINAL-04: neither CR-06.migration.plan.v1 nor CR-06.migration.start.v1 request declares mode/preview discriminator or PREVIEW/COMMIT/ACTIVATE/AUTHORIZE_ENFORCEMENT enum. Therefore the selected §06 branches are absent in this exact schema snapshot. Add discriminated request branches and typed preview output/expiry/bindings, with explicit read-only PREVIEW and fresh-proof enforcement CAS. This is an open substantive S3 delta.
+
+Final onboarding author check: A07 historical read is representable by immutable policy_id; no redundant numeric revision selector is required. Frozen policy and deterministic grants are supported. Remaining A07 UI issue is resource/options projection (name, entry_mode, version and current eligibility). A08 additionally lacks notice_text authoritative writer/delivery marker and owner-selected campaign expiry wire mapping. Full evidence in ONBOARDING_FINAL_REVIEW.md. This paragraph supersedes earlier provisional historical-selector concern.
+
+Checks completed: all127 operation schemas structurally extracted;254 definitions and381 refs match;105 accepted feature rows rejoined current capability/assurance;25 support operation refs resolved. Both child reviews completed. No final all-six-package acceptance claimed while concrete defects remain.
