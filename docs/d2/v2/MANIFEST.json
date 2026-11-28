@@ -217,9 +217,9 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 14785,
-      "sha256": "e3b2d7cee15ce4096fde29d52bf305a8f8c26771ad3e6e4775224cf6cb6e6dee",
-      "git_blob_sha": "561996c7c55814731430378a2affd2fbe2220fd9"
+      "bytes": 16066,
+      "sha256": "bee810f02216f6a026c60bfe814b54158d0492d564a0a9b1741718770936f3ab",
+      "git_blob_sha": "3f6363635fb6a5af9e227dd8a930ab8cf5fb2889"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
