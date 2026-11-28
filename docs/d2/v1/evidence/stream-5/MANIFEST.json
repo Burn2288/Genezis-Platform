@@ -1,10 +1,10 @@
 {
   "scope": "D2 Stream5 W3 canonical reconciliation",
   "status": "PARTIAL_WITH_MATERIAL_GAPS",
-  "timestamp_utc": "2026-11-28T16:29:09+00:00",
-  "canonical_s3_sha": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+  "timestamp_utc": "2026-11-28T16:34:34+00:00",
+  "canonical_s3_sha": "9720ae525083b09fd1fd00689d11ae1c5ed2f861",
   "feature_s1_sha": "9dc96ccdf3ce7e74eb894c0a18357edf6d889461",
-  "ux_s2_sha": "4854aac8928db27c28f319b52611407a65bb47fd",
+  "ux_s2_sha": "621c871ca7a92c121efdebfd5e5518bb8058c505",
   "self_excluded": "docs/d2/v1/evidence/stream-5/MANIFEST.json",
   "files": [
     {
@@ -13,14 +13,19 @@
       "sha256": "628e55c0251899e17967546ca842bcda8688c85f455cfb24b476bc0394fc4cbc"
     },
     {
+      "path": "docs/d2/v1/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 195913,
+      "sha256": "d6cfbfbf74643076d72bc5ab3b614b0c7700531059920452e97322f9f1d4682b"
+    },
+    {
       "path": "docs/d2/v1/IMPLEMENTATION_LEVEL_MATRIX.csv",
       "bytes": 791124,
       "sha256": "5b514b7148113d7063df122c6c4cdae20d749a57737366320b1fdb9bb2bd55c4"
     },
     {
       "path": "docs/d2/v1/REQUIREMENTS_TRACEABILITY.csv",
-      "bytes": 169621,
-      "sha256": "0907024b7d695a2058b282b7c2bc66b660e4dc7797ff2e9112f81f6ddb85ca56"
+      "bytes": 171497,
+      "sha256": "b772e3cb6c2a3a77a25a126d6904a8f66e789ea3311f891a5be79291c5f04bd3"
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/EXAMPLE_GAPS.csv",
@@ -39,13 +44,23 @@
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/FIELD_TRANSITION_GAPS.csv",
-      "bytes": 93904,
-      "sha256": "d58b1366898e0f254ad7375503fd8f0a64f31fd5c0cf802ba4e7f990a6fd2cd6"
+      "bytes": 114866,
+      "sha256": "70c47647c4ab694d1f15909918b89d3965882122170101b47ba1a36880b9c24e"
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/FIELD_VALIDATION.md",
+      "bytes": 2662,
+      "sha256": "8dc918e34fc19f8ed3dcf480dcc217bf9acc704b9ac010427afd93186f21204c"
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/OPERATION_CLOSURE_CANDIDATE.json",
+      "bytes": 74259,
+      "sha256": "1f9c320be74de1843d14d2290fa001e0660ca5f230f1769f27b1cf7081605f64"
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/OPERATION_GAPS.csv",
-      "bytes": 22434,
-      "sha256": "4186eb7b57117a0fdf38277427cd43a175fac272ea53b53f9055ff6381bc3fe6"
+      "bytes": 27170,
+      "sha256": "7cf7f7ea9efab7fd4005d96ad05e005f94d17e0dc6fc4ee0e9ab837ec4fce4b4"
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/PROCESS_LEDGER.csv",
@@ -64,23 +79,33 @@
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/TRACEABILITY.md",
-      "bytes": 14547,
-      "sha256": "89cbb6de579d814b285eb4cb2dac1a95d1b603392662bf312e62b87209a49824"
+      "bytes": 20337,
+      "sha256": "7cf0e6ff7c50fbd1f5f60e8d4a3574c2f8cf740080e80ad0ec80b9913d9f7f00"
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/UX_FIELD_RECONCILIATION.csv",
+      "bytes": 37548,
+      "sha256": "65cd987943d35e212ce100ff3c3a22fa226c256b137603340488fbbb9f0c00a0"
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/VALIDATION.md",
-      "bytes": 1829,
-      "sha256": "b68dfe12273dbf5a3bad1a4fd317ab105f613e6b58254b3cf3d8bee6f8c8d41f"
+      "bytes": 2601,
+      "sha256": "1d720e8fbaddebc26a9360530aa44f4196648c0e8105b2317cd6928006a8c0fa"
     },
     {
       "path": "docs/d2/v1/evidence/stream-5/W3_REVIEW.md",
-      "bytes": 5063,
-      "sha256": "0629a1e7d9392ad2fd25e23be9e9ccf151fdee7cbb5825e8ed1a0de9bb840122"
+      "bytes": 8446,
+      "sha256": "f0839f600500b955af555bd19c58f20bf45f5d2339f2f3f9cb437d880f87f2ed"
     },
     {
       "path": "docs/d2/v1/examples/CANONICAL_CONFORMANCE.json",
       "bytes": 175607,
       "sha256": "39657d45421d78bd38241248aad81d491007d1f5d6d932badd78eecc5cf2cb71"
+    },
+    {
+      "path": "docs/d2/v1/examples/FIELD_VECTORS.json",
+      "bytes": 1484997,
+      "sha256": "99e5b157074fe5483d59fe00041307ab3f9289af1e2659b1dceeb5b9f22e5cee"
     },
     {
       "path": "docs/d2/v1/examples/INDEX.md",

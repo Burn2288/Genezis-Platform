@@ -1,0 +1,2129 @@
+{
+  "canonical_reviewed_sha": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+  "status": "PROPOSED_CONTRACT_SUPPLEMENT_FOR_S3",
+  "operations": [
+    {
+      "initial_operation_id": "CR-03.setInterests.v1",
+      "proposed_operation_id": "CR-03.interests.update.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "S2-05/SRC-05.INTERESTS",
+      "owner": "MOD-04",
+      "capability": "interests.self",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "CAS CommunityPreferences by actor-local subject/community; unique interest IDs; every ID resolves active community interest definition. Interest affects presentation only; no grant changes.",
+      "transaction_and_retry": "expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload VERSION_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-03.interests.update.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "interest_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "interest_ids"
+                ],
+                "additionalProperties": false
+              },
+              "expected_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input",
+              "expected_version",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "interest_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "maxItems": 100
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "interest_ids",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-20,A-21",
+      "negative_vectors": [
+        "foreign tenant selector => NOT_FOUND; no data/no writes",
+        "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
+        "same key/different semantic input => VERSION_CONFLICT; zero extra events"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-03.getInterests.v1",
+      "proposed_operation_id": "CR-03.interests.read.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "S2-05/SRC-05.INTERESTS",
+      "owner": "MOD-04",
+      "capability": "interests.self",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Read own local preferences; missing preference yields empty interest_ids and initial version1 in derived projection; no cross-tenant subject selector.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-03.interests.read.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "community_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "interest_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "maxItems": 100
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "interest_ids",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-20,A-21",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-04.listFormVersions.v1",
+      "proposed_operation_id": "CR-04.form.versions.list.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "F-04/F-18",
+      "owner": "MOD-04",
+      "capability": "form.configure",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Snapshot read ordered version ascending strictly after after_version; records never reinterpret historical choice IDs; no response contains submissions.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-04.form.versions.list.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "form_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "after_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "form_id",
+                  "after_version",
+                  "limit"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "form_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "versions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "PUBLISHED",
+                            "RETIRED"
+                          ]
+                        },
+                        "published_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "Z$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "state",
+                        "published_at"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 100
+                  },
+                  "next_after_version": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "form_id",
+                  "versions",
+                  "next_after_version"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-22,A-45",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-08.getAccessGrant.v1",
+      "proposed_operation_id": "CR-08.grant.read.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "U-09/F-17",
+      "owner": "MOD-04",
+      "capability": "grant.read",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Read allowed own or delegated scoped grant and separate last observation; unknown and hidden grant both NOT_FOUND.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-08.grant.read.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "grant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "grant_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "grant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "GRANTED",
+                      "REVOKED",
+                      "EXPIRED"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "observation_state": {
+                    "type": "string",
+                    "enum": [
+                      "PRESENT",
+                      "ABSENT",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "observed_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "grant_id",
+                  "resource_id",
+                  "state",
+                  "version",
+                  "observation_state",
+                  "observed_at"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-20,A-21",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-08.listAccessGrants.v1",
+      "proposed_operation_id": "CR-08.grant.list.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "U-09/F-17",
+      "owner": "MOD-04",
+      "capability": "grant.read",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Server cursor binds tenant actor/resource/filter/snapshot; stable key order grant ID. Never client-select other subject; invalid or expired cursor INVALID_REQUEST.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-08.grant.list.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "resource_id",
+                  "cursor",
+                  "limit"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "grant_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "maxItems": 100
+                  },
+                  "next_cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "grant_ids",
+                  "next_cursor"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-20,A-21",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-10.listOperations.v1",
+      "proposed_operation_id": "CR-10.operation.list.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "O-05.DIAGNOSTICS",
+      "owner": "MOD-07",
+      "capability": "operation.read",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Scoped stable snapshot ordered operation ID; cursor bound actor/resource; read permissions rechecked each page. No payload, proof or personal answers.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-10.operation.list.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "resource_id",
+                  "cursor",
+                  "limit"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "operation_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "maxItems": 100
+                  },
+                  "next_cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "operation_ids",
+                  "next_cursor"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-16,A-29",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-11.reviewAppeal.v1",
+      "proposed_operation_id": "CR-11.appeal.review.v1",
+      "status": "SUPERSEDED_BY_CANONICAL_9720AE5",
+      "source": "O-05.TICKETS/F-12",
+      "owner": "MOD-04",
+      "capability": "appeal.review",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "CAS assigned appeal ticket stores decision/reviewer/reason; audit+idempotency atomic. Result does not change restriction. Separate scoped CR08.restriction apply/lift required; independent restrictions persist.",
+      "transaction_and_retry": "expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload VERSION_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-11.appeal.review.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "ticket_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "UPHOLD",
+                      "CHANGE",
+                      "LIFT"
+                    ]
+                  },
+                  "reason_code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "ticket_id",
+                  "decision",
+                  "reason_code"
+                ],
+                "additionalProperties": false
+              },
+              "expected_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input",
+              "expected_version",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "ticket_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "UPHOLD",
+                      "CHANGE",
+                      "LIFT"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sanction_change_required": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "ticket_id",
+                  "decision",
+                  "version",
+                  "sanction_change_required"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-35,A-39",
+      "negative_vectors": [
+        "foreign tenant selector => NOT_FOUND; no data/no writes",
+        "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
+        "same key/different semantic input => VERSION_CONFLICT; zero extra events"
+      ],
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-11.ticket.resolve.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use canonical outcome ANSWERED/UPHELD/MODIFY/REVOKE and participant_reason; optional restriction ID/version/moderation_intent become required for MODIFY/REVOKE. Canonical result requires RESOLVED and nullable operation_id; old standalone decision schema retained only as superseded proposal."
+    },
+    {
+      "initial_operation_id": "CR-11.resolveTicket.v1",
+      "proposed_operation_id": "CR-11.ticket.resolve.v1",
+      "status": "SUPERSEDED_BY_CANONICAL_9720AE5",
+      "source": "O-05.TICKETS",
+      "owner": "MOD-04",
+      "capability": "ticket.resolve",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "OPEN/ASSIGNED/REVIEWING to RESOLVED via CAS; audit+resolution+idempotency atomic. Close is subsequent transition, not OPEN result; notification outbox only after durable resolution.",
+      "transaction_and_retry": "expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload VERSION_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-11.ticket.resolve.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "ticket_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "resolution_code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "ticket_id",
+                  "resolution_code"
+                ],
+                "additionalProperties": false
+              },
+              "expected_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input",
+              "expected_version",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "ticket_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "RESOLVED"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "ticket_id",
+                  "state",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-35,A-39",
+      "negative_vectors": [
+        "foreign tenant selector => NOT_FOUND; no data/no writes",
+        "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
+        "same key/different semantic input => VERSION_CONFLICT; zero extra events"
+      ],
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-11.ticket.resolve.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use canonical outcome ANSWERED/UPHELD/MODIFY/REVOKE and participant_reason; optional restriction ID/version/moderation_intent become required for MODIFY/REVOKE. Canonical result requires RESOLVED and nullable operation_id; old standalone decision schema retained only as superseded proposal."
+    },
+    {
+      "initial_operation_id": "CR-12.transferOwner.v1",
+      "proposed_operation_id": "CR-12.owner.transfer.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "EX-03/Q-10",
+      "owner": "MOD-01",
+      "capability": "owner.transfer",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Current Owner+fresh assurance+independent required approval stage transfer; recipient remains unprivileged until own verified acceptance with fresh scope/epoch checks. Acceptance requires separate CR12.owner.transfer.accept contract. Owner CAS and invalidation of prior ownership chain atomic upon acceptance; bootstrap Q remains PROPOSED.",
+      "transaction_and_retry": "expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload VERSION_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-12.owner.transfer.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "recipient_selector": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "approval_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "proof_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "recipient_selector",
+                  "approval_id",
+                  "proof_id"
+                ],
+                "additionalProperties": false
+              },
+              "expected_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input",
+              "expected_version",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "transfer_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING_ACCEPTANCE"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "transfer_id",
+                  "state",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-08,A-55,A-60",
+      "negative_vectors": [
+        "foreign tenant selector => NOT_FOUND; no data/no writes",
+        "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
+        "same key/different semantic input => VERSION_CONFLICT; zero extra events"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-13.getCorrectionStatus.v1",
+      "proposed_operation_id": "CR-13.correction.read.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "SCOPE-RETENTION",
+      "owner": "MOD-04",
+      "capability": "submission.self",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Read own or delegated correction job. No removed answer content; CONFIRMED only after authoritative row, caches/jobs and required projection watermarks applied. Restore must apply marker before data delivery.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-13.correction.read.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "correction_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "correction_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "correction_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "ACCEPTED",
+                      "APPLYING",
+                      "CONFIRMED",
+                      "FAILED"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "remaining_projections": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "correction_id",
+                  "state",
+                  "version",
+                  "remaining_projections"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-30,A-36",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-14.getAssuranceStatus.v1",
+      "proposed_operation_id": "CR-14.assurance.read.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "AUTH-01",
+      "owner": "MOD-02",
+      "capability": "assurance.self",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Read own challenge/proof metadata only, without factor/proof secret. Authority clock and epoch invalidate display; status never authorizes mutation. Consumed same-intent result visibility rechecked.",
+      "transaction_and_retry": "Read snapshot only",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-14.assurance.read.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "reference_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "reference_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "reference_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "CHALLENGE",
+                      "PROOF_ACTIVE",
+                      "EXPIRED",
+                      "REVOKED",
+                      "CONSUMED"
+                    ]
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "reference_id",
+                  "state",
+                  "expires_at",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-55,A-60",
+      "negative_vectors": [
+        "foreign tenant or hidden object => NOT_FOUND; no disclosure",
+        "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
+      ],
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "initial_operation_id": "CR-12.transferOwner.v1 / recipient acceptance",
+      "proposed_operation_id": "CR-12.owner.transfer.accept.v1",
+      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "source": "EX-03/Q-10",
+      "owner": "MOD-01",
+      "capability": "owner.transfer.accept",
+      "authority": "Server session resolves actor, tenant and subject; input and scope selectors confer no authority; hidden/nonexistent uniform NOT_FOUND",
+      "semantics": "Confirmed addressed recipient session only; fresh proof binds transfer acceptance intent. Recheck source owner current epoch, recipient identity, independent approval and immutable target tenant. CAS transfer PENDING_ACCEPTANCE→COMPLETED; atomically owner reference+ownership epoch increment+prior owner derived capability invalidation+pending invitation cancellation+audit+idempotency. Other independently held grants keep independent authority. On conflict no ownership change. Binding transfer remains separate CR01 operation and Telegram outcome.",
+      "transaction_and_retry": "expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload VERSION_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes",
+      "parameter_status": "Page100 and naming PROPOSED; retention references shared D2 candidate, no owner approval implied",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:s5-proposal:CR-12.owner.transfer.accept.v1",
+        "$defs": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "transfer_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "proof_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "transfer_id",
+                  "proof_id"
+                ],
+                "additionalProperties": false
+              },
+              "expected_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "scope",
+              "input",
+              "expected_version",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "transfer_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "const": "COMPLETED"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "ownership_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "transfer_id",
+                  "state",
+                  "version",
+                  "ownership_epoch"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "result",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_REQUEST",
+                  "UNAUTHENTICATED",
+                  "NOT_FOUND",
+                  "FORBIDDEN",
+                  "VERSION_CONFLICT",
+                  "INVALID_STATE",
+                  "TEMPORARILY_UNAVAILABLE",
+                  "STEP_UP_REQUIRED",
+                  "APPROVAL_REQUIRED"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "code",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "acceptance_id": "A-08,A-55,A-60",
+      "negative_vectors": [
+        "foreign tenant selector => NOT_FOUND; no data/no writes",
+        "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
+        "same key/different semantic input => VERSION_CONFLICT; zero extra events"
+      ],
+      "runtime_status": "NOT_RUN"
+    }
+  ],
+  "internal_dispositions": [
+    {
+      "initial_operation_id": "CR-14.issueChallenge.v1",
+      "resolved_procedure_or_operation": "CR-14.assurance.evaluate.v1",
+      "semantics": "Evaluate explicitly returns CHALLENGE reference; issue is server-only branch of same atomic challenge/proof transaction. No separate privileged public route."
+    },
+    {
+      "initial_operation_id": "CR-14.createApproval.v1",
+      "resolved_procedure_or_operation": "CR-14.assurance.evaluate.v1",
+      "semantics": "Evaluate creates intent/challenge under server context. Approval decision is CR14.assurance.approve; evaluate result must expose approval-required state/ref as typed business outcome; currently generic CHALLENGE result needs S3 correction."
+    },
+    {
+      "initial_operation_id": "CR-16.evaluateHandleReissue.v1",
+      "resolved_procedure_or_operation": "INTERNAL.handle.reissueEligibility.v1",
+      "semantics": "Worker checks authoritative cooldown end and impersonation review accepted, CAS reservation generation COOLDOWN→REISSUE_ELIGIBLE with audit. Deny if time/review missing, no new owner or namespace allocation. New claimant still uses CR16.handle.claim."
+    },
+    {
+      "initial_operation_id": "CR-17.getRegistryDescriptor.v1",
+      "resolved_procedure_or_operation": "INTERNAL.registry.descriptorRead.v1",
+      "semantics": "Trusted build/registration validator reads immutable generation-scoped descriptors by registered ID/version; no tenant browser endpoint required by EX07. Input registry_generation positive integer+command_id<=128; output descriptor schema/ports/capability; unknown ID/version deny before handler."
+    },
+    {
+      "initial_operation_id": "CR-18.reserveCausalQuota.v1",
+      "resolved_procedure_or_operation": "INTERNAL.rule.quotaReserve.v1",
+      "semantics": "Part of CR18.rule.evaluate local transaction. Inputs server causal root ID, expected version, nonnegative event cost; atomically require used+cost<=root budget. CAS conflict retries bounded; exceeded budget STOPPED/no plan, root identity immutable, no client reset. No external effect."
+    },
+    {
+      "initial_operation_id": "CR-18.disableRule.v1",
+      "resolved_procedure_or_operation": "CR-09.rule.disable.v1",
+      "semantics": "Canonical typed disable operation has rule ID and CAS version; rule mutation authority gate+assurance, audit/idempotency. CR18 evaluates published active version and rechecks before queued dispatch, existing uncertain effect UNKNOWN."
+    }
+  ],
+  "latest_canonical_reviewed_sha": "9720ae525083b09fd1fd00689d11ae1c5ed2f861"
+}
