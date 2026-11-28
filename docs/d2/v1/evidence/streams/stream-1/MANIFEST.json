@@ -1,0 +1,62 @@
+{
+  "base_commit": "f0d28357a1d5912b86778ead93d6ebbc6d172101",
+  "checked_at_utc": "2026-11-28T16:26:06.226725+00:00",
+  "self_excluded": "docs/d2/v1/evidence/streams/stream-1/MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d2/v1/01_MANIFEST.md",
+      "bytes": 26084,
+      "sha256": "0e0257bee7690b2f8131916f6df1751af64a1bd3be68717d5933103e678e2a48"
+    },
+    {
+      "path": "docs/d2/v1/02_DECISIONS.md",
+      "bytes": 21141,
+      "sha256": "d7ffc319c63b8fc68a20b98f2e0b1029f9add5a1527e9a0892a72d5c8da868ac"
+    },
+    {
+      "path": "docs/d2/v1/03_ARCHITECTURE.md",
+      "bytes": 27331,
+      "sha256": "6a5dcba43d2682a855e25fc48c8932003ba8b4425d6914236783c3c7b11db372"
+    },
+    {
+      "path": "docs/d2/v1/04_GLOSSARY.md",
+      "bytes": 15721,
+      "sha256": "8e5525e96f2e350102045c3bf73b36ce69810e1ad8e5b1844d49f607da2e79cb"
+    },
+    {
+      "path": "docs/d2/v1/FEATURE_CATALOG.csv",
+      "bytes": 48800,
+      "sha256": "fdb049b95036cdeaf37eff91cd0d70638505295daa07704cf5b4877cde094b05"
+    },
+    {
+      "path": "docs/d2/v1/SOURCE_REGISTER.md",
+      "bytes": 13478,
+      "sha256": "6fab59b9004b3039982bb76d37670a501c1fdaebf274232bd0245c1ae9c04ad6"
+    },
+    {
+      "path": "docs/d2/v1/decisions/CORE_STRATEGY.md",
+      "bytes": 10004,
+      "sha256": "7ac3d89f0348ec99d3a39397b4e40c6de704fe3eac0e14e387942ca1534d19d8"
+    },
+    {
+      "path": "docs/d2/v1/decisions/DESIGN_CANDIDATE.md",
+      "bytes": 12888,
+      "sha256": "a2a9e551471126332e5bd5b3c14f21ddba46b8d032759440b1f7641d70898cd0"
+    },
+    {
+      "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
+      "bytes": 5469,
+      "sha256": "fa90484686e93dd7e31bbc1c965c397ac38ec6a2c3299b3d65715aea4a1970e1"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/README.md",
+      "bytes": 2021,
+      "sha256": "5eea676e6d543928337abb1c8d33b5cfe0c54d3cf90cda7812b523fdc4a0da99"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/VALIDATION.md",
+      "bytes": 772,
+      "sha256": "45e37f505f972e83474475bd48d5716f77c0317943f3c523654ecd7f3202eee0"
+    }
+  ]
+}
