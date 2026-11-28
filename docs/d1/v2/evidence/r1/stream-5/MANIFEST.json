@@ -1,29 +1,34 @@
 {
   "scope": "D1-CORRECTION-R1 Stream 5",
-  "status": "READY_FOR_CROSS_REVIEW",
+  "status": "CROSS_REVIEW_PUBLISHED",
   "baseline_commit": "a462bcad92f551538bb86642a6b3d879ca7cd730",
   "audit_commit": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
-  "validation_timestamp_utc": "2026-11-28T15:23:44+00:00",
+  "validation_timestamp_utc": "2026-11-28T15:27:26+00:00",
   "runtime_checks": false,
   "validated": {
     "audit_entries": 6,
     "trace_rows": 69,
     "semantic_index_rows": 69,
     "future_acceptance_cases": 60,
-    "local_or_pinned_links": 20,
+    "local_or_pinned_links": 31,
     "v1_diff_empty": true
   },
   "self_excluded": "docs/d1/v2/evidence/r1/stream-5/MANIFEST.json",
   "files": [
     {
       "path": "docs/d1/v2/14_ROADMAP_AND_ACCEPTANCE.md",
-      "bytes": 66543,
-      "sha256": "57853e0dee6a4c39153347394d708a1f1398af10ed2bc138d9a367734fc63a24"
+      "bytes": 66944,
+      "sha256": "2bb90933ec4441b2d87e0515fc23d92204c3cbed35da1693db3371b427766f91"
     },
     {
       "path": "docs/d1/v2/REQUIREMENTS_TRACEABILITY.csv",
-      "bytes": 35082,
-      "sha256": "1216902a514f237d0bcadd3417d565982d6016f5f9eaa28c95437755b3a23d8c"
+      "bytes": 35079,
+      "sha256": "22c125b8c038956188a13eff77a4bca261a0db22045aaf3924d6fca68f08acbc"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-5/ALIAS_RESOLUTION.csv",
+      "bytes": 67199,
+      "sha256": "74f258983ea03206d18611e2b9c33867ee0b76651e6d3f200121bc0745856663"
     },
     {
       "path": "docs/d1/v2/evidence/r1/stream-5/CLOSURE_RECOMMENDATIONS.md",
@@ -32,13 +37,18 @@
     },
     {
       "path": "docs/d1/v2/evidence/r1/stream-5/SEMANTIC_INDEX.csv",
-      "bytes": 31132,
-      "sha256": "3fc8eecb4a832ddb322f9d8864d7bd30379340e558378b8ed028355e4f287622"
+      "bytes": 31124,
+      "sha256": "4c2a445095cefb6e8bda9b06699c552286aa483fddede10b514ceaf09cef795b"
     },
     {
       "path": "docs/d1/v2/evidence/r1/stream-5/SEMANTIC_MAP.md",
-      "bytes": 8903,
-      "sha256": "2a79dcdca7c12759a53a9a6bdccf04fec07428f8be87f38041762a63e219f793"
+      "bytes": 9259,
+      "sha256": "cf91112b003e6dd76cb258fbe6397e6450896c4c9fa7a1596122cb44c643d272"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-5/W3_CROSS_REVIEW.md",
+      "bytes": 6417,
+      "sha256": "aaeb62a89a9ad8dcad38775a8ce94ce85e740e398910316ec0c0f54abc3a2377"
     }
   ]
 }
