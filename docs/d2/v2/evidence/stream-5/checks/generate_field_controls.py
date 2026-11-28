@@ -5,7 +5,7 @@ from jsonschema import Draft202012Validator,FormatChecker
 from referencing import Registry,Resource
 from referencing.jsonschema import DRAFT202012
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--internal-output',type=Path);p.add_argument('--root',type=Path,required=True);p.add_argument('--matrix',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--source-sha',required=True);a=p.parse_args()
+p.add_argument('--report',type=Path);p.add_argument('--strict',action='store_true');p.add_argument('--internal-output',type=Path);p.add_argument('--root',type=Path,required=True);p.add_argument('--matrix',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--source-sha',required=True);a=p.parse_args()
 root=a.root;checker=FormatChecker()
 @checker.checks('date-time')
 def timestamp(v):
@@ -54,7 +54,14 @@ def sample(s,resolver):
  if t=='array':return [sample(s['items'],resolver) for _ in range(s.get('minItems',0))]
  if t=='string':
   if s.get('format')=='date-time':return '2026-11-28T20:00:00Z'
-  if s.get('pattern') in ['^[a-f0-9]{64}$','^[0-9a-f]{64}$']:return 'a'*64
+  pattern=s.get('pattern','')
+  if 'file:'in pattern:return 'file:///synthetic_reference?version=1'
+  if pattern.startswith('^custody-key:'):return 'custody-key:synthetic_reference:1'
+  for length in [8,16,24,40,43,64,86]:
+   if '{'+str(length)+'}'in pattern:return ('0'if length==24 else 'a'if length in [40,64]else 'A')*length
+  if s.get('format')=='uri':return 'https://fixture.invalid'
+  if pattern=='^/':return '/synthetic'
+  if pattern.startswith('^[0-9]'):return '1'
   return 'x'*max(1,s.get('minLength',0))
  if t in ['integer','number']:return s.get('minimum',0)
  if t=='boolean':return False
@@ -62,7 +69,12 @@ def sample(s,resolver):
  raise ValueError('No sample strategy: '+str(s)[:250])
 def ptr(p):return '/'+ '/'.join(str(x).replace('~','~0').replace('/','~1') for x in p) if p else ''
 matrix=list(csv.DictReader(a.matrix.open()));ids={(x['entity'],x['field']):x['field_acceptance_id'] for x in matrix}
-rows=list(csv.DictReader((root/'DATA_DICTIONARY.csv').open()));vectors=[];base_by_entity={};base_gaps={}
+rows=list(csv.DictReader((root/'DATA_DICTIONARY.csv').open()));vectors=[];base_by_entity={};base_gaps={};generation_gaps=[]
+keys=[(r['entity'],r['field'])for r in rows]
+if len(set(keys))!=len(keys):generation_gaps.append({'kind':'DUPLICATE_DICTIONARY_FIELD'})
+for key in keys:
+ if key not in ids:generation_gaps.append({'kind':'FIELD_ID_MAPPING_MISSING','entity':key[0],'field':key[1]})
+
 owner_base_path=root/'evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json'
 owner_bases={r['entity']:r['fixture'] for r in json.loads(owner_base_path.read_text()).get('entity_cases',[]) if 'fixture' in r} if owner_base_path.exists() else {}
 
@@ -74,7 +86,7 @@ for row in rows:
    if errors:raise ValueError('; '.join(e.message for e in errors)[:400])
    base_by_entity[entity]=base
   except Exception as e:base_gaps[entity]=str(e)
- fid=ids[(entity,field)];record={'id':fid,'entity':entity,'field':field,'mappedField':field,'canonicalSchemaCommit':a.source_sha,'schema':f'schemas/{path.name}','fieldSchemaPointer':'/properties/'+field,'fieldConstraints':fs,'runtimeStatus':'NOT_RUN','tests':[]}
+ fid=ids.get((entity,field),'UNMAPPED:'+entity+'.'+field);record={'id':fid,'entity':entity,'field':field,'mappedField':field,'canonicalSchemaCommit':a.source_sha,'schema':f'schemas/{path.name}','fieldSchemaPointer':'/properties/'+field,'fieldConstraints':fs,'runtimeStatus':'NOT_RUN','tests':[],'baseSource':'published entity_cases fixture'if entity in owner_bases else 'synthetic schema sample','historicalControlSource':'37f3f1235c09f7c519581235a39dbb3a9c419678 docs/d2/v2/examples/FIELD_VECTORS.json'}
  full=entity in base_by_entity
  record['wholeEntityValidationAvailable']=full
  if full:record['baseEntity']=base_by_entity[entity]
@@ -85,7 +97,13 @@ for row in rows:
   record['status']='BLOCKED_UNRESOLVED_OR_UNSAMPLED_FIELD';record['gap']=str(e);vectors.append(record);continue
  tested_schema=schema if full else {'type':'object','properties':{field:fs},'required':[field]}
  base=copy.deepcopy(base_by_entity.get(entity,{field:baseline}));baseline=base.get(field,baseline)
- cases=[('baseline',baseline,True),('type_mismatch',{'unexpected':True} if not isinstance(baseline,dict) else 3,False)]
+ cases=[('baseline',baseline,True)]
+ resolved_fs=resolver.lookup(fs['$ref']).contents if '$ref'in fs else fs
+ typed=next((b for b in resolved_fs.get('anyOf',[])if b.get('type')!='null'),resolved_fs)
+ wrong={'unexpected':True}if typed.get('type')!='object'else 3
+ if not Draft202012Validator(fs,registry=registry,format_checker=checker).is_valid(wrong):
+  cases.append(('type_mismatch'if 'type'in typed else 'enum_non_member_type',wrong,False))
+ else:record['typeNegativeLimitation']='No incompatible type chosen for this schema; no rejection fabricated.'
  if field in schema['required']:cases.append(('required_missing',None,False))
  nonnull=next((b for b in fs.get('anyOf',[]) if b.get('type')!='null'),fs)
  if 'enum'in nonnull:
@@ -113,28 +131,60 @@ for row in rows:
     projected={'type':'object','properties':{field:fs},'required':[field] if field in schema['required'] else []}
     errors=list(Draft202012Validator(projected,registry=registry,format_checker=checker).iter_errors({field:value} if name!='required_missing' else {}))
     actual=not errors
-   record['tests'].append({'mutation':name,'replacement':value,'expectedSchemaValid':expected,'observedSchemaValid':actual,'fieldConstraintExpectedValid':expected,'validationScope':scope,'fullContextErrors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in full_errors] if scope.endswith('COUNTEREXAMPLE') else [],'crossFieldConstraintAffectsExpectation':actual!=expected,'errors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in errors]})
+   record['tests'].append({'mutation':name,'replacement':value,'expectedSchemaValid':expected,'observedSchemaValid':actual,'fieldConstraintExpectedValid':expected,'wholeEntityObservedValid':not full_errors,'supplementaryPropertyOnly':scope!='FULL_ENTITY','validationScope':scope,'fullContextErrors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in full_errors] if scope.endswith('COUNTEREXAMPLE') else [],'crossFieldConstraintAffectsExpectation':actual!=expected,'errors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in errors]})
   except Exception as e:record['tests'].append({'mutation':name,'status':'BLOCKED_REF','gap':str(e)})
  record['semanticGaps']=['Schema evidence does not execute authority, CAS, unique constraints, state transition, replay or transaction.']
  vectors.append(record)
 a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(vectors,ensure_ascii=False,indent=2)+'\n')
+summary={'source_sha':a.source_sha,'fields':len(vectors),'dictionary_fields':len(rows),'entities':len({r['entity']for r in rows}),'generation_gaps':generation_gaps,'entity_base_gaps':base_gaps,'cases':sum(len(x['tests'])for x in vectors),'blocked_fields':sum(not x['tests']for x in vectors),'mismatches':sum(t.get('observedSchemaValid')!=t.get('expectedSchemaValid')for v in vectors for t in v['tests']if 'expectedSchemaValid'in t),'runtime':'NOT_RUN'}
 print(json.dumps({'fields':len(vectors),'entities_with_complete_valid_base':len(base_by_entity),'entity_base_gaps':base_gaps,'cases':sum(len(x['tests']) for x in vectors),'blocked_fields':sum(not x['tests'] for x in vectors)}))
 
 if a.internal_output:
+ published_path=root/'evidence/streams/stream-3/R1_INTERNAL_VECTORS.json'
+ published_rows=json.loads(published_path.read_text()).get('vectors',[])if published_path.exists()else[]
+ published={r['protocol_id']:(i,r)for i,r in enumerate(published_rows)}
+ def changes(before,after,path=''):
+  if isinstance(before,dict)and isinstance(after,dict):
+   found=[]
+   for key in before.keys()-after.keys():found.append({'operation':'remove','pointer':path+'/'+key,'expectedValidator':'required'})
+   for key in after.keys()-before.keys():found.append({'operation':'add','pointer':path+'/'+key,'expectedValidator':'additionalProperties'})
+   for key in before.keys()&after.keys():found.extend(changes(before[key],after[key],path+'/'+key))
+   return found
+  if before!=after:return [{'operation':'replace','pointer':path,'expectedValidator':'enum_or_type_at_changed_pointer'}]
+  return []
  protocols=json.loads((root/'INTERNAL_PROTOCOLS.json').read_text())['protocols'];internal=[];internal_gaps=[]
  for protocol in protocols:
   row={'procedure_id':protocol['protocol_id'],'runtime':'NOT_RUN','source_sha':a.source_sha}
   try:
-   for part in ['request','result']:
-    ref=protocol[part+'_schema'];resolved=registry.resolver().lookup(ref);value=sample(resolved.contents,resolved.resolver)
-    errors=list(Draft202012Validator(resolved.contents,registry=registry,format_checker=checker).iter_errors(value))
+   for part in ['request','result','error']:
+    ref=protocol[part+'_schema'];resolved=registry.resolver().lookup(ref)
+    published_entry=published.get(protocol['protocol_id'])
+    if published_entry:
+     index,published_row=published_entry;value=copy.deepcopy(published_row['cases'][part]['positive']);row['sourceFixture']=str(published_path.relative_to(root))+'#/vectors/'+str(index)
+    else:value=sample(resolved.contents,resolved.resolver)
+    errors=list(Draft202012Validator({'$ref':ref},registry=registry,format_checker=checker).iter_errors(value))
     if errors:raise ValueError(part+': '+'; '.join(e.message for e in errors)[:500])
     row[part]=value
     required=resolved.contents.get('required',[])
-    if not required:raise ValueError('No simple required-field negative strategy for '+ref)
-    negative=copy.deepcopy(value);negative.pop(required[0])
-    row['negative_'+part]={'value':negative,'mutation':'remove /'+required[0]}
+    if not required and not published_entry:raise ValueError('No simple required-field negative strategy for '+ref)
+    negative=copy.deepcopy(published_entry[1]['cases'][part]['negative'])if published_entry else copy.deepcopy(value)
+    if not published_entry:negative.pop(required[0])
+    errors=list(Draft202012Validator({'$ref':ref},registry=registry,format_checker=checker).iter_errors(negative))
+    if not errors:raise ValueError(part+': declared schema-negative source case was accepted')
+    row['negative_'+part]={'value':negative,'mutations':changes(value,negative),'expectedSchemaValid':False}
+
    internal.append(row)
   except Exception as error:internal_gaps.append({'procedure_id':protocol['protocol_id'],'kind':'UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR','error':str(error)})
  a.internal_output.write_text(json.dumps({'source_sha':a.source_sha,'scope':'SYNTHETIC_SCHEMA_CONTROLS_ONLY_NOT_AUTHORITATIVE_SOURCE_RELATIONS','vectors':internal,'gaps':internal_gaps},indent=2)+'\n')
  print(json.dumps({'internal_controls':len(internal),'internal_gaps':internal_gaps}))
+
+summary['full_positive_context_gaps']=[{'field_id':v['id'],'entity':v['entity'],'field':v['field'],'mutation':t['mutation'],'errors':t.get('fullContextErrors',[])}for v in vectors for t in v['tests']if t.get('expectedSchemaValid')and t.get('validationScope')!='FULL_ENTITY']
+summary['full_positive_cases']=sum(t.get('expectedSchemaValid')is True and t.get('validationScope')=='FULL_ENTITY'for v in vectors for t in v['tests'])
+summary['supplementary_property_positive_cases']=len(summary['full_positive_context_gaps'])
+if a.report:
+ summary['fixture_sha256']=hashlib.sha256(a.output.read_bytes()).hexdigest()
+ summary['generator_sha256']=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+ if a.internal_output:
+  summary['internal_protocols']=len(protocols);summary['internal_controls']=len(internal);summary['internal_gaps']=internal_gaps;summary['internal_fixture_sha256']=hashlib.sha256(a.internal_output.read_bytes()).hexdigest()
+ a.report.write_text(json.dumps(summary,indent=2)+'\n')
+raise SystemExit(1 if summary['mismatches']or(a.strict and(summary['generation_gaps']or summary['full_positive_context_gaps']or base_gaps or summary['blocked_fields']or(a.internal_output and internal_gaps)))else 0)

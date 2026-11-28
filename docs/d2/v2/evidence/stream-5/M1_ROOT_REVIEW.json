@@ -1,0 +1,190 @@
+{
+  "status": "M1_COMPLETE_DOCUMENTARY_REVIEW_CHANGES_REQUIRED",
+  "source_commit": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "source_scope": "Single integrated docs/d2/v2 Git subset;609 raw blobs independently verified. No later post-B source included.",
+  "runtime_SQL_crypto_procedures": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "M2_semantic105_cleanroom": "NOT_RUN",
+  "process": {
+    "root": "observed running during final review; publication handoff is root self-report",
+    "children": {
+      "d2_acceptance": "observed completed via collaboration.list_agents",
+      "d2_examples": "observed completed via collaboration.list_agents",
+      "d2_levels": "observed completed via collaboration.list_agents",
+      "d2_trace": "observed completed via collaboration.list_agents"
+    },
+    "other_historical_agents": "not counted"
+  },
+  "author_reviews": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_PRODUCT_OWNED_MANIFEST.json",
+      "bytes": 3073,
+      "sha256": "c635e4ac2c614f4aed5c1f3f19a35f854949a89b6a4d44711bfb93cfa37633e0",
+      "owned_payloads_verified": 12,
+      "dependencies_verified": 0
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_FIELD_PAYLOAD_REVIEW.json",
+      "bytes": 4119,
+      "sha256": "b659269e3489aae47e4a1e5bd26715911b594e069f66a48597b1f92c38ba200f",
+      "owned_payloads_verified": 10,
+      "dependencies_verified": 4
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_OWNED_MANIFEST.json",
+      "bytes": 2634,
+      "sha256": "7bcb6b865520364aec215c00e331d2127ea79130042a500a926e5fae62417b46",
+      "owned_payloads_verified": 4,
+      "dependencies_verified": 0
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_DISPOSITION_OWNED_MANIFEST.json",
+      "bytes": 7253,
+      "sha256": "5728c3763806c35185ecd4475116d415c86643144e8fc540c336e835a5a9798e",
+      "owned_payloads_verified": 14,
+      "dependencies_verified": 0
+    }
+  ],
+  "independent_root_checks": {
+    "source_files": 609,
+    "source_blob_mismatches": 0,
+    "main_instance_counts": {
+      "actual_entity_schema_fields": 1259,
+      "schemas_discovered": 337,
+      "actual_dictionary_fields": 1259,
+      "field_fixtures": 1259,
+      "actual_entities": 97,
+      "actual_public_operations": 129,
+      "actual_internal_protocols": 97,
+      "internal_fixtures": 97,
+      "actual_transition_rows": 248,
+      "actual_active_transitions": 247,
+      "actual_alias_rows": 1,
+      "published_transition_instances": 268,
+      "source_result_mappings": 248,
+      "metadata_schemas_checked": 337,
+      "refs_checked": 4260,
+      "schema_instance_checks": 11588,
+      "public_positive_instances": 387,
+      "field_full_base_checks": 1259,
+      "full_entity_field_cases": 7395,
+      "field_cases": 7452,
+      "field_negative_intended_violations_verified": 4489,
+      "supplementary_property_cases": 57,
+      "internal_positive_instances": 291,
+      "internal_negative_instances": 291,
+      "internal_negative_intended_violations_verified": 291,
+      "published_public_positive_instances": 387,
+      "published_public_negative_instances": 387,
+      "published_entity_full_instances": 97,
+      "entity_negative_instances": 97,
+      "published_state_full_instances": 268,
+      "linked_public_full_instances": 360,
+      "result_pointer_instance_checks": 217,
+      "linked_event_full_instances": 266,
+      "explicit_nonexposed_result_pointers": 23,
+      "auth_status_positive_instances": 42,
+      "auth_status_negative_instances": 4
+    },
+    "main_failures": 0,
+    "main_gaps": 62,
+    "main_exit": 1,
+    "author_main_counts_and_diagnostics_reproduced": true,
+    "field_and_internal_fixtures_byte_identical": true,
+    "generation_counts": {
+      "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+      "fields": 1259,
+      "dictionary_fields": 1259,
+      "entities": 97,
+      "generation_gaps": [],
+      "entity_base_gaps": {},
+      "cases": 7452,
+      "blocked_fields": 0,
+      "mismatches": 0,
+      "runtime": "NOT_RUN",
+      "full_positive_cases": 2903,
+      "supplementary_property_positive_cases": 57,
+      "fixture_sha256": "e9ac6490dfc0d369c7a39621c23306220f6130d324adc9fba54c30ebf1b98cd5",
+      "generator_sha256": "a6508f86b7be827fcb215d70db3a815cfee22c7d9853116dc0ecd70a5e4eda4f",
+      "internal_protocols": 97,
+      "internal_controls": 97,
+      "internal_gaps": [],
+      "internal_fixture_sha256": "47dc46e6368d569faf68300792fc6fe633f2acd60099a55f3678d5ee57006000"
+    },
+    "operational_instance_counts": {
+      "targets": 50,
+      "operational_inventory_records": 17,
+      "byob_inventory_records": 4,
+      "positive_instances": 277,
+      "negative_instances": 563,
+      "checks": 840,
+      "mismatches": 0,
+      "explicit_gaps": 0
+    },
+    "operational_fixtures_byte_identical": true,
+    "historical_disposition": {
+      "old11": "STILL_FAILING",
+      "old23UX": "FIXED_CURRENT_SNAPSHOT",
+      "ST215": "FIXED_CURRENT_SCHEMA",
+      "duplicate_event_id": "STILL_FAILING",
+      "provenance_mismatches": 0
+    },
+    "structure": {
+      "scope": "STREAM5_DOCUMENT_STRUCTURE_ONLY",
+      "counts": {
+        "levels": 420,
+        "accepted_feature_coverage": 105,
+        "REQUIREMENTS_TRACEABILITY.csv": 304,
+        "REQUIREMENTS_TRACEABILITY.csv:verification_states": {
+          "DOCUMENTARY_PROCESS_REQUIREMENT_BOUND": 3,
+          "PARENT_REQUIREMENT_BOUND_TO_ACCEPTED_FEATURE_CHAINS": 40,
+          "NON_ACCEPTED_SCOPE_CLASSIFICATION_BOUND": 26,
+          "HISTORICAL_CANDIDATE_RETAINED_NOT_CANONICAL": 89,
+          "EXISTING_EXACT_CANONICAL_CHILD_BOUND": 41,
+          "CURRENT_SOURCE_GRAPH_REVIEW_CHANGES_REQUIRED_NOT_SEMANTIC_CLOSURE": 105
+        },
+        "baseline_field_identity_rows_checked": 630,
+        "baseline_field_identity_changes": [],
+        "baseline_field_constraint_text_changes": [],
+        "FIELD_ACCEPTANCE_MATRIX.csv": 1261,
+        "FIELD_ACCEPTANCE_MATRIX.csv:verification_states": {
+          "M1_TYPED_BINDING_AND_FINITE_SCHEMA_EVIDENCE_DISTINCT_FROM_SEMANTICS": 1259,
+          "HISTORICAL_FIELD_ID_NO_CURRENT_DICTIONARY_ROW": 2
+        },
+        "CLOSURE_30_SEED.csv": 30,
+        "GATES_24_SEED.csv": 24,
+        "PROGRESS_12_AREAS_PROPOSAL.csv": 12,
+        "json_parsed": 130
+      },
+      "failures": [],
+      "limits": [
+        "No source/writer/storage/read semantic inference from row counts",
+        "Baseline accepted IDs are pinned by the caller checkout; current neighbor contract hashes require separate conformance run"
+      ]
+    }
+  },
+  "final_author_source_vector_result": {
+    "counts": {
+      "checks": 1477,
+      "mismatches": 14,
+      "gaps": 12
+    },
+    "base_failures": 0,
+    "base_gaps": 62,
+    "source_mismatch_count": 0,
+    "exit_code": 1,
+    "exit_reasons": [
+      "SOURCE_VECTOR_EXPECTATION_MISMATCH",
+      "STRICT_SOURCE_VECTOR_GAPS",
+      "STRICT_BASE_GAPS"
+    ]
+  },
+  "root_content_review": "Reviewed source composer single-source label and baseline identity/constraint guard changes; root checkpoint,delivery,reproduction and publication metadata contain public source references, aggregate finite results and precise gaps only. Frozen child content/sensitivity reviews verified against exact owned bytes. Source fixture disagreement and prior invocation error are separated. No real credentials, person/customer records, private conversations or deployment evidence introduced. Supplemental signature scan is finite, not universal absence proof.",
+  "historical_precedence": "Previous CURRENT/FINAL/author records apply at their original37f3f123 or earlier source-pinned commits. M1 manifests govern updated shared paths. No historical remaining gap is claimed current without explicit M1 disposition.",
+  "supplemental_scan": {
+    "text_files": 210,
+    "bytes": 48493875,
+    "high_confidence_signature_findings": [],
+    "limits": "Author content review plus finite scan; not universal absence proof. Newly generated scan/publication metadata contain public hashes/counts only."
+  }
+}

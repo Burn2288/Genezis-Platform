@@ -38,6 +38,22 @@ for filename, key in [('REQUIREMENTS_TRACEABILITY.csv', 'requirement_id'), ('FIE
     old = rows(args.baseline / filename)
     new = rows(args.root / filename)
     check('preserved_unique_ids:' + filename, {r[key] for r in old} <= {r[key] for r in new} and len(new) == len({r[key] for r in new}))
+    if filename == 'FIELD_ACCEPTANCE_MATRIX.csv':
+        current_by_id = {row[key]: row for row in new}
+        identity_columns = ('entity', 'field', 'schema_pointer')
+        identity_changes = [row[key] for row in old
+                            if row[key] not in current_by_id or any(
+                                row.get(column) != current_by_id[row[key]].get(column)
+                                for column in identity_columns)]
+        check('baseline_field_literal_identity_and_original_pointer_preserved', not identity_changes)
+        counts['baseline_field_identity_rows_checked'] = len(old)
+        counts['baseline_field_identity_changes'] = identity_changes
+        if all('baseline_actual_constraints' in row for row in new):
+            constraint_changes = [row[key] for row in old
+                                  if row[key] in current_by_id and row.get('actual_constraints') !=
+                                  current_by_id[row[key]].get('baseline_actual_constraints')]
+            check('baseline_field_original_constraint_text_preserved', not constraint_changes)
+            counts['baseline_field_constraint_text_changes'] = constraint_changes
     counts[filename] = len(new)
     counts[filename + ':verification_states'] = {}
     for row in new:

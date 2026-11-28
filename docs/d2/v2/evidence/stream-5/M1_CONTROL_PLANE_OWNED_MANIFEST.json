@@ -1,0 +1,41 @@
+{
+  "status": "FROZEN_M1_DOCUMENTARY_INSTANCE_PAYLOAD",
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "source_manifest_entries": 609,
+  "command": "python docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py --strict --root /tmp/s5-m1-fdaed34 --source-sha fdaed342252a3ea2b382304b9e1ba84c1c9fbb54 --source-manifest /tmp/s5-m1-fdaed34/SOURCE_MANIFEST.json --fixtures docs/d2/v2/examples/M1_CONTROL_PLANE_INSTANCES.json --scope-report docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_SCOPE.json --output docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_RESULT.json",
+  "workdir": "/workspace/s5",
+  "runtime_live_SQL_crypto_procedures": "NOT_RUN",
+  "manual_content_review": {
+    "reviewed": "Actual four-file payload content and generated instance/error outputs",
+    "synthetic_only": true,
+    "sensitivity": "Identifiers x/synthetic, fake file locators, dummy repeated signature/hash/ciphertext-shaped strings, loopback and synthetic.invalid URI only. No actual credentials, people, deployment domains, private archive, DSN or provider calls. Structural strings are not cryptographic or authority evidence.",
+    "scope": "17 operational inventory records,4 product BYOB entities overlapping companion product review, public/private ports+writer/helper definitions.50 exact targets. No extra features/fields/denominator claim.",
+    "negative_controls": "513 intended required/additional-property violations explicitly checked; remaining wrong-root negatives start from accepted full instances;277positive/563negative,0mismatch,0explicitgap.",
+    "exclusions": "All out-of-scope schema filenames listed exactly in M1_CONTROL_PLANE_SCOPE discovery; no unmapped custody-named schema/declared writer. No semantic/procedure/SQL/crypto PASS."
+  },
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py",
+      "bytes": 11292,
+      "sha256": "8868b69f05377144dc9c65999b74a9c471854ef57c7b2ba66a47cf8f3a6d8b6f"
+    },
+    {
+      "path": "docs/d2/v2/examples/M1_CONTROL_PLANE_INSTANCES.json",
+      "bytes": 1174976,
+      "sha256": "8e02245df0534c599a60111ec663f524df98dc0fe44851782be625a315b5dcd5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_SCOPE.json",
+      "bytes": 33225,
+      "sha256": "5c7d6ad94fea7e77294a14253d1a644668e5155aa657a3ce2e1e1390442351dd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_RESULT.json",
+      "bytes": 119417,
+      "sha256": "e3ddd8f472a3cec72e4786dd55e05e6cf93de56783ee7e224ac11cf4c2925165"
+    }
+  ],
+  "self_excluded": true,
+  "commits": 0,
+  "children": 0
+}
