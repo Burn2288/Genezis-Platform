@@ -1,7 +1,7 @@
 package_id,artifact,status,reviewer,residual
-D2R1-S4-01,12_AUTH_PRIVACY.md;AUTH_DELTA.md,AUTHORED_PENDING_S3_INTEGRATION,S2/S3/S5,physical schemas and public catalog on final S3 needed
-D2R1-S4-02,13_RULESPEC.md;schemas/rules.schema.json,AUTHORED_DOCUMENT_VALIDATED,S2/S3/S5,detector storage mapping integration needed
-D2R1-S4-03,13_RULESPEC.md;RULES_DELTA.md,AUTHORED_DOCUMENT_VALIDATED,S3/S5,reservation physical mapping integration needed
-D2R1-S4-04,CROSS_REVIEW.md;SECURITY_STORAGE_DELTA.md,EARLY_REVIEW_ONLY,S3/S5,final corrected S3 storage not published on reviewed early ref
-D2R1-S4-05,BUILD_RUN_CONFIG.md;deployment-config.schema.json;release-manifest.schema.json,AUTHORED_DOCUMENT_VALIDATED,S1/S3/S5,independent full documentary walkthrough pending
-D2R1-S4-06,14_OPERATIONS.md OPS-DAILY-UTC-1,AUTHORED_DOCUMENT_VALIDATED,S1/S2/S5,integrator must propagate registry across packet
+D2R1-S4-01,12_AUTH_PRIVACY.md;AUTH_DELTA.md,PARTIAL_CURRENT_REVIEW,S2/S3/S5,INVITED_FIRST_FACTOR typed integration and independent walkthrough
+D2R1-S4-02,13_RULESPEC.md;schemas/rules.schema.json,AUTHORED_DOCUMENT_VALIDATED,S2/S3/S5,protection newcomer physical mapping
+D2R1-S4-03,13_RULESPEC.md;RULES_DELTA.md,PARTIAL_CURRENT_REVIEW,S3/S5,precharge writer zero-reservation receipt and quota scope kind
+D2R1-S4-04,FINAL_SECURITY_REVIEW.md;RULES_DELTA.md,TARGETED_REVIEW_COMPLETED_WITH_OPEN_FINDINGS,S3/S5,not whole-packet PASS
+D2R1-S4-05,BUILD_RUN_CONFIG.md;OPERATIONAL_INVENTORY.json,AUTHORED_DOCUMENT_VALIDATED,S1/S3/S5,independent build walkthrough runtime NOT_RUN
+D2R1-S4-06,14_OPERATIONS.md;deployment-config.schema.json,AUTHORED_DOCUMENT_VALIDATED,S1/S2/S5,S3 indexed retry propagation and recovery walkthrough

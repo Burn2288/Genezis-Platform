@@ -78,3 +78,14 @@ FUNCTIONAL_TEST допускает только согласованный си�
 00:00 UTC is the scheduled consistency-cut request, not proof of a usable backup. Each backup record stores scheduled_at, consistency_cut_at, completed_at, verified_at, checksum and status PENDING/VERIFIED/FAILED. Only a VERIFIED copy whose manifest/digest and restore prerequisites are usable qualifies for RPO. At incident declaration, loss exposure is incident_at minus latest usable consistency_cut_at, never minus upload completion time. A delayed, missed or failed daily backup can breach24h and generates an incident; schedule alone gives no acceptance. Restore/GC guards survive all still-admissible backups and unresolved Operations even beyond minimum retention.
 
 Operational persistence, phase-zero installer, role boundaries and guarded nonce allocation use [OPERATIONAL_STORAGE](OPERATIONAL_STORAGE.md); this inventory is exhaustive for operational state.
+
+
+## RETRY-INDEXED-1 — canonical retry profile
+
+CHIEF_ENGINEER_UNDER_OWNER_DELEGATION selected the canonical profile in the current correction. It supersedes RETRY-BOUNDED-1 eight-attempt full-jitter variant and all earlier retry alternatives. Static max_attempts default5 includes initial attempt, range1…10 with hard maximum10. retry_seconds is exactly[1,5,30,120,600]. For retry index k=1…max_attempts−1 use delay array[min(k,5)−1]; indices>5 repeat600. No jitter is added. Thus default5 attempts schedules four retry delays1,5,30,120; configured6 attempts additionally uses600.
+
+Wait=max(indexed_delay,provider retry_after remaining seconds). A provider floor may exceed600 and does not extend deadline/proof. Persist attempt_count, selected delay and next_eligible_at so restart/config changes do not resample or reset counters. Valid relative provider delay anchors to received_at UTC; absolute delay uses authoritative UTC; invalid delay routes manual review. If next_eligible_at>=deadline, expire without send.
+
+Only a definite non-application with retryable contract result permits retry. Before scheduling and sending, recheck deadline, proof/JIT/approval, rights, current session/binding/policy epochs, target revision and kill switch. UNKNOWN never creates another send; reconcile first. Exhaustion records safe terminal cause and case, preserving attempts. New lease, restart, upgrade and config update do not reset total.
+
+Fixtures: omitted max_attempts→5;5 accepted;10 accepted;11 rejected; retry1→1s;retry5→600s;retry9→600s;provider floor900→wait900;UNKNOWN→zero automatic retries. S3 §10 at766a681 still shows previous eight/jitter wording and must be synchronized to this chief-selected contract.

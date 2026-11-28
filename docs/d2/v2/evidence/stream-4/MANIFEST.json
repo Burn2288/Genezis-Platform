@@ -1,31 +1,31 @@
 {
-  "base": "65ccb76a928738f31558a12181cdd0e767d96e43",
+  "base": "4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534",
   "self_excluded": true,
   "files": [
     {
       "path": "12_AUTH_PRIVACY.md",
-      "bytes": 31984,
-      "sha256": "59c4cceca02bc16677bee1101fa9fb4a23142c12ad3481c4b282849deb2670e7"
+      "bytes": 25430,
+      "sha256": "e9bb7d0897552aef5187f6aacd3ed25f25c34a5a35449561840cd15d6d2cc1a4"
     },
     {
       "path": "13_RULESPEC.md",
-      "bytes": 39761,
-      "sha256": "b001662834a3a0b9854e770875db39172a5e54726f06f79637c60961bafa2c7b"
+      "bytes": 40551,
+      "sha256": "09a4182b4367ea8ad183ede2b71bb4075b6c6e3dad610893a9affa6adae1bca4"
     },
     {
       "path": "14_OPERATIONS.md",
-      "bytes": 17787,
-      "sha256": "c804269e1de809f50546e33d6b9bea5bba6b7efd7b17b82fd2606593fd0be459"
+      "bytes": 19525,
+      "sha256": "ae8722210a00d325dc1a73205f140cc079db4e380ed59ac1873bda9cb340456e"
     },
     {
       "path": "BUILD_RUN_CONFIG.md",
-      "bytes": 23135,
-      "sha256": "cfb40f9cf19eab7d7173d9767135a3068159016a94dbad0938ba00122c59bf6e"
+      "bytes": 23456,
+      "sha256": "c4d600fd7b9a23adfa609654039db40b4974ee29a676e3105bb59ffcb3b6b554"
     },
     {
       "path": "CAPABILITY_MATRIX.csv",
-      "bytes": 237526,
-      "sha256": "82321c1fb7fe4ed54ab007a93238f68486bffcfcd8534f04fb621275f3df7abf"
+      "bytes": 242415,
+      "sha256": "42c2e3e22c8c0ddbc2a6a8d24a1ff0ec965fea838a3a963457016e849527a846"
     },
     {
       "path": "OPERATIONAL_INVENTORY.json",
@@ -39,13 +39,13 @@
     },
     {
       "path": "evidence/stream-4/AUTH_DELTA.md",
-      "bytes": 1238,
-      "sha256": "e054d7565506078fe7674db254a910619e79659d1276ec8d24a1b2f37660ab5b"
+      "bytes": 1127,
+      "sha256": "547686cd32b16b62dc723730f459e8b3972a9891a0fdbe5492c4f52bd2d7798c"
     },
     {
       "path": "evidence/stream-4/BUILD_DELTA.md",
-      "bytes": 4547,
-      "sha256": "57458b1918b09952413c4ced5fe642e7152fc9cacd89bdab6fef7cc391137514"
+      "bytes": 5362,
+      "sha256": "f07a7907897137a067d077e9a9c2ef13da80aed9932ab08eda560c3bff2d5e6b"
     },
     {
       "path": "evidence/stream-4/CE11_13_REVIEW.md",
@@ -54,8 +54,8 @@
     },
     {
       "path": "evidence/stream-4/CLOSURE.csv",
-      "bytes": 887,
-      "sha256": "95c22800a739007f27586f7256735c2a5f2059664159ad5ca0ca7e6f52a2d0be"
+      "bytes": 861,
+      "sha256": "ced5e7f1ba617eea56af68504c8046abb51b09954f33ce63a8995ff076a3036e"
     },
     {
       "path": "evidence/stream-4/CONTINUATION_SECURITY_REVIEW.md",
@@ -73,6 +73,11 @@
       "sha256": "259c3fd8ebaa83f26e4dd0d0563d53433d9bee0d4fecd5fb0e25b5cc61f7d45c"
     },
     {
+      "path": "evidence/stream-4/FINAL_SECURITY_REVIEW.md",
+      "bytes": 4775,
+      "sha256": "63826c997c45482fda9052059dfc24b5801d8615d0f616999064fcb390bff81e"
+    },
+    {
       "path": "evidence/stream-4/PRIMARY_VERSION_CHECK.md",
       "bytes": 738,
       "sha256": "50af3beb747c35ca2b91a6d1d00e2490bb5e615f7bcaf06987f10d4becb98faf"
@@ -84,8 +89,8 @@
     },
     {
       "path": "evidence/stream-4/RULES_DELTA.md",
-      "bytes": 7824,
-      "sha256": "fb23a7bdcfc22f1eb20daf88c31cdbdd2aeb0cf4afe9e31726d4cd4842f96e5c"
+      "bytes": 10823,
+      "sha256": "6c44b176a87345b75071115fdaff5a836bf465e36d26bbd4a502b14a12f7147f"
     },
     {
       "path": "evidence/stream-4/S3_AUTH_STORAGE_REVIEW.md",
@@ -98,14 +103,19 @@
       "sha256": "e602646468d8e83c4b03dda3e5ff3efe35c77f4987c564bc02adf0222cedab95"
     },
     {
+      "path": "evidence/stream-4/SCOPE_DOMAIN_REVIEW.md",
+      "bytes": 681,
+      "sha256": "edf7a64f38ebd6e1149907d817f21f65796426f3e1eacd696e25e7b539217fc0"
+    },
+    {
       "path": "evidence/stream-4/SECURITY_STORAGE_DELTA.md",
       "bytes": 2724,
       "sha256": "ed370f68fe0ad50bef8a0e784d756695805aee047f9f170e07230200ebdd924a"
     },
     {
       "path": "schemas/deployment-config.schema.json",
-      "bytes": 4822,
-      "sha256": "2b25b9525ec65516f7d3a05073d7a3d4e25a114689df2ed0e31ebd5c52a9f1d0"
+      "bytes": 4921,
+      "sha256": "1205105c11357817bc5d5bf3af7ce269fa3d012e8a93d907e708e735059ceb50"
     },
     {
       "path": "schemas/diagnostic-record.schema.json",
