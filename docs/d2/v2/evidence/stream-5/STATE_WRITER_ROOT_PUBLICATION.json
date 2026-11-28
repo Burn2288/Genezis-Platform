@@ -1,0 +1,23 @@
+{
+  "scope": "ROOT_EXACT_STORED_WRITER_COUNTEREXAMPLE_PUBLICATION",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5",
+  "authorization": "D2-CORRECTION-R1 explicit delegated documentary publication",
+  "reviewed_at_utc": "2026-11-28T20:56:58.080058+00:00",
+  "author_review": {
+    "path": "docs/d2/v2/evidence/stream-5/STATE_WRITER_PUBLICATION_REVIEW.json",
+    "bytes": 1206,
+    "sha256": "ef272c228b16abda87fb410a9347e5db701ee03ab4f722e5a6d90ed02c53ac78"
+  },
+  "root_recheck": {
+    "actual_protocol_assignment_bytes_equal": true,
+    "actual_state_schema_bytes_equal": true,
+    "finite_checks": 12,
+    "literal_writer_states_rejected": 7,
+    "positive_domain_controls_accepted": 5
+  },
+  "content_review": "Root read complete frozen payload/review and independently compared public source JSON plus finite domain outcomes. Fixed state literals and source fields only; no credential/person/domain/private archive values. This is source-contract contradiction evidence, not demonstrated runtime behavior.",
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "STATE_WRITER_ROOT_PUBLICATION.json"
+}

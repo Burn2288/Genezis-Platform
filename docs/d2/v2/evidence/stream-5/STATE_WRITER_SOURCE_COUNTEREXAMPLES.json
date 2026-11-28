@@ -1,0 +1,158 @@
+{
+  "source_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "scope": "FINITE_DECLARED_STORED_STATE_ASSIGNMENT_VS_EXACT_FIELD_SCHEMA_DOCUMENTARY_CHECK",
+  "cases": [
+    {
+      "protocol_id": "IP-factor-enrollment.write.v1",
+      "entity": "factor_enrollment",
+      "actual_assignment": "ISSUED at begin VERIFIED only after trusted adapter response then EXPIRED or REVOKED by exact transition",
+      "actual_schema_pointer": "schemas/factor_enrollment.entity.schema.json#/properties/state",
+      "actual_state_schema": {
+        "enum": [
+          "PENDING",
+          "VERIFIED",
+          "EXPIRED",
+          "REVOKED"
+        ]
+      },
+      "checks": [
+        {
+          "stored_value": "ISSUED",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "PENDING",
+          "source_role": "positive_domain_control",
+          "observed_schema_valid": true
+        }
+      ],
+      "interpretation": "Same storedentity.state domain, not a public decision/intermediate-state comparison. Literal declared writer values cannot be used under its own exact typed schema."
+    },
+    {
+      "protocol_id": "IP-consumer-application.write.v1",
+      "entity": "consumer_application",
+      "actual_assignment": "PENDING at admission APPLYING after lease APPLIED same domain commit",
+      "actual_schema_pointer": "schemas/consumer_application.entity.schema.json#/properties/state",
+      "actual_state_schema": {
+        "type": "string",
+        "enum": [
+          "APPLIED",
+          "CLAIMED"
+        ]
+      },
+      "checks": [
+        {
+          "stored_value": "PENDING",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "APPLYING",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "CLAIMED",
+          "source_role": "positive_domain_control",
+          "observed_schema_valid": true
+        }
+      ],
+      "interpretation": "Same storedentity.state domain, not a public decision/intermediate-state comparison. Literal declared writer values cannot be used under its own exact typed schema."
+    },
+    {
+      "protocol_id": "IP-evaluation-plan.write.v1",
+      "entity": "evaluation_plan",
+      "actual_assignment": "COMMITTED at atomic root reservation and outbox commit",
+      "actual_schema_pointer": "schemas/evaluation_plan.entity.schema.json#/properties/state",
+      "actual_state_schema": {
+        "type": "string",
+        "enum": [
+          "DISABLED",
+          "DISPATCHED",
+          "READY"
+        ]
+      },
+      "checks": [
+        {
+          "stored_value": "COMMITTED",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "READY",
+          "source_role": "positive_domain_control",
+          "observed_schema_valid": true
+        }
+      ],
+      "interpretation": "Same storedentity.state domain, not a public decision/intermediate-state comparison. Literal declared writer values cannot be used under its own exact typed schema."
+    },
+    {
+      "protocol_id": "IP-migration-progress.write.v1",
+      "entity": "migration_progress",
+      "actual_assignment": "PENDING WAITING_EXTERNAL COMPLETED FAILED by canonical member transition",
+      "actual_schema_pointer": "schemas/migration_progress.entity.schema.json#/properties/state",
+      "actual_state_schema": {
+        "type": "string",
+        "enum": [
+          "ADMITTED",
+          "COMPLETED",
+          "FAILED",
+          "PENDING",
+          "SKIPPED"
+        ]
+      },
+      "checks": [
+        {
+          "stored_value": "WAITING_EXTERNAL",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "ADMITTED",
+          "source_role": "positive_domain_control",
+          "observed_schema_valid": true
+        }
+      ],
+      "interpretation": "Same storedentity.state domain, not a public decision/intermediate-state comparison. Literal declared writer values cannot be used under its own exact typed schema."
+    },
+    {
+      "protocol_id": "IP-bootstrap-nomination.write.v1",
+      "entity": "bootstrap_nomination",
+      "actual_assignment": "NOMINATED after verification PROJECT_STAGED at create REVOKED orEXPIRED",
+      "actual_schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
+      "actual_state_schema": {
+        "type": "string",
+        "enum": [
+          "CONSUMED",
+          "EXPIRED",
+          "ISSUED",
+          "REVIEWED",
+          "REVOKED"
+        ]
+      },
+      "checks": [
+        {
+          "stored_value": "NOMINATED",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "PROJECT_STAGED",
+          "source_role": "literalwriterassignedstate",
+          "observed_schema_valid": false
+        },
+        {
+          "stored_value": "ISSUED",
+          "source_role": "positive_domain_control",
+          "observed_schema_valid": true
+        }
+      ],
+      "interpretation": "Same storedentity.state domain, not a public decision/intermediate-state comparison. Literal declared writer values cannot be used under its own exact typed schema."
+    }
+  ],
+  "invalid_literal_states": 7,
+  "positive_controls": 5,
+  "runtime": "NOT_RUN",
+  "limitation": "Field-domain check proves exact contradictory source values, not execution of creator/lease/transaction/SQL."
+}
