@@ -1,0 +1,35 @@
+{
+  "status": "PERSONAL_INTERMEDIATE_SEMANTIC_REVIEW_IN_PROGRESS",
+  "source": "c55cb121874dada67395185891c8d0127f53704d",
+  "review": "Personally read relevant current normative/operator/UX/contract/protocol/schema/storage/state/read chains; authored exact behavior-specific three-level oracles, preserving previous criteria. New bounded source counterexamples include exact actual JSON/schema values, not runtime findings. Public source references and synthetic fixtures only; no credentials/realpeople/customer/privatearchive data. Finite signature scan0findings supplements content review.",
+  "no_children_in_assignment": true,
+  "limits": "Only16of105featuresread; OPinputs/finalintegratedroot/cleanroomremainpending. NoREADY/independentPASS/runtime.",
+  "files": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 4501,
+      "sha256": "ab95a972c2402500254e41e1574efecdf3312dfc0f6e078bd34b12cb1f5d726b"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1752518,
+      "sha256": "f2e74cd8f5bf15377a96fc44add94e14a316fb963611e973cd08bf84853ba641"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+      "bytes": 41950,
+      "sha256": "34a552a6e447d51fffcb05c18574a25c6d4d4a909198045ceaf7c6628bf8d2d1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_COUNTEREXAMPLES.json",
+      "bytes": 9036,
+      "sha256": "3a007f0a447419895e540be11816c1e7aa7eec320cdd82640fb8667de27e452c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/sync_personal_feature_levels.py",
+      "bytes": 1590,
+      "sha256": "628edc1be2c125a33e682dd91556901589c1ae719b23893c0aef8754fbec1503"
+    }
+  ],
+  "self_excluded": true
+}
