@@ -91,6 +91,30 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "release_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_authorization_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "migration_plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "phase0_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "migration_target": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
         }
       },
       "required": [
@@ -102,7 +126,13 @@
         "key_id",
         "consumed_at",
         "permit_expires_at",
-        "receipt_id"
+        "receipt_id",
+        "release_manifest_sha256",
+        "release_authorization_sha256",
+        "migration_plan_sha256",
+        "phase0_checksum",
+        "migration_target",
+        "source_tree"
       ]
     },
     "ConfigRevision": {
@@ -419,57 +449,6 @@
             }
           }
         }
-      ]
-    },
-    "NonceAllocation": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "record_type": {
-          "const": "NonceAllocation"
-        },
-        "key_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "nonce_hex": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{24}$"
-        },
-        "payload_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "status": {
-          "enum": [
-            "ALLOCATED",
-            "SEALED",
-            "ABANDONED"
-          ]
-        },
-        "created_at": {
-          "type": "string",
-          "format": "date-time",
-          "pattern": "Z$"
-        },
-        "ciphertext_digest": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[0-9a-f]{64}$"
-        }
-      },
-      "required": [
-        "record_type",
-        "key_id",
-        "nonce_hex",
-        "payload_id",
-        "status",
-        "created_at",
-        "ciphertext_digest"
       ]
     },
     "SchemaMigration": {
@@ -1611,9 +1590,6 @@
     },
     {
       "$ref": "#/$defs/CryptoKeyGeneration"
-    },
-    {
-      "$ref": "#/$defs/NonceAllocation"
     },
     {
       "$ref": "#/$defs/SchemaMigration"
