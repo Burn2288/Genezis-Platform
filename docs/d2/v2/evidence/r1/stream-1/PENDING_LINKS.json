@@ -1,0 +1,72 @@
+[
+  {
+    "file": "docs/d2/v2/04_GLOSSARY.md",
+    "target": "08_CONTRACTS.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/04_GLOSSARY.md",
+    "target": "09_DATA.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/04_GLOSSARY.md",
+    "target": "10_DELIVERY_STATES.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/04_GLOSSARY.md",
+    "target": "14_OPERATIONS.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "08_CONTRACTS.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "09_DATA.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "10_DELIVERY_STATES.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "11_TELEGRAM_REGISTRY.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "12_AUTH_PRIVACY.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "14_OPERATIONS.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "COMMAND_CATALOG.json",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "DATA_DICTIONARY.csv",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "INTERNAL_PROTOCOLS.json",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  },
+  {
+    "file": "docs/d2/v2/03_ARCHITECTURE.md",
+    "target": "14_OPERATIONS.md",
+    "status": "PENDING_NEIGHBOR_INTEGRATION"
+  }
+]
