@@ -1,0 +1,47 @@
+{
+  "candidate_id": "D2-S4-PUB-02",
+  "base": "f0d28357a1d5912b86778ead93d6ebbc6d172101",
+  "self_excluded": true,
+  "files": [
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "bytes": 24440,
+      "sha256": "41dbb0af6b4fdf8f587da0e819d40ced54037e73e1aed00c3161705698983b44"
+    },
+    {
+      "path": "13_RULESPEC.md",
+      "bytes": 21851,
+      "sha256": "ed2c671ddba771ae099b4ea62f76d0eeb69badc29c8e2d62d0d101cb0f7900d5"
+    },
+    {
+      "path": "14_OPERATIONS.md",
+      "bytes": 18247,
+      "sha256": "d762a551537e8ee7fd477112b9b9769cbc1279d4d5dd06e787f75bd1cb68b3cf"
+    },
+    {
+      "path": "CAPABILITY_MATRIX.csv",
+      "bytes": 6815,
+      "sha256": "bea2a4e65d2d484bb985b3d921a99339101f151a8e6523e17dfdf103928b7c0a"
+    },
+    {
+      "path": "evidence/streams/stream-4/PUBLICATION_REVIEW.md",
+      "bytes": 1929,
+      "sha256": "a4dcbdff82239f91169131861cd3241c48ad44c6f5e2cc2084cb1581c6855037"
+    },
+    {
+      "path": "evidence/streams/stream-4/README.md",
+      "bytes": 3138,
+      "sha256": "aea1b83006bb4edf1151a4ce3f99b86ec198658e727241ebcc8db4037b03e58b"
+    },
+    {
+      "path": "evidence/streams/stream-4/W3_REVIEW.md",
+      "bytes": 3035,
+      "sha256": "4f2e3a4b47e6d526227f0c8b590f87ba1763e1dfc97e5d9a25382bf0b77366a9"
+    },
+    {
+      "path": "schemas/rules.schema.json",
+      "bytes": 6296,
+      "sha256": "02236f5aa7be5d0ae4ddff52c18bb9f651d173bc70c8fc8255eb5a49f121faaa"
+    }
+  ]
+}

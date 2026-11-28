@@ -1,0 +1,50 @@
+capability_id,eligible_actor,scope,conditions,assurance,approval
+session.establish,visitor,audience,verified provider proof,NONE,NONE
+team.admin.assign,owner,tenant/resource,delegation subset and current epoch,STRONG_MFA,INDEPENDENT_DUAL
+owner.transfer,owner,source+target,both parties verified; versioned transfer,STRONG_MFA,INDEPENDENT_DUAL
+binding.manage,owner,binding/resource,ownership and Telegram rights separately,STRONG_MFA,TRANSFER_DUAL_IF_APPLICABLE
+rules.draft,owner/admin; moderator by grant,resource,explicit grant,SESSION,NONE
+rules.preview,owner/admin; moderator by grant,resource,explicit grant and scoped data,SESSION,NONE
+rules.publish,owner/admin by grant,resource,current version and supported effect,STRONG_MFA,NONE
+rules.rollback,owner/admin by grant,resource,new version and current authority,STRONG_MFA,NONE
+request.decide,owner/admin/moderator by grant,resource/request,versioned reason; owner override scoped,SESSION,NONE
+restriction.change,owner/admin/moderator by grant,resource/measure,bounded measure type; independent restrictions preserved,SESSION,NONE
+answers.read,owner/admin/moderator by separate grant,resource/submission,purpose and scoped access,SESSION,NONE
+sources.aggregate,owner/admin by grant,resource,suppression and coverage,SESSION,NONE
+data.export,owner/admin by separate grant,resource/data class,purpose and explicit export scope,STRONG_MFA,NONE
+profile.manage.own,authenticated subject,own profile,ownership server-derived,SESSION,NONE
+profile.read.published,authorized viewer,profile/context,current publication fields and audience,SESSION_OR_PUBLIC_POLICY,NONE
+handle.claim.release,authenticated subject,own reservation,atomic primary registry and generation,SESSION,NONE
+handle.review,security reviewer,reservation case,independent reviewer; impersonation policy,STRONG_MFA,NONE
+ticket.create.read.own,applicant/member,own ticket,verified connection to scope,SESSION,NONE
+ticket.review,assigned reviewer,ticket/resource,current assigned capability,SESSION,NONE
+diagnostics.view,owner/admin by grant,resource,redacted and dedicated capability,SESSION,NONE
+op.jit.issue.use,separate OP identity,case/action/resource,phishing-resistant MFA; audit available; TTL; no implicit content,PHISHING_RESISTANT_MFA,SCOPED_DUAL_WHERE_REQUIRED
+operation.status,own actor/scoped delegate,visible operation,visibility rechecked on replay,SESSION,NONE
+CR-14.evaluate.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,SESSION,INDEPENDENT_WHERE_DEFINED
+CR-14.establish.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.revoke.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.status.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,SESSION,INDEPENDENT_WHERE_DEFINED
+CR-14.enrollBegin.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.enrollComplete.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.factorRevoke.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.recoveryRequest.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,SESSION,INDEPENDENT_WHERE_DEFINED
+CR-14.recoveryDecide.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.approvalRequest.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.approvalDecide.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.approvalRevoke.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.jitRequest.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.jitDecide.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-14.jitRevoke.v1,authenticated actor or independent reviewer per §12,actor/session/case/intent,exact operation preconditions in §12,STRONG_MFA_OR_BOOTSTRAP_POLICY,INDEPENDENT_WHERE_DEFINED
+CR-15.create.v1,owner subject,profile_id and current audience,exact ownership and visibility per §12,SESSION,NONE
+CR-15.read.v1,owner subject or explicitly authorized published viewer,profile_id and current audience,exact ownership and visibility per §12,SESSION,NONE
+CR-15.update.v1,owner subject,profile_id and current audience,exact ownership and visibility per §12,SESSION,NONE
+CR-15.publish.v1,owner subject,profile_id and current audience,exact ownership and visibility per §12,SESSION,NONE
+CR-15.unpublish.v1,owner subject,profile_id and current audience,exact ownership and visibility per §12,SESSION,NONE
+CR-15.delete.v1,owner subject,profile_id and current audience,exact ownership and visibility per §12,SESSION,NONE
+CR-16.availability.v1,authenticated subject,profile/reservation generation,exact ownership and visibility per §12,SESSION,NONE
+CR-16.claim.v1,authenticated subject,profile/reservation generation,exact ownership and visibility per §12,SESSION,NONE
+CR-16.release.v1,authenticated subject,profile/reservation generation,exact ownership and visibility per §12,SESSION,NONE
+CR-16.reissueReview.v1,independent security reviewer,profile/reservation generation,exact ownership and visibility per §12,STRONG_MFA,NONE
+CR-14.browserBegin.v1,initiating authenticated actor,challenge/session/audience,one-time state and trusted completion per §12,SESSION_AND_VERIFIED_FACTOR,NONE
+CR-14.browserComplete.v1,initiating authenticated actor,challenge/session/audience,one-time state and trusted completion per §12,SESSION_AND_VERIFIED_FACTOR,NONE
