@@ -60,6 +60,59 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "dispatch_lane": {
+      "enum": [
+        "NORMAL",
+        "SECRET_INTAKE"
+      ],
+      "default": "NORMAL"
+    },
+    "secret_intake_policy": {
+      "type": "object",
+      "properties": {
+        "max_body_bytes": {
+          "const": 4096
+        },
+        "raw_secret_paths": {
+          "const": [
+            "/input/token"
+          ]
+        },
+        "request_capture": {
+          "const": "DISABLED"
+        },
+        "response_capture": {
+          "const": "SAFE_SCHEMA_ONLY"
+        },
+        "normal_handler_input": {
+          "const": "SEALED_REFERENCE_ONLY"
+        },
+        "admission_before_provider_io": {
+          "const": true
+        },
+        "provider_access": {
+          "const": "TELEGRAM_GETME_ONLY"
+        },
+        "duplicate_json_keys": {
+          "const": "REJECT"
+        },
+        "request_compression": {
+          "const": "REJECT"
+        }
+      },
+      "required": [
+        "max_body_bytes",
+        "raw_secret_paths",
+        "request_capture",
+        "response_capture",
+        "normal_handler_input",
+        "admission_before_provider_io",
+        "provider_access",
+        "duplicate_json_keys",
+        "request_compression"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -75,5 +128,59 @@
     "port_ids",
     "handler_reference"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "dispatch_lane": {
+            "const": "SECRET_INTAKE"
+          }
+        },
+        "required": [
+          "dispatch_lane"
+        ]
+      },
+      "then": {
+        "required": [
+          "secret_intake_policy"
+        ],
+        "properties": {
+          "command_id": {
+            "const": "CR-01.custody.intake.v1"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "secret_intake_policy"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command_id": {
+            "const": "CR-01.custody.intake.v1"
+          }
+        },
+        "required": [
+          "command_id"
+        ]
+      },
+      "then": {
+        "required": [
+          "dispatch_lane",
+          "secret_intake_policy"
+        ],
+        "properties": {
+          "dispatch_lane": {
+            "const": "SECRET_INTAKE"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -9,6 +9,13 @@
       "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
       "fields": [
         {
+          "name": "record_type",
+          "type": {
+            "const": "BootstrapMetadata"
+          },
+          "required": true
+        },
+        {
           "name": "deployment_id",
           "type": {
             "type": "string",
@@ -67,7 +74,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
     },
     {
       "record": "InstallationPermitConsumption",
@@ -75,6 +83,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "InstallationPermitConsumption"
+          },
+          "required": true
+        },
         {
           "name": "permit_id",
           "type": {
@@ -156,7 +171,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
     },
     {
       "record": "ConfigRevision",
@@ -164,6 +180,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ConfigRevision"
+          },
+          "required": true
+        },
         {
           "name": "deployment_id",
           "type": {
@@ -274,7 +297,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD01"
     },
     {
       "record": "ActiveConfig",
@@ -282,6 +306,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/ActiveConfig",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ActiveConfig"
+          },
+          "required": true
+        },
         {
           "name": "deployment_id",
           "type": {
@@ -319,7 +350,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD01"
     },
     {
       "record": "ProcessConfigApplication",
@@ -327,6 +359,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ProcessConfigApplication"
+          },
+          "required": true
+        },
         {
           "name": "deployment_id",
           "type": {
@@ -404,7 +443,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
     },
     {
       "record": "ConfigAudit",
@@ -412,6 +452,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ConfigAudit"
+          },
+          "required": true
+        },
         {
           "name": "audit_id",
           "type": {
@@ -488,7 +535,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD07"
     },
     {
       "record": "CryptoKeyGeneration",
@@ -496,6 +544,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "CryptoKeyGeneration"
+          },
+          "required": true
+        },
         {
           "name": "key_id",
           "type": {
@@ -527,7 +582,8 @@
           "type": {
             "enum": [
               "SECRET",
-              "BACKUP"
+              "BACKUP",
+              "KEY_WRAP"
             ]
           },
           "required": true
@@ -536,7 +592,7 @@
           "name": "secret_ref",
           "type": {
             "type": "string",
-            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+            "pattern": "^(?:file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*|custody-key:[A-Za-z0-9_-]{1,128}:[1-9][0-9]*)$"
           },
           "required": true
         },
@@ -559,6 +615,16 @@
             "pattern": "Z$"
           },
           "required": true
+        },
+        {
+          "name": "key_role",
+          "type": {
+            "enum": [
+              "WRAP_ONLY",
+              "PRODUCT_DEK"
+            ]
+          },
+          "required": true
         }
       ],
       "primary_key": [
@@ -571,7 +637,8 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD03"
     },
     {
       "record": "NonceAllocation",
@@ -579,6 +646,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "NonceAllocation"
+          },
+          "required": true
+        },
         {
           "name": "key_id",
           "type": {
@@ -641,14 +715,16 @@
         "key_id",
         "nonce_hex"
       ],
-      "writer": "EncryptionCoordinator",
+      "writer": "MOD06 application receipt projection only; authoritative allocation KeyCustodian MOD03 ExternalNonceReservation",
       "transaction_set": [
         "nonce-allocate",
         "nonce-seal"
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06",
+      "authority": "Application projection only; independent ExternalNonceReservation required before every encrypt"
     },
     {
       "record": "SchemaMigration",
@@ -656,6 +732,13 @@
       "scope": "deployment",
       "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
       "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "SchemaMigration"
+          },
+          "required": true
+        },
         {
           "name": "version",
           "type": {
@@ -722,7 +805,1138 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "module_owner": "MOD06"
+    },
+    {
+      "record": "DbSourceDescriptor",
+      "table": "external signed readonly mounted input",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/DbSourceDescriptor",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "DbSourceDescriptor"
+          },
+          "required": true
+        },
+        {
+          "name": "descriptor_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": {
+            "enum": [
+              "INSTALLER",
+              "MAINTENANCE"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "database_instance_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "database_name",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "credential_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "custody_db_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "permission_profile",
+          "type": {
+            "enum": [
+              "INSTALL_PHASE0",
+              "MAINTENANCE_MIGRATE"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "descriptor_id",
+        "version"
+      ],
+      "writer": "installation issuer",
+      "module_owner": "MOD01",
+      "transaction_set": [
+        "signed input verification"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "descriptor1h; custody entries retained while ciphertext/backup/unresolved references exist, minimum37d",
+      "restore": "independent external current head cannot be restored from app DB"
+    },
+    {
+      "record": "CustodyHead",
+      "table": "custody_head external independent DB",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/CustodyHead",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "CustodyHead"
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "last_sequence",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "last_hash",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "max_key_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "store_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "min_retired_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        },
+        {
+          "name": "updated_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "allocation_highwatermark",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id"
+      ],
+      "writer": "KeyCustodian",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "external-custody-head-CAS-and-append"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "descriptor1h; custody entries retained while ciphertext/backup/unresolved references exist, minimum37d",
+      "restore": "independent external current head cannot be restored from app DB"
+    },
+    {
+      "record": "CustodyEntry",
+      "table": "custody_entry external independent DB",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/CustodyEntry",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "CustodyEntry"
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "sequence",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "expected_head_version",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        },
+        {
+          "name": "event",
+          "type": {
+            "enum": [
+              "ACTIVATE_KEY",
+              "RETIRE_KEY",
+              "REVOKE_KEY",
+              "RESTORE_FENCE",
+              "CHECKPOINT",
+              "NONCE_RESERVED",
+              "PREPARE_KEY"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "store_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "previous_hash",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "entry_hash",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "occurred_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "case_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "writer_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "required": true
+        },
+        {
+          "name": "reservation_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "allocation_sequence",
+          "type": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "authority_kind",
+          "type": {
+            "enum": [
+              "OP_CASE",
+              "SERVICE_POLICY"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "service_policy_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "service_policy_revision",
+          "type": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "source_operation_ref",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_role",
+          "type": {
+            "enum": [
+              "WRAP_ONLY",
+              "PRODUCT_DEK"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "material_version",
+          "type": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "sequence"
+      ],
+      "writer": "KeyCustodian",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "external-custody-head-CAS-and-append"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "descriptor1h; custody entries retained while ciphertext/backup/unresolved references exist, minimum37d",
+      "restore": "independent external current head cannot be restored from app DB"
+    },
+    {
+      "record": "CustodyCheckpoint",
+      "table": "external immutable custody snapshot file",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/CustodyCheckpoint",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "CustodyCheckpoint"
+          },
+          "required": true
+        },
+        {
+          "name": "checkpoint_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "sequence",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "head_hash",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "store_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "max_key_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "min_retired_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        },
+        {
+          "name": "referenced_key_ids",
+          "type": {
+            "type": "array",
+            "maxItems": 4096,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "required": true
+        },
+        {
+          "name": "allocation_highwatermark",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "checkpoint_id"
+      ],
+      "writer": "KeyCustodian",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "append CHECKPOINT and seal immutable snapshot"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "minimum37d and all referenced ciphertext/backup/unresolved lifetimes",
+      "restore": "independent signed highwatermark; never overwritten by app restore"
+    },
+    {
+      "record": "ExternalNonceReservation",
+      "table": "external_nonce_reservation independent custody DB",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ExternalNonceReservation",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ExternalNonceReservation"
+          },
+          "required": true
+        },
+        {
+          "name": "reservation_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "store_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "nonce_hex",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "required": true
+        },
+        {
+          "name": "payload_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "allocation_sequence",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "RESERVED",
+              "SEALED",
+              "ABANDONED",
+              "FENCED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "ciphertext_digest",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "key_role",
+          "type": {
+            "enum": [
+              "WRAP_ONLY",
+              "PRODUCT_DEK"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "type": {
+            "enum": [
+              "KEY_WRAP",
+              "SECRET",
+              "BACKUP"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "reservation_id"
+      ],
+      "unique_keys": [
+        [
+          "key_id",
+          "nonce_hex"
+        ],
+        [
+          "key_id",
+          "payload_id"
+        ],
+        [
+          "deployment_id",
+          "allocation_sequence"
+        ]
+      ],
+      "writer": "KeyCustodian",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "external head CAS+nonce reservation+NONCE_RESERVED journal append"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "through key/ciphertext/backup/unresolved horizon; abandoned nonce stays burned",
+      "restore": "external authoritative highwatermark and current generation fence, never productDB restore"
+    },
+    {
+      "record": "CustodyConnectionDescriptor",
+      "table": "external signed mounted input",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/CustodyConnectionDescriptor",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "CustodyConnectionDescriptor"
+          },
+          "required": true
+        },
+        {
+          "name": "descriptor_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "custody_instance_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "tls_server_name",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "required": true
+        },
+        {
+          "name": "credential_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "role_profile",
+          "type": {
+            "const": "CUSTODIAN_RUNTIME"
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "required": true
+        },
+        {
+          "name": "kek_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "kek_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "kek_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "kek_role",
+          "type": {
+            "const": "WRAP_ONLY"
+          },
+          "required": true
+        },
+        {
+          "name": "dedup_hmac_key_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "dedup_key_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "descriptor_id",
+        "version"
+      ],
+      "writer": "custody connection issuer",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "signed input validate+static config revision"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "current descriptor30d maximum plus required revocation/audit horizon",
+      "restore": "independent custody instance TLS/deployment binding; never app snapshot authority"
+    },
+    {
+      "record": "WrappedKeyMaterial",
+      "table": "wrapped_key_material independent custody DB",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/WrappedKeyMaterial",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "WrappedKeyMaterial"
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "material_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "type": {
+            "enum": [
+              "SECRET",
+              "BACKUP"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "kek_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "kek_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "reservation_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "nonce_hex",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "required": true
+        },
+        {
+          "name": "wrapped_dek",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "aad_digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "ciphertext_digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "SEALED",
+              "RETIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "key_id",
+        "material_version"
+      ],
+      "unique_keys": [
+        [
+          "reservation_id"
+        ],
+        [
+          "deployment_id",
+          "key_generation",
+          "material_version"
+        ]
+      ],
+      "writer": "KeyCustodian",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "SEALED wrapped material+wrapping reservation seal",
+        "ACTIVATE_KEY after material verified"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "all referenced keys/ciphertexts/backups and unresolved operations",
+      "restore": "independent custody storage; mounted KEK unwrap only, product DEK fence+fresh generation"
     }
   ]
 }

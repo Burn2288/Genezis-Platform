@@ -1,41 +1,56 @@
 {
-  "base": "4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534",
+  "base": "55465ba046e4d3fced2f3de985235f7ca2411fa5",
   "self_excluded": true,
   "files": [
     {
       "path": "12_AUTH_PRIVACY.md",
-      "bytes": 25430,
-      "sha256": "e9bb7d0897552aef5187f6aacd3ed25f25c34a5a35449561840cd15d6d2cc1a4"
+      "bytes": 25966,
+      "sha256": "2c6f518917f7234bcde92785afbd0834790a6f73664e0a170e3e51294022d900"
     },
     {
       "path": "13_RULESPEC.md",
-      "bytes": 40551,
-      "sha256": "09a4182b4367ea8ad183ede2b71bb4075b6c6e3dad610893a9affa6adae1bca4"
+      "bytes": 41151,
+      "sha256": "c1e8397c01911b8243be6fb9325155d549f70d5f8dedf71f52ac5098447362ba"
     },
     {
       "path": "14_OPERATIONS.md",
-      "bytes": 19525,
-      "sha256": "ae8722210a00d325dc1a73205f140cc079db4e380ed59ac1873bda9cb340456e"
+      "bytes": 19565,
+      "sha256": "ff4d121191b8f89120ee6496e9fe932921018a327b8ac074e08f26aff1331c12"
     },
     {
       "path": "BUILD_RUN_CONFIG.md",
-      "bytes": 23456,
-      "sha256": "c4d600fd7b9a23adfa609654039db40b4974ee29a676e3105bb59ffcb3b6b554"
+      "bytes": 25807,
+      "sha256": "75cd345197291a6ecdce64bdaec8e6e4949e3c9ae1c0eed83c893f9f7ab259e0"
+    },
+    {
+      "path": "BYOB_CUSTODY.md",
+      "bytes": 13551,
+      "sha256": "afba899786632a91f9d38542e40aadebe3ac6954cb97ab27ba0f451e4f5b7d58"
+    },
+    {
+      "path": "BYOB_INVENTORY.json",
+      "bytes": 4974,
+      "sha256": "9efbb4772dc3c8fce30b550b90f8f262bfb162b8c2032be4c8e95f1c76bfa8c6"
+    },
+    {
+      "path": "BYOB_STORAGE.md",
+      "bytes": 6779,
+      "sha256": "e16899ee783756639c3a2f9d3608969c2a50cbbc6f519129ad7e8e91bf64e4b0"
     },
     {
       "path": "CAPABILITY_MATRIX.csv",
-      "bytes": 242415,
-      "sha256": "42c2e3e22c8c0ddbc2a6a8d24a1ff0ec965fea838a3a963457016e849527a846"
+      "bytes": 238816,
+      "sha256": "60504818ef9c0ff37e8a805f8ca60f3ba8b99f32677c577d31783633c4696470"
     },
     {
       "path": "OPERATIONAL_INVENTORY.json",
-      "bytes": 18596,
-      "sha256": "c416e5a8fd32e85f50900359228e8cf16b320d3fe22cddc17ad6546ad4ce145c"
+      "bytes": 47920,
+      "sha256": "318ad97cc27b1539b29eca48893151ae45859089c8d371d6417bc838bffcfb18"
     },
     {
       "path": "OPERATIONAL_STORAGE.md",
-      "bytes": 14705,
-      "sha256": "8885288edb0f35bbce76db8743fa1caa2e52f1dae539d44c9b8495fa405ce80d"
+      "bytes": 39157,
+      "sha256": "eb21057e0edd8445555e563cce520cf700d2bb8f79701e13e68234fd2bd05351"
     },
     {
       "path": "evidence/stream-4/AUTH_DELTA.md",
@@ -44,8 +59,8 @@
     },
     {
       "path": "evidence/stream-4/BUILD_DELTA.md",
-      "bytes": 5362,
-      "sha256": "f07a7907897137a067d077e9a9c2ef13da80aed9932ab08eda560c3bff2d5e6b"
+      "bytes": 6645,
+      "sha256": "7cb8a28d77359d8661c7720f5433aaa9a251ad7a56ee19093a7fc8b670bd29f9"
     },
     {
       "path": "evidence/stream-4/CE11_13_REVIEW.md",
@@ -54,8 +69,8 @@
     },
     {
       "path": "evidence/stream-4/CLOSURE.csv",
-      "bytes": 861,
-      "sha256": "ced5e7f1ba617eea56af68504c8046abb51b09954f33ce63a8995ff076a3036e"
+      "bytes": 957,
+      "sha256": "113648dc7804e385d969b3bb095adbe204426bbf165ab6401e7d159a8595cb3c"
     },
     {
       "path": "evidence/stream-4/CONTINUATION_SECURITY_REVIEW.md",
@@ -73,9 +88,14 @@
       "sha256": "259c3fd8ebaa83f26e4dd0d0563d53433d9bee0d4fecd5fb0e25b5cc61f7d45c"
     },
     {
+      "path": "evidence/stream-4/CUSTODY_SCHEMA_CHECK.json",
+      "bytes": 1041,
+      "sha256": "2eaa94e0c7bf938db3e0ca77f07b660ae1de10adc85377525e38dbb7fa8b821a"
+    },
+    {
       "path": "evidence/stream-4/FINAL_SECURITY_REVIEW.md",
-      "bytes": 4775,
-      "sha256": "63826c997c45482fda9052059dfc24b5801d8615d0f616999064fcb390bff81e"
+      "bytes": 5996,
+      "sha256": "5ddfed5744ba0e338e2f08fdfaa7c60371f1b9de86843cdab9731624d9a7fa1a"
     },
     {
       "path": "evidence/stream-4/PRIMARY_VERSION_CHECK.md",
@@ -89,8 +109,8 @@
     },
     {
       "path": "evidence/stream-4/RULES_DELTA.md",
-      "bytes": 10823,
-      "sha256": "6c44b176a87345b75071115fdaff5a836bf465e36d26bbd4a502b14a12f7147f"
+      "bytes": 22650,
+      "sha256": "bf96b98bfee453acafe2f496edb3d49b32d92ccef138b4fbbfc0c2d366aa77e3"
     },
     {
       "path": "evidence/stream-4/S3_AUTH_STORAGE_REVIEW.md",
@@ -104,8 +124,8 @@
     },
     {
       "path": "evidence/stream-4/SCOPE_DOMAIN_REVIEW.md",
-      "bytes": 681,
-      "sha256": "edf7a64f38ebd6e1149907d817f21f65796426f3e1eacd696e25e7b539217fc0"
+      "bytes": 1644,
+      "sha256": "702f47030fe1e80f67e2a1411a247029c2d4d4c5855af9267f540872eb9065fb"
     },
     {
       "path": "evidence/stream-4/SECURITY_STORAGE_DELTA.md",
@@ -113,19 +133,34 @@
       "sha256": "ed370f68fe0ad50bef8a0e784d756695805aee047f9f170e07230200ebdd924a"
     },
     {
+      "path": "schemas/custody-intake.adapter.schema.json",
+      "bytes": 4372,
+      "sha256": "aa1dff710cd193c83ba74b06f85faeb076b4a6bbaba5bf549e927743ed3de62f"
+    },
+    {
+      "path": "schemas/custody-ports.schema.json",
+      "bytes": 7366,
+      "sha256": "ec49359ca72a25e5233ce104be9819a058f555bddcc42f114f8643e65cd891c0"
+    },
+    {
+      "path": "schemas/custody-records.schema.json",
+      "bytes": 14193,
+      "sha256": "9de58e41713297d74c432fa0fffcf4ab69dafba4059472a7c77941001d829740"
+    },
+    {
       "path": "schemas/deployment-config.schema.json",
-      "bytes": 4921,
-      "sha256": "1205105c11357817bc5d5bf3af7ce269fa3d012e8a93d907e708e735059ceb50"
+      "bytes": 5108,
+      "sha256": "13bed4e3ae4b981a6abce6d535106949ed63e17284e7012008fac590259ec0e2"
     },
     {
       "path": "schemas/diagnostic-record.schema.json",
-      "bytes": 2527,
-      "sha256": "b2e49f4a1dcaed1658b434072a794e9760af21af4e63376552dc3ec31037ca90"
+      "bytes": 2587,
+      "sha256": "c0965c311005805b61ed58c854a5f61d40b78b55022d5697529f0ae5e9b1b522"
     },
     {
       "path": "schemas/operational-records.schema.json",
-      "bytes": 11252,
-      "sha256": "ba51ee965b3d3a9f1c3ac49889b4140870f6886db29b548a27d91f558a91054e"
+      "bytes": 37266,
+      "sha256": "860e5567464cb6b3e8ae214158ccd8ca98cee4f077909bd290a1919d9a687eaf"
     },
     {
       "path": "schemas/release-manifest.schema.json",

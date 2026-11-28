@@ -1,5 +1,8 @@
 # Current S3 correction package closure
 
+CE-R1-16 stage A is a bounded documentation delta on 7acb11f. It adds custody intake/status contracts and their records/protocol/state declarations. The full fixture/reference/check stage B has not run for this delta. Counts and validation outcomes below describe the preceding AUTH-02 baseline only and must not be read as CE-R1-16 verification. See CE_R1_16_STAGE_A.md for current scope and pending integration.
+
+
 Audit ea3167e7b4751532341fb3df81c72e1861ae2130; subject3564b6bc4273e6098aec05bdac487e7b91ca189b. Current closure supersedes earlier branch snapshots, which remain in Git history. It uses current S4 normative source65ccb76a928738f31558a12181cdd0e767d96e43 and chief1314c17 review. No independent PASS or implementation level is assigned.
 
 | Package | Current delivered specification |

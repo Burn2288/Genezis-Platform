@@ -1,0 +1,642 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "custody-records.schema.json",
+  "$defs": {
+    "CustodyIntakeAdmission": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "purpose": {
+          "enum": [
+            "STAGE",
+            "ROTATE"
+          ]
+        },
+        "target_binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "intent_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "keyed_mac": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "idempotency_key_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mutation_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "verification_attempt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "VERIFYING",
+            "FAILED",
+            "SEALED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "safe_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "CREDENTIAL_UNVERIFIED",
+                "VERIFICATION_PENDING",
+                "AUTHORITY_REVOKED",
+                "EXPIRED",
+                "SEALED",
+                "PROCESS_LOST"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gc_claim_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dedup_key_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "tenant_id",
+        "resource_id",
+        "created_at",
+        "updated_at",
+        "actor_id",
+        "audience",
+        "purpose",
+        "target_binding_id",
+        "target_version",
+        "intent_id",
+        "keyed_mac",
+        "idempotency_key_digest",
+        "mutation_receipt_id",
+        "verification_attempt_id",
+        "state",
+        "expires_at",
+        "receipt_id",
+        "safe_reason",
+        "gc_claim_id",
+        "dedup_key_version"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "SEALED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "receipt_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "const": "ROTATE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_binding_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CustodyObject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "purpose": {
+          "enum": [
+            "STAGE",
+            "ROTATE"
+          ]
+        },
+        "target_binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "STAGED",
+            "ACTIVE",
+            "REVOKED",
+            "EXPIRED",
+            "DESTROYED"
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issuer_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "keyed_mac": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "ciphertext": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 43692
+        },
+        "wrapped_key": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 5464
+        },
+        "nonce": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "maxLength": 32
+        },
+        "codec_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "key_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "admission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lease_owner": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lease_until": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fencing_token": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dedup_key_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "tenant_id",
+        "resource_id",
+        "created_at",
+        "updated_at",
+        "purpose",
+        "target_binding_id",
+        "bot_id",
+        "generation",
+        "state",
+        "expires_at",
+        "revoked_at",
+        "issuer_epoch",
+        "keyed_mac",
+        "ciphertext",
+        "wrapped_key",
+        "nonce",
+        "codec_version",
+        "key_version",
+        "admission_id",
+        "receipt_id",
+        "lease_owner",
+        "lease_until",
+        "fencing_token",
+        "dedup_key_version"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "const": "ROTATE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_binding_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CustodyReceipt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "admission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "custody_object_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "purpose": {
+          "enum": [
+            "STAGE",
+            "ROTATE"
+          ]
+        },
+        "target_binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "issuer_subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuer_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "state": {
+          "enum": [
+            "ISSUED",
+            "CONSUMED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "consumed_binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consumed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ciphertext_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "tenant_id",
+        "resource_id",
+        "created_at",
+        "updated_at",
+        "admission_id",
+        "custody_object_id",
+        "purpose",
+        "target_binding_id",
+        "target_version",
+        "issuer_subject_id",
+        "issuer_epoch",
+        "expires_at",
+        "state",
+        "consumed_binding_id",
+        "consumed_at",
+        "object_generation",
+        "ciphertext_digest"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "CONSUMED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "consumed_binding_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "consumed_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "consumed_binding_id": {
+                "type": "null"
+              },
+              "consumed_at": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "const": "ROTATE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_binding_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -364,7 +364,7 @@
       "result_schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/error",
       "transaction": "Binding CAS + epoch + audit + outbox + idempotency",
-      "semantics": "Custody receipt references secret already submitted via isolated secure custody endpoint; token possession does not prove ownership.",
+      "semantics": "Consumes one current purpose-matching custody_receipt_id through server-owned custody port; client credential_ref/token/bot_id are forbidden. Resolve exact bot/sealed credential internally; current actor/session/audience/control/proof/approval/intent/resource/binding/version/credential epochs checked before atomic receipt ISSUED→CONSUMED and binding update. STAGE creates STAGED binding; token possession never proves control. Expired/revoked/consumed foreign receipt denied; same-key authorized replay never consumes again. No token in logs/events/outbox; immutable custody intent status recovers lost response.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -389,9 +389,8 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "bot_id": "demo_bot_id",
-            "secret_receipt_id": "demo_secret_receipt_id",
-            "resource_id": "demo_resource_id"
+            "resource_id": "demo_resource_id",
+            "custody_receipt_id": "receipt_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -428,9 +427,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "bot_id": "demo_bot_id",
-              "secret_receipt_id": "demo_secret_receipt_id",
-              "resource_id": "demo_resource_id"
+              "resource_id": "demo_resource_id",
+              "custody_receipt_id": "receipt_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -621,7 +619,7 @@
       "result_schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/error",
       "transaction": "Binding CAS + epoch + audit + outbox + idempotency",
-      "semantics": "Stage candidate credential, verify same bot, atomically increment credential epoch and revoke old secret reference.",
+      "semantics": "Consumes one current purpose-matching custody_receipt_id through server-owned custody port; client credential_ref/token/bot_id are forbidden. Resolve exact bot/sealed credential internally; current actor/session/audience/control/proof/approval/intent/resource/binding/version/credential epochs checked before atomic receipt ISSUED→CONSUMED and binding update. ROTATE requires same bot, increments credential epoch/version, revokes old local credential and fences old work atomically; remote Telegram invalidation is separately confirmed. Expired/revoked/consumed foreign receipt denied; same-key authorized replay never consumes again. No token in logs/events/outbox; immutable custody intent status recovers lost response.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -647,7 +645,7 @@
           },
           "input": {
             "binding_id": "demo_binding_id",
-            "secret_receipt_id": "demo_secret_receipt_id"
+            "custody_receipt_id": "receipt_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -685,7 +683,7 @@
             },
             "input": {
               "binding_id": "demo_binding_id",
-              "secret_receipt_id": "demo_secret_receipt_id"
+              "custody_receipt_id": "receipt_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -15691,6 +15689,327 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+    },
+    {
+      "id": "CR-01.custody.intake.v1",
+      "family": "CR-01",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-01.custody.intake.v1",
+        "content_type": "application/json",
+        "authentication": "Same-origin HTTPS; Secure HttpOnly verified session; Origin and X-CSRF-Token validated before secret admission; fresh intent-bound proof/applicable approval.",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "owner": "MOD-01",
+      "capability": "binding.manage",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "Current authenticated scoped actor; own intake only; restricted bootstrap session denied.",
+      "request_schema": "schemas/CR-01.custody.intake.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-01.custody.intake.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-01.custody.intake.v1.schema.json#/$defs/error",
+      "transaction": "Prepare external CUSTODY-LEDGER-1 ReserveNonce/Encrypt/Seal outside SQL after initial authorization. T0 rechecks authority under local locks and atomically publishes encrypted PENDING_VALIDATION credential+external reservation projection+intake+MAC+real admission MutationReceipt/proofLOCAL_MUTATION binding+safeaudit/idempotency before getMe. T1 prepares fresh external reseal outside SQL then rechecks current proof/epochs/fence/external seal and atomically publishes STAGED credential+ISSUED receipt+VERIFIED intake, without second proof consumption. Failed local publication burns external allocation.",
+      "semantics": "CE-R1-16: authenticated scoped owner/admin after first factor, binding.manage and current independent resource-control evidence; fresh proof bound to purpose/resource/binding/version/credential epoch/intent, applicable independent approval, current server audience/epochs. STAGE bounded authorized setup only, restricted bootstrap session denied. Same-origin HTTPS POST application/json, Secure HttpOnly session, Origin+server CSRF header mandatory. Reject duplicate keys/compression/unknown fields/ASCII token length outside1..256/body>4096 before persistence. Isolated pre-capture decoder owns raw token; disable body/query/header/trace/analytics capture and provider URL logging. Ordinary handler receives only sealed_handler_input, never token. Sealed pending persistence is NOT a verified or stage-consumable receipt. At T0 admit actor/scope/purpose/intent/key using keyed server MAC and durable encrypted pending storage before getMe; no plain reusable token hash. Atomically create real admission MutationReceipt and bind proof LOCAL_MUTATION at T0; return safe PENDING_VALIDATION response. getMe validates bot identity only, never resource ownership, and rotation must match current bot. Worker final commit rechecks the SAME BOUND proof/admission receipt/authority/control/epochs, reseals verified identity with fresh nonce and publishes usable custody receipt; never consumes proof again. Provider failures retain safe REJECTED/RETRYABLE_VALIDATION status and no usable custody receipt or bot-binding mutation. The real admitted-intake proof binding remains immutable, even on failure; expiry never frees proof. Uncertain identity validation is CREDENTIAL_UNVERIFIED, never membership UNKNOWN. Same-key replay reauthorizes and returns safe immutable status; changed MAC IDEMPOTENCY_CONFLICT. Lost response use own status or same key, never blind second rotation. Status never resolves secret. Receipt TTL<=300s; consume rechecks actor/audience/purpose/intent/resource/binding/version/epochs and provider identity through custody port. Local revoke closes resolution immediately; restore barriers precede use.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE",
+        "MFA_REJECTED",
+        "CHALLENGE_EXPIRED",
+        "PROOF_BOUND_TO_OTHER_OPERATION",
+        "SELF_APPROVAL_DENIED",
+        "APPROVAL_EXPIRED",
+        "FACTOR_REJECTED",
+        "LAST_FACTOR_REQUIRES_RECOVERY",
+        "RECOVERY_NOT_ELIGIBLE",
+        "JIT_CASE_CLOSED",
+        "AUDIT_UNAVAILABLE",
+        "NORMALIZATION_VERSION_UNSUPPORTED",
+        "PREVIEW_REQUIRED",
+        "PREVIEW_EXPIRED",
+        "PREVIEW_MISMATCH",
+        "GRACE_NOT_COMPLETE",
+        "ENFORCEMENT_NOT_AUTHORIZED",
+        "CREDENTIAL_UNVERIFIED",
+        "CUSTODY_RECEIPT_EXPIRED",
+        "CUSTODY_RECEIPT_REVOKED",
+        "CUSTODY_RECEIPT_CONSUMED",
+        "CSRF_INVALID"
+      ],
+      "source": [
+        "CE-R1-16",
+        "S2 2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+        "S4 55465ba046e4d3fced2f3de985235f7ca2411fa5",
+        "OWNER_DELEGATION"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "intake_demo",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant_demo"
+          },
+          "input": {
+            "purpose": "STAGE",
+            "resource_id": "resource_demo",
+            "binding_id": null,
+            "intent_id": "intent_demo",
+            "control_evidence_id": "control_demo",
+            "expected_binding_version": 1,
+            "expected_credential_epoch": 0,
+            "token": "SYNTHETIC_NOT_A_CREDENTIAL"
+          },
+          "idempotency_key": "key_demo",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "valid_result": {
+          "request_id": "intake_demo",
+          "result": {
+            "intake_request_id": "intake_demo",
+            "intake_version": 1,
+            "custody_receipt_id": null,
+            "receipt_version": null,
+            "receipt_state": null,
+            "state": "PENDING_VALIDATION",
+            "bot_identity": null,
+            "credential_version": 1,
+            "expires_at": "2026-11-28T20:05:00Z"
+          },
+          "correlation_id": "correlation_demo"
+        },
+        "valid_error": {
+          "code": "CREDENTIAL_UNVERIFIED",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "fixture_notice": "Synthetic syntax-only token marker; no real credential or provider call; VERIFIED result assumes synthetic custody adapter."
+      },
+      "idempotency": "Key=(tenant,actor,key), semantic uniqueness=(tenant,actor,purpose,intent). Compare versioned HMAC of canonical secret semantic payload in restricted store, never log hash/token. Same-key current-authorized replay returns safe status with current receipt version/state; different MAC IDEMPOTENCY_CONFLICT. No duplicate provider identity job or new credential on response loss.",
+      "concurrency": "T0 unique proof binding and intake semantic/key uniqueness; create expected_version1; expected binding version/epoch checked before admission and T1 publication/consume. Lease+fence serializes worker; external nonce authority never rolls back; local counter is projection only; stale worker cannot publish. Proof bound once at T0.",
+      "pagination": null,
+      "delivery": "Only Telegram getMe identity lookup after durable admission, no membership/effect outbox. No token or provider URL in audit/events/errors.",
+      "security_reference_semantics": "Intake alone requires fresh ACTIVE proof bound to metadata intent and applicable approval at T0; proof binds LOCAL_MUTATION once to real persisted intake admission MutationReceipt. Worker T1 rechecks SAME BOUND proof/admission receipt and current epochs/control; no second consumption. Status requires only current own actor/session/audience/scope, no proof or approval selector or consumption.",
+      "postcondition": {
+        "version_class": "CREATE_OR_ISSUE",
+        "state": "Intake v1 PENDING_VALIDATION after T0; VERIFIED is async current status with independently versioned custody receipt. No binding activation.",
+        "fresh_commit_rule": "T0 real intake admission receipt/proof binding precedes provider I/O; T1 publishes usable receipt only after current authoritative validation."
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT"
+        ],
+        "guard": "Current scoped resource-control evidence and binding.manage; STAGE after firstfactor only, no restricted-session bypass."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "dispatch_lane": "SECRET_INTAKE",
+      "registry_descriptor": {
+        "command_id": "CR-01.custody.intake.v1",
+        "contract_version": 1,
+        "module_id": "MOD-01",
+        "request_schema": "schemas/CR-01.custody.intake.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.custody.intake.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.custody.intake.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-01.custody.scope.resolve.v1",
+        "capability": "binding.manage",
+        "assurance_policy": "STEP_UP_AND_APPLICABLE_APPROVAL",
+        "port_ids": [
+          "MOD-03.custody.sealed.write.v1",
+          "MOD-02.admission.verify.v1"
+        ],
+        "handler_reference": "MOD-01.custody.sealed.finalize.v1",
+        "dispatch_lane": "SECRET_INTAKE",
+        "secret_intake_policy": {
+          "max_body_bytes": 4096,
+          "raw_secret_paths": [
+            "/input/token"
+          ],
+          "request_capture": "DISABLED",
+          "response_capture": "SAFE_SCHEMA_ONLY",
+          "normal_handler_input": "SEALED_REFERENCE_ONLY",
+          "admission_before_provider_io": true,
+          "provider_access": "TELEGRAM_GETME_ONLY",
+          "duplicate_json_keys": "REJECT",
+          "request_compression": "REJECT"
+        }
+      }
+    },
+    {
+      "id": "CR-01.custody.status.v1",
+      "family": "CR-01",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-01.custody.status.v1",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        },
+        "authentication": "Same-origin current verified Secure HttpOnly session and server-bound audience; exact own tenant/resource visibility. No restricted bootstrap bypass; no fresh proof/approval required."
+      },
+      "owner": "MOD-01",
+      "capability": "binding.custody.status.read",
+      "assurance": "SESSION_OWN_CUSTODY_STATUS",
+      "allowed_state": "Current authenticated scoped actor; own intake only; restricted bootstrap session denied.",
+      "request_schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/error",
+      "transaction": "Read-only current own audience-bound safe custody status; no proof consume/no secret resolve.",
+      "semantics": "Current verified actor/session/audience and tenant/resource visibility must match the custody intent/receipt owner; foreign/hidden/nonexistent selectors uniformly NOT_FOUND. No new proof or approval consumed. Read by original request ID recovers lost intake response. Only safe identity/version/expiry/status DTO; no encrypted_blob, nonce, wrapping key version, credential_ref, MAC or token. Failed provider detail is neutral FAILED. Revoked/expired safe history cannot authorize use. original_request_id resolves persisted custody_intake.original_request_id unique(tenant,actor,audience,original_request_id), never an unbound alias. custody_receipt_id resolves its same-owned intake. Current receipt_state and receipt_version are returned, not a hardcoded initialversion.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE",
+        "MFA_REJECTED",
+        "CHALLENGE_EXPIRED",
+        "PROOF_BOUND_TO_OTHER_OPERATION",
+        "SELF_APPROVAL_DENIED",
+        "APPROVAL_EXPIRED",
+        "FACTOR_REJECTED",
+        "LAST_FACTOR_REQUIRES_RECOVERY",
+        "RECOVERY_NOT_ELIGIBLE",
+        "JIT_CASE_CLOSED",
+        "AUDIT_UNAVAILABLE",
+        "NORMALIZATION_VERSION_UNSUPPORTED",
+        "PREVIEW_REQUIRED",
+        "PREVIEW_EXPIRED",
+        "PREVIEW_MISMATCH",
+        "GRACE_NOT_COMPLETE",
+        "ENFORCEMENT_NOT_AUTHORIZED",
+        "CREDENTIAL_UNVERIFIED",
+        "CUSTODY_RECEIPT_EXPIRED",
+        "CUSTODY_RECEIPT_REVOKED",
+        "CUSTODY_RECEIPT_CONSUMED",
+        "CSRF_INVALID"
+      ],
+      "source": [
+        "CE-R1-16",
+        "S2 2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+        "S4 55465ba046e4d3fced2f3de985235f7ca2411fa5",
+        "OWNER_DELEGATION"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "status_demo",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant_demo"
+          },
+          "input": {
+            "original_request_id": "intake_demo"
+          }
+        },
+        "valid_result": {
+          "request_id": "status_demo",
+          "result": {
+            "intake_request_id": "intake_demo",
+            "intake_version": 1,
+            "custody_receipt_id": null,
+            "receipt_version": null,
+            "receipt_state": null,
+            "state": "PENDING_VALIDATION",
+            "bot_identity": null,
+            "credential_version": 1,
+            "expires_at": "2026-11-28T20:05:00Z"
+          },
+          "correlation_id": "correlation_demo"
+        },
+        "valid_error": {
+          "code": "NOT_FOUND",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "N/A read-only; original_request_id/custody_receipt_id resolve same scoped actor-owned intake. Repeated read reauthorizes and returns current safe state/versions.",
+      "concurrency": "Consistent safe snapshot of intake/receipt/version with current scope/session/audience and revocation visibility; no CAS, idempotency mutation or proof consumption.",
+      "pagination": null,
+      "delivery": "No external I/O, no outbox/event/domain mutation and no credential decrypt/resolve. Read-only safe projection.",
+      "security_reference_semantics": "Intake alone requires fresh ACTIVE proof bound to metadata intent and applicable approval at T0; proof binds LOCAL_MUTATION once to real persisted intake admission MutationReceipt. Worker T1 rechecks SAME BOUND proof/admission receipt and current epochs/control; no second consumption. Status requires only current own actor/session/audience/scope, no proof or approval selector or consumption.",
+      "postcondition": {
+        "version_class": "READ_ONLY",
+        "state": "Current safe custody status only; no domain or proof mutation."
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT"
+        ],
+        "guard": "Own current session/audience receipt scope; no secret read permission."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "dispatch_lane": "NORMAL",
+      "registry_descriptor": {
+        "command_id": "CR-01.custody.status.v1",
+        "contract_version": 1,
+        "module_id": "MOD-01",
+        "request_schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-01.custody.scope.resolve.v1",
+        "capability": "binding.custody.status.read",
+        "assurance_policy": "SESSION_OWN_CUSTODY_STATUS",
+        "port_ids": [
+          "MOD-03.custody.safe.read.v1"
+        ],
+        "handler_reference": "MOD-01.custody.status.v1",
+        "dispatch_lane": "NORMAL"
+      }
     }
   ],
   "aliases": [

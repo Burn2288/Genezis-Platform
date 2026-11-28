@@ -64,7 +64,9 @@
         "RESTORE_WATERMARK_UNAVAILABLE",
         "OPERATION_SUCCEEDED",
         "RESTORE_LOCKED",
-        "CRYPTO_NONCE_ALLOCATION_FAILED"
+        "CRYPTO_NONCE_ALLOCATION_FAILED",
+        "CUSTODY_CAS_CONFLICT",
+        "CUSTODY_CAPACITY"
       ]
     },
     "config_version": {

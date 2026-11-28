@@ -13873,6 +13873,847 @@
       "request_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/result",
       "error_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-custody-intake.write.v1",
+      "entity": "custody_intake",
+      "owner_module": "MOD-03",
+      "callers": [
+        "CR-01.custody.intake.v1",
+        "worker.custody.validate.v1",
+        "COORD-custody.verify.v1"
+      ],
+      "coordinator": {
+        "coordinator_id": "COORD-custody.verify.v1",
+        "root_commands": [
+          "CR-01.custody.intake.v1"
+        ],
+        "producer_ports": [
+          "worker.custody.validate.v1"
+        ],
+        "input_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-custody-intake.write.v1",
+        "allowed_actions": [
+          "CR-01.custody.intake.v1",
+          "internal.custody.intake.expire.v1",
+          "internal.custody.intake.revoke.v1",
+          "internal.custody.validation.claim.v1",
+          "internal.custody.validation.publish.v1",
+          "internal.custody.validation.reject.v1",
+          "internal.custody.validation.retryable.v1"
+        ]
+      },
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
+        "expected_version": "positivecurrentversion orabsentcreate1"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/id",
+          "assignment": "serverCSPRNG opaqueid once"
+        },
+        {
+          "field": "version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/version",
+          "assignment": "1create otherwiseexpectedversionCAS+1"
+        },
+        {
+          "field": "created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/created_at",
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/updated_at",
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/tenant_id",
+          "assignment": "verified authorized target tenant"
+        },
+        {
+          "field": "actor_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/actor_id",
+          "assignment": "verified session actor"
+        },
+        {
+          "field": "audience",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/audience",
+          "assignment": "verified expected bot/session audience"
+        },
+        {
+          "field": "resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/resource_id",
+          "assignment": "authorized target Resource.id"
+        },
+        {
+          "field": "binding_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/binding_id",
+          "assignment": "authorized target binding.id orNULL forstage"
+        },
+        {
+          "field": "purpose",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/purpose",
+          "assignment": "validated intake purposeSTAGE/ROTATE"
+        },
+        {
+          "field": "intent_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/intent_id",
+          "assignment": "verified immutable strong-proof-bound intent.id"
+        },
+        {
+          "field": "expected_binding_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/expected_binding_version",
+          "assignment": "locked binding.version at admission"
+        },
+        {
+          "field": "expected_credential_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/expected_credential_epoch",
+          "assignment": "locked binding.credential_epoch at admission"
+        },
+        {
+          "field": "idempotency_key",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/idempotency_key",
+          "assignment": "validated scoped intake key"
+        },
+        {
+          "field": "payload_mac",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/payload_mac",
+          "assignment": "HMAC-SHA256 keyed custody MAC over canonical secret semantic payload"
+        },
+        {
+          "field": "mac_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/mac_key_version",
+          "assignment": "configured custody MAC key revision"
+        },
+        {
+          "field": "credential_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/credential_id",
+          "assignment": "samepreIOcommit sealed_credential.id"
+        },
+        {
+          "field": "receipt_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/receipt_id",
+          "assignment": "finalverifiedcommit custody_receipt.id elseNULL"
+        },
+        {
+          "field": "verified_bot_id",
+          "sql_type": "text",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/verified_bot_id",
+          "assignment": "trusted getMe bot.id only after successful validation elseNULL"
+        },
+        {
+          "field": "lease_owner",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/lease_owner",
+          "assignment": "authenticated custody worker instance"
+        },
+        {
+          "field": "lease_until",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/lease_until",
+          "assignment": "servernow+bounded configured validation lease"
+        },
+        {
+          "field": "fencing_token",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/fencing_token",
+          "assignment": "oldfence+1 on leaseCAS"
+        },
+        {
+          "field": "expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/expires_at",
+          "assignment": "admissionnow+300seconds"
+        },
+        {
+          "field": "state",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/state",
+          "assignment": "PENDING_VALIDATION VERIFYING VERIFIED REJECTED RETRYABLE_VALIDATION EXPIRED REVOKED exact lifecycle"
+        },
+        {
+          "field": "reason_code",
+          "sql_type": "text",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/reason_code",
+          "assignment": "allowlisted safe validation/admission code withoutproviderURL"
+        },
+        {
+          "field": "proof_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/proof_id",
+          "assignment": "validated fresh intent-bound StepUpProof.id"
+        },
+        {
+          "field": "proof_reservation_state",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/proof_reservation_state",
+          "assignment": "COMMITTED at T0realadmissionreceipt/proofbinding;TERMINATED failedcontinuation;RESERVEDnotemitted"
+        },
+        {
+          "field": "mutation_receipt_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/mutation_receipt_id",
+          "assignment": "T0durable local admission mutation_receipt.id boundoncebeforeI/O"
+        },
+        {
+          "field": "control_evidence_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/control_evidence_id",
+          "assignment": "verified current resource control receipt.id lockedT0"
+        },
+        {
+          "field": "control_evidence_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/control_evidence_revision",
+          "assignment": "locked control receipt.version T0, recheckedT1andconsume"
+        },
+        {
+          "field": "input_identity_version",
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/input_identity_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant1 exactcanonical secretsemantics HMACpreimageversion"
+        },
+        {
+          "field": "validation_attempts",
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/validation_attempts",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "0atT0 thenleasedvalidationstartCAS+1 bounded5"
+        },
+        {
+          "field": "original_request_id",
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/original_request_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "validated intake request.request_id immutable safe locator"
+        }
+      ],
+      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL",
+      "transaction": "T0 beforegetMe: dynamicpendingciphertext+durableintake+realmutationreceipt+proofLOCAL_MUTATION binding+idempotencysafestatus+audit atomic. T1 fencedvalidationreseal+ISSUEDreceipt+safeaudit atomic, rechecksSAMEBOUNDproof/currentepochs, nosecondconsume. Stage/rotate receiptCAS andbindingepoch/priorrevoke atomic.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "CREDENTIAL_UNVERIFIED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "INVALID_STATE"
+      ],
+      "retry": "same scopedkey/MAC returnssafe ownstatus;validationreadmayresume samesealedrow currentepochs;lostresponse statuswithouttoken;neverautosecondrotation",
+      "restore": "currentrevoke/keyversion/noncehighwater beforedecrypt;missingauthority closesresolution;orphancredential quarantined byintakeid",
+      "state_transitions": [
+        "ST-229",
+        "ST-230",
+        "ST-231",
+        "ST-232",
+        "ST-233",
+        "ST-234",
+        "ST-235"
+      ],
+      "acceptance_ids": [
+        "CE-R1-16",
+        "X-BYOB-CUSTODY-01"
+      ],
+      "runtime_status": "NOT_RUN",
+      "stage": "A_ONLY"
+    },
+    {
+      "protocol_id": "IP-sealed-credential.write.v1",
+      "entity": "sealed_credential",
+      "owner_module": "MOD-03",
+      "callers": [
+        "CR-01.custody.intake.v1",
+        "worker.custody.validate.v1",
+        "COORD-custody.verify.v1"
+      ],
+      "coordinator": {
+        "coordinator_id": "COORD-custody.verify.v1",
+        "root_commands": [
+          "CR-01.custody.intake.v1"
+        ],
+        "producer_ports": [
+          "worker.custody.validate.v1"
+        ],
+        "input_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-sealed-credential.write.v1",
+        "allowed_actions": [
+          "CR-01.binding.activate.v1",
+          "CR-01.binding.rotate.v1",
+          "internal.custody.credential.expire.v1",
+          "internal.custody.credential.revoke.v1",
+          "internal.custody.pending.seal.v1",
+          "internal.custody.validation.publish.v1"
+        ]
+      },
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
+        "expected_version": "positivecurrentversion orabsentcreate1"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/id",
+          "assignment": "serverCSPRNG opaqueid once"
+        },
+        {
+          "field": "version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/version",
+          "assignment": "1create otherwiseexpectedversionCAS+1"
+        },
+        {
+          "field": "created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/created_at",
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/updated_at",
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/tenant_id",
+          "assignment": "custody_intake.tenant_id"
+        },
+        {
+          "field": "intake_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/intake_id",
+          "assignment": "custody_intake.id"
+        },
+        {
+          "field": "binding_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/binding_id",
+          "assignment": "custody_intake.binding_id orNULL"
+        },
+        {
+          "field": "purpose",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/purpose",
+          "assignment": "custody_intake.purpose"
+        },
+        {
+          "field": "bot_id",
+          "sql_type": "text",
+          "nullable": true,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/bot_id",
+          "assignment": "trusted getMe bot.id aftervalidation elseNULL"
+        },
+        {
+          "field": "encrypted_blob",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/encrypted_blob",
+          "assignment": "base64 ciphertext+tag returned by custodian Encrypt/Seal holdingDEK after currentgeneration/fence checks"
+        },
+        {
+          "field": "aead_nonce",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/aead_nonce",
+          "assignment": "random96candidate accepted and durably reserved by external custodian ReserveNonce; never locally constructedprefixcounter"
+        },
+        {
+          "field": "wrapping_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/wrapping_key_version",
+          "assignment": "trusted custodian immutable PRODUCT_DEK material version; never mounted KEK encryption"
+        },
+        {
+          "field": "credential_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/credential_version",
+          "assignment": "1initial or locked current credentialversion+1"
+        },
+        {
+          "field": "aad_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/aad_digest",
+          "assignment": "SHA256 canonical nonsecret tenant/resource/intake/purpose/bot/version/object/externalgeneration AAD"
+        },
+        {
+          "field": "issued_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/issued_at",
+          "assignment": "server preIO commitUTC"
+        },
+        {
+          "field": "expires_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/expires_at",
+          "assignment": "intakeexpiry forunboundcredential;active retention uses binding lifecycle"
+        },
+        {
+          "field": "revoked_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/revoked_at",
+          "assignment": "localrevoke commitUTC elseNULL"
+        },
+        {
+          "field": "state",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/state",
+          "assignment": "PENDING_VALIDATION STAGED ACTIVE REVOKED EXPIRED exact lifecycle"
+        },
+        {
+          "field": "external_reservation_id",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/external_reservation_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "signed ReserveNonce result.reservation_id"
+        },
+        {
+          "field": "product_key_id",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/product_key_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted active PRODUCT_DEK key.id"
+        },
+        {
+          "field": "key_generation",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/key_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "verified external PRODUCT_DEK key_generation"
+        },
+        {
+          "field": "store_generation",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/store_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "signed external current store_generation"
+        },
+        {
+          "field": "material_version",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/material_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "trusted immutable WrappedKeyMaterial.material_version"
+        },
+        {
+          "field": "allocation_sequence",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/allocation_sequence",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "signed ReserveNonce result.allocation_sequence"
+        },
+        {
+          "field": "payload_id",
+          "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/payload_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "canonical credential.id+credential_version encryption identity"
+        }
+      ],
+      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL Current external CUSTODY-LEDGER-1 allocation/head/generation required;AEAD AAD includes intake.resource_id;singlePGrestrictedcustodyschema selected,no separatedDBatomicclaim.",
+      "transaction": "T0 beforegetMe: dynamicpendingciphertext+durableintake+realmutationreceipt+proofLOCAL_MUTATION binding+idempotencysafestatus+audit atomic. T1 fencedvalidationreseal+ISSUEDreceipt+safeaudit atomic, rechecksSAMEBOUNDproof/currentepochs, nosecondconsume. Stage/rotate receiptCAS andbindingepoch/priorrevoke atomic.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "CREDENTIAL_UNVERIFIED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "INVALID_STATE"
+      ],
+      "retry": "same scopedkey/MAC returnssafe ownstatus;validationreadmayresume samesealedrow currentepochs;lostresponse statuswithouttoken;neverautosecondrotation",
+      "restore": "currentrevoke/keyversion/noncehighwater beforedecrypt;missingauthority closesresolution;orphancredential quarantined byintakeid",
+      "state_transitions": [
+        "ST-236",
+        "ST-237",
+        "ST-238",
+        "ST-239",
+        "ST-240",
+        "ST-241",
+        "ST-242"
+      ],
+      "acceptance_ids": [
+        "CE-R1-16",
+        "X-BYOB-CUSTODY-01"
+      ],
+      "runtime_status": "NOT_RUN",
+      "stage": "A_ONLY"
+    },
+    {
+      "protocol_id": "IP-custody-receipt.write.v1",
+      "entity": "custody_receipt",
+      "owner_module": "MOD-03",
+      "callers": [
+        "CR-01.custody.intake.v1",
+        "worker.custody.validate.v1",
+        "COORD-custody.verify.v1"
+      ],
+      "coordinator": {
+        "coordinator_id": "COORD-custody.verify.v1",
+        "root_commands": [
+          "CR-01.custody.intake.v1"
+        ],
+        "producer_ports": [
+          "worker.custody.validate.v1"
+        ],
+        "input_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-custody-receipt.write.v1",
+        "allowed_actions": [
+          "CR-01.binding.rotate.v1",
+          "CR-01.binding.stage.v1",
+          "internal.custody.receipt.expire.v1",
+          "internal.custody.receipt.revoke.v1",
+          "internal.custody.validation.publish.v1"
+        ]
+      },
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
+        "expected_version": "positivecurrentversion orabsentcreate1"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/id",
+          "assignment": "serverCSPRNG opaqueid once"
+        },
+        {
+          "field": "version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/version",
+          "assignment": "1create otherwiseexpectedversionCAS+1"
+        },
+        {
+          "field": "created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/created_at",
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/updated_at",
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/tenant_id",
+          "assignment": "custody_intake.tenant_id"
+        },
+        {
+          "field": "intake_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/intake_id",
+          "assignment": "verified custody_intake.id"
+        },
+        {
+          "field": "credential_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/credential_id",
+          "assignment": "verified resealed credential.id"
+        },
+        {
+          "field": "actor_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/actor_id",
+          "assignment": "custody_intake.actor_id"
+        },
+        {
+          "field": "audience",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/audience",
+          "assignment": "custody_intake.audience"
+        },
+        {
+          "field": "resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/resource_id",
+          "assignment": "custody_intake.resource_id"
+        },
+        {
+          "field": "binding_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/binding_id",
+          "assignment": "custody_intake.binding_id"
+        },
+        {
+          "field": "bot_id",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/bot_id",
+          "assignment": "trusted getMe verifiedbot.id"
+        },
+        {
+          "field": "purpose",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/purpose",
+          "assignment": "custody_intake.purpose"
+        },
+        {
+          "field": "intent_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/intent_id",
+          "assignment": "custody_intake.intent_id"
+        },
+        {
+          "field": "expected_binding_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/expected_binding_version",
+          "assignment": "rechecked binding.version"
+        },
+        {
+          "field": "expected_credential_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/expected_credential_epoch",
+          "assignment": "rechecked binding.credential_epoch"
+        },
+        {
+          "field": "issuer_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/issuer_revision",
+          "assignment": "configured custodyissuer revision"
+        },
+        {
+          "field": "expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/expires_at",
+          "assignment": "min(finalnow+300seconds,intake.expires_at)"
+        },
+        {
+          "field": "consumed_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/consumed_at",
+          "assignment": "stage/rotate consume commitUTC elseNULL"
+        },
+        {
+          "field": "revoked_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/revoked_at",
+          "assignment": "revoke commitUTC elseNULL"
+        },
+        {
+          "field": "state",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_receipt.entity.schema.json#/properties/state",
+          "assignment": "ISSUED CONSUMED EXPIRED REVOKED exact lifecycle"
+        }
+      ],
+      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL",
+      "transaction": "T0 beforegetMe: dynamicpendingciphertext+durableintake+realmutationreceipt+proofLOCAL_MUTATION binding+idempotencysafestatus+audit atomic. T1 fencedvalidationreseal+ISSUEDreceipt+safeaudit atomic, rechecksSAMEBOUNDproof/currentepochs, nosecondconsume. Stage/rotate receiptCAS andbindingepoch/priorrevoke atomic.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "CREDENTIAL_UNVERIFIED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "INVALID_STATE"
+      ],
+      "retry": "same scopedkey/MAC returnssafe ownstatus;validationreadmayresume samesealedrow currentepochs;lostresponse statuswithouttoken;neverautosecondrotation",
+      "restore": "currentrevoke/keyversion/noncehighwater beforedecrypt;missingauthority closesresolution;orphancredential quarantined byintakeid",
+      "state_transitions": [
+        "ST-243",
+        "ST-244",
+        "ST-245",
+        "ST-246",
+        "ST-247"
+      ],
+      "acceptance_ids": [
+        "CE-R1-16",
+        "X-BYOB-CUSTODY-01"
+      ],
+      "runtime_status": "NOT_RUN",
+      "stage": "A_ONLY"
+    },
+    {
+      "protocol_id": "IP-custody-nonce-counter.write.v1",
+      "entity": "custody_nonce_counter",
+      "owner_module": "MOD-03",
+      "callers": [
+        "adapter.custody.journal.project.v1"
+      ],
+      "coordinator": {
+        "coordinator_id": "COORD-custody.verify.v1",
+        "root_commands": [
+          "CR-01.custody.intake.v1"
+        ],
+        "producer_ports": [
+          "worker.custody.validate.v1"
+        ],
+        "input_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-custody-nonce-counter.write.v1"
+      },
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
+        "expected_version": "positivecurrentversion orabsentcreate1"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/id",
+          "assignment": "returned external CUSTODY-LEDGER-1 head reference for keyversion projection"
+        },
+        {
+          "field": "version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/version",
+          "assignment": "1create otherwiseexpectedversionCAS+1"
+        },
+        {
+          "field": "created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/created_at",
+          "assignment": "serverimmutablecreateUTC"
+        },
+        {
+          "field": "updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/updated_at",
+          "assignment": "servercommitUTC"
+        },
+        {
+          "field": "wrapping_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/wrapping_key_version",
+          "assignment": "trusted custodian immutable PRODUCT_DEK material version; never mounted KEK encryption"
+        },
+        {
+          "field": "nonce_prefix",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/nonce_prefix",
+          "assignment": "non-authoritative external head displaymetadata,notnonceconstruction"
+        },
+        {
+          "field": "next_counter",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_nonce_counter.entity.schema.json#/properties/next_counter",
+          "assignment": "signed external head.allocation_highwatermark projection,neverallocator"
+        }
+      ],
+      "guard": "Only independently current CUSTODY-LEDGER-1 allocation/current response can update projection. Local row never allocates nonce. External allocation burned on SQL failure; restore compares external head.",
+      "transaction": "Journal allocate OUTSIDESQL; project returned external head/key/prefix/highwater under local rowCAS inside selected samePG restricted custody schema transaction. No external rollback claim.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "CREDENTIAL_UNVERIFIED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "INVALID_STATE"
+      ],
+      "retry": "same scopedkey/MAC returnssafe ownstatus;validationreadmayresume samesealedrow currentepochs;lostresponse statuswithouttoken;neverautosecondrotation",
+      "restore": "currentrevoke/keyversion/noncehighwater beforedecrypt;missingauthority closesresolution;orphancredential quarantined byintakeid",
+      "state_transitions": [
+        "N/A_MONOTONIC_NONCE_COUNTER"
+      ],
+      "acceptance_ids": [
+        "CE-R1-16",
+        "X-BYOB-CUSTODY-01"
+      ],
+      "runtime_status": "NOT_RUN",
+      "stage": "A_ONLY",
+      "no_machine_reason": "Local immutable-generation/high-water projection of external journal, not nonce allocator or independent lifecycle."
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",

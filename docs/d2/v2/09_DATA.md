@@ -1825,3 +1825,185 @@ ALTER TABLE factor_enrollment ADD CONSTRAINT enrollment_admission_xor CHECK
 admission_kind is persisted from the verified begin admission tag and remains immutable with its exact source reference throughout completion/revoke/expiry. Changing a client selector cannot switch the stored branch or fabricate a parent source.
 
 Retry ordinal is1-based over retries only: delay_seconds=delay[min(retry_ordinal,5)] with delay=[1,5,30,120,600]. The600second tail saturates for later authorized retries when max_attempts>6. Default max_attempts5 uses exactly four retry delays. Hard ceiling10 includes initial attempt. Applicable provider retry_after extends the selected delay using max(schedule_delay,retry_after), bounded by deadline; it never resets attempt count or creates extra attempts. UNKNOWN is reconciled rather than scheduled through this rule.
+
+
+## CE-R1-16 isolated dynamic custody storage
+
+```sql
+CREATE TABLE custody_intake (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ actor_id varchar(128) NOT NULL,
+ audience text NOT NULL,
+ resource_id varchar(128) NOT NULL,
+ binding_id varchar(128),
+ purpose text NOT NULL,
+ intent_id varchar(128) NOT NULL,
+ expected_binding_version bigint NOT NULL,
+ expected_credential_epoch bigint NOT NULL,
+ idempotency_key text NOT NULL,
+ payload_mac text NOT NULL,
+ mac_key_version bigint NOT NULL,
+ credential_id varchar(128),
+ receipt_id varchar(128),
+ verified_bot_id text,
+ lease_owner varchar(128),
+ lease_until timestamptz,
+ fencing_token bigint NOT NULL,
+ expires_at timestamptz NOT NULL,
+ state text NOT NULL,
+ reason_code text,
+ proof_id varchar(128) NOT NULL,
+ proof_reservation_state text NOT NULL,
+ mutation_receipt_id varchar(128),
+ control_evidence_id varchar(128) NOT NULL,
+ control_evidence_revision bigint NOT NULL,
+ input_identity_version bigint NOT NULL CHECK(input_identity_version=1),
+ validation_attempts bigint NOT NULL CHECK(validation_attempts BETWEEN 0 AND 5),
+ original_request_id varchar(128) NOT NULL
+);
+CREATE TABLE sealed_credential (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ intake_id varchar(128) NOT NULL,
+ binding_id varchar(128),
+ purpose text NOT NULL,
+ bot_id text,
+ encrypted_blob text NOT NULL,
+ aead_nonce text NOT NULL,
+ wrapping_key_version bigint NOT NULL,
+ credential_version bigint NOT NULL,
+ aad_digest text NOT NULL,
+ issued_at timestamptz NOT NULL,
+ expires_at timestamptz,
+ revoked_at timestamptz,
+ state text NOT NULL,
+ external_reservation_id varchar(128) NOT NULL,
+ product_key_id varchar(128) NOT NULL,
+ key_generation bigint NOT NULL,
+ store_generation bigint NOT NULL,
+ material_version bigint NOT NULL,
+ allocation_sequence bigint NOT NULL,
+ payload_id varchar(128) NOT NULL
+);
+CREATE TABLE custody_receipt (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ intake_id varchar(128) NOT NULL,
+ credential_id varchar(128) NOT NULL,
+ actor_id varchar(128) NOT NULL,
+ audience text NOT NULL,
+ resource_id varchar(128) NOT NULL,
+ binding_id varchar(128),
+ bot_id text NOT NULL,
+ purpose text NOT NULL,
+ intent_id varchar(128) NOT NULL,
+ expected_binding_version bigint NOT NULL,
+ expected_credential_epoch bigint NOT NULL,
+ issuer_revision bigint NOT NULL,
+ expires_at timestamptz NOT NULL,
+ consumed_at timestamptz,
+ revoked_at timestamptz,
+ state text NOT NULL
+);
+CREATE TABLE custody_nonce_counter (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ wrapping_key_version bigint NOT NULL,
+ nonce_prefix text NOT NULL,
+ next_counter bigint NOT NULL
+);
+CREATE UNIQUE INDEX custody_intent_once ON custody_intake(tenant_id,actor_id,purpose,intent_id,idempotency_key);
+CREATE UNIQUE INDEX credential_intake_once ON sealed_credential(intake_id);
+CREATE UNIQUE INDEX custody_receipt_intake_once ON custody_receipt(intake_id);
+CREATE UNIQUE INDEX credential_nonce_once ON sealed_credential(product_key_id,key_generation,aead_nonce);
+CREATE UNIQUE INDEX custody_key_counter_once ON custody_nonce_counter(wrapping_key_version);
+```
+
+Dynamic records are stored through a dedicated MOD-03 custody storage role. Deployment KEK files are read-only trust inputs and are never modified for owner intake. encrypted_blob is base64 AEAD ciphertext including authentication tag, never a token or plaintext digest. Nonce is96bit allocated exclusively by external CUSTODY-LEDGER-1. custody_nonce_counter is a local projection of that journal head, not an independent allocator. Typed journal allocation occurs outside SQL before encryption; its durable allocation is burned if subsequent SQL fails, and is never reused. External journal selects random96 candidates under active key/store generation; local SQL cannot construct or independently rotate a nonce. AAD canonical context binds tenant,resource_id resolved from custody_intake.resource_id,intake,purpose,credential_version and claimed bot identity when known; preverification encryption uses bot_idNULL and verification reseals with fresh nonce and verified bot ID. aad_digest records SHA256 of nonsecret canonical AAD only. Product key/material version resolves through the trusted custodian; it is never client-selected.
+
+### Pre-I/O admission and safe status
+
+CR-01.custody.intake.v1 first validates bounded write-only body and admission gates in memory without request-body logging. Compute HMAC-SHA256 over canonical secret semantic payload using a versioned dedicated MAC key; raw token and unkeyed token hash are never persisted. After initial authorization, obtain the externally SEALED candidate outside SQL. Then under current actor/tenant/resource/binding/proof/control locks, recheck authority and publish that ciphertext and its exact external reservation as sealed_credential PENDING_VALIDATION. Commit custody_intake state PENDING_VALIDATION, ciphertext row, payload_mac/keyversion, expected epochs, safe audit and idempotency identity BEFORE any getMe network call. This pre-I/O commit lets status resolve the persisted original_request_id even if the intake response is lost. Status accepts authorized original_request_id or custody_receipt_id selectors and returns only safe intake state, reason, bot identity, receipt/version/expiry if present; it never decrypts for the caller or requires token resubmission.
+
+Same-key same-MAC replay returns authorized safe current status. Different MAC under same key yields IDEMPOTENCY_CONFLICT without disclosing credential. MAC-key rotation retains verification capability through this bounded intake replay horizon. If admission or local seal/commit fails, no provider validation is attempted. Pre-I/O admission atomically binds proof LOCAL_MUTATION to its durable intake admission mutation receipt. Final verified publication rechecks the same bound proof and never consumes it a second time. No Telegram mutation is fabricated. An intake status pending validation is not a stage-consumable credential receipt.
+
+### Validation worker and atomic verification
+
+Trusted custody worker leases PENDING_VALIDATION intake with fencing token. It rechecks scope/control/proof admission provenance and current binding/credential epochs, then decrypts transiently and calls getMe outside SQL. Adapter prevents token-bearing URL/error logging. getMe verifies bot identity only; it does not prove resource ownership or grant rights. A provider timeout records RETRYABLE_VALIDATION or CREDENTIAL_UNVERIFIED with no usable receipt. This is credential validation uncertainty, not membership UNKNOWN. The plaintext buffer is cleared after adapter use and never enters outbox/event/audit.
+
+On proven bot identity, worker requests external custodian reserve/encrypt/seal with fresh nonce and verified bot-bound AAD outside SQL, then locks intake and credential under current fence/epochs and publishes the sealed result, sets credential STAGED, and atomically creates one custody_receipt ISSUED plus intake VERIFIED, safe event/audit and idempotency-safe status. Receipt expiry=min(now+300s,intake expiry). Wrong bot for ROTATE fails verification and preserves the old active credential. Stale worker cannot create a receipt after lease/fence loss. Crash before verified commit leaves pending/retryable intake and sealed row; restart validates the same ciphertext. getMe is a read, so safe revalidation creates no external membership effect. Crash after commit returns the same receipt through status and never creates a second credential.
+
+### Stage/rotate consume and orphan recovery
+
+Binding stage/rotate takes custody_receipt_id only. Server resolves receipt/credential and checks ISSUED, exact tenant/actor/audience/resource/purpose/intent, current issuer revision, expiry, binding version/credential epoch, control evidence and bot exclusivity. One transaction CAS-consumes receipt, links the sealed credential to binding, advances credential epoch for rotation, revokes the prior local credential, fences queued old epochs and records safe receipt/audit/event. No client credential_ref becomes authority. Remote Telegram token invalidation is a separate provider operation and never inferred from local revoke.
+
+An intake with a durable pending ciphertext but no receipt is a recoverable validation job, not an invisible orphan. Expired/revoked intake or unused receipt atomically sets credential REVOKED/EXPIRED and creates bounded purge work. A credential lacking its unique intake row is quarantined from resolution and reconciled by custody inventory using intake_id, never guessed ownership. Ciphertext purge occurs after24h for unused/failed intake; current active credential stays until rotate/disconnect/revoke. Minimal nonsecret intake/receipt/epoch tombstones remain37d and longer through unresolved effects/allowed restores. Purge cannot delete needed current credential or recreate a removed secret from backup.
+
+Restore closes custody resolution until current revocation/credential epochs, key-version availability and nonce counter high-water are verified. Restored ciphertext never resets nonce allocation. Missing key/nonce/revocation authority yields TEMPORARILY_UNAVAILABLE and no secret use. Lost response recovery is safe status read, not automatic second rotation or token re-entry. All custody schema fixtures/full regression are stage-B work; stage A defines storage/writers only.
+
+
+```sql
+CREATE UNIQUE INDEX custody_proof_binding_once ON custody_intake(proof_id);
+```
+
+Pre-I/O transaction locks proof and creates custody_intake.proof_id with proof_reservation_state COMMITTED and the real admission mutation_receipt_id, atomically binding proof LOCAL_MUTATION. Other intents are denied by the proof binding itself. Same intake may resume validation only while current proof/session/control/epoch remain valid. The pre-I/O transaction creates mutation_receipt and binds proof LOCAL_MUTATION before provider I/O. Final verified seal+ISSUED receipt rechecks the existing bound proof/receipt and current authority, leaving the admission binding COMMITTED without creating or consuming another proof binding. Failure/expiry/revoke sets TERMINATED with no usable receipt; retry requires a new authorized intent/proof if old authority expired. The committed proof binding survives process crash. Intake expiry/revoke may mark its workflow TERMINATED but cannot free or rebind the proof; lease loss never erases the admission receipt. Status read uses original_request_id or custody_receipt_id and requires same actor/audience/current visibility, not fresh proof; it does not consume one.
+
+Current stage/rotate accepts custody_receipt_id only. The prior secret_receipt_id name is historical and is not a supported current selector; bot identity is resolved from the verified receipt.
+
+
+```sql
+CREATE UNIQUE INDEX custody_intent_semantic_once ON custody_intake(tenant_id,actor_id,purpose,intent_id);
+CREATE UNIQUE INDEX custody_idempotency_once ON custody_intake(tenant_id,actor_id,idempotency_key);
+ALTER TABLE custody_intake ADD CONSTRAINT custody_purpose CHECK(purpose IN ('STAGE','ROTATE'));
+ALTER TABLE custody_intake ADD CONSTRAINT custody_state CHECK(state IN ('PENDING_VALIDATION','VERIFYING','VERIFIED','REJECTED','RETRYABLE_VALIDATION','EXPIRED','REVOKED'));
+ALTER TABLE custody_receipt ADD CONSTRAINT custody_receipt_state CHECK(state IN ('ISSUED','CONSUMED','EXPIRED','REVOKED'));
+ALTER TABLE sealed_credential ADD CONSTRAINT sealed_credential_state CHECK(state IN ('PENDING_VALIDATION','STAGED','ACTIVE','REVOKED','EXPIRED'));
+ALTER TABLE custody_intake ADD CONSTRAINT custody_control_revision CHECK(control_evidence_revision>0);
+ALTER TABLE sealed_credential ADD CONSTRAINT credential_version_positive CHECK(credential_version>0 AND wrapping_key_version>0);
+ALTER TABLE custody_receipt ADD CONSTRAINT custody_receipt_intake_fk FOREIGN KEY(intake_id) REFERENCES custody_intake(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE custody_receipt ADD CONSTRAINT custody_receipt_credential_fk FOREIGN KEY(credential_id) REFERENCES sealed_credential(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE sealed_credential ADD CONSTRAINT sealed_intake_fk FOREIGN KEY(intake_id) REFERENCES custody_intake(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE custody_intake ADD CONSTRAINT intake_credential_fk FOREIGN KEY(credential_id) REFERENCES sealed_credential(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE custody_intake ADD CONSTRAINT intake_receipt_fk FOREIGN KEY(receipt_id) REFERENCES custody_receipt(id) DEFERRABLE INITIALLY DEFERRED;
+```
+
+Worker and receipt-consume authority resolves intake.proof_id→StepUpProof.session_id and stored session/membership/binding epochs, then compares current authoritative epochs and control_evidence_id/revision. A changed/revoked control receipt or expired bound proof blocks validation publication/consume; receipt actor/audience alone never proves current authority. Intake admission mutation_receipt_id is persisted before I/O and is the sole LOCAL_MUTATION proof binding. Final validation is continuation of that admitted intent and rechecks its proof; it cannot rebind proof or create a second admission receipt.
+
+sealed_credential.expires_at is candidate expiry while PENDING_VALIDATION/STAGED. On authorized activation it becomes NULL, meaning lifetime controlled by current binding/credential epoch and explicit local revoke/rotation, never the300s receipt TTL. An ACTIVE row with explicit expiry still denies resolution at that deadline. Credential bytes remain encrypted in all states. MOD-03 role writes sealed store, worker calls custodian decrypt through the scoped material version only. Selected unused-ciphertext purge24h and tombstones37d are custody retention design values submitted to S4 for confirmation; current revoke/restore barriers always take precedence over purge schedule.
+
+proof_reservation_state is retained as a legacy field name for admission-binding workflow, not an unbound proof reservation. Current writes set COMMITTED in the pre-I/O transaction; TERMINATED records later failed/expired continuation. RESERVED is not emitted by this selected protocol. Final provider validation changes intake state only and does not consume proof twice.
+
+HMAC input_identity_version1 is canonical UTF-8 JSON with sorted keys and exact fields {input_identity_version:1,tenant_id,actor_id,audience,resource_id,binding_id,purpose,intent_id,expected_binding_version,expected_credential_epoch,token}. IDs/secret token bytes are preserved exactly after validated ASCII bounds; absent binding_id is explicitNULL. Exclude request_id,CSRF/proof references, lease and transport fields. HMAC-SHA256 uses dedicated configured mac_key_version, never AEAD key. Only HMAC and version persist, not preimage. Validation getMe worker has at most5attempts inside intake expiry and current bound proof validity. Timeout may enter RETRYABLE_VALIDATION; maxattempt/expiry/proofrevoke terminates without receipt. No indefinite retry or membershipUNKNOWN is produced.
+
+Status original_request_id maps to the persisted tenant/actor/audience request locator from T0; custody_receipt_id maps through its intake. Unknown/foreign locator returns neutral NOT_FOUND. Increment validation_attempts atomically with each leased validation start before network I/O; restart cannot reset the count. Initial public response may be PENDING_VALIDATION with intake_request_id/version and NULL receipt fields.
+
+```sql
+CREATE UNIQUE INDEX custody_request_locator ON custody_intake(tenant_id,actor_id,audience,original_request_id);
+```
+
+
+### CE-R1-16 selected topology and external journal fence
+
+The S3-selected stage-A topology is ONE PostgreSQL database with a restricted custody schema/role in that same transaction domain. custody_intake, sealed_credential, custody_receipt, mutation_receipt and proof metadata therefore participate in real local T0/T1 atomic publication. Ciphertext tables are unavailable to ordinary domain/tenant read roles; MOD-03 is their only storage port. Read-only mounted KEKs remain deployment inputs. S4 6d2d6ad separate-custody-DB proposal remains a topology reconciliation input. The two canonical Registry children are the chief-selected surface in place of proposed AD-BYOB-CUSTODY-1. This selection makes no distributed atomicity claim and does not copy the competing cross-store attach protocol into current S3 semantics.
+
+CUSTODY-LEDGER-1 is the independently current normative allocation/revocation authority outside snapshot SQL. The exact operational ReserveNonce port from operational-records CustodyReserveRequest accepts deployment_id,key_id,key_generation,store_generation,payload_id,expected_head_version,random96bit nonce candidate and server-derived SERVICE_POLICY authority for this admitted intake. Custodian atomically enforces unique(key_id,nonce) and unique(key_id,payload_id), appends NONCE_RESERVED and returns reservation_id/allocation_sequence/head/store generation plus signed receipt. Candidate collision retries only by obtaining a fresh custodian reservation, never by local SQL allocation.
+
+Custodian alone owns PRODUCT_DEK and performs Encrypt/Seal after current reservation/generation/fence recheck; no KEK/DEK bytes leave it. Mounted KEK is WRAP_ONLY and never encrypts a token. sealed_credential.product_key_id/key_generation/material_version identify the active PRODUCT_DEK material through trusted resolver; legacy wrapping_key_version maps that immutable product material version, not mounted KEK. payload_id is credential.id plus credential_version encoded as canonical bounded opaque encryption identity; every reseal uses a new credential_version/payload_id and external reservation. external_reservation_id/allocation_sequence/store_generation persist the returned exact allocation. aead_nonce is the external random96 candidate accepted for that reservation.
+
+custody_nonce_counter is only the local signed-head projection: id is the stable external deployment-head record reference (not its changing revision), next_counter means allocation_highwatermark, nonce_prefix is non-authoritative display metadata and cannot construct a nonce. External ReserveNonce/Encrypt/Seal occur outside local SQL. AEAD AAD binds tenant_id,resource_id,intake_id,purpose,bot_id nullable,credential_version,payload_id,product_key_id,key_generation,store_generation and external_reservation_id. SQL T0/T1 publishes only ciphertext already SEALED under that exact external reservation and stores its references atomically with local metadata/receipt. A seal followed by SQL failure is an inaccessible orphan whose reservation remains burned. No SQL rollback can undo journal allocation.
+
+Every publication/consume/resolution verifies current external head, allocation sequence, seal status and exact key/payload/generation/ciphertext digest. A retired/fenced/unsealed reservation denies use even if local ciphertext exists. Restore compares independently current head allocation_highwatermark and all retained reservation segments before reopening; local projection may advance to verified external state but never authorize missing or above-head allocations. New store generation cannot encrypt using an old product key. Missing descriptor/key/material/journal closes readiness. External journal retains through key/ciphertext/backup/unresolved horizons. The selected same-PG restricted application ciphertext schema does not merge the independently current operational custodian ledger into its SQL transaction or claim distributed atomicity.
+
+No application SQL lock is held across ReserveNonce/Encrypt/Seal or getMe I/O. T0 first validates authority in a short read transaction, obtains external sealed candidate, then rechecks authority in the atomic local admission transaction. If concurrent revoke wins, local admission fails and the already-sealed external allocation is burned/orphaned with no receipt. T1 uses the same prepare-outside/recheck-and-publish pattern.

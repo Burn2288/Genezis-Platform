@@ -348,12 +348,13 @@
         "purpose": {
           "enum": [
             "SECRET",
-            "BACKUP"
+            "BACKUP",
+            "KEY_WRAP"
           ]
         },
         "secret_ref": {
           "type": "string",
-          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          "pattern": "^(?:file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*|custody-key:[A-Za-z0-9_-]{1,128}:[1-9][0-9]*)$"
         },
         "status": {
           "enum": [
@@ -366,6 +367,12 @@
           "type": "string",
           "format": "date-time",
           "pattern": "Z$"
+        },
+        "key_role": {
+          "enum": [
+            "WRAP_ONLY",
+            "PRODUCT_DEK"
+          ]
         }
       },
       "required": [
@@ -376,7 +383,42 @@
         "purpose",
         "secret_ref",
         "status",
-        "created_at"
+        "created_at",
+        "key_role"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key_role": {
+                "const": "WRAP_ONLY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "purpose": {
+                "const": "KEY_WRAP"
+              },
+              "secret_ref": {
+                "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "SECRET",
+                  "BACKUP"
+                ]
+              },
+              "secret_ref": {
+                "pattern": "^custody-key:[A-Za-z0-9_-]{1,128}:[1-9][0-9]*$"
+              }
+            }
+          }
+        }
       ]
     },
     "NonceAllocation": {
@@ -479,6 +521,1073 @@
         "finished_at",
         "status"
       ]
+    },
+    "DbSourceDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "DbSourceDescriptor"
+        },
+        "descriptor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "INSTALLER",
+            "MAINTENANCE"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "database_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "database_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "credential_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "custody_db_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "permission_profile": {
+          "enum": [
+            "INSTALL_PHASE0",
+            "MAINTENANCE_MIGRATE"
+          ]
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "record_type",
+        "descriptor_id",
+        "kind",
+        "version",
+        "deployment_id",
+        "database_instance_id",
+        "database_name",
+        "credential_ref",
+        "custody_db_ref",
+        "permission_profile",
+        "issued_at",
+        "expires_at",
+        "issuer_id",
+        "key_id",
+        "signature"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "INSTALLER"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "permission_profile": {
+                "const": "INSTALL_PHASE0"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "permission_profile": {
+                "const": "MAINTENANCE_MIGRATE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CustodyHead": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "CustodyHead"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "max_key_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "store_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_retired_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "allocation_highwatermark": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "last_sequence",
+        "last_hash",
+        "max_key_generation",
+        "store_generation",
+        "min_retired_generation",
+        "updated_at",
+        "allocation_highwatermark"
+      ]
+    },
+    "CustodyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "CustodyEntry"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_head_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event": {
+          "enum": [
+            "ACTIVATE_KEY",
+            "RETIRE_KEY",
+            "REVOKE_KEY",
+            "RESTORE_FENCE",
+            "CHECKPOINT",
+            "NONCE_RESERVED",
+            "PREPARE_KEY"
+          ]
+        },
+        "key_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "store_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entry_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "writer_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "reservation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "allocation_sequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "authority_kind": {
+          "enum": [
+            "OP_CASE",
+            "SERVICE_POLICY"
+          ]
+        },
+        "service_policy_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "service_policy_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "source_operation_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_role": {
+          "enum": [
+            "WRAP_ONLY",
+            "PRODUCT_DEK"
+          ]
+        },
+        "material_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "sequence",
+        "expected_head_version",
+        "event",
+        "key_id",
+        "key_generation",
+        "store_generation",
+        "previous_hash",
+        "entry_hash",
+        "occurred_at",
+        "case_id",
+        "writer_ref",
+        "signature",
+        "reservation_id",
+        "allocation_sequence",
+        "authority_kind",
+        "service_policy_id",
+        "service_policy_revision",
+        "source_operation_ref",
+        "key_role",
+        "material_version"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "NONCE_RESERVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reservation_id": {
+                "type": "string"
+              },
+              "allocation_sequence": {
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reservation_id": {
+                "type": "null"
+              },
+              "allocation_sequence": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authority_kind": {
+                "const": "OP_CASE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "service_policy_id": {
+                "type": "null"
+              },
+              "service_policy_revision": {
+                "type": "null"
+              },
+              "source_operation_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "case_id": {
+                "type": "null"
+              },
+              "service_policy_id": {
+                "type": "string"
+              },
+              "service_policy_revision": {
+                "type": "integer"
+              },
+              "source_operation_ref": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "ACTIVATE_KEY"
+              },
+              "key_role": {
+                "const": "PRODUCT_DEK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "material_version": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CustodyCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "CustodyCheckpoint"
+        },
+        "checkpoint_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "head_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "store_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_key_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_retired_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "referenced_key_ids": {
+          "type": "array",
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "allocation_highwatermark": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "record_type",
+        "checkpoint_id",
+        "deployment_id",
+        "sequence",
+        "head_hash",
+        "store_generation",
+        "max_key_generation",
+        "min_retired_generation",
+        "referenced_key_ids",
+        "created_at",
+        "issuer_id",
+        "key_id",
+        "signature",
+        "allocation_highwatermark"
+      ]
+    },
+    "ExternalNonceReservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ExternalNonceReservation"
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "store_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nonce_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "payload_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "allocation_sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "RESERVED",
+            "SEALED",
+            "ABANDONED",
+            "FENCED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "ciphertext_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "key_role": {
+          "enum": [
+            "WRAP_ONLY",
+            "PRODUCT_DEK"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "KEY_WRAP",
+            "SECRET",
+            "BACKUP"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "reservation_id",
+        "deployment_id",
+        "key_id",
+        "key_generation",
+        "store_generation",
+        "nonce_hex",
+        "payload_id",
+        "allocation_sequence",
+        "status",
+        "created_at",
+        "ciphertext_digest",
+        "key_role",
+        "purpose"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key_role": {
+                "const": "WRAP_ONLY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "purpose": {
+                "const": "KEY_WRAP"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "SECRET",
+                  "BACKUP"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CustodyConnectionDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "CustodyConnectionDescriptor"
+        },
+        "descriptor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "custody_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tls_server_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253
+        },
+        "credential_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "role_profile": {
+          "const": "CUSTODIAN_RUNTIME"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "kek_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kek_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kek_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "kek_role": {
+          "const": "WRAP_ONLY"
+        },
+        "dedup_hmac_key_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "dedup_key_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_type",
+        "descriptor_id",
+        "version",
+        "deployment_id",
+        "custody_instance_id",
+        "tls_server_name",
+        "credential_ref",
+        "role_profile",
+        "issued_at",
+        "expires_at",
+        "issuer_id",
+        "key_id",
+        "signature",
+        "kek_id",
+        "kek_version",
+        "kek_ref",
+        "kek_role",
+        "dedup_hmac_key_ref",
+        "dedup_key_version"
+      ]
+    },
+    "CustodyAuthority": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "case_id",
+            "approval_receipt_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "OP_CASE"
+            },
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "approval_receipt_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "deployment_policy_id",
+            "revision",
+            "allowed_purpose",
+            "source_operation_ref"
+          ],
+          "properties": {
+            "kind": {
+              "const": "SERVICE_POLICY"
+            },
+            "deployment_policy_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "allowed_purpose": {
+              "enum": [
+                "SECRET",
+                "BACKUP",
+                "KEY_WRAP"
+              ]
+            },
+            "source_operation_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      ]
+    },
+    "CustodyReserveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment_id",
+        "key_id",
+        "key_generation",
+        "store_generation",
+        "payload_id",
+        "expected_head_version",
+        "nonce_hex",
+        "authority",
+        "key_role",
+        "purpose"
+      ],
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "store_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_head_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "nonce_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "authority": {
+          "$ref": "#/$defs/CustodyAuthority"
+        },
+        "key_role": {
+          "enum": [
+            "WRAP_ONLY",
+            "PRODUCT_DEK"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "KEY_WRAP",
+            "SECRET",
+            "BACKUP"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key_role": {
+                "const": "WRAP_ONLY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "purpose": {
+                "const": "KEY_WRAP"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "SECRET",
+                  "BACKUP"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "WrappedKeyMaterial": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "WrappedKeyMaterial"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "material_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "purpose": {
+          "enum": [
+            "SECRET",
+            "BACKUP"
+          ]
+        },
+        "kek_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kek_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nonce_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "wrapped_dek": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{64}$"
+        },
+        "aad_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ciphertext_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "SEALED",
+            "RETIRED",
+            "REVOKED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "key_id",
+        "material_version",
+        "deployment_id",
+        "key_generation",
+        "purpose",
+        "kek_id",
+        "kek_version",
+        "reservation_id",
+        "nonce_hex",
+        "wrapped_dek",
+        "aad_digest",
+        "ciphertext_digest",
+        "status",
+        "created_at"
+      ]
+    },
+    "CustodyReserveResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "allocation_sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "head_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "store_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "receipt_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "reservation_id",
+        "allocation_sequence",
+        "head_version",
+        "store_generation",
+        "receipt_hash",
+        "signature"
+      ]
+    },
+    "CustodyError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "CUSTODY_CAS_CONFLICT",
+            "CUSTODY_CAPACITY",
+            "AUTHORITY_DENIED",
+            "GENERATION_FENCED",
+            "KEY_UNAVAILABLE",
+            "INVALID_REQUEST",
+            "TEMPORARILY_UNAVAILABLE"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ]
     }
   },
   "oneOf": [
@@ -508,6 +1617,27 @@
     },
     {
       "$ref": "#/$defs/SchemaMigration"
+    },
+    {
+      "$ref": "#/$defs/DbSourceDescriptor"
+    },
+    {
+      "$ref": "#/$defs/CustodyHead"
+    },
+    {
+      "$ref": "#/$defs/CustodyEntry"
+    },
+    {
+      "$ref": "#/$defs/CustodyCheckpoint"
+    },
+    {
+      "$ref": "#/$defs/ExternalNonceReservation"
+    },
+    {
+      "$ref": "#/$defs/CustodyConnectionDescriptor"
+    },
+    {
+      "$ref": "#/$defs/WrappedKeyMaterial"
     }
   ]
 }
