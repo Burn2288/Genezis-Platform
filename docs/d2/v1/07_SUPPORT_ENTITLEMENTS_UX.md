@@ -22,22 +22,23 @@ D2 · UX-контракты Stream 2 · кандидат на интеграци
 
 | Child ID v1 (PROPOSED) | Вход/предусловие | Роль, результат и ожидаемая ошибка |
 | --- | --- | --- |
-| CR-11.ticket.list.v1 ListTickets | `view: OWN/QUEUE`, `communityRef`, `stateFilter?`, `kind?`, `assigneeFilter?` только QUEUE, `cursor?`, `limit?`. Порядок по убыванию `updatedAt, ticketRef`; сортировка в пределах серверной проекции списка. | Заявитель/участник — OWN; сотрудник с TicketReadScoped — разрешённая QUEUE. `items[]` и `nextCursor?`, каждый item содержит только допустимые ему поля. Недопустимый фильтр → ошибка поля. Неавторизованная очередь не возвращает count или список. |
-| CR-11.ticket.read.v1 GetTicket | `ticketRef`. | Автор либо допустимая роль очереди. `ticketRef, displayRef, version, kind, state, createdAt, updatedAt, allowedActions[]`; `participantOutcome?`, `assigneeLabel?` только для команды, допустимый `operationStatusRef?`. Ссылки не дают права самостоятельного чтения. Скрытое и отсутствующее → одинаковый `NOT_FOUND`. |
-| CR-11.ticket.create.v1 CreateTicket | `communityRef, kind, body`, `restrictionRef?` обязательно только при APPEAL, `topicResourceRef?` при допустимом локальном маршруте. Ключ мутации обязателен. | TicketCreateOwn/AppealCreate; actor, subject и tenant определяются сервером. Создаёт OPEN и первое сообщение. Действующие APPEAL к одной собственной мере в одном scope дедуплицируются по кандидату правила. При недопустимой ссылке скрывает существование меры. |
-| CR-11.ticket.assign.v1 AssignTicket | `ticketRef, expectedVersion, assigneeRef, reasonCode`. OPEN/ASSIGNED/IN_REVIEW. | TicketAssignScoped. Scope и свежие полномочия кандидата проверяются повторно при commit. OPEN становится ASSIGNED. Текущее рассмотрение остаётся IN_REVIEW при переназначении. Непригодный кандидат → `ASSIGNEE_NOT_ELIGIBLE` после проверки видимости. |
-| CR-11.ticket.reply.v1 ReplyTicket | `ticketRef, expectedVersion, body`. OPEN/ASSIGNED/IN_REVIEW. | Автор либо scoped сотрудник с TicketReply; для сотрудника действует проверка назначения или полномочия supervisor. Только участнику видимые ответы; отдельная служебная заметка не входит в candidate. Добавляет сообщение, возвращает `messageRef` и текущую версию обращения. Закрытый/завершённый → `INVALID_STATE` с допустимым способом продолжения. |
-| CR-11.ticket.start_review.v1 StartTicketReview | `ticketRef, expectedVersion`. ASSIGNED. | Назначенный сотрудник с TicketReviewScoped либо supervisor с эквивалентным правом. Сохраняет IN_REVIEW и аудит. Утрата права или назначения → безопасный отказ. |
-| CR-11.ticket.resolve.v1 ResolveTicket | `ticketRef, expectedVersion, participantReason, outcome`. IN_REVIEW. Outcome — тег `ANSWERED` для HELP/COMPLAINT либо `UPHELD/MODIFY/REVOKE` для APPEAL. Для MODIFY/REVOKE обязательны ожидаемая версия меры и разрешённое намерение модерации в каноническом контракте. | TicketResolveScoped плюс необходимые moderation capability и assurance, если затрагивается мера. Решение возвращает RESOLVED и ссылку на видимый outcome. Устаревшая версия меры блокирует решение. Внешнее состояние показывается отдельно от результата рассмотрения. |
-| CR-11.ticket.close.v1 CloseTicket | `ticketRef, expectedVersion`. RESOLVED, доступен пользовательский итог. | TicketCloseScoped. CLOSED; успешное закрытие не зависит от доставки Telegram-уведомления. Порядок самостоятельного закрытия автором требует отдельного продуктового подтверждения. |
-| CR-11.ticket.reopen.v1 ReopenTicket | `ticketRef, expectedVersion, body`. CLOSED, хранение ещё действует. | Автор или scoped supervisor в разрешённое политикой окно. Создаёт новую ревизию OPEN, сохраняет прежний итог и цепочку. Открытие не возвращает снятую меру и не отзывает принятую. По истечении окна при доступности UI предлагает новое обращение. |
-| CR-11.ticket.escalate.v1 EscalateTicket | `ticketRef, expectedVersion, targetQueueRef, reasonCode`. OPEN/ASSIGNED/IN_REVIEW. | TicketEscalateScoped. Только допустимая очередь текущего tenant и доступного scope. Новая очередь, OPEN и без назначения. Для обращения к OP — отдельный минимизированный case, без автоматической передачи tenant-содержимого или JIT. |
-| CR-11.ticket.link_diagnostic.v1 LinkTicketDiagnostic | `ticketRef, expectedVersion, operationRef`. OPEN/ASSIGNED/IN_REVIEW. | TicketLinkEvidence и актуальный доступ к разрешённой redacted проекции в scope кейса. Добавляет ссылку, операция и сырые данные не копируются. При чтении проверяется право на проекцию, при отзыве ссылка не даёт содержимое. |
-| CR-11.ticket.list_messages.v1 ListTicketMessages | `ticketRef, cursor?, limit?`. Порядок по фиксированной последовательности сообщения; стабильный курсор. | Те же scope и actor проверки, что для карточки. `items[]{messageRef, speakerKind, displayText, createdAt}, nextCursor?`; идентификаторы других участников или сотрудника раскрываются только по утверждённой политике. Повтор чтения безопасен и не считается ответом. |
-| CR-11.ticket.list_assignees.v1 ListTicketAssignees | `ticketRef, cursor?, limit?`. | TicketAssignScoped. Возвращает локальные candidate refs и разрешённые отображаемые имена, только пока кандидат имеет право на соответствующую очередь. Проверка при назначении обязательна. |
-| CR-11.ticket.get_availability.v1 GetSupportAvailability | `communityRef`, субъект допускается к поддержке через проверенный маршрут. | `policyVersion, timeZone?, windowState: OPEN/CLOSED/UNAVAILABLE, nextWindowStart?`, отображаемый режим поддержки. Режим суток берётся из серверной политики, по умолчанию отсутствующие параметры не превращаются в 24/7. |
-| CR-10 · GetOperationStatus | `operationRef` из разрешённой проекции обращения, либо самостоятельный разрешённый выбор. | Повторная проверка права на состояние операции. Последнее наблюдение, время, безопасный код причины, разрешённое следующее действие. `UNKNOWN` внешней операции сохраняется до сверки. |
-| CR-14 · существующее семейство OP/JIT | Case selector, purpose, scope, проверка отдельной identity и phishing-resistant MFA, approval по AUTH-01. Точные дочерние ID из реестра Auth. | Лишь серверный scoped grant на конкретные диагностические чтения. Проверки действительности case/expiry/revoke и обязательный audit на каждое чтение. Ошибка проверки, срока или audit закрывает доступ. |
+| Operation | Canonical request input | Result fields and semantics |
+|---|---|---|
+| CR-11.ticket.create.v1 | {"type":"object","properties":{"community_id":{"type":"string","minLength":1,"maxLength":128},"kind":{"type":"string","enum":["HELP","COMPLAINT","APPEAL"]},"body":{"type":"string","minLength":1,"maxLength":4000},"restriction_id":{"type":"string","minLength":1,"maxLength":128},"topic_resource_id":{"type":"string","minLength":1,"maxLength":128}},"required":["community_id","kind","body"],"additionalProperties":false,"allOf":[{"if":{"properties":{"kind":{"const":"APPEAL"}}},"then":{"required":["restriction_id"]},"else":{"not":{"required":["restriction_id"]}}}]} | Create OPEN plus initial protected message atomically. APPEAL requires restriction_id for own visible measure, HELP/COMPLAINT forbid restriction_id. At most one active own appeal per restriction episode, return existing permitted reference. No extra ticket fields copied to audit. |
+| CR-11.ticket.assign.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"assignee_id":{"type":"string","minLength":1,"maxLength":128},"reason_code":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id","assignee_id","reason_code"],"additionalProperties":false} | Assignment requires assignee within tenant. Applicant replies only own ticket. Closing appeal never silently lifts sanction; separate authorized command required. |
+| CR-11.ticket.reply.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"body":{"type":"string","minLength":1,"maxLength":4000}},"required":["ticket_id","body"],"additionalProperties":false} | Assignment requires assignee within tenant. Applicant replies only own ticket. Closing appeal never silently lifts sanction; separate authorized command required. |
+| CR-11.ticket.close.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id"],"additionalProperties":false} | Close resolved ticket with visible outcome. Telegram notification delivery does not gate local closure; CLOSED retains read rights per retention. |
+| CR-11.ticket.reopen.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"body":{"type":"string","minLength":1,"maxLength":4000}},"required":["ticket_id","body"],"additionalProperties":false} | Reopen by author or scoped supervisor with message; preserve prior outcome, never restores or withdraws sanction automatically. |
+| CR-11.ticket.read.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id"],"additionalProperties":false} | Own or assigned scoped queue; redacted diagnostics require independent diagnostic right. |
+| CR-11.ticket.list.v1 | {"type":"object","properties":{"view":{"type":"string","enum":["OWN","QUEUE"]},"community_id":{"type":"string","minLength":1,"maxLength":128},"state_filter":{"type":"string","enum":["OPEN","ASSIGNED","IN_REVIEW","RESOLVED","CLOSED"]},"kind":{"type":"string","enum":["HELP","COMPLAINT","APPEAL"]},"assignee_id":{"type":"string","minLength":1,"maxLength":128},"page":{"$ref":"common.schema.json#/$defs/Page"}},"required":["view","community_id"],"additionalProperties":false} | Own or assigned scoped queue; redacted diagnostics require independent diagnostic right. |
+| CR-11.ticket.start_review.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id"],"additionalProperties":false} | Only assignee with current reviewer right or scoped supervisor. Same actor cannot gain broader moderation authority from review status. |
+| CR-11.ticket.resolve.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"participant_reason":{"type":"string","minLength":1,"maxLength":500},"outcome":{"type":"string","enum":["ANSWERED","UPHELD","MODIFY","REVOKE"]},"restriction_id":{"type":"string","minLength":1,"maxLength":128},"restriction_version":{"type":"integer","minimum":1},"moderation_intent_id":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id","participant_reason","outcome"],"additionalProperties":false,"allOf":[{"if":{"properties":{"outcome":{"enum":["MODIFY","REVOKE"]}}},"then":{"required":["restriction_id","restriction_version","moderation_intent_id"]}}]} | HELP/COMPLAINT requires ANSWERED. APPEAL UPHELD does not mutate restriction; MODIFY/REVOKE require restriction_id/version and server-validated moderation intent, separate capability/proof where applicable. Restriction CAS conflict aborts whole local decision; external effect separately UNKNOWN. Never direct write foreign module. |
+| CR-11.ticket.escalate.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"target_queue_id":{"type":"string","minLength":1,"maxLength":128},"reason_code":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id","target_queue_id","reason_code"],"additionalProperties":false} | Target queue same tenant and allowed scope; OP case separate minimized record without tenant content or automatic JIT. |
+| CR-11.ticket.link_diagnostic.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"operation_id":{"type":"string","minLength":1,"maxLength":128}},"required":["ticket_id","operation_id"],"additionalProperties":false} | Check current diagnostic projection access independently at link and every dereference. Store pointer only; no raw payload copy. |
+| CR-11.ticket.list_messages.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"page":{"$ref":"common.schema.json#/$defs/Page"}},"required":["ticket_id"],"additionalProperties":false} | Stable keyset by message sequence; server visibility filter hides staff identities per policy. |
+| CR-11.ticket.list_assignees.v1 | {"type":"object","properties":{"ticket_id":{"type":"string","minLength":1,"maxLength":128},"page":{"$ref":"common.schema.json#/$defs/Page"}},"required":["ticket_id"],"additionalProperties":false} | Candidate must have current queue rights. Assignment rechecks eligibility at commit. |
+| CR-11.ticket.get_availability.v1 | {"type":"object","properties":{"community_id":{"type":"string","minLength":1,"maxLength":128}},"required":["community_id"],"additionalProperties":false} | Unknown schedule returns UNAVAILABLE and null next window. Daytime only, next window never promises answer deadline. |
+
 
 `allowedActions[]` — подсказки из разрешённой проекции с известной версией. Сервер заново выводит actor, tenant, community, resource и audience из проверенной сессии, маршрута и записи. Capability-шаблон соотносится с канонической матрицей по смыслу, без доверия клиентскому полю роли. OP reading идёт через отдельный порт JIT и audit и возвращает минимальную проекцию. Сотрудник сообщества видит обращение, назначение и доказательства только в назначенном scope. Неавторизованное чтение по произвольному ID не раскрывает наличие объекта. `FORBIDDEN` допустим для отказа в действии над уже видимым объектом. Классы `TEMPORARILY_UNAVAILABLE`, `VERSION_CONFLICT`, `INVALID_STATE`, `NOT_FOUND`, `FORBIDDEN`, `IDEMPOTENCY_CONFLICT` являются входами в общий реестр ошибок.
 
@@ -121,13 +122,12 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
 - Q-17/новый freemium choice — согласовать обязательный базовый каталог, разрешённые расширения, лимиты, порядок снижения и роль change-plan с Stream 1 и владельцем. Платежи, цена и провайдер остаются отдельным решением. X-12 использует только синтетические параметры для проверки UX-состояний.
 - Stream 3/4 должны согласовать дочерние операции CR-11, точные поля/errors/events, JIT case API/права, атомарную границу Support/Moderation и поведение при части операции, квоты/очередность, locale preference IDs. Без точной схемы примеры являются семантическими векторами; проверки handler, runtime и live Telegram имеют статус NOT_RUN.
 
+
 ## Канонические wire-примеры W3
 
-Следующие примеры заменяют локальные имена полей прежнего walkthrough на wire-конверт опубликованного Core. Семантический этап review/resolution остаётся предметом согласования с новым срезом.
+Источник S3 9720ae525083b09fd1fd00689d11ae1c5ed2f861. Поля таблицы выше и wire-примеры заменяют прежние локальные обозначения walkthrough. Полные result/error схемы закреплены в UX_ACTIONS.csv.
 
 ### CR-11.ticket.create.v1
-
-Запрос
 
 ```json
 {
@@ -136,16 +136,14 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
     "tenant_id": "demo_tenant_id"
   },
   "input": {
-    "category": "SUPPORT",
-    "message": "demo_message",
-    "related_id": "demo_related_id"
+    "community_id": "demo_community_id",
+    "kind": "HELP",
+    "body": "demo_body"
   },
   "idempotency_key": "demo_idempotency_key",
   "expected_version": 1
 }
 ```
-
-Результат
 
 ```json
 {
@@ -161,8 +159,6 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
 
 ### CR-11.ticket.assign.v1
 
-Запрос
-
 ```json
 {
   "request_id": "demo_request_id",
@@ -171,14 +167,13 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
   },
   "input": {
     "ticket_id": "demo_ticket_id",
-    "assignee_selector": "demo_assignee_selector"
+    "assignee_id": "demo_assignee_id",
+    "reason_code": "demo_reason_code"
   },
   "idempotency_key": "demo_idempotency_key",
   "expected_version": 1
 }
 ```
-
-Результат
 
 ```json
 {
@@ -194,8 +189,6 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
 
 ### CR-11.ticket.reply.v1
 
-Запрос
-
 ```json
 {
   "request_id": "demo_request_id",
@@ -204,20 +197,19 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
   },
   "input": {
     "ticket_id": "demo_ticket_id",
-    "message": "demo_message"
+    "body": "demo_body"
   },
   "idempotency_key": "demo_idempotency_key",
   "expected_version": 1
 }
 ```
 
-Результат
-
 ```json
 {
   "request_id": "demo_request_id",
   "result": {
     "ticket_id": "demo_ticket_id",
+    "message_id": "demo_message_id",
     "version": 1,
     "state": "OPEN"
   },
@@ -227,7 +219,33 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
 
 ### CR-11.ticket.close.v1
 
-Запрос
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "CLOSED"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.reopen.v1
 
 ```json
 {
@@ -237,14 +255,12 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
   },
   "input": {
     "ticket_id": "demo_ticket_id",
-    "resolution": "demo_resolution"
+    "body": "demo_body"
   },
   "idempotency_key": "demo_idempotency_key",
   "expected_version": 1
 }
 ```
-
-Результат
 
 ```json
 {
@@ -258,9 +274,94 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
 }
 ```
 
-### CR-11.ticket.reopen.v1
+### CR-11.ticket.read.v1
 
-Запрос
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id"
+  }
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "display_ref": "demo_display_ref",
+    "version": 1,
+    "kind": "HELP",
+    "state": "OPEN",
+    "created_at": "2026-11-28T00:00:00Z",
+    "updated_at": "2026-11-28T00:00:00Z",
+    "allowed_actions": [],
+    "participant_outcome": null,
+    "operation_id": null
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.list.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "view": "OWN",
+    "community_id": "demo_community_id"
+  }
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "items": [],
+    "next_cursor": null
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.start_review.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "IN_REVIEW"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.resolve.v1
 
 ```json
 {
@@ -270,14 +371,44 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
   },
   "input": {
     "ticket_id": "demo_ticket_id",
-    "reason": "demo_reason"
+    "participant_reason": "demo_participant_reason",
+    "outcome": "ANSWERED"
   },
   "idempotency_key": "demo_idempotency_key",
   "expected_version": 1
 }
 ```
 
-Результат
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "RESOLVED",
+    "operation_id": null
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.escalate.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id",
+    "target_queue_id": "demo_target_queue_id",
+    "reason_code": "demo_reason_code"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
 
 ```json
 {
@@ -286,6 +417,112 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
     "ticket_id": "demo_ticket_id",
     "version": 1,
     "state": "OPEN"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.link_diagnostic.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id",
+    "operation_id": "demo_operation_id"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "link_id": "demo_link_id"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.list_messages.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id"
+  }
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "items": [],
+    "next_cursor": null
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.list_assignees.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id"
+  }
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "items": [],
+    "next_cursor": null
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.get_availability.v1
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "community_id": "demo_community_id"
+  }
+}
+```
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "policy_version": 1,
+    "time_zone": null,
+    "window_state": "OPEN",
+    "next_window_start": "2026-11-28T00:00:00Z"
   },
   "correlation_id": "demo_correlation_id"
 }

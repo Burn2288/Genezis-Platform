@@ -11,3 +11,9 @@ Reviewed Stream 1 9dc96ccdf3ce7e74eb894c0a18357edf6d889461, initial UX 4854aac89
 | S2-W3-05 P2 · catalog gaps beyond named operations | Entitlement/preferences/form analytics local aliases require explicit migration to published operations and full error/state mapping. Child IDs alone do not settle candidate numeric/visibility policies. | Open integration |
 
 Checks performed: parsed canonical COMMAND_CATALOG and all 42 referenced JSON schemas; checked operation membership and exact schema extraction. Product semantic execution remains NOT_RUN. No children launched for this W3 pass. Previous two D2 children completed.
+
+## Closure against S3 9720ae525083b09fd1fd00689d11ae1c5ed2f861
+
+S2-W3-02 resolved: all seven ticket operations now exist and all 49 UX actions resolve. S2-W3-03 resolved: §07 canonical operation table consumes the new review/resolve lifecycle and semantics, including restriction CAS and separate external UNKNOWN. S2-W3-04 resolved for ticket examples: all 14 ticket operations have request/result examples copied from the exact canonical catalog, 28 fixtures validated against JSON Schema 2020-12 and local common references. Exact typed inputs replace local field aliases in the ticket action table. General non-ticket candidate examples still require integration review. S2-W3-05 remains broader integration work outside these seven gaps.
+
+All schema URLs and embedded definitions in UX_ACTIONS.csv now target this new S3 SHA. Changes are confined to Stream 2 documents. No new children launched. Runtime semantic scenarios remain NOT_RUN.
