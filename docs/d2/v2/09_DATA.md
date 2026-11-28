@@ -185,9 +185,9 @@ CREATE TABLE step_up_proof (
  expires_at timestamptz NOT NULL,
  state text NOT NULL,
  actor_id varchar(128) NOT NULL CHECK(actor_id IS NULL OR length(actor_id) BETWEEN 1 AND 128),
- membership_epoch bigint NOT NULL,
+ membership_epoch bigint,
  session_epoch bigint NOT NULL,
- binding_epoch bigint NOT NULL,
+ binding_epoch bigint,
  target_command text NOT NULL,
  target_scope jsonb NOT NULL,
  target_version bigint NOT NULL,
@@ -440,12 +440,15 @@ CREATE TABLE idempotency_record (
  tenant_id varchar(128) CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  actor_id varchar(128) NOT NULL CHECK(actor_id IS NULL OR length(actor_id) BETWEEN 1 AND 128),
  command_id text NOT NULL,
- target_key text NOT NULL,
+ target_key text,
  client_key text NOT NULL,
  payload_digest text NOT NULL,
  result jsonb,
  expires_at timestamptz NOT NULL,
- state text NOT NULL
+ state text NOT NULL,
+ scope_kind text NOT NULL,
+ global_owner_id varchar(128),
+ contract_version bigint NOT NULL CHECK(contract_version>0)
 );
 
 CREATE TABLE operation (
@@ -1585,7 +1588,7 @@ ALTER TABLE flood_observation ADD CONSTRAINT flood_observation_resource_id_fk FO
 ALTER TABLE flood_window ADD CONSTRAINT flood_window_resource_id_fk FOREIGN KEY (tenant_id,resource_id) REFERENCES resource(tenant_id,id) DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE notification_suppression ADD CONSTRAINT notification_suppression_community_id_fk FOREIGN KEY (tenant_id,community_id) REFERENCES community(tenant_id,id) DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE notification_suppression ADD CONSTRAINT notification_suppression_operation_id_fk FOREIGN KEY (tenant_id,operation_id) REFERENCES operation(tenant_id,id) DEFERRABLE INITIALLY DEFERRED;
-CREATE UNIQUE INDEX consumer_once ON consumer_application(tenant_id,consumer_id,event_id);
+CREATE UNIQUE INDEX consumer_once ON consumer_application(scope_kind,COALESCE(tenant_id,''),COALESCE(global_owner_id,''),consumer_id,event_id);
 CREATE UNIQUE INDEX evaluation_once ON rule_evaluation(tenant_id,rule_version_id,event_id,mode);
 CREATE UNIQUE INDEX reservation_once ON evaluation_reservation(tenant_id,evaluation_id);
 CREATE UNIQUE INDEX evaluation_plan_once ON evaluation_plan(tenant_id,evaluation_id);
@@ -1684,7 +1687,7 @@ community.description is bounded localized display text selected by protected ow
 
 ### S5-R1-03 reminder producer
 
-onboarding_reminder unique key is tenant/resource/subject/membership/entry_generation/policy_revision. Admission freezes current episode and policy after trusted membership observation and route eligibility. next_due_at starts admission time+3600seconds; deadline is minimum of draft expiry, episode expiry and policy reminder cutoff. Due worker leases through owned scheduler, rereads current unfinished episode/rights/policy and deadline. It atomically admits one reminder Operation/outbox under effect_key reminder:{membership}:{generation}:{resource}:{policy_revision}:{UTC_day}, advances last_admitted_at and next_due_at by24h, and commits receipt. No DM permission means no send; use reachable Home instruction and preserve safe reason. UNKNOWN delivery retains suppression. Completion/leave/revoke/expired deadline cancels unsent reminders; no historical replay sends expired reminders. No blocked-message-attempt event is invented.
+onboarding_reminder unique key is tenant/resource/subject/membership/entry_generation/policy_revision. Admission freezes current episode and policy after trusted membership observation and route eligibility. next_due_at starts admission time+3600seconds; deadline is frozen onboarding_reminder.created_at+86400seconds; the worker separately checks current draft expiry and current membership/policy validity. Due worker leases through owned scheduler, rereads current unfinished episode/rights/policy and deadline. It atomically admits one reminder Operation/outbox under effect_key reminder:{membership}:{generation}:{resource}:{policy_revision}:{UTC_day}, advances last_admitted_at and next_due_at by24h, and commits receipt. No DM permission means no send; use reachable Home instruction and preserve safe reason. UNKNOWN delivery retains suppression. Completion/leave/revoke/expired deadline cancels unsent reminders; no historical replay sends expired reminders. No blocked-message-attempt event is invented.
 
 ### S5-R1-05 bounded manual newcomer/raid protection
 
@@ -1763,11 +1766,11 @@ CREATE UNIQUE INDEX automation_minute_once ON automation_window(tenant_id,scope_
 
 The selected current order is: lock TENANT AutomationWindow→RESOURCE AutomationWindow→CausalRoot→RuleEvaluation/Reservation, then plan/item rows in stable IDs. E1 records each reservation's original minute through its creation timestamp UTC floor and the exact persisted automation window rows; a later-minute completion settles those original rows, never new-minute capacity. Resource ceiling100intents/1000000units per UTCminute; tenant1000intents/10000000units. Root compute100000, per-evaluation upper10000, root8intents/32events. E1 checks all compute capacities then commits upper holds before interpreter. Insufficient capacity writes STOPPED evaluation with no reservation/no charge/no computation. E2 verifies same fence/authority, settles actual/refund only on proven completion and reserves complete action/event plan against both windows/root atomically. No-match or whole-plan quota failure settles compute and records zero actions/events/no plan. Ambiguous crash retains all upper holds as charged and commits STOPPED without rerun. Window rollover never refunds old holds.
 
-EvaluationCommit is the durable terminal receipt: unique evaluation/reservation, status MATCH/NO_MATCH/STOPPED, actual_units (full held upper on ambiguous crash), committed_intents, plan_id nullable, completed event/audit IDs and commit time. rule_evaluation.commit_id and reservation commit correlation resolve EvaluationCommit.id, not an unnamed marker. reservation COMMITTED means finalized accounting; evaluation_commit.status carries semantic MATCH/NO_MATCH/STOPPED. Storage compatibility reservation NO_MATCH/STOPPED maps exactly to finalized accounting with matching EvaluationCommit, never a second charge. New writes use COMMITTED final reservation plus semantic status on commit. RuleEvaluation state RESERVED/COMMITTED/STOPPED corresponds to execution admission/terminal success-or-no-match/terminal stop. GC waits all RESERVED holds resolved and plan items terminal or retained external Operation; no missing ledger can authorize automation after restore.
+EvaluationCommit is the durable terminal receipt: unique evaluation/reservation, status MATCH/NO_MATCH/STOPPED, actual_units (full held upper on ambiguous crash), committed_intents, plan_id nullable, completed event/audit IDs and commit time. rule_evaluation.commit_id and reservation commit correlation resolve EvaluationCommit.id, not an unnamed marker. reservation COMMITTED means finalized accounting; evaluation_commit.status carries semantic MATCH/NO_MATCH/STOPPED. Storage compatibility reservation NO_MATCH/STOPPED maps exactly to finalized accounting with matching EvaluationCommit, never a second charge. New writes use COMMITTED final reservation plus semantic status on commit. RuleEvaluation states are READY for dedup before compute hold, EVALUATING while a durable hold exists, PLANNED for matched whole plan and STOPPED for terminal zero-plan; EvaluationCommit.status separately carries MATCH/NO_MATCH/STOPPED. GC waits all RESERVED holds resolved and plan items terminal or retained external Operation; no missing ledger can authorize automation after restore.
 
 EvaluationReservation persists tenant_window_id/resource_window_id from locked E1 minute rows; E2 and recovery settle those exact references even after minute rollover. Canonical reservation state is RESERVED→COMMITTED→CLOSED. MATCH/NO_MATCH/STOPPED are evaluation/commit outcomes, not reservation states. S4 table terms ABORTED/EXPIRED describe stopped evaluation with finalized charged reservation COMMITTED when hold exists; pre-admission budget rejection creates no reservation. No state name implies refund without proven unused compute.
 
-Reminder exact selected schedule: initial first_received_at+3600seconds; at most one attempt per UTCdate, next repeat eligibility24h after prior admission. deadline=min(episode expiry,policy cutoff,due_at+24h). Initial delay is not hourly repeated delivery.
+Reminder exact selected schedule: initial first_received_at+3600seconds; at most one attempt per UTCdate, next repeat eligibility24h after prior admission. deadline=onboarding_reminder.created_at+86400seconds, immutable. Initial delay is not hourly repeated delivery.
 
 
 ### CE-R1-11 shared configuration CAS
@@ -1863,7 +1866,10 @@ CREATE TABLE custody_intake (
  control_evidence_revision bigint NOT NULL,
  input_identity_version bigint NOT NULL CHECK(input_identity_version=1),
  validation_attempts bigint NOT NULL CHECK(validation_attempts BETWEEN 0 AND 5),
- original_request_id varchar(128) NOT NULL
+ original_request_id varchar(128) NOT NULL,
+ prepare_ref varchar(128) NOT NULL,
+ verification_attestation jsonb,
+ verified_phase_ref varchar(128)
 );
 CREATE TABLE sealed_credential (
  id varchar(128) NOT NULL PRIMARY KEY,
@@ -1949,7 +1955,7 @@ On proven bot identity, worker requests external custodian reserve/encrypt/seal 
 
 Binding stage/rotate takes custody_receipt_id only. Server resolves receipt/credential and checks ISSUED, exact tenant/actor/audience/resource/purpose/intent, current issuer revision, expiry, binding version/credential epoch, control evidence and bot exclusivity. One transaction CAS-consumes receipt, links the sealed credential to binding, advances credential epoch for rotation, revokes the prior local credential, fences queued old epochs and records safe receipt/audit/event. No client credential_ref becomes authority. Remote Telegram token invalidation is a separate provider operation and never inferred from local revoke.
 
-An intake with a durable pending ciphertext but no receipt is a recoverable validation job, not an invisible orphan. Expired/revoked intake or unused receipt atomically sets credential REVOKED/EXPIRED and creates bounded purge work. A credential lacking its unique intake row is quarantined from resolution and reconciled by custody inventory using intake_id, never guessed ownership. Unused/failed ciphertext becomes unusable at candidate/authority expiry<=300s; its single purge boundary is intake.created_at+86400s with collector interval<=60s and batch<=256; current active credential stays until rotate/disconnect/revoke. Minimal nonsecret intake/receipt/epoch tombstones remain37d and longer through unresolved effects/allowed restores. Purge cannot delete needed current credential or recreate a removed secret from backup.
+An intake with a durable pending ciphertext but no receipt is a recoverable validation job, not an invisible orphan. Expired/revoked intake or unused receipt atomically sets credential REVOKED/EXPIRED and creates bounded purge work. A credential lacking its unique intake row is quarantined from resolution and reconciled by custody inventory using intake_id, never guessed ownership. Unused/failed ciphertext becomes unusable at candidate/authority expiry<=300s; purge follows earlier terminal invalidation/expiry within60s, with hard live-cipher deadline intake.created_at+360s inclusive of collector delay and batch<=256; current active credential stays until rotate/disconnect/revoke. Minimal nonsecret intake/receipt/epoch tombstones remain37d and longer through unresolved effects/allowed restores. Purge cannot delete needed current credential or recreate a removed secret from backup.
 
 Restore closes custody resolution until current revocation/credential epochs, key-version availability and nonce counter high-water are verified. Restored ciphertext never resets nonce allocation. Missing key/nonce/revocation authority yields TEMPORARILY_UNAVAILABLE and no secret use. Lost response recovery is safe status read, not automatic second rotation or token re-entry. All custody schema fixtures/full regression are stage-B work; stage A defines storage/writers only.
 
@@ -1981,7 +1987,7 @@ ALTER TABLE custody_intake ADD CONSTRAINT intake_receipt_fk FOREIGN KEY(receipt_
 
 Worker and receipt-consume authority resolves intake.proof_id→StepUpProof.session_id and stored session/membership/binding epochs, then compares current authoritative epochs and control_evidence_id/revision. A changed/revoked control receipt or expired bound proof blocks validation publication/consume; receipt actor/audience alone never proves current authority. Intake admission mutation_receipt_id is persisted before I/O and is the sole LOCAL_MUTATION proof binding. Final validation is continuation of that admitted intent and rechecks its proof; it cannot rebind proof or create a second admission receipt.
 
-sealed_credential.expires_at is candidate expiry while PENDING_VALIDATION/STAGED. On authorized activation it becomes NULL, meaning lifetime controlled by current binding/credential epoch and explicit local revoke/rotation, never the300s receipt TTL. An ACTIVE row with explicit expiry still denies resolution at that deadline. Credential bytes remain encrypted in all states. MOD-03 role writes sealed store, worker calls custodian decrypt through the scoped material version only. Selected unused-ciphertext purge at intake.created_at+24h plus collector interval<=60s/batch<=256 and tombstones>=37d is the unified custody retention design; current revoke/restore barriers always take precedence over purge schedule.
+sealed_credential.expires_at is candidate expiry while PENDING_VALIDATION/STAGED. On authorized activation it becomes NULL, meaning lifetime controlled by current binding/credential epoch and explicit local revoke/rotation, never the300s receipt TTL. An ACTIVE row with explicit expiry still denies resolution at that deadline. Credential bytes remain encrypted in all states. MOD-03 role writes sealed store, worker calls custodian decrypt through the scoped material version only. Unused ciphertext expires by intake.created_at+300s or earlier terminal invalidation; collector<=60s/batch<=256 must purge by the hard intake.created_at+360s deadline, inclusive of scan delay. Tombstones>=37d; current revoke/restore barriers always take precedence over purge schedule.
 
 proof_reservation_state is retained as a legacy field name for admission-binding workflow, not an unbound proof reservation. Current writes set COMMITTED in the pre-I/O transaction; TERMINATED records later failed/expired continuation. RESERVED is not emitted by this selected protocol. Final provider validation changes intake state only and does not consume proof twice.
 
@@ -2106,9 +2112,9 @@ notice_suppression is unique(tenant,Community,subject,notice_type),where notice_
 -- Rolling notice index is defined in current constraint block above.
 ```
 
-Custody current retention is unused/failed ciphertext purge at intake.created_at+86400s, collector interval<=60s and batch<=256; proof/candidate authority expires<=300s and retention never extends it; ACTIVE ciphertext remains until binding rotation/revoke, encrypted backups30d and minimum tombstones37d or longer referenced horizons. The chief-adopted same-PG restricted custody publication protocol is current; separate custody-domain database/attachment proposals are historical alternatives, while the independent external custodian ledger remains normative.
+Custody current retention follows root5ab1c8a: expiry<=T0+300s, purge<=60s after earlier terminal invalidation/expiry, hard live candidate boundT0+360s inclusive of scan. ACTIVE material is excluded; backups30d/tombstones>=37d are separate.
 
-SealedCredential ciphertext purge retains the metadata row and FKidentity as a tombstone: encrypted_blob may beNULL only in REVOKED/EXPIRED after the single intake.created_at+24h purge boundary plus collector interval<=60s. PENDING_VALIDATION/STAGED/ACTIVE require nonnull ciphertext. No resolver may decrypt a null/revoked/expired row. Nonsecret journal reservation/nonce/key/generation and receipt linkage remain through37d or longer references, preserving restore fences without retaining unused ciphertext.
+SealedCredential ciphertext purge retains the metadata row and FKidentity as a tombstone: encrypted_blob may beNULL only in REVOKED/EXPIRED within60s after terminal invalidation/expiry and no later than intake.created_at+360s, including collector interval. PENDING_VALIDATION/STAGED/ACTIVE require nonnull ciphertext. No resolver may decrypt a null/revoked/expired row. Nonsecret journal reservation/nonce/key/generation and receipt linkage remain through37d or longer references, preserving restore fences without retaining unused ciphertext.
 
 ### Bounded external preparation before local T0
 
@@ -2127,4 +2133,70 @@ ALTER TABLE sealed_credential ADD CONSTRAINT sealed_payload_lifecycle CHECK
  (encrypted_blob IS NOT NULL OR state IN ('REVOKED','EXPIRED'));
 ```
 
-Fresh S4 reconciliation source2bf8cbb9a533a0acb091c08fec9721b115ad2231 confirms the single24h encrypted payload retention boundary. It is fixed from intake.created_at and never extended by read, retry or failure. Purge locks the same intake/credential/receipt rows as validation/consume, excludes current ACTIVE material, and nulls ciphertext only in terminal REVOKED/EXPIRED. A blocked collector preserves denial and reports backlog; it cannot claim purge success. Candidate/proof/receipt validity remains<=300s (or earlier proof expiry), while nonsecret tombstones>=37d, encrypted backup30d and external key/nonce reference retention are separate obligations. No300s physical-purge alternative is current.
+Historical S4 2bf8cbb24h retention choice is superseded by root5ab1c8a CE-R1-CUSTODY-01. Current collection locks the same intake/credential/receipt rows as validation/consume and excludes ACTIVE credentials. Missed live purge deadline remains a reportable failure; it never reauthorizes expired material.
+
+
+## Post-B CE-R1-18/19 exact semantic admission
+
+ConsumerApplication uniqueness is tagged scope_kind plus null-safe tenant/global_owner identity,consumer_id,event_id. TENANT requires tenant only; GLOBAL_OWNER requires protected owner only. Two global events with the same consumer/event serialize under this key despite tenantNULL. Different protected owners are distinct authorized scopes; a client cannot select scope authority.
+
+```sql
+CREATE UNIQUE INDEX idempotency_semantic_once ON idempotency_record
+(scope_kind,COALESCE(tenant_id,''),COALESCE(global_owner_id,''),actor_id,command_id,contract_version,COALESCE(target_key,''),client_key);
+ALTER TABLE idempotency_record ADD CONSTRAINT replay_scope_xor CHECK
+ ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL)
+ OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
+```
+
+Registry admission derives command_id and contract_version from the trusted selected descriptor for EVERY direct child; CR-17.dispatch payload cannot assign another command's identity or authority. target_key is a canonical typed resolved target identity; absent-create uses NULL under the null-safe unique key, while an actual target key cannot be empty. Claim the semantic replay row before creating an aggregate. Concurrent same-key absent creates contend on that UNIQUE key, then lock/re-read the winner: same canonical payload returns committed authorized result, changed digest yields IDEMPOTENCY_CONFLICT, in-flight winner returns bounded pending/retry without another aggregate. Aggregate writes,event/audit,outbox and serialized safe result commit with idempotency state COMMITTED in the same transaction. If transaction rolls back, no successful receipt or aggregate survives; retry may claim anew. A saved result is reauthorized/redacted for current visibility before delivery and cannot resurrect deleted content. Restore retains replay keys and current privacy/epoch fences through replay horizon before accepting create requests.
+
+Root5ab1c8a custody retention is authoritative: candidate validity<=300s fromT0; receipt expiry=min(publicationnow+300s,intakeexpiry); terminal/unused candidate ciphertext purges on earlier invalidation/expiry with scan<=60s,hard live-cipher deadlineT0+360s. ACTIVE credentials excluded until rotate/disconnect/revoke. Tombstones>=37d/unresolved references and encrypted backups30d are distinct horizons; missed live purge is a reportable breach, never extended usage authority.
+
+Reminder deadline source is exactly persisted reminder.created_at+86400s. No nonexistent episode_expiry/policy_cutoff field is consulted. Before any due admission lock membership and require matching subject/resource/entry_generation, unfinished current submission, unexpired submission.draft_expires_at when DRAFT, and nonrevoked policy/current scope. A read/retry or next_due advance never extends the frozen deadline. Wire preferences ru/en map to storageRU/EN and inverse at read.
+
+```sql
+ALTER TABLE consumer_application ADD CONSTRAINT consumer_scope_xor CHECK
+ ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL)
+ OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
+ALTER TABLE idempotency_record ADD CONSTRAINT replay_target_nonempty CHECK(target_key IS NULL OR length(target_key)>0);
+```
+
+The semantic replay unique index claims the entire direct-child/version/target key before absent-create. Its serialized result belongs to the committed receipt, not a separately reconstructed response from newly created rows. Global-owner and tenant replay partitions are exact tagged identities; NULL does not bypass their unique conflict. Read-only child queries do not create mutation replay rows unless their explicit contract requires a durable snapshot cursor.
+
+ChallengeIntentScope is a closed persisted snapshot in auth_challenge.scope: verified AuthorityScope action/resource fields plus target_id,target_version,target_command,intent_digest. evaluate constructs it from the resolved target/current descriptor and accepted intent hash; establish copies it to proof scope and explicit target columns after factor verification. The opaque intent_id is a correlation identity, not an undeclared separate authority table. Target change requires a fresh challenge/intent.
+
+TeamInvitation.capabilities is a closed array of {action,resource_id nullable,expires_at nullable}. Issuance preserves the exact validated resource/expiry scope under current issuer_grant_id. Acceptance rechecks issuer grant ancestry/epoch and each entry's bounds, then creates only those CapabilityGrant action/resource/expiry values. Strings alone cannot encode the delegated resource scope and are not the current persisted representation.
+
+Retention distinguishes pre-state under the locked credential row: never-activated candidate retains intake expiry<=T0+300s and hard purgeT0+360s. ACTIVE is excluded from that old candidate clock. On ACTIVE→REVOKED (rotation/disconnect/security revoke), set revoked_at=DBcommitUTC and expires_at=revoked_at; purge live ciphertext by revoked_at+60s while preserving nonsecret tombstone. A credential activated long ago is never assigned an impossible past created_at+360s purge deadline. Receipt/initial candidate expiry remains unchanged.
+Compiled rule digest is selected under chief delegated design authority as SHA256 of UTF-8 domain separator D2-RULESPEC-2 followed by RFC8785 canonical validated RuleSpec bytes. Compiler/schema version is part of validated spec; replay never reinterprets an old digest under a different compiler.
+
+Selected delegated finite-source formulas: TeamInvitation expiry=min(issuecommit+900s,finite issuer grant expiry); AuthChallenge expiry=min(issuecommit+300s,Session.expires_at). AccessGrant is nonexpiringNULL by default because current approval API supplies no expiry. No finite grant timer is inferred from entitlement or an undeclared AccessPolicy. Current grants remain tied to membership episode/current policy and explicit revoke. No unnamed access-policy deadline is assumed. Revoke/current eligibility is checked independently, and replay never extends deadlines.
+
+ChallengeIntentScope.intent_digest is the server digest, distinct from untrusted input.intent_hash payload_commitment. Snapshot session_epoch copies Session.session_epoch; membership_epoch is the semantic alias of CommunityMembership.entry_generation; binding_epoch copies BotBinding.binding_epoch. No separate membership_epoch column is invented on Membership. Nullable epoch applies only when that authority branch is inapplicable; loss of a required binding cannot be encodedNULL to bypass validation.
+
+Proof epochs are immutable issuance snapshots copied from persisted ChallengeIntentScope; identity epoch copies InternalIdentity.identity_epoch. Subsequent authority change invalidates use instead of updating proof epochs. membership_epoch/binding_epoch areNULL only genuinely inapplicable global-owner/nonresource branches; required branch missing authority denies issuance/use. Binding/expiry/revoke preserves the original epoch values.
+
+Restriction expiry exact sources: explicit staff apply.input.until must be UTC later than admissionDBnow; automated restrict uses firstadmissionDBnow plus the frozen RuleVersion.spec.actions[i].durationSeconds1..2592000. ONBOARDING without timed action usesNULL until completion lifts its own cause. Retries preserve first deadline and cannot extend it.
+
+Current restriction dimension production is exact: staff apply causeONBOARDING/SPAM/ABUSE/MANUAL and RuleSpec restrict dimension sendMessages create {send_messages:false}. RuleSpec warn/review creates no restriction. RestrictionDimensions has only send_messages/send_media/join; no current input supplies BAN/MUTE or polls/other_messages dimensions. Unknown dimension keys fail the closed schema, and cause labels remain separate independent reason identities. No hidden type mapping expands current API authority.
+
+## PREPARE-T1-INTEGRATION external continuation binding
+
+Current external port/schema authority is [S4 7a8c8d4 OPERATIONAL_STORAGE](https://github.com/Burn2288/Genezis-Platform/blob/7a8c8d4daec600afb48b1dab4c146dda4eba5fb6/docs/d2/v2/OPERATIONAL_STORAGE.md). PrepareCase, PreparePhase and GetMeVerificationAttestation are external operational records, not new local product tables. The application stores existing credential/intake/receipt/external-reservation references; the application resumes only from persisted exact prepare_ref, signed attestation and verified_phase_ref; no unspecified by-tuple lookup port is assumed. No new public child is needed; durable continuation metadata is stored in the existing custody_intake row.
+
+1. T0 commits the actual local intake MutationReceipt and proof LOCAL_MUTATION binding together with encrypted pending credential. After commit, MOD-03 calls custody.prepare.publish.confirm.v1 with kind T0_PARENT, exact parent prepare_ref/current version and publication_ref=the committed intake.mutation_receipt_id. External writer rereads the authoritative application receipt/intake/proof tuple through trusted MOD-03 read port, then CASes SEALED→PUBLISHED. No application SQL lock spans confirmation. getMe cannot begin until the confirmed current PUBLISHED parent is resolved; lost confirmation response is recovered by exact status/receipt reread, never another T0 or nonce allocation.
+2. Trusted MOD03_GETME_VERIFIER decrypts only the admitted version1 payload under current parent/binding/key authority and performs read-only getMe outside SQL. After safe bot identity is proven, it calls custody.verification.record.v1 to append immutable signed GetMeVerificationAttestation. The body binds parent prepare_ref,credential_id,credential_version1,payload_id,external_reservation_ref,T0 mutation receipt,current context and bot ID; no token/provider URL. Signer scope CustodyGetMeVerification, current installed issuer registry/revocation, body<=16KiB and expiry<=min(parent proof expiry,issued+60s) are mandatory. Changed same-ref body conflicts. Missing/expired attestation creates no verified local receipt.
+3. Worker calls custody.prepare.verified.admit.v1 using the PUBLISHED parent/current version,T0 mutation receipt,verified bot ID,attestation_ref and current signed SERVICE_POLICY context. Custodian resolves the immutable verifier fact and creates at most one VERIFIED_RESEAL phase per parent. Credential ID is unchanged, credential_version is exactly2 and payload_id is canonical(credential_id,2). Existing phase replay returns its current signed state; changed tuple conflicts. Expiry/revoke/quarantine ends this phase and cannot allocate version3 or substitute another attestation.
+4. For T1, SERVICE_POLICY.source_operation_ref resolves the exact PreparePhase.phase_ref. External ReserveNonce/Encrypt/Seal validates that phase/current parent/attestation/context and seals only version2 verified-bot AAD. All external I/O is outside application SQL. Application T1 then locks/rechecks intake version, SAMEBOUND T0 proof/current epochs/control plus current signed phase SEALED and exact reservation/payload/generation. It atomically publishes resealed credential_version2, intake VERIFIED and one ISSUED custody_receipt with safe event/audit/status. It neither consumes nor rebinds proof again.
+5. After application T1 commit, MOD-03 calls custody.prepare.publish.confirm.v1 kind T1_VERIFIED_PHASE, publication_ref=custody_receipt.id. External writer rereads the actual committed receipt+VERIFIED intake+version2 tuple, then CASes phase SEALED→PUBLISHED. Resolution/consume remains fail-closed until current external seal/publication match is confirmed. If acknowledgment is lost, status/reconciliation reuses that exact committed receipt and phase; it never reruns publication or emits another receipt. SQL failure after external seal leaves an inaccessible burned orphan under the same phase, cleaned by current300/60/360 policy. Ambiguous phase never advances to version3.
+
+Typed requests/results/errors are S4 operational-records CustodyPrepareConfirmRequest/Result, GetMeVerificationAttestation and CustodyVerifiedPrepareRequest/Result/Error. Fixed caller capabilities are MOD03_PUBLICATION_CONFIRM, MOD03_GETME_VERIFIER and MOD03_VERIFIED_CONTINUATION; tenant/client payloads cannot invoke these ports directly or supply unsigned success. All signature/current-authority checks apply at append/replay/admission/confirm; a historical PUBLISHED parent is not renewed authority. ACTIVE credential decryption later uses current binding/credential epoch and key/SEALED journal state, not expired intake signatures. Root retention300/scan60/hard360 for never-active candidates remains unchanged; previously ACTIVE revoke uses revoked_at+60s.
+
+
+### Durable continuation references and exact replay
+
+T0 persists required custody_intake.prepare_ref from the verified signed parent response. All T0 confirm/status recovery uses this exact reference. After trusted getMe, the verifier creates and signs one exact GetMeVerificationAttestation body, then CAS-persists that full closed body in custody_intake.verification_attestation under current validation lease/fence BEFORE calling custody.verification.record.v1. The stored body is immutable for that intake; changed verification tuple conflicts. Lost append response replays the identical signed body and attestation_ref, never regenerates a new fact or relies on lost process memory. Signature expiry/current authority still gate future use.
+
+verified.admit uses persisted prepare_ref and stored verification_attestation.attestation_ref plus the actual T0 mutation receipt. After its signed reply, CAS-persist verified_phase_ref under the same current lease/fence BEFORE any phase ReserveNonce/Encrypt/Seal. Crash between external phase creation and local ref persistence replays the exact verified.admit request from stored parent/body/receipt; its unique(parent,VERIFIED_RESEAL) returns that same phase. No new attestation, version or payload is allocated. T1 publication/confirmation recovery reads persisted phase_ref and actual custody_receipt.id. Missing required persisted reference closes continuation/status rather than inventing a lookup by tuple.
+
+Unbound STAGE uses the explicitly tagged CREATE/absent-binding target branch: expected absent version1 and a server-reserved prospective initial BotBinding.binding_epoch1 normalize the external prepare context's required binding_epoch. This is a prospective value, not a claim that an existing binding row was read. Existing-binding STAGE/ROTATE uses the actual locked BotBinding.binding_epoch. The proof's own binding_epoch snapshot stays NULL in a genuinely inapplicable CREATE branch; it is not rewritten to fabricate an existing authority row. Parent/phase source request records CREATE mode and current target/control evidence so a value1 cannot cross into an existing-binding branch.

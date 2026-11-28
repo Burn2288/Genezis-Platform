@@ -222,7 +222,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 0,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -265,7 +268,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -277,9 +283,9 @@
       "entity": "custody_intake",
       "fixture": {
         "id": "intake1",
-        "version": 2,
+        "version": 5,
         "created_at": "2026-11-28T20:00:00Z",
-        "updated_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:10Z",
         "tenant_id": "tenant1",
         "actor_id": "actor1",
         "audience": "bot-audience",
@@ -308,7 +314,45 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": "phase1"
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -351,7 +395,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -394,7 +441,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -437,7 +487,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -480,7 +533,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": true,
       "actual_valid": true,
@@ -647,14 +703,19 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 0,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "expected_valid": false,
       "actual_valid": false,
       "errors": [
         "None is not of type 'string'",
         "None is not of type 'string'",
-        "None is not of type 'string'"
+        "None is not of type 'string'",
+        "None is not of type 'string'",
+        "None is not of type 'object'"
       ],
       "check_kind": "FULL_RECORD_SCHEMA"
     },
@@ -686,7 +747,7 @@
         "store_generation": 1,
         "material_version": 1,
         "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "payload_id": "credential1-v1"
       },
       "expected_valid": false,
       "actual_valid": false,
@@ -1091,7 +1152,9 @@
           "state": "PENDING_VALIDATION",
           "bot_identity": null,
           "credential_version": null,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1114,7 +1177,9 @@
           "state": "VERIFYING",
           "bot_identity": null,
           "credential_version": null,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1139,8 +1204,10 @@
             "bot_id": "bot1",
             "username": null
           },
-          "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1163,7 +1230,9 @@
           "state": "REJECTED",
           "bot_identity": null,
           "credential_version": null,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1186,7 +1255,9 @@
           "state": "RETRYABLE_VALIDATION",
           "bot_identity": null,
           "credential_version": null,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1209,7 +1280,9 @@
           "state": "EXPIRED",
           "bot_identity": null,
           "credential_version": null,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1232,7 +1305,9 @@
           "state": "REVOKED",
           "bot_identity": null,
           "credential_version": null,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1257,8 +1332,10 @@
             "bot_id": "bot1",
             "username": null
           },
-          "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1283,8 +1360,10 @@
             "bot_id": "bot1",
             "username": null
           },
-          "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1309,8 +1388,10 @@
             "bot_id": "bot1",
             "username": null
           },
-          "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -1335,8 +1416,10 @@
             "bot_id": "bot1",
             "username": null
           },
-          "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },

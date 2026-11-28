@@ -1,6 +1,6 @@
 {
-  "positive": 23,
-  "negative": 22,
+  "positive": 25,
+  "negative": 24,
   "vectors": [
     {
       "schema": "schemas/CR-01.resource.update.v1.schema.json",
@@ -600,7 +600,9 @@
           "state": "PENDING_VALIDATION",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -623,7 +625,9 @@
           "state": "VERIFYING",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -649,7 +653,9 @@
             "username": "synthetic_demo_bot"
           },
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -675,7 +681,9 @@
             "username": "synthetic_demo_bot"
           },
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -698,7 +706,9 @@
           "state": "RETRYABLE_VALIDATION",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -721,7 +731,9 @@
           "state": "REJECTED",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -744,7 +756,9 @@
           "state": "EXPIRED",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -767,7 +781,9 @@
           "state": "REVOKED",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -793,7 +809,9 @@
             "username": null
           },
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -820,6 +838,8 @@
           },
           "credential_version": 1,
           "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY",
           "encrypted_blob": "forbidden"
         },
         "correlation_id": "fixture_correlation_id"
@@ -846,7 +866,9 @@
             "username": null
           },
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -873,6 +895,8 @@
           },
           "credential_version": 1,
           "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL",
           "encrypted_blob": "forbidden"
         },
         "correlation_id": "fixture_correlation_id"
@@ -899,7 +923,9 @@
             "username": null
           },
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -926,6 +952,8 @@
           },
           "credential_version": 1,
           "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL",
           "encrypted_blob": "forbidden"
         },
         "correlation_id": "fixture_correlation_id"
@@ -952,7 +980,9 @@
             "username": null
           },
           "credential_version": 1,
-          "expires_at": "2026-11-28T20:05:00Z"
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL"
         },
         "correlation_id": "fixture_correlation_id"
       },
@@ -979,6 +1009,8 @@
           },
           "credential_version": 1,
           "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "TERMINAL",
           "encrypted_blob": "forbidden"
         },
         "correlation_id": "fixture_correlation_id"
@@ -1254,7 +1286,121 @@
           "state": "PENDING_VALIDATION",
           "bot_identity": null,
           "credential_version": 1,
-          "expires_at": "2026-02-30T20:00:00Z"
+          "expires_at": "2026-02-30T20:00:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "T1 SQLverified beforeexternalconfirm NOTREADY",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "pending confirmation cannot claimusable",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "afterexternalPUBLISHED readiness",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-01.custody.status.v1.schema.json",
+      "operation_id": "CR-01.custody.status.v1",
+      "definition": "result",
+      "case": "verifiedissued no validationpending alias",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "intake_demo",
+          "intake_version": 3,
+          "custody_receipt_id": "receipt_demo",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot_demo",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
         },
         "correlation_id": "fixture_correlation_id"
       },

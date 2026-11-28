@@ -1,6 +1,6 @@
 {
   "scope": "DOCUMENT_SCHEMA_ONLY",
-  "transition_count": 247,
+  "transition_count": 249,
   "state_checks": [
     {
       "transition_id": "ST-001",
@@ -2531,6 +2531,26 @@
       ],
       "valid": true,
       "closed_enum": true
+    },
+    {
+      "transition_id": "ST-249",
+      "machine": "CustodyIntake",
+      "target_state": "VERIFYING",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-250",
+      "machine": "CustodyIntake",
+      "target_state": "VERIFYING",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
     }
   ],
   "event_positive_checks": [
@@ -4013,6 +4033,18 @@
     {
       "transition_id": "ST-248",
       "event_id": "ProtectionCoverageLimited.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-249",
+      "event_id": "CustodyAttestationPersisted.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-250",
+      "event_id": "CustodyVerifiedPhasePersisted.v1",
       "valid": true,
       "errors": []
     }

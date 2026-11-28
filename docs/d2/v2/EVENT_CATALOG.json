@@ -40,7 +40,9 @@
     "replay": "fresh visibility and privacy/revocation watermarks required; no re-execution of historical external effects",
     "retention": "Selected documentary retention: operational payload at most30d and subject to earlier purpose-specific deletion; security audit90d; receipt7d; closed-root/control marker >=37d and through replay horizon plus unresolved descendants. Raw input<=24h. No replay restores personal content/publication.",
     "dead_letter": "Shared retry profile: default5 total attempts including initial, hard10; retry ordinal n uses [1,5,30,120,600][min(n,5)-1] seconds, provider retry_after lower bound/deadline upper bound. After exhaustion quarantine with scoped reason and authorized same-event replay. Possible external effect remains UNKNOWN and is never blindly resent.",
-    "clock": "server authoritative UTC for expiry; provider clock informational; aggregate version orders local facts"
+    "clock": "server authoritative UTC for expiry; provider clock informational; aggregate version orders local facts",
+    "custody_retention": "Custody events contain only minimal nonsecret metadata, never candidate ciphertext/token. Live never-activated candidate expires by T0+300s; purge by min(earlier terminal invalidation,intake expiry)+60s, hard T0+360s including scan. ACTIVE excluded; later ACTIVE to REVOKED sets expires_at=revoked_at and purge by revoked_at+60s. Receipt expiry=min(publication+300s,intake expiry). Nonsecret tombstones>=37d/unresolved references, backup residuals<=30d and external nonce/key metadata have separate horizons.",
+    "custody_continuation": "Custody local VERIFIED/ISSUED events record T1 SQL outcome, not external confirmation. T0_PARENT confirmation follows real admission receipt before getMe; immutable safe attestation and one credential-version2 phase precede T1; T1_VERIFIED_PHASE confirmation follows committed SQL receipt. External confirmation loss reuses persisted prepare_ref/attestation body/verified_phase_ref and same SQL receipt; no proof reconsume, version3, new allocation or automatic rotation. Local event cannot assert receipt usable until server read verifies exact phase PUBLISHED and current external seal/head."
   },
   "events": [
     {
@@ -47527,6 +47529,398 @@
               },
               "coverage": {
                 "const": "LIMITED"
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "CustodyAttestationPersisted.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "CustodyIntake",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-249",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "VERIFYING",
+        "state": "VERIFYING",
+        "reason_code": "safe code<=64",
+        "prepare_ref": "opaque current parent reference",
+        "attestation_ref": "opaque trusted observation/phase reference; never signed body"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:CustodyAttestationPersisted.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "CustodyAttestationPersisted.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code",
+              "prepare_ref",
+              "attestation_ref"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "const": "VERIFYING"
+              },
+              "state": {
+                "const": "VERIFYING"
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "prepare_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "attestation_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "CustodyVerifiedPhasePersisted.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "CustodyIntake",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-250",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "VERIFYING",
+        "state": "VERIFYING",
+        "reason_code": "safe code<=64",
+        "prepare_ref": "opaque current parent reference",
+        "phase_ref": "opaque trusted observation/phase reference; never signed body"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:CustodyVerifiedPhasePersisted.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "CustodyVerifiedPhasePersisted.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code",
+              "prepare_ref",
+              "phase_ref"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "const": "VERIFYING"
+              },
+              "state": {
+                "const": "VERIFYING"
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "prepare_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "phase_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
               }
             }
           },

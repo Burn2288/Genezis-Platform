@@ -39,5 +39,5 @@ for v in phase['semantic_vectors']:
   assert ok==want,(v['phase'],label)
 # Calendar must reject a syntactically plausible impossible date in a complete record.
 record=copy.deepcopy(iv['vectors'][0]['cases']['result']['positive']);record['write_set']['created_at']='2026-02-30T20:00:00Z';validate(pathlib.Path(iv['vectors'][0]['schema']),record,False,'result');counts['calendar_negative']+=1
-report={'scope':'Full public/internal/entity records plus explicit branch/phase vectors; calendar check independent of optional RFC3339 packages','counts':counts,'public_operations':129,'internal_protocols':97,'dictionary_fields':iv['typed_write_field_count'],'errors':errors,'runtime':'NOT_RUN','sql':'NOT_RUN','external_prepare_adoption':'S4 operational integration dependency; typed contract and synthetic shapes do not implement custodian'}
+report={'scope':'Full public/internal/entity records plus explicit branch/phase vectors; calendar check independent of optional RFC3339 packages','counts':counts,'public_operations':129,'internal_protocols':97,'dictionary_fields':iv['typed_write_field_count'],'errors':errors,'runtime':'NOT_RUN','sql':'NOT_RUN','external_prepare_boundary':'S4 adopted specification at7a8c8d4; exact local continuation checked in PostB. Runtime custodian and final common-SHA peer review remain unexecuted.'}
 print(json.dumps(report,indent=2))

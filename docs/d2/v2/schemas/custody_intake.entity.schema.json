@@ -227,6 +227,33 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "prepare_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "verification_attestation": {
+      "anyOf": [
+        {
+          "$ref": "custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verified_phase_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -262,7 +289,10 @@
     "control_evidence_revision",
     "input_identity_version",
     "validation_attempts",
-    "original_request_id"
+    "original_request_id",
+    "prepare_ref",
+    "verification_attestation",
+    "verified_phase_ref"
   ],
   "additionalProperties": false,
   "allOf": [
@@ -290,6 +320,46 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "VERIFIED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verified_phase_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "verification_attestation": {
+            "$ref": "custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verified_phase_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verified_phase_ref"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verification_attestation": {
+            "$ref": "custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation"
           }
         }
       }

@@ -1,9 +1,9 @@
 {
-  "checked_at_utc": "2026-11-28T21:22:55.680723Z",
+  "checked_at_utc": "2026-11-28T21:51:37.935582Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",
-  "transition_count": 247,
+  "transition_count": 249,
   "alias_count": 1,
   "aliases": [
     {
@@ -53,7 +53,7 @@
         "state": "STAGED"
       },
       "errors": [],
-      "guard_review": "trusted actor/control evidence; fresh stage proof and applicable approvals; custody_receipt ISSUED unexpired same actor/tenant/audience/bot/purpose STAGE and expected binding/credential epoch",
+      "guard_review": "trusted actor/control evidence; fresh stage proof and applicable approvals; custody_receipt ISSUED unexpired same actor/tenant/audience/bot/purpose STAGE and expected binding/credential epoch; exact verified phase PUBLISHED after authoritative T1 receipt confirmation, current independent seal/key/revocation head; receipt_usable READY server-derived, not client assertion",
       "atomic_review": "receipt consume CAS + staged binding link to server-resolved sealed_credential + unique bot scope + local receipt/proof/audit/idempotency atomically; no client credential_ref authority",
       "event_schema": "EVENT_CATALOG.json BindingStaged.v1",
       "event_defined": true,
@@ -303,7 +303,7 @@
         "state": "ACTIVE"
       },
       "errors": [],
-      "guard_review": "fresh rotate proof and applicable approval; current binding/credential epoch; ISSUED unexpired ROTATE receipt exact actor/tenant/audience/intent; verified receipt bot matches existing bot",
+      "guard_review": "fresh rotate proof and applicable approval; current binding/credential epoch; ISSUED unexpired ROTATE receipt exact actor/tenant/audience/intent; verified receipt bot matches existing bot; exact verified phase PUBLISHED after authoritative T1 receipt confirmation, current independent seal/key/revocation head; receipt_usable READY server-derived, not client assertion",
       "atomic_review": "rotate CAS binding epoch/version + receipt CONSUMED + new sealed_credential ACTIVE + prior sealed_credential REVOKED + old queued-work fence + local mutation receipt/proof/audit/idempotency atomically; no remote token invalidation claimed",
       "event_schema": "EVENT_CATALOG.json BindingRotated.v1",
       "event_defined": true,
@@ -2354,9 +2354,11 @@
         "subject_id": "x",
         "resource_id": "x",
         "rule_version_id": null,
-        "reason_class": "x",
-        "dimensions": {},
-        "expires_at": null,
+        "reason_class": "SPAM",
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_at": "2026-11-28T20:05:00Z",
         "state": "IN_FORCE"
       },
       "errors": [],
@@ -2480,9 +2482,11 @@
         "subject_id": "x",
         "resource_id": "x",
         "rule_version_id": null,
-        "reason_class": "x",
-        "dimensions": {},
-        "expires_at": null,
+        "reason_class": "SPAM",
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_at": "2026-11-28T20:05:00Z",
         "state": "LIFTED"
       },
       "errors": [],
@@ -2854,7 +2858,22 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "ISSUED"
@@ -2995,7 +3014,22 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "VERIFIED"
@@ -3126,16 +3160,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "BOUND",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -3206,16 +3255,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -10738,16 +10802,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "EXPIRED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -12778,16 +12857,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -18025,15 +18119,27 @@
         "version": 1,
         "created_at": "2026-11-28T20:00:00Z",
         "updated_at": "2026-11-28T20:00:00Z",
-        "tenant_id": null,
-        "actor_id": "x",
-        "command_id": "x",
-        "target_key": "x",
-        "client_key": "x",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "command_id": "CR-15.profile.create.v1",
+        "target_key": null,
+        "client_key": "create-profile-key1",
         "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "result": null,
-        "expires_at": "2026-11-28T20:00:00Z",
-        "state": "COMMITTED"
+        "result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "profile_id": "demo_profile_id",
+            "version": 1,
+            "state": "PRIVATE",
+            "fields": {}
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expires_at": "2026-12-05T20:00:00Z",
+        "state": "COMMITTED",
+        "scope_kind": "TENANT",
+        "global_owner_id": null,
+        "contract_version": 1
       },
       "errors": [],
       "guard_review": "same unique command key; digest correct",
@@ -18220,7 +18326,22 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "EXPIRED"
@@ -18281,7 +18402,22 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED"
@@ -18823,7 +18959,13 @@
         "tenant_id": "x",
         "target_subject_id": "x",
         "issuer_grant_id": "x",
-        "capabilities": [],
+        "capabilities": [
+          {
+            "action": "x",
+            "resource_id": null,
+            "expires_at": null
+          }
+        ],
         "token_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "INVITED"
@@ -18948,7 +19090,13 @@
         "tenant_id": "x",
         "target_subject_id": "x",
         "issuer_grant_id": "x",
-        "capabilities": [],
+        "capabilities": [
+          {
+            "action": "x",
+            "resource_id": null,
+            "expires_at": null
+          }
+        ],
         "token_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "ACCEPTED"
@@ -19069,7 +19217,13 @@
         "tenant_id": "x",
         "target_subject_id": "x",
         "issuer_grant_id": "x",
-        "capabilities": [],
+        "capabilities": [
+          {
+            "action": "x",
+            "resource_id": null,
+            "expires_at": null
+          }
+        ],
         "token_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED"
@@ -19195,7 +19349,13 @@
         "tenant_id": "x",
         "target_subject_id": "x",
         "issuer_grant_id": "x",
-        "capabilities": [],
+        "capabilities": [
+          {
+            "action": "x",
+            "resource_id": null,
+            "expires_at": null
+          }
+        ],
         "token_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "EXPIRED"
@@ -19270,7 +19430,7 @@
       },
       "errors": [],
       "guard_review": "runtime unique tenant/ruleversion/event/mode; trusted root; upperbound fits remaining compute; current lease/fence; lock TENANT automation minute window then RESOURCE minute window then root then reservation; settle against same persisted minute",
-      "atomic_review": "evaluation dedup CLAIMED + reservation RESERVED + compute upperbound debit root atomic BEFOREcompute; persist reservation ID/evaluation/owner/fence",
+      "atomic_review": "unique RuleEvaluation EVALUATING (READY dedup advances only with durable hold) + reservation RESERVED + compute upperbound debit root atomic BEFOREcompute; persist reservation ID/evaluation/owner/fence",
       "event_schema": "EVENT_CATALOG.json EvaluationComputeReserved.v1",
       "event_defined": true,
       "full_event_check": {
@@ -21984,11 +22144,14 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 0,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": [],
       "guard_review": "SECRET_INTAKE; bounded write-only body; current session/control/custody capability, CSRF, fresh intent proof and applicable approval; keyed MAC/idempotency unique intent; proof ACTIVE and unbound under lock",
-      "atomic_review": "T0 atomically publish presealed encrypted pending intake and external nonce-reservation projection, real committed intake admission MutationReceipt, proof BOUND LOCAL_MUTATION to that receipt, proof_reservation_state COMMITTED, redacted audit/event and idempotency outcome; return PENDING_VALIDATION with intake_request_id before provider IO; no usable custody receipt",
+      "atomic_review": "T0 atomically publish presealed encrypted pending intake and external nonce-reservation projection, real committed intake admission MutationReceipt, proof BOUND LOCAL_MUTATION to that receipt, proof_reservation_state COMMITTED, redacted audit/event and idempotency outcome; return PENDING_VALIDATION with intake_request_id before provider IO; no usable custody receipt; candidate expiry<=created_at+300s; live purge<=created_at+360s including scan60s; T0 uses exact current parent SEALED with credential_version1 at exact current parent record revision material; after SQL commit confirm T0_PARENT against real admission receipt, no SQL lock spans confirmation; persist parent prepare_ref with original request locator in T0",
       "event_schema": "EVENT_CATALOG.json CustodyIntakePrepared.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22066,7 +22229,9 @@
               "state": "PENDING_VALIDATION",
               "bot_identity": null,
               "credential_version": 1,
-              "expires_at": "2026-11-28T20:05:00Z"
+              "expires_at": "2026-11-28T20:05:00Z",
+              "receipt_usable": false,
+              "readiness": "PENDING_VALIDATION"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -22143,11 +22308,14 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": [],
-      "guard_review": "unexpired intake; same BOUND LOCAL_MUTATION proof referencing persisted intake admission mutation_receipt_id; current authority/epochs; lease/fence CAS; no other live validator",
-      "atomic_review": "claim validation lease and increment fence in SQL; decrypt in trusted custody adapter after commit; getMe identity-only outside SQL",
+      "guard_review": "unexpired intake; same BOUND LOCAL_MUTATION proof referencing persisted intake admission mutation_receipt_id; current authority/epochs; lease/fence CAS; no other live validator; independently current parent PrepareCase PUBLISHED after T0_PARENT confirmation against real receipt; no getMe before confirmed parent publication",
+      "atomic_review": "claim validation lease and increment fence in SQL; decrypt in trusted custody adapter after commit; getMe identity-only outside SQL; use persisted prepare_ref for exact T0 confirmation/replay; later independent fenced saves after getMe persist complete signed safe verification_attestation body before external immutable append and verified_phase_ref after idempotent phase admission before nonce reserve; these saves are not part of the pre-provider lease SQL transaction",
       "event_schema": "EVENT_CATALOG.json CustodyValidationStarted.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22190,9 +22358,9 @@
       "schema": "schemas/custody_intake.entity.schema.json",
       "fixture": {
         "id": "intake1",
-        "version": 2,
+        "version": 5,
         "created_at": "2026-11-28T20:00:00Z",
-        "updated_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:10Z",
         "tenant_id": "tenant1",
         "actor_id": "actor1",
         "audience": "bot-audience",
@@ -22221,11 +22389,49 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": "phase1"
       },
       "errors": [],
-      "guard_review": "definitive getMe bot identity; ROTATE matches existing bot; current worker fence; same already BOUND intake admission proof/receipt; current approval/control/session/binding/issuer epochs",
-      "atomic_review": "T1 atomically publish sealed_credential STAGED, custody_receipt ISSUED, intake VERIFIED, redacted audit/event and final idempotency outcome; recheck existing admission proof binding, no second proof consume or binding",
+      "guard_review": "definitive getMe bot identity; ROTATE matches existing bot; current worker fence; same already BOUND intake admission proof/receipt; current approval/control/session/binding/issuer epochs; parent PUBLISHED; immutable trusted custody.verification.record.v1 getMe attestation exact parent/v1 payload/receipt/current context; custody.prepare.verified.admit.v1 exact one VERIFIED_RESEAL phase SEALED at credential_version2, current signed phase/authority/nonce/seal and worker fence; persisted prepare_ref, exact verification_attestation signed body and verified_phase_ref resolve the same current parent/phase, never an untyped by-tuple lookup",
+      "atomic_review": "T1 atomically publish sealed_credential STAGED, custody_receipt ISSUED, intake VERIFIED, redacted audit/event and final idempotency outcome; recheck existing admission proof binding, no second proof consume or binding; receipt expiry=min(publication time+300s,intake expiry); replace candidate material with exact phase credential_version2/bot/payload and current reservation projection atomically; after SQL commit custody.prepare.publish.confirm.v1 T1_VERIFIED_PHASE verifies this exact committed custody receipt; no SQL lock across confirm and no proof reconsume",
       "event_schema": "EVENT_CATALOG.json CustodyIntakeVerified.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22234,7 +22440,7 @@
           "event_type": "CustodyIntakeVerified.v1",
           "schema_version": 1,
           "aggregate_id": "intake1",
-          "aggregate_version": 2,
+          "aggregate_version": 5,
           "tenant_id": "tenant1",
           "resource_id": "resource1",
           "correlation_id": "x",
@@ -22299,11 +22505,14 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": [],
       "guard_review": "definitive rejection or wrong bot; current worker fence; no usable receipt",
-      "atomic_review": "reject intake, revoke pending credential, queue bounded purge, mark workflow proof_reservation_state TERMINATED and safe audit/status; retain original proof binding and admission receipt",
+      "atomic_review": "reject intake, revoke pending credential, queue bounded purge, mark workflow proof_reservation_state TERMINATED and safe audit/status; retain original proof binding and admission receipt; inactive candidate purge by min(candidate expiry,earlier terminal invalidation)+60s; lock/recheck ACTIVE exclusion; nonsecret tombstones>=37d, backup residuals<=30d separately",
       "event_schema": "EVENT_CATALOG.json CustodyIntakeRejected.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22377,11 +22586,14 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": [],
       "guard_review": "read timeout/uncertain getMe result or orphaned validation lease; exact owner fence; no verified receipt committed",
-      "atomic_review": "safe retryable status+fenced validation attempt; retain bounded encrypted pending credential; no membership Operation or UNKNOWN external-effect claim",
+      "atomic_review": "safe retryable status+fenced validation attempt; retain bounded encrypted pending credential; no membership Operation or UNKNOWN external-effect claim; uncertain verified phase/reserve/encrypt/seal is quarantined with burned identity, no automatic credential_version3, fresh payload, rerotate or proof consume; reconcile same phase/current SQL receipt/status only; crash before attestation append replays persisted exact body; lost phase-admit result replays persisted parent+attestation body and receives the same phase, then stores verified_phase_ref before reserve",
       "event_schema": "EVENT_CATALOG.json CustodyValidationRetryable.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22455,11 +22667,14 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": [],
       "guard_review": "server expiry; lock current intake and worker fence; stale worker cannot publish or alter newer fence",
-      "atomic_review": "expire intake/pending credential, queue bounded purge, mark workflow proof_reservation_state TERMINATED and safe audit/status; retain immutable admission receipt and proof binding",
+      "atomic_review": "expire intake/pending credential, queue bounded purge, mark workflow proof_reservation_state TERMINATED and safe audit/status; retain immutable admission receipt and proof binding; inactive candidate purge by min(candidate expiry,earlier terminal invalidation)+60s; lock/recheck ACTIVE exclusion; nonsecret tombstones>=37d, backup residuals<=30d separately",
       "event_schema": "EVENT_CATALOG.json CustodyIntakeExpired.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22533,11 +22748,14 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 1,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": [],
       "guard_review": "authorized scope/security revoke or source epoch invalidation; exact current intake fence",
-      "atomic_review": "revoke intake/unused receipt/unactivated credential, terminate workflow and queue purge/audit; retain original proof binding; active credential revocation follows explicit binding policy",
+      "atomic_review": "revoke intake/unused receipt/unactivated credential, terminate workflow and queue purge/audit; retain original proof binding; active credential revocation follows explicit binding policy; inactive candidate purge by min(candidate expiry,earlier terminal invalidation)+60s; lock/recheck ACTIVE exclusion; nonsecret tombstones>=37d, backup residuals<=30d separately",
       "event_schema": "EVENT_CATALOG.json CustodyIntakeRevoked.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22603,10 +22821,10 @@
         "store_generation": 1,
         "material_version": 1,
         "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "payload_id": "credential1-v1"
       },
       "errors": [],
-      "guard_review": "same accepted T0 custody transaction; restricted dynamic store writer; current external SEALED nonce/key/store-generation reservation obtained outside SQL",
+      "guard_review": "same accepted T0 custody transaction; restricted dynamic store writer; current external SEALED nonce/key/store-generation reservation obtained outside SQL; initial exact signed parent SEALED credential_version1 payload, not a verified phase or arbitrary SERVICE_POLICY string",
       "atomic_review": "encrypted blob+AEAD context+wrapping key version+credential version; no plaintext/token hash in domain/event",
       "event_schema": "EVENT_CATALOG.json PendingCredentialSealed.v1",
       "event_defined": true,
@@ -22661,7 +22879,7 @@
         "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "aead_nonce": "AAAAAAAAAAAAAAAA",
         "wrapping_key_version": 1,
-        "credential_version": 1,
+        "credential_version": 2,
         "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "issued_at": "2026-11-28T20:00:00Z",
         "expires_at": "2026-11-28T20:05:00Z",
@@ -22671,13 +22889,13 @@
         "product_key_id": "product-key1",
         "key_generation": 1,
         "store_generation": 1,
-        "material_version": 1,
-        "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "material_version": 2,
+        "allocation_sequence": 2,
+        "payload_id": "credential1-v2"
       },
       "errors": [],
-      "guard_review": "same successful T1 intake/receipt publication; current fences and bot identity",
-      "atomic_review": "credential STAGED+receipt ISSUED+existing admission proof binding recheck + audit/idempotency outcome same transaction",
+      "guard_review": "same successful T1 intake/receipt publication; current fences and bot identity; parent PUBLISHED and exact current SEALED VERIFIED_RESEAL phase credential_version2 with trusted immutable getMe attestation",
+      "atomic_review": "credential STAGED+receipt ISSUED+existing admission proof binding recheck + audit/idempotency outcome same transaction; same T1 SQL commit publishes phase credential_version2 material; external T1 confirmation follows SQL, never distributed rollback",
       "event_schema": "EVENT_CATALOG.json CredentialStaged.v1",
       "event_defined": true,
       "full_event_check": {
@@ -22731,7 +22949,7 @@
         "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "aead_nonce": "AAAAAAAAAAAAAAAA",
         "wrapping_key_version": 1,
-        "credential_version": 1,
+        "credential_version": 2,
         "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "issued_at": "2026-11-28T20:00:00Z",
         "expires_at": null,
@@ -22741,9 +22959,9 @@
         "product_key_id": "product-key1",
         "key_generation": 1,
         "store_generation": 1,
-        "material_version": 1,
-        "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "material_version": 2,
+        "allocation_sequence": 2,
+        "payload_id": "credential1-v2"
       },
       "errors": [],
       "guard_review": "ordinary BINDING intent only; current staged binding and credential links; consumed STAGE receipt and resource rights/control valid",
@@ -22872,7 +23090,7 @@
         "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "aead_nonce": "AAAAAAAAAAAAAAAA",
         "wrapping_key_version": 1,
-        "credential_version": 1,
+        "credential_version": 2,
         "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "issued_at": "2026-11-28T20:00:00Z",
         "expires_at": null,
@@ -22882,9 +23100,9 @@
         "product_key_id": "product-key1",
         "key_generation": 1,
         "store_generation": 1,
-        "material_version": 1,
-        "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "material_version": 2,
+        "allocation_sequence": 2,
+        "payload_id": "credential1-v2"
       },
       "errors": [],
       "guard_review": "new verified ROTATE credential selected by exact ISSUED receipt; bot matches existing bot; current binding epoch",
@@ -23011,7 +23229,7 @@
         "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "aead_nonce": "AAAAAAAAAAAAAAAA",
         "wrapping_key_version": 1,
-        "credential_version": 1,
+        "credential_version": 2,
         "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "issued_at": "2026-11-28T20:00:00Z",
         "expires_at": "2026-11-28T20:05:00Z",
@@ -23021,9 +23239,9 @@
         "product_key_id": "product-key1",
         "key_generation": 1,
         "store_generation": 1,
-        "material_version": 1,
-        "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "material_version": 2,
+        "allocation_sequence": 2,
+        "payload_id": "credential1-v2"
       },
       "errors": [],
       "guard_review": "prior credential referenced by current binding; successful exact new receipt rotate commit",
@@ -23150,7 +23368,7 @@
         "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "aead_nonce": "AAAAAAAAAAAAAAAA",
         "wrapping_key_version": 1,
-        "credential_version": 1,
+        "credential_version": 2,
         "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "issued_at": "2026-11-28T20:00:00Z",
         "expires_at": "2026-11-28T20:05:00Z",
@@ -23160,13 +23378,13 @@
         "product_key_id": "product-key1",
         "key_generation": 1,
         "store_generation": 1,
-        "material_version": 1,
-        "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "material_version": 2,
+        "allocation_sequence": 2,
+        "payload_id": "credential1-v2"
       },
       "errors": [],
       "guard_review": "expiry before active binding use; no active consume; current credential version",
-      "atomic_review": "resolver deny+expiry tombstone+bounded purge; staged binding cannot activate expired credential",
+      "atomic_review": "resolver deny+expiry tombstone+bounded purge; staged binding cannot activate expired credential; inactive candidate purge by min(candidate expiry,earlier terminal invalidation)+60s; lock/recheck ACTIVE exclusion; nonsecret tombstones>=37d, backup residuals<=30d separately",
       "event_schema": "EVENT_CATALOG.json CredentialExpired.v1",
       "event_defined": true,
       "full_event_check": {
@@ -23220,7 +23438,7 @@
         "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
         "aead_nonce": "AAAAAAAAAAAAAAAA",
         "wrapping_key_version": 1,
-        "credential_version": 1,
+        "credential_version": 2,
         "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "issued_at": "2026-11-28T20:00:00Z",
         "expires_at": "2026-11-28T20:05:00Z",
@@ -23230,13 +23448,13 @@
         "product_key_id": "product-key1",
         "key_generation": 1,
         "store_generation": 1,
-        "material_version": 1,
-        "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "material_version": 2,
+        "allocation_sequence": 2,
+        "payload_id": "credential1-v2"
       },
       "errors": [],
       "guard_review": "authorized revoke/offboarding/control invalidation; current credential/binding epochs",
-      "atomic_review": "resolver deny immediately+epoch fence+purge/tombstone; possible earlier external sends remain UNKNOWN independently",
+      "atomic_review": "resolver deny immediately+epoch fence+purge/tombstone; possible earlier external sends remain UNKNOWN independently; when prestate ACTIVE set revoked_at=DBnow and expires_at=revoked_at, purge by revoked_at+60s; never apply old created_at+360s retroactively; inactive candidate purge by min(terminal invalidation,intake expiry)+60s",
       "event_schema": "EVENT_CATALOG.json CredentialRevoked.v1",
       "event_defined": true,
       "full_event_check": {
@@ -23301,8 +23519,8 @@
         "state": "ISSUED"
       },
       "errors": [],
-      "guard_review": "successful definitive getMe identity+T1 current admission; same intake actor/tenant/audience/purpose/intent",
-      "atomic_review": "one-use receipt+STAGED credential+VERIFIED intake+existing admission proof binding recheck/audit/idempotency atomic; no second proof consumption",
+      "guard_review": "successful definitive getMe identity+T1 current admission; same intake actor/tenant/audience/purpose/intent; exact current verified phase credential_version2 signed safe bot attestation and parent PUBLISHED",
+      "atomic_review": "one-use receipt+STAGED credential+VERIFIED intake+existing admission proof binding recheck/audit/idempotency atomic; no second proof consumption; custody receipt is T1 publication reference for after-SQL phase confirmation",
       "event_schema": "EVENT_CATALOG.json CustodyReceiptIssued.v1",
       "event_defined": true,
       "full_event_check": {
@@ -23367,7 +23585,7 @@
         "state": "CONSUMED"
       },
       "errors": [],
-      "guard_review": "exact STAGE purpose; unexpired same actor/tenant/audience/bot/intent/binding version/credential epoch; receipt CAS one-use",
+      "guard_review": "exact STAGE purpose; unexpired same actor/tenant/audience/bot/intent/binding version/credential epoch; receipt CAS one-use; exact verified phase PUBLISHED after authoritative T1 receipt confirmation, current independent seal/key/revocation head; receipt_usable READY server-derived, not client assertion",
       "atomic_review": "receipt consume+binding stage/rotate+credential link/state+new local mutation receipt/proof/audit/idempotency atomically",
       "event_schema": "EVENT_CATALOG.json CustodyReceiptStageConsumed.v1",
       "event_defined": true,
@@ -23502,7 +23720,7 @@
         "state": "CONSUMED"
       },
       "errors": [],
-      "guard_review": "exact ROTATE purpose; unexpired same actor/tenant/audience/bot/intent/binding version/credential epoch; receipt CAS one-use",
+      "guard_review": "exact ROTATE purpose; unexpired same actor/tenant/audience/bot/intent/binding version/credential epoch; receipt CAS one-use; exact verified phase PUBLISHED after authoritative T1 receipt confirmation, current independent seal/key/revocation head; receipt_usable READY server-derived, not client assertion",
       "atomic_review": "receipt consume+binding stage/rotate+credential link/state+new local mutation receipt/proof/audit/idempotency atomically",
       "event_schema": "EVENT_CATALOG.json CustodyReceiptRotateConsumed.v1",
       "event_defined": true,
@@ -23638,7 +23856,7 @@
       },
       "errors": [],
       "guard_review": "unused receipt deadline reached; not consumed under binding lock",
-      "atomic_review": "receipt expiry+unbound staged credential revoke/expire+bounded purge; consumed active binding not undone by receipt TTL",
+      "atomic_review": "receipt expiry+unbound staged credential revoke/expire+bounded purge; consumed active binding not undone by receipt TTL; inactive candidate purge by min(candidate expiry,earlier terminal invalidation)+60s; lock/recheck ACTIVE exclusion; nonsecret tombstones>=37d, backup residuals<=30d separately",
       "event_schema": "EVENT_CATALOG.json CustodyReceiptExpired.v1",
       "event_defined": true,
       "full_event_check": {
@@ -23704,7 +23922,7 @@
       },
       "errors": [],
       "guard_review": "authorized scope/issuer/epoch revoke; not consumed",
-      "atomic_review": "receipt revoke+unbound credential resolver deny/purge fence; no arbitrary binding activation",
+      "atomic_review": "receipt revoke+unbound credential resolver deny/purge fence; no arbitrary binding activation; inactive candidate purge by min(candidate expiry,earlier terminal invalidation)+60s; lock/recheck ACTIVE exclusion; nonsecret tombstones>=37d, backup residuals<=30d separately",
       "event_schema": "EVENT_CATALOG.json CustodyReceiptRevoked.v1",
       "event_defined": true,
       "full_event_check": {
@@ -23807,6 +24025,385 @@
       }
     },
     {
+      "transition_id": "ST-249",
+      "entity": "custody_intake",
+      "target_state": "VERIFYING",
+      "status": "PASS",
+      "schema": "schemas/custody_intake.entity.schema.json",
+      "fixture": {
+        "id": "intake1",
+        "version": 3,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:06Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": null,
+        "verified_bot_id": "bot1",
+        "lease_owner": "validator1",
+        "lease_until": "2026-11-28T20:00:30Z",
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFYING",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": null
+      },
+      "errors": [],
+      "guard_review": "VERIFYING current lease/fence; parent current PUBLISHED; immutable trusted getMe attestation signature/current signer/expiry exact initial credential_version1 payload/reservation/T0 receipt/context; same already BOUND local admission proof; no prior changed body",
+      "atomic_review": "CAS intake version+1 persists exact signed verification_attestation body and verified_bot_id before external custody.verification.record.v1 append; same ref/digest replay unchanged, changed tuple conflicts; redacted event/audit/idempotency atomic; no proof consume",
+      "event_schema": "EVENT_CATALOG.json CustodyAttestationPersisted.v1",
+      "event_defined": true,
+      "checkpoint_source_fixture": {
+        "id": "intake1",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": null,
+        "verified_bot_id": null,
+        "lease_owner": "validator1",
+        "lease_until": "2026-11-28T20:00:30Z",
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFYING",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
+      },
+      "checkpoint_delta_check": {
+        "changed_fields": [
+          "updated_at",
+          "verification_attestation",
+          "verified_bot_id",
+          "version"
+        ],
+        "expected_fields": [
+          "updated_at",
+          "verification_attestation",
+          "verified_bot_id",
+          "version"
+        ],
+        "version_increment_exact": true,
+        "source_schema_errors": [],
+        "valid": true
+      },
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "CustodyAttestationPersisted.v1",
+          "schema_version": 1,
+          "aggregate_id": "intake1",
+          "aggregate_version": 3,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "intake1",
+            "previous_state": "VERIFYING",
+            "state": "VERIFYING",
+            "reason_code": "x",
+            "prepare_ref": "prepare1",
+            "attestation_ref": "attestation1"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.custody.validation.attestation.persist.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-250",
+      "entity": "custody_intake",
+      "target_state": "VERIFYING",
+      "status": "PASS",
+      "schema": "schemas/custody_intake.entity.schema.json",
+      "fixture": {
+        "id": "intake1",
+        "version": 4,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:07Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": null,
+        "verified_bot_id": "bot1",
+        "lease_owner": "validator1",
+        "lease_until": "2026-11-28T20:00:30Z",
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFYING",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": "phase1"
+      },
+      "errors": [],
+      "guard_review": "VERIFYING current lease/fence; existing exact persisted attestation body; current PUBLISHED parent and signed idempotent verified-admit result same body/receipt/context; one credential_version2 phase; same BOUND admission proof; no conflicting existing phase ref",
+      "atomic_review": "CAS intake version+1 persists verified_phase_ref after exact signed phase admission and before phase ReserveNonce/encrypt/seal; exact replay reads same phase; changed immutable tuple conflicts; redacted event/audit/idempotency atomic; no proof consume",
+      "event_schema": "EVENT_CATALOG.json CustodyVerifiedPhasePersisted.v1",
+      "event_defined": true,
+      "checkpoint_source_fixture": {
+        "id": "intake1",
+        "version": 3,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:06Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": null,
+        "verified_bot_id": "bot1",
+        "lease_owner": "validator1",
+        "lease_until": "2026-11-28T20:00:30Z",
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFYING",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": null
+      },
+      "checkpoint_delta_check": {
+        "changed_fields": [
+          "updated_at",
+          "verified_phase_ref",
+          "version"
+        ],
+        "expected_fields": [
+          "updated_at",
+          "verified_phase_ref",
+          "version"
+        ],
+        "version_increment_exact": true,
+        "source_schema_errors": [],
+        "valid": true
+      },
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "CustodyVerifiedPhasePersisted.v1",
+          "schema_version": 1,
+          "aggregate_id": "intake1",
+          "aggregate_version": 4,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "intake1",
+            "previous_state": "VERIFYING",
+            "state": "VERIFYING",
+            "reason_code": "x",
+            "prepare_ref": "prepare1",
+            "phase_ref": "phase1"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.custody.validation.phase.persist.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
       "transition_id": "ST-029",
       "entity": "step_up_proof",
       "target_state": "REVOKED",
@@ -23825,16 +24422,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -23907,16 +24519,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -23989,16 +24616,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "EXPIRED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -24071,16 +24713,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "EXPIRED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -24153,16 +24810,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -24300,16 +24972,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "REVOKED",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -24960,7 +25647,22 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "EXPIRED"
@@ -25295,7 +25997,10 @@
         "control_evidence_revision": 1,
         "input_identity_version": 1,
         "validation_attempts": 0,
-        "original_request_id": "request1"
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
       },
       "errors": []
     },
@@ -25694,15 +26399,27 @@
         "version": 1,
         "created_at": "2026-11-28T20:00:00Z",
         "updated_at": "2026-11-28T20:00:00Z",
-        "tenant_id": null,
-        "actor_id": "x",
-        "command_id": "x",
-        "target_key": "x",
-        "client_key": "x",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "command_id": "CR-15.profile.create.v1",
+        "target_key": null,
+        "client_key": "create-profile-key1",
         "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "result": null,
-        "expires_at": "2026-11-28T20:00:00Z",
-        "state": "COMMITTED"
+        "result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "profile_id": "demo_profile_id",
+            "version": 1,
+            "state": "PRIVATE",
+            "fields": {}
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expires_at": "2026-12-05T20:00:00Z",
+        "state": "COMMITTED",
+        "scope_kind": "TENANT",
+        "global_owner_id": null,
+        "contract_version": 1
       },
       "errors": []
     },
@@ -26010,9 +26727,11 @@
         "subject_id": "x",
         "resource_id": "x",
         "rule_version_id": null,
-        "reason_class": "x",
-        "dimensions": {},
-        "expires_at": null,
+        "reason_class": "SPAM",
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_at": "2026-11-28T20:05:00Z",
         "state": "IN_FORCE"
       },
       "errors": []
@@ -26717,7 +27436,7 @@
         "store_generation": 1,
         "material_version": 1,
         "allocation_sequence": 1,
-        "payload_id": "payload1"
+        "payload_id": "credential1-v1"
       },
       "errors": []
     },
@@ -26758,16 +27477,31 @@
         "scope": {
           "kind": "TENANT",
           "tenant_id": "x",
-          "action_id": "x"
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
         },
         "assurance": "STRONG_MFA",
         "epoch": 1,
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "ACTIVE",
         "actor_id": "x",
-        "membership_epoch": 1,
+        "membership_epoch": null,
         "session_epoch": 1,
-        "binding_epoch": 1,
+        "binding_epoch": null,
         "target_command": "x",
         "target_scope": {
           "kind": "TENANT",
@@ -26795,7 +27529,13 @@
         "tenant_id": "x",
         "target_subject_id": "x",
         "issuer_grant_id": "x",
-        "capabilities": [],
+        "capabilities": [
+          {
+            "action": "x",
+            "resource_id": null,
+            "expires_at": null
+          }
+        ],
         "token_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expires_at": "2026-11-28T20:00:00Z",
         "state": "ACCEPTED"
@@ -28009,6 +28749,16 @@
       "transition_id": "ST-247",
       "case": "closed custody event rejects secret field",
       "rejected": true
+    },
+    {
+      "transition_id": "ST-249",
+      "case": "closed custody event rejects secret field",
+      "rejected": true
+    },
+    {
+      "transition_id": "ST-250",
+      "case": "closed custody event rejects secret field",
+      "rejected": true
     }
   ],
   "automation_scope_checks": [
@@ -28074,7 +28824,7 @@
     }
   ],
   "summary": {
-    "transition_PASS": 268,
+    "transition_PASS": 270,
     "transition_FAIL": 0,
     "transition_BLOCKED": 0,
     "entity_PASS": 97,

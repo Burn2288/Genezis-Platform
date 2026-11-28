@@ -104,14 +104,24 @@ def specialize(record,schema,entity,state):
  if entity=='profile':
   if 'visibility'in props:record['visibility']={'audience':'PRIVATE','context_ids':[]}
   if state=='PUBLISHED':record['visibility']={'audience':'EXPLICIT_CONTEXT','context_ids':['ctx1']}
+ if entity=='moderation_restriction':record.update(dimensions={'send_messages':False},reason_class='SPAM',expires_at='2026-11-28T20:05:00Z')
+ if entity=='idempotency_record':record.update(scope_kind='TENANT',tenant_id='tenant1',global_owner_id=None,actor_id='actor1',command_id='CR-15.profile.create.v1',contract_version=1,target_key=None,client_key='create-profile-key1',payload_digest='a'*64,result=copy.deepcopy(ops['CR-15.profile.create.v1']['examples']['valid_result']),expires_at='2026-12-05T20:00:00Z')
  if entity=='evaluation_commit':record.update(evaluation_id='evaluation1',reservation_id='reservation1',status='MATCH',actual_units=300,committed_intents=1,plan_id='plan1',completed_event_id='evaluation-event1',audit_event_id='audit1',committed_at='2026-11-28T20:00:01Z')
  if entity=='newcomer_observation':record.update(membership_episode_id='episode1',verified_join_event_id='join1',provider_join_event_key='join-key1',observed_join_at='2026-11-28T20:00:00Z',first_received_at='2026-11-28T20:00:01Z',newcomer_until='2026-11-29T20:00:00Z')
  if entity=='protection_fact':record.update(mode_id='mode1',membership_episode_id='episode1',generation=1,mode_revision=2,kind='NEWCOMER_PROTECTION_REVIEW',coverage='OBSERVED_ONLY',observed_at='2026-11-28T20:00:02Z',expires_at='2026-11-28T20:15:00Z',source_join_event_id='join1',causal_root_id='root1',notification_eligible=True)
  if entity=='protection_mode_item':record.update(mode_id='mode1',generation=1,membership_episode_id='episode1',fact_id='protectionfact1',review_kind='NEWCOMER_REVIEW')
  if entity=='custody_intake':
   record.update(id='intake1',original_request_id='request1',actor_id='actor1',tenant_id='tenant1',resource_id='resource1',audience='bot-audience',intent_id='intent1',idempotency_key='key1',proof_id='proof1',mutation_receipt_id='admission1',proof_reservation_state='TERMINATED' if state in ('REJECTED','EXPIRED','REVOKED') else 'COMMITTED',credential_id='credential1',receipt_id='custody1' if state=='VERIFIED' else None,verified_bot_id='bot1' if state=='VERIFIED' else None,created_at='2026-11-28T20:00:00Z',expires_at='2026-11-28T20:05:00Z',lease_owner='validator1' if state=='VERIFYING' else None,lease_until='2026-11-28T20:00:30Z' if state=='VERIFYING' else None,fencing_token=1,validation_attempts=1 if state!='PENDING_VALIDATION' else 0)
+ if entity=='custody_intake' and 'prepare_ref' in props:
+  record.update(prepare_ref='prepare1',verification_attestation=None,verified_phase_ref=None)
+  if state=='VERIFIED':
+   att=copy.deepcopy(json.loads((root/'evidence/streams/stream-3/CUSTODY_CONTINUATION_INPUTS.json').read_text())['attestation'])
+   att.update(attestation_ref='attestation1',prepare_ref='prepare1',credential_id='credential1',credential_version=1,payload_id='credential1-v1',external_reservation_ref='ledger1',local_mutation_receipt_id='admission1',verified_bot_id='bot1')
+   att['context'].update(tenant_id='tenant1',actor_id='actor1',audience='bot-audience')
+   att.update(issued_at='2026-11-28T20:00:05Z',expires_at='2026-11-28T20:01:05Z');att['signature'].update(signed_at='2026-11-28T20:00:05Z',valid_until='2026-11-28T20:01:05Z');record['updated_at']='2026-11-28T20:00:10Z'
+   record.update(verification_attestation=att,verified_phase_ref='phase1')
  if entity=='sealed_credential':
-  record.update(id='credential1',intake_id='intake1',tenant_id='tenant1',binding_id='binding1' if state=='ACTIVE' else None,bot_id=None if state=='PENDING_VALIDATION' else 'bot1',encrypted_blob='A'*32,aead_nonce='A'*16,issued_at='2026-11-28T20:00:00Z',expires_at=None if state=='ACTIVE' else '2026-11-28T20:05:00Z',revoked_at='2026-11-28T20:01:00Z' if state=='REVOKED' else None,external_reservation_id='ledger1',payload_id='payload1',product_key_id='product-key1',key_generation=1,store_generation=1,material_version=1,allocation_sequence=1)
+  record.update(id='credential1',intake_id='intake1',tenant_id='tenant1',binding_id='binding1' if state=='ACTIVE' else None,bot_id=None if state=='PENDING_VALIDATION' else 'bot1',encrypted_blob='A'*32,aead_nonce='A'*16,issued_at='2026-11-28T20:00:00Z',expires_at=None if state=='ACTIVE' else '2026-11-28T20:05:00Z',revoked_at='2026-11-28T20:01:00Z' if state=='REVOKED' else None,external_reservation_id='ledger1',payload_id='credential1-v1' if state=='PENDING_VALIDATION' else 'credential1-v2',product_key_id='product-key1',key_generation=1,store_generation=1,material_version=1 if state=='PENDING_VALIDATION' else 2,allocation_sequence=1 if state=='PENDING_VALIDATION' else 2,credential_version=1 if state=='PENDING_VALIDATION' else 2)
  if entity=='custody_receipt':
   record.update(id='custody1',intake_id='intake1',credential_id='credential1',actor_id='actor1',tenant_id='tenant1',resource_id='resource1',audience='bot-audience',bot_id='bot1',intent_id='intent1',expires_at='2026-11-28T20:05:00Z',consumed_at='2026-11-28T20:01:00Z' if state=='CONSUMED' else None,revoked_at='2026-11-28T20:01:00Z' if state=='REVOKED' else None)
  if entity=='custody_nonce_counter':record.update(nonce_prefix='a'*8,next_counter=2)
@@ -146,11 +156,25 @@ for t in transitions:
    try:
     path=schema_root/(entity+'.entity.schema.json');schema,base=get(path.as_uri());schema=copy.deepcopy(schema);schema['$id']=path.as_uri();fixture=value(schema,base)
     fixture=specialize(fixture,schema,entity,target)
+    checkpoint_source=None
+    if t['transition_id'] in ['ST-249','ST-250']:
+     source=copy.deepcopy(fixture);source.update(state='VERIFYING',verification_attestation=None,verified_phase_ref=None,verified_bot_id=None,version=2,updated_at='2026-11-28T20:00:00Z')
+     completed=specialize(copy.deepcopy(fixture),schema,entity,'VERIFIED')
+     att=copy.deepcopy(completed['verification_attestation'])
+     if t['transition_id']=='ST-250':source.update(verification_attestation=att,verified_bot_id='bot1',version=3,updated_at='2026-11-28T20:00:06Z')
+     fixture=copy.deepcopy(source);fixture.update(verification_attestation=att,verified_bot_id='bot1',verified_phase_ref='phase1' if t['transition_id']=='ST-250' else None,updated_at='2026-11-28T20:00:07Z' if t['transition_id']=='ST-250' else '2026-11-28T20:00:06Z')
+     checkpoint_source=source
     if t['transition_id']=='ST-203':fixture.update(fact_count=0,current_minute_fact_count=0,coverage='OBSERVED_ONLY')
     if t['transition_id']=='ST-248':fixture.update(fact_count=1000,current_minute_fact_count=100,coverage='LIMITED')
     if 'version' in fixture:fixture['version']=1 if t['from_state'].split('|')[0] in ['ABSENT','ABSENT_RECORD'] else 2
+    if t['transition_id'] in ['ST-249','ST-250','ST-231']:fixture['version']={'ST-249':3,'ST-250':4,'ST-231':5}[t['transition_id']]
     errors=[{'path':list(e.path),'message':e.message} for e in Draft202012Validator(schema,registry=registry,format_checker=format_checker).iter_errors(fixture)]
     case={'transition_id':t['transition_id'],'entity':entity,'target_state':target,'status':'FAIL' if errors else 'PASS','schema':str(path.relative_to(root)),'fixture':fixture,'errors':errors,'guard_review':t['guard'],'atomic_review':t['atomic_changes'],'event_schema':'EVENT_CATALOG.json '+t['event_id'],'event_defined':t['event_id'] in events}
+    if checkpoint_source is not None:
+     source_errors=[e.message for e in Draft202012Validator(schema,registry=registry,format_checker=format_checker).iter_errors(checkpoint_source)]
+     changed=sorted(k for k in fixture if fixture[k]!=checkpoint_source[k]);expected=sorted(['verification_attestation','verified_bot_id','updated_at','version'] if t['transition_id']=='ST-249' else ['verified_phase_ref','updated_at','version']);delta_ok=changed==expected and fixture['version']==checkpoint_source['version']+1
+     case['checkpoint_source_fixture']=checkpoint_source;case['checkpoint_delta_check']={'changed_fields':changed,'expected_fields':expected,'version_increment_exact':fixture['version']==checkpoint_source['version']+1,'source_schema_errors':source_errors,'valid':delta_ok and not source_errors}
+     if not delta_ok or source_errors:case['status']='FAIL'
     if t['event_id'] in events:
      es=copy.deepcopy(events[t['event_id']]['schema']);event_fixture=value(es,(root/'EVENT_CATALOG.json').as_uri())
      event_fixture.update(aggregate_id=fixture.get('id','aggregate1'),aggregate_version=fixture.get('version',1),tenant_id='tenant1',resource_id='resource1',scope={'kind':'TENANT','tenant_id':'tenant1'})
@@ -158,6 +182,9 @@ for t in transitions:
      if 'aggregate_id' in payload:payload['aggregate_id']=event_fixture['aggregate_id']
      if 'state' in payload and target!='CURRENT':payload['state']=target
      if 'previous_state' in payload:payload['previous_state']=t['from_state'].split('|')[0]
+     if 'prepare_ref' in payload:payload['prepare_ref']=fixture['prepare_ref']
+     if 'attestation_ref' in payload:payload['attestation_ref']=fixture['verification_attestation']['attestation_ref']
+     if 'phase_ref' in payload:payload['phase_ref']=fixture['verified_phase_ref']
      ev_errors=[e.message for e in Draft202012Validator(es,registry=registry,format_checker=format_checker).iter_errors(event_fixture)]
      case['full_event_check']={'fixture':event_fixture,'errors':ev_errors,'status':'FAIL' if ev_errors else 'PASS'}
      if ev_errors:case['status']='FAIL'

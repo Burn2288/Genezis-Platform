@@ -1,0 +1,18 @@
+{
+  "source_commit": "7a8c8d4daec600afb48b1dab4c146dda4eba5fb6",
+  "source_path": "docs/d2/v2/schemas/operational-records.schema.json",
+  "source_file_sha256": "4f8becdaac49a797692387296444bf1082485b58d2d52c5d0ee1e56a70b67981",
+  "local_path": "docs/d2/v2/schemas/custody-preparation-continuation.schema.json",
+  "definition_equality": {
+    "CustodyPrepareConfirmRequest": true,
+    "CustodyPrepareConfirmResult": true,
+    "CustodyVerifiedPrepareError": true,
+    "CustodyVerifiedPrepareRequest": true,
+    "CustodyVerifiedPrepareResult": true,
+    "GetMeVerificationAttestation": true,
+    "PrepareCase": true,
+    "PreparePhase": true
+  },
+  "all_equal": true,
+  "runtime": "NOT_RUN"
+}

@@ -20,7 +20,7 @@ community_membership,ENTITY,CommunityMembership,ACTIVE|LEFT|PENDING|REVOKED,ST-1
 community_preferences,ENTITY,CommunityPreferences,,ST-065,,owning module port; no client authority
 consumer_application,ENTITY,ConsumerApplication,APPLIED|CLAIMED,ST-140;ST-141,,owning module port; no client authority
 correction_job,ENTITY,CorrectionJob,COMPLETED|PENDING|RUNNING,ST-088;ST-089;ST-090,,owning module port; no client authority
-custody_intake,ENTITY,CustodyIntake,EXPIRED|PENDING_VALIDATION|REJECTED|RETRYABLE_VALIDATION|REVOKED|VERIFIED|VERIFYING,ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235,,owning module port; no client authority
+custody_intake,ENTITY,CustodyIntake,EXPIRED|PENDING_VALIDATION|REJECTED|RETRYABLE_VALIDATION|REVOKED|VERIFIED|VERIFYING,ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235;ST-249;ST-250,,owning module port; no client authority
 custody_nonce_counter,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 custody_receipt,ENTITY,CustodyReceipt,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-243;ST-244;ST-245;ST-246;ST-247,,owning module port; no client authority
 detector_cursor,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority

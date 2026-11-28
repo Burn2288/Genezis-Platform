@@ -1,0 +1,896 @@
+{
+  "case_count": 4,
+  "cases": [
+    {
+      "case_id": "TENANT_RESTORE_CURRENT",
+      "completion_request": {
+        "watermark": {
+          "id": "watermark_TENANT",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_demo",
+          "target_kind": "ONBOARDING_SUBMISSION",
+          "target_id": "target_demo",
+          "action": "CORRECT",
+          "target_version": 3,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "APPLIED",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_SOURCE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_PROJECTION",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_JOBS",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_CACHE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "RESTORE",
+              "store_id": "store_RESTORE",
+              "store_generation": 2,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+          "scope_kind": "TENANT",
+          "global_owner_id": null
+        },
+        "checkpoints": [
+          {
+            "id": "ack_TENANT_SOURCE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_PROJECTION",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_JOBS",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_CACHE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_RESTORE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          }
+        ],
+        "current_store_registry_revision": 7,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 2,
+            "projection_kind": null
+          }
+        ]
+      },
+      "completion_result": {
+        "watermark_id": "watermark_TENANT",
+        "watermark_revision": 1,
+        "target_revision": 3,
+        "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+        "confirmed": true,
+        "source_applied": 3,
+        "projections_applied": 3,
+        "jobs_applied": 3,
+        "cache_applied": 3,
+        "checkpoint_ids": [
+          "ack_TENANT_SOURCE",
+          "ack_TENANT_PROJECTION",
+          "ack_TENANT_JOBS",
+          "ack_TENANT_CACHE",
+          "ack_TENANT_RESTORE"
+        ],
+        "missing_consumer_ids": []
+      },
+      "expected_request_schema_valid": true,
+      "expected_barrier_confirmed": true,
+      "affected_read_ready": true,
+      "semantic_rule": "Exact sealed consumer coverage and scope/watermark/target/revisions/current store generation; RESTORE mismatch keeps barrier false despite four ordinary consumers applied. Reseal new controlled manifest revision and checkpoint required; never mutate old seal to accept stale ACK.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "TENANT_STALE_RESTORE_GENERATION",
+      "completion_request": {
+        "watermark": {
+          "id": "watermark_TENANT",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant_demo",
+          "target_kind": "ONBOARDING_SUBMISSION",
+          "target_id": "target_demo",
+          "action": "CORRECT",
+          "target_version": 3,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "APPLIED",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_SOURCE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_PROJECTION",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_JOBS",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_CACHE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "RESTORE",
+              "store_id": "store_RESTORE",
+              "store_generation": 2,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+          "scope_kind": "TENANT",
+          "global_owner_id": null
+        },
+        "checkpoints": [
+          {
+            "id": "ack_TENANT_SOURCE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_PROJECTION",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_JOBS",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_CACHE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          },
+          {
+            "id": "ack_TENANT_RESTORE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "tenant_demo",
+            "watermark_id": "watermark_TENANT",
+            "target_kind": "ONBOARDING_SUBMISSION",
+            "target_id": "target_demo",
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "TENANT",
+            "global_owner_id": null
+          }
+        ],
+        "current_store_registry_revision": 7,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "completion_result": {
+        "watermark_id": "watermark_TENANT",
+        "watermark_revision": 1,
+        "target_revision": 3,
+        "manifest_digest": "5803320f8cba622fb63de8b950272d804bd41ba98784b9ffbc2a46b71a382860",
+        "confirmed": false,
+        "source_applied": 3,
+        "projections_applied": 3,
+        "jobs_applied": 3,
+        "cache_applied": 3,
+        "checkpoint_ids": [
+          "ack_TENANT_SOURCE",
+          "ack_TENANT_PROJECTION",
+          "ack_TENANT_JOBS",
+          "ack_TENANT_CACHE"
+        ],
+        "missing_consumer_ids": [
+          "RESTORE:store_RESTORE"
+        ]
+      },
+      "expected_request_schema_valid": true,
+      "expected_barrier_confirmed": false,
+      "affected_read_ready": false,
+      "semantic_rule": "Exact sealed consumer coverage and scope/watermark/target/revisions/current store generation; RESTORE mismatch keeps barrier false despite four ordinary consumers applied. Reseal new controlled manifest revision and checkpoint required; never mutate old seal to accept stale ACK.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "GLOBAL_OWNER_RESTORE_CURRENT",
+      "completion_request": {
+        "watermark": {
+          "id": "watermark_GLOBAL_OWNER",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "target_kind": "PROFILE",
+          "target_id": "target_demo",
+          "action": "CORRECT",
+          "target_version": 3,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "APPLIED",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_SOURCE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_PROJECTION",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_JOBS",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_CACHE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "RESTORE",
+              "store_id": "store_RESTORE",
+              "store_generation": 2,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner_demo"
+        },
+        "checkpoints": [
+          {
+            "id": "ack_GLOBAL_OWNER_SOURCE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_PROJECTION",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_JOBS",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_CACHE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_RESTORE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          }
+        ],
+        "current_store_registry_revision": 7,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 2,
+            "projection_kind": null
+          }
+        ]
+      },
+      "completion_result": {
+        "watermark_id": "watermark_GLOBAL_OWNER",
+        "watermark_revision": 1,
+        "target_revision": 3,
+        "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+        "confirmed": true,
+        "source_applied": 3,
+        "projections_applied": 3,
+        "jobs_applied": 3,
+        "cache_applied": 3,
+        "checkpoint_ids": [
+          "ack_GLOBAL_OWNER_SOURCE",
+          "ack_GLOBAL_OWNER_PROJECTION",
+          "ack_GLOBAL_OWNER_JOBS",
+          "ack_GLOBAL_OWNER_CACHE",
+          "ack_GLOBAL_OWNER_RESTORE"
+        ],
+        "missing_consumer_ids": []
+      },
+      "expected_request_schema_valid": true,
+      "expected_barrier_confirmed": true,
+      "affected_read_ready": true,
+      "semantic_rule": "Exact sealed consumer coverage and scope/watermark/target/revisions/current store generation; RESTORE mismatch keeps barrier false despite four ordinary consumers applied. Reseal new controlled manifest revision and checkpoint required; never mutate old seal to accept stale ACK.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "GLOBAL_OWNER_STALE_RESTORE_GENERATION",
+      "completion_request": {
+        "watermark": {
+          "id": "watermark_GLOBAL_OWNER",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "target_kind": "PROFILE",
+          "target_id": "target_demo",
+          "action": "CORRECT",
+          "target_version": 3,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "APPLIED",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store_SOURCE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store_PROJECTION",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store_JOBS",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store_CACHE",
+              "store_generation": 2,
+              "projection_kind": null
+            },
+            {
+              "subsystem": "RESTORE",
+              "store_id": "store_RESTORE",
+              "store_generation": 2,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner_demo"
+        },
+        "checkpoints": [
+          {
+            "id": "ack_GLOBAL_OWNER_SOURCE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_PROJECTION",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_JOBS",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_CACHE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          },
+          {
+            "id": "ack_GLOBAL_OWNER_RESTORE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "watermark_GLOBAL_OWNER",
+            "target_kind": "PROFILE",
+            "target_id": "target_demo",
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 2,
+            "applied_revision": 3,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 3,
+            "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 3,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner_demo"
+          }
+        ],
+        "current_store_registry_revision": 7,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store_SOURCE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store_PROJECTION",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store_JOBS",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store_CACHE",
+            "store_generation": 2,
+            "projection_kind": null
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store_RESTORE",
+            "store_generation": 3,
+            "projection_kind": null
+          }
+        ]
+      },
+      "completion_result": {
+        "watermark_id": "watermark_GLOBAL_OWNER",
+        "watermark_revision": 1,
+        "target_revision": 3,
+        "manifest_digest": "1179fa0114fa23b64c6ff44fce3f86b113b8482842b8488fadbf4bcfa9202215",
+        "confirmed": false,
+        "source_applied": 3,
+        "projections_applied": 3,
+        "jobs_applied": 3,
+        "cache_applied": 3,
+        "checkpoint_ids": [
+          "ack_GLOBAL_OWNER_SOURCE",
+          "ack_GLOBAL_OWNER_PROJECTION",
+          "ack_GLOBAL_OWNER_JOBS",
+          "ack_GLOBAL_OWNER_CACHE"
+        ],
+        "missing_consumer_ids": [
+          "RESTORE:store_RESTORE"
+        ]
+      },
+      "expected_request_schema_valid": true,
+      "expected_barrier_confirmed": false,
+      "affected_read_ready": false,
+      "semantic_rule": "Exact sealed consumer coverage and scope/watermark/target/revisions/current store generation; RESTORE mismatch keeps barrier false despite four ordinary consumers applied. Reseal new controlled manifest revision and checkpoint required; never mutate old seal to accept stale ACK.",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "limit": "Full schema and finite exact-quorum comparison, not production restore execution."
+}
