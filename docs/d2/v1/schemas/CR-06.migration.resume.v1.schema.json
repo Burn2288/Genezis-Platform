@@ -127,7 +127,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

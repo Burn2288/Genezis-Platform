@@ -29,12 +29,36 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "minItems": 1,
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            "resource_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
             }
           },
           "required": [
             "case_id",
             "purpose",
-            "resource_id"
+            "resource_id",
+            "actions",
+            "resource_ids"
           ],
           "additionalProperties": false
         },
@@ -144,7 +168,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

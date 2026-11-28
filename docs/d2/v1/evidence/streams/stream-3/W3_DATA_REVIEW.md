@@ -11,3 +11,7 @@ Reviewed DESIGN_CANDIDATE and 04_GLOSSARY at 9dc96cc. Scope is own DDL/dictionar
 | D2-W3-DATA-05, P2. Root budget terminology may count events instead of action intents. | RESOLVED in own DDL/dictionary. Renamed to intents_reserved/intent_limit, documented atomic whole-plan reservation and enforced nonnegative bounded quota. Entity schema editor and parent received exact names for downstream alignment. |
 
 Checks executed: dictionary now contains 47 entities/494 unique fields; planned schema changes explicitly delivered to editor; own documentation changes pass whitespace validation. No runtime checks. No child tasks started.
+
+## Final normative closure
+
+S4 bb6fd7e and latest cebb159, plus S1 937782b reviewed. Four addressed items are RESOLVED in own DDL/dictionary and the final normative section of §09: explicit proof epochs and one-operation binding; EXPLICIT_CONTEXT audience and selected authorized contexts; DELETION_PENDING admission with immediate visibility denial and versioned cleanup job; unified concrete retention candidates with approval status preserved. Added factor/recovery/browser lifecycle records required by S4 commands. Entity-schema editor received exact dictionary changes. Dictionary now has 55 entities/601 fields. Latest S4 cebb159 closes the earlier TTL disagreement: challenge/proof 300s/120s and idempotency retention 7d now align. No runtime checks or commits.

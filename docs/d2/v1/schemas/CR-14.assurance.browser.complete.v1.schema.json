@@ -25,11 +25,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "state_nonce": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
             "handoff_id",
-            "browser_receipt_id"
+            "browser_receipt_id",
+            "state_nonce"
           ],
           "additionalProperties": false
         },
@@ -86,6 +92,16 @@
             },
             "handoff_state": {
               "const": "CONSUMED"
+            },
+            "challenge_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "factor_receipt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
@@ -93,7 +109,9 @@
             "state",
             "expires_at",
             "handoff_version",
-            "handoff_state"
+            "handoff_state",
+            "challenge_id",
+            "factor_receipt_id"
           ],
           "additionalProperties": false
         },
@@ -143,7 +161,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

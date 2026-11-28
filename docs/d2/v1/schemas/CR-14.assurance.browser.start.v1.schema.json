@@ -20,10 +20,16 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "challenge_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
-            "intent_id"
+            "intent_id",
+            "challenge_id"
           ],
           "additionalProperties": false
         },
@@ -77,13 +83,20 @@
             "version": {
               "type": "integer",
               "minimum": 1
+            },
+            "authorization_url": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri",
+              "pattern": "^https://"
             }
           },
           "required": [
             "reference_id",
             "state",
             "expires_at",
-            "version"
+            "version",
+            "authorization_url"
           ],
           "additionalProperties": false
         },
@@ -133,7 +146,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

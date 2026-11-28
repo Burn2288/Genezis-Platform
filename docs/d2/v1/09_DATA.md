@@ -805,3 +805,95 @@ TX-14 Owner transfer stages an immutable target and source owner epoch after fre
 TX-15 Correction completion updates correction_job and privacy_watermark after each required store reports its applied version. CONFIRMED requires source_applied, projections_applied, jobs_applied and cache_applied all true, verified from authoritative acknowledgments. A correction read exposes these flags and safe target metadata, never removed answer content. Failed or unavailable components preserve pending state and closed affected reads. Restore applies marker before delivery. These booleans are progress observations, not permission grants.
 
 Ticket resolve/review adds a versioned safe resolution record to its owned audit/event stream and changes ticket state in TX-06. Notification intent enters outbox only after durable resolution. An appeal review does not silently change restrictions. Lists of grants/operations and form versions are scoped snapshot reads over existing records; they require no additional authority tables.
+
+
+## Normative closure, S4 cebb159 / S1 937782b
+
+```sql
+ALTER TABLE step_up_proof ADD COLUMN actor_id varchar(128) NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN membership_epoch bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN session_epoch bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN binding_epoch bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN target_command text NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN target_scope jsonb NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN target_version bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN intent_digest text NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN operation_id varchar(128);
+ALTER TABLE step_up_proof ADD COLUMN issued_at timestamptz NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN revoked_at timestamptz;
+ALTER TABLE profile ADD COLUMN privacy_epoch bigint NOT NULL;
+ALTER TABLE profile ADD COLUMN deletion_requested_at timestamptz;
+ALTER TABLE profile ADD COLUMN deletion_completed_at timestamptz;
+ALTER TABLE profile ADD COLUMN published_fields jsonb NOT NULL;
+CREATE TABLE factor_registration (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  provider_ref text NOT NULL,
+  credential_ref text NOT NULL,
+  assurance text NOT NULL,
+  enrolled_at timestamptz NOT NULL,
+  revoked_at timestamptz,
+  state text NOT NULL
+);
+CREATE TABLE recovery_case (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  case_reference varchar(128) NOT NULL,
+  provider_proof_ref text NOT NULL,
+  reviewer_ids jsonb NOT NULL,
+  decision_reason text,
+  state text NOT NULL
+);
+CREATE TABLE browser_flow (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  session_id varchar(128) NOT NULL,
+  challenge_id varchar(128) NOT NULL,
+  audience text NOT NULL,
+  intent_id varchar(128) NOT NULL,
+  state_digest text NOT NULL,
+  completion_ref text,
+  expires_at timestamptz NOT NULL,
+  state text NOT NULL
+);
+CREATE TABLE profile_deletion_job (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  profile_id varchar(128) NOT NULL,
+  watermark_id varchar(128) NOT NULL,
+  source_applied bigint NOT NULL,
+  projections_applied bigint NOT NULL,
+  jobs_applied bigint NOT NULL,
+  cache_applied bigint NOT NULL,
+  deadline timestamptz NOT NULL,
+  state text NOT NULL
+);
+CREATE UNIQUE INDEX proof_one_operation ON step_up_proof(operation_id) WHERE operation_id IS NOT NULL;
+CREATE UNIQUE INDEX challenge_one_proof ON step_up_proof(challenge_id);
+```
+
+StepUpProof stores explicit session_epoch, membership_epoch and binding_epoch. Its former generic epoch is a legacy compatibility field and cannot replace those checks. actor_id, audience, target_command, target_scope, target_version and intent_digest are authoritative server bindings. Admission atomically binds an ACTIVE proof to exactly one operation_id under row lock/CAS. Another operation cannot consume it; replay of the same intent rechecks visibility. Worker verifies all bindings, current epochs, expiry/revoke, approval/JIT and operation identity. A new proof never permits resend of an UNKNOWN operation.
+
+Profile visibility is exactly {audience: PRIVATE or EXPLICIT_CONTEXT, context_ids: unique opaque IDs, maximum 32}. PRIVATE requires empty contexts; publishing requires EXPLICIT_CONTEXT and 1–32 authorized contexts. PUBLIC/TENANT values are rejected. published_fields is a unique subset of display_name,bio,handle. privacy_epoch increments for withdrawal, delete, audience narrowing or release. Its authoritative value gates every lookup and projection.
+
+Delete admission CASes profile to DELETION_PENDING, sets deletion_requested_at and privacy_epoch, creates profile_deletion_job plus watermark and handle release intent atomically. DELETION_PENDING immediately denies all field/lookup delivery, including queued publication. DISABLED remains the separate administrative deny state. The worker writes applied source/projection/job/cache watermark revisions; only after each reaches the deletion watermark does it set DELETED and deletion_completed_at. Failure retains DELETION_PENDING and closed visibility. Job deadline is PROPOSED 24h. Lifecycle reads expose safe progress, not deleted content.
+
+factor_registration, recovery_case and browser_flow preserve lifecycle evidence without MFA secrets. Factor revoke updates epoch and invalidates dependent proofs/sessions. Recovery approval only permits reenrollment after independent reviewer policy; no restored privileged action. Browser state is stored as digest, single-use and bound to subject/session/challenge/audience/intent. Completion records trusted adapter reference, leaves challenge ISSUED, and only establish consumes it to issue proof.
+
+Unified retention candidate is S1 937782b: draft 7d from activity; attribution 90d after exit or replacement; diagnostics 14d from creation; closed tickets/restrictions 90d after appeal expiry; backup rolling 30d; Operation/attempt 30d after closure; security audit 90d after completion; profile cleanup <=24h after request; deletion/revocation ledger at least backup horizon plus 7d (37d in this candidate), minimal content only. All remain PROPOSED under Q-13 and require purpose/legal review. Earlier generic OPEN language describes approval status; these concrete limits are the unified candidate. S4 cebb159 and S1 P-R1-01 now agree on challenge/proof 300s/120s. Schema expiry remains explicit server UTC. Idempotency retention candidate is 7d. Neither TTL nor retention is represented as owner-approved.
+
+### Final deletion state projection
+
+Stored Profile.state DELETION_PENDING is the ST-033 cleanup phase and denies all publication immediately; cleanup completion alone sets DELETED. S4 DISABLED at admission is mapped to the visibility projection profile_state=DISABLED while the cleanup result state remains DELETION_PENDING. This projection does not replace the stored lifecycle or assert completed deletion. All cache/lookup paths enforce the pending state's authoritative deny before consulting published fields. No automatic transition can restore publication.

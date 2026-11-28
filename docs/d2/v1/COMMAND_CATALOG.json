@@ -81,6 +81,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -171,6 +176,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -267,6 +277,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -374,6 +389,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -480,6 +500,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -586,6 +611,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -692,6 +722,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -810,6 +845,11 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -902,6 +942,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1004,6 +1049,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1101,6 +1151,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1211,6 +1266,11 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1301,6 +1361,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1405,6 +1470,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1496,6 +1566,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1594,6 +1669,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1693,6 +1773,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1792,6 +1877,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -1897,6 +1987,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2005,6 +2100,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2102,6 +2202,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2162,8 +2267,8 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "from": "2026-11-28T00:00:00Z",
-            "to": "2026-11-28T00:00:00Z"
+            "from": "2026-11-28T12:00:00Z",
+            "to": "2026-11-28T12:00:00Z"
           }
         },
         "valid_result": {
@@ -2190,14 +2295,19 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "from": "2026-11-28T00:00:00Z",
-              "to": "2026-11-28T00:00:00Z"
+              "from": "2026-11-28T12:00:00Z",
+              "to": "2026-11-28T12:00:00Z"
             }
           },
           "precondition": "actor lacks source.aggregate.read",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2296,6 +2406,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2393,6 +2508,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2485,6 +2605,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2586,6 +2711,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2687,6 +2817,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2790,6 +2925,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -2907,6 +3047,11 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3024,6 +3169,11 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3088,11 +3238,23 @@
             "rule_id": "demo_rule_id",
             "rule_version": 1,
             "rule": {
-              "schema_version": 1,
-              "rule_id": "rule_demo",
-              "trigger": "message",
-              "conditions": [],
-              "actions": []
+              "ruleId": "rule_demo",
+              "tenantId": "tenant_demo",
+              "resourceId": "resource_demo",
+              "version": 1,
+              "enabled": true,
+              "trigger": "MESSAGE",
+              "predicate": {
+                "op": "eq",
+                "field": "subject.isNewcomer",
+                "value": true
+              },
+              "actions": [
+                {
+                  "type": "review"
+                }
+              ],
+              "limitsVersion": 1
             }
           },
           "idempotency_key": "demo_idempotency_key",
@@ -3124,11 +3286,23 @@
               "rule_id": "demo_rule_id",
               "rule_version": 1,
               "rule": {
-                "schema_version": 1,
-                "rule_id": "rule_demo",
-                "trigger": "message",
-                "conditions": [],
-                "actions": []
+                "ruleId": "rule_demo",
+                "tenantId": "tenant_demo",
+                "resourceId": "resource_demo",
+                "version": 1,
+                "enabled": true,
+                "trigger": "MESSAGE",
+                "predicate": {
+                  "op": "eq",
+                  "field": "subject.isNewcomer",
+                  "value": true
+                },
+                "actions": [
+                  {
+                    "type": "review"
+                  }
+                ],
+                "limitsVersion": 1
               }
             },
             "idempotency_key": "demo_idempotency_key",
@@ -3138,6 +3312,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3236,6 +3415,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3346,6 +3530,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3452,6 +3641,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3565,6 +3759,11 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3657,6 +3856,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3750,6 +3954,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3858,6 +4067,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -3960,6 +4174,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4071,6 +4290,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4172,6 +4396,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4276,6 +4505,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4378,6 +4612,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4477,6 +4716,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4577,6 +4821,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4677,6 +4926,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4783,6 +5037,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4880,6 +5139,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -4997,6 +5261,11 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5089,6 +5358,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5192,6 +5466,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5290,6 +5569,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5351,8 +5635,8 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "from": "2026-11-28T00:00:00Z",
-            "to": "2026-11-28T00:00:00Z"
+            "from": "2026-11-28T12:00:00Z",
+            "to": "2026-11-28T12:00:00Z"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -5380,8 +5664,8 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "from": "2026-11-28T00:00:00Z",
-              "to": "2026-11-28T00:00:00Z"
+              "from": "2026-11-28T12:00:00Z",
+              "to": "2026-11-28T12:00:00Z"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5390,6 +5674,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5483,6 +5772,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5551,7 +5845,9 @@
           "input": {
             "action_id": "demo_action_id",
             "target_id": "demo_target_id",
-            "intent_hash": "demo_intent_hash"
+            "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "purpose": "STEP_UP",
+            "target_version": 1
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -5585,7 +5881,9 @@
             "input": {
               "action_id": "demo_action_id",
               "target_id": "demo_target_id",
-              "intent_hash": "demo_intent_hash"
+              "intent_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "purpose": "STEP_UP",
+              "target_version": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5594,6 +5892,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5703,6 +6006,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5741,7 +6049,7 @@
       "result_schema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. approval_id identifies the authoritative pending record and must bind input.intent_id; mismatch INVALID_CONTEXT. REJECT draft decision aliases canonical DECLINE only.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5765,7 +6073,8 @@
           },
           "input": {
             "intent_id": "demo_intent_id",
-            "decision": "APPROVE"
+            "decision": "APPROVE",
+            "approval_id": "approval_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -5794,7 +6103,8 @@
             },
             "input": {
               "intent_id": "demo_intent_id",
-              "decision": "APPROVE"
+              "decision": "APPROVE",
+              "approval_id": "approval_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5803,6 +6113,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5904,6 +6219,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -5942,7 +6262,7 @@
       "result_schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Requested action/resource arrays are verified policy subsets. Legacy singular resource_id must be included in resource_ids, otherwise INVALID_REQUEST; immutable approved JIT scope uses these exact arrays.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5967,7 +6287,13 @@
           "input": {
             "case_id": "demo_case_id",
             "purpose": "demo_purpose",
-            "resource_id": "demo_resource_id"
+            "resource_id": "demo_resource_id",
+            "actions": [
+              "diagnostics.read"
+            ],
+            "resource_ids": [
+              "resource_demo"
+            ]
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -5997,7 +6323,13 @@
             "input": {
               "case_id": "demo_case_id",
               "purpose": "demo_purpose",
-              "resource_id": "demo_resource_id"
+              "resource_id": "demo_resource_id",
+              "actions": [
+                "diagnostics.read"
+              ],
+              "resource_ids": [
+                "resource_demo"
+              ]
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -6006,6 +6338,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -6104,6 +6441,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -6164,7 +6506,10 @@
           "scope": {
             "tenant_id": "demo_tenant_id"
           },
-          "input": {},
+          "input": {
+            "notice_version": 1,
+            "opt_in": true
+          },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
         },
@@ -6190,7 +6535,10 @@
             "scope": {
               "tenant_id": "demo_tenant_id"
             },
-            "input": {},
+            "input": {
+              "notice_version": 1,
+              "opt_in": true
+            },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
           },
@@ -6198,6 +6546,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -6288,6 +6641,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -6354,7 +6712,9 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "fields": {}
+            "fields": {
+              "display_name": "Demo"
+            }
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -6365,7 +6725,10 @@
             "profile_id": "demo_profile_id",
             "version": 2,
             "state": "PRIVATE",
-            "fields": {}
+            "fields": {
+              "display_name": "Demo"
+            },
+            "privacy_epoch": 2
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -6382,7 +6745,9 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "fields": {}
+              "fields": {
+                "display_name": "Demo"
+              }
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -6391,7 +6756,13 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
-        }
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "precondition": "Own PRIVATE profile v1 has no display_name; privacy_epoch1. Update commits display_name Demo and version2/privacy_epoch2."
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
@@ -6433,7 +6804,7 @@
       "result_schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/error",
       "transaction": "Profile CAS + projection watermark + audit + idempotency",
-      "semantics": "Private default explicit opt-in; owner from session. Publish only chosen fields/audience. Delete immediately disables visibility, cleanup/release asynchronous if needed; group rights retained.",
+      "semantics": "Owner CAS publishes only selected existing fields to explicitly chosen authorized contexts. Current privacy watermark and context membership/visibility policy rechecked on lookup. No PUBLIC/global discovery. Cross-context access denied. Invalidate prior projections on scope narrowing.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -6456,8 +6827,15 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "fields": {},
-            "audience": "PUBLIC"
+            "published_fields": [
+              "display_name"
+            ],
+            "visibility": {
+              "audience": "EXPLICIT_CONTEXT",
+              "context_ids": [
+                "community_demo"
+              ]
+            }
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -6468,7 +6846,10 @@
             "profile_id": "demo_profile_id",
             "version": 2,
             "state": "PUBLISHED",
-            "fields": {}
+            "fields": {
+              "display_name": "Demo"
+            },
+            "privacy_epoch": 2
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -6485,8 +6866,15 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "fields": {},
-              "audience": "PUBLIC"
+              "published_fields": [
+                "display_name"
+              ],
+              "visibility": {
+                "audience": "EXPLICIT_CONTEXT",
+                "context_ids": [
+                  "demo_context_ids"
+                ]
+              }
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -6495,7 +6883,13 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
-        }
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "precondition": "Own PRIVATE profile v1 has display_name Demo; current privacy_epoch1. Explicit publish selects display_name for authorized community_demo."
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
@@ -6565,7 +6959,8 @@
             "profile_id": "demo_profile_id",
             "version": 2,
             "state": "PRIVATE",
-            "fields": {}
+            "fields": {},
+            "privacy_epoch": 2
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -6589,7 +6984,13 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
-        }
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "precondition": "Own current profile version1/privacy_epoch1; new committed privacy boundary increments both counters to2."
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
@@ -6627,7 +7028,7 @@
       "result_schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/error",
       "transaction": "Profile CAS + projection watermark + audit + idempotency",
-      "semantics": "Private default explicit opt-in; owner from session. Publish only chosen fields/audience. Delete immediately disables visibility, cleanup/release asynchronous if needed; group rights retained. Optional reason_code is bounded enum-policy selector, confirmation_ref selects server-issued single-intent confirmation; server checks applicable requirement. Confirmation never substitutes authentication/capability/step-up. User text/UID cannot select owner. Profile deletion does not delete operational identity; submission deletion targets permitted answer data and correction watermark. Successful result state is exactly DELETION_PENDING. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
+      "semantics": "Atomic Profile stored state DELETION_PENDING plus privacy_epoch increment and cleanup job. It is an authoritative visibility deny. response.state DELETION_PENDING mirrors stored lifecycle; response.profile_state DISABLED is a visibility projection alias only, not a competing stored state. Cleanup deletes fields/projections, releases handle, then stored Profile DELETED. No operational identity or membership deletion.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -6649,7 +7050,9 @@
           "scope": {
             "tenant_id": "demo_tenant_id"
           },
-          "input": {},
+          "input": {
+            "confirmation": "DELETE_PROFILE"
+          },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
         },
@@ -6659,7 +7062,10 @@
             "profile_id": "demo_profile_id",
             "version": 2,
             "state": "DELETION_PENDING",
-            "fields": {}
+            "fields": {},
+            "profile_state": "DISABLED",
+            "operation_id": "demo_operation_id",
+            "privacy_epoch": 2
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -6675,7 +7081,9 @@
             "scope": {
               "tenant_id": "demo_tenant_id"
             },
-            "input": {},
+            "input": {
+              "confirmation": "DELETE_PROFILE"
+            },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
           },
@@ -6696,7 +7104,13 @@
             "correlation_id": "demo_correlation_id"
           },
           "reason": "pre-state cannot be a successful committed post-state"
-        }
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "precondition": "Own current profile version1/privacy_epoch1; new committed privacy boundary increments both counters to2."
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
@@ -6791,6 +7205,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -6882,6 +7301,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -6978,6 +7402,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7076,6 +7505,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7173,6 +7607,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7273,6 +7712,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7379,6 +7823,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7492,6 +7941,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7585,6 +8039,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7686,6 +8145,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7774,6 +8238,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7872,6 +8341,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -7960,6 +8434,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8060,6 +8539,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8156,6 +8640,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8256,6 +8745,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8363,6 +8857,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8466,6 +8965,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8569,6 +9073,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8672,6 +9181,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8736,7 +9250,7 @@
             "subject_selector": "demo_subject_selector",
             "resource_id": "demo_resource_id",
             "cause": "ONBOARDING",
-            "until": "2026-11-28T00:00:00Z",
+            "until": "2026-11-28T12:00:00Z",
             "reason": "demo_reason"
           },
           "idempotency_key": "demo_idempotency_key",
@@ -8768,7 +9282,7 @@
               "subject_selector": "demo_subject_selector",
               "resource_id": "demo_resource_id",
               "cause": "ONBOARDING",
-              "until": "2026-11-28T00:00:00Z",
+              "until": "2026-11-28T12:00:00Z",
               "reason": "demo_reason"
             },
             "idempotency_key": "demo_idempotency_key",
@@ -8778,6 +9292,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8877,6 +9396,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -8971,6 +9495,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9018,7 +9547,7 @@
       "result_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
       "transaction": "Factor/challenge/handoff CAS + session epoch + audit + idempotency",
-      "semantics": "Independent verified receipt through approved factor boundary. Single use binding to actor/audience/intent. Recovery cannot downgrade required factor; unavailable safe mechanism denies action. Canonical enroll consumes an already verified trusted enrollment receipt and creates ACTIVE factor. Pending enrollment challenge belongs to separate internal begin procedure, never returned as successful enrolled factor.",
+      "semantics": "Trusted factor receipt bound to pending enrollment_id validates actor/audience/session, kind and challenge once. Atomically enrollment CAS→VERIFIED and create ACTIVE factor version1, enrollment_version=expected_version+1. OP only phishing-resistant factor; failed receipt no enrollment/factor success.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9041,7 +9570,8 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "factor_registration_receipt_id": "demo_factor_registration_receipt_id"
+            "factor_registration_receipt_id": "demo_factor_registration_receipt_id",
+            "enrollment_id": "demo_enrollment_id"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -9052,7 +9582,8 @@
             "reference_id": "demo_reference_id",
             "state": "ACTIVE",
             "expires_at": "2026-11-28T00:00:00Z",
-            "version": 1
+            "version": 1,
+            "enrollment_version": 2
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -9069,7 +9600,8 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "factor_registration_receipt_id": "demo_factor_registration_receipt_id"
+              "factor_registration_receipt_id": "demo_factor_registration_receipt_id",
+              "enrollment_id": "demo_enrollment_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -9078,6 +9610,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9140,7 +9677,8 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "factor_id": "demo_factor_id"
+            "factor_id": "demo_factor_id",
+            "reason": "LOST"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -9168,7 +9706,8 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "factor_id": "demo_factor_id"
+              "factor_id": "demo_factor_id",
+              "reason": "LOST"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -9177,6 +9716,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9238,7 +9782,8 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "recovery_receipt_id": "demo_recovery_receipt_id"
+            "recovery_receipt_id": "demo_recovery_receipt_id",
+            "case_id": "case_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -9266,7 +9811,8 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "recovery_receipt_id": "demo_recovery_receipt_id"
+              "recovery_receipt_id": "demo_recovery_receipt_id",
+              "case_id": "case_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -9275,6 +9821,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9336,7 +9887,8 @@
             "tenant_id": "demo_tenant_id"
           },
           "input": {
-            "intent_id": "demo_intent_id"
+            "intent_id": "demo_intent_id",
+            "challenge_id": "challenge_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -9347,7 +9899,8 @@
             "reference_id": "demo_reference_id",
             "state": "PENDING",
             "expires_at": "2026-11-28T00:00:00Z",
-            "version": 1
+            "version": 1,
+            "authorization_url": "https://example.invalid/assurance/browser/demo"
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -9364,7 +9917,8 @@
               "tenant_id": "demo_tenant_id"
             },
             "input": {
-              "intent_id": "demo_intent_id"
+              "intent_id": "demo_intent_id",
+              "challenge_id": "challenge_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -9373,6 +9927,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9411,7 +9970,7 @@
       "result_schema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/error",
       "transaction": "Factor/challenge/handoff CAS + session epoch + audit + idempotency",
-      "semantics": "Independent verified receipt through approved factor boundary. Single use binding to actor/audience/intent. Recovery cannot downgrade required factor; unavailable safe mechanism denies action. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Returns adapter confirmation only; proof remains unissued until establish consumes factor_response_ref.",
+      "semantics": "Independent verified receipt through approved factor boundary. Single use binding to actor/audience/intent. Recovery cannot downgrade required factor; unavailable safe mechanism denies action. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Returns adapter confirmation only; proof remains unissued until establish consumes factor_response_ref. state_nonce and trusted browser_receipt_id bind same initial challenge/session/audience/intent. Returned factor_receipt_id only goes to establish; no proof returned. Pending challenge remains ISSUED until establish.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9435,7 +9994,8 @@
           },
           "input": {
             "handoff_id": "demo_handoff_id",
-            "browser_receipt_id": "demo_browser_receipt_id"
+            "browser_receipt_id": "demo_browser_receipt_id",
+            "state_nonce": "nonce_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -9447,7 +10007,9 @@
             "state": "CONFIRMED_ADAPTER_RESPONSE",
             "expires_at": "2026-11-28T00:00:00Z",
             "handoff_version": 2,
-            "handoff_state": "CONSUMED"
+            "handoff_state": "CONSUMED",
+            "challenge_id": "challenge_demo",
+            "factor_receipt_id": "factor_receipt_demo"
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -9465,7 +10027,8 @@
             },
             "input": {
               "handoff_id": "demo_handoff_id",
-              "browser_receipt_id": "demo_browser_receipt_id"
+              "browser_receipt_id": "demo_browser_receipt_id",
+              "state_nonce": "nonce_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -9474,6 +10037,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9572,6 +10140,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9674,6 +10247,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9775,6 +10353,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9874,6 +10457,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -9965,6 +10553,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10056,6 +10649,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10149,6 +10747,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10249,6 +10852,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10366,6 +10974,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10477,6 +11090,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10588,6 +11206,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10702,6 +11325,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10817,6 +11445,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -10927,6 +11560,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -11047,6 +11685,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -11178,6 +11821,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -11291,6 +11939,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -11334,7 +11987,7 @@
       "result_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/error",
       "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
-      "semantics": "Read own challenge/proof metadata only, without factor/proof secret. Authority clock and epoch invalidate display; status never authorizes mutation. Consumed same-intent result visibility rechecked. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
+      "semantics": "Read own challenge/proof metadata only, without factor/proof secret. Authority clock and epoch invalidate display; status never authorizes mutation. Consumed same-intent result visibility rechecked. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity. Result.record_kind identifies selected server-authorized automaton; state constrained to that automaton. PROOF_ACTIVE/CONSUMED legacy projection aliases normalize ACTIVE/BOUND before response; never infer authority from status read.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -11383,9 +12036,10 @@
           "request_id": "demo_request_id",
           "result": {
             "reference_id": "demo_reference_id",
-            "state": "CHALLENGE",
+            "state": "ACTIVE",
             "expires_at": "2026-11-28T00:00:00Z",
-            "version": 1
+            "version": 1,
+            "record_kind": "PROOF"
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -11409,6 +12063,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -11541,6 +12200,11 @@
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
         }
       },
       "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
@@ -11559,6 +12223,638 @@
         "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
         "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
         "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+      }
+    },
+    {
+      "id": "CR-14.assurance.factor.enrollment.begin.v1",
+      "family": "CR-14",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-14.assurance.factor.enrollment.begin.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "factor.enroll",
+      "assurance": "STEP_UP",
+      "allowed_state": "Reauthentication verified; approved recovery may substitute independently verified path",
+      "request_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/error",
+      "transaction": "Enrollment pending+challenge+audit+idempotency",
+      "semantics": "Bound subject/session/audience; candidate TTL300s. OP requires phishing-resistant factor. No ACTIVE factor at begin.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "S4 bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 §12",
+        "S1 C-INTEGRATED-1 937782b",
+        "D2-W3-S4-03"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "factor_kind": "STRONG_MFA"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "enrollment_id": "demo_enrollment_id",
+            "version": 1,
+            "state": "PENDING",
+            "challenge_ref": "demo_challenge_ref",
+            "expires_at": "2026-11-28T00:00:00Z"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "factor_kind": "STRONG_MFA"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks factor.enroll",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "fresh_result_state": {
+          "const": "PENDING"
+        },
+        "version_class": "CREATE_OR_ISSUE",
+        "version_field": "version",
+        "fresh_commit_rule": "New record version1, absent sentinel expected_version1",
+        "replay_exception": "No second increment/effect; fresh authorization and epoch/privacy checks before disclosed original receipt",
+        "schema_boundary": "Shape/state version positive only; relational CAS semantic runtime NOT_RUN"
+      }
+    },
+    {
+      "id": "CR-14.assurance.approval.revoke.v1",
+      "family": "CR-14",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-14.assurance.approval.revoke.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "approval.revoke",
+      "assurance": "STEP_UP",
+      "allowed_state": "PENDING|APPROVED",
+      "request_schema": "schemas/CR-14.assurance.approval.revoke.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.approval.revoke.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.approval.revoke.v1.schema.json#/$defs/error",
+      "transaction": "Approval CAS+revocation audit/event+idempotency",
+      "semantics": "Approver or security revoker; same intent scope; invalidate unsent dependent effects, possible prior send UNKNOWN.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "S4 bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 §12",
+        "S1 C-INTEGRATED-1 937782b",
+        "D2-W3-S4-03"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "approval_id": "demo_approval_id",
+            "reason_code": "demo_reason_code"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "approval_id": "demo_approval_id",
+            "version": 2,
+            "state": "REVOKED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "approval_id": "demo_approval_id",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks approval.revoke",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "fresh_result_state": {
+          "const": "REVOKED"
+        },
+        "version_class": "EXISTING_CAS",
+        "version_field": "version",
+        "fresh_commit_rule": "Fresh target CAS increments version=expected_version+1; no success on conflict",
+        "replay_exception": "No second increment/effect; fresh authorization and epoch/privacy checks before disclosed original receipt",
+        "schema_boundary": "Shape/state version positive only; relational CAS semantic runtime NOT_RUN"
+      }
+    },
+    {
+      "id": "CR-14.assurance.jit.decide.v1",
+      "family": "CR-14",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-14.assurance.jit.decide.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "operator.jit.decide",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "PENDING; independent authorized OP approver",
+      "request_schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/error",
+      "transaction": "JIT CAS+immutable approved scope+mandatory audit+idempotency",
+      "semantics": "Separate OP identity, phishing-resistant factor, open case and policy subset. APPROVE=>ACTIVE expires<=1800s; REJECT=>REJECTED expires null. Audit failure denies.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "S4 bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 §12",
+        "S1 C-INTEGRATED-1 937782b",
+        "D2-W3-S4-03"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "jit_id": "demo_jit_id",
+            "decision": "APPROVE"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "jit_id": "demo_jit_id",
+            "version": 2,
+            "state": "ACTIVE",
+            "expires_at": "2026-11-28T12:30:00Z"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "jit_id": "demo_jit_id",
+              "decision": "APPROVE"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks operator.jit.decide",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "fresh_result_state": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "REJECTED"
+          ]
+        },
+        "version_class": "EXISTING_CAS",
+        "version_field": "version",
+        "fresh_commit_rule": "Fresh target CAS increments version=expected_version+1; no success on conflict",
+        "replay_exception": "No second increment/effect; fresh authorization and epoch/privacy checks before disclosed original receipt",
+        "schema_boundary": "Shape/state version positive only; relational CAS semantic runtime NOT_RUN"
+      }
+    },
+    {
+      "id": "CR-14.assurance.jit.revoke.v1",
+      "family": "CR-14",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-14.assurance.jit.revoke.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "operator.jit.revoke",
+      "assurance": "STEP_UP",
+      "allowed_state": "PENDING|ACTIVE",
+      "request_schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/error",
+      "transaction": "JIT CAS+revocation event+audit+idempotency",
+      "semantics": "Issuer, case controller or scoped security revoker. Case/epoch checked every sensitive read/effect. No tenant ownership.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "S4 bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 §12",
+        "S1 C-INTEGRATED-1 937782b",
+        "D2-W3-S4-03"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "jit_id": "demo_jit_id",
+            "reason_code": "demo_reason_code"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "jit_id": "demo_jit_id",
+            "version": 2,
+            "state": "REVOKED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "jit_id": "demo_jit_id",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks operator.jit.revoke",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "fresh_result_state": {
+          "const": "REVOKED"
+        },
+        "version_class": "EXISTING_CAS",
+        "version_field": "version",
+        "fresh_commit_rule": "Fresh target CAS increments version=expected_version+1; no success on conflict",
+        "replay_exception": "No second increment/effect; fresh authorization and epoch/privacy checks before disclosed original receipt",
+        "schema_boundary": "Shape/state version positive only; relational CAS semantic runtime NOT_RUN"
+      }
+    },
+    {
+      "id": "CR-14.assurance.recovery.decide.v1",
+      "family": "CR-14",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-14.assurance.recovery.decide.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "security.recovery.decide",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "PENDING_REVIEW; independent reviewers",
+      "request_schema": "schemas/CR-14.assurance.recovery.decide.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.recovery.decide.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.recovery.decide.v1.schema.json#/$defs/error",
+      "transaction": "Recovery CAS+affected credential/session/proof revocation intent+notifications+audit+idempotency",
+      "semantics": "APPROVE permits reenrollment only; no bypass credential or restored tenant rights. Lost all OP factors require two distinct authorized reviewers under candidate. REJECT retains suspension.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "S4 bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 §12",
+        "S1 C-INTEGRATED-1 937782b",
+        "D2-W3-S4-03"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "recovery_id": "demo_recovery_id",
+            "decision": "APPROVE",
+            "reason_code": "demo_reason_code"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "recovery_id": "demo_recovery_id",
+            "version": 2,
+            "state": "APPROVED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "recovery_id": "demo_recovery_id",
+              "decision": "APPROVE",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks security.recovery.decide",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "fresh_result_state": {
+          "type": "string",
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "version_class": "EXISTING_CAS",
+        "version_field": "version",
+        "fresh_commit_rule": "Fresh target CAS increments version=expected_version+1; no success on conflict",
+        "replay_exception": "No second increment/effect; fresh authorization and epoch/privacy checks before disclosed original receipt",
+        "schema_boundary": "Shape/state version positive only; relational CAS semantic runtime NOT_RUN"
+      }
+    },
+    {
+      "id": "CR-16.handle.reissue.review.v1",
+      "family": "CR-16",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-16.handle.reissue.review.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "handle.reissue.review",
+      "assurance": "STEP_UP",
+      "allowed_state": "COOLDOWN|REISSUE_ELIGIBLE; independent security reviewer",
+      "request_schema": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/error",
+      "transaction": "Reservation review CAS+audit+idempotency",
+      "semantics": "Never self-review. APPROVE sets review state only, no immediate claim; elapsed cooldown AND approved review required for eligibility. Preserve generation until distinct new claim.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "S4 bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 §12",
+        "S1 C-INTEGRATED-1 937782b",
+        "D2-W3-S4-03"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "reservation_id": "demo_reservation_id",
+            "generation": 1,
+            "decision": "APPROVE",
+            "reason_code": "demo_reason_code"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "reservation_id": "demo_reservation_id",
+            "generation": 1,
+            "version": 2,
+            "review_state": "APPROVED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "reservation_id": "demo_reservation_id",
+              "generation": 1,
+              "decision": "APPROVE",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks handle.reissue.review",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "fresh_result_state": {
+          "type": "string",
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "version_class": "EXISTING_CAS",
+        "version_field": "version",
+        "fresh_commit_rule": "Fresh target CAS increments version=expected_version+1; no success on conflict",
+        "replay_exception": "No second increment/effect; fresh authorization and epoch/privacy checks before disclosed original receipt",
+        "schema_boundary": "Shape/state version positive only; relational CAS semantic runtime NOT_RUN"
       }
     }
   ],
@@ -11694,6 +12990,114 @@
       "canonical_id": "CR-14.assurance.read.v1",
       "status": "DOCUMENT_ALIAS_ONLY",
       "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-14.evaluate.v1",
+      "canonical_id": "CR-14.assurance.evaluate.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.establish.v1",
+      "canonical_id": "CR-14.assurance.establish.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.revoke.v1",
+      "canonical_id": "CR-14.assurance.revoke.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.status.v1",
+      "canonical_id": "CR-14.assurance.read.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.enrollBegin.v1",
+      "canonical_id": "CR-14.assurance.factor.enrollment.begin.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.enrollComplete.v1",
+      "canonical_id": "CR-14.assurance.factor.enroll.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.factorRevoke.v1",
+      "canonical_id": "CR-14.assurance.factor.revoke.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.recoveryRequest.v1",
+      "canonical_id": "CR-14.assurance.recovery.start.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.recoveryDecide.v1",
+      "canonical_id": "CR-14.assurance.recovery.decide.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.approvalRequest.v1",
+      "canonical_id": "CR-14.assurance.evaluate.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.approvalDecide.v1",
+      "canonical_id": "CR-14.assurance.approve.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.approvalRevoke.v1",
+      "canonical_id": "CR-14.assurance.approval.revoke.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.jitRequest.v1",
+      "canonical_id": "CR-14.assurance.jit.request.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.jitDecide.v1",
+      "canonical_id": "CR-14.assurance.jit.decide.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.jitRevoke.v1",
+      "canonical_id": "CR-14.assurance.jit.revoke.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.browserBegin.v1",
+      "canonical_id": "CR-14.assurance.browser.start.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-14.browserComplete.v1",
+      "canonical_id": "CR-14.assurance.browser.complete.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
+    },
+    {
+      "alias": "CR-16.reissueReview.v1",
+      "canonical_id": "CR-16.handle.reissue.review.v1",
+      "status": "NORMATIVE_SHORTHAND_ALIAS",
+      "wire_behavior": "Use canonical schema; factor_response_ref maps factor_receipt_id for establish, response_ref maps factor_registration_receipt_id after enrollment verification. REJECT maps DECLINE only for approval decision. Status refs resolve selected type server-side."
     }
   ]
 }

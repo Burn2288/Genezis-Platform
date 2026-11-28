@@ -295,6 +295,39 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/72/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/73/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/74/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/75/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/76/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/77/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/78/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/79/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/80/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/81/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/82/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/83/schema"
         }
       ]
     }

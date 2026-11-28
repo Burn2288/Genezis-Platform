@@ -538,3 +538,65 @@ correction_job,cache_applied,boolean,False,MOD-02,server,cache applied,SCOPED,co
 correction_job,state,text,False,MOD-02,server,state,SCOPED,correction_job,new revision; watermark purge
 tenant,owner_subject_id,varchar(128),False,MOD-01,server,owner subject id,SCOPED,tenant,new revision; watermark purge
 tenant,ownership_epoch,bigint,False,MOD-01,server,ownership epoch,SCOPED,tenant,new revision; watermark purge
+step_up_proof,actor_id,varchar(128),False,MOD-02,server,actor id,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,membership_epoch,bigint,False,MOD-02,server,membership epoch,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,session_epoch,bigint,False,MOD-02,server,session epoch,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,binding_epoch,bigint,False,MOD-02,server,binding epoch,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,target_command,text,False,MOD-02,server,target command,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,target_scope,jsonb,False,MOD-02,server,target scope,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,target_version,bigint,False,MOD-02,server,target version,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,intent_digest,text,False,MOD-02,server,intent digest,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,operation_id,varchar(128),True,MOD-02,server,operation id,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,issued_at,timestamptz,False,MOD-02,server,issued at,SCOPED,step_up_proof,new revision; watermark purge
+step_up_proof,revoked_at,timestamptz,True,MOD-02,server,revoked at,SCOPED,step_up_proof,new revision; watermark purge
+profile,privacy_epoch,bigint,False,MOD-02,server,privacy epoch,SCOPED,profile,new revision; watermark purge
+profile,deletion_requested_at,timestamptz,True,MOD-02,server,deletion requested at,SCOPED,profile,new revision; watermark purge
+profile,deletion_completed_at,timestamptz,True,MOD-02,server,deletion completed at,SCOPED,profile,new revision; watermark purge
+profile,published_fields,jsonb,False,MOD-02,server,published fields,SCOPED,profile,new revision; watermark purge
+factor_registration,id,varchar(128),False,MOD-02,server,id,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,version,bigint,False,MOD-02,server,version,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,created_at,timestamptz,False,MOD-02,server,created at,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,updated_at,timestamptz,False,MOD-02,server,updated at,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,subject_id,varchar(128),False,MOD-02,server,subject id,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,provider_ref,text,False,MOD-02,server,provider ref,RESTRICTED,factor_registration,new revision; watermark purge
+factor_registration,credential_ref,text,False,MOD-02,server,credential ref,RESTRICTED,factor_registration,new revision; watermark purge
+factor_registration,assurance,text,False,MOD-02,server,assurance,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,enrolled_at,timestamptz,False,MOD-02,server,enrolled at,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,revoked_at,timestamptz,True,MOD-02,server,revoked at,SCOPED,factor_registration,new revision; watermark purge
+factor_registration,state,text,False,MOD-02,server,state,SCOPED,factor_registration,new revision; watermark purge
+recovery_case,id,varchar(128),False,MOD-02,server,id,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,version,bigint,False,MOD-02,server,version,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,created_at,timestamptz,False,MOD-02,server,created at,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,updated_at,timestamptz,False,MOD-02,server,updated at,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,subject_id,varchar(128),False,MOD-02,server,subject id,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,case_reference,varchar(128),False,MOD-02,server,case reference,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,provider_proof_ref,text,False,MOD-02,server,provider proof ref,RESTRICTED,recovery_case,new revision; watermark purge
+recovery_case,reviewer_ids,jsonb,False,MOD-02,server,reviewer ids,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,decision_reason,text,True,MOD-02,server,decision reason,SCOPED,recovery_case,new revision; watermark purge
+recovery_case,state,text,False,MOD-02,server,state,SCOPED,recovery_case,new revision; watermark purge
+browser_flow,id,varchar(128),False,MOD-02,server,id,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,version,bigint,False,MOD-02,server,version,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,created_at,timestamptz,False,MOD-02,server,created at,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,updated_at,timestamptz,False,MOD-02,server,updated at,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,subject_id,varchar(128),False,MOD-02,server,subject id,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,session_id,varchar(128),False,MOD-02,server,session id,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,challenge_id,varchar(128),False,MOD-02,server,challenge id,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,audience,text,False,MOD-02,server,audience,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,intent_id,varchar(128),False,MOD-02,server,intent id,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,state_digest,text,False,MOD-02,server,state digest,RESTRICTED,browser_flow,new revision; watermark purge
+browser_flow,completion_ref,text,True,MOD-02,server,completion ref,RESTRICTED,browser_flow,new revision; watermark purge
+browser_flow,expires_at,timestamptz,False,MOD-02,server,expires at,SCOPED,browser_flow,new revision; watermark purge
+browser_flow,state,text,False,MOD-02,server,state,SCOPED,browser_flow,new revision; watermark purge
+profile_deletion_job,id,varchar(128),False,MOD-02,server,id,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,version,bigint,False,MOD-02,server,version,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,created_at,timestamptz,False,MOD-02,server,created at,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,updated_at,timestamptz,False,MOD-02,server,updated at,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,subject_id,varchar(128),False,MOD-02,server,subject id,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,profile_id,varchar(128),False,MOD-02,server,profile id,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,watermark_id,varchar(128),False,MOD-02,server,watermark id,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,source_applied,bigint,False,MOD-02,server,source applied,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,projections_applied,bigint,False,MOD-02,server,projections applied,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,jobs_applied,bigint,False,MOD-02,server,jobs applied,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,cache_applied,bigint,False,MOD-02,server,cache applied,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,deadline,timestamptz,False,MOD-02,server,deadline,SCOPED,profile_deletion_job,new revision; watermark purge
+profile_deletion_job,state,text,False,MOD-02,server,state,SCOPED,profile_deletion_job,new revision; watermark purge
