@@ -6,7 +6,9 @@ approval,ENTITY,Approval,APPROVED|DECLINED|EXPIRED|PENDING|REVOKED,ST-070;ST-071
 attribution_touch,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 audit_event,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 auth_challenge,ENTITY,Challenge,EXPIRED|ISSUED|REVOKED|VERIFIED,ST-026;ST-027;ST-184;ST-185,,owning module port; no client authority
+automation_window,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 binding_resource,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+bootstrap_nomination,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 bootstrap_permit,ENTITY,BootstrapPermit,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-101;ST-102;ST-103;ST-104,,owning module port; no client authority
 bot_binding,ENTITY,BotBinding,ACTIVE|DEGRADED|DISABLED|STAGED,ST-001;ST-002;ST-003;ST-004;ST-005;ST-006;ST-110,,owning module port; no client authority
 browser_flow,ENTITY,BrowserFlow,CONSUMED|EXPIRED|PENDING|REVOKED,ST-128;ST-129;ST-188;ST-189,,owning module port; no client authority
@@ -18,15 +20,18 @@ community_membership,ENTITY,CommunityMembership,ACTIVE|LEFT|PENDING|REVOKED,ST-1
 community_preferences,ENTITY,CommunityPreferences,,ST-065,,owning module port; no client authority
 consumer_application,ENTITY,ConsumerApplication,APPLIED|CLAIMED,ST-140;ST-141,,owning module port; no client authority
 correction_job,ENTITY,CorrectionJob,COMPLETED|PENDING|RUNNING,ST-088;ST-089;ST-090,,owning module port; no client authority
+detector_cursor,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+detector_policy,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 effect_plan_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 entitlement,ENTITY,Entitlement,ACTIVE,ST-061,,owning module port; no client authority
 entitlement_grant,ENTITY,EntitlementGrant,ACTIVE|REVOKED,ST-175;ST-176,,owning module port; no client authority
 entry_policy,ENTITY,EntryPolicy,DRAFT|PUBLISHED|RETIRED,ST-165;ST-166,,owning module port; no client authority
+evaluation_commit,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 evaluation_plan,ENTITY,ExecutionPlan,DISABLED|DISPATCHED|READY,ST-144;ST-145,,owning module port; no client authority
-evaluation_reservation,ENTITY,EvaluationReservation,CLOSED|COMMITTED|NO_MATCH|STOPPED,ST-142;ST-143;ST-192;ST-193,,owning module port; no client authority
+evaluation_reservation,ENTITY,EvaluationReservation,CLOSED|COMMITTED|RESERVED,ST-142;ST-143;ST-192;ST-193;ST-198,,owning module port; no client authority
 event_record,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 export_job,ENTITY,ExportJob,EXPIRED|QUEUED|READY,ST-094;ST-095;ST-118,,owning module port; no client authority
-factor_enrollment,ENTITY,FactorEnrollment,EXPIRED|ISSUED|REVOKED|VERIFIED,ST-077;ST-078;ST-099;ST-100,,owning module port; no client authority
+factor_enrollment,ENTITY,FactorEnrollment,EXPIRED|PENDING|REVOKED|VERIFIED,ST-077;ST-078;ST-099;ST-100,,owning module port; no client authority
 factor_registration,ENTITY,Factor,ACTIVE|REVOKED,ST-127,,owning module port; no client authority
 flood_observation,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 flood_window,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
@@ -39,14 +44,19 @@ initial_space_policy,ENTITY,InitialSpacePolicy,PUBLISHED,ST-130,,owning module p
 interest_definition,ENTITY,InterestDefinition,ACTIVE|RETIRED,ST-173;ST-174,,owning module port; no client authority
 internal_identity,ENTITY,InternalIdentity,DELETED|DELETION_PENDING|ESTABLISHED,ST-146;ST-147;ST-148,,owning module port; no client authority
 jit_grant,ENTITY,JIT,ACTIVE|CLOSED|EXPIRED|PENDING|REJECTED|REVOKED,ST-059;ST-060;ST-072;ST-073;ST-074;ST-187,,owning module port; no client authority
-membership_observation,ENTITY,MembershipObservation,ABSENT_RECORD|PRESENT|UNKNOWN,ST-157;ST-158;ST-159,,owning module port; no client authority
+membership_observation,ENTITY,MembershipObservation,ABSENT|PRESENT|UNKNOWN,ST-157;ST-158;ST-159,,owning module port; no client authority
+message_dedup,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 migration_checkpoint,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 migration_cohort,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
-migration_plan,ENTITY,Migration,CANCELLED|COMPLETED|DRAFT|EXPIRED|PAUSED|RUNNING,ST-131;ST-132;ST-133;ST-134;ST-135;ST-136;ST-137,,owning module port; no client authority
+migration_plan,ENTITY,Migration,CANCELLED|COMPLETED|DRAFT|EXPIRED|PAUSED|RUNNING,ST-131;ST-132;ST-133;ST-134;ST-135;ST-136;ST-137;ST-207,,owning module port; no client authority
 migration_progress,ENTITY,MigrationMember,ADMITTED|COMPLETED|FAILED|PENDING|SKIPPED,ST-138;ST-139,,owning module port; no client authority
+moderation_fact,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 moderation_restriction,ENTITY,ModerationRestriction,IN_FORCE|LIFTED,ST-022;ST-023,,owning module port; no client authority
+moderation_window,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 mutation_receipt,ENTITY,MutationReceipt,COMMITTED,ST-181,,owning module port; no client authority
+notice_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 notification_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+onboarding_reminder,ENTITY,OnboardingReminder,ADMITTED|CANCELLED|EXPIRED|SCHEDULED,ST-199;ST-200;ST-201;ST-202,,owning module port; no client authority
 onboarding_submission,ENTITY,OnboardingSubmission,DELETED|DELETION_PENDING|EXPIRED|IN_PROGRESS|SUBMITTED,ST-009;ST-010;ST-011;ST-012;ST-013;ST-014;ST-126,,owning module port; no client authority
 operation,ENTITY,Operation,CANCELLED|CONFIRMED|EXPIRED|FAILED|QUEUED|RUNNING|SUPERSEDED|UNKNOWN,ST-043;ST-044;ST-045;ST-046;ST-047;ST-048;ST-049;ST-050;ST-051;ST-052;ST-191,,owning module port; no client authority
 operation_attempt,ENTITY,OperationAttempt,ACK_SUCCESS|AMBIGUOUS|DEFINITIVE_REFUSAL|PREPARED|SEND_STARTED,ST-160;ST-161;ST-162;ST-163;ST-164,,owning module port; no client authority
@@ -54,10 +64,12 @@ operator_case,ENTITY,OperatorCase,CLOSED|OPEN,ST-169;ST-170,,owning module port;
 outbox,ENTITY,Outbox,CLOSED|LEASED|QUEUED,ST-083;ST-084,,owning module port; no client authority
 owner_transfer,ENTITY,OwnerTransfer,COMPLETED|EXPIRED|PENDING_ACCEPTANCE,ST-067;ST-068;ST-069,,owning module port; no client authority
 plan,ENTITY,Plan,ACTIVE|RETIRED,ST-177;ST-178,,owning module port; no client authority
+presentation_preferences,ENTITY,SubjectPreferences,,ST-124,,owning module port; no client authority
 privacy_store_ack,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 privacy_watermark,ENTITY,PrivacyWatermark,APPLIED|SEALED,ST-171;ST-172,,owning module port; no client authority
 profile,ENTITY,Profile,DELETED|DELETION_PENDING|PRIVATE|PUBLISHED,ST-030;ST-031;ST-032;ST-033;ST-034;ST-120,,owning module port; no client authority
 profile_deletion_job,ENTITY,ProfileDeletionJob,COMPLETED|PENDING|RUNNING,ST-091;ST-092;ST-093,,owning module port; no client authority
+protection_mode,ENTITY,ProtectionMode,ACTIVE|EXPIRED|STOPPED,ST-203;ST-204;ST-205,,owning module port; no client authority
 provider_binding,ENTITY,ProviderBinding,REVOKED|VERIFIED,ST-149;ST-150,,owning module port; no client authority
 quota_counter,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 read_projection,ENTITY,ReadProjection,STALE,ST-096;ST-097,,owning module port; no client authority
@@ -65,7 +77,7 @@ recovery_authorization,ENTITY,RecoveryAuthorization,CONSUMED|EXPIRED|ISSUED|REVO
 recovery_case,ENTITY,Recovery,APPROVED|CLOSED|PENDING_REVIEW|REJECTED,ST-075;ST-076;ST-190,,owning module port; no client authority
 resource,ENTITY,Resource,ACTIVE,ST-122,,owning module port; no client authority
 retention_policy,ENTITY,RetentionPolicy,ACTIVE|RETIRED,ST-179;ST-180,,owning module port; no client authority
-rule_evaluation,ENTITY,Evaluation,EVALUATING|PLANNED|READY|STOPPED,ST-040;ST-041;ST-042,,owning module port; no client authority
+rule_evaluation,ENTITY,Evaluation,EVALUATING|PLANNED|READY|STOPPED,ST-040;ST-041;ST-042;ST-206,,owning module port; no client authority
 rule_version,ENTITY,RuleVersion,ACTIVE|DISABLED|DRAFT,ST-038;ST-039;ST-115;ST-116,,owning module port; no client authority
 session,ENTITY,Session,ACTIVE|BOOTSTRAP|REVOKED,ST-007;ST-008;ST-111;ST-183,,owning module port; no client authority
 step_up_proof,ENTITY,StepUpProof,ACTIVE|BOUND|EXPIRED|REVOKED,ST-028;ST-029;ST-098;ST-119,,owning module port; no client authority
@@ -74,6 +86,7 @@ tenant,ENTITY,Tenant,STAGED,ST-109,,owning module port; no client authority
 tenant_subject,ENTITY,TenantSubject,ACTIVE|REVOKED,ST-151;ST-152,,owning module port; no client authority
 ticket,ENTITY,Ticket,ASSIGNED|CLOSED|IN_REVIEW|OPEN|RESOLVED,ST-053;ST-054;ST-055;ST-056;ST-057;ST-058;ST-062;ST-063;ST-064;ST-066,,owning module port; no client authority
 ticket_message,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+window_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 CR-01.project.create.v1,OPERATION,Tenant,,ST-109,,server auth/scope and exact child contract
 CR-01.project.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
 CR-01.project.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
@@ -157,7 +170,7 @@ CR-04.form.draft.save.v1,OPERATION,FormDraft,,ST-125,,server auth/scope and exac
 CR-04.form.preview.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
 CR-04.onboarding.draft.save.v1,OPERATION,OnboardingSubmission,,ST-126,,server auth/scope and exact child contract
 CR-06.migration.plan.v1,OPERATION,Migration,,ST-131,,server auth/scope and exact child contract
-CR-06.migration.start.v1,OPERATION,Migration,,ST-132,,server auth/scope and exact child contract
+CR-06.migration.start.v1,OPERATION,Migration,,ST-132;ST-207,,server auth/scope and exact child contract
 CR-06.migration.pause.v1,OPERATION,Migration,,ST-133,,server auth/scope and exact child contract
 CR-06.migration.resume.v1,OPERATION,Migration,,ST-134,,server auth/scope and exact child contract
 CR-08.restriction.apply.v1,OPERATION,ModerationRestriction,,ST-022,,server auth/scope and exact child contract

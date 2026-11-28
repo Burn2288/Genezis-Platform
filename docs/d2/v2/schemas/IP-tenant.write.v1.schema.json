@@ -528,6 +528,50 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+            },
+            "default_locale": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "tenant.entity.schema.json#/properties/default_locale"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: validated settings.update TENANT_PRESENTATION locale RU/EN, create defaultRU"
             }
           },
           "required": [
@@ -539,7 +583,8 @@
             "name",
             "state",
             "policy_epoch",
-            "ownership_epoch"
+            "ownership_epoch",
+            "default_locale"
           ],
           "additionalProperties": false
         }
@@ -600,6 +645,9 @@
             },
             "ownership_epoch": {
               "$ref": "tenant.entity.schema.json#/properties/ownership_epoch"
+            },
+            "default_locale": {
+              "$ref": "tenant.entity.schema.json#/properties/default_locale"
             }
           },
           "required": [
@@ -611,7 +659,8 @@
             "name",
             "state",
             "policy_epoch",
-            "ownership_epoch"
+            "ownership_epoch",
+            "default_locale"
           ],
           "additionalProperties": false,
           "allOf": [

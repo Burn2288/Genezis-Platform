@@ -55,6 +55,7 @@
       ]
     },
     "state": {
+      "type": "string",
       "enum": [
         "ACTIVE",
         "DISABLED"

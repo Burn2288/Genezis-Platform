@@ -41,16 +41,28 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "policy_id": {
+            "initial_space_policy_id": {
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "initial_space_policy_revision": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
             "community_id"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "dependentRequired": {
+            "initial_space_policy_id": [
+              "initial_space_policy_revision"
+            ],
+            "initial_space_policy_revision": [
+              "initial_space_policy_id"
+            ]
+          }
         },
         "security_references": {
           "$ref": "common.schema.json#/$defs/SecurityReferences"
@@ -109,6 +121,72 @@
               "minItems": 0,
               "maxItems": 100,
               "uniqueItems": true
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "resource_name": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "entry_policy_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "entry_policy_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "entry_mode": {
+              "type": "string",
+              "enum": [
+                "STRICT",
+                "FLEXIBLE"
+              ]
+            },
+            "protection_mode": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "mode_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVE",
+                        "DISABLED",
+                        "EXPIRED"
+                      ]
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    }
+                  },
+                  "required": [
+                    "mode_id",
+                    "version",
+                    "state",
+                    "expires_at"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -117,7 +195,13 @@
             "policy_revision",
             "community_version",
             "state",
-            "initial_space_ids"
+            "initial_space_ids",
+            "resource_id",
+            "resource_name",
+            "entry_policy_id",
+            "entry_policy_revision",
+            "entry_mode",
+            "protection_mode"
           ],
           "additionalProperties": false
         },
@@ -178,7 +262,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

@@ -659,6 +659,94 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+            },
+            "purpose": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/purpose"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
+            },
+            "bootstrap_nomination_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/bootstrap_nomination_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified persisted bootstrap_nomination.id orNULL"
             }
           },
           "required": [
@@ -673,7 +761,9 @@
             "expires_at",
             "state",
             "scope_kind",
-            "global_owner_id"
+            "global_owner_id",
+            "purpose",
+            "bootstrap_nomination_id"
           ],
           "additionalProperties": false
         }
@@ -743,6 +833,12 @@
             },
             "global_owner_id": {
               "$ref": "session.entity.schema.json#/properties/global_owner_id"
+            },
+            "purpose": {
+              "$ref": "session.entity.schema.json#/properties/purpose"
+            },
+            "bootstrap_nomination_id": {
+              "$ref": "session.entity.schema.json#/properties/bootstrap_nomination_id"
             }
           },
           "required": [
@@ -757,7 +853,9 @@
             "expires_at",
             "state",
             "scope_kind",
-            "global_owner_id"
+            "global_owner_id",
+            "purpose",
+            "bootstrap_nomination_id"
           ],
           "additionalProperties": false,
           "allOf": [

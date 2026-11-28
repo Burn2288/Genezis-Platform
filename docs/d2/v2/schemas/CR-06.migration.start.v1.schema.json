@@ -34,18 +34,56 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "migration_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "ACTIVATE"
+                },
+                "migration_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "preview_token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "intent",
+                "migration_id",
+                "preview_token"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "AUTHORIZE_ENFORCEMENT"
+                },
+                "migration_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "preview_token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "intent",
+                "migration_id",
+                "preview_token"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "migration_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -92,12 +130,29 @@
             "state": {
               "type": "string",
               "const": "RUNNING"
+            },
+            "enforcement_authorized": {
+              "type": "boolean"
+            },
+            "enforcement_receipt_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
             "migration_id",
             "version",
-            "state"
+            "state",
+            "enforcement_authorized",
+            "enforcement_receipt_id"
           ],
           "additionalProperties": false
         },
@@ -158,7 +213,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

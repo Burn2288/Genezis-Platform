@@ -34,20 +34,51 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "locale": {
-              "type": "string",
-              "enum": [
-                "ru",
-                "en"
-              ]
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "TENANT_PRESENTATION"
+                },
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                }
+              },
+              "required": [
+                "intent",
+                "locale"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "COMMUNITY_HOME"
+                },
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "intent",
+                "community_id",
+                "description"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "locale"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -157,7 +188,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

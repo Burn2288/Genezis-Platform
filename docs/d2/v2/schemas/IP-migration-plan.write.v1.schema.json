@@ -1011,6 +1011,402 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: 1 on create; previous+1 on pause/resume/cancel/expiry"
+            },
+            "resource_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/resource_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified preview target Resource.id"
+            },
+            "preview_digest": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/preview_digest"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: SHA256 exact verified signed preview claims"
+            },
+            "binding_epoch": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/binding_epoch"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified preview current BotBinding.binding_epoch"
+            },
+            "eligibility_watermark": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/eligibility_watermark"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified preview current eligibility snapshot revision"
+            },
+            "observed_as_of": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/observed_as_of"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified preview observation cutoff UTC"
+            },
+            "instruction": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/instruction"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: validated closed localized instruction{ru,en}"
+            },
+            "enforcement_authorized": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/enforcement_authorized"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: false at commit;true only protected AUTHORIZE_ENFORCEMENT receipt"
+            },
+            "enforcement_receipt_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/enforcement_receipt_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: committed protected local mutation receipt.id orNULL"
+            },
+            "enforcement_authorized_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_plan.entity.schema.json#/properties/enforcement_authorized_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: server authorized commit UTC orNULL"
             }
           },
           "required": [
@@ -1033,7 +1429,16 @@
             "lease_until",
             "fencing_token",
             "expires_at",
-            "migration_epoch"
+            "migration_epoch",
+            "resource_id",
+            "preview_digest",
+            "binding_epoch",
+            "eligibility_watermark",
+            "observed_as_of",
+            "instruction",
+            "enforcement_authorized",
+            "enforcement_receipt_id",
+            "enforcement_authorized_at"
           ],
           "additionalProperties": false
         }
@@ -1127,6 +1532,33 @@
             },
             "migration_epoch": {
               "$ref": "migration_plan.entity.schema.json#/properties/migration_epoch"
+            },
+            "resource_id": {
+              "$ref": "migration_plan.entity.schema.json#/properties/resource_id"
+            },
+            "preview_digest": {
+              "$ref": "migration_plan.entity.schema.json#/properties/preview_digest"
+            },
+            "binding_epoch": {
+              "$ref": "migration_plan.entity.schema.json#/properties/binding_epoch"
+            },
+            "eligibility_watermark": {
+              "$ref": "migration_plan.entity.schema.json#/properties/eligibility_watermark"
+            },
+            "observed_as_of": {
+              "$ref": "migration_plan.entity.schema.json#/properties/observed_as_of"
+            },
+            "instruction": {
+              "$ref": "migration_plan.entity.schema.json#/properties/instruction"
+            },
+            "enforcement_authorized": {
+              "$ref": "migration_plan.entity.schema.json#/properties/enforcement_authorized"
+            },
+            "enforcement_receipt_id": {
+              "$ref": "migration_plan.entity.schema.json#/properties/enforcement_receipt_id"
+            },
+            "enforcement_authorized_at": {
+              "$ref": "migration_plan.entity.schema.json#/properties/enforcement_authorized_at"
             }
           },
           "required": [
@@ -1149,7 +1581,16 @@
             "lease_until",
             "fencing_token",
             "expires_at",
-            "migration_epoch"
+            "migration_epoch",
+            "resource_id",
+            "preview_digest",
+            "binding_epoch",
+            "eligibility_watermark",
+            "observed_as_of",
+            "instruction",
+            "enforcement_authorized",
+            "enforcement_receipt_id",
+            "enforcement_authorized_at"
           ],
           "additionalProperties": false,
           "allOf": [

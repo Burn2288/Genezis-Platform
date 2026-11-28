@@ -43,6 +43,14 @@
             },
             "page": {
               "$ref": "common.schema.json#/$defs/Page"
+            },
+            "preview_for": {
+              "type": "string",
+              "enum": [
+                "ACTIVATE",
+                "AUTHORIZE_ENFORCEMENT",
+                "RESUME"
+              ]
             }
           },
           "required": [
@@ -197,6 +205,115 @@
                   "type": "null"
                 }
               ]
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "phase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "SCHEDULED",
+                    "GRACE",
+                    "READY_FOR_REVIEW",
+                    "ENFORCING"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "coverage_state": {
+              "type": "string",
+              "enum": [
+                "PARTIAL",
+                "UNKNOWN"
+              ]
+            },
+            "observed_as_of": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "deadline_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "progress_watermark": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "enforcement_authorized": {
+              "type": "boolean"
+            },
+            "next_actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ACTIVATE",
+                  "AUTHORIZE_ENFORCEMENT",
+                  "PAUSE",
+                  "RESUME",
+                  "FINISH",
+                  "CANCEL",
+                  "NONE"
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 7,
+              "uniqueItems": true
+            },
+            "preview": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "intent": {
+                      "type": "string",
+                      "enum": [
+                        "ACTIVATE",
+                        "AUTHORIZE_ENFORCEMENT",
+                        "RESUME"
+                      ]
+                    },
+                    "preview_token": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "valid_until": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    "plan_version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "eligibility_watermark": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "intent",
+                    "preview_token",
+                    "valid_until",
+                    "plan_version",
+                    "eligibility_watermark"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -213,7 +330,16 @@
             "failed_count",
             "last_committed_ordinal",
             "items",
-            "next_cursor"
+            "next_cursor",
+            "resource_id",
+            "phase",
+            "coverage_state",
+            "observed_as_of",
+            "deadline_at",
+            "progress_watermark",
+            "enforcement_authorized",
+            "next_actions",
+            "preview"
           ],
           "additionalProperties": false
         },
@@ -274,7 +400,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

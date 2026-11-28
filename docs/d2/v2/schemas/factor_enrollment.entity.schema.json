@@ -96,7 +96,7 @@
     },
     "state": {
       "enum": [
-        "ISSUED",
+        "PENDING",
         "VERIFIED",
         "EXPIRED",
         "REVOKED"

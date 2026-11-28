@@ -60,6 +60,10 @@
     "initial_space_policy_revision": {
       "type": "integer",
       "minimum": 0
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
     }
   },
   "required": [
@@ -74,7 +78,8 @@
     "entry_policy_id",
     "entry_policy_revision",
     "initial_space_policy_id",
-    "initial_space_policy_revision"
+    "initial_space_policy_revision",
+    "description"
   ],
   "additionalProperties": false
 }

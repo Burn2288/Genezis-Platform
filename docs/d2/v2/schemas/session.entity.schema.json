@@ -77,6 +77,22 @@
           "type": "null"
         }
       ]
+    },
+    "purpose": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "bootstrap_nomination_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -91,7 +107,9 @@
     "expires_at",
     "state",
     "scope_kind",
-    "global_owner_id"
+    "global_owner_id",
+    "purpose",
+    "bootstrap_nomination_id"
   ],
   "additionalProperties": false,
   "allOf": [

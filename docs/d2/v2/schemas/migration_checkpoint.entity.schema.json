@@ -52,6 +52,10 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "job_kind": {
+      "type": "string",
+      "maxLength": 2048
     }
   },
   "required": [
@@ -65,7 +69,8 @@
     "completed_count",
     "pending_count",
     "failed_count",
-    "commit_id"
+    "commit_id",
+    "job_kind"
   ],
   "additionalProperties": false
 }

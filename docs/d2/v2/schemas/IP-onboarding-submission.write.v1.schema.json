@@ -703,6 +703,94 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: locked community.initial_space_policy_revision at attempt creation"
+            },
+            "last_written_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/last_written_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: server UTC successful draft mutation commit"
+            },
+            "draft_expires_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/draft_expires_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: last_written_at+604800seconds"
             }
           },
           "required": [
@@ -718,7 +806,9 @@
             "submitted_at",
             "state",
             "initial_space_policy_id",
-            "initial_space_policy_revision"
+            "initial_space_policy_revision",
+            "last_written_at",
+            "draft_expires_at"
           ],
           "additionalProperties": false
         }
@@ -791,6 +881,12 @@
             },
             "initial_space_policy_revision": {
               "$ref": "onboarding_submission.entity.schema.json#/properties/initial_space_policy_revision"
+            },
+            "last_written_at": {
+              "$ref": "onboarding_submission.entity.schema.json#/properties/last_written_at"
+            },
+            "draft_expires_at": {
+              "$ref": "onboarding_submission.entity.schema.json#/properties/draft_expires_at"
             }
           },
           "required": [
@@ -806,7 +902,9 @@
             "submitted_at",
             "state",
             "initial_space_policy_id",
-            "initial_space_policy_revision"
+            "initial_space_policy_revision",
+            "last_written_at",
+            "draft_expires_at"
           ],
           "additionalProperties": false,
           "allOf": [

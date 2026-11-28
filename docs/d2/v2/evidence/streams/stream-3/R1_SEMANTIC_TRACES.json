@@ -4,7 +4,7 @@
     {
       "finding_id": "A01",
       "case_id": "first-owner",
-      "exact_sequence": "bootstrap.session.establish→project.create(STAGED)→bootstrap.admit(ISSUED permit)→enrollment.begin FIRST_FACTOR(ISSUED)→factor.enroll(VERIFIED enrollment/ACTIVE factor)→establish(ACTIVE proof)→independent approval→binding.activate(ACTIVE)",
+      "exact_sequence": "bootstrap.session.establish→project.create(STAGED)→bootstrap.admit(ISSUED permit)→enrollment.begin FIRST_FACTOR(PENDING)→factor.enroll(VERIFIED enrollment/ACTIVE factor)→establish(ACTIVE proof)→independent approval→binding.activate(ACTIVE)",
       "negative_and_recovery": "duplicate/expired/revoked nomination or wrong subject/audience: no permit/enrollment/activation; concurrent completion maxonefactor",
       "runtime": "NOT_RUN"
     },
@@ -33,14 +33,14 @@
       "finding_id": "A05",
       "case_id": "reservation-crash",
       "exact_sequence": "evaluation_reservation exact owner/lease/fence/root units; plan/item/outbox/commit refs atomically resolve whether charged/committed",
-      "negative_and_recovery": "NO_MATCH/STOPPED keeps capped compute_debited, no actions/events/plan; orphan release once, UNKNOWN external no resend",
+      "negative_and_recovery": "NO_MATCH/STOPPED keeps capped compute_debited, no actions/events/plan; ambiguous crash full compute upper-bound charge, STOPPED, no rerun or lease-only refund, UNKNOWN external no resend",
       "runtime": "NOT_RUN"
     },
     {
       "finding_id": "A06",
       "case_id": "antiflood",
-      "exact_sequence": "immutable receive-time normalized message events bucket [start,start+10s), sixth distinct event creates one trusted threshold fact and bounded review plan; notification once24h",
-      "negative_and_recovery": "duplicate same event never increments; identical distinct messages count; boundary belongs nextbucket; stale retry uses original bucket; overflow safe review no uncontrolled effect",
+      "exact_sequence": "ordered durable receive-time observations in (T-10000ms,T], sixth distinct message creates one trusted threshold fact and bounded review plan; notification once24h",
+      "negative_and_recovery": "duplicate same event never increments; identical distinct messages count; left boundary excluded; stale retry keeps first receive time and sequence; overflow safe review no uncontrolled effect",
       "runtime": "NOT_RUN"
     },
     {

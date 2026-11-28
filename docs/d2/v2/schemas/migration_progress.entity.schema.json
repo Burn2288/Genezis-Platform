@@ -81,6 +81,15 @@
         "PENDING",
         "SKIPPED"
       ]
+    },
+    "job_kind": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "due_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
     }
   },
   "required": [
@@ -94,7 +103,9 @@
     "operation_id",
     "result_code",
     "completed_at",
-    "state"
+    "state",
+    "job_kind",
+    "due_at"
   ],
   "additionalProperties": false
 }

@@ -122,6 +122,75 @@
     "migration_epoch": {
       "type": "integer",
       "minimum": 1
+    },
+    "resource_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "preview_digest": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "binding_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "eligibility_watermark": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "observed_as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "instruction": {
+      "type": "object",
+      "properties": {
+        "ru": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "ru",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "enforcement_authorized": {
+      "type": "boolean"
+    },
+    "enforcement_receipt_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "enforcement_authorized_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -144,7 +213,16 @@
     "lease_until",
     "fencing_token",
     "expires_at",
-    "migration_epoch"
+    "migration_epoch",
+    "resource_id",
+    "preview_digest",
+    "binding_epoch",
+    "eligibility_watermark",
+    "observed_as_of",
+    "instruction",
+    "enforcement_authorized",
+    "enforcement_receipt_id",
+    "enforcement_authorized_at"
   ],
   "additionalProperties": false
 }

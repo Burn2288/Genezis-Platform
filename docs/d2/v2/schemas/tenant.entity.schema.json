@@ -44,6 +44,10 @@
     "ownership_epoch": {
       "type": "integer",
       "minimum": 1
+    },
+    "default_locale": {
+      "type": "string",
+      "maxLength": 2048
     }
   },
   "required": [
@@ -55,7 +59,8 @@
     "state",
     "policy_epoch",
     "owner_subject_id",
-    "ownership_epoch"
+    "ownership_epoch",
+    "default_locale"
   ],
   "additionalProperties": false
 }

@@ -8,7 +8,7 @@
         "permit": "permit-1 ISSUED v1 subject-s1 audience-b1 expiry2026-11-28T20:05:00Z"
       },
       "steps": [
-        "FIRST_FACTOR begin at20:01 consumes permit-1 and creates enrollment-1 ISSUED v1 in same commit",
+        "FIRST_FACTOR begin at20:01 consumes permit-1 and creates enrollment-1 PENDING v1 in same commit",
         "trusted adapter completion verifies exact enrollment/session/audience and CAS1"
       ],
       "expected": [
@@ -34,7 +34,7 @@
       ],
       "expected": [
         "no restored privileged session from recovery approval alone",
-        "new enrollment ISSUED; trusted completion VERIFIED",
+        "new enrollment PENDING; trusted completion VERIFIED",
         "second consumption and claimant-only recovery denied"
       ],
       "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
@@ -145,21 +145,21 @@
     {
       "id": "R1-A05-RESERVATION",
       "initial_records": {
-        "root": "root1 OPEN remainingActions2",
-        "evaluation": "eval1 EVALUATING"
+        "root": "root1 OPEN computeRemaining10000/actions2",
+        "evaluation": "uniqueeval1 absent"
       },
       "steps": [
-        "compute tentative two-item plan; crash before commit",
-        "retry same tenant/rule/event/mode key",
-        "single commit reservationres1 COMMITTED planp1/items0,1 and rootcharge",
-        "crash after first item admission op1/outbox1",
-        "resume second item only"
+        "BEFOREcompute commit eval1leasefence + res1 RESERVED compute_upper_bound10000 actualnull/refund0/completionfalse and rootcharge10000",
+        "compute bounded tentative2itemplan",
+        "provencompletionactual4000 commits refund6000 + res1COMMITTED + planp1/items0,1 + outbox refs atomic",
+        "crash after item0 admission op1/outbox1; restart admits ordinal1only",
+        "separate run crashes after durableRESERVED before completionproof; settleSTOPPED full10000charge no actions/no rerun"
       ],
       "expected": [
-        "precommit crash has no shared quota reservation to refund",
-        "postcommit reservation identified by eval1 and planp1",
-        "op1 preserved; second item unique admission",
-        "ambiguous commit evidence quarantines; no lease-only refund"
+        "worker cannot compute before durable reserve",
+        "provenunusedcompute refund6000 once only",
+        "ambiguousleaseexpiry neverrefunds and neverreruns evalidentity",
+        "op1preserved and ordinal1unique; no partialcurrentplan publication"
       ],
       "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
       "runtime_status": "NOT_RUN"

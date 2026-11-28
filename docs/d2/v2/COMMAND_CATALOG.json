@@ -20,13 +20,13 @@
       },
       "owner": "MOD-01",
       "capability": "project.create",
-      "assurance": "SESSION",
+      "assurance": "SESSION_WITH_SIGNED_BOOTSTRAP_NOMINATION",
       "allowed_state": "CURRENT",
       "request_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/error",
-      "transaction": "Tenant + owner capability + audit + idempotency",
-      "semantics": "Create isolated tenant only after authenticated bootstrap eligibility; initial owner bootstrap remains candidate requiring owner decision. STAGED until resource proof accepted.",
+      "transaction": "Nomination CAS NOMINATED→PROJECT_STAGED + STAGED Tenant using prospective ID + provisional ownership metadata + audit+receipt; no active owner grant or outbox effect",
+      "semantics": "BOOTSTRAP_RESTRICTED session resolves active signed bootstrap_nomination whose nominated subject/audience matches. Resolve prospective_project_id from persisted signed claims, never client authority. Create STAGED tenant/project once and mark nomination PROJECT_STAGED in one transaction. No ACTIVE owner CapabilityGrant, tenant-content read, bot effect or StepUpProof is issued by preparation. Ordinary session path also creates staged project only under project.create capability; owner activation later requires first ACTIVE factor, fresh proof and independent review/approval. No owner-decision wait remains.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -1812,7 +1812,7 @@
       "result_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error",
       "transaction": "Submission + membership episode + audit + idempotency",
-      "semantics": "Bind original form version. Resume requires fresh audience/session and permitted current request; expired external query does not erase local submission. At creation atomically freeze current InitialSpacePolicy id/revision from Community pointer. Resume returns the same frozen reference after current authorization; later default changes never replace it. Admission creates initial grants uniquely by submission+policy revision+resource after all decisions, separate Telegram membership observation.",
+      "semantics": "Bind original form version. Resume requires fresh audience/session and permitted current request; expired external query does not erase local submission. At creation atomically freeze current InitialSpacePolicy id/revision from Community pointer. Resume returns the same frozen reference after current authorization; later default changes never replace it. Admission creates initial grants uniquely by submission+policy revision+resource after all decisions, separate Telegram membership observation. last_activity_at projects persisted last_written_at. Initial create or committed draft save sets draft_expires_at=last_written_at+7days; read/resume, offline keystrokes and failed write never renew expiry. Other note120 Unicode scalars. Frozen form/rules/initial policy preserved.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -1851,7 +1851,9 @@
             "state": "IN_PROGRESS",
             "next_action": "COMPLETE",
             "initial_space_policy_id": "fixture_initial_space_policy_id",
-            "initial_space_policy_revision": 1
+            "initial_space_policy_revision": 1,
+            "last_activity_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:00:00Z"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -1933,7 +1935,7 @@
       "result_schema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/error",
       "transaction": "Submission + membership episode + audit + idempotency",
-      "semantics": "Bind original form version. Resume requires fresh audience/session and permitted current request; expired external query does not erase local submission. Return current authorized saved state, no version increment or auto-renewal; expired route uses next_action. At creation atomically freeze current InitialSpacePolicy id/revision from Community pointer. Resume returns the same frozen reference after current authorization; later default changes never replace it. Admission creates initial grants uniquely by submission+policy revision+resource after all decisions, separate Telegram membership observation.",
+      "semantics": "Bind original form version. Resume requires fresh audience/session and permitted current request; expired external query does not erase local submission. Return current authorized saved state, no version increment or auto-renewal; expired route uses next_action. At creation atomically freeze current InitialSpacePolicy id/revision from Community pointer. Resume returns the same frozen reference after current authorization; later default changes never replace it. Admission creates initial grants uniquely by submission+policy revision+resource after all decisions, separate Telegram membership observation. last_activity_at projects persisted last_written_at. Initial create or committed draft save sets draft_expires_at=last_written_at+7days; read/resume, offline keystrokes and failed write never renew expiry. Other note120 Unicode scalars. Frozen form/rules/initial policy preserved.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -1972,7 +1974,9 @@
             "state": "IN_PROGRESS",
             "next_action": "COMPLETE",
             "initial_space_policy_id": "fixture_initial_space_policy_id",
-            "initial_space_policy_revision": 1
+            "initial_space_policy_revision": 1,
+            "last_activity_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:00:00Z"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -3680,7 +3684,7 @@
                   "type": "review"
                 }
               ],
-              "limitsVersion": 1
+              "limitsVersion": 2
             }
           },
           "idempotency_key": "demo_idempotency_key",
@@ -3734,7 +3738,7 @@
                     "type": "review"
                   }
                 ],
-                "limitsVersion": 1
+                "limitsVersion": 2
               }
             },
             "idempotency_key": "demo_idempotency_key",
@@ -8882,8 +8886,8 @@
       "request_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/error",
-      "transaction": "Resource CAS + policy version + audit + idempotency",
-      "semantics": "One owner coordinator validates resource.name, entry_mode and initial_space_ids under authenticated Community. Resource name updates its declared storage; EntryPolicy immutable published revision, InitialSpacePolicy immutable items/current pointer update and resource CAS commit together with local proof receipt/audit/idempotency. Return exact saved policy IDs/revisions for readback. Existing/submitted/frozen onboarding attempts retain old policies; no retroactive grant changes.",
+      "transaction": "Resource CAS + CONFIGURE versioned policies OR PROTECTION_MODE scoped CAS + proof LOCAL_MUTATION receipt + audit/idempotency; no activation-time egress",
+      "semantics": "CONFIGURE validates same-community resource/name/entry_mode/initial_space_ids and atomically persists resource name+EntryPolicy/InitialSpacePolicy pointer. PROTECTION is separate closed intent: current protection.manage/STEP_UP/local receipt required, coordinator creates scoped ACTIVE manual protection for duration_seconds60..3600(default900) or CAS-stops it to STOPPED; policy revision resolved from published newcomer-review preset, no generic privileged tool or arbitrary mode string. Activation itself performs no mass restriction or effect. Future observed new joins with newcomer-age<24h use same bounded review/intent path; removal/expiry denies new mode effects at worker gate.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -8908,8 +8912,9 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "resource_id": "demo_resource_id",
-            "name": "demo_name",
+            "intent": "CONFIGURE",
+            "resource_id": "fixture_resource_id",
+            "name": "fixture_name",
             "entry_mode": "STRICT",
             "initial_space_ids": []
           },
@@ -8927,7 +8932,8 @@
             "state": "ACTIVE",
             "initial_space_policy_id": "fixture_initial_space_policy_id",
             "initial_space_policy_revision": 1,
-            "entry_policy_revision": 1
+            "entry_policy_revision": 1,
+            "protection_mode": null
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -8950,8 +8956,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "resource_id": "demo_resource_id",
-              "name": "demo_name",
+              "intent": "CONFIGURE",
+              "resource_id": "fixture_resource_id",
+              "name": "fixture_name",
               "entry_mode": "STRICT",
               "initial_space_ids": []
             },
@@ -9050,7 +9057,8 @@
           "result": {
             "locale": "ru",
             "timezone": "UTC",
-            "version": 1
+            "version": 1,
+            "community": null
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -9126,8 +9134,8 @@
       "request_schema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/error",
-      "transaction": "Settings CAS + audit + idempotency",
-      "semantics": "Change default presentation language only; no access change.",
+      "transaction": "Tenant or Community CAS + local proof receipt + audit/idempotency",
+      "semantics": "TENANT_PRESENTATION updates tenant.default_locale under tenant scope. COMMUNITY_HOME updates authorized community.description using current version. Both require strong config authority and local receipt, without changing rights. Description is plain text with separate public-card visibility policy; it is the authoritative home.read producer.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9152,6 +9160,7 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
+            "intent": "TENANT_PRESENTATION",
             "locale": "ru"
           },
           "idempotency_key": "demo_idempotency_key",
@@ -9187,6 +9196,7 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
+              "intent": "TENANT_PRESENTATION",
               "locale": "ru"
             },
             "idempotency_key": "demo_idempotency_key",
@@ -9248,7 +9258,7 @@
       "result_schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/error",
       "transaction": "read snapshot",
-      "semantics": "Own voluntary presentation preferences.",
+      "semantics": "Own presentation_preferences unique(scope_kind,scope_owner,subject_id) stores locale/reduced_motion/version. Missing record read derives locale from tenant.default_locale then ru, reduced_motion false, implicit revision1 marker; first save creates version1, existing update CAS+1. Same-scope save→restart→read retains exact values. No grant change; delete/restore obey privacy markers.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9357,7 +9367,7 @@
       "result_schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/error",
       "transaction": "Preference CAS + audit + idempotency",
-      "semantics": "Locale/reduced-motion changes never alter capabilities.",
+      "semantics": "Own presentation_preferences unique(scope_kind,scope_owner,subject_id) stores locale/reduced_motion/version. Missing record read derives locale from tenant.default_locale then ru, reduced_motion false, implicit revision1 marker; first save creates version1, existing update CAS+1. Same-scope save→restart→read retains exact values. No grant change; delete/restore obey privacy markers.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9820,7 +9830,7 @@
       "result_schema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/error",
       "transaction": "Submission draft CAS + audit + idempotency",
-      "semantics": "Save acknowledges only committed fields; does not submit or grant.",
+      "semantics": "Save acknowledges only committed fields; does not submit or grant. last_activity_at projects persisted last_written_at. Initial create or committed draft save sets draft_expires_at=last_written_at+7days; read/resume, offline keystrokes and failed write never renew expiry. Other note120 Unicode scalars. Frozen form/rules/initial policy preserved.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9857,7 +9867,9 @@
           "result": {
             "submission_id": "demo_submission_id",
             "version": 2,
-            "state": "IN_PROGRESS"
+            "state": "IN_PROGRESS",
+            "last_activity_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:00:00Z"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -9922,7 +9934,7 @@
     {
       "id": "CR-06.migration.plan.v1",
       "family": "CR-06",
-      "kind": "mutation",
+      "kind": "discriminated",
       "transport": {
         "method": "POST",
         "path": "/v2/contracts/CR-06.migration.plan.v1",
@@ -9935,13 +9947,13 @@
       },
       "owner": "MOD-04",
       "capability": "migration.manage",
-      "assurance": "STEP_UP",
+      "assurance": "PREVIEW_SESSION_OR_COMMIT_STEP_UP",
       "allowed_state": "CURRENT",
       "request_schema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/error",
-      "transaction": "Migration plan + audit + idempotency",
-      "semantics": "Resolve known eligible subject selectors same community/tenant, reject invalid/missing authority; snapshot immutable selected cohort and coverage provenance. unknown_count=null when prior population unknown. Validate notice_at<=grace_until and accepted notice policy. Persist DRAFT plan/cohort/progress/checkpoint, no restriction or external effect on creation.",
+      "transaction": "PREVIEW consistent authorized read only. COMMIT atomically plan/cohort/progress/checkpoint + used preview digest + instruction/schedule/entry/binding refs + proof local receipt/audit/idempotency; no egress.",
+      "semantics": "PREVIEW authenticates owner/scoped administrator and reads current resource/policy/binding/observations, returns bounded counts and stateless HMAC-signed token expiring300s. No Campaign/cohort/DRAFT/audit-mutation/receipt/proof consume or jobs. COMMIT resubmits identical selectors/schedule with token and localized instruction; verifies actor/scope/digest/watermarks/expiry/current eligibility, consumes token digest uniquely with idempotency and creates only verified cohort DRAFT. Unknown coverage never creates target jobs. notice<=deadline with complete14day grace possible. Hidden/nonexistent candidate classified identically unverified.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9966,31 +9978,29 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "community_id": "fixture_community_id",
-            "resource_id": "demo_resource_id",
-            "entry_policy_id": "fixture_entry_policy_id",
-            "entry_policy_revision": 1,
-            "subject_selectors": [],
+            "intent": "PREVIEW",
+            "resource_id": "fixture_resource_id",
+            "subject_selectors": [
+              "fixture_subject_selectors"
+            ],
             "notice_at": "2026-11-28T20:00:00Z",
-            "grace_until": "2026-11-28T20:00:00Z",
-            "notice_text": "demo_notice_text",
-            "coverage_kind": "OBSERVED_SUBSET"
-          },
-          "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1,
-          "security_references": {
-            "proof_id": "proof_demo"
+            "deadline_at": "2026-11-28T20:00:00Z"
           }
         },
         "valid_result": {
           "request_id": "fixture_request_id",
           "result": {
-            "migration_id": "demo_migration_id",
-            "version": 1,
-            "state": "DRAFT",
-            "cohort_snapshot_id": "fixture_cohort_snapshot_id",
-            "known_count": 0,
-            "unknown_count": null
+            "intent": "PREVIEW",
+            "preview_token": "fixture_preview_token",
+            "valid_until": "2026-11-28T20:00:00Z",
+            "eligibility_watermark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "coverage_state": "PARTIAL",
+            "eligible_count": 1,
+            "excluded_count": 1,
+            "unverified_count": 1,
+            "unknown_count": null,
+            "binding_epoch": 1,
+            "entry_policy_revision": 1
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -10013,20 +10023,13 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "community_id": "fixture_community_id",
-              "resource_id": "demo_resource_id",
-              "entry_policy_id": "fixture_entry_policy_id",
-              "entry_policy_revision": 1,
-              "subject_selectors": [],
+              "intent": "PREVIEW",
+              "resource_id": "fixture_resource_id",
+              "subject_selectors": [
+                "fixture_subject_selectors"
+              ],
               "notice_at": "2026-11-28T20:00:00Z",
-              "grace_until": "2026-11-28T20:00:00Z",
-              "notice_text": "demo_notice_text",
-              "coverage_kind": "OBSERVED_SUBSET"
-            },
-            "idempotency_key": "demo_idempotency_key",
-            "expected_version": 1,
-            "security_references": {
-              "proof_id": "proof_demo"
+              "deadline_at": "2026-11-28T20:00:00Z"
             }
           },
           "precondition": "actor lacks capability migration.manage or does not satisfy selected admission authority",
@@ -10059,7 +10062,23 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "PREVIEW": {
+          "mode": "READ_ONLY",
+          "capability": "migration.manage",
+          "assurance": "SESSION",
+          "writes_campaign": false,
+          "effects": 0
+        },
+        "COMMIT": {
+          "mode": "MUTATION",
+          "capability": "migration.manage",
+          "assurance": "STEP_UP",
+          "creates": "DRAFT MigrationPlan + immutable eligible cohort + initial progress/cursors",
+          "effects": 0
+        }
+      }
     },
     {
       "id": "CR-06.migration.start.v1",
@@ -10082,8 +10101,8 @@
       "request_schema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/error",
-      "transaction": "Migration CAS + bounded jobs + audit + idempotency",
-      "semantics": "CAS MigrationPlan with current scope/proof. Start DRAFT→RUNNING only after notice/grace policy ready; pause RUNNING→PAUSED increments worker fence and blocks unsent admission; resume PAUSED→RUNNING rechecks current entry policy/rights and committed cursor. Cohort remains frozen; progress/outbox dedup per plan/cohort/action prevents repeated sanction. Possible prior send stays UNKNOWN in its Operation.",
+      "transaction": "ACTIVATE Plan CAS+notice activation OR AUTHORIZE Plan CAS+enforcement authorization receipt/time+epoch; proof local bind+audit/idempotency; individual effects independent outbox",
+      "semantics": "ACTIVATE allowed only DRAFT with fresh in-scope preview bound same plan/version/entry-policy/binding/notice schedule; sets RUNNING and NOTICE scheduler. AUTHORIZE_ENFORCEMENT allowed only RUNNING after campaign grace and per-subject confirmed-notice grace, fresh current preview and distinct current intent-bound proof; CAS persists enforcement_authorized and local receipt ref. No restriction before explicit authorization. First ACTIVATE receipt/proof cannot authorize enforcement. Missing PRESENT/notice proof/exempt subject => NEEDS_REVIEW or SKIPPED, never sanction.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -10108,7 +10127,9 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "migration_id": "demo_migration_id"
+            "intent": "ACTIVATE",
+            "migration_id": "fixture_migration_id",
+            "preview_token": "fixture_preview_token"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -10121,7 +10142,9 @@
           "result": {
             "migration_id": "demo_migration_id",
             "version": 2,
-            "state": "RUNNING"
+            "state": "RUNNING",
+            "enforcement_authorized": false,
+            "enforcement_receipt_id": null
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -10144,7 +10167,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "migration_id": "demo_migration_id"
+              "intent": "ACTIVATE",
+              "migration_id": "fixture_migration_id",
+              "preview_token": "fixture_preview_token"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -10328,8 +10353,8 @@
       "request_schema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/error",
-      "transaction": "Migration CAS + bounded jobs + audit + idempotency",
-      "semantics": "CAS MigrationPlan with current scope/proof. Start DRAFT→RUNNING only after notice/grace policy ready; pause RUNNING→PAUSED increments worker fence and blocks unsent admission; resume PAUSED→RUNNING rechecks current entry policy/rights and committed cursor. Cohort remains frozen; progress/outbox dedup per plan/cohort/action prevents repeated sanction. Possible prior send stays UNKNOWN in its Operation.",
+      "transaction": "Plan CAS/epoch + reset enforcement flag + audit/local receipt/idempotency; preserve independent Operations",
+      "semantics": "PAUSED→RUNNING only current preview/proof/authority/CAS, existing cohort/jobs/cursors reused. Increment epoch and reset enforcement authorization. If grace interrupted, future enforcement waits a fresh complete notice/grace proof for each remaining subject; no blind repeat of previously sent notice. Read shows unresolved notice evidence and requires manual review.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -10354,7 +10379,8 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "migration_id": "demo_migration_id"
+            "migration_id": "demo_migration_id",
+            "preview_token": "fixture_preview_token"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -10367,7 +10393,9 @@
           "result": {
             "migration_id": "demo_migration_id",
             "version": 2,
-            "state": "RUNNING"
+            "state": "RUNNING",
+            "enforcement_authorized": false,
+            "enforcement_receipt_id": null
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -10390,7 +10418,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "migration_id": "demo_migration_id"
+              "migration_id": "demo_migration_id",
+              "preview_token": "fixture_preview_token"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -10820,7 +10849,7 @@
       "result_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
       "transaction": "Factor/challenge/handoff CAS + session epoch + audit + idempotency",
-      "semantics": "Lock ISSUED enrollment/session/audience/challenge, validate trusted adapter registration receipt once, CAS→VERIFIED and create ACTIVE factor version1 atomically. Wrong owner/audience/expired/revoked source fails; duplicate completion same key returns original permitted factor reference, different intent no second factor. OP requires phishing-resistant factor.",
+      "semantics": "Lock PENDING enrollment/session/audience/challenge, validate trusted adapter registration receipt once, CAS→VERIFIED and create ACTIVE factor version1 atomically. Wrong owner/audience/expired/revoked source fails; duplicate completion same key returns original permitted factor reference, different intent no second factor. OP requires phishing-resistant factor.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -13872,8 +13901,8 @@
       "request_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/error",
-      "transaction": "Enrollment/challenge ISSUED + selected admission token consume/bind + audit/idempotency; ADDITIONAL proof LOCAL_MUTATION receipt in same transaction",
-      "semantics": "Server checks one admission branch. FIRST_FACTOR consumes own exact subject/audience/project one-use permit and creates ISSUED factor_enrollment/challenge without circular proof. ADDITIONAL requires existing fresh step-up and binds local receipt. RECOVERY consumes approved one-use recovery_authorization after two independent reviewers. All receipts/expiry/revoke/trust revisions checked; mode text itself grants no privilege. Enrollment/challenge creation and permit/authorization consumption atomically committed; duplicate race creates at most one enrollment.",
+      "transaction": "Enrollment PENDING/challenge ISSUED + selected admission token consume/bind + audit/idempotency; ADDITIONAL proof LOCAL_MUTATION receipt in same transaction",
+      "semantics": "Server checks one admission branch. FIRST_FACTOR consumes own exact subject/audience/project one-use permit and creates PENDING factor_enrollment/challenge without circular proof. ADDITIONAL requires existing fresh step-up and binds local receipt. RECOVERY consumes approved one-use recovery_authorization after two independent reviewers. All receipts/expiry/revoke/trust revisions checked; mode text itself grants no privilege. Enrollment/challenge creation and permit/authorization consumption atomically committed; duplicate race creates at most one enrollment.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -13911,7 +13940,7 @@
           "result": {
             "enrollment_id": "demo_enrollment_id",
             "version": 1,
-            "state": "ISSUED",
+            "state": "PENDING",
             "challenge_ref": "demo_challenge_ref",
             "expires_at": "2026-11-28T00:00:00Z"
           },
@@ -14625,13 +14654,13 @@
       },
       "owner": "MOD-02",
       "capability": "bootstrap.identity.establish",
-      "assurance": "TRUSTED_PROVIDER_ASSERTION",
+      "assurance": "TRUSTED_PROVIDER_ASSERTION_AND_SIGNED_NOMINATION",
       "allowed_state": "ABSENT verified provider receipt",
       "request_schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/error",
-      "transaction": "Verified provider receipt single-use + restricted session + audit + idempotency",
-      "semantics": "No preexisting tenant/factor/BYOB resource required. Trusted receipt audience configured deployment registry, signature/nonce/time/current issuer trust revision validated once. Session authorizes staged project and first-factor admission only; does not replace BYOB community login.",
+      "transaction": "Verified bootstrap_nomination + restricted session linkage + audit/idempotency atomically; no Tenant capability",
+      "semantics": "Verify configured provider receipt and signed nomination for the same subject/audience, independent issuer registry, nonce/expiry/revoke/trust version before issuing restricted GLOBAL_OWNER session. Persist bootstrap_nomination claims/digest/prospective_project_id and session purpose BOOTSTRAP_RESTRICTED+nomination FK. Only staged create and own enrollment/admission/status whitelist; no tenant reads, owner grant, config publication or external effects; factor/proof not yet required.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -14656,7 +14685,8 @@
           },
           "input": {
             "provider_assertion_receipt_id": "fixture_provider_assertion_receipt_id",
-            "bootstrap_audience": "fixture_bootstrap_audience"
+            "bootstrap_audience": "fixture_bootstrap_audience",
+            "nomination_receipt_id": "fixture_nomination_receipt_id"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -14669,7 +14699,9 @@
             "scope_kind": "GLOBAL_OWNER",
             "version": 1,
             "state": "ACTIVE",
-            "expires_at": "2026-11-28T00:00:00Z"
+            "expires_at": "2026-11-28T00:00:00Z",
+            "purpose": "BOOTSTRAP_RESTRICTED",
+            "bootstrap_nomination_id": "fixture_bootstrap_nomination_id"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -14692,7 +14724,8 @@
             },
             "input": {
               "provider_assertion_receipt_id": "fixture_provider_assertion_receipt_id",
-              "bootstrap_audience": "fixture_bootstrap_audience"
+              "bootstrap_audience": "fixture_bootstrap_audience",
+              "nomination_receipt_id": "fixture_nomination_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -15160,7 +15193,13 @@
             "policy_revision": 1,
             "community_version": 1,
             "state": "PUBLISHED",
-            "initial_space_ids": []
+            "initial_space_ids": [],
+            "resource_id": "fixture_resource_id",
+            "resource_name": "fixture_resource_name",
+            "entry_policy_id": "fixture_entry_policy_id",
+            "entry_policy_revision": 1,
+            "entry_mode": "STRICT",
+            "protection_mode": null
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -15469,7 +15508,7 @@
       "result_schema": "schemas/CR-06.migration.read.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-06.migration.read.v1.schema.json#/$defs/error",
       "transaction": "Plan/cohort/progress/checkpoint consistent authorized snapshot",
-      "semantics": "Server page binds actor/plan/revision/order; unknown_count=null means historical coverage unknown, not zero. Individual possible external outcomes remain UNKNOWN even after plan cancel.",
+      "semantics": "Current authorized plan/cohort/progress snapshot. phase RUNNING only derived schedule/grace/authorized state, otherwise null. Requested preview_for reads current eligibility/binding/policy/version and signs purpose-specific token, no campaign mutation. Unknown population remains null; selected unverified count not a Telegram census. Notice and enforcement outcome counters derive separate persisted job_kind rows; current Operation UNKNOWN remains distinct.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -15533,7 +15572,16 @@
             "failed_count": 0,
             "last_committed_ordinal": 1,
             "items": [],
-            "next_cursor": null
+            "next_cursor": null,
+            "resource_id": "fixture_resource_id",
+            "phase": null,
+            "coverage_state": "PARTIAL",
+            "observed_as_of": "2026-11-28T20:00:00Z",
+            "deadline_at": "2026-11-28T20:00:00Z",
+            "progress_watermark": 1,
+            "enforcement_authorized": false,
+            "next_actions": [],
+            "preview": null
           },
           "correlation_id": "fixture_correlation_id"
         },

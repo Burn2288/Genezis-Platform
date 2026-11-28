@@ -50,8 +50,7 @@
       "enum": [
         "CLOSED",
         "COMMITTED",
-        "NO_MATCH",
-        "STOPPED"
+        "RESERVED"
       ]
     },
     "lease_owner": {
@@ -106,6 +105,38 @@
     "compute_debited": {
       "type": "integer",
       "minimum": 0
+    },
+    "compute_upper_bound": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "actual_compute_units": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "compute_refunded": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "completion_proven": {
+      "type": "boolean"
+    },
+    "tenant_window_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_window_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
     }
   },
   "required": [
@@ -125,7 +156,13 @@
     "committed_plan_id",
     "expires_at",
     "event_units",
-    "compute_debited"
+    "compute_debited",
+    "compute_upper_bound",
+    "actual_compute_units",
+    "compute_refunded",
+    "completion_proven",
+    "tenant_window_id",
+    "resource_window_id"
   ],
   "additionalProperties": false
 }
