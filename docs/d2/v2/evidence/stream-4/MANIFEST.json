@@ -1,0 +1,96 @@
+{
+  "base": "ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "self_excluded": true,
+  "files": [
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "bytes": 29600,
+      "sha256": "f6787b4e2fbffd2c0710ce6900c38e11a13bf2c07ccddd1ed3d8f6f10340ad6a"
+    },
+    {
+      "path": "13_RULESPEC.md",
+      "bytes": 33762,
+      "sha256": "717947e80509d823989309bda5f5f0468437dea7137cc30f02bdd42970abaeb0"
+    },
+    {
+      "path": "14_OPERATIONS.md",
+      "bytes": 17404,
+      "sha256": "4a2c93c5ccbe389f58cbd630bc78ad8559aad633f9690d32cdf614ab669c2279"
+    },
+    {
+      "path": "BUILD_RUN_CONFIG.md",
+      "bytes": 15555,
+      "sha256": "7c791421c26e31fb8364cfd2d152f6e85ea813166a8b9d51f5dd9acdf05ac175"
+    },
+    {
+      "path": "CAPABILITY_MATRIX.csv",
+      "bytes": 104621,
+      "sha256": "b9d05de34d8331e3ebad5c270327851a93ebb79df4c8fa87afad0d419c9ff5f4"
+    },
+    {
+      "path": "evidence/stream-4/AUTH_DELTA.md",
+      "bytes": 1238,
+      "sha256": "e054d7565506078fe7674db254a910619e79659d1276ec8d24a1b2f37660ab5b"
+    },
+    {
+      "path": "evidence/stream-4/BUILD_DELTA.md",
+      "bytes": 3685,
+      "sha256": "c3104cae0b79ff3b879396cd5961db7e92c6902662073fc83160a26929b9a7ae"
+    },
+    {
+      "path": "evidence/stream-4/CLOSURE.csv",
+      "bytes": 887,
+      "sha256": "95c22800a739007f27586f7256735c2a5f2059664159ad5ca0ca7e6f52a2d0be"
+    },
+    {
+      "path": "evidence/stream-4/CONTINUATION_SECURITY_REVIEW.md",
+      "bytes": 3609,
+      "sha256": "34153f64cc92e39b5a4c136ff6fe4e2dcab1ec973eee3fef45842141425aa701"
+    },
+    {
+      "path": "evidence/stream-4/COVERAGE_POLICY_DELTA.md",
+      "bytes": 3501,
+      "sha256": "d78d9aa3d3ef2d04faf8c83d32c79e10318cfb0efe9b9a462687671c0f39367c"
+    },
+    {
+      "path": "evidence/stream-4/CROSS_REVIEW.md",
+      "bytes": 2156,
+      "sha256": "259c3fd8ebaa83f26e4dd0d0563d53433d9bee0d4fecd5fb0e25b5cc61f7d45c"
+    },
+    {
+      "path": "evidence/stream-4/PRIMARY_VERSION_CHECK.md",
+      "bytes": 738,
+      "sha256": "50af3beb747c35ca2b91a6d1d00e2490bb5e615f7bcaf06987f10d4becb98faf"
+    },
+    {
+      "path": "evidence/stream-4/README.md",
+      "bytes": 1822,
+      "sha256": "2da6870dcd8a985a3944de9eed8e7e5f149b5a2c91ad1140f9de1931a6b4fa8b"
+    },
+    {
+      "path": "evidence/stream-4/RULES_DELTA.md",
+      "bytes": 641,
+      "sha256": "21c3a410b6d68729a5acba070ee7eb87dd2c3ca7f57f52059215cac6527ac1f6"
+    },
+    {
+      "path": "evidence/stream-4/SECURITY_STORAGE_DELTA.md",
+      "bytes": 2724,
+      "sha256": "ed370f68fe0ad50bef8a0e784d756695805aee047f9f170e07230200ebdd924a"
+    },
+    {
+      "path": "schemas/deployment-config.schema.json",
+      "bytes": 3827,
+      "sha256": "d5f1d18c810105c2b890a85c3b1585b044294b085d6509118f962fe8b5b6f26c"
+    },
+    {
+      "path": "schemas/release-manifest.schema.json",
+      "bytes": 2063,
+      "sha256": "5405d5189a422e6ff9ef3890b6d7b64c0f5930bf645a972659e220897e244a83"
+    },
+    {
+      "path": "schemas/rules.schema.json",
+      "bytes": 10800,
+      "sha256": "270439ff55fd158b94b031e6546e54b954cb6e78ac8bfc2e46b81b8acf034c35"
+    }
+  ]
+}
