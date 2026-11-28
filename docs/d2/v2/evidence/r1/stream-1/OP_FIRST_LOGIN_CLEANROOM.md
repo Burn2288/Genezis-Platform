@@ -1,0 +1,22 @@
+# Bounded cleanroom: первый отдельный OP вход
+
+Предмет root fdaed342252a3ea2b382304b9e1ba84c1c9fbb54, S3 3bced1b1685152710aaab829ff0eb1aceaf4f396, S4 47c5caa500ad1d4b9a8a97573ddfa70847d7444b. Reviewer Stream1. Документы/схемы/каталоги прочитаны по цепочке вход→factor→JIT→ConfigMigrate. RuntimeNONE, implementationNONE. Новых детей нет; ранее назначенные завершены.
+
+## Один контрпример OP-ENTRY-01
+
+После документированного initial install/migrate система READY. Уполномоченный deployment operator имеет назначение и доступные phishing-resistant authenticator/trust inputs, но ещё не имеет локальной отдельной OP identity/session/factor. Он должен выполнить первый postREADY ConfigMigrate с case-bound JIT. Installation receipt не является OP session (§OPERATIONAL_STORAGE:83) и после READY не разрешает migration (§81/101).
+
+Текущие entry producers не дают этому субъекту достижимый путь: CR-02.session.establish.v1 проверяет Telegram launch и configured tenant bot binding, CR-02.bootstrap.session.establish.v1 требует signed nomination для GLOBAL_OWNER BOOTSTRAP_RESTRICTED и выдаёт только staged project/enrollment scope. FIRST_FACTOR admission относится к STAGED firstowner; INVITED_FIRST_FACTOR — addressed team invitation/owner transfer и прямо не OP; ADDITIONAL требует существующий factor/proof; RECOVERY относится к утрате существовавших факторов. JIT request/decide уже предполагают отдельный OP identity и phishing-resistant factor. Таким образом implementer должен изобрести OP identity provisioning/login producer или внешний pre-enrolled identity import с typed mapping, прежде чем вызвать первый JIT. Само наличие назначенного operator_id, reviewer registry либо authenticator не задаёт этот producer и его storage/session authority.
+
+Это отсутствие замкнутого документированного входа, а не вывод об обходе авторизации из несовпадения SESSION/STEP_UP строк. Session entity допускает subject/audience/purpose, но свободное purpose поле не является алгоритмом выдачи отдельного OP principal. Trusted reviewer registry задаёт authorizations существующих verified subjects, а не issuer протокол первого OP login/factor. Исследованы текущие CR02 entries, CR14 enrollment/recovery/JIT, session/factor/permit entities, INTERNAL_PROTOCOLS и deployment/install trust; отдельный начальный OP producer/mapping в них не определён.
+
+## Точные основания
+
+- [§12:11](https://github.com/Burn2288/Genezis-Platform/blob/fdaed342252a3ea2b382304b9e1ba84c1c9fbb54/docs/d2/v2/12_AUTH_PRIVACY.md#L11) требует separate identity/phishing-resistant MFA/caseJIT; §Persistent admission and assurance и первые enrollment branches определяют перечисленные ограниченные пути.
+- [§08:25](https://github.com/Burn2288/Genezis-Platform/blob/fdaed342252a3ea2b382304b9e1ba84c1c9fbb54/docs/d2/v2/08_CONTRACTS.md#L25) — restricted bootstrap; [COMMAND_CATALOG](https://github.com/Burn2288/Genezis-Platform/blob/3bced1b1685152710aaab829ff0eb1aceaf4f396/docs/d2/v2/COMMAND_CATALOG.json) — CR02.session.establish/bootstrap.session.establish и CR14 admission/JIT.
+- [OPERATIONAL_STORAGE:81–83](https://github.com/Burn2288/Genezis-Platform/blob/47c5caa500ad1d4b9a8a97573ddfa70847d7444b/docs/d2/v2/OPERATIONAL_STORAGE.md#L81-L83) — installation receipt не OP session, postREADY ConfigMigrate требует OP/JIT/proof.
+- Первичная норма SEC03 SECURITY_BASELINE:11 SHA256 e6ce4d2b4eb70cc590f10ed1310e377d2b4bcb8d4e9c6bc51c9bb12158d6f058; TB09 TRUST_BOUNDARIES:15/38 SHA25679dea7a0e6b96ad45f65010407ff4531e234438b2b9c467a6f14997cec042bdb. [Проверенная производная](https://github.com/Burn2288/Genezis-Platform/blob/cff2e1bce49084af8aed615217e292dd752ca9ed/docs/d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md) сохраняет отдельную OP identity; raw оригинал в этой облачной проверке не читался.
+
+## Минимальный closure predicate
+
+S3/S4 должны выбрать один trusted initial OP provisioning/login flow с typed assertion/issuer registry source и отдельным principal mapping, durable first-factor/enrollment/session issuance, capability provisioning и scoped read; затем точную case/JIT request→independent approval→auth-fd→ConfigMigrate trace. Предсуществующая external OP credential допустима только при явном typed trusted import/verification и storage mapping. Реальные лица/ключи остаются validated deployment inputs. Ни tenant bootstrap, ни invitation, ни installation authority не могут быть молча повышены до OP. Статус OPEN_S3_S4, independentPASS не назначался.
