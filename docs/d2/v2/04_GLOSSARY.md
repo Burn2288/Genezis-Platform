@@ -87,3 +87,7 @@ ACCEPTED_UNDER_OWNER_DELEGATION обозначает документарный 
 | Liveness / readiness | Liveness относится к жизнеспособности процесса. Readiness относится к безопасности обслуживания конкретного runtime role при фактических config, схеме и доступности зависимостей. Процедуру и wire определяет §14. |
 | RPO / RTO | RPO ограничивает потерю данных по последней пригодной копии. RTO считает рабочее время восстановления по принятому UTC окну поддержки до готовности после reconciliation. |
 | Operational target / measured evidence | Target — установленный критерий. Measured evidence — датированное наблюдение конкретного выпуска, метода и среды. Дневной профиль и цели восстановления определены в [§14](14_OPERATIONS.md). |
+
+## Интеграционное уточнение CE-R1-02/03
+
+FactorEnrollment начальное persisted state PENDING, завершение VERIFIED; permit — ISSUED. Видимость не создаёт alias нового persisted state. OtherNote ограничен120 Unicode scalars. Draft retention7d считается от последнего успешного write, чтение не обновляет clock.

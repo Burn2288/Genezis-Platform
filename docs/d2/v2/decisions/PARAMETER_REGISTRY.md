@@ -105,3 +105,11 @@
 Исторический вариант35d backup сохранён источниками; по делегации выбран30d rolling для одного конечного общего профиля и ограниченного бюджета хранения. Это явный supersession проектного срока, не переписывание первичной истории и не сокращение37d minimum privacy ledger. Цены не измерены; до расхода обязательна смета в потолке3000RUB и подтверждённые deployment inputs.
 
 RPO24h — измеряемая цель по последнему завершённому и проверенному snapshot. Само наступление00:00 или начало задания не подтверждает пригодность. При failed verification/missing snapshot read model показывает RPO_AT_RISK либо RPO_BREACHED по возрасту последней пригодной копии; восстановление не обещает24h, если такой копии нет. Неуспешный restore сохраняет закрытые gates и escalation.
+
+Нормативное уточнение CE-R1-02/03: FactorEnrollment PENDING→VERIFIED/EXPIRED/REVOKED; ISSUED относится к bootstrap permit. OtherNote максимум120 Unicode scalars. Draft7d от последнего успешного write, read не продлевает.
+
+## Уточнение CE-R1-EVAL-01
+
+До interpreter EXECUTE создаёт durable fenced reservation верхней границы10000 compute units при root100000. Active evaluation key не запускается повторно. Штатное completion переводит hold в measured debit и возвращает только доказанно неиспользованный остаток. После compute целый action<=8/event<=32 plan резервируется и фиксируется атомарно с outbox. Ambiguous crash списывает весь upper bound, даёт STOPPED и запрещает automatic rerun; late fence отклоняется. PREVIEW не создаёт runtime root/outbox. Численные пределы не повышены. [ADR](https://github.com/Burn2288/Genezis-Platform/blob/784eee09b69491c995af8999cef5b4540f735212/docs/d2/v2/decisions/CE-R1-EVAL-01.md). При конфликте раннего compute-before-reserve текста действует этот порядок.
+
+Anti-flood: sliding receive-time (t-10s,t], threshold6 distinct messages/subject/resource, suppression1/24h. Fixed buckets — SUPERSEDED; Q-14 содержит boundary rationale. Newcomer/raid manual bounded lifecycle сохраняет scoped expiry/отзыв и права.
