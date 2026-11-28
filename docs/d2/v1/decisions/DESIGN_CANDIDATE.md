@@ -34,3 +34,11 @@ W3 уточнение P-R1-02: рекомендованный формат пр�
 Retention дополняется S4: Operation/attempt 30 дней после закрытия, security audit 90 дней после завершения, profile cleanup <=24h после запроса при немедленной инвалидизации проекции. Draft 7d, attribution до 90d после выхода или замены, diagnostic 14d, closed tickets/restrictions до 90d после appeal expiry и backup 30d сохраняются. Минимальный deletion/revocation ledger удерживается минимум срок backup +7d без содержимого удалённых полей. Все сроки требуют Q-13 и профильной проверки.
 
 RPO 24h согласован с ежедневным encrypted snapshot S4, RTO 4h. Дневное окно 07:00–15:00 UTC Monday–Friday — единый кандидат Q-20; нагрузочный профиль S1 сохраняется как вход будущего измерения. Точные зависимости §14 S4 являются PROPOSED baseline с обязательной проверкой advisories перед разрешённой реализацией.
+
+## Финальная reviewer-сверка · 45ab28d / cebb159
+
+Profile audience candidate — PRIVATE или EXPLICIT_CONTEXT. PRIVATE требует пустой context_ids; публикация — 1–32 уникальных разрешённых context IDs, published_fields subset display_name/bio/handle. PUBLIC/TENANT_MEMBERS исключены из этого candidate. Все lookup/projection проверяют authoritative privacy_epoch. Delete немедленно закрывает публикацию: persisted DELETION_PENDING обозначает cleanup, UI projection DISABLED — запрет выдачи, только завершённая очистка даёт DELETED. Это различие не даёт возможности восстановить публикацию из кэша.
+
+Enrollment имеет отдельные begin и completion. Канонические wire IDs — CR-14.assurance.factor.enrollment.begin.v1, CR-14.assurance.factor.enroll.v1, CR-14.assurance.browser.start.v1 и CR-14.assurance.browser.complete.v1. Browser completion фиксирует trusted receipt и оставляет challenge ISSUED; только CR-14.assurance.establish.v1 потребляет challenge и выпускает proof. Имена S4 enrollBegin/enrollComplete/browserBegin являются семантическими ссылками на эти операции.
+
+Единый idempotency/replay receipt horizon — 7 суток PROPOSED; прежние 24h S4 заменены этим значением. Durable root markers живут не меньше разрешённого replay horizon и не удаляются при pending/UNKNOWN effects. Удаление ledger >=37d для backup30d+7d, без возможности скрытого распознавания удалённого субъекта. Approval, JIT, factor/recovery сохраняют независимые scope/expiry/revoke; enrollment не присваивает capability.

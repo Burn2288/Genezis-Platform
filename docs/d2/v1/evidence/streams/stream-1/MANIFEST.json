@@ -40,8 +40,8 @@
     },
     {
       "path": "docs/d2/v1/decisions/DESIGN_CANDIDATE.md",
-      "bytes": 16979,
-      "sha256": "0019bb4a566250ed58bbad4e5d354f183dad7d3780df168f7032d82a356bebc5"
+      "bytes": 19006,
+      "sha256": "5dd7d3b76b0509ad43b93b5e5f505b4334706e5bc83c0e74f32059c61d083f07"
     },
     {
       "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
@@ -67,6 +67,11 @@
       "path": "docs/d2/v1/evidence/streams/stream-1/CURRENT_OPERATION_OWNERSHIP.csv",
       "bytes": 12272,
       "sha256": "78f542afb879bece1fe6753caa26a91d188c81f57b3216c73d7c6af17a9574c8"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/FINAL_REVIEWER_CONFIRMATION.md",
+      "bytes": 3016,
+      "sha256": "2b074701471399c46c30577d2f72c428bf14c7b28c96ac1efa61b0480a1317e6"
     },
     {
       "path": "docs/d2/v1/evidence/streams/stream-1/README.md",
