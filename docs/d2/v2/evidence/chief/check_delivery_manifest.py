@@ -33,6 +33,10 @@ owner = tree(owner_sha)
 manifest_path = 'docs/d2/v2/MANIFEST.json'
 extras = {'docs/d2/INDEX.md', 'AGENTS.md',
           'docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md'}
+source_pins = {p: owner_sha for p in extras - {'docs/d2/INDEX.md'}}
+if 'CURRENT_D2R1_TASK.md' in head:
+    extras.add('CURRENT_D2R1_TASK.md')
+    source_pins['CURRENT_D2R1_TASK.md'] = 'cd4096ba08bf4c8bb325a7682feb438eb55160f8'
 payloads = {p for p in head if p.startswith('docs/d2/v2/') or p in extras} - {manifest_path}
 manifest_bytes = (snapshot / manifest_path).read_bytes()
 assert manifest_bytes == run('show', sha + ':' + manifest_path)
@@ -56,9 +60,13 @@ for row in manifest['files']:
 for path, identity in baseline.items():
     if head.get(path) != identity:
         failures.append({'kind': 'HISTORICAL_TREE_ENTRY_CHANGED', 'path': path})
-for path in extras - {'docs/d2/INDEX.md'}:
-    if head.get(path) != owner.get(path):
-        failures.append({'kind': 'OWNER_DIRECTIVE_CHANGED', 'path': path})
+unlisted_new = set(head) - set(baseline) - payloads - {manifest_path}
+if unlisted_new:
+    failures.append({'kind': 'NEW_FILES_OUTSIDE_DELIVERY_SCOPE', 'paths': sorted(unlisted_new)})
+for path, source in source_pins.items():
+    source_tree = owner if source == owner_sha else tree(source)
+    if head.get(path) != source_tree.get(path):
+        failures.append({'kind': 'PINNED_SOURCE_CHANGED', 'path': path, 'source_commit': source})
 index = json.loads((snapshot / 'docs/d2/v2/MACHINE_READABLE_INDEX.json').read_bytes())
 if set(index['files']) != payloads | {manifest_path} or len(index['files']) != len(payloads) + 1:
     failures.append({'kind': 'MACHINE_INDEX_PATH_SET'})
