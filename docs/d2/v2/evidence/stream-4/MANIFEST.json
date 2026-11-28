@@ -1,5 +1,5 @@
 {
-  "base": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "base": "2bf8cbb9a533a0acb091c08fec9721b115ad2231",
   "self_excluded": true,
   "files": [
     {
@@ -19,23 +19,23 @@
     },
     {
       "path": "BUILD_RUN_CONFIG.md",
-      "bytes": 27108,
-      "sha256": "ff9a77fe00e1fc15fc6babc8bcef82fd3ac464307bb8c172a78e4e4067c28641"
+      "bytes": 27066,
+      "sha256": "9a81a10b8fe012109aea7c6103e9e29f1ad7d3cdf3687cbe64a4c222a6e5294e"
     },
     {
       "path": "BYOB_CUSTODY.md",
-      "bytes": 8886,
-      "sha256": "69dda32e48afcb9cfab4ed11bc1b074b07c9350103db5e6420c58c396be5e1da"
+      "bytes": 8348,
+      "sha256": "a302af55e03d646aa565f542169ee4393eed0e8337c5f95d22f629b18fed0d50"
     },
     {
       "path": "BYOB_INVENTORY.json",
-      "bytes": 4155,
-      "sha256": "9c092de56b55bb1529625bc65597c58a121dc00fa7b60a5d280c5b88f843c6cf"
+      "bytes": 4791,
+      "sha256": "a30294090a2c86ef3806c9ebd9fae4b01c3b0fa670711c35509eef998cc9aee3"
     },
     {
       "path": "BYOB_STORAGE.md",
-      "bytes": 6155,
-      "sha256": "2f8e51cbd9120e7e2b0e17fe33dd4b0a62321855c6e15989eb6bee954c41675c"
+      "bytes": 5598,
+      "sha256": "155621db861ba3700ceb1f4c95f2b8594d7d0a52a03475cb38ddae7ac21fcef0"
     },
     {
       "path": "CAPABILITY_MATRIX.csv",
@@ -44,13 +44,13 @@
     },
     {
       "path": "OPERATIONAL_INVENTORY.json",
-      "bytes": 56282,
-      "sha256": "39358c0fa764868509da4fe2b61d9b3f61afeb5a0f30a12601ae2597d60faee3"
+      "bytes": 56934,
+      "sha256": "51d3838dd5cd5decc9b66f24a32aeeefe13a525a6fba7acb59dec7737639a699"
     },
     {
       "path": "OPERATIONAL_STORAGE.md",
-      "bytes": 42029,
-      "sha256": "3a81d531bbf0f5959ad6235b0e87d5e27393cca8562dcd5fd127eccca9699a22"
+      "bytes": 41295,
+      "sha256": "8a558592cb5f937b7953ffb2e79b8a1caf536efefb86c8428583a42677767728"
     },
     {
       "path": "RELEASE_TRUST.md",
@@ -64,8 +64,8 @@
     },
     {
       "path": "evidence/stream-4/BUILD_DELTA.md",
-      "bytes": 7033,
-      "sha256": "dd137b704d2efa1e2fd814174ad563420b0637e11fbd559cbaf51c6f32ad483b"
+      "bytes": 7342,
+      "sha256": "a6ccd8efaf161d388a791dd073cc8692e784516e44deebc15c5aeeeef978a679"
     },
     {
       "path": "evidence/stream-4/CE11_13_REVIEW.md",
@@ -99,8 +99,8 @@
     },
     {
       "path": "evidence/stream-4/FINAL_SECURITY_REVIEW.md",
-      "bytes": 7237,
-      "sha256": "0da4767c314bb2cbd3d7983c5b177b806eabb87aeffda04c374679514a613a3e"
+      "bytes": 7728,
+      "sha256": "80f9e209c46607f4c1743fe348b6ed8cc689a11338aa0dbcedfcc0ebaef7520d"
     },
     {
       "path": "evidence/stream-4/PRIMARY_VERSION_CHECK.md",
@@ -109,8 +109,13 @@
     },
     {
       "path": "evidence/stream-4/README.md",
-      "bytes": 2200,
-      "sha256": "fa04ee9a18ac834a061f029aa3615747194611a443ad56030676dce094532bf2"
+      "bytes": 2250,
+      "sha256": "5ee1500bb9cfd8aa29c98b37160a604f09ab332ac5b1b124911806cc88eacc5d"
+    },
+    {
+      "path": "evidence/stream-4/RETENTION_SYNC.json",
+      "bytes": 949,
+      "sha256": "78f247c8760a3d069b1df3e902c7a0fac12db769bd4fbeff81500ef0efce34a6"
     },
     {
       "path": "evidence/stream-4/RULES_DELTA.md",

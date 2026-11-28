@@ -50,7 +50,7 @@
       "writer_schema": "schemas/IP-custody-intake.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical \u00a709",
+      "transaction": "T0/T1 canonical §09",
       "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
     },
     {
@@ -86,7 +86,7 @@
       "writer_schema": "schemas/IP-sealed-credential.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical \u00a709",
+      "transaction": "T0/T1 canonical §09",
       "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
     },
     {
@@ -118,7 +118,7 @@
       "writer_schema": "schemas/IP-custody-receipt.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical \u00a709",
+      "transaction": "T0/T1 canonical §09",
       "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
     },
     {
@@ -136,8 +136,22 @@
       "writer_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical \u00a709",
+      "transaction": "T0/T1 canonical §09",
       "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
     }
-  ]
+  ],
+  "custody_candidate_retention": {
+    "decision_sha": "5ab1c8abdded9347c9df9afc81d1693b2ea48848",
+    "decision": "CE-R1-CUSTODY-01",
+    "candidate_validity_max_seconds": 300,
+    "receipt_expiry": "min(publication+300,intake_expiry)",
+    "purge_trigger": "min(terminal_invalidation,candidate_expiry)",
+    "scan_max_seconds": 60,
+    "hard_live_candidate_expiry_bound_seconds_from_created": 360,
+    "active_excluded": true,
+    "nonsecret_tombstones_min_days": 37,
+    "encrypted_backup_days": 30,
+    "restore": "current denial before any use; no resurrection",
+    "external_journal": "independent key/ciphertext/backup/unresolved horizon"
+  }
 }
