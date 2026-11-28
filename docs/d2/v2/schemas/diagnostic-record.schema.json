@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:diagnostic-record:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "deployment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "component": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "severity": {
+      "enum": [
+        "INFO",
+        "WARN",
+        "ERROR"
+      ]
+    },
+    "code": {
+      "enum": [
+        "CONFIG_INVALID",
+        "CONFIG_RELOAD_REJECTED",
+        "CLOCK_UNSAFE",
+        "RELEASE_INVALID",
+        "SCHEMA_INCOMPATIBLE",
+        "MIGRATION_RUNNING",
+        "RESTORE_BARRIER_CLOSED",
+        "SECRET_UNAVAILABLE",
+        "INPUT_TOO_LARGE",
+        "QUEUE_FULL",
+        "STORAGE_UNAVAILABLE",
+        "AUDIT_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "JIT_EXPIRED",
+        "JIT_REVOKED",
+        "APPROVAL_REQUIRED",
+        "BINDING_REVOKED",
+        "TELEGRAM_RIGHTS_UNCONFIRMED",
+        "EXTERNAL_OUTCOME_UNKNOWN",
+        "RULE_BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "RESTORE_WATERMARK_UNAVAILABLE",
+        "OPERATION_SUCCEEDED"
+      ]
+    },
+    "config_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "result": {
+      "enum": [
+        "SUCCEEDED",
+        "DENIED",
+        "STOPPED",
+        "UNKNOWN"
+      ]
+    },
+    "tenant_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "operation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "attempt_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "record_id",
+    "correlation_id",
+    "deployment_id",
+    "component",
+    "occurred_at",
+    "severity",
+    "code",
+    "config_version",
+    "result"
+  ]
+}

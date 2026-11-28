@@ -77,6 +77,10 @@
           }
         }
       }
+    },
+    "vendor_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "required": [
@@ -92,6 +96,7 @@
     "target",
     "toolchain_revision",
     "built_at",
-    "files"
+    "files",
+    "vendor_lock_sha256"
   ]
 }
