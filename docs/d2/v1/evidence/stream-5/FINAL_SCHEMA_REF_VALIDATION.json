@@ -1,0 +1,10 @@
+{
+  "S3": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+  "S4": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
+  "S3_meta_schema_count": 214,
+  "additional_S4_meta_schema_count": 1,
+  "ref_occurrences_resolved": 1361,
+  "failures": [],
+  "runtime": "NOT_RUN",
+  "method": "Independent Draft202012Validator.check_schema and referencing resolver.lookup for every actual $ref occurrence; event payload catalog registry bound explicitly; no network retrieval"
+}

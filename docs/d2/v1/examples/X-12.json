@@ -322,12 +322,12 @@
       ]
     }
   ],
-  "continuationBaseCommit": "45ab28dae4661407bc9e234f85c31c3fdf2977b0",
+  "continuationBaseCommit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN",
   "multiStepTrace": {
     "scenario_id": "X-12",
-    "s3_commit": "45ab28dae4661407bc9e234f85c31c3fdf2977b0",
+    "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
     "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
     "runtime_status": "NOT_RUN",
     "initial_state": {

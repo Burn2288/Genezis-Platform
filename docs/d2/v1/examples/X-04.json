@@ -335,12 +335,12 @@
       ]
     }
   ],
-  "continuationBaseCommit": "45ab28dae4661407bc9e234f85c31c3fdf2977b0",
+  "continuationBaseCommit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN",
   "multiStepTrace": {
     "scenario_id": "X-04",
-    "s3_commit": "45ab28dae4661407bc9e234f85c31c3fdf2977b0",
+    "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
     "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
     "runtime_status": "NOT_RUN",
     "initial_state": {
@@ -949,7 +949,7 @@
         },
         "preconditions": "CURRENT",
         "transaction_write_set": "Submission CAS + self-report + audit + idempotency",
-        "poststate_semantics": "Validate choice against frozen form; observed invitation/campaign immutable separate evidence; no membership activation.",
+        "poststate_semantics": "Validate choice against frozen form; observed invitation/campaign immutable separate evidence; no membership activation. INT-ONB-SOURCE-SUBMIT-v1 binds input.answer to frozen choice_id/version: KNOWN/UNKNOWN forbid other_text; OTHER optional bounded120. Copies exact validated answer to answers.source and self_report, sets rules_accepted=true. Does not overwrite observed invite/campaign. Writes both fields with submission/touch CAS, receipt/audit/event atomically.",
         "event_and_operation": {
           "event": "canonical owning aggregate event after local commit; catalog event references",
           "operation": "only separate external intent creates Operation; local success never proves Telegram effect",

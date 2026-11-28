@@ -1,0 +1,20 @@
+{
+  "source_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+  "exact_original_missing_fields": 136,
+  "server_fields": 134,
+  "typed_internal_protocols": 34,
+  "all_origin_result_storage_pointers_resolved": true,
+  "server_result_storage_exact_shape_equal": 134,
+  "IP_positive_request_result": 68,
+  "IP_negative_request_result_rejected": 68,
+  "client_positive_deep_equal": 3,
+  "client_schema_negative_rejected": 3,
+  "client_semantic_denials_schema_valid_not_run": 4,
+  "rules_version_positive_integer_string_rejected": true,
+  "runtime": "NOT_RUN",
+  "graph_field_rows": 610,
+  "new_entry_policy_fields": 9,
+  "schema_positive_scope": "SCHEMA_ONLY_DOCUMENT_FIXTURE; trusted_context synthetic nullable fields do not prove source authorization or business guards",
+  "rules_version_change_scope": "Public schema already positive integer at45ab;488 fixes catalog/clientfixture example consistency; no false staleUX claim",
+  "reviewer_conclusion": "Exact136missing source/writer/tx/state mappings closed documentary by488; materialretention/cooldown/legal choices PROPOSED; runtimeNOT_RUN"
+}
