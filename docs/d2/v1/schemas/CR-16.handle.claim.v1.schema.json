@@ -63,19 +63,21 @@
           "properties": {
             "availability": {
               "type": "string",
-              "enum": [
-                "AVAILABLE",
-                "UNAVAILABLE"
-              ]
+              "const": "UNAVAILABLE"
             },
             "reservation_generation": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "version": {
               "type": "integer",
               "minimum": 1
             }
           },
           "required": [
             "availability",
-            "reservation_generation"
+            "reservation_generation",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -90,7 +92,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

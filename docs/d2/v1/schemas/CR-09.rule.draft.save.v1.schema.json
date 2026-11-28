@@ -76,24 +76,15 @@
             },
             "version": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 2
             },
             "state": {
               "type": "string",
-              "enum": [
-                "DRAFT",
-                "PUBLISHED",
-                "DISABLED"
-              ]
+              "const": "DRAFT"
             },
             "evaluation": {
               "type": "string",
-              "enum": [
-                "NOT_EVALUATED",
-                "MATCH",
-                "NO_MATCH",
-                "STOPPED"
-              ]
+              "const": "NOT_EVALUATED"
             }
           },
           "required": [
@@ -115,7 +106,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

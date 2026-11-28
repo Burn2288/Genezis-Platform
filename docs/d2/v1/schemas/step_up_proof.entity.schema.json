@@ -44,7 +44,8 @@
     },
     "audience": {
       "type": "string",
-      "maxLength": 2048
+      "minLength": 1,
+      "maxLength": 128
     },
     "scope": {
       "type": "object",
@@ -73,11 +74,15 @@
     },
     "assurance": {
       "type": "string",
-      "maxLength": 2048
+      "enum": [
+        "STRONG_MFA",
+        "PHISHING_RESISTANT_MFA"
+      ]
     },
     "epoch": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 1,
+      "description": "Authoritative proof revocation epoch. Separate current session/membership/binding epochs and bound operation linkage require synchronized dictionary/DDL extension; not inferred from this scalar."
     },
     "expires_at": {
       "type": "string",
@@ -86,7 +91,12 @@
     },
     "state": {
       "type": "string",
-      "maxLength": 2048
+      "enum": [
+        "ACTIVE",
+        "BOUND",
+        "EXPIRED",
+        "REVOKED"
+      ]
     }
   },
   "required": [

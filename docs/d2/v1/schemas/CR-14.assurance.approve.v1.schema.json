@@ -76,24 +76,25 @@
             "state": {
               "type": "string",
               "enum": [
-                "CHALLENGE",
-                "ACTIVE",
                 "APPROVED",
-                "DECLINED",
-                "REVOKED",
-                "CLOSED"
+                "DECLINED"
               ]
             },
             "expires_at": {
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 2
             }
           },
           "required": [
             "reference_id",
             "state",
-            "expires_at"
+            "expires_at",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -108,7 +109,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

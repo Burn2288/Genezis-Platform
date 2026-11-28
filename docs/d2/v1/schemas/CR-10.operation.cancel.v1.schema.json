@@ -68,14 +68,8 @@
             "state": {
               "type": "string",
               "enum": [
-                "QUEUED",
-                "RUNNING",
-                "CONFIRMED",
-                "FAILED",
-                "UNKNOWN",
-                "EXPIRED",
                 "CANCELLED",
-                "SUPERSEDED"
+                "UNKNOWN"
               ]
             },
             "reason_code": {
@@ -86,13 +80,18 @@
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 2
             }
           },
           "required": [
             "operation_id",
             "state",
             "reason_code",
-            "observed_at"
+            "observed_at",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -107,7 +106,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

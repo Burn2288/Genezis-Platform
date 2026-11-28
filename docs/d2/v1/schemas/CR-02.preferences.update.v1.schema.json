@@ -78,7 +78,7 @@
             },
             "version": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 2
             }
           },
           "required": [
@@ -99,7 +99,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

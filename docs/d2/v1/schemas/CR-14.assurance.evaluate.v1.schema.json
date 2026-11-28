@@ -81,13 +81,8 @@
               "type": "string",
               "enum": [
                 "CHALLENGE",
-                "ACTIVE",
-                "APPROVED",
-                "DECLINED",
-                "REVOKED",
-                "CLOSED",
                 "APPROVAL_REQUIRED",
-                "BOUND"
+                "NOT_REQUIRED"
               ]
             },
             "expires_at": {
@@ -130,6 +125,10 @@
                 "null"
               ],
               "maxLength": 128
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
@@ -139,7 +138,8 @@
             "proof_status",
             "approval_status",
             "next_action",
-            "approval_reference_id"
+            "approval_reference_id",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -154,7 +154,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

@@ -73,15 +73,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "CHALLENGE",
-                "ACTIVE",
-                "APPROVED",
-                "DECLINED",
-                "REVOKED",
-                "CLOSED",
-                "BOUND"
-              ]
+              "const": "ACTIVE"
             },
             "expires_at": {
               "type": "string",
@@ -90,32 +82,30 @@
             },
             "proof_status": {
               "type": "string",
-              "enum": [
-                "NOT_ISSUED",
-                "ACTIVE",
-                "EXPIRED",
-                "REVOKED",
-                "BOUND"
-              ]
+              "const": "ACTIVE"
             },
             "approval_status": {
               "type": "string",
               "enum": [
                 "NOT_REQUIRED",
                 "PENDING",
-                "APPROVED",
-                "DECLINED"
+                "APPROVED"
               ]
             },
             "next_action": {
               "type": "string",
               "enum": [
-                "VERIFY_FACTOR",
-                "OPEN_BROWSER",
                 "REQUEST_APPROVAL",
-                "RETRY_MUTATION",
-                "DENIED"
+                "RETRY_MUTATION"
               ]
+            },
+            "challenge_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
@@ -124,7 +114,9 @@
             "expires_at",
             "proof_status",
             "approval_status",
-            "next_action"
+            "next_action",
+            "challenge_version",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -139,7 +131,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

@@ -79,9 +79,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "PENDING_ACCEPTANCE"
-              ]
+              "const": "PENDING_ACCEPTANCE"
             },
             "version": {
               "type": "integer",
@@ -106,7 +104,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

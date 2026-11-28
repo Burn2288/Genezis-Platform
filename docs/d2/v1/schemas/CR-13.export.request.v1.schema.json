@@ -73,20 +73,23 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "QUEUED"
-              ]
+              "const": "QUEUED"
             },
             "operation_id": {
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
             "export_id",
             "state",
-            "operation_id"
+            "operation_id",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -101,7 +104,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

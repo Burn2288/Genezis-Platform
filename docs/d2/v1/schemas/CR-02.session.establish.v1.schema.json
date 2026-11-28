@@ -91,13 +91,18 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
             "session_id",
             "subject_id",
             "expires_at",
-            "audience_bot_id"
+            "audience_bot_id",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -112,7 +117,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

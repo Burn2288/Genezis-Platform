@@ -83,11 +83,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "STAGED",
-                "ACTIVE",
-                "DISABLED"
-              ]
+              "const": "STAGED"
             },
             "operation_id": {
               "type": "string",
@@ -114,7 +110,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

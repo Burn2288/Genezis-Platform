@@ -75,11 +75,7 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "IN_PROGRESS",
-                "SUBMITTED",
-                "EXPIRED"
-              ]
+              "const": "IN_PROGRESS"
             },
             "next_action": {
               "type": "string",
@@ -111,7 +107,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",

@@ -73,23 +73,27 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "ACTIVE",
-                "REVOKED",
-                "VERIFIED"
-              ]
+              "const": "CONFIRMED_ADAPTER_RESPONSE"
             },
             "expires_at": {
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "handoff_version": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "handoff_state": {
+              "const": "CONSUMED"
             }
           },
           "required": [
             "reference_id",
             "state",
-            "expires_at"
+            "expires_at",
+            "handoff_version",
+            "handoff_state"
           ],
           "additionalProperties": false
         },
@@ -104,7 +108,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",
