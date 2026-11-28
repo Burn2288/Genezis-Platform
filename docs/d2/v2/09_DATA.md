@@ -878,7 +878,8 @@ CREATE TABLE factor_enrollment (
  authorizing_proof_id varchar(128) CHECK(authorizing_proof_id IS NULL OR length(authorizing_proof_id) BETWEEN 1 AND 128),
  factor_id varchar(128) CHECK(factor_id IS NULL OR length(factor_id) BETWEEN 1 AND 128),
  expires_at timestamptz NOT NULL,
- state text NOT NULL
+ state text NOT NULL,
+ admission_kind text NOT NULL
 );
 
 CREATE TABLE recovery_authorization (
@@ -1378,6 +1379,30 @@ CREATE TABLE reminder_suppression (
 CREATE UNIQUE INDEX reminder_shared_subject ON reminder_suppression(tenant_id,community_id,subject_id);
 ```
 
+```sql
+CREATE TABLE invited_factor_permit (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL,
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ subject_id varchar(128) NOT NULL,
+ audience text NOT NULL,
+ source_kind text NOT NULL,
+ team_invitation_id varchar(128),
+ owner_transfer_id varchar(128),
+ source_version bigint NOT NULL,
+ issuer_subject_id varchar(128) NOT NULL,
+ issuer_epoch bigint NOT NULL,
+ expires_at timestamptz NOT NULL,
+ enrollment_id varchar(128),
+ consumed_at timestamptz,
+ revoked_at timestamptz,
+ state text NOT NULL
+);
+ALTER TABLE factor_enrollment ADD COLUMN invited_permit_id varchar(128);
+```
+
 ### Keys, scope and canonical lifecycle
 
 
@@ -1764,3 +1789,39 @@ scheduler.reminder.due.v1 is a trusted internal port, invoked when persisted nex
 CR-01.binding.activate.v1 with intent FIRST_OWNER routes to COORD-first-owner.activate.v1. This branch takes exact typed project_id/bootstrap_permit_id/verified_enrollment_id and server-resolved fresh proof/independent approval. It requires the GLOBAL_OWNER restricted session, nomination, consumed permit, VERIFIED enrollment and ACTIVE factor to identify the same claimant/audience/project, with current revocation epochs. Lock staged tenant, session, proof/approval and identity references in stable order; compare expected tenant version.
 
 One UnitOfWork changes tenant STAGED→ACTIVE and sets verified owner_subject_id, creates exactly one first-owner CapabilityGrant ACTIVE/version1 tied to the current ownership epoch, promotes the same session from restricted bootstrap to ACTIVE/STANDARD with tenant scope/current epoch, and commits local mutation receipt, proof LOCAL_MUTATION binding, event/audit and idempotency response. A unique existing owner assignment check rejects another activation; no invitation or grant is inferred from client subject IDs. Failure rolls back every local write; replay reauthorizes the same receipt without duplicate grant/proof consumption. This branch does not activate a BotBinding or create an external Operation. The ordinary BINDING branch remains a separate TENANT-authorized operation after owner activation.
+
+
+## CE-R1-AUTH02 invited first factor
+
+INVITED_FIRST_FACTOR uses invited_factor_permit, a separate permit, never a bootstrap nomination, staged project or recovery authorization. source_kind TEAM_INVITATION requires team_invitation_id and NULL owner_transfer_id; OWNER_TRANSFER requires the inverse. Source version, issuer subject/authority epoch, addressed verified subject, audience and expiry are frozen. Active tenant and independently approved current source are required. Permit expiry is min(now+300s,parent expiry). Public admission resolves only the authenticated addressed subject; it creates no tenant capability and does not accept the invitation.
+
+Issue, enrollment begin and factor completion each lock/recheck the exact current parent state/version, revocation/expiry, issuer effective authority/epoch and actor/audience. At begin CAS ISSUED→CONSUMED and link one PENDING FactorEnrollment.invited_permit_id; bootstrap permit/recovery/proof source references are NULL. Completion rechecks parent again before creating factor and VERIFIED enrollment. A parent revoked before completion prevents completion. A factor already created before later invitation revocation remains an identity credential; subsequent invitation/transfer acceptance is independently denied by revoked parent and grants no role. No enrollment step manufactures a fresh parent or silently switches source branch.
+
+```sql
+CREATE UNIQUE INDEX invited_parent_active ON invited_factor_permit(source_kind,COALESCE(team_invitation_id,''),COALESCE(owner_transfer_id,''),source_version,subject_id,audience) WHERE state IN ('ISSUED','CONSUMED');
+CREATE UNIQUE INDEX invited_permit_enrollment ON invited_factor_permit(enrollment_id) WHERE enrollment_id IS NOT NULL;
+ALTER TABLE invited_factor_permit ADD CONSTRAINT invited_source_xor CHECK
+ ((source_kind='TEAM_INVITATION' AND team_invitation_id IS NOT NULL AND owner_transfer_id IS NULL)
+ OR (source_kind='OWNER_TRANSFER' AND owner_transfer_id IS NOT NULL AND team_invitation_id IS NULL));
+```
+
+AutomationWindow.scope_kind is accounting scope RESOURCE/TENANT only, scope_id is the corresponding trusted resource/tenant ID. It is never the authority Scope kind TENANT/GLOBAL_OWNER. Privacy/session/preferences/consumer/application scope fields use authority Scope; typed entity schemas enforce their separate enums. The scope-name audit must use domain-specific fixtures so GLOBAL_OWNER accounting windows and RESOURCE privacy scopes are invalid.
+
+Delivery retry policy selects max_attempts5 including the initial attempt, configured hard ceiling10. Retry delays1/5/30/120/600seconds are a bounded schedule consulted only before an authorized proven-unsent retry; with5attempts only four retry delays are used. Attempt5 failure is terminal or manual review; UNKNOWN never follows this retry schedule. For retry ordinal r>=1 use schedule[min(r,5)] in one-based indexing, so configured attempts beyond the fifth retry retain the600-second ceiling; default5attempts uses only four retries. Provider retry_after may defer a permitted retry within deadline but cannot add attempts. Operational config/inventory lifecycle is owned by S4 OPERATIONAL_INVENTORY/OPERATIONAL_STORAGE; these references are not duplicated as fake product tables here.
+
+### Operational inventory ownership boundary
+
+The exhaustive domain inventory in this chapter covers product-domain authoritative records and their module transactions. Deployment/control-plane records are separately owned by Operations controller in [S4 OPERATIONAL_INVENTORY](https://github.com/Burn2288/Genezis-Platform/blob/4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534/docs/d2/v2/OPERATIONAL_INVENTORY.json) and its operational-records/config schemas. They use deployment scope, not tenant/global identity scope, and are not implicitly writable by product IP ports. Build/boot/release/backup metadata does not become user data or tenant authority through the domain inventory. Operations owns their persistence, access, CAS and retention described in BUILD_RUN_CONFIG/14_OPERATIONS; domain restore consumes only verified typed checkpoint/receipt interfaces. This explicit split supersedes any earlier unqualified assertion that the domain tables alone enumerate every physical record of every deployed role.
+
+
+```sql
+ALTER TABLE factor_enrollment ADD CONSTRAINT enrollment_admission_xor CHECK
+ ((admission_kind='FIRST_FACTOR' AND permit_id IS NOT NULL AND invited_permit_id IS NULL AND recovery_authorization_id IS NULL AND authorizing_proof_id IS NULL)
+ OR (admission_kind='INVITED_FIRST_FACTOR' AND permit_id IS NULL AND invited_permit_id IS NOT NULL AND recovery_authorization_id IS NULL AND authorizing_proof_id IS NULL)
+ OR (admission_kind='ADDITIONAL' AND permit_id IS NULL AND invited_permit_id IS NULL AND recovery_authorization_id IS NULL AND authorizing_proof_id IS NOT NULL)
+ OR (admission_kind='RECOVERY' AND permit_id IS NULL AND invited_permit_id IS NULL AND recovery_authorization_id IS NOT NULL AND authorizing_proof_id IS NULL));
+```
+
+admission_kind is persisted from the verified begin admission tag and remains immutable with its exact source reference throughout completion/revoke/expiry. Changing a client selector cannot switch the stored branch or fabricate a parent source.
+
+Retry ordinal is1-based over retries only: delay_seconds=delay[min(retry_ordinal,5)] with delay=[1,5,30,120,600]. The600second tail saturates for later authorized retries when max_attempts>6. Default max_attempts5 uses exactly four retry delays. Hard ceiling10 includes initial attempt. Applicable provider retry_after extends the selected delay using max(schedule_delay,retry_after), bounded by deadline; it never resets attempt count or creates extra attempts. UNKNOWN is reconciled rather than scheduled through this rule.

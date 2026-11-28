@@ -43,6 +43,7 @@ initial_space_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/pro
 initial_space_policy,ENTITY,InitialSpacePolicy,PUBLISHED,ST-130,,owning module port; no client authority
 interest_definition,ENTITY,InterestDefinition,ACTIVE|RETIRED,ST-173;ST-174,,owning module port; no client authority
 internal_identity,ENTITY,InternalIdentity,DELETED|DELETION_PENDING|ESTABLISHED,ST-146;ST-147;ST-148,,owning module port; no client authority
+invited_factor_permit,ENTITY,InvitedFactorPermit,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-225;ST-226;ST-227;ST-228,,owning module port; no client authority
 jit_grant,ENTITY,JIT,ACTIVE|CLOSED|EXPIRED|PENDING|REJECTED|REVOKED,ST-059;ST-060;ST-072;ST-073;ST-074;ST-187,,owning module port; no client authority
 membership_observation,ENTITY,MembershipObservation,ABSENT|PRESENT|UNKNOWN,ST-157;ST-158;ST-159,,owning module port; no client authority
 message_dedup,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
@@ -208,7 +209,7 @@ CR-14.assurance.jit.revoke.v1,OPERATION,JIT,,ST-074,,server auth/scope and exact
 CR-14.assurance.recovery.decide.v1,OPERATION,Recovery,,ST-076,,server auth/scope and exact child contract
 CR-16.handle.reissue.review.v1,OPERATION,HandleReservation,,ST-079,,server auth/scope and exact child contract
 CR-02.bootstrap.session.establish.v1,OPERATION,Session,,ST-183,,server auth/scope and exact child contract
-CR-14.bootstrap.admit.v1,OPERATION,BootstrapNomination;BootstrapPermit,,ST-101;ST-210,,server auth/scope and exact child contract
+CR-14.bootstrap.admit.v1,OPERATION,BootstrapNomination;BootstrapPermit;InvitedFactorPermit,,ST-101;ST-210;ST-225,,server auth/scope and exact child contract
 CR-14.assurance.recovery.authorization.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
 CR-01.initial_spaces.publish.v1,OPERATION,InitialSpacePolicy,,ST-130,,server auth/scope and exact child contract
 CR-01.initial_spaces.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract

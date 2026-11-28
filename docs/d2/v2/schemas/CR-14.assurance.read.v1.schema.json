@@ -90,7 +90,8 @@
                 "ENROLLMENT",
                 "BROWSER",
                 "BOOTSTRAP_PERMIT",
-                "RECOVERY_AUTHORIZATION"
+                "RECOVERY_AUTHORIZATION",
+                "INVITED_FACTOR_PERMIT"
               ]
             },
             "binding": {
@@ -528,6 +529,27 @@
                 "properties": {
                   "binding": {
                     "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "INVITED_FACTOR_PERMIT"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "ISSUED",
+                      "CONSUMED",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
                   }
                 }
               }

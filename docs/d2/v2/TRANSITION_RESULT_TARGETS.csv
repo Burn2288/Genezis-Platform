@@ -223,3 +223,7 @@ ST-221,ACTIVE,,ModerationWindow,internal.flood.window.observe.v1,ACTIVE,ACTIVE,M
 ST-222,ACTIVE,,ProtectionMode,internal.protection.observe.v1,ACTIVE,ACTIVE,ProtectionMode,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal producer commit only,NONE_INTERNAL,INTERNAL_COMMIT,DEFAULT
 ST-223,ACTIVE,,RuleVersion,CR-09.rule.draft.save.v1,DRAFT,DRAFT,RuleVersion,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,UPDATE
 ST-224,ACTIVE,,FormDraft,CR-04.form.draft.save.v1,DRAFT,DRAFT,FormDraft,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,UPDATE
+ST-225,ACTIVE,,InvitedFactorPermit,CR-14.bootstrap.admit.v1,ABSENT,ISSUED,InvitedFactorPermit,CREATED_PERMIT,/result/state,returns narrow enrollment permit ISSUED version1 only; no invitation acceptance or owner transfer,/result/version,SAME_COMMIT,INVITED_FIRST_FACTOR
+ST-226,ACTIVE,,InvitedFactorPermit,internal.invited_factor_permit.consume.v1,ISSUED,CONSUMED,InvitedFactorPermit,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal bound-parent permit mutation only; no capability,NONE_INTERNAL,INTERNAL_COMMIT,DEFAULT
+ST-227,ACTIVE,,InvitedFactorPermit,internal.invited_factor_permit.expire.v1,ISSUED,EXPIRED,InvitedFactorPermit,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal bound-parent permit mutation only; no capability,NONE_INTERNAL,INTERNAL_COMMIT,DEFAULT
+ST-228,ACTIVE,,InvitedFactorPermit,internal.invited_factor_permit.revoke.v1,ISSUED,REVOKED,InvitedFactorPermit,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal bound-parent permit mutation only; no capability,NONE_INTERNAL,INTERNAL_COMMIT,DEFAULT

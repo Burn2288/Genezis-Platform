@@ -8520,7 +8520,8 @@
             "input": {
               "project_id": "fixture_project_id",
               "nomination_receipt_id": "fixture_nomination_receipt_id",
-              "control_review_receipt_id": "fixture_control_review_receipt_id"
+              "control_review_receipt_id": "fixture_control_review_receipt_id",
+              "kind": "FIRST_OWNER"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -8532,7 +8533,8 @@
             "input": {
               "project_id": "fixture_project_id",
               "nomination_receipt_id": "fixture_nomination_receipt_id",
-              "control_review_receipt_id": "fixture_control_review_receipt_id"
+              "control_review_receipt_id": "fixture_control_review_receipt_id",
+              "kind": "FIRST_OWNER"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -8546,7 +8548,8 @@
               "bootstrap_permit_id": "fixture_bootstrap_permit_id",
               "version": 1,
               "state": "ISSUED",
-              "expires_at": "2026-11-28T00:00:00Z"
+              "expires_at": "2026-11-28T00:00:00Z",
+              "kind": "FIRST_OWNER"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -8556,7 +8559,8 @@
               "bootstrap_permit_id": "fixture_bootstrap_permit_id",
               "version": 1,
               "state": "__INVALID_STATE__",
-              "expires_at": "2026-11-28T00:00:00Z"
+              "expires_at": "2026-11-28T00:00:00Z",
+              "kind": "FIRST_OWNER"
             },
             "correlation_id": "fixture_correlation_id"
           },

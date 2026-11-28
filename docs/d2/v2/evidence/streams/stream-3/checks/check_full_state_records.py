@@ -66,13 +66,16 @@ def specialize(record,schema,entity,state):
  props=schema.get('properties',{})
  if 'state'in props and state!='CURRENT':record['state']=state
  if entity=='mutation_receipt':record['committed_at']='2026-11-28T20:00:00Z'
- if 'scope_kind'in props:record.update(scope_kind='TENANT',tenant_id='t1',global_owner_id=None)
+ if 'scope_kind'in props and 'global_owner_id' in props:record.update(scope_kind='TENANT',tenant_id='t1',global_owner_id=None)
+ if entity=='automation_window':record.update(scope_kind='RESOURCE',scope_id='resource1',tenant_id='t1',minute_start='2026-11-28T20:00:00Z')
  if entity=='step_up_proof':
   record['binding_kind']='LOCAL_MUTATION' if state=='BOUND' else 'UNBOUND'
   record['mutation_receipt_id']='receipt1' if state=='BOUND' else None;record['operation_id']=None
   if 'bound_at'in props:record['bound_at']='2026-11-28T20:00:00Z' if state=='BOUND' else None
+ if entity=='invited_factor_permit':
+  record.update(tenant_id='tenant1',subject_id='recipient1',audience='bot1',source_kind='TEAM_INVITATION',team_invitation_id='invitation1',owner_transfer_id=None,source_version=1,issuer_subject_id='issuer1',issuer_epoch=1,created_at='2026-11-28T20:00:00Z',expires_at='2026-11-28T20:04:00Z',enrollment_id='enrollment1' if state=='CONSUMED' else None,consumed_at='2026-11-28T20:01:00Z' if state=='CONSUMED' else None,revoked_at='2026-11-28T20:01:00Z' if state=='REVOKED' else None)
  if entity=='factor_enrollment':
-  record.update(permit_id='permit1',recovery_authorization_id=None,authorizing_proof_id=None)
+  record.update(admission_kind='FIRST_FACTOR',permit_id='permit1',invited_permit_id=None,recovery_authorization_id=None,authorizing_proof_id=None)
   if state=='VERIFIED':record['factor_id']='factor1'
  if entity=='admission_space_grant':record.update(outcome_code='GRANTED',access_grant_id='grant1',denial_reason=None)
  if entity=='onboarding_submission' and state=='SUBMITTED':
@@ -106,6 +109,8 @@ machine_entities['FormDraft']=['form_version']
 machine_entities['TenantSettings']=['tenant']
 vectors_path=root/'evidence/streams/stream-3/R1_PUBLIC_VECTORS.json'
 lifecycle_path=root/'evidence/streams/stream-3/R1_LIFECYCLE_VECTORS.json'
+auth02_vectors_path=root/'evidence/streams/stream-3/R1_AUTH02_VECTORS.json'
+auth02_vectors=json.loads(auth02_vectors_path.read_text()) if auth02_vectors_path.exists() else None
 version_vectors_path=root/'evidence/streams/stream-3/R1_VERSION_CLASS_VECTORS.json'
 version_vectors=json.loads(version_vectors_path.read_text())['vectors'] if version_vectors_path.exists() else []
 lifecycle_vectors=json.loads(lifecycle_path.read_text()) if lifecycle_path.exists() else None
@@ -139,6 +144,10 @@ for t in transitions:
        inst=copy.deepcopy(chosen.get('instance',chosen.get('value',chosen.get('fixture',chosen))))
       if t.get('result_fixture_branch') in ['CREATE','UPDATE'] and phase in ['request','result']:
        selected=next(v for v in version_vectors if v['operation_id']==op['id'] and v['type']==phase and v['case']==t['result_fixture_branch']+' '+phase)
+       inst=copy.deepcopy(selected['value'])
+      if t.get('result_fixture_branch')=='INVITED_FIRST_FACTOR' and phase in ['request','result']:
+       seq=auth02_vectors['vectors'] if isinstance(auth02_vectors,dict) else auth02_vectors
+       selected=next(v for v in seq if (v.get('operation_id')==op['id'] or v.get('schema')=='schemas/'+op['id']+'.schema.json') and v.get('type')==phase and v.get('expected_schema_valid') and ('TEAM_INVITATION' in v.get('case','') or 'INVITED_FIRST_FACTOR' in v.get('case','')))
        inst=copy.deepcopy(selected['value'])
       if inst is not None and phase=='result':
        case['exact_result_target']={k:t.get(k,'') for k in ['result_target_entity','result_target_role','result_state_pointer','result_projection','result_version_pointer','result_timing']}
@@ -189,6 +198,16 @@ for case in list(cases):
   mixed=copy.deepcopy(record);mixed['operation_id']='op_wrong';mixed['mutation_receipt_id']='receipt_wrong'
   terminal_history.append({'transition_id':case['transition_id'],'state':case['target_state'],'binding_kind':kind,'bound_at_retained':record['bound_at'],'single_arm_valid':not errs,'mixed_arms_rejected':not Draft202012Validator(proof_schema,registry=registry,format_checker=FormatChecker()).is_valid(mixed),'erasure_after_bound':'SEMANTIC_DENY prior binding_kind/id/bound_at immutable even if an UNBOUND standalone row shape exists'})
 
+# Invited-first-factor enrollment is a distinct admission arm, not a bootstrap alias.
+for original in list(cases):
+ if original.get('entity')!='factor_enrollment':continue
+ variant=copy.deepcopy(original);record=variant['fixture'];record.update(permit_id=None,recovery_authorization_id=None,authorizing_proof_id=None,invited_permit_id='invited_permit1',admission_kind='INVITED_FIRST_FACTOR');schema_path=schema_root/'factor_enrollment.entity.schema.json';es,base=get(schema_path.as_uri());es=copy.deepcopy(es);es['$id']=schema_path.as_uri()
+ errs=[e.message for e in Draft202012Validator(es,registry=registry,format_checker=FormatChecker()).iter_errors(record)];variant['admission_variant']='INVITED_FIRST_FACTOR';variant['status']='FAIL' if errs else variant['status'];variant['errors']=errs
+ if variant['transition_id']=='ST-077':
+  src=next(v for v in auth02_vectors['vectors'] if v['case']=='invited enrollment branch');inst=copy.deepcopy(src['value']);op=ops['CR-14.assurance.factor.enrollment.begin.v1'];doc,base=get((root/op['request_schema'].split('#')[0]).as_uri());schema=doc['$defs']['request'];errs=[e.message for e in Draft202012Validator(schema,registry=registry,format_checker=FormatChecker()).iter_errors(inst)];variant['linked_public_schema_checks']['request']={'status':'FAIL' if errs else 'PASS','schema':op['request_schema'],'fixture':inst,'errors':errs}
+  if errs:variant['status']='FAIL'
+ cases.append(variant)
+
 # Independent entity baseline coverage even for immutable/non-machine records.
 entity_cases=[]
 for path in sorted(schema_root.glob('*.entity.schema.json')):
@@ -196,6 +215,11 @@ for path in sorted(schema_root.glob('*.entity.schema.json')):
  try:
   schema,base=get(path.as_uri());schema=copy.deepcopy(schema);schema['$id']=path.as_uri();sample=value(schema,base);state=sample.get('state','CURRENT');sample=specialize(sample,schema,entity,state);errors=[e.message for e in Draft202012Validator(schema,registry=registry,format_checker=FormatChecker()).iter_errors(sample)];entity_cases.append({'entity':entity,'status':'FAIL' if errors else 'PASS','fixture':sample,'errors':errors})
  except Exception as exc:entity_cases.append({'entity':entity,'status':'BLOCKED','reason':str(exc)})
-output={'checked_at_utc':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),'scope':'COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME','resolver':'local referencing.Registry; network forbidden','format_checker':'jsonschema.FormatChecker','transition_count':len(transitions),'alias_count':len(alias_rows),'aliases':alias_rows,'transition_cases':cases,'entity_cases':entity_cases,'terminal_binding_history_checks':terminal_history,'summary':{'transition_PASS':sum(x['status']=='PASS' for x in cases),'transition_FAIL':sum(x['status']=='FAIL' for x in cases),'transition_BLOCKED':sum(x['status']=='BLOCKED' for x in cases),'entity_PASS':sum(x['status']=='PASS' for x in entity_cases),'entity_FAIL':sum(x['status']=='FAIL' for x in entity_cases),'entity_BLOCKED':sum(x['status']=='BLOCKED' for x in entity_cases)}}
+automation_scope_checks=[]
+auto_case=next(c for c in entity_cases if c['entity']=='automation_window');auto_schema_path=schema_root/'automation_window.entity.schema.json';auto_schema,base=get(auto_schema_path.as_uri());auto_schema=copy.deepcopy(auto_schema);auto_schema['$id']=auto_schema_path.as_uri()
+for kind,expected in [('RESOURCE',True),('TENANT',True),('GLOBAL_OWNER',False)]:
+ record=copy.deepcopy(auto_case['fixture']);record['scope_kind']=kind;record['scope_id']=record['tenant_id'] if kind=='TENANT' else 'resource1';actual=Draft202012Validator(auto_schema,registry=registry,format_checker=FormatChecker()).is_valid(record);automation_scope_checks.append({'scope_kind':kind,'fixture':record,'expected_valid':expected,'actual_valid':actual})
+
+output={'checked_at_utc':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),'scope':'COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME','resolver':'local referencing.Registry; network forbidden','format_checker':'jsonschema.FormatChecker','transition_count':len(transitions),'alias_count':len(alias_rows),'aliases':alias_rows,'transition_cases':cases,'entity_cases':entity_cases,'terminal_binding_history_checks':terminal_history,'automation_scope_checks':automation_scope_checks,'summary':{'transition_PASS':sum(x['status']=='PASS' for x in cases),'transition_FAIL':sum(x['status']=='FAIL' for x in cases),'transition_BLOCKED':sum(x['status']=='BLOCKED' for x in cases),'entity_PASS':sum(x['status']=='PASS' for x in entity_cases),'entity_FAIL':sum(x['status']=='FAIL' for x in entity_cases),'entity_BLOCKED':sum(x['status']=='BLOCKED' for x in entity_cases)}}
 (root/'evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json').write_text(json.dumps(output,indent=2)+'\n');print(output['summary'])
-raise SystemExit(1 if any(x['status']!='PASS' for x in cases+entity_cases) else 0)
+raise SystemExit(1 if any(x['status']!='PASS' for x in cases+entity_cases) or any(x['expected_valid']!=x['actual_valid'] for x in automation_scope_checks) else 0)

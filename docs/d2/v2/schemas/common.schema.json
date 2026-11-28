@@ -350,6 +350,45 @@
           "additionalProperties": false
         }
       ]
+    },
+    "DeliveryRetryPolicy": {
+      "type": "object",
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 5
+        },
+        "hard_max_attempts": {
+          "const": 10
+        },
+        "initial_attempt_number": {
+          "const": 1
+        },
+        "retry_delays_seconds": {
+          "const": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ]
+        },
+        "retry_index_definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "max_attempts",
+        "hard_max_attempts",
+        "initial_attempt_number",
+        "retry_delays_seconds",
+        "retry_index_definition"
+      ],
+      "additionalProperties": false
     }
   }
 }

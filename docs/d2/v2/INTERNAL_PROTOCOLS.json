@@ -5734,9 +5734,23 @@
           "sql_type": "text",
           "nullable": false,
           "assignment": "ISSUED at begin VERIFIED only after trusted adapter response then EXPIRED or REVOKED by exact transition"
+        },
+        {
+          "field": "invited_permit_id",
+          "schema_pointer": "schemas/factor_enrollment.entity.schema.json#/properties/invited_permit_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "locked invited_factor_permit.id exclusivelyINVITED_FIRST_FACTOR admission otherwiseNULL"
+        },
+        {
+          "field": "admission_kind",
+          "schema_pointer": "schemas/factor_enrollment.entity.schema.json#/properties/admission_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified begin admission.kind FIRST_FACTOR/INVITED_FIRST_FACTOR/ADDITIONAL/RECOVERY with exact source XOR; immutable after creation"
         }
       ],
-      "guard": "TX-R1-01 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
+      "guard": "TX-R1-01 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Required persisted admission_kind matches exactly one validated source reference; other three source arms NULL; completion uses stored tag and source, never client retag.",
       "transaction": "TX-R1-01 complete named atomic write set in09_DATA; expected_version CAS and event/audit/receipt commit together",
       "errors": [
         "NOT_FOUND",
@@ -13676,6 +13690,189 @@
       "request_schema": "schemas/IP-reminder-suppression.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-reminder-suppression.write.v1.schema.json#/$defs/result",
       "error_schema": "schemas/IP-reminder-suppression.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-invited-factor-permit.write.v1",
+      "entity": "invited_factor_permit",
+      "owner_module": "MOD-02",
+      "callers": [
+        "CR-14.bootstrap.admit.v1",
+        "CR-14.assurance.factor.enrollment.begin.v1",
+        "CR-14.assurance.factor.enroll.v1",
+        "COORD-invited-first-factor.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified live invitation or transfer tenant"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "authenticated addressed recipient subject"
+        },
+        {
+          "field": "audience",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/audience",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified recipient session audience"
+        },
+        {
+          "field": "source_kind",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/source_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "validated exact parent discriminator TEAM_INVITATION orOWNER_TRANSFER"
+        },
+        {
+          "field": "team_invitation_id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/team_invitation_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "locked team_invitation.id onlyTEAM_INVITATION elseNULL"
+        },
+        {
+          "field": "owner_transfer_id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/owner_transfer_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "locked owner_transfer.id onlyOWNER_TRANSFER elseNULL"
+        },
+        {
+          "field": "source_version",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/source_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "locked parent current version"
+        },
+        {
+          "field": "issuer_subject_id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/issuer_subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "parent verified issuer/currentowner subject"
+        },
+        {
+          "field": "issuer_epoch",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/issuer_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "current parent issuer authority epoch"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(servernow+300s,parent.expires_at)"
+        },
+        {
+          "field": "enrollment_id",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/enrollment_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "new consuming PENDING factor_enrollment.id elseNULL"
+        },
+        {
+          "field": "consumed_at",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/consumed_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "begin commitUTC elseNULL"
+        },
+        {
+          "field": "revoked_at",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/revoked_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "revocation commitUTC elseNULL"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/invited_factor_permit.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "ISSUED onadmit CONSUMED onbegin EXPIRED orREVOKED exactparent lifecycle"
+        }
+      ],
+      "guard": "Exact addressed actor/audience and active tenant; independently approved live parent TEAM_INVITATION or OWNER_TRANSFER version/issuer epoch; issue/begin/complete each recheck parent current state/expiry/revocation and issuer authority. No earlycapability or fabricated firstowner nomination.",
+      "transaction": "Issue atomically parent readlock+permit ISSUED+receipt/audit. Begin consumes permit once and creates PENDING enrollment with invited_permit_id in same transaction. Complete locks same parent and enrollment then creates factor and VERIFIED only if current. TTLmin(now+300,parentexpiry).",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "ISSUED->CONSUMED",
+        "ISSUED->EXPIRED",
+        "ISSUED|CONSUMED->REVOKED"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "coordinator": {
+        "coordinator_id": "COORD-invited-first-factor.v1",
+        "root_commands": [
+          "CR-14.bootstrap.admit.v1",
+          "CR-14.assurance.factor.enrollment.begin.v1",
+          "CR-14.assurance.factor.enroll.v1"
+        ],
+        "input_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/result",
+        "calls_writer": "IP-invited-factor-permit.write.v1",
+        "allowed_actions": [
+          "ISSUE_INVITED_PERMIT",
+          "CONSUME_FOR_ENROLLMENT",
+          "REVOKE_EXPIRED_PARENT"
+        ],
+        "producer_ports": []
+      },
+      "request_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-invited-factor-permit.write.v1.schema.json#/$defs/error"
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",

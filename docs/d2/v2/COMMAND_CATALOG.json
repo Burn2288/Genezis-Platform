@@ -5751,13 +5751,13 @@
       },
       "owner": "MOD-02",
       "capability": "invitation.accept",
-      "assurance": "SESSION",
+      "assurance": "SESSION_AND_SERVER_DERIVED_ROLE_POLICY",
       "allowed_state": "CURRENT",
       "request_schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/error",
       "transaction": "Capability grant/invitation CAS + revocation graph + audit + idempotency",
-      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Atomic TeamInvitation INVITED→ACCEPTED plus new ACTIVE CapabilityGrant; public result.state ACTIVE describes the grant, not invitation. Accepted invitation CAS increments invitation_version; result id/version/state identify newly created CapabilityGrant ACTIVE version1, not the invitation. Invitation and grant are distinct persisted targets.",
+      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Atomic TeamInvitation INVITED→ACCEPTED plus new ACTIVE CapabilityGrant; public result.state ACTIVE describes the grant, not invitation. Accepted invitation CAS increments invitation_version; result id/version/state identify newly created CapabilityGrant ACTIVE version1, not the invitation. Invitation and grant are distinct persisted targets. Privileged Admin/Moderator acceptance additionally requires recipient ACTIVE verified factor plus fresh proof for this exact accept intent/parent_version/scope and current independent role approval before any ACTIVE grant. Resolve target role from authoritative invitation, never client role flag. Zero-factor subject may only request INVITED_FIRST_FACTOR permit, enroll and read own admission status; SESSION alone cannot activate a privileged grant. Parent revoke/expiry/issuer epoch change after factor verification leaves independent factor intact but blocks acceptance. Nonprivileged target still requires addressed current invitation and authoritative delegation checks.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5851,7 +5851,11 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "privileged_role": "Server-resolved Admin/Moderator: current ACTIVE factor+fresh intentboundproof+independent approval required; no activegrant before commit.",
+        "other_role": "Current addressed invitation and delegation policy; no privilege inferred from session."
+      }
     },
     {
       "id": "CR-12.capability.revoke.v1",
@@ -10870,7 +10874,7 @@
       "result_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
       "transaction": "Factor/challenge/handoff CAS + session epoch + audit + idempotency",
-      "semantics": "Lock PENDING enrollment/session/audience/challenge, validate trusted adapter registration receipt once, CAS→VERIFIED and create ACTIVE factor version1 atomically. Wrong owner/audience/expired/revoked source fails; duplicate completion same key returns original permitted factor reference, different intent no second factor. OP requires phishing-resistant factor. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events.",
+      "semantics": "Lock PENDING enrollment/session/audience/challenge, validate trusted adapter registration receipt once, CAS→VERIFIED and create ACTIVE factor version1 atomically. Wrong owner/audience/expired/revoked source fails; duplicate completion same key returns original permitted factor reference, different intent no second factor. OP requires phishing-resistant factor. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events. INVITED_FIRST_FACTOR uses invited_permit_id referencing distinct invited_factor_permit, never bootstrap nomination. Begin CAS-consumes ISSUED permit while recording enrollment, checks current parent recipient/audience/version/issuer_epoch/authority/approval/expiry and zero active factors. Completion repeats parent guards and CASes PENDING→VERIFIED with ACTIVE factor atomically. Revoked/expired parent before completion blocks factor issue; later parent revoke after verified factor leaves independent credential intact but forbids capability/ownership acceptance until a new authorized parent. Neither enrollment nor factor grants tenant authority.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -13924,7 +13928,7 @@
       "result_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/error",
       "transaction": "Enrollment PENDING/challenge ISSUED + selected admission token consume/bind + audit/idempotency; ADDITIONAL proof LOCAL_MUTATION receipt in same transaction",
-      "semantics": "Server checks one admission branch. FIRST_FACTOR consumes own exact subject/audience/project one-use permit and creates PENDING factor_enrollment/challenge without circular proof. ADDITIONAL requires existing fresh step-up and binds local receipt. RECOVERY consumes approved one-use recovery_authorization after two independent reviewers. All receipts/expiry/revoke/trust revisions checked; mode text itself grants no privilege. Enrollment/challenge creation and permit/authorization consumption atomically committed; duplicate race creates at most one enrollment. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events.",
+      "semantics": "Server checks one admission branch. FIRST_FACTOR consumes own exact subject/audience/project one-use permit and creates PENDING factor_enrollment/challenge without circular proof. ADDITIONAL requires existing fresh step-up and binds local receipt. RECOVERY consumes approved one-use recovery_authorization after two independent reviewers. All receipts/expiry/revoke/trust revisions checked; mode text itself grants no privilege. Enrollment/challenge creation and permit/authorization consumption atomically committed; duplicate race creates at most one enrollment. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events. INVITED_FIRST_FACTOR uses invited_permit_id referencing distinct invited_factor_permit, never bootstrap nomination. Begin CAS-consumes ISSUED permit while recording enrollment, checks current parent recipient/audience/version/issuer_epoch/authority/approval/expiry and zero active factors. Completion repeats parent guards and CASes PENDING→VERIFIED with ACTIVE factor atomically. Revoked/expired parent before completion blocks factor issue; later parent revoke after verified factor leaves independent credential intact but forbids capability/ownership acceptance until a new authorized parent. Neither enrollment nor factor grants tenant authority.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -14818,13 +14822,13 @@
       },
       "owner": "MOD-02",
       "capability": "bootstrap.first_factor.admit",
-      "assurance": "INDEPENDENT_REVIEW_RECEIPTS",
+      "assurance": "FIRST_OWNER_TRUSTED_CONTROL_OR_INVITEE_VERIFIED_SESSION",
       "allowed_state": "No active local factor; project STAGED; independent review satisfied",
       "request_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/error",
       "transaction": "Unique nomination + verified nomination/control claims digest + permit ISSUED + audit + idempotency",
-      "semantics": "Restricted bootstrap identity must match nominated subject/audience and STAGED project. Allowlisted reviewer issuer registry verifies signatures, current key versions and expiry/revoke; two distinct verified subjects, independent reviewer with bootstrap-review right and phishing-resistant MFA. Persist claim digests/trust revision and provenance. Permit bound subject/audience/project, TTL300s, one use only for FIRST_FACTOR enrollment. No tenant activation or sensitive privilege.",
+      "semantics": "Restricted bootstrap identity must match nominated subject/audience and STAGED project. Allowlisted reviewer issuer registry verifies signatures, current key versions and expiry/revoke; two distinct verified subjects, independent reviewer with bootstrap-review right and phishing-resistant MFA. Persist claim digests/trust revision and provenance. Permit bound subject/audience/project, TTL300s, one use only for FIRST_FACTOR enrollment. No tenant activation or sensitive privilege. CE-R1-AUTH02 INVITED_FIRST_FACTOR resolves TEAM_INVITATION/OWNER_TRANSFER source parent_id/version/issuer_epoch in active tenant; current authenticated recipient/audience must match addressed parent and have zero active factors. Independently approved protected-role invitation/transfer, current issuer capability/ancestry/epochs, parent pending/unaccepted state and expiry are checked at issue, enrollment begin and completion. Signed independent approval resolves from authoritative parent, not client evidence. Issue distinct InvitedFactorPermitISSUEDversion1, expires_at=min(now+300s,parent.expires_at), no nomination or bootstrap/recovery bypass. No proof demanded from zero-factor recipient; ordinary session authentication still required. INVITED branch only grants enrollment admission, no tenant reads/capability/owner mutation. Missing/foreign parent NOT_FOUND; changed version/issuer epoch VERSION_CONFLICT; expired/revoked/ineligible parent INVALID_STATE; already factored subject INVALID_STATE. Reauthorize on replay.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -14850,7 +14854,8 @@
           "input": {
             "project_id": "fixture_project_id",
             "nomination_receipt_id": "fixture_nomination_receipt_id",
-            "control_review_receipt_id": "fixture_control_review_receipt_id"
+            "control_review_receipt_id": "fixture_control_review_receipt_id",
+            "kind": "FIRST_OWNER"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -14861,7 +14866,8 @@
             "bootstrap_permit_id": "fixture_bootstrap_permit_id",
             "version": 1,
             "state": "ISSUED",
-            "expires_at": "2026-11-28T00:00:00Z"
+            "expires_at": "2026-11-28T00:00:00Z",
+            "kind": "FIRST_OWNER"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -14914,7 +14920,11 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "FIRST_OWNER": "Current signed nomination+independent control review as existing initial owner procedure.",
+        "INVITED_FIRST_FACTOR": "Verified addressed zero-factor session; server-resolved approved current parent/issuer authority, no existing-factor proof required; only narrow enrollment permit."
+      }
     },
     {
       "id": "CR-14.assurance.recovery.authorization.read.v1",
@@ -15967,5 +15977,19 @@
   ],
   "manifest_version": 2,
   "audit_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
-  "base_subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b"
+  "base_subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "retry_policy": {
+    "max_attempts": 5,
+    "hard_max_attempts": 10,
+    "initial_attempt_number": 1,
+    "retry_delays_seconds": [
+      1,
+      5,
+      30,
+      120,
+      600
+    ],
+    "retry_index_definition": "Before attempt n>=2 use schedule index n-2, capped at last element; default5totalattempts uses indices0..3. Only proven-unsent current-authorized retry; UNKNOWN reconciles without retry. Attempt cap includes initial. Provider retry_after may defer within deadline, never add attempts."
+  },
+  "retry_policy_schema": "schemas/common.schema.json#/$defs/DeliveryRetryPolicy"
 }

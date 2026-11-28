@@ -1,9 +1,9 @@
 {
-  "checked_at_utc": "2026-11-28T20:37:21.632308Z",
+  "checked_at_utc": "2026-11-28T20:44:58.561238Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",
-  "transition_count": 223,
+  "transition_count": 227,
   "alias_count": 1,
   "aliases": [
     {
@@ -1795,7 +1795,7 @@
         "state": "ACTIVE"
       },
       "errors": [],
-      "guard_review": "confirmed addressee; issuer still allowed; admin proof/dual if applicable; verified unconsumed TeamInvitation accepted in same transaction",
+      "guard_review": "confirmed addressee; issuer still allowed; admin proof/dual if applicable; verified unconsumed TeamInvitation accepted in same transaction; completed firstfactor does not substitute current parent state/version/issuer epoch; parent revoke/expiry denies acceptance even if factor remains ACTIVE",
       "atomic_review": "TeamInvitation ACCEPTED CAS + new CapabilityGrant ACTIVE version1 + grant chain/event/audit/receipt atomic",
       "event_schema": "EVENT_CATALOG.json CapabilityGrantAccepted.v1",
       "event_defined": true,
@@ -5411,7 +5411,7 @@
         "state": "COMPLETED"
       },
       "errors": [],
-      "guard_review": "confirmed recipient; fresh acceptance proof; source owner/approval/ownership epoch current; target immutable; unexpired",
+      "guard_review": "confirmed recipient; fresh acceptance proof; source owner/approval/ownership epoch current; target immutable; unexpired; completed firstfactor does not substitute current parent state/version/issuer epoch; parent revoke/expiry denies acceptance even if factor remains ACTIVE",
       "atomic_review": "transfer CAS + owner reference + ownership epoch increment + invalidate prior owner-derived grants and pending invitations + event + audit + receipt atomic; preserve independent grants",
       "event_schema": "EVENT_CATALOG.json OwnerTransferCompleted.v1",
       "event_defined": true,
@@ -6333,10 +6333,12 @@
         "authorizing_proof_id": null,
         "factor_id": null,
         "expires_at": "2026-11-28T20:00:00Z",
-        "state": "PENDING"
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "FIRST_FACTOR"
       },
       "errors": [],
-      "guard_review": "mode FIRST_FACTOR consumes valid addressed BootstrapPermit; ADDITIONAL consumes fresh existing proof; RECOVERY consumes independent RecoveryAuthorization; same subject/session/audience; no circular first-factor STEP_UP",
+      "guard_review": "admission FIRST_FACTOR consumes firstowner permit; INVITED_FIRST_FACTOR consumes one tagged TEAM_INVITATION/OWNER_TRANSFER permit under ACTIVE tenant; ADDITIONAL requires fresh existing assurance; RECOVERY consumes authorization; exact subject/session/audience; issuer parent version/epoch rechecked",
       "atomic_review": "one-use enrollment challenge + expiry + event/audit/receipt; no active factor",
       "event_schema": "EVENT_CATALOG.json FactorEnrollmentStarted.v1",
       "event_defined": true,
@@ -6449,10 +6451,12 @@
         "authorizing_proof_id": null,
         "factor_id": "factor1",
         "expires_at": "2026-11-28T20:00:00Z",
-        "state": "VERIFIED"
+        "state": "VERIFIED",
+        "invited_permit_id": null,
+        "admission_kind": "FIRST_FACTOR"
       },
       "errors": [],
-      "guard_review": "trusted adapter verifies exact enrollment/session/audience/challenge; unexpired; OP phishing resistant",
+      "guard_review": "trusted adapter receipt exact enrollment/session/audience/challenge; current unexpired permit; INVITED_FIRST_FACTOR rechecks same live parent state/version/issuer epoch and addressed recipient before factor creation; no capability issued",
       "atomic_review": "consume enrollment CAS + new ACTIVE factor version1 + event/audit/receipt",
       "event_schema": "EVENT_CATALOG.json FactorEnrollmentVerified.v1",
       "event_defined": true,
@@ -7269,7 +7273,9 @@
         "authorizing_proof_id": null,
         "factor_id": null,
         "expires_at": "2026-11-28T20:00:00Z",
-        "state": "EXPIRED"
+        "state": "EXPIRED",
+        "invited_permit_id": null,
+        "admission_kind": "FIRST_FACTOR"
       },
       "errors": [],
       "guard_review": "deadline reached before verified completion",
@@ -7301,7 +7307,9 @@
         "authorizing_proof_id": null,
         "factor_id": null,
         "expires_at": "2026-11-28T20:00:00Z",
-        "state": "REVOKED"
+        "state": "REVOKED",
+        "invited_permit_id": null,
+        "admission_kind": "FIRST_FACTOR"
       },
       "errors": [],
       "guard_review": "permit/recovery/session authority revoked",
@@ -7340,7 +7348,7 @@
         "trust_anchor_version": 1
       },
       "errors": [],
-      "guard_review": "signed deployment nomination + independent project control review; two verified persons; subject/audience exact",
+      "guard_review": "kind FIRST_OWNER only; signed deployment nomination + independent projectcontrol review; two persons; exact subject/audience/expiry",
       "atomic_review": "permit with expiry + issuer/reviewer refs + audit/receipt; no owner activation",
       "event_schema": "EVENT_CATALOG.json BootstrapPermitIssued.v1",
       "event_defined": true,
@@ -7362,7 +7370,8 @@
             "input": {
               "project_id": "fixture_project_id",
               "nomination_receipt_id": "fixture_nomination_receipt_id",
-              "control_review_receipt_id": "fixture_control_review_receipt_id"
+              "control_review_receipt_id": "fixture_control_review_receipt_id",
+              "kind": "FIRST_OWNER"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -7378,7 +7387,8 @@
               "bootstrap_permit_id": "fixture_bootstrap_permit_id",
               "version": 1,
               "state": "ISSUED",
-              "expires_at": "2026-11-28T00:00:00Z"
+              "expires_at": "2026-11-28T00:00:00Z",
+              "kind": "FIRST_OWNER"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -7432,7 +7442,7 @@
         "trust_anchor_version": 1
       },
       "errors": [],
-      "guard_review": "first enrollment begin exact subject/audience/nomination; unexpired unused",
+      "guard_review": "firstowner permit only; unexpired unused exact subject/audience/nomination; atomic FIRST_FACTOR begin",
       "atomic_review": "permit CAS + FactorEnrollment ISSUED + receipt same tx",
       "event_schema": "EVENT_CATALOG.json BootstrapPermitConsumed.v1",
       "event_defined": true,
@@ -12404,7 +12414,7 @@
         "state": "ACCEPTED"
       },
       "errors": [],
-      "guard_review": "verified addressed recipient; unused/unexpired; delegator still current",
+      "guard_review": "verified addressed recipient; unused/unexpired; delegator still current; completed firstfactor does not substitute current parent state/version/issuer epoch; parent revoke/expiry denies acceptance even if factor remains ACTIVE",
       "atomic_review": "invitation CAS accepted + capability grant ACTIVE same receipt/transaction",
       "event_schema": "EVENT_CATALOG.json TeamInvitationAccepted.v1",
       "event_defined": true,
@@ -13107,7 +13117,8 @@
             "input": {
               "project_id": "fixture_project_id",
               "nomination_receipt_id": "fixture_nomination_receipt_id",
-              "control_review_receipt_id": "fixture_control_review_receipt_id"
+              "control_review_receipt_id": "fixture_control_review_receipt_id",
+              "kind": "FIRST_OWNER"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -13123,7 +13134,8 @@
               "bootstrap_permit_id": "fixture_bootstrap_permit_id",
               "version": 1,
               "state": "ISSUED",
-              "expires_at": "2026-11-28T00:00:00Z"
+              "expires_at": "2026-11-28T00:00:00Z",
+              "kind": "FIRST_OWNER"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -13959,6 +13971,213 @@
       "result_state_mapping": "IDENTITY"
     },
     {
+      "transition_id": "ST-225",
+      "entity": "invited_factor_permit",
+      "target_state": "ISSUED",
+      "status": "PASS",
+      "schema": "schemas/invited_factor_permit.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invitation1",
+        "owner_transfer_id": null,
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "errors": [],
+      "guard_review": "kind INVITED_FIRST_FACTOR; ACTIVE tenant; authenticated zero-factor addressed recipient; exactly one parent TEAM_INVITATION INVITED or OWNER_TRANSFER PENDING_ACCEPTANCE; current parentversion and issuer epoch; exact audience; no STEP_UP cycle",
+      "atomic_review": "permit created with immutable tagged parent/recipient/audience/current version/issuer_epoch; expires_at=min(now+300s,parent expiry); receipt/audit; no grant/owner/session elevation",
+      "event_schema": "EVENT_CATALOG.json InvitedFirstFactorPermitIssued.v1",
+      "event_defined": true,
+      "operation_link": {
+        "operation_id": "CR-14.bootstrap.admit.v1",
+        "request_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "GLOBAL_OWNER"
+            },
+            "input": {
+              "kind": "INVITED_FIRST_FACTOR",
+              "source": {
+                "kind": "TEAM_INVITATION",
+                "parent_id": "parent_demo",
+                "parent_version": 1,
+                "issuer_epoch": 1
+              }
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "request_demo",
+            "correlation_id": "correlation_demo",
+            "result": {
+              "kind": "INVITED_FIRST_FACTOR",
+              "invited_permit_id": "invited_permit_demo",
+              "version": 1,
+              "state": "ISSUED",
+              "expires_at": "2026-11-28T20:05:00Z",
+              "source_kind": "TEAM_INVITATION",
+              "source_version": 1
+            }
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "InvitedFactorPermit",
+        "result_target_role": "CREATED_PERMIT",
+        "result_state_pointer": "/result/state",
+        "result_projection": "returns narrow enrollment permit ISSUED version1 only; no invitation acceptance or owner transfer",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT"
+      },
+      "result_state_mapping": "returns narrow enrollment permit ISSUED version1 only; no invitation acceptance or owner transfer"
+    },
+    {
+      "transition_id": "ST-226",
+      "entity": "invited_factor_permit",
+      "target_state": "CONSUMED",
+      "status": "PASS",
+      "schema": "schemas/invited_factor_permit.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invitation1",
+        "owner_transfer_id": null,
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": "enrollment1",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "revoked_at": null,
+        "state": "CONSUMED"
+      },
+      "errors": [],
+      "guard_review": "INVITED_FIRST_FACTOR begin; parent live state/version/issuer_epoch and addressed subject/audience exact; permit unexpired unused",
+      "atomic_review": "permit CAS consumed + FactorEnrollment PENDING invited_permit_id + receipt/audit atomically",
+      "event_schema": "EVENT_CATALOG.json InvitedFactorPermitConsumed.v1",
+      "event_defined": true,
+      "operation_link": {
+        "internal_procedure": "internal.invited_factor_permit.consume.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-227",
+      "entity": "invited_factor_permit",
+      "target_state": "EXPIRED",
+      "status": "PASS",
+      "schema": "schemas/invited_factor_permit.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invitation1",
+        "owner_transfer_id": null,
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "EXPIRED"
+      },
+      "errors": [],
+      "guard_review": "database now>=permit expiry or parent expiry",
+      "atomic_review": "permit CAS+pending enrollment fence; no revoke of already verified independent factor",
+      "event_schema": "EVENT_CATALOG.json InvitedFactorPermitExpired.v1",
+      "event_defined": true,
+      "operation_link": {
+        "internal_procedure": "internal.invited_factor_permit.expire.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-228",
+      "entity": "invited_factor_permit",
+      "target_state": "REVOKED",
+      "status": "PASS",
+      "schema": "schemas/invited_factor_permit.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invitation1",
+        "owner_transfer_id": null,
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": "2026-11-28T20:01:00Z",
+        "state": "REVOKED"
+      },
+      "errors": [],
+      "guard_review": "parent revoked or issuer_epoch/recipient/audience/parentversion changed",
+      "atomic_review": "permit CAS+pending enrollment revoked; completed factor retained; future acceptguard denies",
+      "event_schema": "EVENT_CATALOG.json InvitedFactorPermitRevoked.v1",
+      "event_defined": true,
+      "operation_link": {
+        "internal_procedure": "internal.invited_factor_permit.revoke.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
       "transition_id": "ST-029",
       "entity": "step_up_proof",
       "target_state": "REVOKED",
@@ -14397,6 +14616,286 @@
       "result_state_mapping": "IDENTITY",
       "binding_history_variant": "EXTERNAL_OPERATION",
       "terminal_history_errors": []
+    },
+    {
+      "transition_id": "ST-077",
+      "entity": "factor_enrollment",
+      "target_state": "PENDING",
+      "status": "PASS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "invited_permit1",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "errors": [],
+      "guard_review": "admission FIRST_FACTOR consumes firstowner permit; INVITED_FIRST_FACTOR consumes one tagged TEAM_INVITATION/OWNER_TRANSFER permit under ACTIVE tenant; ADDITIONAL requires fresh existing assurance; RECOVERY consumes authorization; exact subject/session/audience; issuer parent version/epoch rechecked",
+      "atomic_review": "one-use enrollment challenge + expiry + event/audit/receipt; no active factor",
+      "event_schema": "EVENT_CATALOG.json FactorEnrollmentStarted.v1",
+      "event_defined": true,
+      "operation_link": {
+        "operation_id": "CR-14.assurance.factor.enrollment.begin.v1",
+        "request_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "GLOBAL_OWNER"
+            },
+            "input": {
+              "factor_kind": "STRONG_MFA",
+              "admission": {
+                "kind": "INVITED_FIRST_FACTOR",
+                "invited_permit_id": "invited_permit_demo"
+              }
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "enrollment_id": "demo_enrollment_id",
+              "version": 1,
+              "state": "PENDING",
+              "challenge_ref": "demo_challenge_ref",
+              "expires_at": "2026-11-28T00:00:00Z",
+              "public_key_creation_options": {
+                "challenge": "fixture_challenge",
+                "rp": {
+                  "id": "fixture_id",
+                  "name": "fixture_name"
+                },
+                "user": {
+                  "id": "fixture_id",
+                  "name": "fixture_name",
+                  "displayName": "fixture_displayName"
+                },
+                "pubKeyCredParams": [
+                  {
+                    "type": "public-key",
+                    "alg": -7
+                  }
+                ],
+                "timeout": 300000,
+                "attestation": "none",
+                "authenticatorSelection": {
+                  "residentKey": "required",
+                  "userVerification": "required"
+                },
+                "excludeCredentials": []
+              }
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "FactorEnrollment",
+        "result_target_role": "SAME_AGGREGATE",
+        "result_state_pointer": "/result/state",
+        "result_projection": "state PENDING; create version1",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT"
+      },
+      "result_state_mapping": "state PENDING; create version1",
+      "admission_variant": "INVITED_FIRST_FACTOR"
+    },
+    {
+      "transition_id": "ST-078",
+      "entity": "factor_enrollment",
+      "target_state": "VERIFIED",
+      "status": "PASS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": "factor1",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "VERIFIED",
+        "invited_permit_id": "invited_permit1",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "errors": [],
+      "guard_review": "trusted adapter receipt exact enrollment/session/audience/challenge; current unexpired permit; INVITED_FIRST_FACTOR rechecks same live parent state/version/issuer epoch and addressed recipient before factor creation; no capability issued",
+      "atomic_review": "consume enrollment CAS + new ACTIVE factor version1 + event/audit/receipt",
+      "event_schema": "EVENT_CATALOG.json FactorEnrollmentVerified.v1",
+      "event_defined": true,
+      "operation_link": {
+        "operation_id": "CR-14.assurance.factor.enroll.v1",
+        "request_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "GLOBAL_OWNER"
+            },
+            "input": {
+              "enrollment_id": "fixture_enrollment_id",
+              "factor_registration_receipt_id": "fixture_factor_registration_receipt_id"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "reference_id": "demo_reference_id",
+              "state": "ACTIVE",
+              "expires_at": "2026-11-28T00:00:00Z",
+              "version": 1,
+              "enrollment_version": 2
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "FactorRegistration",
+        "result_target_role": "CREATED_FACTOR",
+        "result_state_pointer": "/result/state",
+        "result_projection": "stored FactorEnrollment VERIFIED is /result/enrollment_version; returned factor ACTIVE is /result/state",
+        "result_version_pointer": "/result/enrollment_version",
+        "result_timing": "SAME_COMMIT"
+      },
+      "result_state_mapping": "stored FactorEnrollment VERIFIED is /result/enrollment_version; returned factor ACTIVE is /result/state",
+      "admission_variant": "INVITED_FIRST_FACTOR"
+    },
+    {
+      "transition_id": "ST-099",
+      "entity": "factor_enrollment",
+      "target_state": "EXPIRED",
+      "status": "PASS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "EXPIRED",
+        "invited_permit_id": "invited_permit1",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "errors": [],
+      "guard_review": "deadline reached before verified completion",
+      "atomic_review": "CAS enrollment; no ACTIVE factor",
+      "event_schema": "EVENT_CATALOG.json FactorEnrollmentExpired.v1",
+      "event_defined": true,
+      "operation_link": {
+        "internal_procedure": "internal.enrollment.expire.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      },
+      "admission_variant": "INVITED_FIRST_FACTOR"
+    },
+    {
+      "transition_id": "ST-100",
+      "entity": "factor_enrollment",
+      "target_state": "REVOKED",
+      "status": "PASS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "REVOKED",
+        "invited_permit_id": "invited_permit1",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "errors": [],
+      "guard_review": "permit/recovery/session authority revoked",
+      "atomic_review": "CAS enrollment + reject late adapter response",
+      "event_schema": "EVENT_CATALOG.json FactorEnrollmentRevoked.v1",
+      "event_defined": true,
+      "operation_link": {
+        "internal_procedure": "internal.enrollment.revoke.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      },
+      "admission_variant": "INVITED_FIRST_FACTOR"
     }
   ],
   "entity_cases": [
@@ -14538,8 +15037,8 @@
         "created_at": "2026-11-28T20:00:00Z",
         "updated_at": "2026-11-28T20:00:00Z",
         "tenant_id": "t1",
-        "scope_kind": "TENANT",
-        "scope_id": "x",
+        "scope_kind": "RESOURCE",
+        "scope_id": "resource1",
         "minute_start": "2026-11-28T20:00:00Z",
         "units_reserved": 1,
         "units_charged": 1,
@@ -15064,7 +15563,9 @@
         "authorizing_proof_id": null,
         "factor_id": null,
         "expires_at": "2026-11-28T20:00:00Z",
-        "state": "PENDING"
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "FIRST_FACTOR"
       },
       "errors": []
     },
@@ -15256,6 +15757,31 @@
         "updated_at": "2026-11-28T20:00:00Z",
         "state": "DELETED",
         "identity_epoch": 1
+      },
+      "errors": []
+    },
+    {
+      "entity": "invited_factor_permit",
+      "status": "PASS",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invitation1",
+        "owner_transfer_id": null,
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
       },
       "errors": []
     },
@@ -16287,11 +16813,73 @@
       "erasure_after_bound": "SEMANTIC_DENY prior binding_kind/id/bound_at immutable even if an UNBOUND standalone row shape exists"
     }
   ],
+  "automation_scope_checks": [
+    {
+      "scope_kind": "RESOURCE",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "t1",
+        "scope_kind": "RESOURCE",
+        "scope_id": "resource1",
+        "minute_start": "2026-11-28T20:00:00Z",
+        "units_reserved": 1,
+        "units_charged": 1,
+        "intents_reserved": 1,
+        "intents_committed": 1,
+        "expires_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_valid": true,
+      "actual_valid": true
+    },
+    {
+      "scope_kind": "TENANT",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "t1",
+        "scope_kind": "TENANT",
+        "scope_id": "t1",
+        "minute_start": "2026-11-28T20:00:00Z",
+        "units_reserved": 1,
+        "units_charged": 1,
+        "intents_reserved": 1,
+        "intents_committed": 1,
+        "expires_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_valid": true,
+      "actual_valid": true
+    },
+    {
+      "scope_kind": "GLOBAL_OWNER",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "t1",
+        "scope_kind": "GLOBAL_OWNER",
+        "scope_id": "resource1",
+        "minute_start": "2026-11-28T20:00:00Z",
+        "units_reserved": 1,
+        "units_charged": 1,
+        "intents_reserved": 1,
+        "intents_committed": 1,
+        "expires_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_valid": false,
+      "actual_valid": false
+    }
+  ],
   "summary": {
-    "transition_PASS": 240,
+    "transition_PASS": 248,
     "transition_FAIL": 0,
     "transition_BLOCKED": 0,
-    "entity_PASS": 89,
+    "entity_PASS": 90,
     "entity_FAIL": 0,
     "entity_BLOCKED": 0
   }

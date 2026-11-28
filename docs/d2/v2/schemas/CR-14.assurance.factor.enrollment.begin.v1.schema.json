@@ -81,6 +81,24 @@
                     "recovery_authorization_id"
                   ],
                   "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "INVITED_FIRST_FACTOR"
+                    },
+                    "invited_permit_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "invited_permit_id"
+                  ],
+                  "additionalProperties": false
                 }
               ]
             }
