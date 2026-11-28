@@ -1,0 +1,32 @@
+# GENEZIS D2/v2 — контрактный манифест
+
+Статус `INTEGRATION_IN_PROGRESS`. Документарная коррекция D2-CORRECTION-R1 выполняется пятью существующими потоками. Текущие схемы и нормы собраны в одном каталоге; известные разрывы перечислены в [интеграционной проверке](INTEGRATION_REVIEW.md). Готовность для повторного аудита будет установлена после закрытия замечаний, завершения назначенных процессов и проверки одного итогового SHA.
+
+## Текущий нормативный слой
+
+| Область | Читать |
+| --- | --- |
+| Scope, приоритет и происхождение | [01 Manifest](01_MANIFEST.md), [Source register](SOURCE_REGISTER.md), [каталог функций](FEATURE_CATALOG.csv) |
+| Принятые решения и архитектура | [02 Decisions](02_DECISIONS.md), [03 Architecture](03_ARCHITECTURE.md), [04 Glossary](04_GLOSSARY.md), [Core strategy](decisions/CORE-STRATEGY.md), [параметры](decisions/PARAMETER_REGISTRY.md) |
+| Пользовательские пути | [05 UX](05_UX.md), [06 Onboarding](06_ONBOARDING.md), [07 Support](07_SUPPORT_ENTITLEMENTS_UX.md), [actions](UX_ACTIONS.csv), [screens](SCREEN_CATALOG.csv) |
+| API, данные и протоколы | [08 Contracts](08_CONTRACTS.md), [09 Data](09_DATA.md), [10 Delivery](10_DELIVERY_STATES.md), [11 Telegram/Registry](11_TELEGRAM_REGISTRY.md) |
+| Машинные каталоги | [public commands](COMMAND_CATALOG.json), [internal protocols](INTERNAL_PROTOCOLS.json), [events](EVENT_CATALOG.json), [fields](DATA_DICTIONARY.csv), [transitions](STATE_TRANSITIONS.csv), [automata](AUTOMATA_INVENTORY.csv) |
+| Auth, privacy и правила | [12 Auth/privacy](12_AUTH_PRIVACY.md), [13 RuleSpec](13_RULESPEC.md), [capabilities](CAPABILITY_MATRIX.csv) |
+| Сборка и эксплуатация | [14 Operations](14_OPERATIONS.md), [Build/run/config](BUILD_RUN_CONFIG.md), [операционное хранение и установка](OPERATIONAL_STORAGE.md) |
+| Приёмка и примеры | [15 Acceptance](15_ACCEPTANCE.md), [три уровня](IMPLEMENTATION_LEVEL_MATRIX.csv), [требования](REQUIREMENTS_TRACEABILITY.csv), [поля](FIELD_ACCEPTANCE_MATRIX.csv), [примеры](examples/INDEX.md) |
+
+Дополнительные принятые решения главного инженера: [compute reservation](decisions/CE-R1-EVAL-01.md), [первичный MFA](decisions/CE-R1-AUTH-01.md), [первый MFA приглашённых ролей](decisions/CE-R1-AUTH-02.md). Их автор — `CHIEF_ENGINEER_UNDER_OWNER_DELEGATION`. [Прямое подтверждение полномочий на публикации](decisions/OWNER_PUBLICATION_AUTHORITY.md) сохраняет точный текст владельца и разрешение технического отказа после проверки первичного human-источника.
+
+## Доказательства и история
+
+[Повторная проверка оригиналов главным инженером](evidence/chief/SOURCE_RECHECK.md) отделяет проверку всех211 архивных payloads от текущего предметного перечитывания. [Воспроизведение исходного аудита](evidence/chief/BASELINE_REPRODUCTION.json) относится к историческому subject3564b6b, а не к прохождению исправленного кандидата. [Интерфейс документарных проверок](evidence/stream-5/CHECK_INTERFACE.md) определяет schemas, refs, полные записи, typed joins, календарные controls и ограничения выводов.
+
+Каталоги `evidence/` и ранние интерфейсные срезы служат provenance и историей рецензий. Они не задают параллельные текущие параметры вместо нормативных разделов и принятых решений. Изменение current contract требует синхронизации полного графа source→actor/assurance→UI/input→contract→writer/store→state/TX→outcome→read→acceptance. Общий A-ID, совпадающее имя поля или число файлов не закрывают эту цепочку.
+
+[D2/v1](../v1/INDEX.md), D1, checkpoint и аудиторские пакеты сохраняются. Последняя независимая оценка около65% относится к subject3564b6b; новый процент главный инженер не назначает.
+
+## Граница этапа
+
+Все implementation levels остаются `NONE`; product/runtime/live `NOT_RUN`. Конфигурационные команды, SQL, UX и build invocations — спецификация будущей реализации. Реальные имена ответственных, credentials, домены, оплаченный provider и live measurements остаются типизированными deployment inputs с проверками и рубежами заполнения. Документарный выбор не подменяет их фактическое наличие.
+
+Полный готовый кандидат передаётся как `READY_FOR_D2_REAUDIT`, без самостоятельного независимого PASS. После окончательной независимой приёмки документации — `DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND`; следующая разработка требует отдельной явной команды владельца.
