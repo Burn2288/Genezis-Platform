@@ -33,6 +33,253 @@
         "FC-BYOB-CUSTODY",
         "FC-BYOB-TRANSFER"
       ]
+    },
+    {
+      "id": "Q-SOURCE-PREFERENCES-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "CONCRETE_FIRST_SAVE_RESULT_CONFLICT",
+      "primary_norm": "FC-UX-LOCALE andFC-UX-MOTION durable selfpreferences with consistent version/restart semantics",
+      "prestate": "No presentation_preferences row for current authenticated scope-owner-subject. Read derives virtualdefault/implicitrevision1; no persistedrow exists.",
+      "current_command_semantics": "Own presentation_preferences unique(scope_kind,scope_owner,subject_id) stores locale/reduced_motion/version. Missing record read derives locale from tenant.default_locale then ru, reduced_motion false, implicit revision1 marker; first save creates version1, existing update CAS+1. Same-scope save→restart→read retains exact values. No grant change; delete/restore obey privacy markers.",
+      "metadata": {
+        "audit_id": "CONT-SEM-08",
+        "fresh_result_state": {
+          "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
+        },
+        "version_class": "EXISTING_CAS",
+        "version_field": "version",
+        "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
+        "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
+        "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+      },
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "locale": "ru",
+          "reduced_motion": false
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "request_schema_valid": true,
+      "required_fresh_result_from_selected_create_rule": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "locale": "ru",
+          "reduced_motion": false,
+          "version": 1
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "observed_schema_valid": false,
+      "diagnostics": [
+        {
+          "instance_pointer": "/result/version",
+          "keyword": "minimum",
+          "message": "1 is less than the minimum of 2"
+        }
+      ],
+      "fix_required": "Choose one explicit first-save contract: storedcreatev1+resultshape/versionmetadata that admits it, or a clearly selected virtualrevision scheme with consistent writer/DTO/CAS semantics. Preserve ordinary existingCAS/replay; S5 does not silently changeexpectedversion or pretendrowexists.",
+      "exact_refs": [
+        "COMMAND_CATALOG.json#/operations/77/semantics",
+        "COMMAND_CATALOG.json#/operations/77/postcondition",
+        "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result/properties/result/properties/version",
+        "INTERNAL_PROTOCOLS.json#IP-presentation-preferences.write.v1/writes/version"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-HOME-ACTIONS-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "DECLARED_ROLE_MENU_READ_PROJECTION_GAP_NOT_A_PDP_BYPASS",
+      "primary_norm": "FC-UX-ROLE-HOME: role home contains currentserver-permittedactions",
+      "actual_member_home_action_schema": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "START",
+            "RESUME",
+            "REENTER",
+            "SUPPORT",
+            "UNAVAILABLE",
+            "NONE"
+          ]
+        },
+        "maxItems": 6
+      },
+      "actual_session_projection": {
+        "type": "object",
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "audience_bot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "capability_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "subject_id",
+          "audience_bot_id",
+          "expires_at",
+          "capability_version"
+        ],
+        "additionalProperties": false
+      },
+      "bounded_witness": "Owner/Admin with rule.publish and Moderator with review authority need their own currentpermitted role menu. Home action enum onlySTART/RESUME/REENTER/SUPPORT/UNAVAILABLE/NONE, Session exposescapability_version butnoactionset; currentRegistry hasno own-effectivecapabilityread. UX_ACTIONS staticauthoritystrings are notcurrentcallerpermission data.",
+      "fix_required": "Name and wire exact permittedaction/role-home producer (existing declaredPDPpreflight strategy or typedreadprojection), including independently granteddiagnostics andrevocation refresh. Do not inferrightsfromprofile/rolelabel or enlargeclientauthority. OPentryhandledseparately byupcomingOPcontracts.",
+      "inference_boundary": "Per-operation CorePDP is specified and not allegedbypassed. Gap concerns documentedreachable role-awareHome data; an actualalternatereadproducer canresolve it.",
+      "exact_refs": [
+        "05_UX.md#Roles and complete paths",
+        "schemas/CR-03.home.read.v1.schema.json#/$defs/result/properties/result/properties/actions",
+        "schemas/CR-02.session.read.v1.schema.json#/$defs/result/properties/result",
+        "COMMAND_CATALOG.json#CR-12.team.list.v1"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-RULE-PRIORITY-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "ACCEPTED_CONFIGURATION_UNREPRESENTED",
+      "norm": "FEATURE_CATALOG FC-MOD-RULE ACCEPTED behavior explicitly includes configurable priority",
+      "existing_full_rule": {
+        "ruleId": "x",
+        "tenantId": "x",
+        "resourceId": "x",
+        "version": 1,
+        "enabled": false,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "eq",
+          "field": "event.type",
+          "value": "x"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 2
+      },
+      "required_priority_candidate": {
+        "ruleId": "x",
+        "tenantId": "x",
+        "resourceId": "x",
+        "version": 1,
+        "enabled": false,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "eq",
+          "field": "event.type",
+          "value": "x"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 2,
+        "priority": 1
+      },
+      "diagnostics": [
+        {
+          "keyword": "additionalProperties",
+          "message": "Additional properties are not allowed ('priority' was unexpected)"
+        }
+      ],
+      "actual_rule_properties": [
+        "ruleId",
+        "tenantId",
+        "resourceId",
+        "version",
+        "enabled",
+        "trigger",
+        "predicate",
+        "actions",
+        "limitsVersion"
+      ],
+      "inference_boundary": "A separate declared priority input/store/order could resolve this without adding this exact field; none is selected in inspected RuleSpec/RuleVersion/draft contracts. Not an evaluator execution claim.",
+      "fix_required": "Select exact configurable priority representation,writer/storage and deterministic conflict/quota ordering,or explicit authorized sourcecorrection; do not drop acceptedpriority asN/A.",
+      "refs": [
+        "FEATURE_CATALOG.csv#FC-MOD-RULE",
+        "schemas/rules.schema.json#/properties",
+        "schemas/rule_version.entity.schema.json",
+        "COMMAND_CATALOG.json#CR-09.rule.draft.save.v1"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROTECTION-EXPIRY-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "LITERAL_WRITER_SOURCE_CONFLICT_NOT_RUNTIME_BYPASS",
+      "norm": "13_RULESPEC manualSTART60..3600/default900 and12:00+900=>12:15exclusive",
+      "witness": "START has no existing ACTIVE mode (guard forbids it) and no single newcomer episode. Literal min(active mode.expires_at,newcomer_until) is a self/unbound-source formula for the new Mode; it belongs to ProtectionFact instead.",
+      "exact_protocol_pointer": "INTERNAL_PROTOCOLS.json#/protocols/77",
+      "exact_write_pointer": "INTERNAL_PROTOCOLS.json#/protocols/77/writes/9",
+      "actual_writes": [
+        {
+          "field": "starts_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/starts_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "activation commit UTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "fix_required": "Mode deadline from locked START DBUTC+validatedselectedduration (and explicitlyselected authority cap if required); retain fact min(mode,newcomer) separately.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-NOTICE-WRITER-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "LITERAL_WRITER_SOURCE_CONFLICT_NOT_RUNTIME_BYPASS",
+      "norm": "09_DATA unique rolling(tenant,Community,subject,notice_type),separate FLOOD/PROTECTION; ordinaryFLOOD requires noProtectionMode",
+      "witness": "Writer guard permitsFLOODorPROTECTION but notice_type assignment literalFLOOD; its expires_at source min(active mode.expires_at,newcomer_until) cannot be derived on ordinaryFLOOD withnoMode. CurrentrollingDDL/prose are correct; literal writer sources are inconsistent.",
+      "exact_protocol_pointer": "INTERNAL_PROTOCOLS.json#/protocols/83",
+      "exact_write_pointer": "INTERNAL_PROTOCOLS.json#/protocols/83/writes/7",
+      "actual_writes": [
+        {
+          "field": "notice_type",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/notice_type",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "FLOOD"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        }
+      ],
+      "guard": "notice_type FLOODorPROTECTION,exact sameCommunitysubject acrossresources/episodes;rolling24h;privacycurrent",
+      "fix_required": "Copy trusted selected noticekind and derive retention/expiry from actual rollingnexteligible+replay/unresolvedrestore guards; do not inferProtectionMode forordinaryFLOOD.",
+      "runtime": "NOT_RUN"
     }
   ]
 }
