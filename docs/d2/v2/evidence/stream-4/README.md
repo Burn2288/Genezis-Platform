@@ -9,3 +9,10 @@ Same-PG restricted encrypted custody T0→getMe→T1 remains selected. Independe
 SEC08 RELEASE_TRUST pre-execution trusted-verifier predicate independently accepted by S1 at51c3190; S5 common-source review and actual host/key provisioning remain pending. No overall SEC08 or D2 PASS. Product/SQL/cryptography/provider/build/deployment execution NOT_RUN, implementation NONE.
 
 Children /root/auth,/root/ops,/root/rules completed scoped work. Parent performs final schema/ref/full-instance and credential/PII checks, byte/SHA256 manifest verification and exact Git tree comparison. MANIFEST excludes itself. Documentation publication only in docs/d2-r1-stream-4; no main merge or live action.
+
+
+## Current personal OP-entry result
+
+OP-ENTRY-V1 specifies the first separate local OP principal/factor/session from externally pre-enrolled FIDO2, independently pinned threshold trust and current roster. No existing local factor/JIT or tenant/installation promotion is required. Independent case/JIT approval and fresh proof lead to private auth-fd ConfigMigrate in an OP-only control plane that survives product drain. See OP_SECURITY, OP_STORAGE, OP_CONTRACTS and OP_S3_DELTA for exact producer, DTO, namespace, keys, CAS, expiry/revoke/recovery/restore and integration changes.
+
+OP_BOUNDARY_CHECK.json records reproducible static/model checks via checks/check_op_boundary.py --source <exact8b10f93/docs/d2/v2>. Proposed Registry denominator139=129 current S3+10 explicit OP children. This is owned documentation ready for canonical integration, not a claim that S3 already merged the children. Real people/provider/trust inputs, FIDO2/Ed25519 verification, SQL concurrency/migrations and runtime acceptance are NOT_RUN. Independent S1/S3/S5 review remains required. No global PASS or documentation freeze is assigned. No child agents participated in this pass.

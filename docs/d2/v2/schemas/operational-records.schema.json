@@ -267,7 +267,8 @@
           "enum": [
             "ingress",
             "worker",
-            "all"
+            "all",
+            "op-auth"
           ]
         },
         "release_id": {

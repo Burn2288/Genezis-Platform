@@ -85,6 +85,9 @@
     "phase0_checksum": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "op_auth_schema_version": {
+      "const": 1
     }
   },
   "required": [
@@ -102,6 +105,7 @@
     "built_at",
     "files",
     "vendor_lock_sha256",
-    "phase0_checksum"
+    "phase0_checksum",
+    "op_auth_schema_version"
   ]
 }
