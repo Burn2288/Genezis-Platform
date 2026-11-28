@@ -1,0 +1,14 @@
+{
+  "scope": "EXACT_PUBLICATION_PAYLOAD_REVIEW",
+  "destination_repository": "Burn2288/Genezis-Platform",
+  "destination_branch": "docs/d2-r1-stream-5",
+  "file": "docs/d2/v2/evidence/stream-5/COVERAGE_FINDINGS.csv",
+  "bytes": 3434,
+  "sha256": "e1d8ae516f4f6d5dfaaf5dd4f39d397041956c3aeff1fdb40f1a5676c5cfbc50",
+  "content_review": "Root read every finding row; public versioned contract/schema/field references and engineering gap descriptions only. No actual credential, personal principal, deployment domain or private archive payload added.",
+  "authorization": "D2-CORRECTION-R1 delegated exact document publication",
+  "status": "OPEN_ENGINEERING_FINDINGS_NOT_INDEPENDENT_ACCEPTANCE",
+  "runtime": "NOT_RUN",
+  "implementation": "NONE",
+  "reviewed_at_utc": "2026-11-28T20:02:48.526497+00:00"
+}
