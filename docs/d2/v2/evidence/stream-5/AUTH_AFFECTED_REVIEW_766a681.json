@@ -1,0 +1,429 @@
+{
+  "scope": "DOCUMENTARY_AFFECTED_AUTH_SCHEMA_RECHECK_NO_RUNTIME_NO_PASS",
+  "S3": "766a6815221946a8b942e68df367a34b4c38bfc7",
+  "S4": "55465ba046e4d3fced2f3de985235f7ca2411fa5",
+  "chief": "b3f1d53e58640ae070975534d27e00540d4675e3",
+  "checks": [
+    {
+      "case": "raw WebAuthn network response",
+      "operation": "CR-14.assurance.factor.enroll.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "missing signed client data",
+      "operation": "CR-14.assurance.factor.enroll.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'enrollment_id': 'fixture_enrollment_id', 'authenticator_response': {'kind': 'WEBAUTHN_REGISTRATION', 'id': 'fixture_id', 'rawId': 'fixture_rawId', 'type': 'public-key', 'response': {'attestationObject': 'fixture_attestationObject'}, 'authenticatorAttachment': 'platform'}} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "reject malformed raw credential ID",
+      "operation": "CR-14.assurance.factor.enroll.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'enrollment_id': 'fixture_enrollment_id', 'authenticator_response': {'kind': 'WEBAUTHN_REGISTRATION', 'id': 'fixture_id', 'rawId': 'not valid base64!', 'type': 'public-key', 'response': {'clientDataJSON': 'fixture_clientDataJSON', 'attestationObject': 'fixture_attestationObject'}, 'authenticatorAttachment': 'platform'}} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "raw WebAuthn network response",
+      "operation": "CR-14.assurance.establish.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "missing signed client data",
+      "operation": "CR-14.assurance.establish.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'challenge_id': 'fixture_challenge_id', 'authenticator_response': {'kind': 'WEBAUTHN_ASSERTION', 'id': 'fixture_id', 'rawId': 'fixture_rawId', 'type': 'public-key', 'response': {'authenticatorData': 'fixture_authenticatorData', 'signature': 'fixture_signature', 'userHandle': None}}} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "reject malformed raw credential ID",
+      "operation": "CR-14.assurance.establish.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'challenge_id': 'fixture_challenge_id', 'authenticator_response': {'kind': 'WEBAUTHN_ASSERTION', 'id': 'fixture_id', 'rawId': 'not valid base64!', 'type': 'public-key', 'response': {'clientDataJSON': 'fixture_clientDataJSON', 'authenticatorData': 'fixture_authenticatorData', 'signature': 'fixture_signature', 'userHandle': None}}} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "shared configuration CAS supplied",
+      "operation": "CR-01.initial_spaces.publish.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "'expected_policy_revision' is a required property"
+      ]
+    },
+    {
+      "case": "shared configuration CAS mandatory",
+      "operation": "CR-01.initial_spaces.publish.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "'expected_policy_revision' is a required property"
+      ]
+    },
+    {
+      "case": "shared configuration CAS supplied",
+      "operation": "CR-01.resource.update.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "shared configuration CAS mandatory",
+      "operation": "CR-01.resource.update.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical BOUNDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas",
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "terminal binding XOR BOUNDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas",
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical BOUNDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas",
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "terminal binding XOR BOUNDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas",
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical EXPIREDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "terminal binding XOR EXPIREDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "terminal binding XOR EXPIREDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical REVOKEDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "terminal binding XOR REVOKEDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "terminal binding XOR REVOKEDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "independent corrected shared configuration CAS supplied",
+      "operation": "CR-01.initial_spaces.publish.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected shared configuration CAS supplied",
+      "operation": "CR-01.resource.update.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected retain historical BOUNDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected retain historical BOUNDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected retain historical EXPIREDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected retain historical EXPIREDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected retain historical REVOKEDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "independent corrected retain historical REVOKEDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case": "INVITED_FIRST_FACTOR chief-selected branch absent in exact current schema",
+      "operation": "CR-14.assurance.factor.enrollment.begin.v1",
+      "definition": "request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'INVITED_FIRST_FACTOR', 'invited_enrollment_permit_id': 'invited_permit_probe'} is not valid under any of the given schemas"
+      ]
+    }
+  ],
+  "mismatches": [
+    {
+      "case": "shared configuration CAS supplied",
+      "operation": "CR-01.initial_spaces.publish.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "'expected_policy_revision' is a required property"
+      ]
+    },
+    {
+      "case": "shared configuration CAS supplied",
+      "operation": "CR-01.resource.update.v1",
+      "definition": "request",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'intent': 'CONFIGURE', 'resource_id': 'fixture_resource_id', 'name': 'fixture_name', 'entry_mode': 'STRICT', 'initial_space_ids': []} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical BOUNDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas",
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical BOUNDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas",
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical EXPIREDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical REVOKEDLOCAL_MUTATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'LOCAL_MUTATION', 'mutation_receipt_id': 'historical_ref', 'operation_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+      "operation": "CR-14.assurance.read.v1",
+      "definition": "result",
+      "expected_valid": true,
+      "actual_valid": false,
+      "matches": false,
+      "errors": [
+        "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
+      ]
+    }
+  ],
+  "limits": [
+    "Schema validation does not verify WebAuthn signatures, trusted receipts or transaction semantics.",
+    "Invited first-factor rejection is evidence of a remaining source gap, not successful implementation of chief decision."
+  ]
+}
