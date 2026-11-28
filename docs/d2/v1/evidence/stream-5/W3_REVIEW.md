@@ -71,3 +71,11 @@ S4 доставлен в bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 после п�
 Поправка к происхождению UX-проверки: ранний вспомогательный скрипт сохранял source S3=9e73 checkpoint, хотя сопровождающий текст называл более новый S3. Точный повтор с S3ec62 выявил226 новых stale embedded definitions. Проверено также последнее опубликованное UX7327188aa02fb7f74eb1912bd5d6a376d201b840:226 расхождений остаются. CURRENT_FINDINGS содержит отдельный CONT-UX-LATEST-DRIFT. Исходные3UX findings действительно закрыты16fe4e/base и не открываются повторно.
 
 Остаток конкретизирован в SEMANTIC_JOINS и EXAMPLE_GAPS: точные capability names, assurance epoch/decision lifecycle и недостающие маршруты, profile audience и delete state, RuleSpec child/wire/mode/root units, idempotency replay horizon. Owner PROPOSED числа и policy choices отделены от необходимости единого точного контракта.
+
+## Согласованный итоговый набор119
+
+S3 45ab28dae4661407bc9e234f85c31c3fdf2977b0; S2 cf07a6bedb49acaf301ff8e101beb5ea234ab0fe; S4 cebb159cc75b0bdb80811b357aa56dd73c06d82f; S1 937782b0df06e389ea281da72bd1f41b184b05b3. Все119 canonical request/result/error и semantic-negative request прошли actual schemas;119schema-invalid отклонены.85public multistep requests/results в12X, одинinternalrestorebarrier. Все601полевых vectors3414checks1293valid2121reject0blocked. RuntimeNOT_RUN.
+
+Exact UX equality238definitions подтверждена на новыхS2/S3. Новая редакционная зависимость226stale закрытаcf07, прежние3UX issues сохраняют подтверждённое закрытие.119операционных joins документированы с точными полями/транзакциями/переходами/UX/A. FOUR S4normative publication blockers и прежний119catalog scope синхронизированы; owner candidate approvals не присвоены.
+
+FIELD_SEMANTIC_JOINS показывает465documentary fieldprotocols и136конкретных пробелов:91serverfieldprocedures43linkderivations2validatedclientwriters. Включённые schema pointers и локальные A-критерии не заменяют отсутствующую процедуру. Конкретные missingprotocols остаются предметом исправления у владельцев данных. Поэтому статус PARTIAL_WITH_136_FIELD_PROTOCOL_GAPS, не окончательныйREADY. Общие ownerchoices Q/P-R1 остаются отдельноPROPOSED/OPEN.
