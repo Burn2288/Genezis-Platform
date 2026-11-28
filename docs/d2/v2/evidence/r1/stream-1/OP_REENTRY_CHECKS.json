@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-11-28T22:36:46.424097+00:00",
+  "source_s4": "cd4096ba08bf4c8bb325a7682feb438eb55160f8",
+  "observed_counts": {
+    "OP_CONTRACTS.json": 10,
+    "OP_INTERNAL_PORTS.json": 22,
+    "OP_INVENTORY.json": 26
+  },
+  "schema_pointers": "resolved for OP catalog/ports/inventory",
+  "organization_files": "byte-identical to8f8a08c",
+  "accepted_scope": 105,
+  "runtime": "NONE",
+  "review_limits": "not final combined S3/resource/OP manifest; cold recovery finding open"
+}
