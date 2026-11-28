@@ -441,6 +441,408 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACL-SCOPE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 roles constrain action+tenant+resource+conditions,forreads andmutations; profile/selector isnotpermission.",
+      "actor_assurance": "Current verifiedsubject/session/audience withactive CapabilityGrant ancestry/action/resource/expiry; Ownerlabeldoesnotimplyindependentdiagnostics. GLOBAL_OWNER derivesidentityfromsession,RESOURCEquota isnotAuthorityScope.",
+      "reachable_input": "HOME/REQUESTS/TEAM selectsownobject thenexactchild; Core rechecksactualtargetscope,notprovidedrole/tenantclaim. Role-menuprojection gaptrackedseparately.",
+      "exact_producer": "MOD02 PDP resolvestrustedcontext; MOD06 Registrydescriptor fixeschildID/version; typedownerlocksreferencedauthorityandaggregate. Same-key historicalreceipt disclosurereauthorized.",
+      "authoritative_storage": "capability_grant.subject_id/resource_id/action/parent_grant_id/expires_at/state; session/session_epoch; membershipgeneration; binding/privacyepochs; scopedidempotency key child/actor/owner/target/manifest/version/clientkey.",
+      "state_TX_outcome": "Admission/read/replay mustsatisfycurrentauthority; transactionCAS loseswithzeroeffect; hiddenandabsent NOT_FOUND. Revocationinvalidatesderivedbases,notindependentgrants. QuotaResource partitiondoesnotcreateauthorityscope.",
+      "read_projection": "Onlypermittedscopedprojection/cacheversion,nevercross-tenantmembershipinventory. Refreshafterrevoke removescontentaswellasbuttons.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Vary own/foreign tenant/resource withsameaction: onlyownvalidgrant succeeds; RESOURCEAuthorityScope rejectedwhileRESOURCEquota remainsvalid.",
+        "STANDARD": "Vary role/action/expiry/parentancestry/audience independently; semanticallyinvalidbutschema-validselectors denyandwritezero,withoutchangingwiregrammar.",
+        "HIGH_PRODUCTION": "Race revokewithread/replay/admission/effect; staleepochs neverdiscloseforeignreceipt orsend,possibleprior sendstaysUNKNOWN."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-HOME-ACTIONS-01 affectsrole-homeadvertisement,notCorePDPscopeenforcement."
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "INTERNAL_PROTOCOLS.json#IP-capability-grant.write.v1;IP-session.write.v1;IP-idempotency-record.write.v1",
+        "CAPABILITY_MATRIX.csv",
+        "STATE_TRANSITIONS.csv#ST-016;ST-017"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-TEAM-INVITE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-04 addressedone-useinvitation withinconfirmeddelegationscope; issuanceisnotprivilegeactivation.",
+      "actor_assurance": "Issuerhascurrentdelegableaction/resource withfreshprotectedproof/applicableapproval. Recipientmustbeverifiedaddressedsubject; privilegedAdmin/Moderator usesINVITED_FIRST_FACTOR whenzero-factor,notinitial-ownerbootstrap.",
+      "reachable_input": "TEAMinvite -> recipientlimitedsession -> bootstrap.admit INVITED_FIRST_FACTOR -> enrollmentbegin/enroll -> freshacceptproof -> capability.accept. IssuercancelsINVITATION targetthroughcapability.revoke.",
+      "exact_producer": "IP-team-invitation.write constructsclosedcapabilitiesentry{action,resource_id,expires_at} fromvalidatedsingularwirecapability/resourceandcurrentissuergrant; storesissuer_grant_id andrecipient. Acceptrechecksparent/issuer/epoch/approval thencreatesnewgrant.",
+      "authoritative_storage": "team_invitation target_subject_id/issuer_grant_id/capabilities/token_digest/expires_at/state; invited_factor_permit taggedparent/sourceversion/issuerepoch; enrollment; new capability_grant.",
+      "state_TX_outcome": "ST194 INVITED/publicPENDING; ST195 ACCEPTED+CapabilityGrantACTIVEv1atomic,invitation_versionold+1distinct. RevokeST196 racesacceptsameinviterow; expiryST197. Factorcompletionalone grantsnothing; parentrevokebeforecompletiondeniesfactor,aftercompletionblocksacceptbutpreservespersonalcredential.",
+      "read_projection": "team.list/assurance.read showcurrentowninvitation/permit; acceptresultdescribesgrant,notinvitation. Hiddenparent/foreignrecipient NOT_FOUND.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Inviteoneaddressedsubjectforresource/action; noACTIVEgrantuntilguardedaccept; wrongsubject/selfapproval denies; same-keyacceptno duplicategrant.",
+        "STANDARD": "Zero-factorAdmin inACTIVEtenant reacheslimitedpermit+factor+freshacceptproof; parentversion/issuerepoch/revoke/approvalchangeblocksissue/begin/completion/accept.",
+        "HIGH_PRODUCTION": "Raceaccept/cancel/expiry/restart andrestoreoldinvite: onegrantwinner,derivedrevocationandfiniteparentlifetimehold; no staleinvitation resurrectsroles."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-12.capability.invite.v1;CR-12.capability.accept.v1;CR-12.capability.revoke.v1",
+        "INTERNAL_PROTOCOLS.json#IP-team-invitation.write.v1",
+        "12_AUTH_PRIVACY.md#CE-R1-AUTH-02",
+        "STATE_TRANSITIONS.csv#ST-194;ST-195;ST-196;ST-197"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-TEAM-GRANT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05/SCOPEDELEGATION: grantedaction/resource/expiry cannotexceedcurrentissuerauthority; revokeonlyderivedbases.",
+      "actor_assurance": "Currentgrantissuerwithprotectedassurance/adminapproval; acceptedrecipientsubjectisserver-derived. Clientrole/capabilitystringneverauthorizesagranter.",
+      "reachable_input": "TEAMdelegationusescurrentinvitation+accept; revokeexplicitCAPABILITYtarget. OwnerchangeusesCR12owner.transfer/accept,distinctfromCR01bot-bindingtransfer.",
+      "exact_producer": "CapabilityGrantwritercopiesexactclosedinvitationentries andrechecksissuer_grant_id/ancestry/action/resource; expiry=min(entryfinite,parentfinite),NULLonlybothunbounded. Firstownerrootandownertransferroot areserver-selectedindependentbases.",
+      "authoritative_storage": "capability_grant subject/action/resource/parent_grant_id/expires_at/state; invitationfrozenpermissionentry,issuerparentcurrentepoch. No arbitraryclientparentorlostHTTPinputneededataccept.",
+      "state_TX_outcome": "GrantACTIVEv1createdwithinvitationACCEPTED; revokeST025 invalidatesdescendantsandpendinginvites atomicallywithscopeepoch/receipt. OwnertransferacceptCAS+ownership_epoch changespriorownerderivedchain,preservesindependentgrants.",
+      "read_projection": "Scopedteamlistreflectsgrantstate; independentbase staysvisibleonlyifseparatelyauthorized; historicreceipt notcurrentpermission.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Grantaction/resource exactlyfromissuedentry,parent-subsets preserved; no grantbeforeaccept orfrompublicprofile/handle.",
+        "STANDARD": "Cannotdelegatebroaderresource/action/lifetime thanparent; revokeoneparentinvalidatesdescendant/invitebutpreservesotherindependentbase.",
+        "HIGH_PRODUCTION": "Concurrentgrant/revoke/ownertransfer/restore comparescurrentancestryandepochs; staleparentcannotreissueprivilege ordiscloseoldgrantreceipt."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-capability-grant.write.v1/writes",
+        "09_DATA.md#CE-R1-20",
+        "COMMAND_CATALOG.json#CR-12.owner.transfer.v1;CR-12.owner.transfer.accept.v1;CR-12.capability.revoke.v1",
+        "STATE_TRANSITIONS.csv#ST-024;ST-025"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACL-EFFECT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "SCOPE-SYSTEM-DENY: systemprohibitions/scope/revocations checkedimmediatelybeforeexternalI/O,notonlywhenUIbuttonwasenabled.",
+      "actor_assurance": "AuthenticatedworkerunderMOD03adapterandMOD06lease,originalimmutableactor/intentboundproofapprovalJIT whereapplicable; servercurrentrights,binding/policy/privacy/sessionepochs.",
+      "reachable_input": "UseradmissioncreatesOperation/outbox; workerleasesfencedrow,reloadsownerpolicy/currentcapability. operation.read/reconcileareseparatescopedstatuscalls,notresendpermission.",
+      "exact_producer": "Registrycommonadmission cannotbypasseffectgate; MOD03checksactualTelegrambotrights,currentproofdeadlineandexternalstate beforeprovablyunsentaction. MissingMFA/audit/currentauthorityclosesuse.",
+      "authoritative_storage": "Operationdeadline/decisionversion/proof/cause/root/resource/bindingepoch; outboxeffectkey,lease/fencingtoken; immutableAttemptpossible-send/evidence; currentrevocation/privacyledger.",
+      "state_TX_outcome": "Knownunsentdeny=>CANCELLED/EXPIRED/noadaptercall; afterpossible send=>UNKNOWN,notFAILED/requeuednewsend. ST051/052 reconcilecurrentevidencebutnevernewintentunderoldproof. Stalefence cannotcommitnewattempt.",
+      "read_projection": "Currentownoperationstatus distinguisheslocaladmission/externalconfirmation/authorship. Reconcilecoalescesboundedreadbackandmustnotclaimsuccessfromscheduledwork.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Revokeactionafterqueuebeforeadapter: zerooutboundattempts; queueadmissionreceiptremainsimmutablehistory.",
+        "STANDARD": "Independentlychangebotrights,systemdeny,policy/binding/privacy/sessionepoch orproof/JITdeadline; eachblocksunsentworkwithoutrewritingvalidwireinput.",
+        "HIGH_PRODUCTION": "Race revokewithpossible-send/leaseexpiry/restart: UNKNOWN retained,noautomaticresend; exactreadbackcancloseoldoperationwithoutclaimingeffectauthorship."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "08_CONTRACTS.md#common admission/effect gate",
+        "10_DELIVERY_STATES.md#Operation",
+        "INTERNAL_PROTOCOLS.json#IP-operation.write.v1;IP-outbox.write.v1",
+        "STATE_TRANSITIONS.csv#ST-043;ST-049;ST-051;ST-052"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-MANUAL",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 basicmanualmoderation: scopedstaffcanseepermittedevidence,applyreason-ownedmeasureandreview/liftitwithoutremovingindependentcauses.",
+      "actor_assurance": "Currentmoderation.restrict action/resource andvisiblelocalsubject,notfreeclientsubjectauthority. Apply/liftselectedassuranceSESSIONunlesscurrentprotectedpolicyrequiresmore; appealdecisiondoesnotitselfauthorizeeffect.",
+      "reachable_input": "SPACESsubject -> restriction.apply/lift withreason/currentversion; SUPPORTappeal.review storesreviewonly,finalticket.resolve separatelychecksmoderation/proof/restrictionversion.",
+      "exact_producer": "IP-moderation-restriction resolvesResource/Membership/subject; explicitcause mapscanonicalreasonclass andclosed send_messages=false; manualuntilmustbefutureDBUTC. Rulecauseusescommittedplan lineage,manualrule_version_idNULL.",
+      "authoritative_storage": "moderation_restriction subject/resource/reason_class/dimensions/expires_at/state; independentEffectiveRestriction union,Operation/outbox forrequiredTelegramchange. No newBAN/MUTEenum orclientruleauthority.",
+      "state_TX_outcome": "ST022 IN_FORCE reasonownedmeasure; ST023 LIFTED removesonlythatcauseandrecomputesunion. Externalmanualrestrictionsandunknownstatepreventraisingrightswithoutreconcile; audit/outbox/idempotencysameTX.",
+      "read_projection": "Staffreadspermittedmeasure/reason/version andexternaloperationstatus; appealoutcomeUPHOLD/CHANGE/LIFT remainsreviewdecision,notalreadyexecutedsanction.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "ApplyallowedtimedmanualmeasureandliftthatID; otherSPAM/ABUSE/ONBOARDING/externalcausesstillrestricteffectivepermission.",
+        "STANDARD": "Foreignsubject/resource,pastuntil,staleCASorinvalidcause denybeforeeffect; shapevalidbutexpireduntilissemanticguardnegative,notforcedwireschemarejection.",
+        "HIGH_PRODUCTION": "Race twomoderatorsapply/lift/appealresolve+restore: reasonunion followscommittedversions; possibleexternaloutcomeUNKNOWN neverbecomesunconditionalunban."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-08.restriction.apply.v1;CR-08.restriction.lift.v1;CR-11.appeal.review.v1",
+        "INTERNAL_PROTOCOLS.json#IP-moderation-restriction.write.v1",
+        "STATE_TRANSITIONS.csv#ST-022;ST-023;ST-066",
+        "10_DELIVERY_STATES.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-RULE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AcceptedO-05.MODERATION explicitly includes configurable scope,trigger,conditions,exceptions,priority,measure,duration,notification/audit.",
+      "actor_assurance": "Scopedruleeditorcanstoredraft; publisherfreshproofrequiredforactivation. RuleSpectenant/resource/ruleIDsarevalidatedcandidates,notclientauthority.",
+      "reachable_input": "RULESdraft.save commonSIMPLE/ADVANCED AST:trigger/predicate/actions; selectedrule.list/preview. No hiddencustomcode orclientdigest.",
+      "exact_producer": "IP-rule-version.write stores normalizedspec andservercompiled_digest; boundedcompilerchecksstaticcost/RE2/tree/triggercompatibility. DetectorPolicyexceptionIDsareseparatetypedownerrecord.",
+      "authoritative_storage": "RuleVersion hasresource_id/rule_id/spec/compiled_digest/state; RuleSpecclosedfields ruleId,tenantId,resourceId,version,enabled,trigger,predicate,actions,limitsVersion. No selectedpriorityfield orseparaterulesetprioritystore.",
+      "state_TX_outcome": "ST115CREATEv1/ST223UPDATEDRAFTCAS,historyuntouched; publicationseparate. Warn/reviewchoicescovernotificationtype,restrictdurationtyped. Generalpriorityconfigurationcannotpassclosedwireaswritten.",
+      "read_projection": "rule.list/previewreturnsselectedversion/digest/outcome,notexecutedsanction; auditredactedmetadata.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Saveconfiguredtrigger/predicate/not-exception/action/durationandreadexactnormalizedspec; configurablepriorityneedsasupportedsourcefield,currentlyQ-RULE-PRIORITYgap.",
+        "STANDARD": "Compilerrejectsunsupportedoperator/action/foreignscope; explicitexceptionchangesonlyselectedpolicy,neveraddsactionauthority; conflictingrulesneedselectedpriorityordering.",
+        "HIGH_PRODUCTION": "Concurrentpublication/replayusesfrozenpolicyversionsandwholeplanbudgets; priorityorconfigurationchangescannotrewritepastreceipts/effects."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-RULE-PRIORITY-01: acceptedconfigurablepriorityhasnocurrentclosedRuleSpec/RuleVersioninput/store/ordering. DetectorPolicy.exceptions assignment namesapprovedIDs butexactpublicinputproducerisnotdeclaredbydraft.save; do notclaimrole/domainexceptioncoveragefromgenericAST."
+      ],
+      "source_refs": [
+        "FEATURE_CATALOG.csv#FC-MOD-RULE",
+        "schemas/rules.schema.json#/properties",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1;IP-detector-policy.write.v1",
+        "13_RULESPEC.md#Canonical RuleSpec"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-PREVIEW",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "SCOPE-POLICY sameevaluator/limitsandauthorizedsnapshot; previewcreatesnoOperation/outbox/durablequota.",
+      "actor_assurance": "rule.preview andreadaccess; CR18EXECUTE restrictedtosystemtrustedcausalinput,notordinaryeditorrequest.",
+      "reachable_input": "RULESselectedsaveddraft->CR09.rule.preview; CR18modePREVIEWselectsvalidatedrecord/eventscope. Sampledata isreadonlytestinput,nottrustedfactcreator.",
+      "exact_producer": "Boundedcompiler/evaluatorconcept usesRuleSpecsamegrammarandselectedimmutableversion; trustedfactsnaps fromactualowner,notinputfact.countassertions.",
+      "authoritative_storage": "No durable EvaluationReservation/AutomationWindow/plan/outbox allocationforPREVIEW; executionseparatelycreatesE1reservation/E2receipt. PreviewresultcarriesredactedMATCH/NO_MATCH/STOPPED.",
+      "state_TX_outcome": "Preview cannotconsumeproof/runtimebudget orenqueueeffects onretry. Concurrentpublish/disablemustselectoneexplicitversionsnapshot,notmixpolicyhalves.",
+      "read_projection": "Returnwould-planandreason/limitswithversion; MATCHisnotTelegramsuccess. Foreignsamplesnapshotdenied.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Knownmatching/nonmatching/STOPPEDfixturesproduceconsistentreadonlypreviewwithzeroOperation/outbox/reservationwrites.",
+        "STANDARD": "ComparepreviewandEXECUTEonidenticalauthorizedsnapshot/limits:decisionmatches,sideeffectscopeexplicitlydiffers; forgedfactauthoritydenied.",
+        "HIGH_PRODUCTION": "Racepublish/kill/retrypreview:oneversionpersnapshotandnoeffect/quotacommit,evenifUIreconnectsaftertimeout."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-09.rule.preview.v1;CR-18.rule.evaluate.v1",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "STATE_TRANSITIONS.csv#ST-040"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-PUBLISH",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "SCOPE-POLICY publishvalidatedversionwithcurrentcapabilityandstep-up; localpublicationisnotexternalOperation.",
+      "actor_assurance": "rule.publish grant plusfreshintent/resource/version/payload-boundproof; independentapprovalwherepolicyrequires. Draftprivilegeinsufficient.",
+      "reachable_input": "RULES Publish->assurance.evaluate/establish(browserrawWebAuthn ifneeded)->rule.publishwithunchangedsavedversion.",
+      "exact_producer": "RuleVersionownerstaticallyvalidatesfrozenDRAFT.spec/digest,MOD06UOWlocksactivepointer/proof/currentepochs andrecordsLOCAL_MUTATIONreceipt.",
+      "authoritative_storage": "rule_version ACTIVE,newimmutableversion/pointer; step_up_proof.binding_kind LOCAL_MUTATION/mutation_receipt_id; immutableMutationReceipt,audit/events/idempotency.",
+      "state_TX_outcome": "ST038DRAFT->ACTIVE(publicPUBLISHEDprojection),previousactiveversionpreserved/superseded; failedTXleavesproofACTIVEandnopointerchange. Samescopekeyreplaysauthorizedreceipt,notproofrenewal.",
+      "read_projection": "Publishedresultversionbelongsselectedruleaggregate; rule.listcurrentprojectionseparatefromoldpublicationreceipt.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "FreshpublishproofactivatesexactvalidateddraftwithoneLOCAL_MUTATIONreceiptandzeroexternalOperations.",
+        "STANDARD": "Missingproof,differentpayloadcommitment/staleCAS/removedgrantdenies; samekeyaddsnoincrement,anotherkeycannotreusetheBOUNDproof.",
+        "HIGH_PRODUCTION": "Concurrentpublish/revoke/lostresponse/restorehasonecommit/proofbinding; oldpublicationreceiptdoesnotreactivatepolicyorreenqueueeffects."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-09.rule.publish.v1",
+        "12_AUTH_PRIVACY.md#Proof consume and terminal invariants",
+        "STATE_TRANSITIONS.csv#ST-038",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1;IP-mutation-receipt.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ROLLBACK",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "SCOPE-POLICY rollbackisnewverifiedchangefromchosenhistoricalsnapshot,notmutationofhistoryorundoingoldexternaleffects.",
+      "actor_assurance": "Currentrule.rollback/publishscope,freshintentproof,applicableapproval/currentepochs; oldsourceversiongrantnotreused.",
+      "reachable_input": "RULEShistoryselectsource->assurance->rule.rollback; staleviewreloadsdiffbeforefreshintent.",
+      "exact_producer": "RuleVersionownerresolveshistoricalspecsameRule/resource,clonesintonewrevisionandrecomputesversion/digestunderstaticvalidationandCAS.",
+      "authoritative_storage": "NewACTIVErule_version andpointer/receipt/proofbinding; historicalspec/digest/oldOperationoutcomesretainoriginalidentity.",
+      "state_TX_outcome": "ST116ACTIVE|DISABLED->newACTIVErevision; kill/publishcompetitorsserializeCAS. No replayofoldplanorautomaticexternalreversal.",
+      "read_projection": "rule.listshowsnewrevisionplusprovenancefromselectedoldsource; operationstatusofprioractionsremainsindependent.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Rollbackknownsourcecreatesnewversion/currentproof/audit,oldhistoryunchanged.",
+        "STANDARD": "Foreign/stalesourceorinvalidoldgrammarrejects; previoussanctionsarenotclaimeducancelledbyrollback.",
+        "HIGH_PRODUCTION": "Racepublish/rollback/killandrestartusesCASandcurrentrevocation; onecurrentpointer,completehistory,noold-effectregeneration."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-09.rule.rollback.v1",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1/writes/spec",
+        "STATE_TRANSITIONS.csv#ST-116"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-EFFECTIVE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "SCOPE-RESTRICTIONS effectivepermissionisintersectionofindependentrestrictions; liftownreasononly,includingexternalmanualcauses.",
+      "actor_assurance": "Moderatorscopedrestrictionrights,notonboardingcompletionorappealdecisionalone; unknownexternalbaselinemustbereconciledbeforeraisingrights.",
+      "reachable_input": "Apply/liftselectedrestrictionID->readoperation; ownreasonselectioncannotmeanliftall.",
+      "exact_producer": "MOD05/03effectiveunionplannerreadsallactiveunexpiredreasonrecords+currentproviderobservation; passesminimallynecessarychangeviaMOD06Operation/outbox.",
+      "authoritative_storage": "moderation_restriction.reason_class/dimensions/state/expires_at; independentAccessGrant/membership; Operation/Attemptreadbackexternalrestrictionbaseline.",
+      "state_TX_outcome": "ST023LIFTEDrecomputesunionafterownCAS; still-activeSPAM/ABUSE/MANUALdenyremain. Ifexternaluncertain,UNKNOWNeffectnoblindunban. FormcompletiononlyremovesitsONBOARDINGcause.",
+      "read_projection": "UIshowsreasonlistandseparateeffectivepermission/externalconfirmation; localLIFTEDdoesnotassertTelegramcanpost.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "ONBOARDING+SPAM+externalmanualdeny: completingformliftsONBOARDINGonlyandpostingremainsrestricted.",
+        "STANDARD": "Expiredownreasoncannotreleaseanothercause; false/unknownexternalreadbackdefersraisingrightsandkeepshonestUNKNOWN.",
+        "HIGH_PRODUCTION": "Concurrentreasonexpiry/lift/apply/restorekeepsunionconsistentunderCAS/fenceandnoaccidentalpermissionwidening."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-08.restriction.apply.v1;CR-08.restriction.lift.v1",
+        "INTERNAL_PROTOCOLS.json#IP-moderation-restriction.write.v1",
+        "10_DELIVERY_STATES.md#Restriction",
+        "STATE_TRANSITIONS.csv#ST-022;ST-023"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-SIGNALS",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-06 distinguishesactualobservation,Telegrambotflag,suspicion,andabsenceofevidence; nomeaningfromname/language/silence.",
+      "actor_assurance": "VerifiedMOD03normalizerandscopeddiagnostics/previewreader; clientfactfields/sourcetimestampsarenotauthority.",
+      "reachable_input": "Verifiedingress->EventRecord/typedfact->RuleSpecpreview/evaluation->safeDIAGNOSTICS; unknownhistoryshownexplicitly.",
+      "exact_producer": "Sourceeventidentity/audience/bindingvalidatedbeforeMOD05factproducer; fact.kind/count/windowfrompersistedownerrecords; subject.isNewcomerfromverifiedmembershiphistorynotmissingrow.",
+      "authoritative_storage": "event_recordsource/provenance,moderation_fact/protection_facttypedrecords,MembershipObservationcoverage/observed_at; budgetreceiptseparatefromevidence.",
+      "state_TX_outcome": "Ambiguousown-callbacklinkagequarantineswithoutfreshcausalroot; missingfactleafreturnsfalseunderdefinedASTsemantics,notaprovednegativeevent. Noautosanctionfrombotlabelalone.",
+      "read_projection": "Safeobservedcount/window/coverage/reasonwithoutmessage/profileleak; pointlookupdoesnotclaimcompletehistory.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Samefixtureseparatesbotflag=true,observedviolation,suspicionandUNKNOWN; eachdisplayedwithprovenance/time.",
+        "STANDARD": "Name/script/language/silenceandmissingmembershiprowneverbecomeprovedbot/newcomerorviolation; forgedfactcountcannotcreateeffect.",
+        "HIGH_PRODUCTION": "Reordered/conflictingduplicatesretainoriginandquarantineambiguity,notupgradelimitedcoverageornewrootbudget."
+      },
+      "concrete_gaps": [
+        "Telegrambotflag requires exact trusted producer field and safe readprojection; neither namedflag nor explicit equivalent is traced in inspected current03/08/09/11/13orclosed schemas. GenericEventRecord.payload and diagnostic pointer presence do not establish that observation. Missingflag must remainUNKNOWN; this is not a claim of a runtimeclassifierbypass."
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#Types, owners and authority",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-membership-observation.write.v1",
+        "05_UX.md#Rules and stateful moderation"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-SPAM",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-06 boundedanti-spamonsupportedobservations,withexceptionsandmanualreview,nounprovedglobalclassifier.",
+      "actor_assurance": "Publisherdefinescurrentboundedpolicy; trustedsubject/eventscope; actualeffectneedscurrentmoderation/Telegramrightsandindependentcausehandling.",
+      "reachable_input": "SIMPLE/ADVANCEDRuleSpecMESSAGEpredicateoverevent.text/contentTypewithcontains/in/RE2/not,previewthenprotectedpublish. No arbitrarynetworkURLreputationlookup.",
+      "exact_producer": "ValidatedRuleVersion/compiledpredicateusesexplicitpolicyoperands; allowlisted-domaintextconditioncanbeexpressedbyboundednotpredicate,notnewauthorityfrommessagecontent.",
+      "authoritative_storage": "FrozenRuleVersion.spec/digest/version; verifiedevent/root; uniqueRuleEvaluation/EvaluationCommit/planitems; reason-ownedrestrictionandappealrefsifmeasureadmitted.",
+      "state_TX_outcome": "E1compute/E2wholeplanprotocol; oneevent/rule/versionevaluation,wholerulequota/refusalno partialspamactions. Reviewisnotautomaticproofthatallunobservedmessagesarespam.",
+      "read_projection": "Previewexplainsconfiguredmatchedtext/policyversionunderredaction; restriction/Operationoutcomeseparate; appealreviewavailable.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "SyntheticdeniedlinkpredicateMATCHandexplicittext-exceptionNO_MATCHgiveconfiguredreview/actionunderselectedrule,notgeneralclaimofURLclassification.",
+        "STANDARD": "Unsupportedoperator/foreignsubject/ambiguoussourcecannotproduceautomation; exceptionaffectsonlyselectedpolicyanddoesnotremoveindependentrestriction.",
+        "HIGH_PRODUCTION": "Replay/reorderandpolicychangesuseoriginalevent/root+frozenruleversion; atmostoneplanperkey,noquotarefreshorhiddenreapplication."
+      },
+      "concrete_gaps": [
+        "ExactUIproducerforDetectorPolicy.exceptions isnotdeclaredbyRuleSpecdraftinput; do notclaimrole-exceptionselectorsunsupportedbyclosedAST. ConfigurableprioritygapQ-SOURCE-RULE-PRIORITY-01sharedwithgeneralrulefeature."
+      ],
+      "source_refs": [
+        "schemas/rules.schema.json#/$defs/predicate",
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "COMMAND_CATALOG.json#CR-09.rule.draft.save.v1;CR-09.rule.preview.v1",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-PROFANITY",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-06 localizedexplicitpolicyandfalse-positivereview,notuniversallexical/morphologicalaccuracy.",
+      "actor_assurance": "Scopedpublisherselectspolicy/languagecontent; userlocalealonecannotchangeaRuleVersionorjustifyamoderationdecision.",
+      "reachable_input": "SIMPLElanguagepresetorADVANCEDboundedtextpredicate->preview/publish; SUPPORTappealreviewforfalsepositive.",
+      "exact_producer": "SameclosedRuleSpeccontains/in/RE2+not-contextpredicate; literalwordlist/expressionlivesfrozeninspec,Unicodecase-sensitivecomparisonasdeclared. Noimplicitlanguageinference/LLMclassifier.",
+      "authoritative_storage": "rule_version.spec/compiled_digest/version plusreason-ownedmoderation_restrictionandAPPEALticket/reviewdecision. NoadditionalunlistedDictionarytableclaimed.",
+      "state_TX_outcome": "MatchproducesboundedplanorSTOPPED; context-exemptNO_MATCHhasnoplan. Appeal.reviewstoresdecisionIN_REVIEW; ticket.resolveauthorizedsanctionchangeisseparateandpreservesindependentcauses.",
+      "read_projection": "Previewandticketreadshowpolicyversion/minimalreasonandseparateexternaloutcome; rawprivateconversationnotinaudit.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "SyntheticprohibitedtokenmatchesselectedRU/ENpolicy,explicitquoted/context-exemptpredicateNO_MATCH; policycontentnotautomaticallytranslatedbyUIlocale.",
+        "STANDARD": "FalsepositivereviewUPHOLD/CHANGE/LIFTdoesnotitselfunban; finalresolvedchangechecksmoderationright/version/proofandremainingcauses.",
+        "HIGH_PRODUCTION": "Concurrentlist/specupdate+eventreplayusesimmutableoldpolicyversionandoneevaluation; language/localechangecannotresendmeasure."
+      },
+      "concrete_gaps": [
+        "UIpreset/dictionaryliteralsarefutureimplementationfixtures; currenttypedASTcanexpressboundedpolicybutdoesnotprovepresetqualityorcompletedvisualflow. PriorityconfigurationgapsharedQ-SOURCE-RULE-PRIORITY-01."
+      ],
+      "source_refs": [
+        "schemas/rules.schema.json#/$defs/predicate",
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "COMMAND_CATALOG.json#CR-11.appeal.review.v1",
+        "STATE_TRANSITIONS.csv#ST-066"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-FLOOD",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-06 actualdurablehistory distinguishesfirstandsixthmessages,boundaries,duplicatesandrestart;limitedintentnotautomaticmassban.",
+      "actor_assurance": "VerifiedNEW_MESSAGEonlyfromMOD03normalizer; MOD05F producerownstime/count/subject/resource,notprovider/clienttimestamp; publisher-approvedexceptionsscope.",
+      "reachable_input": "IngressassignsDBfirst_received_at+perresourceingress_sequence->Fwindow/fact->MODERATION_FACTreviewpreset->boundedE1/E2commonrunner. Edits/serviceeventsnotcounted.",
+      "exact_producer": "IP-moderation.flood.observe semanticprocedurecommitsdedup/window/items/cursor/fact/suppression/outboxatomically. Actualrollingnotice_suppressionrowkey(tenant,Community,subject,notice_type),notretiredfixedbucketrecords.",
+      "authoritative_storage": "detector_policy10000ms/threshold5;message_dedupidentitybindingepoch/chat/message; moderation_windowepisode/watermark/count; window_item; immutablemoderation_fact; detector_cursor; notice_suppressionnext_eligible. DDLflood_protection_rolling excludesutc_datefromauthoritykey.",
+      "state_TX_outcome": "Window(T-10000ms,T];cross5->6oneepisode/review;128items overflowpause10s;10000activekeys/resource noblindeviction. Rolling86400noticeacrossresources/midnight; UNKNOWNnofundrefund. CurrentwriterexpiryformulaiswrongforFLOODwithnoprotectmode.",
+      "read_projection": "UIcount/window/coverageobservedonly; missing/overflowhistoryLIMITEDreview-needed; externalreview/warnoutcomeseparate.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Distinctm1..m6at0..5syield1..6andoneepisode;duplicatem6/editsnocount,identicaltextm7counts.",
+        "STANDARD": "3messages9.9s+3at10.1s=>6;exactleftboundaryexcluded;reversedworkerswaitcursor;23:59noticeblocks00:01newday.",
+        "HIGH_PRODUCTION": "Crash/replay/clockrollback/129thitem/capacityandrestorepreservefinitecounter,epoch/suppression/tombstones,oneplan/noold-rootrecreation."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-NOTICE-WRITER-01: IP-notice-suppression.expires_at refersmin(active mode.expires_at,newcomer_until),undefinedforordinaryFLOOD; notice_type hardcodedFLOOD cannotproducecurrentPROTECTIONbarrier. RollingDDL/proseitselfisnowcorrect; olddaily-onlygapclosed."
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#Stateful anti-flood producer",
+        "09_DATA.md#flood_protection_rolling",
+        "INTERNAL_PROTOCOLS.json#IP-moderation-window.write.v1;IP-notice-suppression.write.v1",
+        "STATE_TRANSITIONS.csv#ST-215;ST-216;ST-217;ST-221"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-NEWCOMER-RAID",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-06 selectedMOD-PROTECT-2 manualreview-onlyboundedprotection,notautomaticraid/botclassification.",
+      "actor_assurance": "moderation.protection.manage+freshintentproof/applicableapproval,scopedresource/policyrevision; factproductiononlyverifiedjoin/admissionepisode,currentmodegeneration/epochs.",
+      "reachable_input": "settings.read viewPROTECTION->resource.update PROTECTION_START/STOP; STARTduration60..3600default900/resourceexpectedversion/expected_mode_generation. CurrentpublicbranchesareSTART/STOP,notoldmanual_protectionACTIVATE.",
+      "exact_producer": "MODESTARTnewid/generationunderresourcelock;NewcomerObservationtrustedjoinUntil=join+86400;oneProtectionFact/ModeItempermodegeneration/episode; sameboundedRuleSpecreviewpathwithdistincttypedfact,nofabricatedcount.",
+      "authoritative_storage": "protection_mode starts/expires/generation/quotas,activationreceipt; newcomer_observation sourceepisode; protection_fact expirymin(mode,newcomer),mode_itemdedup; notice_suppression PROTECTIONseparatefromFLOOD.",
+      "state_TX_outcome": "STARTone/minute,modeexpiresnow+duration,STOP/expiryfenceunsent;100facts/minute1000/mode=>LIMITEDnonewindividualintent/noexpiryextension. Currentmode.expirywriterwronglyusesfact-expiryformula,selfreferencebeforemodeexists.",
+      "read_projection": "Typedreadcurrent_mode/history/resource_version/last_generation/coverage;UNKNOWNhistorynevernewcomer. Lostresponseoriginalreceipt,noimplicitnewgeneration;possibleprior sendUNKNOWN.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "12:00START900s=>12:15exclusiveexpiry;verifiedyoungerepisodeoneREVIEW,unknownhistorynone,duplicatejoinnotrenewed.",
+        "STANDARD": "STOP/stalegeneration/replayand1001stfact:exactgenerationfenced,limitednotextended; noautomaticBAN/MUTEornewcomerclaimfrommissingrow.",
+        "HIGH_PRODUCTION": "Concurrentjoin/stop/expiry/restart/restoredoesnotrecreatemodeorunfencedeffect;PROTECTIONrollingnoticeindependentofFLOOD."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-PROTECTION-EXPIRY-01 mode.expires_at assignment min(active mode.expires_at,newcomer_until) lacksnewSTARTsourceandcontradictsselectedduration. Q-SOURCE-NOTICE-WRITER-01 hardcodedFLOODbreakstypedPROTECTIONbarrierwriter."
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#Stateful newcomer and raid protection",
+        "COMMAND_CATALOG.json#CR-01.resource.update.v1;CR-01.settings.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-protection-mode.write.v1;IP-protection-fact.write.v1;IP-notice-suppression.write.v1",
+        "STATE_TRANSITIONS.csv#ST-203;ST-204;ST-205;ST-248"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }

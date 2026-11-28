@@ -153,6 +153,133 @@
         "COMMAND_CATALOG.json#CR-12.team.list.v1"
       ],
       "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-RULE-PRIORITY-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "ACCEPTED_CONFIGURATION_UNREPRESENTED",
+      "norm": "FEATURE_CATALOG FC-MOD-RULE ACCEPTED behavior explicitly includes configurable priority",
+      "existing_full_rule": {
+        "ruleId": "x",
+        "tenantId": "x",
+        "resourceId": "x",
+        "version": 1,
+        "enabled": false,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "eq",
+          "field": "event.type",
+          "value": "x"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 2
+      },
+      "required_priority_candidate": {
+        "ruleId": "x",
+        "tenantId": "x",
+        "resourceId": "x",
+        "version": 1,
+        "enabled": false,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "eq",
+          "field": "event.type",
+          "value": "x"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 2,
+        "priority": 1
+      },
+      "diagnostics": [
+        {
+          "keyword": "additionalProperties",
+          "message": "Additional properties are not allowed ('priority' was unexpected)"
+        }
+      ],
+      "actual_rule_properties": [
+        "ruleId",
+        "tenantId",
+        "resourceId",
+        "version",
+        "enabled",
+        "trigger",
+        "predicate",
+        "actions",
+        "limitsVersion"
+      ],
+      "inference_boundary": "A separate declared priority input/store/order could resolve this without adding this exact field; none is selected in inspected RuleSpec/RuleVersion/draft contracts. Not an evaluator execution claim.",
+      "fix_required": "Select exact configurable priority representation,writer/storage and deterministic conflict/quota ordering,or explicit authorized sourcecorrection; do not drop acceptedpriority asN/A.",
+      "refs": [
+        "FEATURE_CATALOG.csv#FC-MOD-RULE",
+        "schemas/rules.schema.json#/properties",
+        "schemas/rule_version.entity.schema.json",
+        "COMMAND_CATALOG.json#CR-09.rule.draft.save.v1"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROTECTION-EXPIRY-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "LITERAL_WRITER_SOURCE_CONFLICT_NOT_RUNTIME_BYPASS",
+      "norm": "13_RULESPEC manualSTART60..3600/default900 and12:00+900=>12:15exclusive",
+      "witness": "START has no existing ACTIVE mode (guard forbids it) and no single newcomer episode. Literal min(active mode.expires_at,newcomer_until) is a self/unbound-source formula for the new Mode; it belongs to ProtectionFact instead.",
+      "exact_protocol_pointer": "INTERNAL_PROTOCOLS.json#/protocols/77",
+      "exact_write_pointer": "INTERNAL_PROTOCOLS.json#/protocols/77/writes/9",
+      "actual_writes": [
+        {
+          "field": "starts_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/starts_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "activation commit UTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "fix_required": "Mode deadline from locked START DBUTC+validatedselectedduration (and explicitlyselected authority cap if required); retain fact min(mode,newcomer) separately.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-NOTICE-WRITER-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "LITERAL_WRITER_SOURCE_CONFLICT_NOT_RUNTIME_BYPASS",
+      "norm": "09_DATA unique rolling(tenant,Community,subject,notice_type),separate FLOOD/PROTECTION; ordinaryFLOOD requires noProtectionMode",
+      "witness": "Writer guard permitsFLOODorPROTECTION but notice_type assignment literalFLOOD; its expires_at source min(active mode.expires_at,newcomer_until) cannot be derived on ordinaryFLOOD withnoMode. CurrentrollingDDL/prose are correct; literal writer sources are inconsistent.",
+      "exact_protocol_pointer": "INTERNAL_PROTOCOLS.json#/protocols/83",
+      "exact_write_pointer": "INTERNAL_PROTOCOLS.json#/protocols/83/writes/7",
+      "actual_writes": [
+        {
+          "field": "notice_type",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/notice_type",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "FLOOD"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(active mode.expires_at,newcomer_until)"
+        }
+      ],
+      "guard": "notice_type FLOODorPROTECTION,exact sameCommunitysubject acrossresources/episodes;rolling24h;privacycurrent",
+      "fix_required": "Copy trusted selected noticekind and derive retention/expiry from actual rollingnexteligible+replay/unresolvedrestore guards; do not inferProtectionMode forordinaryFLOOD.",
+      "runtime": "NOT_RUN"
     }
   ]
 }
