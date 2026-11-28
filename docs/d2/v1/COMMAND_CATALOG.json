@@ -2029,7 +2029,7 @@
       "result_schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/error",
       "transaction": "Submission CAS + self-report + audit + idempotency",
-      "semantics": "Validate choice against frozen form; observed invitation/campaign immutable separate evidence; no membership activation.",
+      "semantics": "Validate choice against frozen form; observed invitation/campaign immutable separate evidence; no membership activation. INT-ONB-SOURCE-SUBMIT-v1 binds input.answer to frozen choice_id/version: KNOWN/UNKNOWN forbid other_text; OTHER optional bounded120. Copies exact validated answer to answers.source and self_report, sets rules_accepted=true. Does not overwrite observed invite/campaign. Writes both fields with submission/touch CAS, receipt/audit/event atomically.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -2123,7 +2123,24 @@
         "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
         "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
         "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
-      }
+      },
+      "field_transform_protocol": "INT-ONB-SOURCE-SUBMIT-v1",
+      "stored_field_writes": [
+        {
+          "entity": "onboarding_submission",
+          "field": "answers",
+          "source": "input.answer + input.accepted_rules",
+          "target": "{source:input.answer,rules_accepted:true}",
+          "schema": "schemas/common.schema.json#/$defs/StoredSubmissionAnswers"
+        },
+        {
+          "entity": "attribution_touch",
+          "field": "self_report",
+          "source": "input.answer",
+          "target": "input.answer exact typed copy",
+          "schema": "schemas/common.schema.json#/$defs/SourceAnswer"
+        }
+      ]
     },
     {
       "id": "CR-05.source.read.v1",

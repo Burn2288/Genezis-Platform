@@ -1,0 +1,12 @@
+{
+  "source_ledger_sha": "6849824",
+  "source_ledger_rows": 601,
+  "original_missing": 136,
+  "closure_rows": 136,
+  "unique_closed_fields": 136,
+  "typed_internal_fields": 134,
+  "typed_client_fields": 2,
+  "resolved_direct_schema_pointers": 408,
+  "new_public_operations": 0,
+  "semantic_runtime": "NOT_RUN"
+}

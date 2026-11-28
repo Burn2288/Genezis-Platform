@@ -897,3 +897,46 @@ Unified retention candidate is S1 937782b: draft 7d from activity; attribution 9
 ### Final deletion state projection
 
 Stored Profile.state DELETION_PENDING is the ST-033 cleanup phase and denies all publication immediately; cleanup completion alone sets DELETED. S4 DISABLED at admission is mapped to the visibility projection profile_state=DISABLED while the cleanup result state remains DELETION_PENDING. This projection does not replace the stored lifecycle or assert completed deletion. All cache/lookup paths enforce the pending state's authoritative deny before consulting published fields. No automatic transition can restore publication.
+
+## Internal field writers and link derivation
+
+[INTERNAL_PROTOCOLS.json](INTERNAL_PROTOCOLS.json) is the canonical internal procedure catalog for the 91 server writers and 43 server-link derivations from S5 FIELD_SEMANTIC_JOINS. Each of 134 field rows resolves an exact assignment and entity-schema property through a stable IP identifier. These are trusted internal storage procedures behind Registry handlers or ingress/reconciliation workers. They are not new public mutation endpoints. No procedure accepts an authoritative field from an unverified client selector.
+
+| Procedure group | Additional exact ordering and invariant |
+| --- | --- |
+| IP-community/resource/binding-resource.write.v1 | Resolve Community and policy in one tenant; validate Resource type from provider; establish deferred reciprocal Community/primary Resource references; lock both before commit. Rights snapshot is replaced only by a successful fresh trusted bot-rights query. Failed query preserves dated old evidence and marks current readiness unknown. |
+| IP-provider-binding/tenant-subject.write.v1 | Verify cryptographic Telegram assertion with selected bot audience before Identity resolution. Q-12 linking requires separately established proof; absent linking permission creates a local permitted identity, never a heuristic merge. Verified provider key uniqueness is checked before insert. |
+| IP-team-invitation/approval/operator-case.write.v1 | Issuer cannot delegate beyond active parent scope. Invitation acceptance must match addressed verified subject and token digest under lock; consume once. Approval author is session actor and must differ from initiator where independence is required. OP actor must come from separate OP auth context with current case/JIT. |
+| IP-community-membership/form-version/attribution-touch.write.v1 | New membership episode increments generation under one unique tenant/community/subject key. Form schema and notice freeze at attempt creation. Each attribution component retains its own provenance; missing observed invite remains NULL, self-report cannot overwrite provider evidence. |
+| IP-membership-observation/inbox.write.v1 | Dedup exact binding/update identity first. Resolve chat and provider subject through the active binding, then record provider event time separately from receive/commit. Unsupported update version is quarantined. A stale epoch cannot become a new current observation. No event or query response means UNKNOWN, never inferred ABSENT. |
+| IP-operation/idempotency-record.write.v1 | Canonicalize immutable semantic input, then atomically store fingerprint, decision version, intent and outbox with authorized response. Bind required proof to this Operation in the same commit. Deadline is checked before enqueue and effect; NULL deadline is allowed only by explicit contract. |
+| IP-outbox/operation-attempt.write.v1 | Lease acquisition CAS checks due state and expiry, increments fence and writes lease owner/time. Persist attempt_number and started_at before possible provider send. A lost lease worker cannot commit results with old fence. finished_at/class are written only after response evidence; ambiguous send remains UNKNOWN. |
+| IP-causal-root.write.v1 | A trusted independent ingress allocates root limits from fixed evaluator profile. Descendant inherits root. Reserve complete plan action count with conditional update intents_reserved+N<=intent_limit. Parallel conflict retries reservation under same root without resetting quotas. Failed reservation emits no plan. |
+| IP-audit-event/event-record.write.v1 | Producer supplies registered event class from actual committed transition. Aggregate version equals resulting source version. Audit projection allowlists fields and strips secret/body content before append. Consumer replay uses event ID uniqueness and monotonic source revision. |
+| IP-privacy-watermark/correction-job/profile-deletion-job.write.v1 | Admission records monotonic target revision and closes visibility. Store acknowledgment fields advance only from trusted subsystem confirmation and never decrease. CONFIRMED/DELETED requires all required acknowledgments at least target watermark; mere job execution or timeout is insufficient. |
+| IP-export-job/read-projection.write.v1 | Recheck current visibility and privacy epoch after reading source and before publishing artifact/projection. Object locator comes only from protected writer. A watermark race discards the staged artifact or keeps projection stale. Expiry revokes locator access and cleanup never reopens it. |
+| IP-plan/entitlement-grant/quota-counter.write.v1 | Lock current Plan and issuing authority before calculating entitlement. Resource grant must match tenant. Reserve usage before admission; consume reservation on commit, release on proven abort. Downgrade preserves records and rejects new excess admissions; replay never increments usage twice. |
+| IP-command-registration.write.v1 | Parse trusted static descriptor, validate closed schema and digest, reject duplicate (name,version) before activation. Registry construction is all-or-nothing, unknown handler or incompatible version prevents active publication. Runtime client input cannot register a descriptor. |
+| IP-browser-flow.write.v1 | Audience comes from initiating session. Generate random one-use state, store only digest, verify callback session/audience/challenge/intent and trusted adapter reference before consuming state. Completion remains adapter confirmation; establish alone changes challenge and emits proof. |
+| IP-retention-policy/interest-definition/tenant/ticket-message.write.v1 | Retention values require explicit purpose/approval state. Interest labels require owner catalog-config capability. Tenant owner changes only through accepted addressed transfer/bootstrap authority, increasing ownership epoch and invalidating derived rights atomically. Message author is authenticated actor; STAFF_ONLY visibility requires staff capability and cannot be selected by requester. |
+
+Each procedure's field dictionary join carries protocol_id, schema_pointer, transition and acceptance. A field's typed storage representation is defined by the linked entity property. Procedure-specific semantic checks above and in assignments supplement type validation. Conformance cases are documentary; runtime results remain NOT_RUN.
+
+### Entry-policy storage closure
+
+```sql
+CREATE TABLE entry_policy (
+ id varchar(128) PRIMARY KEY,
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ community_id varchar(128) NOT NULL,
+ mode text NOT NULL CHECK(mode IN ('STRICT','FLEXIBLE')),
+ rules_version bigint NOT NULL CHECK(rules_version>0),
+ state text NOT NULL CHECK(state IN ('DRAFT','PUBLISHED','RETIRED')),
+ UNIQUE(tenant_id,id)
+);
+```
+
+Entry-policy initialization is part of the protected owner Community/resource configuration transaction, with no new unguarded public operation. A changed entry policy creates a new revision after assurance/capability checks, keeps submissions pinned to their recorded revision, and CAS-updates Community.entry_policy_revision. STRICT publication requires verified route prerequisites. Existing attempts retain frozen form and rules versions according to active compatibility policy; migration cannot silently relabel old answers.

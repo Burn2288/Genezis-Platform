@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "positive_requests": 3,
+    "positive_write_sets": 3,
+    "invalid_requests_rejected": 3,
+    "semantic_negative_shapes_valid": 4
+  },
+  "method": "JSON Schema2020-12 local refs and exact fixture equality of mapped answers; no product transformation implementation",
+  "semantic_runtime": "NOT_RUN"
+}

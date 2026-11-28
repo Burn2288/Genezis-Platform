@@ -229,6 +229,22 @@
         }
       },
       "additionalProperties": false
+    },
+    "StoredSubmissionAnswers": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/SourceAnswer"
+        },
+        "rules_accepted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "rules_accepted"
+      ],
+      "additionalProperties": false
     }
   }
 }
