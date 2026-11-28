@@ -1,0 +1,401 @@
+{
+  "audit_kind": "LIMITED_PARTIAL_CHECKPOINT_REVIEW",
+  "date_utc": "2026-11-28",
+  "status": "BLOCKED_PARTIAL",
+  "independent_pass": false,
+  "facts": {
+    "repository": "Burn2288/Genezis-Platform",
+    "subject_commit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+    "subject_tree": "12101d7fb8f846e677d6a49a9f6dd4b986bd89ee",
+    "main_commit": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+    "public_repository": true,
+    "tree_truncated": false,
+    "subject_file_count": 254,
+    "missing_required_paths": [
+      "schemas/rules.schema.json",
+      "CAPABILITY_MATRIX.csv"
+    ],
+    "operation_count": 113,
+    "feature_count": 140,
+    "feature_normative_status_counts": {
+      "ACCEPTED": 108,
+      "PROPOSED": 26,
+      "REJECTED": 4,
+      "SUPERSEDED": 2
+    },
+    "feature_scope_counts": {
+      "ACCEPTED": 105,
+      "PROPOSED": 1,
+      "REJECTED": 4,
+      "SUPERSEDED": 2,
+      "DELIVERY": 3,
+      "MARKET_REFERENCE": 17,
+      "LATER_OPTIONAL": 8
+    },
+    "level_row_count": 420,
+    "level_counts": {
+      "FUNCTIONAL_TEST": 140,
+      "STANDARD": 140,
+      "HIGH_PRODUCTION": 140
+    },
+    "achieved_levels": {
+      "NONE": 420
+    },
+    "work_status": {
+      "NOT_STARTED_FUTURE_IMPLEMENTATION": 315,
+      "PROPOSED_NOT_AUTHORIZED_FOR_IMPLEMENTATION": 78,
+      "EXCLUDED_FROM_IMPLEMENTATION": 18,
+      "DOCUMENTATION_SCOPE_ONLY": 9
+    }
+  },
+  "scope": {
+    "mechanical_checks": "Repository metadata, pinned commit/tree, selected-file Git blob and byte identity, catalog row counts, closure and process ledgers.",
+    "substantive_reading": "Handoff, validation, decision packet, selected normative/architecture material, progress, blocker and review records. Not a complete semantic audit of 113 operations.",
+    "unavailable": "Unpublished Stream 4 full text; primary automatic-review denial transcript; pending owner-confirmation form state; independent process telemetry.",
+    "not_performed": [
+      "Full D2 acceptance",
+      "Full MANIFEST revalidation",
+      "Runtime tests",
+      "Live Telegram operations",
+      "Code implementation",
+      "Deployment"
+    ]
+  },
+  "closure_counts": {
+    "DELIVERED_CANDIDATE_PENDING_INTEGRATION": 24,
+    "BLOCKED_PUBLICATION": 6
+  },
+  "child_processes": {
+    "reported_count": 17,
+    "basis": "Stream-lead reports recorded in D2 evidence/PROCESS_LEDGER.csv",
+    "independently_observed": false
+  },
+  "source_paths": [
+    "docs/d2/v1/AUDITOR_HANDOFF.md",
+    "docs/d2/v1/FINAL_CLOSURE_MATRIX.csv",
+    "docs/d2/v1/VALIDATION.md",
+    "docs/d2/v1/COMMAND_CATALOG.json",
+    "docs/d2/v1/FEATURE_CATALOG.csv",
+    "docs/d2/v1/IMPLEMENTATION_LEVEL_MATRIX.csv",
+    "docs/d2/v1/evidence/ACCEPTANCE_GATES.csv",
+    "docs/d2/v1/evidence/PROCESS_LEDGER.csv",
+    "docs/d2/v1/evidence/PROGRESS_LEDGER.csv",
+    "docs/d2/v1/evidence/stream-5/FINAL_BLOCKERS.csv",
+    "docs/d2/v1/evidence/stream-5/W3_REVIEW.md",
+    "docs/d2/v1/evidence/stream-5/PROGRESS_AND_GATES.md",
+    "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md"
+  ],
+  "local_sample_blob_checks": [
+    {
+      "path": "docs/d2/v1/SCREEN_CATALOG.csv",
+      "bytes": 3129,
+      "git_blob_sha": "b064eea781d9116b6c8f7ab84080ee048a234bc1",
+      "sha256": "c0be4f62a1a9483d8fa3d91453f0ad521201dd2e9b2676d6dfea97ef4da122c4",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/07_SUPPORT_ENTITLEMENTS_UX.md",
+      "bytes": 54139,
+      "git_blob_sha": "70a9982ce1fa0f84883485448350921f0c737940",
+      "sha256": "e406244684b19d52647912c261fe9d800f6779a43f0a9ca4b2ad2cc517964974",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/AUDITOR_HANDOFF.md",
+      "bytes": 5034,
+      "git_blob_sha": "55e53cfccb4aeaf2ebb03b93d5f11301e653c66c",
+      "sha256": "b15eb75633a3e3223ef8824b6a6b16de986c1bf2db8d6e0906a550fafdd9ffed",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/FINAL_CLOSURE_MATRIX.csv",
+      "bytes": 9693,
+      "git_blob_sha": "fd2e00c93e6dbff5223fe5c5382938455e094c81",
+      "sha256": "5db4f167eb1a133ef8123c4216ccec817e3bff2266372e1551dfc9660c19915d",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/STATE_TRANSITIONS.csv",
+      "bytes": 43443,
+      "git_blob_sha": "096eba940b301dfd4d6a351de14b61e7bcdf3a26",
+      "sha256": "7fd0d2975d1377c3edac97df01452bc9d5e26a37e3eeda6a4de7f4844fe6999c",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/05_UX.md",
+      "bytes": 12150,
+      "git_blob_sha": "0fdc5c973cc19bc57d5e3642edbbb711345c395e",
+      "sha256": "b149528b57d670cdfe27ea3dc960553546fc60a76e56cf1754555e7172995826",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/COMMAND_CATALOG.json",
+      "bytes": 416186,
+      "git_blob_sha": "43a85f764c1caf1569175e93aef77161081c9137",
+      "sha256": "2fea24e2b06793f7e4c11016fa0af0519a0c912210f00a2b2dc14dc2aa052175",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/08_CONTRACTS.md",
+      "bytes": 25172,
+      "git_blob_sha": "2307d9172ca2dd284095199441d7021987ecd9b9",
+      "sha256": "ef08cb55307e754dc07385dd7695c697f453d4e54dd39593e81debfd44cfc33f",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/01_MANIFEST.md",
+      "bytes": 26084,
+      "git_blob_sha": "8333364154dd3d29d35164f76abffc4d9e54d3d9",
+      "sha256": "0e0257bee7690b2f8131916f6df1751af64a1bd3be68717d5933103e678e2a48",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/MACHINE_READABLE_INDEX.json",
+      "bytes": 11581,
+      "git_blob_sha": "f6aeab94792f7dc7845701d0e9d32eebbdbb2936",
+      "sha256": "79fcaa123b01a2ac28e397090c1accf879262962252d78af6fceda585939b4d9",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/11_TELEGRAM_REGISTRY.md",
+      "bytes": 17092,
+      "git_blob_sha": "3c0606875cc46fae164e1ac553599f7d59aab655",
+      "sha256": "926c3b35feca7c9cc2cf42735f19e086f6af2d946b254a362243a951cdb49670",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/VALIDATION.md",
+      "bytes": 2672,
+      "git_blob_sha": "e33438a197b5031a1190c9b5a2ba89e5a7aaad57",
+      "sha256": "ab8cc247d5cf62295690037959a8fb6ad43665795a05fc57de9c932b059385ee",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/FEATURE_CATALOG.csv",
+      "bytes": 48825,
+      "git_blob_sha": "1dae3801e2e748f10c9a961f36e193674e729cda",
+      "sha256": "952751e309d1d093036e6946577bcaa970dcc24a3e096c79ec3a0bf42293aba1",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/06_ONBOARDING.md",
+      "bytes": 42724,
+      "git_blob_sha": "fc2825125ce183e67b8153d843f1151f39475344",
+      "sha256": "9000ddb8cd790ebd2d16bb6238b84f1eda4545296a24ee33d8ea5528f1329c4d",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/10_DELIVERY_STATES.md",
+      "bytes": 23597,
+      "git_blob_sha": "bb4a1cb4465a40e185e353fc1c35a5e2646ef8da",
+      "sha256": "4c721deb42ae5cb39d3945966bca2ffc631da3540589a2504e0909ae9f7742f4",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/03_ARCHITECTURE.md",
+      "bytes": 28258,
+      "git_blob_sha": "183e7cc906ac5e7ad638fa09e36af67c1ef34276",
+      "sha256": "459e40b88daf0e643b50a4bfa85c66c06d1cfb5165450df8079ed8d10b86128a",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/INDEX.md",
+      "bytes": 1815,
+      "git_blob_sha": "9b4c5461817a424fa23d67e93240dfe17bdc1939",
+      "sha256": "80ad123ca49e7319b47fcef859ab6bca9a4551e5679542a1c7fd52741c11adfe",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 773016,
+      "git_blob_sha": "bc47414233598ccbd5b7c82988e917dfc21115a4",
+      "sha256": "2d9a643608b22df3b81be7741249116cfe9816088ecc2d2890c7a11931a543c7",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/02_DECISIONS.md",
+      "bytes": 21141,
+      "git_blob_sha": "8d75c70b6876eead0b505c3c71b490188088612f",
+      "sha256": "d7ffc319c63b8fc68a20b98f2e0b1029f9add5a1527e9a0892a72d5c8da868ac",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/09_DATA.md",
+      "bytes": 49332,
+      "git_blob_sha": "56d96678bca6bba1b0eaf0e765bce9c22c3c53ba",
+      "sha256": "25eecdb0238087679bec73ada547482695e24137aebc578cb4bed06b99ff670c",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/MANIFEST.json",
+      "bytes": 46612,
+      "git_blob_sha": "19e52d4505e235f1bcaa5486ba6dc26c3fb42ba5",
+      "sha256": "0cdb4639affb130fa10df7ab2948bc3820c1faed916d5a07b4f02fdf97d4a9af",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
+      "bytes": 7140,
+      "git_blob_sha": "48140c531514bcd7e3aa9a3c4141fe7703c44134",
+      "sha256": "6bcd108100858da46061596f2b2d0cebded5e420b7e36db068aa5ab4849205a4",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/schemas/common.schema.json",
+      "bytes": 4459,
+      "git_blob_sha": "b86be62f50c05da6f20c93ce09af640c0b7b75d7",
+      "sha256": "fd7b27ce880449e4f27af8624773bf670b2aa82cb9eb55e1515d5f34754b9469",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/schemas/CR-09.rule.publish.v1.schema.json",
+      "bytes": 4798,
+      "git_blob_sha": "f41ee10825845968016d0df64a17cc7e14c3642a",
+      "sha256": "5fbadbc2b68e44a6e5750af0f020e0082f4ac4c99cf5d565199323fa0e574f7b",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/schemas/CR-11.ticket.reply.v1.schema.json",
+      "bytes": 4786,
+      "git_blob_sha": "708188b78d0351c527c01a354c385d1eb2a300f5",
+      "sha256": "987ce526db32bfd309c642072e4a2b60c9358275fa5391be963fb54cb3b4f5a0",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/schemas/CR-16.handle.claim.v1.schema.json",
+      "bytes": 4332,
+      "git_blob_sha": "aad93e85b7c26a95507b8a4d5421af4b6170eb73",
+      "sha256": "60fa8a4d88336841780a32e542466c8f0d12f810fa74737f2f8fdc0f4fdf4478",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/ACCEPTANCE_GATES.csv",
+      "bytes": 4330,
+      "git_blob_sha": "19eaa0186678097fad7c51f4e5a6435cc4877447",
+      "sha256": "80020f9d55d3d005008fe45a5272630ec34db7fe73cc038342b4974c65b4eac9",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/PROGRESS_LEDGER.csv",
+      "bytes": 2879,
+      "git_blob_sha": "5bf85bb816d7e78241af3ab2c6043263e8ab5d19",
+      "sha256": "cd9c3c1f293c7d3ee6fad2f0de3c23dd3d8bcb00e07332333a0c9ece1b902737",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/PROCESS_LEDGER.csv",
+      "bytes": 1015,
+      "git_blob_sha": "454339f225a4d0f65c0e8e9950b9b1e6e8e2009b",
+      "sha256": "52d47afa69dc96c17cf05a28bbf450a08c1806ed34b2e9893c962879948f8538",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/examples/X-02.json",
+      "bytes": 4377,
+      "git_blob_sha": "8a24a2a9513377c0232d8e09ee4a0d3f1806c322",
+      "sha256": "955c8ecb3cd0253bd0433983cc4d39e66ba46d7048b24902c1f761b694245d52",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/examples/INDEX.md",
+      "bytes": 2909,
+      "git_blob_sha": "94d02d8a3bfcbc8c45d0bd8c8be2dd875d5def71",
+      "sha256": "904dffd703d6d436d5c666b3b48b3c9848e8e7f6df6dd37f41fe716da15457eb",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/examples/X-09.json",
+      "bytes": 4651,
+      "git_blob_sha": "e083b3957a46e0b7e663f44a87f72cb354c7984f",
+      "sha256": "91bf0020b746d1c06ced37db1408b3a3d8f5e07553aa1a38ecc763461d629a30",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/FINAL_BLOCKERS.csv",
+      "bytes": 1519,
+      "git_blob_sha": "67ea345f528951e233ad49b4d573393ca139984e",
+      "sha256": "77a2e8a61bebecb945ea90dd4f719a44458b9d291d3de802ecac836c34785c8b",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/FIELD_VALIDATION.md",
+      "bytes": 2046,
+      "git_blob_sha": "700623ced2b683460341d34525337d9ea58f5006",
+      "sha256": "1f6cfc82799c64ae95de33ad0f85b2ca3f3d2dd8a554674d50fa26295dd4f21c",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/PROGRESS_AND_GATES.md",
+      "bytes": 3735,
+      "git_blob_sha": "100334182243735795d7ef9f4779876a2b8e43e8",
+      "sha256": "46e9cffb1f57d28a4de7cc3bf55ff0fbcc75717a63689a0963c6fc4f418e24cc",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/EXAMPLE_VALIDATION.md",
+      "bytes": 2490,
+      "git_blob_sha": "d5fb8f6614937c462bec17fe0fd70a56d7aa9a48",
+      "sha256": "37360c1266032bba3aba20b8446bbffafdfd6047d6270879a476e672e1cf8af4",
+      "tree_match": true,
+      "size_match": true
+    },
+    {
+      "path": "docs/d2/v1/evidence/stream-5/W3_REVIEW.md",
+      "bytes": 10837,
+      "git_blob_sha": "ae30b2f669309bbf71491ed6b873c88608e434f3",
+      "sha256": "1000daf29943f17a247f160154cbfaa3c21f1b07670c55320e1380af3c6cdb5c",
+      "tree_match": true,
+      "size_match": true
+    }
+  ],
+  "progress": {
+    "displayed_last_independent_baseline_percent": 50,
+    "baseline_range": [
+      45,
+      55
+    ],
+    "baseline_subject": "cff2e1bce49084af8aed615217e292dd752ca9ed",
+    "baseline_report_commit": "f0d28357a1d5912b86778ead93d6ebbc6d172101",
+    "current_d2_increment": "NOT_REASSESSED",
+    "current_d2_completeness_percent": null,
+    "rationale": "Partial checkpoint and limited semantic review do not support a new weighted estimate. Preserve 12-area weights and distinguish delivered volume from independently evaluated completeness."
+  },
+  "publication_scope": "Only auditor-authored checkpoint, continuation instructions and metadata; no unpublished Stream 4 payload.",
+  "owner_approval_form_answered_by_auditor": false,
+  "development_authorized": false
+}
