@@ -1,0 +1,44 @@
+{
+  "scope": "D1-CORRECTION-R1 Stream 5",
+  "status": "READY_FOR_CROSS_REVIEW",
+  "baseline_commit": "a462bcad92f551538bb86642a6b3d879ca7cd730",
+  "audit_commit": "3516eb4c6c9bd5ae500489d87fc3ab6a779dc6fd",
+  "validation_timestamp_utc": "2026-11-28T15:23:44+00:00",
+  "runtime_checks": false,
+  "validated": {
+    "audit_entries": 6,
+    "trace_rows": 69,
+    "semantic_index_rows": 69,
+    "future_acceptance_cases": 60,
+    "local_or_pinned_links": 20,
+    "v1_diff_empty": true
+  },
+  "self_excluded": "docs/d1/v2/evidence/r1/stream-5/MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d1/v2/14_ROADMAP_AND_ACCEPTANCE.md",
+      "bytes": 66543,
+      "sha256": "57853e0dee6a4c39153347394d708a1f1398af10ed2bc138d9a367734fc63a24"
+    },
+    {
+      "path": "docs/d1/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 35082,
+      "sha256": "1216902a514f237d0bcadd3417d565982d6016f5f9eaa28c95437755b3a23d8c"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-5/CLOSURE_RECOMMENDATIONS.md",
+      "bytes": 5317,
+      "sha256": "39971cb25b053c9dd9d4d684303efea7b37e25b74ac327bc20345f9a2b429bb8"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-5/SEMANTIC_INDEX.csv",
+      "bytes": 31132,
+      "sha256": "3fc8eecb4a832ddb322f9d8864d7bd30379340e558378b8ed028355e4f287622"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-5/SEMANTIC_MAP.md",
+      "bytes": 8903,
+      "sha256": "2a79dcdca7c12759a53a9a6bdccf04fec07428f8be87f38041762a63e219f793"
+    }
+  ]
+}
