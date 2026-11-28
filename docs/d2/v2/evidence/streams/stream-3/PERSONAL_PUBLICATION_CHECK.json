@@ -4,9 +4,11 @@
   "owner_directive": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
   "current_executor": "Stream3 personally",
   "other_AI_sessions_started_or_resumed": 0,
-  "pattern_scan_files": 440,
+  "pattern_scan_files": 443,
   "pattern_matches": [],
   "content_review": "Changed source-vector payloads and event entries inspected; synthetic fixture identities/values only, no actual keys/credentials/person/deployment facts",
   "runtime": "NOT_RUN",
-  "limits": "Bounded static scan is not universal secret/PII detection or independent PASS"
+  "limits": "Bounded static scan is not universal secret/PII detection or independent PASS",
+  "checkpoint_state": "M1_COMPLETE_OP_WAITING_FOR_SELECTED_S4_SOURCE",
+  "upstream_S4_checked": "7a8c8d4daec600afb48b1dab4c146dda4eba5fb6"
 }

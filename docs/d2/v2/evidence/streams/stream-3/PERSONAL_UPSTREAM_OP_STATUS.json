@@ -1,0 +1,11 @@
+{
+  "status": "WAITING_FOR_SELECTED_S4_OP_ENTRY_PUBLICATION",
+  "checked_at_utc": "2026-11-28T22:26:13.917375+00:00",
+  "branch": "docs/d2-r1-stream-4",
+  "published_head": "7a8c8d4daec600afb48b1dab4c146dda4eba5fb6",
+  "root_source": "c55cb12",
+  "root_finding": "CE-R1-21 / OP-ENTRY-01 OPEN",
+  "watch": "Bounded read-only10minute watch,30s interval; no new publication. Final fetch confirms same source.",
+  "decision": "Do not invent an alternative OP bootstrap or promote tenant/global-owner/installation authority. Main assignment remains pending exact selected S4 contracts.",
+  "AI_sessions_started_or_resumed": 0
+}
