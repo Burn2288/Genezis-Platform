@@ -2,7 +2,7 @@
   "traces": [
     {
       "scenario_id": "X-01",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -1088,7 +1088,7 @@
     },
     {
       "scenario_id": "X-02",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -2571,7 +2571,7 @@
     },
     {
       "scenario_id": "X-03",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -4364,7 +4364,7 @@
     },
     {
       "scenario_id": "X-04",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -5381,7 +5381,7 @@
     },
     {
       "scenario_id": "X-05",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -7087,7 +7087,7 @@
     },
     {
       "scenario_id": "X-06",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -8671,7 +8671,7 @@
     },
     {
       "scenario_id": "X-07",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -10055,7 +10055,7 @@
     },
     {
       "scenario_id": "X-08",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -11767,7 +11767,7 @@
     },
     {
       "scenario_id": "X-09",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -13613,7 +13613,7 @@
     },
     {
       "scenario_id": "X-10",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -15981,7 +15981,7 @@
     },
     {
       "scenario_id": "X-11",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -17170,7 +17170,7 @@
     },
     {
       "scenario_id": "X-12",
-      "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+      "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
       "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
       "runtime_status": "NOT_RUN",
       "initial_state": {
@@ -17689,5 +17689,10 @@
     "steps": 85
   },
   "schema_failures": [],
-  "runtime": "NOT_RUN"
+  "runtime": "NOT_RUN",
+  "privacy_completion_reference": "PRIVACY_2FP_REVIEW.json",
+  "source_set": {
+    "S3": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+    "S4": "c5a39782dd0a82cd45546259b5d85c46d74b3cf0"
+  }
 }

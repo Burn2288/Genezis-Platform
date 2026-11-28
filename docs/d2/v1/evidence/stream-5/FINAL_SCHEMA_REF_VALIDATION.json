@@ -1,10 +1,11 @@
 {
-  "S3": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
-  "S4": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
-  "S3_meta_schema_count": 214,
+  "S3": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+  "S4": "c5a39782dd0a82cd45546259b5d85c46d74b3cf0",
+  "S3_meta_schema_count": 218,
   "additional_S4_meta_schema_count": 1,
-  "ref_occurrences_resolved": 1361,
+  "ref_occurrences_resolved": 1433,
   "failures": [],
   "runtime": "NOT_RUN",
-  "method": "Independent Draft202012Validator.check_schema and referencing resolver.lookup for every actual $ref occurrence; event payload catalog registry bound explicitly; no network retrieval"
+  "method": "Independent Draft202012Validator.check_schema and referencing resolver.lookup for every actual $ref occurrence; event payload catalog registry bound explicitly; no network retrieval",
+  "normative_rules_bytes": "unchanged cebb\u2192c5a confirmed through git diff"
 }

@@ -1,15 +1,17 @@
 {
-  "s3": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
-  "s4": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
+  "S3": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+  "S4": "c5a39782dd0a82cd45546259b5d85c46d74b3cf0",
   "counts": {
     "request_matched": 119,
     "result_matched": 119,
     "error_matched": 119,
     "semantic_request_matched": 119,
     "schema_invalid_matched": 119,
-    "X_request_matched": 33
+    "X_request_matched": 33,
+    "multistep_pairs": 85
   },
   "failures": [],
   "rule_schema_negatives_rejected": 5,
-  "runtime": "NOT_RUN"
+  "runtime": "NOT_RUN",
+  "status": "CURRENT_EXAMPLE_SCHEMA_CHECKS"
 }

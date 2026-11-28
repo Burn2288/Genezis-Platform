@@ -1,0 +1,22 @@
+{
+  "S3": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+  "S4": "c5a39782dd0a82cd45546259b5d85c46d74b3cf0",
+  "fields": 630,
+  "field_schema_cases": {
+    "valid": 1369,
+    "invalid": 2230
+  },
+  "total": 3599,
+  "schema_meta": 218,
+  "additional_rule_schema": 1,
+  "refs_resolved": 1433,
+  "public_operations": 119,
+  "public_request_result_error_semantic_shapes_matched": 119,
+  "public_schema_invalid_rejected": 119,
+  "multistep_request_result_pairs": 85,
+  "privacy_completion_valid": 10,
+  "privacy_completion_invalid_rejected": 2,
+  "privacy_consumer_comparisons": 10,
+  "correction_result_shapes": 3,
+  "runtime": "NOT_RUN"
+}

@@ -348,12 +348,12 @@
       ]
     }
   ],
-  "continuationBaseCommit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+  "continuationBaseCommit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN",
   "multiStepTrace": {
     "scenario_id": "X-07",
-    "s3_commit": "488e12597b1e48b20ceaf2d0082bf25ee772103f",
+    "s3_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
     "s4_commit": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
     "runtime_status": "NOT_RUN",
     "initial_state": {
@@ -1734,5 +1734,11 @@
         ]
       }
     ]
+  },
+  "privacyCompletionVectors": {
+    "reference": "PRIVACY_2FP_REVIEW.json",
+    "source_commit": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+    "assertion": "Local admission and durable privacy completion are distinct. Consumer evidence must match exact manifest tenant/target/watermark revision/target revision/store generation/projection kind; aggregate count, bool, stale or duplicated consumer is insufficient. Restore cannot expose protected data while any current consumer missing.",
+    "runtime": "NOT_RUN"
   }
 }

@@ -21,3 +21,5 @@ Normative final ec62/S4bb6:113positive/113negative result checks52CAS;23 prior d
 Final coherent119 pass:119opjoins601fieldjoins199trace;140features420levels;238UXexactdefinitions;12multistepX85publicpairs+internalrestore;119canonicalrequest/result/error and119invalid expected outcomes;601field3414cases.136finite fieldprotocol gaps remain; independent acceptance not assigned.
 
 S3488final136:134serverfields34typedIP+2client transform reviewed;610field3468cases0blocked.214schemas+realS4meta1361refsresolved. Exactpointer/sourcewriter/tx/state reviewFIELD136.238UXequalityrechecked119ops. No new concrete defect established in final136scope; material decisions OPEN. Engineering reviewer recommendation not independent PASS.
+
+Final2FP9bd:630fieldgraph preserved601/610IDs;165typedtargets495pointers;218schemas+1rules1433refs;119UX/CAP;107assurancelabelsame12explicitpredicateequivalence.890currentfindings2FPclosed.3599fieldcases1369valid2230reject0blocked;85Xpairs. SeeFINAL_2FP_VALIDATION/FP_SECURITY_REVIEW/ASSURANCE_SEMANTIC_MAP.

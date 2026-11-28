@@ -1,0 +1,11 @@
+# Final2FP independent document review
+
+S3 source9bd618c257bc6da377f98e082ac0a4ecac73a1f4; normative S4c5a39782dd0a82cd45546259b5d85c46d74b3cf0. RuleSpec bytes unchanged from published realS4cebb. Read-only extraction and actual Draft202012Validator/ref resolver checks used, no schema bypass.
+
+218S3schema documents and1additional normative rules document meta-valid. All1433actual $ref occurrences resolve.119 request/result/error/semantic-negative request sets conform;119 schema-invalid rejected.85multistep public request/result pairs match.630dictionary fields covered, preserving original IDs;1369valid+2230rejected=3599field cases. New20ack/manifest/correction fields use actual constraints. Required-consumer array0/256/257 and duplicate boundaries plus manifest-digest63char/uppercase/64hex tested against full actual entities.
+
+PRIVACY_2FP_REVIEW.json independently checks12actual S3 completion-request vectors:10schema-valid and2invalid, all expected. Ten relational fixture comparisons inspect tenant, watermark ID/revision, target kind/ID/revision, subsystem/store ID/generation/projection kind, digest and durable applied revision per unique required consumer. Only all-exact checkpoints satisfy the declared completion set. Wrong/old revisions, old store generation, wrong target/tenant/projection, missing consumer and duplicated SOURCE copies do not constitute current quorum. This compares concrete fixture records; it does not execute the storage/authorization procedure. Three actual correction/delete/status result envelopes validate.
+
+X07 correction and X11 restore reference this exact per-consumer manifest evidence. Local correction/delete admission remains distinct from durable completion. Restore must not release protected projections/jobs while any current manifest member lacks a matching durable checkpoint. A bool or aggregate count cannot stand in for durable acknowledgments. No new defect was established in these exact2FP response vectors. Remaining independent reviewer judgment concerns the integrated protocol, not schema shape or a claimed runtime pass.
+
+All semantic/runtime cases remain NOT_RUN. No product code, handler, database, queue or live Telegram executed. FINAL_2FP_VALIDATION.json records current counts; earlier numeric summaries refer to historical source snapshots.
