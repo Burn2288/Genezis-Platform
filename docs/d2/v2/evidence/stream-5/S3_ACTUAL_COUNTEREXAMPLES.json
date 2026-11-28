@@ -249,6 +249,27 @@
       "state": "STALE_OWNER_CHOICE_CONTRADICTS_DELEGATION",
       "operation_id": "CR-01.project.create.v1",
       "actual_semantics": "Create isolated tenant only after authenticated bootstrap eligibility; initial owner bootstrap remains candidate requiring owner decision. STAGED until resource proof accepted."
+    },
+    {
+      "id": "S5-S3-06",
+      "state": "ACTUAL_COMPLETION_CONSUMER_DOMAIN_MISMATCH",
+      "schema_ref": "schemas/privacy-checkpoint.schema.json#/$defs/completion_request/properties/current_store_generations/items/properties/subsystem",
+      "actual_enum": [
+        "SOURCE",
+        "PROJECTION",
+        "JOBS",
+        "CACHE"
+      ],
+      "required_consumer": "RESTORE",
+      "source_sha": "a59c7f980ec550147647bdef509dbd779c8259a9"
+    },
+    {
+      "id": "S5-S3-07",
+      "state": "ACTUAL_NULLABLE_GLOBAL_CONSUMER_DEDUP_KEY_GAP",
+      "source_ref": "09_DATA.md:1315",
+      "actual_ddl": "CREATE UNIQUE INDEX consumer_once ON consumer_application(tenant_id,consumer_id,event_id);",
+      "schema_scope": "GLOBAL_OWNER requires tenant_id=null and global_owner_id nonnull",
+      "reason": "PostgreSQL ordinary UNIQUE treats null values as distinct; two IDs for the same global owner/consumer/event are not excluded by this declared key. Scope/owner discriminator is also absent. This is textual DDL analysis, no database execution."
     }
   ],
   "runtime_live": "NOT_RUN",
