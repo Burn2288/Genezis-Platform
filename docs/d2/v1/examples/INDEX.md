@@ -20,3 +20,5 @@
 S5-03 initial candidate remains subject to cross-review against Stream 3 canonical schemas and Stream 4 protocols. No JSON field named metadata:any or executable handler is used. These fixtures are documentary conformance input; this initial slice does not claim final field-level completeness of every operation in all 18 families. Ticket close/reopen, pagination/export and secondary actions require additional vectors against the complete canonical operation catalog during integration.
 
 [Documentary validation](../evidence/stream-5/EXAMPLE_VALIDATION.md)
+
+W3 canonical alignment uses Stream 3 f771fb40b98c79b986659e4ef2fff26c29bc6081. [All 94 operation conformance fixtures](CANONICAL_CONFORMANCE.json) use pinned canonical schema refs. [Exact remaining gaps](../evidence/stream-5/EXAMPLE_GAPS.csv). Eleven primary X DTOs are canonical; X-11 remains internal restore. Preliminary candidate schemas are retained as labelled history.

@@ -1,25 +1,25 @@
 {
   "scenarioId": "X-09",
   "title": "Rule causal cycle and quotas",
-  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
   "runtimeStatus": "NOT_RUN",
   "timestampUtc": "2026-11-28T16:00:00Z",
   "timestampMeaning": "synthetic scenario clock, not execution time",
   "uiAction": "Rule causal cycle and quotas",
   "request": {
-    "operationId": "CR-18.evaluateRule.v1",
-    "requestId": "request_X-09",
-    "idempotencyKey": "idem_X-09",
-    "expectedVersion": 1,
-    "tenantSelector": "tenant_demo",
-    "resourceSelector": "resource_demo",
-    "payload": {
-      "ruleId": "rule_demo",
-      "ruleVersion": 1,
-      "causalRootId": "root_demo",
-      "mode": "RUNTIME",
-      "inputEventId": "event_demo"
-    }
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "rule_id": "demo_rule_id",
+      "rule_version": 1,
+      "event_id": "demo_event_id",
+      "causal_root_id": "demo_causal_root_id",
+      "mode": "EXECUTE"
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
   },
   "trustedContext": {
     "actorId": "subject_demo",
@@ -48,12 +48,14 @@
     "occurredAt": "2026-11-28T16:00:00Z"
   },
   "expectedResult": {
-    "requestId": "request_X-09",
-    "status": "ACCEPTED",
-    "aggregateVersion": 2,
-    "operationState": "NOT_REQUIRED",
-    "eventType": "RuleEvaluationStopped",
-    "correlationId": "corr_X-09"
+    "request_id": "demo_request_id",
+    "result": {
+      "evaluation_id": "demo_evaluation_id",
+      "state": "MATCH",
+      "planned_action_count": 1,
+      "reason": "OK"
+    },
+    "correlation_id": "demo_correlation_id"
   },
   "afterAndReadModel": "A→B→A with new IDs blocked on rule/version path; concurrent quota CAS permits bounded allocation; kill switch blocks queued effects; own Telegram echo retains root or ambiguous echo stops",
   "semanticNegative": {
@@ -84,5 +86,59 @@
   "candidateDependencies": [
     "operation child ID and DTO owner Stream 3 confirmation",
     "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
-  ]
+  ],
+  "provisionalHistory": {
+    "request": {
+      "operationId": "CR-18.evaluateRule.v1",
+      "requestId": "request_X-09",
+      "idempotencyKey": "idem_X-09",
+      "expectedVersion": 1,
+      "tenantSelector": "tenant_demo",
+      "resourceSelector": "resource_demo",
+      "payload": {
+        "ruleId": "rule_demo",
+        "ruleVersion": 1,
+        "causalRootId": "root_demo",
+        "mode": "RUNTIME",
+        "inputEventId": "event_demo"
+      }
+    },
+    "expectedError": {
+      "requestId": "request_X-09",
+      "code": "RULE_RECURSION_BLOCKED",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-09"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-18.rule.evaluate.v1",
+  "canonicalSchemas": {
+    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "request": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "rule_id": "demo_rule_id",
+        "rule_version": 1,
+        "event_id": "demo_event_id",
+        "causal_root_id": "demo_causal_root_id",
+        "mode": "PREVIEW"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "precondition": "actor lacks system.rule.evaluate",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  }
 }

@@ -4,3 +4,6 @@ process_id,scope,status,artifact,completion_basis
 /root/d2_trace,D2-S5 trace,CANDIDATE_COMPLETE,REQUIREMENTS_TRACEABILITY.csv,child final report
 /root/d2_examples,D2-S5 examples,CANDIDATE_COMPLETE,examples/,child final report
 /root,D2-S5 evidence and publication,INITIAL_SLICE_COMPLETE,evidence/stream-5/,Git commit and remote ref
+/root/d2_levels,W3 feature140 reconciliation,COMPLETED_WITH_GAPS,evidence/stream-5/FEATURE_LEVEL_COVERAGE.csv,child report
+/root/d2_trace,W3 canonical catalog reconciliation,COMPLETED_WITH_GAPS,evidence/stream-5/OPERATION_GAPS.csv,child report
+/root/d2_examples,W3 canonical schemas,COMPLETED_WITH_GAPS,evidence/stream-5/EXAMPLE_GAPS.csv,child report

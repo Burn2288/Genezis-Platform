@@ -1,22 +1,21 @@
 {
   "scenarioId": "X-08",
   "title": "Profile and competing handle claims",
-  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
   "runtimeStatus": "NOT_RUN",
   "timestampUtc": "2026-11-28T16:00:00Z",
   "timestampMeaning": "synthetic scenario clock, not execution time",
   "uiAction": "Profile and competing handle claims",
   "request": {
-    "operationId": "CR-16.claimHandle.v1",
-    "requestId": "request_X-08",
-    "idempotencyKey": "idem_X-08",
-    "expectedVersion": 1,
-    "tenantSelector": "tenant_demo",
-    "resourceSelector": "resource_demo",
-    "payload": {
-      "normalizedHandle": "demo_name",
-      "normalizationVersion": 1
-    }
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "handle": "demo_handle"
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
   },
   "trustedContext": {
     "actorId": "subject_demo",
@@ -45,12 +44,12 @@
     "occurredAt": "2026-11-28T16:00:00Z"
   },
   "expectedResult": {
-    "requestId": "request_X-08",
-    "status": "ACCEPTED",
-    "aggregateVersion": 2,
-    "operationState": "NOT_REQUIRED",
-    "eventType": "HandleClaimed",
-    "correlationId": "corr_X-08"
+    "request_id": "demo_request_id",
+    "result": {
+      "availability": "AVAILABLE",
+      "reservation_generation": 1
+    },
+    "correlation_id": "demo_correlation_id"
   },
   "afterAndReadModel": "one claim wins; unpublish hides projection preserving reservation; release clears binding and enters cooldown; delete watermark blocks cache/replay; reissue new generation after approved review",
   "semanticNegative": {
@@ -77,5 +76,51 @@
   "candidateDependencies": [
     "operation child ID and DTO owner Stream 3 confirmation",
     "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
-  ]
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "handle": "demo_handle"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "expectedError": {
+      "requestId": "request_X-08",
+      "code": "HANDLE_UNAVAILABLE",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-08"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-16.handle.claim.v1",
+  "canonicalSchemas": {
+    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "request": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "handle": "demo_handle"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "precondition": "actor lacks handle.self",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  }
 }

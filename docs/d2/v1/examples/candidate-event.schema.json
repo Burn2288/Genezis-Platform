@@ -54,5 +54,6 @@
     "causationId",
     "occurredAt"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$comment": "HISTORICAL_PROVISIONAL_FIXTURE_SCHEMA; canonical request/result/error definitions are pinned S3 schemas. Retained for provenance, not authority."
 }

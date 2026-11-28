@@ -1,7 +1,7 @@
 {
   "scenarioId": "X-11",
   "title": "Restore after deletion and revocation",
-  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "specStatus": "INTERNAL_RESTORE_VECTOR_NO_CANONICAL_PUBLIC_COMMAND",
   "runtimeStatus": "NOT_RUN",
   "timestampUtc": "2026-11-28T16:00:00Z",
   "timestampMeaning": "synthetic scenario clock, not execution time",
@@ -79,5 +79,30 @@
   "candidateDependencies": [
     "operation child ID and DTO owner Stream 3 confirmation",
     "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
-  ]
+  ],
+  "provisionalHistory": {
+    "request": {
+      "operationId": "INTERNAL.restoreReconcile.v1",
+      "requestId": "request_X-11",
+      "idempotencyKey": "idem_X-11",
+      "expectedVersion": 1,
+      "tenantSelector": "tenant_demo",
+      "resourceSelector": "resource_demo",
+      "payload": {
+        "restoreId": "restore_demo",
+        "deletionWatermark": 7,
+        "revocationWatermark": 9,
+        "bindingEpoch": 4,
+        "ruleWatermark": 5
+      }
+    },
+    "expectedError": {
+      "requestId": "request_X-11",
+      "code": "WATERMARK_UNAVAILABLE",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-11"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  }
 }
