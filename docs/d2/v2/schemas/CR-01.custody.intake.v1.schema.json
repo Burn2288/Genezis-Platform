@@ -1,0 +1,587 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CR-01.custody.intake.v1.schema.json",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "TENANT"
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "kind",
+            "tenant_id"
+          ],
+          "additionalProperties": false
+        },
+        "input": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "intent_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "control_evidence_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "expected_binding_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[\\u0000-\\u007f]+$",
+                  "writeOnly": true
+                },
+                "purpose": {
+                  "const": "STAGE"
+                },
+                "binding_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expected_credential_epoch": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "resource_id",
+                "intent_id",
+                "control_evidence_id",
+                "expected_binding_version",
+                "token",
+                "purpose",
+                "binding_id",
+                "expected_credential_epoch"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "intent_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "control_evidence_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "expected_binding_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "pattern": "^[\\u0000-\\u007f]+$",
+                  "writeOnly": true
+                },
+                "purpose": {
+                  "const": "ROTATE"
+                },
+                "binding_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "expected_credential_epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "resource_id",
+                "intent_id",
+                "control_evidence_id",
+                "expected_binding_version",
+                "token",
+                "purpose",
+                "binding_id",
+                "expected_credential_epoch"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "const": 1
+        },
+        "security_references": {
+          "type": "object",
+          "properties": {
+            "proof_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "approval_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "minItems": 1,
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "proof_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "request_id",
+        "scope",
+        "input",
+        "idempotency_key",
+        "expected_version",
+        "security_references"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "intake_request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "intake_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "custody_receipt_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "receipt_version": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "receipt_state": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ISSUED",
+                    "CONSUMED",
+                    "EXPIRED",
+                    "REVOKED"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "enum": [
+                "PENDING_VALIDATION",
+                "VERIFYING",
+                "VERIFIED",
+                "REJECTED",
+                "RETRYABLE_VALIDATION",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            },
+            "bot_identity": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "bot_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "username": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "bot_id",
+                    "username"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "credential_version": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "intake_request_id",
+            "intake_version",
+            "custody_receipt_id",
+            "receipt_version",
+            "receipt_state",
+            "state",
+            "bot_identity",
+            "credential_version",
+            "expires_at"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "VERIFIED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "custody_receipt_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "receipt_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "receipt_state": {
+                    "enum": [
+                      "ISSUED",
+                      "CONSUMED",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
+                  },
+                  "bot_identity": {
+                    "type": "object",
+                    "properties": {
+                      "bot_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "username": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "bot_id",
+                      "username"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "credential_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "result",
+        "correlation_id"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "INVALID_CONTEXT",
+            "NOT_FOUND",
+            "FORBIDDEN",
+            "VERSION_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "INVALID_STATE",
+            "EXPIRED",
+            "RATE_LIMITED",
+            "TEMPORARILY_UNAVAILABLE",
+            "STEP_UP_REQUIRED",
+            "STEP_UP_EXPIRED",
+            "APPROVAL_REQUIRED",
+            "JIT_REQUIRED",
+            "HANDLE_UNAVAILABLE",
+            "UNSUPPORTED_COMMAND_VERSION",
+            "UNKNOWN_COMMAND",
+            "REGISTRY_CONFLICT",
+            "RULE_INVALID",
+            "BUDGET_EXCEEDED",
+            "RULE_RECURSION_BLOCKED",
+            "RULE_DISABLED",
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED",
+            "CREDENTIAL_UNVERIFIED",
+            "CUSTODY_RECEIPT_EXPIRED",
+            "CUSTODY_RECEIPT_REVOKED",
+            "CUSTODY_RECEIPT_CONSUMED",
+            "CSRF_INVALID"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "sealed_handler_input": {
+      "type": "object",
+      "properties": {
+        "sealed_credential_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "credential_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "verified_bot_identity": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "bot_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "username": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "bot_id",
+                "username"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "STAGE",
+            "ROTATE"
+          ]
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/AuthorityScope"
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intent_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_binding_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_credential_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intake_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "intake_id",
+        "sealed_credential_ref",
+        "credential_version",
+        "verified_bot_identity",
+        "purpose",
+        "scope",
+        "resource_id",
+        "binding_id",
+        "intent_id",
+        "expected_binding_version",
+        "expected_credential_epoch"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

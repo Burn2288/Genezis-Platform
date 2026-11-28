@@ -1,6 +1,6 @@
 # 11. Telegram adapter registry
 
-D2-S3-04. Candidate built on accepted D1 v2 cff2e1bce49084af8aed615217e292dd752ca9ed. Telegram transport is outside the Core transaction. All listed effects use the common Operation runner, current capability and binding epoch, independent sanctions and required StepUpProof. IDs in external DTOs select a resource; the adapter resolves tenant, bot and credential reference from the authoritative binding. No credentials enter browser requests, examples or audit.
+D2-S3-04. Candidate built on accepted D1 v2 cff2e1bce49084af8aed615217e292dd752ca9ed. Telegram transport is outside the Core transaction. All listed effects use the common Operation runner, current capability and binding epoch, independent sanctions and required StepUpProof. IDs in external DTOs select a resource; the adapter resolves tenant, bot and credential reference from the authoritative binding. Only CR-01.custody.intake.v1 accepts a write-only secret in its isolated SECRET_INTAKE body lane. Ordinary browser DTOs, examples, results and audit carry no credentials.
 
 ## Source baseline and evidence
 
@@ -84,3 +84,13 @@ Future verification includes guard appointment/client matrix, initial versus com
 ## R1 binding and admission integration
 
 The authoritative binding vocabulary is STAGED/ACTIVE/DEGRADED/DISABLED. Telegram removal/revocation is an external observation and a reason, not a separate stored binding state. Transfer re-stages the target configuration under a new epoch with a named transition; possible old effects stay UNKNOWN. First-owner enrollment uses the canonical bootstrap permit and proof path in §08/09. Telegram cannot issue that permit or prove platform ownership by bot token. Consumer application dedup and causally correlated provider updates use the durable records in §09/10. Initial spaces and migration never treat a missing Telegram observation as a positive membership claim.
+
+## CE-R1-16 dynamic custody intake
+
+The canonical producer is `CR-01.custody.intake.v1`, through `POST /v2/contracts/CR-01.custody.intake.v1` and manifest2 admission. `CR-01.custody.status.v1` reads the caller-scoped durable intake outcome without resubmitting the token. The SECRET_INTAKE boundary in §08 owns bounded raw-body parsing, no body logging, no Debug/echo, and server-created sealed references. Ordinary binding handlers accept only the issued custody receipt, never a client credential reference or token. Dynamic encrypted custody records and their restricted writer are specified in §09, separately from immutable deployment key files.
+
+TG-R01/getMe may validate the submitted token only inside the trusted custody adapter, outside SQL transactions. It proves bot identity and documented capabilities only. It neither proves resource ownership nor changes Telegram membership/settings/webhooks. Provider request URLs contain the credential internally and must never reach HTTP tracing, errors or provider-response persistence. The adapter returns only a classified failure or minimal verified bot identity. Failed, timed-out or ambiguous getMe produces no consumable receipt and leaves the current binding/credential unchanged. It is not an external membership UNKNOWN.
+
+Stage and rotation recheck current authority, control evidence, issuer and credential epochs and consume the exact purpose-bound receipt by CAS in the binding transaction. Rotation of local custody revokes prior local resolution and fences queued work. It does not assert remote token invalidation. Any possibly sent Telegram mutation remains independently UNKNOWN in its Operation ledger. Intake publication, safe status and orphan/expiry cleanup follow §09/10 and do not dispatch Telegram mutations.
+
+Integration baseline is S2 `2a81dbc0646182ad1cc8b0e25cb61e8d1942b041` CE_R1_16_CUSTODY_INTAKE and fresh S4 `6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae` BYOB/crypto/build contracts. S4 must reconcile its proposed adapter routes and separate payload-DB topology with this selected SECRET_INTAKE protocol. Exact differences are recorded in CE_R1_16_STAGE_A.md. This is a documentation protocol, with provider/runtime validation still NOT_RUN.

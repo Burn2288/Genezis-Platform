@@ -1,0 +1,168 @@
+{
+  "scope": "CE-R1-16 stage A delta only",
+  "base_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "created_at": "2026-11-28T21:06:26.074461+00:00",
+  "destination": "docs/d2-r1-stream-3",
+  "s2_source": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+  "s4_source": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "authority": "Chief accepted canonical custody intake/status under owner delegation; selected single-PG payload topology is S3 design, S4 reconciliation OPEN",
+  "review_limit": "Author/reviewer model read and bounded credential scan; no full fixtures/runtime/overall PASS; stage B pending",
+  "self_excluded": "docs/d2/v2/evidence/streams/stream-3/CE_R1_16_STAGE_A_MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "bytes": 42681,
+      "sha256": "0d312d51c057a04ab9a5832c4d5718220555da9a23c50bff3174ffcd4c751981"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "bytes": 153545,
+      "sha256": "d75751e57df2615654cb33f1a8541f22c0326be6e23cec5bc69ebb79ae2b9691"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "bytes": 30009,
+      "sha256": "edd9a2d0aef47a8e67f020ad9fe0289c214de33e5799dbc55e7bcd6fb0d8577a"
+    },
+    {
+      "path": "docs/d2/v2/11_TELEGRAM_REGISTRY.md",
+      "bytes": 20266,
+      "sha256": "bce73ed546149d68d6c04228e8ca9c97408234e8129a19fa2e98ab46df69e871"
+    },
+    {
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "bytes": 30777,
+      "sha256": "eaab463c75baaf44685bac6ce348eb73bd082ec391da8988164301e629ed1274"
+    },
+    {
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "bytes": 942024,
+      "sha256": "7ff11df407b90e84a36659872e8c886660274e9d124db1aa9352ec87a8fa91da"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "bytes": 342634,
+      "sha256": "18a4fc745593762229d12eff2a7126155d916257f6906358e9edeb800c1087f6"
+    },
+    {
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "bytes": 1288578,
+      "sha256": "1ccfd7f1e304e789973a7be707d025ddb2035894025bdba88215f9cae0ce9b55"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 722473,
+      "sha256": "87f874a1b4bcf5c4829c534fdbc442dd608a9fe61321b5de11179c7b91193f1b"
+    },
+    {
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "bytes": 64272,
+      "sha256": "f42258fcee1263be6e54e32a27c9bd439dd7d75f6742cbcf24942b9a68273f27"
+    },
+    {
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "bytes": 17713,
+      "sha256": "f3b9b3e032aadfc74281bbfa4a5c5997b275d1f96a656d9882e37f5c488370f6"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "bytes": 207171,
+      "sha256": "1dfbf729d15581f3f858cf0fee0640a857924cca6a905ca8581c5b42953e0866"
+    },
+    {
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "bytes": 51398,
+      "sha256": "35977eda0a3dbe9b3940b1ff5d6dcaebc7a9f9883e2fc12026966a377c8ea6f0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/CE_R1_16_STAGE_A.md",
+      "bytes": 5315,
+      "sha256": "b04f465ce04a31ed4bdcd446902bb149c1599eaacf391e442199b460fd0cecee"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/CE_R1_16_STAGE_A_CHECKS.json",
+      "bytes": 767,
+      "sha256": "e474c476d346c8489d722aca12788eea31172a27be8f0f7d0fd93a4c440b2e1b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/CE_R1_16_STAGE_A_REVIEW.md",
+      "bytes": 5671,
+      "sha256": "066f6142fa14ba202b6868d7ebad531e87a6812734b7d4fe591c5f14c1b2fbe1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PACKAGE_CLOSURE.md",
+      "bytes": 3510,
+      "sha256": "73447c58698648ea2b7aaf27d3527b3cafc23e6d562bb92063335c2faac810ff"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_ce16_stage_a.py",
+      "bytes": 5567,
+      "sha256": "6de2467334a06abfb4df83b423ba7f73f6701c3f62cbd46dfd0509679619101b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.binding.rotate.v1.schema.json",
+      "bytes": 6128,
+      "sha256": "cfc98f7df1884855e7d79037816283fb260c11f55285b7adefb2aa33e89a63fd"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.binding.stage.v1.schema.json",
+      "bytes": 6129,
+      "sha256": "992be5d57facacdaff3ad9f340994a86a0e8aa8afea1cc93dc0ef92404be633c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.custody.intake.v1.schema.json",
+      "bytes": 15873,
+      "sha256": "9bd59a1a153b69bef357f78a5ae72f16441ad871e2330cd374c114203a5d3a36"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.custody.status.v1.schema.json",
+      "bytes": 9641,
+      "sha256": "503b10f64ee8ea059353d68a21f75214b7e51fde3c2f78674bb64fd5b07afca1"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "bytes": 59178,
+      "sha256": "ed43dc71b9cb0e0398805b8980ef9ca5526c9dbfd7582d6b0399548ec0e84a64"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "bytes": 16873,
+      "sha256": "5bc50d819af96b24c538358179b68d5c54484a3ebf77050889655968efdeaaac"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "bytes": 39018,
+      "sha256": "9a476985cacd932870872a16d6d60641f52f5c23f7c673121c9e4fe13e7f5387"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "bytes": 46174,
+      "sha256": "81656e514025054ea8fc2ca0899d1d76fd1db7c9027c3058ffeacf6ff8eed58c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/custody_intake.entity.schema.json",
+      "bytes": 5636,
+      "sha256": "4e9a2e56b6bf2ca15c183e00cc5bf0463d69fb9ef2669793e658195a5174d21d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/custody_nonce_counter.entity.schema.json",
+      "bytes": 1005,
+      "sha256": "67706213e4331215920679910459f2835de6418d6d850feaaa6c916f5fc3c468"
+    },
+    {
+      "path": "docs/d2/v2/schemas/custody_receipt.entity.schema.json",
+      "bytes": 2878,
+      "sha256": "02f04e6c0fd25bd6a55cade1aabf9aa2c0623406d15aef18bd6863b320d3e8d4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
+      "bytes": 3819,
+      "sha256": "316093b39b91ced699fcc440535aef3415503206179e8bfe71cddb0104078990"
+    },
+    {
+      "path": "docs/d2/v2/schemas/sealed_credential.entity.schema.json",
+      "bytes": 3527,
+      "sha256": "b0857012e33583797580e2ab9f28e58762b2090659b4af80be3ad06161aae077"
+    }
+  ]
+}

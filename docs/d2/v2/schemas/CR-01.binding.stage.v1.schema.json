@@ -36,26 +36,20 @@
         "input": {
           "type": "object",
           "properties": {
-            "bot_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "secret_receipt_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
             "resource_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "custody_receipt_id": {
               "type": "string",
               "minLength": 1,
               "maxLength": 128
             }
           },
           "required": [
-            "bot_id",
-            "secret_receipt_id",
-            "resource_id"
+            "resource_id",
+            "custody_receipt_id"
           ],
           "additionalProperties": false
         },

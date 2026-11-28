@@ -41,7 +41,7 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "secret_receipt_id": {
+            "custody_receipt_id": {
               "type": "string",
               "minLength": 1,
               "maxLength": 128
@@ -49,7 +49,7 @@
           },
           "required": [
             "binding_id",
-            "secret_receipt_id"
+            "custody_receipt_id"
           ],
           "additionalProperties": false
         },

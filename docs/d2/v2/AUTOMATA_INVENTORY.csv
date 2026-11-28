@@ -216,3 +216,7 @@ CR-01.initial_spaces.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: sco
 CR-06.migration.cancel.v1,OPERATION,Migration,,ST-136,,server auth/scope and exact child contract
 CR-06.migration.finish.v1,OPERATION,Migration,,ST-135,,server auth/scope and exact child contract
 CR-06.migration.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+custody_intake,ENTITY,CustodyIntake,PENDING_VALIDATION|VERIFYING|VERIFIED|REJECTED|RETRYABLE_VALIDATION|EXPIRED|REVOKED,ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235,,custody owner port; exact fenced transaction
+sealed_credential,ENTITY,SealedCredential,PENDING_VALIDATION|STAGED|ACTIVE|REVOKED|EXPIRED,ST-236;ST-237;ST-238;ST-239;ST-240;ST-241;ST-242,,custody owner port; exact fenced transaction
+custody_receipt,ENTITY,CustodyReceipt,ISSUED|CONSUMED|EXPIRED|REVOKED,ST-243;ST-244;ST-245;ST-246;ST-247,,custody owner port; exact fenced transaction
+custody_nonce_counter,ENTITY,NONE_COMPONENT,NONE,ST-229;ST-236,local projection of external CUSTODY-LEDGER-1 reservation recorded in T0; no independent allocation or lifecycle,external KeyCustodian nonce/key/store-generation authority; local projection only
