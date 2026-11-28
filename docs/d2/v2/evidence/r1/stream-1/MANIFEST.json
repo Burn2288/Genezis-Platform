@@ -246,6 +246,11 @@
       "sha256": "571f9b67f6f29fb0570a9cfa6db886f75d9d8a5721702f230de76fa0a15d3d37"
     },
     {
+      "path": "docs/d2/v2/evidence/r1/stream-1/OP_FIRST_LOGIN_CLEANROOM.md",
+      "bytes": 5577,
+      "sha256": "82d66f022b9535fa075b9207c2b3ac4c5c57782647cf588ce235292411d0a661"
+    },
+    {
       "path": "docs/d2/v2/evidence/r1/stream-1/PENDING_LINKS.json",
       "bytes": 1868,
       "sha256": "afff67c3719426ed8d7d06df18344dc240f73b7a491a50a953a25a03f4c5c147"
@@ -257,5 +262,5 @@
     }
   ],
   "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
-  "publication_review": "Reviewed synthetic normative payload, no credential/personal data; public Burn2288/Genezis-Platform docs/d2-r1-stream-1"
+  "publication_review": "Bounded anonymous documentary counterexample reviewed; no real credentials/person data; destination Burn2288/Genezis-Platform docs/d2-r1-stream-1"
 }

@@ -2246,6 +2246,1182 @@
       "authority": "RELEASE_TRUST.md exact immutable trusted registry, signature, deployment/channel scopes and current revoke/expiry",
       "cas": "immutable signed body; InstallationPermitConsumption binds accepted input digests and replay tuple",
       "retention": "retained approved release and consumed installation provenance through deployment/backup/unresolved audit horizon; expired input never authorizes new writes"
+    },
+    {
+      "record": "PrepareCase",
+      "table": "custody_prepare_case independent custody DB",
+      "scope": "tenant/actor/audience/resource trusted service context",
+      "schema": "schemas/operational-records.schema.json#/$defs/PrepareCase",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "PrepareCase"
+          },
+          "required": true
+        },
+        {
+          "name": "prepare_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "tenant_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "actor_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "audience",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "type": {
+            "enum": [
+              "STAGE",
+              "ROTATE"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "intent_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "proof_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "payload_mac",
+          "type": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "mac_key_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "resource_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "expected_binding_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "expected_credential_epoch",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        },
+        {
+          "name": "session_epoch",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "binding_epoch",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "privacy_epoch",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "authorization_revision",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "service_policy_revision",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "candidate_intake_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "candidate_credential_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "credential_version",
+          "type": {
+            "const": 1
+          },
+          "required": true
+        },
+        {
+          "name": "payload_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "reservation_ref",
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "seal_ref",
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": {
+            "enum": [
+              "PREPARED",
+              "RESERVED",
+              "SEALED",
+              "PUBLISHED",
+              "QUARANTINED",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "source_request",
+          "type": {
+            "type": "object",
+            "properties": {
+              "protocol_id": {
+                "const": "custody.prepare.admit.v1"
+              },
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "context": {
+                "type": "object",
+                "properties": {
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "audience": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "session_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "binding_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "privacy_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "authorization_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "control_evidence_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "control_evidence_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "service_policy_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "service_assertion_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "tenant_id",
+                  "actor_id",
+                  "audience",
+                  "session_epoch",
+                  "binding_epoch",
+                  "privacy_epoch",
+                  "authorization_revision",
+                  "control_evidence_id",
+                  "control_evidence_revision",
+                  "service_policy_revision",
+                  "service_assertion_ref"
+                ],
+                "additionalProperties": false
+              },
+              "purpose": {
+                "enum": [
+                  "STAGE",
+                  "ROTATE"
+                ]
+              },
+              "intent_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "proof_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "proof_expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "payload_mac": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "mac_key_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "binding_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expected_binding_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "expected_credential_epoch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "idempotency_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "protocol_id",
+              "request_id",
+              "context",
+              "purpose",
+              "intent_id",
+              "proof_id",
+              "proof_expires_at",
+              "payload_mac",
+              "mac_key_version",
+              "resource_id",
+              "binding_id",
+              "expected_binding_version",
+              "expected_credential_epoch",
+              "idempotency_key"
+            ],
+            "additionalProperties": false
+          },
+          "required": true
+        },
+        {
+          "name": "signed_result",
+          "type": {
+            "type": "object",
+            "properties": {
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "case": {
+                "type": "object",
+                "properties": {
+                  "prepare_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "audience": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "purpose": {
+                    "enum": [
+                      "STAGE",
+                      "ROTATE"
+                    ]
+                  },
+                  "intent_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "proof_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "payload_mac": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "mac_key_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "expected_binding_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "expected_credential_epoch": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "session_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "binding_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "privacy_epoch": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "authorization_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "service_policy_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "candidate_intake_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "candidate_credential_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "credential_version": {
+                    "const": 1
+                  },
+                  "payload_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "reservation_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "seal_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "PREPARED",
+                      "RESERVED",
+                      "SEALED",
+                      "PUBLISHED",
+                      "QUARANTINED",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
+                  },
+                  "issued_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                },
+                "required": [
+                  "prepare_ref",
+                  "version",
+                  "tenant_id",
+                  "actor_id",
+                  "audience",
+                  "purpose",
+                  "intent_id",
+                  "proof_id",
+                  "payload_mac",
+                  "mac_key_version",
+                  "resource_id",
+                  "expected_binding_version",
+                  "expected_credential_epoch",
+                  "session_epoch",
+                  "binding_epoch",
+                  "privacy_epoch",
+                  "authorization_revision",
+                  "service_policy_revision",
+                  "candidate_intake_id",
+                  "candidate_credential_id",
+                  "credential_version",
+                  "payload_id",
+                  "reservation_ref",
+                  "seal_ref",
+                  "state",
+                  "issued_at",
+                  "expires_at"
+                ],
+                "additionalProperties": false
+              },
+              "signature": {
+                "type": "object",
+                "properties": {
+                  "issuer_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "key_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "key_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "algorithm": {
+                    "const": "Ed25519"
+                  },
+                  "signed_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "valid_until": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{86}$"
+                  }
+                },
+                "required": [
+                  "issuer_id",
+                  "key_id",
+                  "key_version",
+                  "algorithm",
+                  "signed_at",
+                  "valid_until",
+                  "signature"
+                ],
+                "additionalProperties": false
+              },
+              "correlation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "request_id",
+              "case",
+              "signature",
+              "correlation_id"
+            ],
+            "additionalProperties": false
+          },
+          "required": true
+        },
+        {
+          "name": "local_receipt_ref",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "prepare_ref"
+      ],
+      "unique_keys": [
+        [
+          "proof_id"
+        ],
+        [
+          "tenant_id",
+          "actor_id",
+          "audience",
+          "purpose",
+          "intent_id"
+        ],
+        [
+          "candidate_intake_id"
+        ],
+        [
+          "candidate_credential_id"
+        ],
+        [
+          "payload_id"
+        ]
+      ],
+      "writer": "KeyCustodian prepare port",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "serializable prepare quota+case insert",
+        "prepare CAS state+signed result"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "37d and unresolved references; quota evidence>=60s",
+      "restore": "independent current case/head, never application restore; terminal no reopen",
+      "source_protocol": "custody.prepare.admit.v1;custody.prepare.status.v1"
+    },
+    {
+      "record": "PreparePhase",
+      "table": "custody_prepare_phase independent custody DB",
+      "scope": "parent PrepareCase",
+      "schema": "schemas/operational-records.schema.json#/$defs/PreparePhase",
+      "fields": [
+        {
+          "name": "record_type",
+          "type": {
+            "const": "PreparePhase"
+          },
+          "required": true
+        },
+        {
+          "name": "phase_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "prepare_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": {
+            "const": "VERIFIED_RESEAL"
+          },
+          "required": true
+        },
+        {
+          "name": "credential_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "credential_version",
+          "type": {
+            "const": 2
+          },
+          "required": true
+        },
+        {
+          "name": "payload_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "bot_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "local_mutation_receipt_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "verification_attestation_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "source_case_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "authority_digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": {
+            "enum": [
+              "PREPARED",
+              "RESERVED",
+              "SEALED",
+              "PUBLISHED",
+              "QUARANTINED",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "reservation_ref",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "seal_ref",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "publication_ref",
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "phase_ref"
+      ],
+      "unique_keys": [
+        [
+          "prepare_ref",
+          "kind"
+        ],
+        [
+          "payload_id"
+        ]
+      ],
+      "writer": "KeyCustodian verified prepare port",
+      "module_owner": "MOD03",
+      "transaction_set": [
+        "verified attestation+parent+one phase CAS",
+        "phase reserve/seal/publish CAS"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "37d and key/backup/unresolved horizon",
+      "restore": "independent phase/head current; ambiguity terminal",
+      "source_protocol": "custody.prepare.verified.admit.v1 S4-specified; S3 literal caller binding pending"
+    },
+    {
+      "record": "GetMeVerificationAttestation",
+      "table": "custody_verification_attestation external independent custody DB",
+      "schema": "schemas/operational-records.schema.json#/$defs/GetMeVerificationAttestation",
+      "writer": "MOD03_GETME_VERIFIER via custody.verification.record.v1",
+      "primary_key": "attestation_ref",
+      "fields": [
+        {
+          "name": "attestation_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "producer",
+          "type": {
+            "const": "MOD03_GETME_VERIFIER"
+          },
+          "required": true
+        },
+        {
+          "name": "prepare_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "credential_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "credential_version",
+          "type": {
+            "const": 1
+          },
+          "required": true
+        },
+        {
+          "name": "payload_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "external_reservation_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "local_mutation_receipt_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "verified_bot_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "context",
+          "type": {
+            "type": "object",
+            "properties": {
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "actor_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "audience": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "session_epoch": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "binding_epoch": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "privacy_epoch": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "authorization_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "control_evidence_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "control_evidence_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "service_policy_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "service_assertion_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "tenant_id",
+              "actor_id",
+              "audience",
+              "session_epoch",
+              "binding_epoch",
+              "privacy_epoch",
+              "authorization_revision",
+              "control_evidence_id",
+              "control_evidence_revision",
+              "service_policy_revision",
+              "service_assertion_ref"
+            ],
+            "additionalProperties": false
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "object",
+            "properties": {
+              "issuer_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "key_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "key_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "algorithm": {
+                "const": "Ed25519"
+              },
+              "signed_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "valid_until": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "signature": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{86}$"
+              }
+            },
+            "required": [
+              "issuer_id",
+              "key_id",
+              "key_version",
+              "algorithm",
+              "signed_at",
+              "valid_until",
+              "signature"
+            ],
+            "additionalProperties": false
+          },
+          "required": true
+        }
+      ],
+      "state_machine": "N/A_IMMUTABLE_VERIFIED_OBSERVATION",
+      "cas": "insert unique attestation_ref and canonical body digest; same digest replay only; no UPDATE",
+      "storage_codec": "strict canonical signed schema body jsonb max16KiB plus identical attestation_ref/issued_at/expires_at columns and body_sha256; OPERATIONAL_STORAGE DDL",
+      "authority": "trusted current verifier service assertion; parent/proof/context validated independently; no direct encryption or tenant privilege",
+      "retention": "37d plus unresolved/reference horizon; expired signature cannot authorize use",
+      "integration_status": "S3_PRODUCER_CALLER_PENDING"
     }
   ],
   "external_mappings": [

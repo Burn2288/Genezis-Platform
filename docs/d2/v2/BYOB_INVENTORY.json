@@ -1,6 +1,6 @@
 {
-  "status": "CANONICAL_STAGE_A_PENDING_STAGE_B_VALIDATION",
-  "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b",
+  "status": "STAGE_B_STRUCTURAL_MAPPING_WITH_RETENTION_LITERAL_GAP",
+  "source_sha": "3bced1b",
   "topology": "ONE_POSTGRESQL_RESTRICTED_CUSTODY_SCHEMA_PLUS_EXTERNAL_JOURNAL",
   "supersession": {
     "CustodyIntakeAdmission": "custody_intake",
@@ -50,8 +50,8 @@
       "writer_schema": "schemas/IP-custody-intake.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical §09",
-      "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
+      "transaction": "T0/T1 canonical \u00a709",
+      "source_sha": "3bced1b"
     },
     {
       "name": "sealed_credential",
@@ -86,8 +86,8 @@
       "writer_schema": "schemas/IP-sealed-credential.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical §09",
-      "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
+      "transaction": "T0/T1 canonical \u00a709",
+      "source_sha": "3bced1b"
     },
     {
       "name": "custody_receipt",
@@ -118,8 +118,8 @@
       "writer_schema": "schemas/IP-custody-receipt.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical §09",
-      "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
+      "transaction": "T0/T1 canonical \u00a709",
+      "source_sha": "3bced1b"
     },
     {
       "name": "custody_nonce_counter",
@@ -136,8 +136,8 @@
       "writer_schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json",
       "primary_key": "id",
       "store": "same PostgreSQL restricted custody schema",
-      "transaction": "T0/T1 canonical §09",
-      "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b"
+      "transaction": "T0/T1 canonical \u00a709",
+      "source_sha": "3bced1b"
     }
   ],
   "custody_candidate_retention": {
@@ -153,5 +153,21 @@
     "encrypted_backup_days": 30,
     "restore": "current denial before any use; no resurrection",
     "external_journal": "independent key/ciphertext/backup/unresolved horizon"
+  },
+  "retention": {
+    "unused_payload_deadline_seconds": 300,
+    "collector_interval_seconds": 60,
+    "healthy_purge_objective_seconds": 360,
+    "tombstone_days": 37,
+    "backup_days": 30,
+    "s3_literal_gap": "3bced1b still24h"
+  },
+  "external_prepare": {
+    "port": "custody.prepare.admit.v1",
+    "owner": "operational custodian SERVICE_POLICY",
+    "schema_owner": "S4 ops",
+    "stable_identity": "PrepareCase assigns intake/credential/payload IDs before ReserveNonce",
+    "proof": "current intent bound server proof, subject/resource quotas and signed head",
+    "no_plaintext": "keyedMAC only"
   }
 }
