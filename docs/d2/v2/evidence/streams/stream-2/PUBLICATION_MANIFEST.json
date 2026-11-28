@@ -1,0 +1,44 @@
+{
+  "destination": "Burn2288/Genezis-Platform docs/d2-r1-stream-2",
+  "reviewer": "/root",
+  "authority": "OWNER_DELEGATION ea3167e7b4751532341fb3df81c72e1861ae2130 + chief engineer task",
+  "self_excluded": true,
+  "scope": "manual specification and synthetic examples; no real credentials/person data observed; pattern scan limited",
+  "files": [
+    {
+      "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
+      "bytes": 29710,
+      "sha256": "f56a219ff8a763074315f698b853ce15b613f30d85658a33f363bd18c0651a63"
+    },
+    {
+      "path": "docs/d2/v2/SCREEN_CATALOG.csv",
+      "bytes": 5087,
+      "sha256": "29840776c52f74214e8b2a74b71217837301d15490e76bb8bdbadee65fad9219"
+    },
+    {
+      "path": "docs/d2/v2/05_UX.md",
+      "bytes": 8030,
+      "sha256": "aca9a352f9faf1e3de6d74e3276ed0346a30bf7b54c529af52d91d602de9dbaa"
+    },
+    {
+      "path": "docs/d2/v2/UX_ACTIONS.csv",
+      "bytes": 358890,
+      "sha256": "f4455561ec8929ff7b51f1fe4769f402f51b6585fb84822a8348189b04570825"
+    },
+    {
+      "path": "docs/d2/v2/06_ONBOARDING.md",
+      "bytes": 62338,
+      "sha256": "2bd5e1c52d46719b1492dd6e782c1bc5f6c083b41abaa28a3f81f4f65b8ca912"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CLOSURE.md",
+      "bytes": 2249,
+      "sha256": "4e1edf53ce477be082d8cfc885a5466a54eaa12261b85919947aa9513517a23b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
+      "bytes": 3199,
+      "sha256": "99c70098a53970f9e22bc4227b58adf5846a9e5f2ef0037e324f553dd4948d26"
+    }
+  ]
+}

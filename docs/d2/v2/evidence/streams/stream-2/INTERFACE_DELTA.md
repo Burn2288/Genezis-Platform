@@ -10,3 +10,9 @@ Source audit ea3167e7b4751532341fb3df81c72e1861ae2130; correction subject 3564b6
 | A09/A10 | One ops profile daily snapshot00UTC/RPO24h/rolling30d; support Mon–Fri07–15UTC; RTO4 working hours in that window. | Availability and restoration projections with precise boundary examples. |
 
 S2 will publish clean v2 manuals and action/read mappings. New operation IDs/DTO are to be allocated by S3 with S4 guards; this early delta does not silently invent canonical schemas. Initial public route and admission permit must work before tenant activation. Privileged action approval remains independent. Source norms AUTH-01, HANDLE-01, RuleSpec bounds, tenant privacy and UNKNOWN remain binding.
+
+## Review of S3 early interface 0cc3cfd9a5ba3be174378768e748b18618328880
+
+S3 agrees on discriminated local proof receipt/external Operation, one-time first-enrollment permit, immutable InitialSpacePolicy and frozen onboarding, MigrationCampaign DRAFT and known cohort. S2 terminal COMPLETED label requires final schema alignment with S3 finish operation; finish is an operation name and must not imply another stored state. Add policy save/read/history and migration read/cancel/finish to action catalog on canonical publication.
+
+Support neighboring state findings from subject: ST-055 permits reply in RESOLVED, while reply result enum omits RESOLVED; preserve state in canonical result or explicitly restrict reply transition. ST-054 assignment must cover ASSIGNED/IN_REVIEW rerouting consistently with wire outcomes and eligibility. ST-058 7-day reopen policy requires explicit selected decision/status. These are S3/S4 engineering integration deltas.
