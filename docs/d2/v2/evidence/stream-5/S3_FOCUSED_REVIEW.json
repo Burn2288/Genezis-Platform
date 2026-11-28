@@ -1,0 +1,307 @@
+{
+  "subject_commit": "a59c7f980ec550147647bdef509dbd779c8259a9",
+  "scope": "DOCUMENTARY_SCHEMA_REVIEW_NO_RUNTIME",
+  "reviewer": "/root/d2_acceptance",
+  "checked_at_utc": "2026-11-28T20:11:09+00:00",
+  "finite_timestamp_checker": "Gregorian UTC-Z supplied fixtures; not full leap-second RFC3339 certification",
+  "checks": [
+    {
+      "case_id": "A01-FIRST-FACTOR-PERMIT",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A01-ADDITIONAL",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A01-RECOVERY",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A01-MISSING-PERMIT",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "{'kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+      ]
+    },
+    {
+      "case_id": "A01-ENROLLMENT-ISSUED",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A01-ENROLLMENT-VERIFIED",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A03-NO-COMPLETED-ALIAS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'COMPLETED' is not one of ['ISSUED', 'VERIFIED', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "case_id": "A02-LOCAL_MUTATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A02-XOR-LOCAL_MUTATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'operation_wrong' is not of type 'null'"
+      ]
+    },
+    {
+      "case_id": "A02-EXTERNAL_OPERATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A02-XOR-EXTERNAL_OPERATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'receipt_wrong' is not of type 'null'"
+      ]
+    },
+    {
+      "case_id": "A03-NO-INVALID",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "case_id": "A04-privacy_watermark-TENANT",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_watermark-TENANT",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'other_owner' is not of type 'null'"
+      ]
+    },
+    {
+      "case_id": "A04-privacy_watermark-GLOBAL_OWNER",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_watermark-GLOBAL_OWNER",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'other_tenant' is not of type 'null'"
+      ]
+    },
+    {
+      "case_id": "A04-privacy_store_ack-TENANT",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_store_ack-TENANT",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'other_owner' is not of type 'null'"
+      ]
+    },
+    {
+      "case_id": "A04-privacy_store_ack-GLOBAL_OWNER",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_store_ack-GLOBAL_OWNER",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "expected": false,
+      "actual": false,
+      "matches": true,
+      "errors": [
+        "'other_tenant' is not of type 'null'"
+      ]
+    },
+    {
+      "case_id": "STORAGE-consumer_application",
+      "schema": "schemas/consumer_application.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-evaluation_reservation",
+      "schema": "schemas/evaluation_reservation.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-evaluation_plan",
+      "schema": "schemas/evaluation_plan.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-effect_plan_item",
+      "schema": "schemas/effect_plan_item.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-initial_space_policy",
+      "schema": "schemas/initial_space_policy.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-initial_space_item",
+      "schema": "schemas/initial_space_item.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-admission_space_grant",
+      "schema": "schemas/admission_space_grant.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-migration_plan",
+      "schema": "schemas/migration_plan.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-migration_cohort",
+      "schema": "schemas/migration_cohort.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-migration_progress",
+      "schema": "schemas/migration_progress.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-migration_checkpoint",
+      "schema": "schemas/migration_checkpoint.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-bootstrap_permit",
+      "schema": "schemas/bootstrap_permit.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-recovery_authorization",
+      "schema": "schemas/recovery_authorization.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    },
+    {
+      "case_id": "STORAGE-mutation_receipt",
+      "schema": "schemas/mutation_receipt.entity.schema.json",
+      "expected": true,
+      "actual": true,
+      "matches": true,
+      "errors": []
+    }
+  ],
+  "mismatches": [],
+  "chief_parity": {
+    "PENDING_enrollment_valid": false,
+    "ISSUED_enrollment_valid": true,
+    "plan_input_intent_defined": false,
+    "start_input_intent_defined": false,
+    "start_preview_token_defined": false
+  }
+}

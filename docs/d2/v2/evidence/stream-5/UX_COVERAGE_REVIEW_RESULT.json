@@ -1,0 +1,1292 @@
+{
+  "scope": "DOCUMENTARY_UX_REFERENCE_JOIN_NOT_SOURCE_WRITER_STORAGE_CLOSURE",
+  "s2_commit": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+  "canonical_schema_source": "7acb11f7b73805eaa06f368495461db70f12c4cb:docs/d2/v2",
+  "exact_feature_set_equal": true,
+  "journey_rows": 105,
+  "ux_actions": 127,
+  "screens": 12,
+  "non_ui_journeys": [
+    "FC-OPS-BUDGET",
+    "FC-OPS-LAUNCH-GATES"
+  ],
+  "journey_refs_not_in_actual_UX_ACTIONS": [],
+  "request_result_comparisons": [
+    {
+      "operation_id": "CR-01.project.create.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.project.create.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.project.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.project.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.project.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.project.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.activate.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-01.binding.activate.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-01.binding.rotate.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.rotate.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.transfer.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.transfer.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-01.binding.disconnect.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.disconnect.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.refresh.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.refresh.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.session.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.spaces.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.spaces.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.onboarding.resume.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.onboarding.resume.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.publish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-04.form.publish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-05.source.submit.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-05.source.submit.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-05.source.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-05.source.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-05.analytics.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-05.analytics.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.access.cancel.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.access.cancel.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.access.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.access.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-07.request.override.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-07.request.override.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.grant.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.grant.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-08.grant.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.expire.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.expire.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-09.rule.draft.save.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-09.rule.preview.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.preview.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.publish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.publish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.rollback.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.rollback.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.disable.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.disable.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-09.rule.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.cancel.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.cancel.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.reconcile.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.reconcile.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.assign.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.assign.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.reply.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.reply.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-11.ticket.close.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.close.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.reopen.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.reopen.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.capability.invite.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.capability.invite.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.capability.accept.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.capability.accept.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-12.capability.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-12.capability.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-12.team.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.team.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.submission.delete.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.submission.delete.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.export.request.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.export.request.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.export.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.export.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.evaluate.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.evaluate.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.assurance.establish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.assurance.establish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.approve.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.approve.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.request.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.request.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.close.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.close.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.create.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.create.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.update.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.update.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.publish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.publish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.unpublish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.unpublish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.delete.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.delete.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.lookup.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-15.profile.lookup.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.availability.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.availability.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.release.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.release.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-17.registry.register.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-17.registry.register.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-17.registry.dispatch.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-17.registry.dispatch.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.settings.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.settings.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.preferences.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.preferences.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.preferences.update.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.preferences.update.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.entitlements.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.entitlements.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-04.form.preview.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.preview.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.onboarding.draft.save.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.onboarding.draft.save.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.plan.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.start.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.pause.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.pause.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.resume.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.resume.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.restriction.apply.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.restriction.apply.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.restriction.lift.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.restriction.lift.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.diagnostics.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.diagnostics.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.enroll.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.enroll.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.recovery.start.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.recovery.start.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.browser.start.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.browser.start.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.browser.complete.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.browser.complete.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.start_review.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.start_review.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.resolve.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.resolve.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.escalate.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.escalate.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.link_diagnostic.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.link_diagnostic.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.list_messages.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.list_messages.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.list_assignees.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.list_assignees.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.get_availability.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.ticket.get_availability.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.binding.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.interests.update.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.interests.update.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.interests.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-03.interests.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.versions.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-04.form.versions.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-08.grant.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.list.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-10.operation.list.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.appeal.review.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-11.appeal.review.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.correction.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-13.correction.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.accept.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.accept.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.enrollment.begin.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.enrollment.begin.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.assurance.approval.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.approval.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.decide.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.decide.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.revoke.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.revoke.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.recovery.decide.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.recovery.decide.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.reissue.review.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-16.handle.reissue.review.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.bootstrap.session.establish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-02.bootstrap.session.establish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.bootstrap.admit.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.bootstrap.admit.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-14.assurance.recovery.authorization.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-14.assurance.recovery.authorization.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.initial_spaces.publish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": false
+    },
+    {
+      "operation_id": "CR-01.initial_spaces.publish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.initial_spaces.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-01.initial_spaces.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.cancel.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.cancel.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.finish.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.finish.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.read.v1",
+      "kind": "request",
+      "equal_to_actual_canonical_definition": true
+    },
+    {
+      "operation_id": "CR-06.migration.read.v1",
+      "kind": "result",
+      "equal_to_actual_canonical_definition": true
+    }
+  ],
+  "equal_schema_definition_count": 231,
+  "different_schema_definition_count": 23,
+  "baseline_source_review_dispositions_preserved_as_history": "50reference-only/55correctiondependencies; names and UX vectors do not close them",
+  "final_dto_requirements_source": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041:docs/d2/v2/evidence/streams/stream-2/FINAL_DTO_REQUIREMENTS.md",
+  "migration_interface_direction": "plan mode PREVIEW/COMMIT; start ACTIVATE/AUTHORIZE_ENFORCEMENT. Requires actual S3 discriminators, durable campaign/read/state, tokens/guards; this review does not invent endpoint aliases.",
+  "runtime": "NOT_RUN"
+}

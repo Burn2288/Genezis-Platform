@@ -1,0 +1,72 @@
+{
+  "current_sources": [
+    "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  ],
+  "historical_cuts": [
+    {
+      "sources": [
+        "a59c7f980ec550147647bdef509dbd779c8259a9",
+        "4a3f42eeb02ed2b9d5af76179ec388c63b633e93"
+      ],
+      "classification": "HISTORICAL_NOT_CURRENT",
+      "counts": {
+        "calendar_controls": 7,
+        "meta_schemas": 285,
+        "ref_occurrences": 3281,
+        "public_operations": 127,
+        "schema_instance_checks": 6186,
+        "fresh_CAS_version_relations": 60,
+        "field_fixture_cases": 5251,
+        "field_property_projection_cases": 38,
+        "internal_procedures_with_vectors": 75,
+        "source_machine_bindings": 61,
+        "event_schemas_reviewed": 201,
+        "transitions_reviewed": 197,
+        "full_poststate_instance_checks": 206,
+        "public_transition_result_state_joins": 88,
+        "from_state_checks": 190,
+        "auth_transition_status_joins": 20,
+        "internal_field_joins_reviewed": 887
+      },
+      "failures": 21,
+      "gaps": 106,
+      "actual_generated_report_sha256": "f96b6c43ca2292efde1474357022704d60b22fed463af34c26f91ba1d9737857",
+      "checker_sha256": "2b877d208d9e98a8c02c64e853a6a2abc1070de6aca350630d803d44a6fe4ec0"
+    },
+    {
+      "sources": [
+        "07595d0ec7151a2a3a88334879e193da2c9c6ed4",
+        "4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534"
+      ],
+      "classification": "HISTORICAL_NOT_CURRENT",
+      "counts": {
+        "calendar_controls": 7,
+        "meta_schemas": 315,
+        "ref_occurrences": 3799,
+        "public_operations": 127,
+        "schema_instance_checks": 7600,
+        "fresh_CAS_version_relations": 60,
+        "field_fixture_cases": 6395,
+        "field_property_projection_cases": 43,
+        "internal_procedures_with_vectors": 88,
+        "published_full_state_instances": 218,
+        "published_full_state_instance_checks": 218,
+        "source_machine_bindings": 64,
+        "event_schemas_reviewed": 212,
+        "transitions_reviewed": 207,
+        "full_poststate_instance_checks": 218,
+        "public_transition_result_state_joins": 88,
+        "from_state_checks": 196,
+        "auth_transition_status_joins": 20,
+        "non_state_projection_markers": 2,
+        "internal_field_joins_reviewed": 1088
+      },
+      "failures": 9,
+      "gaps": 111,
+      "actual_generated_report_sha256": "88e44377dda2e5c622b4e3f6a41ffb2b99119fed7f1a2e79558ffcc8a5e97a41",
+      "checker_sha256": "14e52c9893169352608c69a77e0c0ddd26f6a4a4f2fde95dc48fcfe34a3dd16b"
+    }
+  ],
+  "runtime": "NOT_RUN"
+}

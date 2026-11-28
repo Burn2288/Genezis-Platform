@@ -1,115 +1,121 @@
 {
-  "reviewed_at_utc": "2026-11-28T20:03:14+00:00",
+  "reviewed_at_utc": "2026-11-28T21:25:07.247945+00:00",
   "reviewer": "/root/d2_examples",
-  "scope": "Exact early checker/examples package after last edit",
-  "content_review": "Reviewed scripts as document parsers and finite fixture comparisons only; no product imports/network handlers. JSON samples contain synthetic public-source demo/fixture records plus explicitly fictional correction records. Raw credentials, unpublished source payload and personal answers are absent. Pattern checks supplement manual object/provenance review; no universal secret-free guarantee inferred.",
+  "publication_status": "S5_CHANGES_REQUIRED; owned payload frozen for root publication",
+  "source_set": [
+    "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  ],
+  "source_manifest_sha256": "3abf1a383282a7cb68157d0efd504d2f766b9e7b6c4087c6496c0dae7a785b55",
+  "content_review": "Reviewed owned parsers, fixture generators, JSON/CSV/Markdown diagnostics and sample provenance. They are document-only, with no product imports, SQL execution, HTTP/provider calls, boot/build or authority/evaluator execution. Offline WebAuthn encoding/signing uses public-known fixed P256 test scalar1 and synthetic .invalid RP; no real credential/private-key payload is published. Custody token/ciphertext/signature/key references are visibly synthetic shape data, never real secrets or deployment evidence. Published owner Git source records plus synthetic controls only; no real people/answers/conversations or unpublished external payload introduced. Pattern scan supplements this finite content review and is not a universal secret-free guarantee.",
   "sensitive_replacements": [],
   "scan_findings": [],
+  "explicit_exclusions": [
+    "root-owned checks/check_stream5_structure.py",
+    "root-owned checks/compose_document_sources.py",
+    "trace-owned matrices/state/source findings",
+    "acceptance-owned narrative/review artifacts",
+    "this review file itself (no circular self-hash)"
+  ],
+  "counts": {
+    "owned_files": 63,
+    "owned_bytes": 16744445
+  },
   "files": [
     {
-      "path": "docs/d2/v2/examples/CORRECTION_SEMANTIC_CASES.json",
-      "bytes": 20105,
-      "sha256": "614feba2ed72be80b702f27218f6679c9d7349ef58699dc790be2e41fb53dfdb"
+      "path": "docs/d2/v2/evidence/stream-5/BASELINE_POSTSTATE_DIAGNOSTICS.json",
+      "bytes": 128004,
+      "sha256": "83d29faef42ae59be68620d4e9ba3a09bc91bb29194603573e041e180285a1ee"
     },
     {
-      "path": "docs/d2/v2/examples/X-04.json",
-      "bytes": 57321,
-      "sha256": "e72f5149c29328c1ddcba6d87554a0840515cc9c9cb53e3bee00e17c2ec93638"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-01_TO_X-12_MULTISTEP_CONTROLS.json",
-      "bytes": 831117,
-      "sha256": "684e72a54e068d6b1c2d795abe914209438909dfce408f3c8e10f0c716231d12"
-    },
-    {
-      "path": "docs/d2/v2/examples/BASELINE_FULL_POSTSTATE_CONTROLS.json",
-      "bytes": 56943,
-      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-01.json",
-      "bytes": 61393,
-      "sha256": "b10826babbaf0f9d28aec01abdaf50c86085d5d24115bda3e1249cd21fd17e48"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-11.json",
-      "bytes": 62048,
-      "sha256": "1fc0b0fc288e998685a2f9ed995e7c85d4bb87fda25bb73f264e64284687e3c1"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-02.json",
-      "bytes": 82608,
-      "sha256": "cb1dad337ece0e0ee25236436051d862faf4a925733625193b4031fadf59f1ee"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-12.json",
-      "bytes": 37946,
-      "sha256": "aea46440ccfad9d7790082a390286018bf6ce36bd93b86c1af050776f824bb53"
-    },
-    {
-      "path": "docs/d2/v2/examples/INDEX.md",
-      "bytes": 1376,
-      "sha256": "8eb989da1e17770c810ee432ef88cf5f2cb26a2886f10274596553b18851994f"
-    },
-    {
-      "path": "docs/d2/v2/examples/SEMANTIC_X_VECTORS.json",
-      "bytes": 90861,
-      "sha256": "147aa38b46a7334703851c5525c5dab22064681fe03f8854be33dec83e1ac6ed"
-    },
-    {
-      "path": "docs/d2/v2/examples/CORRECTION_VECTOR_INTERFACE.json",
-      "bytes": 4432,
-      "sha256": "061a4c26db11f5eb8f9f218c0d2b24668a253e58d279f2518224af0264d1ce1d"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-08.json",
-      "bytes": 88397,
-      "sha256": "eacc1cf27adac61ab082132fde2756d17b1517dbb19669b5b5331a2c57b57178"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-07.json",
-      "bytes": 78120,
-      "sha256": "f2b0ce19fc21f1e76100ab88ace338ed6b0d05fa9e278cfb90905b1763c14594"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-03.json",
-      "bytes": 91137,
-      "sha256": "43757a98ae28b16526cda873633f7c980fb056ada8f33c8a11a2d6d2ae9994c9"
-    },
-    {
-      "path": "docs/d2/v2/examples/MULTISTEP_X_TRACES.json",
-      "bytes": 827499,
-      "sha256": "a85ba8fdb94aec352abd2b22c09af91f711d6e72a7899c5e80c8cc089be39135"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-10.json",
-      "bytes": 116128,
-      "sha256": "9a978852d2ee2fa0b659abbb45f4f0ff2f2b893118ba9fbfb83f44c8cc32f7d3"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-05.json",
-      "bytes": 86278,
-      "sha256": "7315d667a32365591da18f802bcd2ddd9645b8d1f9caae48dfd2514e4bedb396"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-09.json",
-      "bytes": 97250,
-      "sha256": "9d57a1cededf0cdcc8591c794e6e222b39c161d81c683f42778c170792b1e3b2"
-    },
-    {
-      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
-      "bytes": 2414508,
-      "sha256": "e1565e6beca43c781f960af52a2c05c7632507bf1d155979e6524f1ad70d10d7"
-    },
-    {
-      "path": "docs/d2/v2/examples/X-06.json",
-      "bytes": 80819,
-      "sha256": "cfc1e235253abd0fa4214b9763f1fea1a187fe3a402626005ed123f5bce4c3b6"
+      "path": "docs/d2/v2/evidence/stream-5/BUILD_DOCUMENT_VALIDATION.json",
+      "bytes": 7412,
+      "sha256": "318550d042859cecd3d755febcfe645135d37d129d8c2b391ca3ad0e33b5f475"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/CHECK_INTERFACE.md",
-      "bytes": 1877,
-      "sha256": "f8ef09df50d20bbd174a1a22cc4654682a2cdeef178d036d12f57dd29a5f89be"
+      "bytes": 5875,
+      "sha256": "7b5fb88ce74dd6eea1f0b6ac00a19cbb5af7fe3a5cf29f48b1dbe3fda2c79fe1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CONTROL_PLANE_SCHEMA_VALIDATION.json",
+      "bytes": 112519,
+      "sha256": "7b392749521296b8e491d93a1f1e2521447ee30e662bd217aeccb5aed2957ff2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_CONFORMANCE.json",
+      "bytes": 1306635,
+      "sha256": "0fb05104e9c37a74f398b4e27121b9cddb50df3061bcebfe73e445972d1cca26"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_EXAMPLE_VALIDATION.md",
+      "bytes": 3906,
+      "sha256": "ac78f7379f9f2d14f0da0ddb5bd0c1096bd3c89566218795f403a209cd668b5c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_EXTRA_BINDING_VALIDATION.json",
+      "bytes": 14800,
+      "sha256": "f451c49b10dca15ba31c9f14002093ccaa107d459ab77e8784ccf6548079aea8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_FIELD_VALIDATION.json",
+      "bytes": 250592,
+      "sha256": "e42197eeee576b53a16ffe9d1409298256873fac8800eb0a540910094a70b6ee"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_PRIVACY_BOUNDARIES.json",
+      "bytes": 679041,
+      "sha256": "bfde96bd673bfcd263dc1f5fc360872a58b73faa094d38d74207f504561671cb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_SOURCE_VECTOR_VALIDATION.json",
+      "bytes": 219005,
+      "sha256": "e10e740b423e3e4c9426d5260059ef6a63563f6b98cad70bf99b4ca8a28125b1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_X_GRAPH_VALIDATION.json",
+      "bytes": 372,
+      "sha256": "5eb7612006c81d48497ec841ae5f00e3a5e9bf51a869180993dc0fdf73c992c0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EVENT_SCHEMA_VALIDATION.json",
+      "bytes": 113411,
+      "sha256": "9fbbd90a14cf24de00a4d7a4504ca045b7a16dc1022f22ab2e864739ec380ed8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EXAMPLE_BINDING_COVERAGE.json",
+      "bytes": 193212,
+      "sha256": "f39acd36b8009cb1935e123baddb0cb4611a1bfd0b2be966a5cc7ac062592d20"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EXAMPLE_GAPS.csv",
+      "bytes": 50787,
+      "sha256": "f441e8e1c0e0ba402e2c326c03dd3b9f0be2164b7f9891c4a4e8237ae6ebb1ec"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EXAMPLE_SOURCE_MANIFEST.json",
+      "bytes": 211156,
+      "sha256": "3abf1a383282a7cb68157d0efd504d2f766b9e7b6c4087c6496c0dae7a785b55"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/HISTORICAL_VALIDATION_CUTS.json",
+      "bytes": 2602,
+      "sha256": "c37f9c9d8bd58953fd240f61791e23073f2060e754d7e18ece5c8b19948ca486"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/OPERATIONAL_SCHEMA_VALIDATION.json",
+      "bytes": 107978,
+      "sha256": "540770889d90f0bbce9641a5bd78346954c2d3ec726fa0fabc14ec4ed27dd076"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/OPERATIONAL_STATE_CONTROL_LIMITS.json",
+      "bytes": 6106,
+      "sha256": "06608fd0be23bef5226357e89c421c7012966c3f8dab4947bfd240ef6f70e2ea"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/S3_A59_PRIVACY_BOUNDARIES.json",
+      "bytes": 489052,
+      "sha256": "da562e26ced4764b8f073990e2c0943be7a2183749601d73ebd024595a2ec6d6"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/V1_AUDIT_REPRODUCTION.json",
@@ -118,13 +124,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/VECTOR_RELATION_CHECKS.json",
-      "bytes": 8695,
-      "sha256": "1198429c505c7ce85c41b68be3bce4055abf5721fcd3b92b0158e85f5c7c629f"
-    },
-    {
-      "path": "docs/d2/v2/evidence/stream-5/BASELINE_POSTSTATE_DIAGNOSTICS.json",
-      "bytes": 128004,
-      "sha256": "83d29faef42ae59be68620d4e9ba3a09bc91bb29194603573e041e180285a1ee"
+      "bytes": 9936,
+      "sha256": "013b9e878f5daf0e51a9de142346c17a7150106d232aa652eea5914f9dd4b92f"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/MACHINE_BINDINGS.json",
@@ -137,20 +138,205 @@
       "sha256": "3465d010529d02b9036bc0d54538759ceb09bc4d0838b6e82cd753b9723994a7"
     },
     {
-      "path": "docs/d2/v2/evidence/stream-5/checks/check_vector_relations.py",
-      "bytes": 6418,
-      "sha256": "82231d64064c70847d01800c1b77590e24e998eeb0dd2d104a45725145cb85e0"
+      "path": "docs/d2/v2/evidence/stream-5/checks/RESULT_TARGET_BINDINGS_A59.json",
+      "bytes": 1549,
+      "sha256": "0dbb75ba69daa353a003bc5d7fb27ba7d6ba02289f9e2596048db5cd8a334aee"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_build_document_controls.py",
+      "bytes": 5523,
+      "sha256": "85f2ac5b9c07bb3398b926ef669d5f33e64e0fa77a337ed5d9e2dd6ee9f9c10d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_control_plane_schema_controls.py",
+      "bytes": 10168,
+      "sha256": "48b95eff4bb0ae18e429f944008cb8a8965a188cafdec16d1c9d3c39c748ccf4"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_document_conformance.py",
-      "bytes": 24633,
-      "sha256": "769597f5908e19edde18b2392901e6cd493576ddb413ff49c0a61223142c9085"
+      "bytes": 35627,
+      "sha256": "a6354bfbcd1901a88d3b72a0cb31ba5f4f6c008395e299ed38a4bff9c6163215"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_event_controls.py",
+      "bytes": 5076,
+      "sha256": "2da1901fffe4aa538cff554705ff25a7ef64cfaaafb6d5dceb536bd20bc9ac7f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_example_bindings.py",
+      "bytes": 8473,
+      "sha256": "cf4aa57ca8ac16b720429ac8fc8e8cd5b15c84c3dc30164347882fc42d6b7079"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_operational_controls.py",
+      "bytes": 7375,
+      "sha256": "5b16c220cef94f9596b0bcc7802c74393895405136dfff0409ee8c4aebc064a1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_privacy_controls.py",
+      "bytes": 5441,
+      "sha256": "ecf223d12bc417e3c4d11f3bfafa86bef643910a3fce17aa6116d8f9cde3244b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_source_vectors.py",
+      "bytes": 5486,
+      "sha256": "8311743c2a594801e7cb30db1c2dc86ffef5607c7a053f2134d7c0b15f4640ed"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_vector_relations.py",
+      "bytes": 7145,
+      "sha256": "17ec29a6927145948e3cd41202193524066e85677e43c89c0616ad2c1fa51ae5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/generate_current_x_graph.py",
+      "bytes": 52586,
+      "sha256": "fe097f4cffd8fd2d691feb0eee0953c40f0ed1c3ab40c0b059c4f1f543191ad2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/generate_field_controls.py",
+      "bytes": 10179,
+      "sha256": "8bc8da3bcbabeff34d340685a57f34bea641a0976dc2eb641946ea3675ffebb7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/source_provenance.py",
+      "bytes": 1335,
+      "sha256": "1086c68751729aecb3cb3e03a38fffeed5555e745f684a4e14a2a94cb52a6ed2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/synthetic_webauthn_vectors.py",
+      "bytes": 2850,
+      "sha256": "2f4bc30e75ebfea6238b13887430b7ecb08868c046674afd7ed8bf4a5d1b7c3f"
+    },
+    {
+      "path": "docs/d2/v2/examples/BASELINE_FULL_POSTSTATE_CONTROLS.json",
+      "bytes": 56943,
+      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360"
+    },
+    {
+      "path": "docs/d2/v2/examples/BUILD_DOCUMENT_CONTROLS.json",
+      "bytes": 28806,
+      "sha256": "3c969a3b667fb347dd770a2dffe1277ff8f50999ea3b48b952bb4f2a37fb762b"
+    },
+    {
+      "path": "docs/d2/v2/examples/CONTROL_PLANE_CONTROLS.json",
+      "bytes": 733883,
+      "sha256": "987f31500890cd7f1161cfbb89a238fbf65174a984068d26031a442433d7f6de"
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_SEMANTIC_CASES.json",
+      "bytes": 23982,
+      "sha256": "2bce9a4c889907e7b987bf94b35a864161bccdc369d1f76528a5d4f11fc5fe6b"
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_VECTOR_INTERFACE.json",
+      "bytes": 4623,
+      "sha256": "a2f6749dfa6d2bb90742f12fb212ed240bf9af1617c192243b2f209237283e86"
+    },
+    {
+      "path": "docs/d2/v2/examples/CURRENT_X_BRANCH_GRAPH.json",
+      "bytes": 1573428,
+      "sha256": "b103a1a397be48c33dbcd4589aed7a417078956d4cf0d4cf894da7409fd64838"
+    },
+    {
+      "path": "docs/d2/v2/examples/EVENT_CONTROLS.json",
+      "bytes": 544908,
+      "sha256": "64f6e0b5c893d33f744c4b3e08e974c749b1c40fdaddd6190c12ab9e49f2676f"
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "bytes": 6076127,
+      "sha256": "7e70fa81bbf10d415fd85ebd14d4d9db7db55b137763d8092fd2e9646ffa0ba5"
+    },
+    {
+      "path": "docs/d2/v2/examples/INDEX.md",
+      "bytes": 2963,
+      "sha256": "806c50b3f349f0b0d8dd3aab9edece80b6773bf7736d3910aa414a740b4df53c"
+    },
+    {
+      "path": "docs/d2/v2/examples/INTERNAL_PROTOCOL_TYPED_VECTORS.json",
+      "bytes": 794612,
+      "sha256": "a5e67853b029798867023f47a49f17197cb148b03dc25f9585e2d07351ac33df"
+    },
+    {
+      "path": "docs/d2/v2/examples/MULTISTEP_X_TRACES.json",
+      "bytes": 827656,
+      "sha256": "02b102c832b310751c43917556acdac1a0eb5a7b673d2b40bb62736295d8058b"
+    },
+    {
+      "path": "docs/d2/v2/examples/OPERATIONAL_RECORD_CONTROLS.json",
+      "bytes": 117647,
+      "sha256": "e9b6b6ef9c0a3c00f476cad253a724e17cbc744bc750124b1280702a8702516b"
+    },
+    {
+      "path": "docs/d2/v2/examples/SEMANTIC_X_VECTORS.json",
+      "bytes": 90998,
+      "sha256": "38c0c4f5a1f1a1fd42d39a610c222434c5469dc1a4a1164f00da176c2ff3ab27"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01.json",
+      "bytes": 61538,
+      "sha256": "60c62e3ee82e280a19f26083b22c9b5793014f795682af895522aad9bf4df1e1"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01_TO_X-12_MULTISTEP_CONTROLS.json",
+      "bytes": 831398,
+      "sha256": "75d27d56478e99dfc454c0a9112c496bbae5a157675a417ee9fb7da81c052823"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-02.json",
+      "bytes": 82753,
+      "sha256": "ad6ef22af346e7d4587f2ca76ea9648c1f127fae742062ee5cba285a3ec57332"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-03.json",
+      "bytes": 91282,
+      "sha256": "45701f486ecaf4c80457d3233444a4484dd9c3668d9a0bce801b02b72a9e65de"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-04.json",
+      "bytes": 57466,
+      "sha256": "c01b772735e3fc376f739d6e3320bad05e6bea5374ca68dd33588860d8e731ee"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-05.json",
+      "bytes": 86423,
+      "sha256": "644bf91049cb6c908b36038301786fba4acd49b117208aec56ac7f0a597da1b9"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-06.json",
+      "bytes": 80964,
+      "sha256": "81860482813c731a889b2b3111a5ce44a07135ae4179a3ffbb9eb5d922efa295"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-07.json",
+      "bytes": 78265,
+      "sha256": "c68605ddeb82b76991b10b62479a4751142307b884949a9f04218896db560618"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-08.json",
+      "bytes": 88542,
+      "sha256": "ba4a2a3a3af7b657c2ea2b7b41d06fdb0489f84ffcb39c4164e02ca115368225"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-09.json",
+      "bytes": 97395,
+      "sha256": "75f8bef26d4670c01bd4f1befe8449e595aacd195aa1826c1a7b263d4cccf74e"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-10.json",
+      "bytes": 116273,
+      "sha256": "97148d456727a5a6dfd34de25584a68a32f59620635739652b6c4c4d32dce102"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-11.json",
+      "bytes": 62193,
+      "sha256": "7d796abceb1802f4c0a21bd44d29878772854b991c78f379cecb083c5d515282"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-12.json",
+      "bytes": 38091,
+      "sha256": "658033e6808f81ca0d7274fa09bc05bc95abfc923dfba15405ae4c929249c88c"
     }
   ],
-  "destination": "Burn2288/Genezis-Platform docs/d2/v2 task branch via chief",
-  "limits": [
-    "Baseline controls remain tagged; corrected canonical input sync still required",
-    "Unresolved state/protocol/readmodel definitions remain explicit gaps"
-  ],
-  "excluded": "root-owned check_stream5_structure.py and other canonical owners files"
+  "scope_boundary": "Schema conformance is type evidence only. All legal guards/transactions/runtime/live remain NOT_RUN. Historical fixtures are visibly classified; no independent package PASS or implemented level claimed."
 }

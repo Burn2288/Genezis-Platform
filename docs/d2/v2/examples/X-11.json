@@ -1,7 +1,7 @@
 {
+  "correction_status": "BASELINE_KNOWN_DEFECT_CONTROL; NOT_CURRENT_CANONICAL_V2; runtime NOT_RUN",
   "scenarioId": "X-11",
   "title": "Restore after deletion and revocation",
-  "specStatus": "INTERNAL_RESTORE_VECTOR_NO_CANONICAL_PUBLIC_COMMAND",
   "runtimeStatus": "NOT_RUN",
   "timestampUtc": "2026-11-28T16:00:00Z",
   "timestampMeaning": "synthetic scenario clock, not execution time",
@@ -76,10 +76,6 @@
     "schemaExpected": "INVALID",
     "reason": "positive version minimum 1"
   },
-  "candidateDependencies": [
-    "operation child ID and DTO owner Stream 3 confirmation",
-    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
-  ],
   "provisionalHistory": {
     "request": {
       "operationId": "INTERNAL.restoreReconcile.v1",
@@ -1498,5 +1494,12 @@
   },
   "correction_reference": "CORRECTION_SEMANTIC_CASES.json",
   "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
-  "correction_status": "BASELINE_SCHEMA_CONTROLS_WITH_EXPLICIT_R1_DELTA; rebind changed canonical interfaces before final"
+  "historical_metadata": {
+    "specStatus": "INTERNAL_RESTORE_VECTOR_NO_CANONICAL_PUBLIC_COMMAND",
+    "candidateDependencies": [
+      "operation child ID and DTO owner Stream 3 confirmation",
+      "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+    ]
+  },
+  "historical_metadata_status": "Provenance and previous results only; not current canonical authority or completion evidence."
 }

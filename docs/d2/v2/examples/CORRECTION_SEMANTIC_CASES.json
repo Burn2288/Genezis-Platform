@@ -1,4 +1,5 @@
 {
+  "publication_classification": "HISTORICAL_EARLY_R1_INTERFACE_AND_RELATION_CONTROLS; current concrete normative X fixtures are CURRENT_X_BRANCH_GRAPH.json with exact delivered source pins",
   "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
   "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
   "scope": "DOCUMENTARY_FIXTURE_ASSERTIONS_NO_PRODUCT_EXECUTION",
@@ -283,51 +284,143 @@
       ],
       "prestate": {
         "root_id": "root_A",
-        "intent_limit": 8,
-        "intents_committed": 5,
         "compute_limit": 100000,
         "compute_charged": 1000,
-        "reservation": {
-          "id": "res_A",
-          "evaluation_id": "eval_A",
-          "amount": 2,
-          "state": "RESERVED",
-          "lease_epoch": 3
+        "compute_reserved": 0,
+        "intent_limit": 8,
+        "intents_committed": 5,
+        "events_limit": 32,
+        "events_committed": 10,
+        "evaluation_key": {
+          "tenant_id": "tenant_A",
+          "rule_version": 3,
+          "event_id": "event_A",
+          "mode": "EXECUTE"
         }
       },
       "positive": {
-        "after_commit": {
-          "reservation_state": "COMMITTED",
+        "E1_before_interpreter": {
+          "reservation_id": "res_A",
+          "evaluation_id": "eval_A",
+          "lease_epoch": 3,
+          "compute_hold": 10000,
+          "action_hold": 0,
+          "event_hold": 0,
+          "state": "RESERVED",
+          "root_compute_reserved": 10000,
+          "interpreter_may_start": true
+        },
+        "E2_after_measured_compute": {
+          "measured_compute": 300,
+          "compute_debit": 300,
+          "proven_refund": 9700,
+          "root_compute_reserved": 0,
+          "root_compute_charged": 1300,
+          "intent_allocation": 2,
+          "event_allocation": 3,
           "intents_committed": 7,
-          "evaluation_state": "PLANNED",
+          "events_committed": 13,
           "plan_id": "plan_A",
-          "outbox_plan_id": "plan_A"
+          "outbox_plan_id": "plan_A",
+          "evaluation_state": "MATCH",
+          "reservation_state": "COMMITTED"
         },
         "transaction": [
-          "reserve identity/amount/lease fence",
-          "evaluation dedup event/rule/version/mode",
-          "plan and outbox correlation",
-          "root budget CAS"
+          "E1 unique evaluation key/digest + compute hold + lease/fence before interpreter",
+          "E2 current fence/lease/authority checks + measured debit/proven refund + whole plan8intent/32event quota checks",
+          "same E2 commit stores terminal result/plan/items/correlations/outbox"
         ]
       },
       "negative": [
         {
-          "mutation": "parallel reservation amount2 after committed7/limit8",
-          "expected": "STOPPED no partial plan"
+          "mutation": "run interpreter before durable E1 compute hold",
+          "expected": "DENIED no compute or plan admitted"
         },
         {
-          "mutation": "NO_MATCH compute cost100 not charged",
-          "expected": "invalid budget accounting"
+          "mutation": "parallel E2 requests2intents after committed7 of8",
+          "expected": "STOPPED measured compute charged,zero action/event allocation,no partial plan"
+        },
+        {
+          "mutation": "same key duplicate while evaluation active",
+          "expected": "existing active receipt,no second interpreter"
+        },
+        {
+          "mutation": "late E2 with old lease_epoch3 after recovery fence4",
+          "expected": "VERSION_CONFLICT no plan or allocations"
         }
       ],
       "restart": {
-        "crash_before_commit": "RESERVED without commit evidence released/reconciled once under lease fence",
-        "crash_after_commit": "COMMITTED reservation not released; existing plan/outbox remains",
-        "late_replay": "closed-root marker denies fresh budget"
+        "uncertain_compute_after_E1_before_E2": {
+          "held_upper_bound": 10000,
+          "compute_debit": 10000,
+          "root_compute_charged": 11000,
+          "action_allocation": 0,
+          "event_allocation": 0,
+          "state": "STOPPED",
+          "automatic_rerun": false,
+          "plan_id": null
+        },
+        "after_E2_commit": "Replay same terminal result/plan; no second debit or allocation",
+        "NO_MATCH": {
+          "compute_debit": 300,
+          "proven_refund": 9700,
+          "action_allocation": 0,
+          "event_allocation": 0,
+          "plan_id": null
+        },
+        "late_replay": "Closed-root tombstone denies recreation through37d and unresolved descendants"
       },
-      "integration_delta": "S3/S4 select one pre-reservation/compute protocol and exact recovery keys; totals alone never identify ownership",
+      "integration_delta": "Actual S3 fields/state schema must represent durable precompute hold, measured settlement and uncertain fullholdburn; schema shape does not prove atomic ordering.",
       "runtime": "NOT_RUN",
-      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508"
+      "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
+      "historical_pre_decision_vector": {
+        "prestate": {
+          "root_id": "root_A",
+          "intent_limit": 8,
+          "intents_committed": 5,
+          "compute_limit": 100000,
+          "compute_charged": 1000,
+          "reservation": {
+            "id": "res_A",
+            "evaluation_id": "eval_A",
+            "amount": 2,
+            "state": "RESERVED",
+            "lease_epoch": 3
+          }
+        },
+        "positive": {
+          "after_commit": {
+            "reservation_state": "COMMITTED",
+            "intents_committed": 7,
+            "evaluation_state": "PLANNED",
+            "plan_id": "plan_A",
+            "outbox_plan_id": "plan_A"
+          },
+          "transaction": [
+            "reserve identity/amount/lease fence",
+            "evaluation dedup event/rule/version/mode",
+            "plan and outbox correlation",
+            "root budget CAS"
+          ]
+        },
+        "negative": [
+          {
+            "mutation": "parallel reservation amount2 after committed7/limit8",
+            "expected": "STOPPED no partial plan"
+          },
+          {
+            "mutation": "NO_MATCH compute cost100 not charged",
+            "expected": "invalid budget accounting"
+          }
+        ],
+        "restart": {
+          "crash_before_commit": "RESERVED without commit evidence released/reconciled once under lease fence",
+          "crash_after_commit": "COMMITTED reservation not released; existing plan/outbox remains",
+          "late_replay": "closed-root marker denies fresh budget"
+        },
+        "integration_delta": "S3/S4 select one pre-reservation/compute protocol and exact recovery keys; totals alone never identify ownership"
+      },
+      "normative_source": "dcf8551281056b6699fb26d283b49965d095c039 decisions/CE-R1-EVAL-01.md"
     },
     {
       "case_id": "R1-ANTIFLOOD",
@@ -666,5 +759,6 @@
     "maximum_Unicode_scalars": 120,
     "valid_boundary_length": 120,
     "invalid_boundary_length": 121
-  }
+  },
+  "support_calendar_fixture_note": "RTO fixture starts Monday and ends Tuesday; Friday-to-Monday is a separate boundary case, not this fixture."
 }

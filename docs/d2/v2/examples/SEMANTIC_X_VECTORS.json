@@ -1,5 +1,5 @@
 {
-  "base_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000",
+  "correction_status": "BASELINE_KNOWN_DEFECT_CONTROL; NOT_CURRENT_CANONICAL_V2; runtime NOT_RUN",
   "runtime_status": "NOT_RUN",
   "vectors": [
     {
@@ -2551,5 +2551,8 @@
   ],
   "correction_reference": "CORRECTION_SEMANTIC_CASES.json",
   "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
-  "correction_status": "BASELINE_SCHEMA_CONTROLS_WITH_EXPLICIT_R1_DELTA; rebind changed canonical interfaces before final"
+  "historical_metadata": {
+    "base_commit": "ec62ce753ae19dfacc7a44fcd669fee7b26c2000"
+  },
+  "historical_metadata_status": "Provenance and previous results only; not current canonical authority or completion evidence."
 }

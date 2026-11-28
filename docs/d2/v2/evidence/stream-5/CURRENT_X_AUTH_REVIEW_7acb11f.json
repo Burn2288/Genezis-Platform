@@ -1,0 +1,228 @@
+{
+  "status": "COMPLETE_CURRENT_TARGETED_REVIEW_CHANGES_REQUIRED_NO_RUNTIME_NO_PASS",
+  "graph_bytes": 1573428,
+  "graph_sha256": "b103a1a397be48c33dbcd4589aed7a417078956d4cf0d4cf894da7409fd64838",
+  "sources": {
+    "S3": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "S4": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  },
+  "checks": [
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/4",
+      "predicate": "browser challenge equals returned options",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/4",
+      "predicate": "browser origin matches selected synthetic RP",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/6",
+      "predicate": "browser challenge equals returned options",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/6",
+      "predicate": "browser origin matches selected synthetic RP",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "consumed proof returned by preceding establish",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "evaluate digest equals consumed proof digest",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "evaluate target version equals consumed proof version",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/1",
+      "predicate": "permit source ID/version equals current parent",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/1",
+      "predicate": "addressed recipient equals permit subject",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/1",
+      "predicate": "recipient differs from issuer",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/1",
+      "predicate": "one source arm populated",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/2",
+      "predicate": "begin selects exact returned invited permit",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/2",
+      "predicate": "immutable four-way admission source",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/3",
+      "predicate": "browser challenge equals returned options",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/3",
+      "predicate": "browser origin matches selected synthetic RP",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/5",
+      "predicate": "browser challenge equals returned options",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/5",
+      "predicate": "browser origin matches selected synthetic RP",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/6",
+      "predicate": "consumed proof returned by preceding establish",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/6",
+      "predicate": "evaluate digest equals consumed proof digest",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/6",
+      "predicate": "evaluate target version equals consumed proof version",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/1",
+      "predicate": "permit source ID/version equals current parent",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/1",
+      "predicate": "addressed recipient equals permit subject",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/1",
+      "predicate": "recipient differs from issuer",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/1",
+      "predicate": "one source arm populated",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/2",
+      "predicate": "begin selects exact returned invited permit",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/2",
+      "predicate": "immutable four-way admission source",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/3",
+      "predicate": "browser challenge equals returned options",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/3",
+      "predicate": "browser origin matches selected synthetic RP",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/5",
+      "predicate": "browser challenge equals returned options",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/5",
+      "predicate": "browser origin matches selected synthetic RP",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/6",
+      "predicate": "consumed proof returned by preceding establish",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/6",
+      "predicate": "evaluate digest equals consumed proof digest",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/6",
+      "predicate": "evaluate target version equals consumed proof version",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "first-owner nominee equals tenant owner",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "first-owner tenant version2 and grant version1 ACTIVE",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "promoted session STANDARD tenant authority epoch2",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "subsequent tenant read uses current promoted epoch",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/0/branches/0/nodes/7",
+      "predicate": "activation tenant/grant/session commit times exact",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/0/nodes/1/invited_negative_concurrent_restart",
+      "predicate": "explicit new source audience/tenant/approval/expiry/before-completion controls",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/1/branches/1/nodes/1/invited_negative_concurrent_restart",
+      "predicate": "explicit new source audience/tenant/approval/expiry/before-completion controls",
+      "matches": true
+    },
+    {
+      "pointer": "/scenarios/8/branches/1/nodes/0",
+      "predicate": "E1 computational-only zero budget witness EXECUTE with selected4/8/32 and no new reservation/CPU/charge",
+      "matches": true
+    }
+  ],
+  "mismatches": [],
+  "limits": [
+    "Only affected X01 ceremony and zero-factor X02 branches; unchanged branches not re-certified.",
+    "No authenticator signature validation or product transaction execution.",
+    "Revoke/race/restart entries are documentary expectations; approval-expiry cap and custody intake source gaps remain."
+  ],
+  "retained_source_gaps": [
+    "Invited permit expires_at writer omits mandatory approval expiry cap.",
+    "Guided BYOB custody S4 contract awaits S3 Registry/record/write-port integration.",
+    "E1 reservation-free public terminal receipt mapping and phase-specific precharge assignments remain gaps.",
+    "Artifact release activation command/port remains unspecified."
+  ]
+}

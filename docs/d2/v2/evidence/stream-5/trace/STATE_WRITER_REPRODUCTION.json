@@ -1,0 +1,77 @@
+{
+  "source_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "scope": "SAME_STORED_ENTITY_STATE_SOURCE_VS_EXACT_SCHEMA;notpublicprojectioncomparison",
+  "cases": [
+    {
+      "protocol_id": "IP-factor-enrollment.write.v1",
+      "entity": "factor_enrollment",
+      "actual_assignment": "ISSUED at begin VERIFIED only after trusted adapter response then EXPIRED or REVOKED by exact transition",
+      "schema_pointer": "schemas/factor_enrollment.entity.schema.json#/properties/state",
+      "invalid_literal_states": [
+        "ISSUED"
+      ],
+      "positive_domain_control": {
+        "value": "PENDING",
+        "valid": true
+      }
+    },
+    {
+      "protocol_id": "IP-consumer-application.write.v1",
+      "entity": "consumer_application",
+      "actual_assignment": "PENDING at admission APPLYING after lease APPLIED same domain commit",
+      "schema_pointer": "schemas/consumer_application.entity.schema.json#/properties/state",
+      "invalid_literal_states": [
+        "PENDING",
+        "APPLYING"
+      ],
+      "positive_domain_control": {
+        "value": "CLAIMED",
+        "valid": true
+      }
+    },
+    {
+      "protocol_id": "IP-evaluation-plan.write.v1",
+      "entity": "evaluation_plan",
+      "actual_assignment": "COMMITTED at atomic root reservation and outbox commit",
+      "schema_pointer": "schemas/evaluation_plan.entity.schema.json#/properties/state",
+      "invalid_literal_states": [
+        "COMMITTED"
+      ],
+      "positive_domain_control": {
+        "value": "READY",
+        "valid": true
+      }
+    },
+    {
+      "protocol_id": "IP-migration-progress.write.v1",
+      "entity": "migration_progress",
+      "actual_assignment": "PENDING WAITING_EXTERNAL COMPLETED FAILED by canonical member transition",
+      "schema_pointer": "schemas/migration_progress.entity.schema.json#/properties/state",
+      "invalid_literal_states": [
+        "WAITING_EXTERNAL"
+      ],
+      "positive_domain_control": {
+        "value": "ADMITTED",
+        "valid": true
+      }
+    },
+    {
+      "protocol_id": "IP-bootstrap-nomination.write.v1",
+      "entity": "bootstrap_nomination",
+      "actual_assignment": "NOMINATED after verification PROJECT_STAGED at create REVOKED orEXPIRED",
+      "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
+      "invalid_literal_states": [
+        "NOMINATED",
+        "PROJECT_STAGED"
+      ],
+      "positive_domain_control": {
+        "value": "ISSUED",
+        "valid": true
+      }
+    }
+  ],
+  "invalid_literal_states": 7,
+  "positive_controls": 5,
+  "verdict": "CHANGES_REQUIRED",
+  "runtime": "NOT_RUN"
+}

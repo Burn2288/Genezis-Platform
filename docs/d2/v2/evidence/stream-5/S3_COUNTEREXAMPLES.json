@@ -1,0 +1,44 @@
+{
+  "source_commit": "a59c7f980ec550147647bdef509dbd779c8259a9",
+  "scope": "FINITE_DOCUMENTARY_COUNTEREXAMPLES_NO_PRODUCT_RUNTIME",
+  "privacy_generation_registry": {
+    "exact_pointer": "schemas/privacy-checkpoint.schema.json#/$defs/completion_request/properties/current_store_generations/items/properties/subsystem",
+    "actual_enum": [
+      "SOURCE",
+      "PROJECTION",
+      "JOBS",
+      "CACHE"
+    ],
+    "positive_SOURCE_representable": true,
+    "negative_RESTORE_unrepresentable": true,
+    "ack_subsystem_schema": {
+      "enum": [
+        "SOURCE",
+        "PROJECTION",
+        "JOBS",
+        "CACHE",
+        "RESTORE"
+      ]
+    },
+    "consequence": "A currentRESTORE generation cannot be submitted under the exactcompletionrequest schema even though sealedconsumer/ACK requireit."
+  },
+  "global_consumer_dedup": {
+    "actual_unique_index_lines": [
+      "CREATE UNIQUE INDEX consumer_once ON consumer_application(tenant_id,consumer_id,event_id);"
+    ],
+    "same_scoped_identity": {
+      "scope_kind": "GLOBAL_OWNER",
+      "tenant_id": null,
+      "global_owner_id": "owner_demo",
+      "consumer_id": "consumer_demo",
+      "event_id": "event_demo"
+    },
+    "two_rows_differ_only_in_primary_id": [
+      "application_demo_1",
+      "application_demo_2"
+    ],
+    "ordinary_postgresql_unique_null_semantics": "NULL tenant values are distinct unless NULLS NOT DISTINCT or equivalent normalized/partial uniqueness is specified. No liveSQLexecuted.",
+    "expected_documentary_violation": "Both rows meetplainconsumer_once uniqueness despite sameintendedglobal dedup identity; bothdomainapply transactions mayproceed."
+  },
+  "runtime": "NOT_RUN"
+}

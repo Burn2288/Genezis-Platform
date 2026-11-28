@@ -46,11 +46,19 @@ compare('partial fanout has one old application', 1, len(consumer['prestate']['a
 compare('recovered application set unique', 2, len({(row['consumer_id'], row['event_id'])
     for row in consumer['positive']['after_restart']}))
 reservation = cases['R1-RESERVATION']
-compare('reservation committed total',
-        reservation['prestate']['intents_committed'] + reservation['prestate']['reservation']['amount'],
-        reservation['positive']['after_commit']['intents_committed'])
-compare('plan/outbox correlation', reservation['positive']['after_commit']['plan_id'],
-        reservation['positive']['after_commit']['outbox_plan_id'])
+e1=reservation['positive']['E1_before_interpreter'];e2=reservation['positive']['E2_after_measured_compute']
+compare('E1 compute hold upper bound',10000,e1['compute_hold'])
+compare('E1 zero action hold',0,e1['action_hold'])
+compare('E1 zero generated event hold',0,e1['event_hold'])
+compare('E2 compute settlement',e1['compute_hold'],e2['compute_debit']+e2['proven_refund'])
+compare('E2 intent allocation total',reservation['prestate']['intents_committed']+e2['intent_allocation'],e2['intents_committed'])
+compare('E2 event allocation total',reservation['prestate']['events_committed']+e2['event_allocation'],e2['events_committed'])
+compare('plan/outbox correlation',e2['plan_id'],e2['outbox_plan_id'])
+recovery=reservation['restart']['uncertain_compute_after_E1_before_E2']
+compare('uncertain crash burns full hold',e1['compute_hold'],recovery['compute_debit'])
+compare('uncertain crash no auto rerun',False,recovery['automatic_rerun'])
+compare('uncertain crash no action allocation',0,recovery['action_allocation'])
+compare('uncertain crash no event allocation',0,recovery['event_allocation'])
 flood = cases['R1-ANTIFLOOD']['event_sequence']
 compare('sixth distinct message declared threshold', True, flood[5]['match'])
 compare('duplicate does not increase declared counter', flood[5]['count'], flood[6]['count'])

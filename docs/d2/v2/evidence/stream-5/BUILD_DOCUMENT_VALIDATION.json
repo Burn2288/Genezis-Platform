@@ -1,0 +1,295 @@
+{
+  "provenance": {
+    "source_set": [
+      "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+    ],
+    "inventory": [
+      {
+        "path": "schemas/deployment-config.schema.json",
+        "source_sha": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+        "git_path": "docs/d2/v2/schemas/deployment-config.schema.json",
+        "sha256": "13bed4e3ae4b981a6abce6d535106949ed63e17284e7012008fac590259ec0e2",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/release-manifest.schema.json",
+        "source_sha": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+        "git_path": "docs/d2/v2/schemas/release-manifest.schema.json",
+        "sha256": "63e8721552d25f89e1b07bd03e31283fa2299fcd26e1183787f5e25122ae64c9",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "source_sha": "COMPOSITE_SEE_PER_FILE_PINS",
+  "runtime": "NOT_RUN",
+  "checks": [
+    {
+      "id": "CONFIG-SYNTHETIC-FULL",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "id": "CONFIG-UNKNOWN",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('unknown_option' was unexpected)"
+        }
+      ]
+    },
+    {
+      "id": "CONFIG-NUMERIC_STRING",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "worker_concurrency"
+          ],
+          "schema": [
+            "properties",
+            "worker_concurrency",
+            "type"
+          ],
+          "message": "'4' is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "CONFIG-EFFECTS_IN_SYNTHETIC",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "external_effects_enabled"
+          ],
+          "schema": [
+            "allOf",
+            0,
+            "else",
+            "properties",
+            "external_effects_enabled",
+            "const"
+          ],
+          "message": "False was expected"
+        }
+      ]
+    },
+    {
+      "id": "CONFIG-RAW_SECRET_FIELD",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('password' was unexpected)"
+        }
+      ]
+    },
+    {
+      "id": "CONFIG-BAD_SECRET_REFERENCE",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "database_ref"
+          ],
+          "schema": [
+            "properties",
+            "database_ref",
+            "pattern"
+          ],
+          "message": "'file:///../escape' does not match '^file:///[A-Za-z0-9_-]{1,128}\\\\?version=[1-9][0-9]*$'"
+        }
+      ]
+    },
+    {
+      "id": "CONFIG-PILOT-MISSING-INPUTS",
+      "schema": "schemas/deployment-config.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "allOf",
+            0,
+            "then",
+            "required"
+          ],
+          "message": "'provider_id' is a required property"
+        },
+        {
+          "instance": [],
+          "schema": [
+            "allOf",
+            0,
+            "then",
+            "required"
+          ],
+          "message": "'operator_id' is a required property"
+        },
+        {
+          "instance": [],
+          "schema": [
+            "allOf",
+            0,
+            "then",
+            "required"
+          ],
+          "message": "'tls_certificate_ref' is a required property"
+        },
+        {
+          "instance": [],
+          "schema": [
+            "allOf",
+            0,
+            "then",
+            "required"
+          ],
+          "message": "'tls_key_ref' is a required property"
+        },
+        {
+          "instance": [
+            "allowed_browser_origins",
+            0
+          ],
+          "schema": [
+            "allOf",
+            0,
+            "then",
+            "properties",
+            "allowed_browser_origins",
+            "items",
+            "pattern"
+          ],
+          "message": "'http://127.0.0.1:8080' does not match '^https://[^/?#@]+$'"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-FULL-SYNTHETIC",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "id": "RELEASE-INVALID_DIGEST",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "assets_sha256"
+          ],
+          "schema": [
+            "properties",
+            "assets_sha256",
+            "pattern"
+          ],
+          "message": "'bad' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-INVALID_CALENDAR",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "built_at"
+          ],
+          "schema": [
+            "properties",
+            "built_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:00:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-NO_FILES",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "files"
+          ],
+          "schema": [
+            "properties",
+            "files",
+            "minItems"
+          ],
+          "message": "[] is too short"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-NON_HEX_COMMIT",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": false,
+      "actual": false,
+      "errors": [
+        {
+          "instance": [
+            "source_commit"
+          ],
+          "schema": [
+            "properties",
+            "source_commit",
+            "pattern"
+          ],
+          "message": "'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' does not match '^[0-9a-f]{40}$'"
+        }
+      ]
+    },
+    {
+      "id": "RELEASE-PATH-TRAVERSAL-SEMANTIC-GUARD",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "id": "RELEASE-INVERTED-RANGE-SEMANTIC-GUARD",
+      "schema": "schemas/release-manifest.schema.json",
+      "expected": true,
+      "actual": true,
+      "errors": []
+    }
+  ],
+  "counts": {
+    "cases": 14,
+    "mismatches": 0,
+    "future_semantic_guard_controls": 2
+  },
+  "fixture_sha256": "3c969a3b667fb347dd770a2dffe1277ff8f50999ea3b48b952bb4f2a37fb762b",
+  "checker_sha256": "85f2ac5b9c07bb3398b926ef669d5f33e64e0fa77a337ed5d9e2dd6ee9f9c10d"
+}

@@ -1,0 +1,123 @@
+{
+  "source_set": [
+    "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  ],
+  "runtime": "NOT_RUN",
+  "full_record_enum_variants_validated": 41,
+  "legal_edge_guard_transaction_execution": "NOT_RUN; not established by schema positivity",
+  "source_prose_edge_review": [
+    {
+      "path": "OPERATIONAL_STATE_INVENTORY.csv",
+      "sha256": "1196decb4cd57e566a8c5aa749d1566bdca78353708e2ff1488a847743d52361",
+      "records": 16,
+      "literal_source_review_only": true,
+      "obligations": [
+        {
+          "record": "BootstrapMetadata",
+          "classification": "STATEFUL_OPERATIONAL_CONTROL",
+          "unresolved_or_NA": "Repairrequiresseparateinstallationauthorityreview, butexactRESTORE_LOCKED repaircommand/stateexit isnotfullyspecified; no inventedautomatictransition."
+        },
+        {
+          "record": "InstallationPermitConsumption",
+          "classification": "IMMUTABLE_APPEND_RECEIPT",
+          "unresolved_or_NA": "N/A:noautonomousstatefield; retentioninstallation+backuphorizon; do notinventCONSUMEDstatecolumn."
+        },
+        {
+          "record": "ConfigRevision",
+          "classification": "STATEFUL_VERSIONED_CONFIGURATION",
+          "unresolved_or_NA": "Currentpropose hasnowrite andapplywritesACTIVE/PENDING; exactpersistedentry/exit forVALIDATED/REJECTED isnotidentified bycurrentcommandtable. Preserveliteralgraphwithoutinventingcommands."
+        },
+        {
+          "record": "ActiveConfig",
+          "classification": "MUTABLE_DERIVED_ACTIVE_POINTER",
+          "unresolved_or_NA": "N/A:lifecycleisparentrevision/pointerCAS,notstateenum. Subsequentgenerationvalueexpression remainsOPFIELD026."
+        },
+        {
+          "record": "ProcessConfigApplication",
+          "classification": "PROCESS_OWNED_MATERIALIZED_READINESS",
+          "unresolved_or_NA": "Storedlastreadiness andderivedstaleheartbeatprojection distinct; no productST ornewpublicAPIrequired."
+        },
+        {
+          "record": "ConfigAudit",
+          "classification": "IMMUTABLE_APPEND_AUDIT",
+          "unresolved_or_NA": "N/A:append-onlyeventrecord; action isfixedauthenticatedcontrol action,notmutablestatus."
+        },
+        {
+          "record": "CryptoKeyGeneration",
+          "classification": "STATEFUL_CUSTODY_CONTROL",
+          "unresolved_or_NA": "Exactallowednon-restorerevocationedgesbetweenACTIVE/RETIRED/REVOKED are notenumerated; do notinferallpairstransitionsfromenumalone."
+        },
+        {
+          "record": "NonceAllocation",
+          "classification": "STATEFUL_IMMUTABLE_ALLOCATION_OUTCOME",
+          "unresolved_or_NA": "NoadditionalproductSTneeded; documentarytransitionsextractedfromexplicitatomicprotocol,notexecutedencryption."
+        },
+        {
+          "record": "SchemaMigration",
+          "classification": "STATEFUL_MIGRATION_METADATA",
+          "unresolved_or_NA": "Persistedin-progressrowwithoutlockrequiresinspection,notautomaticAPPLIED. No inventedrepair/publicRegistryoperation."
+        },
+        {
+          "record": "DbSourceDescriptor",
+          "classification": "IMMUTABLE_SIGNED_INSTALL_OR_MAINTENANCE_INPUT",
+          "unresolved_or_NA": "N/A:nolifecyclestatefield; signedexternalfile,notSQLrecordorproductST."
+        },
+        {
+          "record": "CustodyHead",
+          "classification": "MUTABLE_EXTERNAL_CAS_HEAD",
+          "unresolved_or_NA": "N/A:stateisstructuredmonotoniccounters/hashhead,notoneenum; no inventedproductST."
+        },
+        {
+          "record": "CustodyEntry",
+          "classification": "IMMUTABLE_APPEND_EXTERNAL_AUTHORITY_EVENT",
+          "unresolved_or_NA": "Eventenumisnotmutablelifecycle; noevent\u2192eventUPDATEallowed; derivedkeystateviaauthoritativeorderedjournal."
+        },
+        {
+          "record": "CustodyCheckpoint",
+          "classification": "IMMUTABLE_SIGNED_EXTERNAL_SNAPSHOT",
+          "unresolved_or_NA": "N/A:noautonomousstateenum;signature/sequence/hash/currentheadproofnotexecuted."
+        },
+        {
+          "record": "ExternalNonceReservation",
+          "classification": "STATEFUL_EXTERNAL_NONCE_AUTHORITY",
+          "unresolved_or_NA": "NoapplicationDBrestorecanrestoreallocationauthority; notproductST;crypto/DBexecutionNOT_RUN."
+        },
+        {
+          "record": "CustodyConnectionDescriptor",
+          "classification": "IMMUTABLE_SIGNED_RUNTIME_AUTHORITY_INPUT",
+          "unresolved_or_NA": "N/A:nolifecyclestatefield; independentexternalinputneverinheritsinstaller1happroval."
+        },
+        {
+          "record": "WrappedKeyMaterial",
+          "classification": "STATEFUL_ENCRYPTED_KEY_MATERIAL",
+          "unresolved_or_NA": "ExactmaterialstatusmutationedgesSEALED/RETIRED/REVOKEDnotfullyenumeratedseparatelyfromkeyjournal; do notinferallpairstransitions."
+        }
+      ]
+    },
+    {
+      "path": "CUSTODY_STATE_INVENTORY.csv",
+      "sha256": "bceb19cdb47e5aa3dc14a4e59017583ec9413319087a3b72ba35a8b746d655f7",
+      "records": 3,
+      "literal_source_review_only": true,
+      "obligations": [
+        {
+          "record": "CustodyIntakeAdmission",
+          "classification": "STATEFUL_TYPED_CANDIDATE_PENDING_S3_REGISTRATION",
+          "unresolved_or_NA": "DomainSEALEDnotusableuntilobjectattachment/currentgeneration/digestmatch; exactterminalreceiptmetadataretention followscandidate adoption."
+        },
+        {
+          "record": "CustodyObject",
+          "classification": "STATEFUL_TYPED_CANDIDATE_PENDING_S3_REGISTRATION",
+          "unresolved_or_NA": "Exactcrossstoreobjectactivation/revokeportsmustberegisteredbyS3; no distributedatomictransaction assumed."
+        },
+        {
+          "record": "CustodyReceipt",
+          "classification": "STATEFUL_TYPED_CANDIDATE_PENDING_S3_REGISTRATION",
+          "unresolved_or_NA": "S3descriptor/coordinator/writeradoptionpending; no productSTinventedforcandidate states."
+        }
+      ]
+    }
+  ],
+  "boundary": "228product transition rows are separate from16operational material-record classes and3custody candidates. No product ST IDs invented for control-plane states."
+}

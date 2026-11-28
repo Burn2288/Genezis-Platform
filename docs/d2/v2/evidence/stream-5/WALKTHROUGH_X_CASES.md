@@ -2,8 +2,30 @@
 
 Этот разбор использует фактические request/result/initial rows из проверенного subject `3564b6bc4273e6098aec05bdac487e7b91ca189b`, `docs/d2/v1/examples/MULTISTEP_X_TRACES.json` и `SEMANTIC_X_VECTORS.json`. JSON ниже — точные исходные fixtures; они сохранены как контроль воспроизведения и не объявляются исправленными v2 DTO. Их параметры/статусы и transaction prose должны сверяться с текущим каталогом. Известные дефекты v1 не исправляются молча в исторической цитате. Конкретные исправляющие ветви взяты из текущего `examples/CORRECTION_SEMANTIC_CASES.json`; это documentary assertion vectors до rebind на окончательные entity/operation schemas S3/S4. Все runtime статусы NOT_RUN.
 
-Для каждого X показаны точные initial rows, последовательность public/internal requests/results и positive/negative/concurrent write sets. Это позволяет независимому reader увидеть конкретный вход и ответ, а не угадывать их по перечню семейств. Наличие schema-valid fixture не подтверждает сохранение state, authority или external effect. Окончательная замкнутость v2 дополнительно проверяет непрерывность server-returned IDs/versions между шагами, повторную авторизацию и actual records на каждом crash cut.
+Для каждого X показаны точные initial rows, перечень public/internal request/result контролей и positive/negative/concurrent write sets. Это позволяет независимому reader увидеть конкретный вход и ответ, а не угадывать их по перечню семейств. Наличие schema-valid fixture не подтверждает сохранение state, authority или external effect. Окончательная замкнутость v2 дополнительно проверяет непрерывность server-returned IDs/versions между шагами, повторную авторизацию и actual records на каждом crash cut.
 
+
+## Ограничение последовательности baseline и исправленный порядок v2
+
+Нумерация ниже воспроизводит исходный массив fixtures, а не доказывает достижимость непрерывной последовательности. Повторно просмотрены все86 шагов. В baseline обнаружены конкретные ошибки связности, перечисленные здесь. Их нельзя закрыть простым schema PASS каждого payload. В исправленных X каждый successive selector приходит из предыдущего результата, expected_version берётся из текущего owning aggregate; terminal alternatives используют отдельную исходную копию. Таблица даёт ожидаемый state book для преобразования примеров, а JSON исторических контролей ниже сохраняется неизменным.
+
+| Trace / контроль | Обнаруженная конкретная несвязность | Требуемый непрерывный state book либо отдельная ветвь v2 |
+| --- | --- | --- |
+| X-01 steps3→4→5→6 | activate возвращает binding ACTIVEv2, read затем STAGED/epoch1; rotatev2→ACTIVEv3, следующий read снова STAGED/epoch1. initial binding_X01 отличается от selector demo_binding_id | Один returned binding_id из stage используется дальше. Stagev1→activatev2ACTIVE→readACTIVE с текущимepoch→rotatev3ACTIVE с увеличеннымcredential epoch→read новойepoch. Loss-rights branch отдельно понижает readiness и явно объясняет observation. |
+| X-02 steps1→2→3→4 | evaluate reference_id=demo_reference_id, establish challenge_id=demo_challenge_id. Invitation result id=demo_id, accept selector=demo_invitation_id. Один proof не покрывает две разные мутации | challenge_id берётся из evaluate.reference_id; fresh proof ID из establish. invite возвращает конкретный invitation ID, accept использует его. Transfer создаёт отдельный intent/proof и независимый approval; recipient accept использует отдельный recipient proof. |
+| X-03 steps3→4→6→7→9 | form.read требует demo_submission_id ещё до onboarding.start, access.create result.id=demo_id, decide.request_id=demo_request_id; Home остаётся NOT_STARTED/NONE после SUBMITTED+approve | Public Home→onboarding.start возвращает submission ID и frozen form/default revision→form.read этогоID→source.submitv1→SUBMITTEDv2→access.request возвращает requestID→decide этогоIDv1→APPROVEDv2. До внешнейobservation Home показывает SUBMITTED и pendingdecision/effect; после подтверждения — currentmembership. |
+| X-04 steps3→4→5 | Submittedv2 не отражён finalHome, где NOT_STARTED/nullsubmission; audience_bot_id отличается от requestedbot без declared mapping | Bind session к провереннойaudience из botselector. Start/submit в другомcommunity создают localIDB, finalHomeB хранит егоsubmissionv2 и не содержит tenantA payload. Linkage positive и no-linkage negative — отдельные branches от собственнойinit. |
+| X-05 steps6→7 | GRANTEDv2→EXPIREDv3→REVOKEDv4 предполагает неперечисленный переход terminal grant; read spaces пуст и не подтверждает конкретнуюкарточку | Ветвь expiry начинается GRANTEDv2 и заканчивается EXPIREDv3; ветвь revoke независимо начинается GRANTEDv2 и заканчивается REVOKEDv3. Оба дают локальныйdeny, targetobservation/UNKNOWN удаления отдельно. Initialgrant и independentsanction остаются отдельнымиrecords. |
+| X-06 steps4→5→6 | cancel ожидаетoperationv1 и возвращает CANCELLEDv2; затем reconcile сноваexpectedv1 и resultQUEUED. Это не legal последовательность | Unsents branch: QUEUEDv1→CANCELLEDv2→readCANCELLED. Possiblesend branch: RUNNINGv1→UNKNOWNv2→reconcileexpectedv2→подтверждённыйoutcome либоUNKNOWN; старый actorgrant не разрешает новуюотправку. Raceapprove/decline независимы на одномrequestv1. |
+| X-07 steps3→4→6→8 | submitv1→SUBMITTEDv2, correctionexpectedv1 stale; deleteexpectedv2 ссылается на прежнююверсию; rejoin возвращает тотжеsubmissionv1, хотя этотIDужеудаляется | Существующая frozenformv1 поддерживает submitv1→v2; correctionexpectedv2→v3; deleteexpectedv3→v4DELETION_PENDING с отдельнымwatermarkID. Rejoinновойattempt возвращает новыйsubmissionID и принятуюcurrentformrevision, старыйanswer не переосмысляется. Analytics read интервал должен иметь from<to. |
+| X-08 steps1→4 | profile.create PRIVATEfields{}, publishdisplay_name=Demo без preceding update; finaldelete имеет неподтверждённые cleanup states | Insert profile.update с ожидаемойversion1 и display_name=Demo, затем publishтекущейversion. Unpublishbranch сохраняетreservation; releasebranch сохраняетprofile; deletebranch запускает release/cleanup по выбранномуконтракту. Newclaimaftercooldown использует новуюgeneration и не наследует oldprofile/links. |
+| X-09 steps1→2→5→6→7→8→9 | Saveaggregatev2 затемpreviewresultv1; evaluateNO_MATCH/action0, ноoperation.read использует несозданныйdemo_operation_id. Disabledrule повторноevaluate имеет NO_MATCHбез declaredstateguard | Различить aggregateversion от immutableRuleSpecversion. Publishиспользует currentaggregate CAS. MATCHpositive создаёт planID иoperationID; NO_MATCHbranch завершается безoutbox и читается поevaluationID. Kill-switchbranch проверяет previouslyplannedunsentintent, disablednewevaluate получаетRULE_DISABLED/STOPPED; старыйexacteventreplay возвращает прежнийвидимыйreceipt безfreshplan. |
+| X-10 steps4→5→6→7 | JIT.request возвращает PENDING, diagnostics.read идёт до независимогоapproval/activeJIT. TicketkindHELP затем appeal.review и ticketversion1 конфликтуют с ужеIN_REVIEWv3 | Helpbranch: OPENv1→ASSIGNEDv2→IN_REVIEWv3→replyv4→RESOLVEDv5→CLOSEDv6. APPEALbranch отдельно начинается ticketkindAPPEAL и использует текущуюversion. OPbranch содержит request→independentapproval→activeJITread, только затемdiagnostics; close/revoke блокируетповтор. |
+| X-11 steps1…4 | Разные delete/revoke/rotate/disable возвращают одинdemo_operation_id, что не доказывает разныеintents. Restoremetadata не содержит полный exact-scopegeneration quorum | Использовать разные operation/receipt refs для каждогоeffect; localdisable не требуетфиктивнойOperation. Backupдоchanges и журналпослеchanges имеют concretewatermarks. Storegenerationg2 получает manifestg2; oldg1ACK отклонён. Restoreчтениеоткрывается толькопослеallrequiredg2consumers. |
+| X-12 steps1…5 | Отдельные validpreference/preview/Home fixtures не показывают downgrade, quotaCAS, advancedpreservation и текущуюlocaleversion | Две независимыеmutationslocalev1→v2 иplanv1→v2 имеют собственныеkeys/CAS. Послеdowngrade readexistingdata доступен, increaseoverFREEcap отклонён. RU/EN results одинаковы поIDs/authority, SIMPLEreadonlysummary сохраняетadvancedRuleSpechash. |
+| Все protected/time-dependent ветви | Baseline scene at16:00Z содержит session/challenge/proof expires00:00Z того жедня; freshness не проходит | Исправленныйtrace устанавливает один явныйclock, issued_at иexpires_at поacceptedTTL. Обычная positiveветвь доexpiry; at==expiry отдельнаяnegative. Восстановленныйhistoricalreceipt не продлеваетsession/proofTTL. |
+
+Неизвестные aggregate/response поля в этой таблице не создают новый API: точная структура приходит из итогового COMMAND_CATALOG/schema. Таблица фиксирует требуемую связность и конкретный дефект исходногоfixture; final JSON создаёт редакторexamples послеrebind. Пока runtimeстатус NOT_RUN и schema/type результата не проверена новойv2схемой, исправляющаяветвь остаётся документарнымassertion.
 
 ## X-01
 
@@ -30,6 +52,8 @@
 
 
 ### Шаг 1 · CR-01.project.create.v1
+
+Baseline JSON Pointer `/traces/0/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -67,6 +91,8 @@
 
 
 ### Шаг 2 · CR-01.binding.stage.v1
+
+Baseline JSON Pointer `/traces/0/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -111,6 +137,8 @@
 
 ### Шаг 3 · CR-01.binding.activate.v1
 
+Baseline JSON Pointer `/traces/0/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -152,6 +180,8 @@
 
 
 ### Шаг 4 · CR-01.binding.read.v1
+
+Baseline JSON Pointer `/traces/0/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -196,6 +226,8 @@
 
 ### Шаг 5 · CR-01.binding.rotate.v1
 
+Baseline JSON Pointer `/traces/0/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -237,6 +269,8 @@
 
 
 ### Шаг 6 · CR-01.binding.read.v1
+
+Baseline JSON Pointer `/traces/0/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -571,6 +605,8 @@
 
 ### Шаг 1 · CR-14.assurance.evaluate.v1
 
+Baseline JSON Pointer `/traces/1/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -617,6 +653,8 @@
 
 ### Шаг 2 · CR-14.assurance.establish.v1
 
+Baseline JSON Pointer `/traces/1/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -660,6 +698,8 @@
 
 ### Шаг 3 · CR-12.capability.invite.v1
 
+Baseline JSON Pointer `/traces/1/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -702,6 +742,8 @@
 
 ### Шаг 4 · CR-12.capability.accept.v1
 
+Baseline JSON Pointer `/traces/1/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -738,6 +780,8 @@
 
 
 ### Шаг 5 · CR-12.owner.transfer.v1
+
+Baseline JSON Pointer `/traces/1/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -783,6 +827,8 @@
 
 
 ### Шаг 6 · CR-12.owner.transfer.accept.v1
+
+Baseline JSON Pointer `/traces/1/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1255,6 +1301,8 @@ Invite commit до получения ответа оставляет адрес
 
 ### Шаг 1 · CR-02.session.establish.v1
 
+Baseline JSON Pointer `/traces/2/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -1295,6 +1343,8 @@ Invite commit до получения ответа оставляет адрес
 
 
 ### Шаг 2 · CR-03.home.read.v1
+
+Baseline JSON Pointer `/traces/2/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1343,6 +1393,8 @@ Invite commit до получения ответа оставляет адрес
 
 ### Шаг 3 · CR-04.form.read.v1
 
+Baseline JSON Pointer `/traces/2/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -1378,6 +1430,8 @@ Invite commit до получения ответа оставляет адрес
 
 
 ### Шаг 4 · CR-04.onboarding.start.v1
+
+Baseline JSON Pointer `/traces/2/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1417,6 +1471,8 @@ Invite commit до получения ответа оставляет адрес
 
 
 ### Шаг 5 · CR-05.source.submit.v1
+
+Baseline JSON Pointer `/traces/2/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1461,6 +1517,8 @@ Invite commit до получения ответа оставляет адрес
 
 ### Шаг 6 · CR-06.access.request.v1
 
+Baseline JSON Pointer `/traces/2/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -1498,6 +1556,8 @@ Invite commit до получения ответа оставляет адрес
 
 
 ### Шаг 7 · CR-07.request.decide.v1
+
+Baseline JSON Pointer `/traces/2/steps/6`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1539,6 +1599,8 @@ Invite commit до получения ответа оставляет адрес
 
 ### Шаг 8 · CR-10.operation.read.v1
 
+Baseline JSON Pointer `/traces/2/steps/7`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -1574,6 +1636,8 @@ Invite commit до получения ответа оставляет адрес
 
 
 ### Шаг 9 · CR-03.home.read.v1
+
+Baseline JSON Pointer `/traces/2/steps/8`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1894,6 +1958,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 1 · CR-02.session.establish.v1
 
+Baseline JSON Pointer `/traces/3/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -1934,6 +2000,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 2 · CR-03.home.read.v1
+
+Baseline JSON Pointer `/traces/3/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -1982,6 +2050,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 3 · CR-04.onboarding.start.v1
 
+Baseline JSON Pointer `/traces/3/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -2020,6 +2090,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 4 · CR-05.source.submit.v1
+
+Baseline JSON Pointer `/traces/3/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -2063,6 +2135,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 5 · CR-03.home.read.v1
+
+Baseline JSON Pointer `/traces/3/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -2420,6 +2494,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 1 · CR-03.spaces.list.v1
 
+Baseline JSON Pointer `/traces/4/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -2453,6 +2529,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 2 · CR-06.access.request.v1
+
+Baseline JSON Pointer `/traces/4/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -2491,6 +2569,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 3 · CR-07.request.decide.v1
+
+Baseline JSON Pointer `/traces/4/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -2531,6 +2611,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 4 · CR-08.grant.grant.v1
+
+Baseline JSON Pointer `/traces/4/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -2573,6 +2655,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 5 · CR-10.operation.read.v1
 
+Baseline JSON Pointer `/traces/4/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -2608,6 +2692,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 6 · CR-08.grant.expire.v1
+
+Baseline JSON Pointer `/traces/4/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -2650,6 +2736,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 7 · CR-08.grant.revoke.v1
 
+Baseline JSON Pointer `/traces/4/steps/6`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -2690,6 +2778,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 8 · CR-03.spaces.list.v1
+
+Baseline JSON Pointer `/traces/4/steps/7`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -3062,6 +3152,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 1 · CR-07.request.decide.v1
 
+Baseline JSON Pointer `/traces/5/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3102,6 +3194,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 2 · CR-10.operation.read.v1
 
+Baseline JSON Pointer `/traces/5/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3137,6 +3231,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 3 · CR-12.capability.revoke.v1
+
+Baseline JSON Pointer `/traces/5/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -3179,6 +3275,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 4 · CR-10.operation.cancel.v1
 
+Baseline JSON Pointer `/traces/5/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3218,6 +3316,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 5 · CR-10.operation.reconcile.v1
 
+Baseline JSON Pointer `/traces/5/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3255,6 +3355,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 6 · CR-10.operation.read.v1
+
+Baseline JSON Pointer `/traces/5/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -3704,6 +3806,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 1 · CR-04.form.draft.save.v1
 
+Baseline JSON Pointer `/traces/6/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3742,6 +3846,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 2 · CR-04.form.publish.v1
+
+Baseline JSON Pointer `/traces/6/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -3783,6 +3889,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 3 · CR-05.source.submit.v1
+
+Baseline JSON Pointer `/traces/6/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -3827,6 +3935,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 4 · CR-13.submission.correct.v1
 
+Baseline JSON Pointer `/traces/6/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3868,6 +3978,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 5 · CR-13.correction.read.v1
 
+Baseline JSON Pointer `/traces/6/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3903,6 +4015,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 6 · CR-13.submission.delete.v1
+
+Baseline JSON Pointer `/traces/6/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -3942,6 +4056,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 ### Шаг 7 · CR-05.analytics.read.v1
 
+Baseline JSON Pointer `/traces/6/steps/6`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -3979,6 +4095,8 @@ Form policy/version freeze, submission и initial grants должны связы
 
 
 ### Шаг 8 · CR-04.onboarding.start.v1
+
+Baseline JSON Pointer `/traces/6/steps/7`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -4337,6 +4455,8 @@ Publish новой формы не изменяет смысл старых opti
 
 ### Шаг 1 · CR-15.profile.create.v1
 
+Baseline JSON Pointer `/traces/7/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -4376,6 +4496,8 @@ Publish новой формы не изменяет смысл старых opti
 
 ### Шаг 2 · CR-16.handle.availability.v1
 
+Baseline JSON Pointer `/traces/7/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -4409,6 +4531,8 @@ Publish новой формы не изменяет смысл старых opti
 
 
 ### Шаг 3 · CR-16.handle.claim.v1
+
+Baseline JSON Pointer `/traces/7/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -4446,6 +4570,8 @@ Publish новой формы не изменяет смысл старых opti
 
 
 ### Шаг 4 · CR-15.profile.publish.v1
+
+Baseline JSON Pointer `/traces/7/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -4496,6 +4622,8 @@ Publish новой формы не изменяет смысл старых opti
 
 ### Шаг 5 · CR-15.profile.unpublish.v1
 
+Baseline JSON Pointer `/traces/7/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -4532,6 +4660,8 @@ Publish новой формы не изменяет смысл старых opti
 
 
 ### Шаг 6 · CR-16.handle.release.v1
+
+Baseline JSON Pointer `/traces/7/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -4570,6 +4700,8 @@ Publish новой формы не изменяет смысл старых opti
 
 
 ### Шаг 7 · CR-15.profile.delete.v1
+
+Baseline JSON Pointer `/traces/7/steps/6`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -4611,6 +4743,8 @@ Publish новой формы не изменяет смысл старых opti
 
 
 ### Шаг 8 · CR-10.operation.read.v1
+
+Baseline JSON Pointer `/traces/7/steps/7`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -4954,6 +5088,8 @@ Claim одной normalized строки двумя users допускает р�
 
 ### Шаг 1 · CR-09.rule.draft.save.v1
 
+Baseline JSON Pointer `/traces/8/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5012,6 +5148,8 @@ Claim одной normalized строки двумя users допускает р�
 
 ### Шаг 2 · CR-09.rule.preview.v1
 
+Baseline JSON Pointer `/traces/8/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5049,6 +5187,8 @@ Claim одной normalized строки двумя users допускает р�
 
 
 ### Шаг 3 · CR-14.assurance.evaluate.v1
+
+Baseline JSON Pointer `/traces/8/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5096,6 +5236,8 @@ Claim одной normalized строки двумя users допускает р�
 
 ### Шаг 4 · CR-14.assurance.establish.v1
 
+Baseline JSON Pointer `/traces/8/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5139,6 +5281,8 @@ Claim одной normalized строки двумя users допускает р�
 
 ### Шаг 5 · CR-09.rule.publish.v1
 
+Baseline JSON Pointer `/traces/8/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5180,6 +5324,8 @@ Claim одной normalized строки двумя users допускает р�
 
 
 ### Шаг 6 · CR-18.rule.evaluate.v1
+
+Baseline JSON Pointer `/traces/8/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5223,6 +5369,8 @@ Claim одной normalized строки двумя users допускает р�
 
 ### Шаг 7 · CR-10.operation.read.v1
 
+Baseline JSON Pointer `/traces/8/steps/6`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5258,6 +5406,8 @@ Claim одной normalized строки двумя users допускает р�
 
 
 ### Шаг 8 · CR-09.rule.disable.v1
+
+Baseline JSON Pointer `/traces/8/steps/7`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5297,6 +5447,8 @@ Claim одной normalized строки двумя users допускает р�
 
 
 ### Шаг 9 · CR-18.rule.evaluate.v1
+
+Baseline JSON Pointer `/traces/8/steps/8`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5721,6 +5873,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 ### Шаг 1 · CR-11.ticket.create.v1
 
+Baseline JSON Pointer `/traces/9/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5759,6 +5913,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 
 ### Шаг 2 · CR-11.ticket.assign.v1
+
+Baseline JSON Pointer `/traces/9/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5799,6 +5955,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 ### Шаг 3 · CR-11.ticket.start_review.v1
 
+Baseline JSON Pointer `/traces/9/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5835,6 +5993,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 
 ### Шаг 4 · CR-14.assurance.jit.request.v1
+
+Baseline JSON Pointer `/traces/9/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5882,6 +6042,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 ### Шаг 5 · CR-10.diagnostics.read.v1
 
+Baseline JSON Pointer `/traces/9/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5918,6 +6080,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 
 ### Шаг 6 · CR-11.appeal.review.v1
+
+Baseline JSON Pointer `/traces/9/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -5959,6 +6123,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 ### Шаг 7 · CR-11.ticket.reply.v1
 
+Baseline JSON Pointer `/traces/9/steps/6`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -5997,6 +6163,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 
 ### Шаг 8 · CR-11.ticket.resolve.v1
+
+Baseline JSON Pointer `/traces/9/steps/7`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -6038,6 +6206,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 ### Шаг 9 · CR-11.ticket.close.v1
 
+Baseline JSON Pointer `/traces/9/steps/8`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -6074,6 +6244,8 @@ Local publish связывает proof с receipt без artificial Operation. P
 
 
 ### Шаг 10 · CR-14.assurance.jit.close.v1
+
+Baseline JSON Pointer `/traces/9/steps/9`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -6406,6 +6578,8 @@ Case-bound JIT на ticket A не даёт diagnostics ticket B. Crash посл�
 
 ### Шаг 1 · CR-15.profile.delete.v1
 
+Baseline JSON Pointer `/traces/10/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -6447,6 +6621,8 @@ Case-bound JIT на ticket A не даёт diagnostics ticket B. Crash посл�
 
 ### Шаг 2 · CR-08.grant.revoke.v1
 
+Baseline JSON Pointer `/traces/10/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -6487,6 +6663,8 @@ Case-bound JIT на ticket A не даёт diagnostics ticket B. Crash посл�
 
 
 ### Шаг 3 · CR-01.binding.rotate.v1
+
+Baseline JSON Pointer `/traces/10/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -6530,6 +6708,8 @@ Case-bound JIT на ticket A не даёт diagnostics ticket B. Crash посл�
 
 ### Шаг 4 · CR-09.rule.disable.v1
 
+Baseline JSON Pointer `/traces/10/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -6569,6 +6749,8 @@ Case-bound JIT на ticket A не даёт diagnostics ticket B. Crash посл�
 
 ### Шаг 5 · INTERNAL.restoreReconcile.v1
 
+Baseline JSON Pointer `/traces/10/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -6585,6 +6767,8 @@ Case-bound JIT на ticket A не даёт diagnostics ticket B. Crash посл�
 
 
 ### Шаг 6 · CR-10.operation.read.v1
+
+Baseline JSON Pointer `/traces/10/steps/5`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -7048,6 +7232,8 @@ Restore начинается из backup до delete/revoke/rotation/disable. Н
 
 ### Шаг 1 · CR-03.entitlements.read.v1
 
+Baseline JSON Pointer `/traces/11/steps/0`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -7081,6 +7267,8 @@ Restore начинается из backup до delete/revoke/rotation/disable. Н
 
 ### Шаг 2 · CR-02.preferences.read.v1
 
+Baseline JSON Pointer `/traces/11/steps/1`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -7113,6 +7301,8 @@ Restore начинается из backup до delete/revoke/rotation/disable. Н
 
 
 ### Шаг 3 · CR-02.preferences.update.v1
+
+Baseline JSON Pointer `/traces/11/steps/2`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -7152,6 +7342,8 @@ Restore начинается из backup до delete/revoke/rotation/disable. Н
 
 ### Шаг 4 · CR-09.rule.preview.v1
 
+Baseline JSON Pointer `/traces/11/steps/3`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
+
 ```json
 {
   "request": {
@@ -7189,6 +7381,8 @@ Restore начинается из backup до delete/revoke/rotation/disable. Н
 
 
 ### Шаг 5 · CR-03.home.read.v1
+
+Baseline JSON Pointer `/traces/11/steps/4`; request `/request`, expected reply `/expected_response` относительно этой записи. Это контрольный fixture, а не доказанный переход от предыдущей строки.
 
 ```json
 {
@@ -7548,4 +7742,63 @@ Locale update сохраняет stable choice/field IDs и grants. Перехо
 
 ## Итог предметного разбора
 
-Приведены12 конкретных initial snapshots,86 последовательных контрольных шагов и36 semantic positive/negative/concurrent records. Это полное воспроизведение исходных X-контролей с анализом failure points; оно не превращает known-defect v1 в закрытый v2. Остаточные зависимости: actual permit/enrollment/proof/ACK/consumer/evaluation/default/migration schema и writers; canonical bind параметров между шагами; полный build/config/start/health/rollback S4. Эти зависимости связаны с A-69…78 и finding ledger. При получении v2 артефактов exact fixtures rebind выполняет редактор examples, а рецензент сверяет непрерывность результатов. Product execution NOT_RUN.
+Приведены12 конкретных initial snapshots,86 контрольных request/result шагов и36 semantic positive/negative/concurrent records. Это полное воспроизведение исходных X-контролей с анализом failure points; оно не превращает known-defect v1 в закрытый v2. Остаточные зависимости: actual permit/enrollment/proof/ACK/consumer/evaluation/default/migration schema и writers; canonical bind параметров между шагами; полный build/config/start/health/rollback S4. Эти зависимости связаны с A-69…78 и finding ledger. При получении v2 артефактов exact fixtures rebind выполняет редактор examples, а рецензент сверяет непрерывность результатов. Product execution NOT_RUN.
+
+
+## Current graph first independent continuity review · in progress
+
+The separate `examples/CURRENT_X_BRANCH_GRAPH.json` was inspected while its author explicitly reported active edits. This is a defect ledger for that first graph, not a final graph verdict and not a schema/runtime acceptance result. The historical baseline above remains unchanged. Exact source authority is S3 07595d0 and S4 65ccb76. Findings were sent directly to the examples author for correction; resolution requires stable-byte reread.
+
+| JSON pointer | Concrete first-review finding |
+| --- | --- |
+| /scenarios/0/branches/1/nodes/3/after/binding_epoch | Rotation retained epoch1 while next read returned epoch2; persisted after snapshot must carry the rotated epoch. |
+| /scenarios/0/branches/0/nodes/0/expected_response/result/state | Wire ACTIVE alongside stored BOOTSTRAP needs explicit canonical projection explanation or current-source gap; never silently upgrades authority. |
+| /scenarios/0/branches/0/nodes/2/expected_response/result/expires_at | Blanket20:15 expiry from20:01 exceeds permit300s. Challenge300/proof120 must also be separately checked; finite server-returned times cannot invent longer normative TTL. |
+| /scenarios/6/branches/0/nodes/6/request/input | analytics from==to has empty interval; use ordered bounds with meaningful expected coverage. |
+| /scenarios/7/branches/0/nodes/3 | Published display_name Demo requires a preceding saved field or exact seeded authoritative profile prestate; publish does not manufacture the value. |
+| /scenarios/9/branches/2/nodes/1/request/input/jit_id | Decide selector differed from request node0 returned reference_id; close must use the same actual grant identity. |
+| /scenarios/10/branches/0/nodes | Distinct profile deletion, grant revoke and binding rotate returned one shared OperationID; use one durable identity per independent effect intent. |
+| /scenarios/11/branches/0/nodes/1 | COMMIT schedule differed from preceding signed PREVIEW; result still PREVIEW and supplied no committed migration ID. |
+| /scenarios/11/branches/0/nodes/3 | Read v1 PAUSED followed ACTIVATE v2 RUNNING without an intervening writer. |
+| /scenarios/11/branches/0/nodes/5 | ACTIVATE from PAUSED is not the canonical resume path. Resume needs its own current preview/proof and clears enforcement authorization. |
+| /scenarios/11/branches/0/nodes/6 | Finish returned version2 after activation already returned version2; retain monotonically advancing CAS history. |
+| /scenarios/11/branches/1/nodes/1 | Read v1 PAUSED followed independent cancel v2 CANCELLED; terminal state cannot revert in an ordinary read. |
+
+Separate independent expire/revoke and unsent-cancel/UNKNOWN-reconcile branches are now structurally explicit. Bootstrap-to-owner and protection production remain explicit GAP nodes rather than fabricated successful continuations. Exact preview TTL/signature envelope remains a current-source question, so concrete sample valid_until must be labeled synthetic server output rather than normative TTL selection.
+
+
+Protected-positive review extension (same actively edited first graph): `/scenarios/1/branches/0/nodes/4` selected input.proof_id `X02_team_and_owner_step_up_proof` but security_references.proof_id `X02_team_and_owner_step5_proof`; input.approval_id and security approval_ids also differed, and trusted_security_prestate contained only the latter proof, no concrete approval. Its scope.action_id was literal `x`, expiry20:15 exceeded issued20:01:15 plus120s. These are semantic admission defects even when optional schema selectors validate. The author was asked to bind actual request selectors to exact actor/action/audience/scope/intent/expectedversion/epochs, provide fresh distinct proof per protected intent, concrete independent approvals/JIT where required, and enforce one proof consumption per semantic mutation. No success expectation is accepted solely on schema shape or prose “authenticated fixture”.
+
+
+## Stable current graph resolution review
+
+Re-read exact stable graph SHA256 `8b8dd028d0536fdb69d9eb65765caead620ca76d812f87d6f80ec3b5bddc101d`, 1148178 bytes, source-pinned S3 07595d0 and S4 4d1c1d2. `CURRENT_X_CONTINUITY_REVIEW.json` records independently checked finite predicates, counts and limitations: 98 public-command nodes, 5 explicit GAP nodes, 1 expected-error node, 17 unique protected proof IDs. Listed before/after identity/version/state/epoch joins, protected selector/prestate existence, proof command/scope/version/actor/audience/epoch/freshness, independent approval intent, exact receipt binding/time, external operation identity and BOUND XOR have zero observed mismatches. This statement applies only to those listed predicates on these exact bytes; it is not full semantic certification, signature verification or runtime acceptance.
+
+The first-review defects above are corrected on these bytes: independent lifecycle alternatives stay separate; rotation epoch and distinct Operations continue consistently; profile field update precedes publication; analytics interval is ordered; proof/approval references now select exact concrete fresh rows; proof is consumed once per intent; receipts bind actual command/intent/digest/aggregate/version/time. X12 preserves the fourteen-calendar-day schedule, reads fresh ACTIVATE preview for DRAFTv1 and distinct RESUME preview for PAUSEDv3, then advances RUNNINGv4. It stops at an explicit member-checkpoint GAP. Finish is an independent pre-existing terminal-cohort snapshot with pending0, completed1, rather than a fabricated continuation through missing jobs. Sample preview valid_until remains a synthetic server response, not an invented normative TTL.
+
+Five source-dependent gaps remain plainly visible: bootstrap-to-standard owner activation, protection public producer path, exact restore sealed-store quorum, correction projection/job/cache/restore completion, and migration member/checkpoint completion. The external Operation schema lacking mutation_receipt_id requested by S4 is an explicit cross-layer finding, not silently solved by fixture data. Documentary shape checks and these finite continuity checks do not establish complete X01…12 implementation or independent PASS. Runtime remains NOT_RUN and implementation level NONE.
+
+
+### New source cut after the stable 98-node review
+
+S3 766a681 and S4 55465ba add concrete FIRST_OWNER activation and reachable raw WebAuthn ceremony. The preceding 98-public-node/17-proof finite verdict applies only to graph hash8b8dd028 and its older 07595d0/4d1c1d2 sources. It does not automatically cover newly authored X01 ceremony/activation nodes. They require a new exact-byte review when the examples author publishes them. Chief b3f1d53 AUTH-02 additionally requires an invited zero-factor X02 path; current S3 lacks INVITED_FIRST_FACTOR permit/branch/store/producer. Existing-factor X02 fixtures remain conditional independent contexts and cannot stand in for zero-factor Admin/owner-transfer acceptance. Missing canonical DTO is a GAP, not a guessed invitation-backed permit request.
+
+
+### Affected new X01/X02 graph first-review ledger · 7ac/554 active edit
+
+The author is updating graph source to S3 7acb11f/S4 55465ba; no stable-byte verdict yet. Concrete findings sent directly: X01 permit20:06:09 versus enrollment20:06:12 raised a REVIEW_QUESTION under S4 §12 “Every child expiry is capped by upstream receipt/admission expiry”; chief alone does not require enrollment expiry≤already-consumed permit, and S3 defines enrollment expiry from challenge with no exact cap formula. Clarify independent300s lifecycle versus upstream cap before treating this as a defect; evaluate generic action/target/digest did not bind the later FIRST_OWNER intent. New X02 invite source used issuer_grant_id=x and capabilities=[]; transfer source used source_owner_id/approval_id=x and generic intent despite concrete initiating proof/approval. Source issuer and addressed recipient reused one session ID despite different actors. These shape-seeded values must be replaced with exact source authority/approval/recipient-session provenance, plus current source revoke/version/epoch and no-early-role checks. A clean schema result alone does not resolve them. The separate guided BYOB custody GAP is explicit and conditional existing-receipt fixtures do not prove token intake reachability.
+
+Expiry authority clarification: S3 TX-R1-01 rejects an expired permit at enrollment START; completion validates enrollment/challenge and current applicable source/revocation. Consumed one-use admission is not automatically a renewable permission. Therefore the three-second date comparison is not a standalone defect or proof of denied completion. S4 explicit child-cap wording needs exact scope/formula reconciliation; no stronger primary requirement is invented here.
+
+
+## Final affected review for the current publication cut · CHANGES_REQUIRED
+
+Final frozen graph SHA256 `b103a1a397be48c33dbcd4589aed7a417078956d4cf0d4cf894da7409fd64838`, 1573428 bytes, exact mixed sources S3 7acb11f and S4 6d2d6ad. This supersedes the pending first-review observations only for corrected affected nodes; the earlier98-node verdict remains historical to its own hash. CURRENT_X_AUTH_REVIEW_7acb11f.json records41 finite affected predicates with0 observed mismatches. No unchanged whole-package recertification is implied.
+
+X01 now binds returned browser options to decoded synthetic clientData challenge/origin, evaluate target/version/digest to the proof returned by establish and consumed by FIRST_OWNER activation. Atomic postrows bind the verified nominee to Tenant owner, ACTIVE grantv1, tenantv2, promoted STANDARD/TENANT sessionv2/epoch2 and matching commit times; subsequent authorized tenant read uses epoch2. Conditional existing-custody-receipt component remains separate from the guided intake GAP. S4 now defines the secure private intake/storage/port contract, while exact S3 Registry/descriptor/record/write-port integration remains pending.
+
+Both X02 zero-factor sources now have concrete issuer/parent/delegation/approval provenance, separate recipient session, actual INVITED_FIRST_FACTOR permit selectors, immutable exclusive enrollment source, browser ceremony, fresh proof and separately guarded acceptance. No tenant role is granted at permit/enrollment/factor steps. Wrong audience/tenant/recipient, missing approval, stale issuer epoch, expired/revoked parent or permit, consume race, restart and revoke before/after legitimate factor creation have explicit documentary expected controls. The source permit approval-expiry cap mismatch remains visible; these positive fixtures choose approvals lasting beyond permit, without declaring the normative shorter-approval gap resolved.
+
+X09 zero-budget witness uses EXECUTE, selected rootdepth4/intents8/events32, zero action/event reservations and ten existing10000 compute holds exhausting root100000. Expected new STOPPED has cost0, no new reservation/CPU/charge/plan/outbox. The proposed reservation-free EvaluationCommit is explicitly schema-invalid and marks missing public terminal mapping; no fictitious reservation is allocated. A separate GAP preserves literal precharge measured/min assignment inconsistency.
+
+This completes the independent documentary review of the current cut with CHANGES_REQUIRED. Artifact activation interface, guided custody registration, invited approval-expiry cap, E1 terminal mapping/precharge and other explicitly retained source gaps prevent overall READY. All runtime/live remains NOT_RUN, implementation level NONE, independent PASS absent. Subsequent upstream fixes require a separate targeted source cut; this review does not wait for them or retroactively certify them.

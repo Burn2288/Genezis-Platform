@@ -1,4 +1,5 @@
 {
+  "publication_classification": "HISTORICAL_EARLY_R1_INTERFACE_AND_RELATION_CONTROLS; current concrete normative X fixtures are CURRENT_X_BRANCH_GRAPH.json with exact delivered source pins",
   "scope": "D2-CORRECTION-R1 initial vector interface",
   "audit_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
   "subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",

@@ -1,7 +1,7 @@
 {
+  "correction_status": "BASELINE_KNOWN_DEFECT_CONTROL; NOT_CURRENT_CANONICAL_V2; runtime NOT_RUN",
   "scenarioId": "X-04",
   "title": "Known user in another audience",
-  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
   "runtimeStatus": "NOT_RUN",
   "timestampUtc": "2026-11-28T16:00:00Z",
   "timestampMeaning": "synthetic scenario clock, not execution time",
@@ -78,10 +78,6 @@
     "schemaExpected": "INVALID",
     "reason": "positive version minimum 1"
   },
-  "candidateDependencies": [
-    "operation child ID and DTO owner Stream 3 confirmation",
-    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
-  ],
   "provisionalHistory": {
     "request": {
       "request_id": "demo_request_id",
@@ -1357,5 +1353,12 @@
   },
   "correction_reference": "CORRECTION_SEMANTIC_CASES.json",
   "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
-  "correction_status": "BASELINE_SCHEMA_CONTROLS_WITH_EXPLICIT_R1_DELTA; rebind changed canonical interfaces before final"
+  "historical_metadata": {
+    "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+    "candidateDependencies": [
+      "operation child ID and DTO owner Stream 3 confirmation",
+      "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+    ]
+  },
+  "historical_metadata_status": "Provenance and previous results only; not current canonical authority or completion evidence."
 }
