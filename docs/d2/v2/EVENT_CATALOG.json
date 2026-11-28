@@ -41253,7 +41253,7 @@
       "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
     },
     {
-      "event_id": "ModerationWindowActive.v1",
+      "event_id": "ModerationWindowCreated.v1",
       "kind": "DOMAIN_FACT",
       "producer": "ModerationWindow",
       "consumers": [
@@ -41265,14 +41265,14 @@
       "transition_id": "ST-215",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ABSENT|OVERFLOW",
-        "state": "STAGED",
+        "previous_state": "ABSENT",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:genezis:d2:v2:event:ModerationWindowActive.v1",
+        "$id": "urn:genezis:d2:v2:event:ModerationWindowCreated.v1",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -41297,7 +41297,7 @@
             "maxLength": 128
           },
           "event_type": {
-            "const": "ModerationWindowActive.v1"
+            "const": "ModerationWindowCreated.v1"
           },
           "schema_version": {
             "const": 1
@@ -41378,10 +41378,7 @@
                 "maxLength": 128
               },
               "previous_state": {
-                "enum": [
-                  "ABSENT",
-                  "OVERFLOW"
-                ]
+                "const": "ABSENT"
               },
               "state": {
                 "const": "ACTIVE"
@@ -41624,7 +41621,7 @@
       "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
     },
     {
-      "event_id": "ModerationWindowActive.v1",
+      "event_id": "ModerationWindowResumed.v1",
       "kind": "DOMAIN_FACT",
       "producer": "ModerationWindow",
       "consumers": [
@@ -41636,14 +41633,14 @@
       "transition_id": "ST-217",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ABSENT|OVERFLOW",
-        "state": "STAGED",
+        "previous_state": "OVERFLOW",
+        "state": "ACTIVE",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:genezis:d2:v2:event:ModerationWindowActive.v1",
+        "$id": "urn:genezis:d2:v2:event:ModerationWindowResumed.v1",
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -41668,7 +41665,7 @@
             "maxLength": 128
           },
           "event_type": {
-            "const": "ModerationWindowActive.v1"
+            "const": "ModerationWindowResumed.v1"
           },
           "schema_version": {
             "const": 1
@@ -41749,15 +41746,10 @@
                 "maxLength": 128
               },
               "previous_state": {
-                "enum": [
-                  "ABSENT",
-                  "OVERFLOW"
-                ]
+                "const": "OVERFLOW"
               },
               "state": {
-                "enum": [
-                  "ACTIVE"
-                ]
+                "const": "ACTIVE"
               },
               "reason_code": {
                 "type": "string",
@@ -47969,5 +47961,24 @@
       "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
     }
   ],
-  "version_status": "D2_CORRECTION_R1_CANONICAL"
+  "version_status": "D2_CORRECTION_R1_CANONICAL",
+  "legacy_alias_policy": [
+    {
+      "legacy_event_type": "ModerationWindowActive.v1",
+      "status": "HISTORICAL_AMBIGUOUS_NOT_DISPATCHABLE",
+      "replacements": [
+        {
+          "transition_id": "ST-215",
+          "previous_state": "ABSENT",
+          "event_type": "ModerationWindowCreated.v1"
+        },
+        {
+          "transition_id": "ST-217",
+          "previous_state": "OVERFLOW",
+          "event_type": "ModerationWindowResumed.v1"
+        }
+      ],
+      "current_admission": "Reject/quarantine old unqualified event_type as UNKNOWN_LEGACY_EVENT; no automatic routing/upcast, no fresh root/effect. Historical records are validated against their source-pinned schema and transition provenance only. Canonical producers emit the two exact new identities. No runtime legacy data migration is claimed."
+    }
+  ]
 }

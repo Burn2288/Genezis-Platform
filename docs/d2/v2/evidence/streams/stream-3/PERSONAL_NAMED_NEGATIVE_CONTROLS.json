@@ -1,0 +1,874 @@
+{
+  "scope": "Valid current baseline plus exactly one named guard mutation; no expectation flips",
+  "controls": [
+    {
+      "case": "closed input",
+      "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "valid_baseline": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutated_negative": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": [],
+          "expected_policy_revision": 1,
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutation_pointer": "/input/unexpected",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "closed input",
+      "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "valid_baseline": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutated_negative": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID",
+          "unexpected": true
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutation_pointer": "/input/unexpected",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "duration bound",
+      "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "valid_baseline": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutated_negative": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "PROTECTION_START",
+          "resource_id": "fixture_resource_id",
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 3601,
+          "reason_code": "MANUAL_RAID"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutation_pointer": "/input/duration_seconds",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "A01-MISSING-PERMIT",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "valid_baseline": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "FIRST_FACTOR",
+            "bootstrap_permit_id": "bootstrap_permit_demo"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "mutated_negative": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "FIRST_FACTOR"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "mutation_pointer": "/input/admission/bootstrap_permit_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "A03-NO-COMPLETED-ALIAS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "valid_baseline": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": "permit_demo",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": "factor_demo",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "VERIFIED",
+        "admission_kind": "FIRST_FACTOR",
+        "invited_permit_id": null
+      },
+      "mutated_negative": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": "permit_demo",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": "factor_demo",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "COMPLETED",
+        "admission_kind": "FIRST_FACTOR",
+        "invited_permit_id": null
+      },
+      "mutation_pointer": "/state",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "A02-XOR-LOCAL_MUTATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "valid_baseline": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "mutation_receipt_demo",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "mutated_negative": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "operation_wrong",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "mutation_receipt_demo",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "mutation_pointer": "/operation_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "A02-XOR-EXTERNAL_OPERATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "valid_baseline": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "operation_demo",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": null,
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "mutated_negative": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "operation_demo",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": "receipt_wrong",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "mutation_pointer": "/mutation_receipt_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "A03-NO-INVALID",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "valid_baseline": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "mutation_receipt_demo",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "mutated_negative": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "INVALID",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "mutation_receipt_demo",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "mutation_pointer": "/state",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "shared configuration CAS mandatory",
+      "schema": "schemas/CR-01.initial_spaces.publish.v1.schema.json#/$defs/request",
+      "valid_baseline": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "fixture_community_id",
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutated_negative": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "fixture_community_id",
+          "initial_space_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutation_pointer": "/input/expected_policy_revision",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "shared configuration CAS mandatory",
+      "schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
+      "valid_baseline": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutated_negative": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "mutation_pointer": "/input/expected_policy_revision",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "terminal binding XOR BOUNDLOCAL_MUTATION",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "valid_baseline": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutated_negative": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutation_pointer": "/result/binding/operation_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "terminal binding XOR BOUNDEXTERNAL_OPERATION",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "valid_baseline": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutated_negative": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutation_pointer": "/result/binding/mutation_receipt_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "terminal binding XOR EXPIREDLOCAL_MUTATION",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "valid_baseline": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutated_negative": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutation_pointer": "/result/binding/operation_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "terminal binding XOR EXPIREDEXTERNAL_OPERATION",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "valid_baseline": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutated_negative": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutation_pointer": "/result/binding/mutation_receipt_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "terminal binding XOR REVOKEDLOCAL_MUTATION",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "valid_baseline": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutated_negative": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutation_pointer": "/result/binding/operation_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    },
+    {
+      "case": "terminal binding XOR REVOKEDEXTERNAL_OPERATION",
+      "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "valid_baseline": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutated_negative": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "mutation_pointer": "/result/binding/mutation_receipt_id",
+      "expected_baseline_valid": true,
+      "expected_negative_valid": false
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-11-28T21:51:37.935582Z",
+  "checked_at_utc": "2026-11-28T22:06:29.409163Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",
@@ -20802,12 +20802,12 @@
       "errors": [],
       "guard_review": "verified NEW_MESSAGE first receive/ingresssequence; boundedcapacity; current detectorpolicy",
       "atomic_review": "window/items/dedup/fact/cursor/suppression/outbox F transaction atomic",
-      "event_schema": "EVENT_CATALOG.json ModerationWindowActive.v1",
+      "event_schema": "EVENT_CATALOG.json ModerationWindowCreated.v1",
       "event_defined": true,
       "full_event_check": {
         "fixture": {
           "event_id": "x",
-          "event_type": "ModerationWindowActive.v1",
+          "event_type": "ModerationWindowCreated.v1",
           "schema_version": 1,
           "aggregate_id": "x",
           "aggregate_version": 1,
@@ -20924,12 +20924,12 @@
       "errors": [],
       "guard_review": "database now>=paused_until; current policy; retained dedup",
       "atomic_review": "clear expired items+new boundedepisode; never erase message dedup or claim olddelivery new",
-      "event_schema": "EVENT_CATALOG.json ModerationWindowActive.v1",
+      "event_schema": "EVENT_CATALOG.json ModerationWindowResumed.v1",
       "event_defined": true,
       "full_event_check": {
         "fixture": {
           "event_id": "x",
-          "event_type": "ModerationWindowActive.v1",
+          "event_type": "ModerationWindowResumed.v1",
           "schema_version": 1,
           "aggregate_id": "x",
           "aggregate_version": 2,
