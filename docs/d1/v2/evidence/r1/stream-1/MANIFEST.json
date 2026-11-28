@@ -28,6 +28,10 @@
     {
       "path": "docs/d1/v2/evidence/r1/stream-1/VALIDATION.md",
       "sha256": "a47af7a277af5c4fb5306a96ef8e13bd56d420fbf286cf0e35c20b0cf241c5f6"
+    },
+    {
+      "path": "docs/d1/v2/evidence/r1/stream-1/W3_EDITORIAL_REVIEW.md",
+      "sha256": "edfc802eec42eef9925de148b7fd914b2f0735320c8e5cc756d3906120a2e4a4"
     }
   ]
 }
