@@ -1,0 +1,34 @@
+{
+  "source_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "actual_dictionary_fields": 1118,
+  "matrix_rows": 1120,
+  "legacy_field_ids_preserved": 630,
+  "new_field_ids": 490,
+  "actual_current_fields": 1118,
+  "historical_no_current_dictionary_row": [
+    "FIELD-263",
+    "FIELD-264"
+  ],
+  "all_actual_fields_have_exact_IP_write": true,
+  "scope": "SOURCE_REFERENCE_BINDING_NOT_SEMANTIC_OR_RUNTIME_CLOSURE",
+  "field_vectors": {
+    "report": "CURRENT_FIELD_VALIDATION.json",
+    "source_set": [
+      "7acb11f7b73805eaa06f368495461db70f12c4cb",
+      "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+    ],
+    "counts": {
+      "actual_dictionary_fields": 1118,
+      "historical_ids_not_current_dictionary": 2,
+      "schema_cases": 6594,
+      "schema_mismatches": 0,
+      "full_entity_cases": 6543,
+      "exact_field_projection_cases": 51,
+      "whole_entity_bases": 90
+    },
+    "fixture_sha256": "7e70fa81bbf10d415fd85ebd14d4d9db7db55b137763d8092fd2e9646ffa0ba5",
+    "checker_sha256": "a6354bfbcd1901a88d3b72a0cb31ba5f4f6c008395e299ed38a4bff9c6163215",
+    "field_report_sha256": "e42197eeee576b53a16ffe9d1409298256873fac8800eb0a540910094a70b6ee",
+    "scope": "Finite schema evidence, source/lifecycle/CAS/keys/runtime separatelyreviewed"
+  }
+}

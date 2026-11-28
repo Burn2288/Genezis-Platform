@@ -1,0 +1,3811 @@
+{
+  "publication_classification": "HISTORICAL_4d1_PARTIAL_59_FIELD_SLICE; see CONTROL_PLANE_CONTROLS.json for current6d2 scope",
+  "source_sha": "COMPOSITE_SEE_PER_FILE_PINS",
+  "runtime": "NOT_RUN",
+  "scope": "SYNTHETIC_OPERATIONAL_RECORD_SHAPES; no installation,SQL,AEAD,signature,authority or build executed",
+  "records": {
+    "BootstrapMetadata": {
+      "record_type": "BootstrapMetadata",
+      "deployment_id": "synthetic_doc_fixture",
+      "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "state": "INSTALLED",
+      "version": 1,
+      "created_at": "2026-11-28T20:01:00Z"
+    },
+    "InstallationPermitConsumption": {
+      "record_type": "InstallationPermitConsumption",
+      "permit_id": "install_permit_fixture",
+      "deployment_id": "synthetic_doc_fixture",
+      "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+      "issuer_id": "x",
+      "key_id": "x",
+      "consumed_at": "2026-11-28T20:01:00Z",
+      "permit_expires_at": "2026-11-28T20:05:00Z",
+      "receipt_id": "install_receipt_fixture"
+    },
+    "ConfigRevision": {
+      "record_type": "ConfigRevision",
+      "deployment_id": "synthetic_doc_fixture",
+      "version": 1,
+      "expected_parent": 0,
+      "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+      "normalized_config": {
+        "deployment_id": "synthetic_doc_fixture",
+        "region_id": "synthetic_region",
+        "config_version": 1,
+        "environment": "synthetic",
+        "process_mode": "all",
+        "database_ref": "file:///synthetic_db?version=1",
+        "secrets_root": "/run/secrets/genezis",
+        "public_origin": "http://127.0.0.1:8080",
+        "assets_dir": "/opt/genezis/release/web",
+        "migration_dir": "/opt/genezis/release/migrations",
+        "ingress_bind": "127.0.0.1:8080",
+        "health_bind": "127.0.0.1:8081",
+        "external_effects_enabled": false,
+        "audit_required": true,
+        "queue_per_tenant": 1000,
+        "worker_concurrency": 4,
+        "ingress_max_bytes": 65536,
+        "max_attempts": 5,
+        "retry_seconds": [
+          1,
+          5,
+          30,
+          120,
+          600
+        ],
+        "log_level": "INFO",
+        "operations_profile": "OPS-DAILY-UTC-1",
+        "allowed_browser_origins": [
+          "http://127.0.0.1:8080"
+        ],
+        "webauthn_rp_id": "127.0.0.1",
+        "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+        "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+      },
+      "case_id": null,
+      "actor_ref": null,
+      "installation_receipt_id": "install_receipt_fixture",
+      "created_at": "2026-11-28T20:01:00Z",
+      "status": "ACTIVE"
+    },
+    "ActiveConfig": {
+      "record_type": "ActiveConfig",
+      "deployment_id": "synthetic_doc_fixture",
+      "version": 1,
+      "generation": 1
+    },
+    "ProcessConfigApplication": {
+      "record_type": "ProcessConfigApplication",
+      "deployment_id": "synthetic_doc_fixture",
+      "process_instance_id": "x",
+      "applied_version": 1,
+      "mode": "ingress",
+      "release_id": "x",
+      "heartbeat_at": "2026-11-28T20:01:00Z",
+      "readiness": "NOT_READY"
+    },
+    "ConfigAudit": {
+      "record_type": "ConfigAudit",
+      "audit_id": "x",
+      "deployment_id": "synthetic_doc_fixture",
+      "config_version": 1,
+      "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+      "authority_ref": "install_receipt_fixture",
+      "action": "INSTALL",
+      "occurred_at": "2026-11-28T20:01:00Z"
+    },
+    "CryptoKeyGeneration": {
+      "record_type": "CryptoKeyGeneration",
+      "key_id": "synthetic_key_generation1",
+      "deployment_id": "synthetic_doc_fixture",
+      "generation": 1,
+      "purpose": "SECRET",
+      "secret_ref": "file:///synthetic_key?version=1",
+      "status": "ACTIVE",
+      "created_at": "2026-11-28T20:01:00Z"
+    },
+    "NonceAllocation": {
+      "record_type": "NonceAllocation",
+      "key_id": "synthetic_key_generation1",
+      "nonce_hex": "000000000000000000000000",
+      "payload_id": "x",
+      "status": "ALLOCATED",
+      "created_at": "2026-11-28T20:01:00Z",
+      "ciphertext_digest": null
+    },
+    "SchemaMigration": {
+      "record_type": "SchemaMigration",
+      "version": 1,
+      "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "release_id": "x",
+      "started_at": "2026-11-28T20:01:00Z",
+      "finished_at": null,
+      "status": "IN_PROGRESS"
+    }
+  },
+  "field_vectors": [
+    {
+      "id": "OPFIELD-001",
+      "record": "BootstrapMetadata",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "base_record": {
+        "record_type": "BootstrapMetadata",
+        "deployment_id": "synthetic_doc_fixture",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state": "INSTALLED",
+        "version": 1,
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-002",
+      "record": "BootstrapMetadata",
+      "field": "phase0_checksum",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "base_record": {
+        "record_type": "BootstrapMetadata",
+        "deployment_id": "synthetic_doc_fixture",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state": "INSTALLED",
+        "version": 1,
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-003",
+      "record": "BootstrapMetadata",
+      "field": "state",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "base_record": {
+        "record_type": "BootstrapMetadata",
+        "deployment_id": "synthetic_doc_fixture",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state": "INSTALLED",
+        "version": 1,
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "enum": [
+          "PHASE0_READY",
+          "INSTALLED",
+          "MIGRATING",
+          "READY",
+          "RESTORE_LOCKED"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "INSTALLED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "PHASE0_READY",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "INSTALLED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "MIGRATING",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "READY",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "RESTORE_LOCKED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-004",
+      "record": "BootstrapMetadata",
+      "field": "version",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "base_record": {
+        "record_type": "BootstrapMetadata",
+        "deployment_id": "synthetic_doc_fixture",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state": "INSTALLED",
+        "version": 1,
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-005",
+      "record": "BootstrapMetadata",
+      "field": "created_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "base_record": {
+        "record_type": "BootstrapMetadata",
+        "deployment_id": "synthetic_doc_fixture",
+        "phase0_checksum": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "state": "INSTALLED",
+        "version": 1,
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-006",
+      "record": "InstallationPermitConsumption",
+      "field": "permit_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "install_permit_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-007",
+      "record": "InstallationPermitConsumption",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-008",
+      "record": "InstallationPermitConsumption",
+      "field": "config_digest",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-009",
+      "record": "InstallationPermitConsumption",
+      "field": "issuer_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-010",
+      "record": "InstallationPermitConsumption",
+      "field": "key_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-011",
+      "record": "InstallationPermitConsumption",
+      "field": "consumed_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-012",
+      "record": "InstallationPermitConsumption",
+      "field": "permit_expires_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:05:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-013",
+      "record": "InstallationPermitConsumption",
+      "field": "receipt_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "base_record": {
+        "record_type": "InstallationPermitConsumption",
+        "permit_id": "install_permit_fixture",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "issuer_id": "x",
+        "key_id": "x",
+        "consumed_at": "2026-11-28T20:01:00Z",
+        "permit_expires_at": "2026-11-28T20:05:00Z",
+        "receipt_id": "install_receipt_fixture"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "install_receipt_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-014",
+      "record": "ConfigRevision",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-015",
+      "record": "ConfigRevision",
+      "field": "version",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-016",
+      "record": "ConfigRevision",
+      "field": "expected_parent",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 0,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 0,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": -1,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-017",
+      "record": "ConfigRevision",
+      "field": "digest",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-018",
+      "record": "ConfigRevision",
+      "field": "normalized_config",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "$ref": "deployment-config.schema.json"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": {
+            "deployment_id": "synthetic_doc_fixture",
+            "region_id": "synthetic_region",
+            "config_version": 1,
+            "environment": "synthetic",
+            "process_mode": "all",
+            "database_ref": "file:///synthetic_db?version=1",
+            "secrets_root": "/run/secrets/genezis",
+            "public_origin": "http://127.0.0.1:8080",
+            "assets_dir": "/opt/genezis/release/web",
+            "migration_dir": "/opt/genezis/release/migrations",
+            "ingress_bind": "127.0.0.1:8080",
+            "health_bind": "127.0.0.1:8081",
+            "external_effects_enabled": false,
+            "audit_required": true,
+            "queue_per_tenant": 1000,
+            "worker_concurrency": 4,
+            "ingress_max_bytes": 65536,
+            "max_attempts": 5,
+            "retry_seconds": [
+              1,
+              5,
+              30,
+              120,
+              600
+            ],
+            "log_level": "INFO",
+            "operations_profile": "OPS-DAILY-UTC-1",
+            "allowed_browser_origins": [
+              "http://127.0.0.1:8080"
+            ],
+            "webauthn_rp_id": "127.0.0.1",
+            "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+            "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+          },
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": 3,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-019",
+      "record": "ConfigRevision",
+      "field": "case_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": null,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-020",
+      "record": "ConfigRevision",
+      "field": "actor_ref",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": null,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-021",
+      "record": "ConfigRevision",
+      "field": "installation_receipt_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "install_receipt_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-022",
+      "record": "ConfigRevision",
+      "field": "created_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-023",
+      "record": "ConfigRevision",
+      "field": "status",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "base_record": {
+        "record_type": "ConfigRevision",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "expected_parent": 0,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "normalized_config": {
+          "deployment_id": "synthetic_doc_fixture",
+          "region_id": "synthetic_region",
+          "config_version": 1,
+          "environment": "synthetic",
+          "process_mode": "all",
+          "database_ref": "file:///synthetic_db?version=1",
+          "secrets_root": "/run/secrets/genezis",
+          "public_origin": "http://127.0.0.1:8080",
+          "assets_dir": "/opt/genezis/release/web",
+          "migration_dir": "/opt/genezis/release/migrations",
+          "ingress_bind": "127.0.0.1:8080",
+          "health_bind": "127.0.0.1:8081",
+          "external_effects_enabled": false,
+          "audit_required": true,
+          "queue_per_tenant": 1000,
+          "worker_concurrency": 4,
+          "ingress_max_bytes": 65536,
+          "max_attempts": 5,
+          "retry_seconds": [
+            1,
+            5,
+            30,
+            120,
+            600
+          ],
+          "log_level": "INFO",
+          "operations_profile": "OPS-DAILY-UTC-1",
+          "allowed_browser_origins": [
+            "http://127.0.0.1:8080"
+          ],
+          "webauthn_rp_id": "127.0.0.1",
+          "trusted_issuer_registry_ref": "file:///synthetic_issuers?version=1",
+          "trusted_reviewer_registry_ref": "file:///synthetic_reviewers?version=1"
+        },
+        "case_id": null,
+        "actor_ref": null,
+        "installation_receipt_id": "install_receipt_fixture",
+        "created_at": "2026-11-28T20:01:00Z",
+        "status": "ACTIVE"
+      },
+      "constraints": {
+        "enum": [
+          "VALIDATED",
+          "PENDING_RESTART",
+          "ACTIVE",
+          "REJECTED"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "ACTIVE",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "VALIDATED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "PENDING_RESTART",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "ACTIVE",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "REJECTED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-024",
+      "record": "ActiveConfig",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ActiveConfig",
+      "base_record": {
+        "record_type": "ActiveConfig",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "generation": 1
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-025",
+      "record": "ActiveConfig",
+      "field": "version",
+      "schema": "schemas/operational-records.schema.json#/$defs/ActiveConfig",
+      "base_record": {
+        "record_type": "ActiveConfig",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "generation": 1
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-026",
+      "record": "ActiveConfig",
+      "field": "generation",
+      "schema": "schemas/operational-records.schema.json#/$defs/ActiveConfig",
+      "base_record": {
+        "record_type": "ActiveConfig",
+        "deployment_id": "synthetic_doc_fixture",
+        "version": 1,
+        "generation": 1
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-027",
+      "record": "ProcessConfigApplication",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-028",
+      "record": "ProcessConfigApplication",
+      "field": "process_instance_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-029",
+      "record": "ProcessConfigApplication",
+      "field": "applied_version",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-030",
+      "record": "ProcessConfigApplication",
+      "field": "mode",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "enum": [
+          "ingress",
+          "worker",
+          "all"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "ingress",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "ingress",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "worker",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "all",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-031",
+      "record": "ProcessConfigApplication",
+      "field": "release_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-032",
+      "record": "ProcessConfigApplication",
+      "field": "heartbeat_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-033",
+      "record": "ProcessConfigApplication",
+      "field": "readiness",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "base_record": {
+        "record_type": "ProcessConfigApplication",
+        "deployment_id": "synthetic_doc_fixture",
+        "process_instance_id": "x",
+        "applied_version": 1,
+        "mode": "ingress",
+        "release_id": "x",
+        "heartbeat_at": "2026-11-28T20:01:00Z",
+        "readiness": "NOT_READY"
+      },
+      "constraints": {
+        "enum": [
+          "READY",
+          "NOT_READY",
+          "DRAINING"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "NOT_READY",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "READY",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "NOT_READY",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "DRAINING",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-034",
+      "record": "ConfigAudit",
+      "field": "audit_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-035",
+      "record": "ConfigAudit",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-036",
+      "record": "ConfigAudit",
+      "field": "config_version",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-037",
+      "record": "ConfigAudit",
+      "field": "digest",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-038",
+      "record": "ConfigAudit",
+      "field": "authority_ref",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "install_receipt_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-039",
+      "record": "ConfigAudit",
+      "field": "action",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "enum": [
+          "INSTALL",
+          "CONFIG_APPLY",
+          "CONFIG_ACTIVATE",
+          "CONFIG_REJECT"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "INSTALL",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "INSTALL",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "CONFIG_APPLY",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "CONFIG_ACTIVATE",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "CONFIG_REJECT",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-040",
+      "record": "ConfigAudit",
+      "field": "occurred_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "base_record": {
+        "record_type": "ConfigAudit",
+        "audit_id": "x",
+        "deployment_id": "synthetic_doc_fixture",
+        "config_version": 1,
+        "digest": "7bf234d3bf2b5ffae69d54e6bfbaa1d31fb55b06b3f71d4a0f4f4f3515b30575",
+        "authority_ref": "install_receipt_fixture",
+        "action": "INSTALL",
+        "occurred_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-041",
+      "record": "CryptoKeyGeneration",
+      "field": "key_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_key_generation1",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-042",
+      "record": "CryptoKeyGeneration",
+      "field": "deployment_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_doc_fixture",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-043",
+      "record": "CryptoKeyGeneration",
+      "field": "generation",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-044",
+      "record": "CryptoKeyGeneration",
+      "field": "purpose",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "enum": [
+          "SECRET",
+          "BACKUP"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "SECRET",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "SECRET",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "BACKUP",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-045",
+      "record": "CryptoKeyGeneration",
+      "field": "secret_ref",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "file:///synthetic_key?version=1",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "uri_key128",
+          "replacement": "file:///xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?version=1",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "uri_key129",
+          "replacement": "file:///xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?version=1",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-046",
+      "record": "CryptoKeyGeneration",
+      "field": "status",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "enum": [
+          "ACTIVE",
+          "RETIRED",
+          "REVOKED"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "ACTIVE",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "ACTIVE",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "RETIRED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "REVOKED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-047",
+      "record": "CryptoKeyGeneration",
+      "field": "created_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "base_record": {
+        "record_type": "CryptoKeyGeneration",
+        "key_id": "synthetic_key_generation1",
+        "deployment_id": "synthetic_doc_fixture",
+        "generation": 1,
+        "purpose": "SECRET",
+        "secret_ref": "file:///synthetic_key?version=1",
+        "status": "ACTIVE",
+        "created_at": "2026-11-28T20:01:00Z"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-048",
+      "record": "NonceAllocation",
+      "field": "key_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "base_record": {
+        "record_type": "NonceAllocation",
+        "key_id": "synthetic_key_generation1",
+        "nonce_hex": "000000000000000000000000",
+        "payload_id": "x",
+        "status": "ALLOCATED",
+        "created_at": "2026-11-28T20:01:00Z",
+        "ciphertext_digest": null
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "synthetic_key_generation1",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-049",
+      "record": "NonceAllocation",
+      "field": "nonce_hex",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "base_record": {
+        "record_type": "NonceAllocation",
+        "key_id": "synthetic_key_generation1",
+        "nonce_hex": "000000000000000000000000",
+        "payload_id": "x",
+        "status": "ALLOCATED",
+        "created_at": "2026-11-28T20:01:00Z",
+        "ciphertext_digest": null
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{24}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "000000000000000000000000",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-050",
+      "record": "NonceAllocation",
+      "field": "payload_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "base_record": {
+        "record_type": "NonceAllocation",
+        "key_id": "synthetic_key_generation1",
+        "nonce_hex": "000000000000000000000000",
+        "payload_id": "x",
+        "status": "ALLOCATED",
+        "created_at": "2026-11-28T20:01:00Z",
+        "ciphertext_digest": null
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-051",
+      "record": "NonceAllocation",
+      "field": "status",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "base_record": {
+        "record_type": "NonceAllocation",
+        "key_id": "synthetic_key_generation1",
+        "nonce_hex": "000000000000000000000000",
+        "payload_id": "x",
+        "status": "ALLOCATED",
+        "created_at": "2026-11-28T20:01:00Z",
+        "ciphertext_digest": null
+      },
+      "constraints": {
+        "enum": [
+          "ALLOCATED",
+          "SEALED",
+          "ABANDONED"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "ALLOCATED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "ALLOCATED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "SEALED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "ABANDONED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-052",
+      "record": "NonceAllocation",
+      "field": "created_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "base_record": {
+        "record_type": "NonceAllocation",
+        "key_id": "synthetic_key_generation1",
+        "nonce_hex": "000000000000000000000000",
+        "payload_id": "x",
+        "status": "ALLOCATED",
+        "created_at": "2026-11-28T20:01:00Z",
+        "ciphertext_digest": null
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-053",
+      "record": "NonceAllocation",
+      "field": "ciphertext_digest",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "base_record": {
+        "record_type": "NonceAllocation",
+        "key_id": "synthetic_key_generation1",
+        "nonce_hex": "000000000000000000000000",
+        "payload_id": "x",
+        "status": "ALLOCATED",
+        "created_at": "2026-11-28T20:01:00Z",
+        "ciphertext_digest": null
+      },
+      "constraints": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": null,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-054",
+      "record": "SchemaMigration",
+      "field": "version",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "base_record": {
+        "record_type": "SchemaMigration",
+        "version": 1,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "release_id": "x",
+        "started_at": "2026-11-28T20:01:00Z",
+        "finished_at": null,
+        "status": "IN_PROGRESS"
+      },
+      "constraints": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minimum_boundary",
+          "replacement": 1,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minimum_outside",
+          "replacement": 0,
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-055",
+      "record": "SchemaMigration",
+      "field": "checksum",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "base_record": {
+        "record_type": "SchemaMigration",
+        "version": 1,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "release_id": "x",
+        "started_at": "2026-11-28T20:01:00Z",
+        "finished_at": null,
+        "status": "IN_PROGRESS"
+      },
+      "constraints": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-056",
+      "record": "SchemaMigration",
+      "field": "release_id",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "base_record": {
+        "record_type": "SchemaMigration",
+        "version": 1,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "release_id": "x",
+        "started_at": "2026-11-28T20:01:00Z",
+        "finished_at": null,
+        "status": "IN_PROGRESS"
+      },
+      "constraints": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "minLength_boundary",
+          "replacement": "x",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "minLength_outside",
+          "replacement": "",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "maxLength_boundary",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "maxLength_outside",
+          "replacement": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-057",
+      "record": "SchemaMigration",
+      "field": "started_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "base_record": {
+        "record_type": "SchemaMigration",
+        "version": 1,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "release_id": "x",
+        "started_at": "2026-11-28T20:01:00Z",
+        "finished_at": null,
+        "status": "IN_PROGRESS"
+      },
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "2026-11-28T20:01:00Z",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-058",
+      "record": "SchemaMigration",
+      "field": "finished_at",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "base_record": {
+        "record_type": "SchemaMigration",
+        "version": 1,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "release_id": "x",
+        "started_at": "2026-11-28T20:01:00Z",
+        "finished_at": null,
+        "status": "IN_PROGRESS"
+      },
+      "constraints": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "pattern": "Z$"
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": null,
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_calendar",
+          "replacement": "2026-02-29T20:01:00Z",
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "invalid_pattern",
+          "replacement": "INVALID_PATTERN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "OPFIELD-059",
+      "record": "SchemaMigration",
+      "field": "status",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "base_record": {
+        "record_type": "SchemaMigration",
+        "version": 1,
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "release_id": "x",
+        "started_at": "2026-11-28T20:01:00Z",
+        "finished_at": null,
+        "status": "IN_PROGRESS"
+      },
+      "constraints": {
+        "enum": [
+          "APPLIED",
+          "IN_PROGRESS"
+        ]
+      },
+      "tests": [
+        {
+          "mutation": "baseline",
+          "replacement": "IN_PROGRESS",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "required_missing",
+          "replacement": null,
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "type_mismatch",
+          "replacement": {
+            "unexpected": true
+          },
+          "expected_schema_valid": false
+        },
+        {
+          "mutation": "enum",
+          "replacement": "APPLIED",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum",
+          "replacement": "IN_PROGRESS",
+          "expected_schema_valid": true
+        },
+        {
+          "mutation": "enum_unknown",
+          "replacement": "UNKNOWN_CONTROL",
+          "expected_schema_valid": false
+        }
+      ],
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

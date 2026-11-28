@@ -1,0 +1,18 @@
+{
+  "source_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "protocols": 90,
+  "binding_rows": 90,
+  "all_current_protocols_have_binding_row": true,
+  "schema_and_root_reference_checks_pass": true,
+  "state_ids_resolve": true,
+  "dispositions": {
+    "EXACT_ROOT_AND_TYPED_OWNER_SCHEMA_PRESENT_PROVENANCE_GUARDS_SEPARATE": 41,
+    "PUBLIC_ALLOWED_ACTION_BUT_EMPTY_ROOT_EDGE_REQUIRES_RECONCILIATION": 8,
+    "GENERIC_INTERNAL_PRODUCER_LABEL_REQUIRES_LITERAL_SOURCE_EDGE": 22,
+    "TYPED_ADAPTER_OR_SCHEDULER_SOURCE_PRESENT_PROVENANCE_GUARDS_SEPARATE": 12,
+    "EXACT_FIRST_OWNER_PUBLIC_BRANCH_GUARDS_AND_ATOMIC_SET_PRESENT": 5,
+    "HISTORICAL_COMPATIBILITY_RECORD_NO_CURRENT_DETECTOR_SOURCE_REQUIRED": 2
+  },
+  "historical_inventory": "PRODUCER_REACHABILITY_88.csv at994211ee6cfcc87cecd38f52e2c68abf9daf76d9 remains unchanged provenance",
+  "verdict": "CHANGES_REQUIRED;source/phase/protection/quota/replayissuesnotclosedbynewmaps"
+}

@@ -1,0 +1,37 @@
+{
+  "s3_commit": "a59c7f980ec550147647bdef509dbd779c8259a9",
+  "s4_commit": "4a3f42eeb02ed2b9d5af76179ec388c63b633e93",
+  "scope": "ARITHMETIC_INTERPRETATION_OF_DECLARED_ALGORITHMS_NOT_PRODUCT_EXECUTION",
+  "flood_boundary": {
+    "message_receive_times_ms": [
+      9900,
+      9900,
+      9900,
+      10100,
+      10100,
+      10100
+    ],
+    "s3_fixed_bucket_counts": {
+      "0": 3,
+      "1": 3
+    },
+    "s3_threshold_exceeded": false,
+    "s4_sliding_count_at_10100": 6,
+    "s4_threshold_exceeded": true
+  },
+  "notification_boundary": {
+    "first_notice": "2026-11-28T23:59:00Z",
+    "second_notice": "2026-11-29T00:01:00Z",
+    "elapsed_seconds": 120,
+    "s3_rolling_86400_eligible": false,
+    "s4_new_utc_date_eligible": true,
+    "chief_q14_one_per_24h_second_eligible": false
+  },
+  "evaluation_crash": {
+    "trace": "sameevaluationkey;boundedcomputecompleted;crashbeforeterminalcommit;leaseexpires;restart",
+    "s3_next_action": "fencedrecompute samekey;onlyeventualterminalreceipt chargesonce",
+    "s4_next_action": "precomputeheld10000 uncertainburn;terminalSTOPPED;noautomaticrerun",
+    "different_declared_outcomes": true
+  },
+  "runtime": "NOT_RUN"
+}

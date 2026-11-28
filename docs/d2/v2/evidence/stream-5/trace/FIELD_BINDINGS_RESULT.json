@@ -1,0 +1,13 @@
+{
+  "source_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+  "scope": "EXACT_TYPED_AND_PHYSICAL_BINDING_NOT_SOURCE_AUTHORITY_REACHABILITY_OR_RUNTIME_CLOSURE",
+  "dictionary_fields": 1118,
+  "protocols": 90,
+  "DDL_tables": 90,
+  "schema_files": 90,
+  "errors": [],
+  "passed": true,
+  "source_semantics_review": "See ASSIGNMENT_SOURCE_REVIEW/PRODUCER_REACHABILITY; source text exists but is not autoaccepted as authoritative calculation. Current finite schema vectors are separately evidence-scoped.",
+  "runtime": "NOT_RUN",
+  "SQL_execution": "NOT_RUN"
+}

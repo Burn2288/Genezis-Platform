@@ -1,0 +1,378 @@
+{
+  "base_conformance": {
+    "counts": {
+      "calendar_controls": 7,
+      "meta_schemas": 322,
+      "ref_occurrences": 3903,
+      "public_operations": 127,
+      "schema_instance_checks": 7837,
+      "fresh_CAS_version_relations": 60,
+      "field_fixture_cases": 6594,
+      "field_property_projection_cases": 51,
+      "source_internal_transition_bindings": 90,
+      "internal_procedures_with_vectors": 90,
+      "published_full_state_instances": 248,
+      "published_full_state_instance_checks": 248,
+      "source_machine_bindings": 68,
+      "source_result_target_bindings": 228,
+      "event_schemas_reviewed": 232,
+      "transitions_reviewed": 228,
+      "full_poststate_instance_checks": 239,
+      "public_transition_result_state_joins": 94,
+      "from_state_checks": 210,
+      "auth_transition_status_joins": 20,
+      "non_state_projection_markers": 2,
+      "alias_without_independent_event": 1,
+      "internal_field_joins_reviewed": 1118
+    },
+    "failure_count": 11,
+    "gap_count": 21,
+    "source_mismatch_count": 0,
+    "report_sha256": "606258a50123d4991eebd15b82fb8d1a872dd47767bfcf5ecadfa9abe0fc58e2",
+    "checker_sha256": "a6354bfbcd1901a88d3b72a0cb31ba5f4f6c008395e299ed38a4bff9c6163215",
+    "source_verification": "GIT_BLOB_EQUALITY_CHECK_EXECUTED; inspect mismatches"
+  },
+  "status": "DOCUMENT_SHAPES_ONLY_NOT_RUNTIME_OR_CHAIN_SEMANTICS",
+  "source_sha": "COMPOSITE_SEE_PER_FILE_PINS",
+  "checker_sha256": "cf4aa57ca8ac16b720429ac8fc8e8cd5b15c84c3dc30164347882fc42d6b7079",
+  "source_verification": "GIT_BLOB_EQUALITY_CHECK_EXECUTED; inspect mismatches",
+  "files": [
+    {
+      "path": "docs/d2/v2/examples/BASELINE_FULL_POSTSTATE_CONTROLS.json",
+      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360",
+      "bytes": 56943
+    },
+    {
+      "path": "docs/d2/v2/examples/BUILD_DOCUMENT_CONTROLS.json",
+      "sha256": "3c969a3b667fb347dd770a2dffe1277ff8f50999ea3b48b952bb4f2a37fb762b",
+      "bytes": 28806
+    },
+    {
+      "path": "docs/d2/v2/examples/CONTROL_PLANE_CONTROLS.json",
+      "sha256": "987f31500890cd7f1161cfbb89a238fbf65174a984068d26031a442433d7f6de",
+      "bytes": 733883
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_SEMANTIC_CASES.json",
+      "sha256": "2bce9a4c889907e7b987bf94b35a864161bccdc369d1f76528a5d4f11fc5fe6b",
+      "bytes": 23982
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_VECTOR_INTERFACE.json",
+      "sha256": "a2f6749dfa6d2bb90742f12fb212ed240bf9af1617c192243b2f209237283e86",
+      "bytes": 4623
+    },
+    {
+      "path": "docs/d2/v2/examples/CURRENT_X_BRANCH_GRAPH.json",
+      "sha256": "b103a1a397be48c33dbcd4589aed7a417078956d4cf0d4cf894da7409fd64838",
+      "bytes": 1573428
+    },
+    {
+      "path": "docs/d2/v2/examples/EVENT_CONTROLS.json",
+      "sha256": "64f6e0b5c893d33f744c4b3e08e974c749b1c40fdaddd6190c12ab9e49f2676f",
+      "bytes": 544908
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "sha256": "7e70fa81bbf10d415fd85ebd14d4d9db7db55b137763d8092fd2e9646ffa0ba5",
+      "bytes": 6076127
+    },
+    {
+      "path": "docs/d2/v2/examples/INTERNAL_PROTOCOL_TYPED_VECTORS.json",
+      "sha256": "a5e67853b029798867023f47a49f17197cb148b03dc25f9585e2d07351ac33df",
+      "bytes": 794612
+    },
+    {
+      "path": "docs/d2/v2/examples/MULTISTEP_X_TRACES.json",
+      "sha256": "02b102c832b310751c43917556acdac1a0eb5a7b673d2b40bb62736295d8058b",
+      "bytes": 827656
+    },
+    {
+      "path": "docs/d2/v2/examples/OPERATIONAL_RECORD_CONTROLS.json",
+      "sha256": "e9b6b6ef9c0a3c00f476cad253a724e17cbc744bc750124b1280702a8702516b",
+      "bytes": 117647
+    },
+    {
+      "path": "docs/d2/v2/examples/SEMANTIC_X_VECTORS.json",
+      "sha256": "38c0c4f5a1f1a1fd42d39a610c222434c5469dc1a4a1164f00da176c2ff3ab27",
+      "bytes": 90998
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01.json",
+      "sha256": "60c62e3ee82e280a19f26083b22c9b5793014f795682af895522aad9bf4df1e1",
+      "bytes": 61538
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01_TO_X-12_MULTISTEP_CONTROLS.json",
+      "sha256": "75d27d56478e99dfc454c0a9112c496bbae5a157675a417ee9fb7da81c052823",
+      "bytes": 831398
+    },
+    {
+      "path": "docs/d2/v2/examples/X-02.json",
+      "sha256": "ad6ef22af346e7d4587f2ca76ea9648c1f127fae742062ee5cba285a3ec57332",
+      "bytes": 82753
+    },
+    {
+      "path": "docs/d2/v2/examples/X-03.json",
+      "sha256": "45701f486ecaf4c80457d3233444a4484dd9c3668d9a0bce801b02b72a9e65de",
+      "bytes": 91282
+    },
+    {
+      "path": "docs/d2/v2/examples/X-04.json",
+      "sha256": "c01b772735e3fc376f739d6e3320bad05e6bea5374ca68dd33588860d8e731ee",
+      "bytes": 57466
+    },
+    {
+      "path": "docs/d2/v2/examples/X-05.json",
+      "sha256": "644bf91049cb6c908b36038301786fba4acd49b117208aec56ac7f0a597da1b9",
+      "bytes": 86423
+    },
+    {
+      "path": "docs/d2/v2/examples/X-06.json",
+      "sha256": "81860482813c731a889b2b3111a5ce44a07135ae4179a3ffbb9eb5d922efa295",
+      "bytes": 80964
+    },
+    {
+      "path": "docs/d2/v2/examples/X-07.json",
+      "sha256": "c68605ddeb82b76991b10b62479a4751142307b884949a9f04218896db560618",
+      "bytes": 78265
+    },
+    {
+      "path": "docs/d2/v2/examples/X-08.json",
+      "sha256": "ba4a2a3a3af7b657c2ea2b7b41d06fdb0489f84ffcb39c4164e02ca115368225",
+      "bytes": 88542
+    },
+    {
+      "path": "docs/d2/v2/examples/X-09.json",
+      "sha256": "75f8bef26d4670c01bd4f1befe8449e595aacd195aa1826c1a7b263d4cccf74e",
+      "bytes": 97395
+    },
+    {
+      "path": "docs/d2/v2/examples/X-10.json",
+      "sha256": "97148d456727a5a6dfd34de25584a68a32f59620635739652b6c4c4d32dce102",
+      "bytes": 116273
+    },
+    {
+      "path": "docs/d2/v2/examples/X-11.json",
+      "sha256": "7d796abceb1802f4c0a21bd44d29878772854b991c78f379cecb083c5d515282",
+      "bytes": 62193
+    },
+    {
+      "path": "docs/d2/v2/examples/X-12.json",
+      "sha256": "658033e6808f81ca0d7274fa09bc05bc95abfc923dfba15405ae4c929249c88c",
+      "bytes": 38091
+    }
+  ],
+  "delegated_files": [
+    {
+      "file": "BASELINE_FULL_POSTSTATE_CONTROLS.json",
+      "checker_or_evidence": "V1_AUDIT_REPRODUCTION historical source3564 controls",
+      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360"
+    },
+    {
+      "file": "CONTROL_PLANE_CONTROLS.json",
+      "checker_or_evidence": "CONTROL_PLANE_SCHEMA_VALIDATION full operational/custody record/state/port/field controls",
+      "sha256": "987f31500890cd7f1161cfbb89a238fbf65174a984068d26031a442433d7f6de"
+    },
+    {
+      "file": "CURRENT_X_BRANCH_GRAPH.json",
+      "checker_or_evidence": "CURRENT_X_GRAPH_VALIDATION and independent CURRENT_X_CONTINUITY_REVIEW",
+      "sha256": "b103a1a397be48c33dbcd4589aed7a417078956d4cf0d4cf894da7409fd64838"
+    },
+    {
+      "file": "EVENT_CONTROLS.json",
+      "checker_or_evidence": "EVENT_SCHEMA_VALIDATION full envelopes and transition joins",
+      "sha256": "64f6e0b5c893d33f744c4b3e08e974c749b1c40fdaddd6190c12ab9e49f2676f"
+    },
+    {
+      "file": "FIELD_VECTORS.json",
+      "checker_or_evidence": "CURRENT_CONFORMANCE field cases; exact full-entity versus field projection scope",
+      "sha256": "7e70fa81bbf10d415fd85ebd14d4d9db7db55b137763d8092fd2e9646ffa0ba5"
+    },
+    {
+      "file": "INTERNAL_PROTOCOL_TYPED_VECTORS.json",
+      "checker_or_evidence": "CURRENT_CONFORMANCE complete internal set",
+      "sha256": "a5e67853b029798867023f47a49f17197cb148b03dc25f9585e2d07351ac33df"
+    },
+    {
+      "file": "MULTISTEP_X_TRACES.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "02b102c832b310751c43917556acdac1a0eb5a7b673d2b40bb62736295d8058b"
+    },
+    {
+      "file": "OPERATIONAL_RECORD_CONTROLS.json",
+      "checker_or_evidence": "OPERATIONAL_SCHEMA_VALIDATION full records, fields and codec constants",
+      "sha256": "e9b6b6ef9c0a3c00f476cad253a724e17cbc744bc750124b1280702a8702516b"
+    },
+    {
+      "file": "SEMANTIC_X_VECTORS.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "38c0c4f5a1f1a1fd42d39a610c222434c5469dc1a4a1164f00da176c2ff3ab27"
+    },
+    {
+      "file": "X-01.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "60c62e3ee82e280a19f26083b22c9b5793014f795682af895522aad9bf4df1e1"
+    },
+    {
+      "file": "X-01_TO_X-12_MULTISTEP_CONTROLS.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "75d27d56478e99dfc454c0a9112c496bbae5a157675a417ee9fb7da81c052823"
+    },
+    {
+      "file": "X-02.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "ad6ef22af346e7d4587f2ca76ea9648c1f127fae742062ee5cba285a3ec57332"
+    },
+    {
+      "file": "X-03.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "45701f486ecaf4c80457d3233444a4484dd9c3668d9a0bce801b02b72a9e65de"
+    },
+    {
+      "file": "X-04.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "c01b772735e3fc376f739d6e3320bad05e6bea5374ca68dd33588860d8e731ee"
+    },
+    {
+      "file": "X-05.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "644bf91049cb6c908b36038301786fba4acd49b117208aec56ac7f0a597da1b9"
+    },
+    {
+      "file": "X-06.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "81860482813c731a889b2b3111a5ce44a07135ae4179a3ffbb9eb5d922efa295"
+    },
+    {
+      "file": "X-07.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "c68605ddeb82b76991b10b62479a4751142307b884949a9f04218896db560618"
+    },
+    {
+      "file": "X-08.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "ba4a2a3a3af7b657c2ea2b7b41d06fdb0489f84ffcb39c4164e02ca115368225"
+    },
+    {
+      "file": "X-09.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "75f8bef26d4670c01bd4f1befe8449e595aacd195aa1826c1a7b263d4cccf74e"
+    },
+    {
+      "file": "X-10.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "97148d456727a5a6dfd34de25584a68a32f59620635739652b6c4c4d32dce102"
+    },
+    {
+      "file": "X-11.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "7d796abceb1802f4c0a21bd44d29878772854b991c78f379cecb083c5d515282"
+    },
+    {
+      "file": "X-12.json",
+      "checker_or_evidence": "EXAMPLE_BINDING_COVERAGE historical source3564; do not validate old envelopes against current manifest2",
+      "sha256": "658033e6808f81ca0d7274fa09bc05bc95abfc923dfba15405ae4c929249c88c"
+    }
+  ],
+  "checks": [
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/0/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/1/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/2/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/3/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/4/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/5/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/6/value",
+      "schema": "schemas/deployment-config.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/7/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/8/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/9/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/10/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/11/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/12/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    },
+    {
+      "pointer": "BUILD_DOCUMENT_CONTROLS.json#/vectors/13/value",
+      "schema": "schemas/release-manifest.schema.json",
+      "valid": true,
+      "diagnostics": []
+    }
+  ],
+  "gaps": [],
+  "counts": {
+    "total_checks": 14,
+    "bound_values": 14,
+    "embedded_meta_schemas": 0,
+    "rejected_values": 0,
+    "binding_gaps": 0
+  },
+  "limitations": [
+    "Prestate fragments and transaction/readmodel prose have no bound full entity schema.",
+    "Shape validity does not prove identifier continuity, authority, time validity, allowed transition, crash/replay or outcome.",
+    "Schema-negative mutation prose without a concrete mutated JSON value is not executed.",
+    "Historical copied X fixtures retain source defects until explicitly rebound and reviewed."
+  ]
+}

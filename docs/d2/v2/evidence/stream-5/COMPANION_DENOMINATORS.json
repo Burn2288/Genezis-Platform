@@ -1,0 +1,17 @@
+{
+  "source_commit": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "operational_records": 16,
+  "operational_material_fields": 162,
+  "operational_codec_fields": 16,
+  "material_storage_classes": {
+    "APPLICATION_DB_SQL": 60,
+    "SIGNED_MOUNTED_DESCRIPTOR_OR_IMMUTABLE_EXTERNAL_FILE": 45,
+    "EXTERNAL_INDEPENDENT_CUSTODY_DB": 57
+  },
+  "byob_records": 3,
+  "byob_material_fields": 67,
+  "byob_codec_fields": 0,
+  "product_domain_denominator_unchanged": "1118 actualS3fields +2historical IDs;acceptedfeatures105",
+  "status": "CHANGES_REQUIRED; typedcandidateBYOBsourceproducer/storageexistsbutS3canonicalregistrationmissing; noassumedSQLforall",
+  "byob_codec_note": "Actual custody-records schemas have no record_type property. No serializer field invented; record identity is selected by typed schema/port."
+}

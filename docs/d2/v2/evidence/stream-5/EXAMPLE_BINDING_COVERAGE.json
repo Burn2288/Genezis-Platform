@@ -1,0 +1,5326 @@
+{
+  "base_conformance": {
+    "counts": {
+      "calendar_controls": 7,
+      "meta_schemas": 218,
+      "ref_occurrences": 1430,
+      "public_operations": 119,
+      "schema_instance_checks": 4338,
+      "fresh_CAS_version_relations": 57,
+      "field_fixture_cases": 3599,
+      "internal_procedures_with_vectors": 36,
+      "event_schemas_reviewed": 102,
+      "transitions_reviewed": 97,
+      "full_poststate_instance_checks": 102,
+      "public_transition_result_state_joins": 59,
+      "from_state_checks": 96,
+      "auth_transition_status_joins": 12,
+      "internal_field_joins_reviewed": 163
+    },
+    "failure_count": 8,
+    "gap_count": 116,
+    "source_mismatch_count": 0,
+    "report_sha256": "93861bdd89f4674d6046267961e267087f79b20c6310395fed67905e11aa2ad6",
+    "checker_sha256": "b04c13b31b9ed1c06849b043825fa370430c8a415a28460861fc487e67de921f",
+    "source_verification": "GIT_BLOB_EQUALITY_CHECK_EXECUTED; inspect mismatches"
+  },
+  "status": "DOCUMENT_SHAPES_ONLY_NOT_RUNTIME_OR_CHAIN_SEMANTICS",
+  "source_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "checker_sha256": "9de5e48087c50cf0dcfa8917126328b26313fbe24f73706c08d3474e83c964bb",
+  "source_verification": "GIT_BLOB_EQUALITY_CHECK_EXECUTED; inspect mismatches",
+  "files": [
+    {
+      "path": "docs/d2/v2/examples/BASELINE_FULL_POSTSTATE_CONTROLS.json",
+      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360",
+      "bytes": 56943
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_SEMANTIC_CASES.json",
+      "sha256": "0dcebc1d92888a18bd6214fefdd7f7b437e7f35b3699fd3cbe8dba8d0be8f75e",
+      "bytes": 20251
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_VECTOR_INTERFACE.json",
+      "sha256": "061a4c26db11f5eb8f9f218c0d2b24668a253e58d279f2518224af0264d1ce1d",
+      "bytes": 4432
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "sha256": "e1565e6beca43c781f960af52a2c05c7632507bf1d155979e6524f1ad70d10d7",
+      "bytes": 2414508
+    },
+    {
+      "path": "docs/d2/v2/examples/MULTISTEP_X_TRACES.json",
+      "sha256": "02b102c832b310751c43917556acdac1a0eb5a7b673d2b40bb62736295d8058b",
+      "bytes": 827656
+    },
+    {
+      "path": "docs/d2/v2/examples/SEMANTIC_X_VECTORS.json",
+      "sha256": "38c0c4f5a1f1a1fd42d39a610c222434c5469dc1a4a1164f00da176c2ff3ab27",
+      "bytes": 90998
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01.json",
+      "sha256": "60c62e3ee82e280a19f26083b22c9b5793014f795682af895522aad9bf4df1e1",
+      "bytes": 61538
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01_TO_X-12_MULTISTEP_CONTROLS.json",
+      "sha256": "75d27d56478e99dfc454c0a9112c496bbae5a157675a417ee9fb7da81c052823",
+      "bytes": 831398
+    },
+    {
+      "path": "docs/d2/v2/examples/X-02.json",
+      "sha256": "ad6ef22af346e7d4587f2ca76ea9648c1f127fae742062ee5cba285a3ec57332",
+      "bytes": 82753
+    },
+    {
+      "path": "docs/d2/v2/examples/X-03.json",
+      "sha256": "45701f486ecaf4c80457d3233444a4484dd9c3668d9a0bce801b02b72a9e65de",
+      "bytes": 91282
+    },
+    {
+      "path": "docs/d2/v2/examples/X-04.json",
+      "sha256": "c01b772735e3fc376f739d6e3320bad05e6bea5374ca68dd33588860d8e731ee",
+      "bytes": 57466
+    },
+    {
+      "path": "docs/d2/v2/examples/X-05.json",
+      "sha256": "644bf91049cb6c908b36038301786fba4acd49b117208aec56ac7f0a597da1b9",
+      "bytes": 86423
+    },
+    {
+      "path": "docs/d2/v2/examples/X-06.json",
+      "sha256": "81860482813c731a889b2b3111a5ce44a07135ae4179a3ffbb9eb5d922efa295",
+      "bytes": 80964
+    },
+    {
+      "path": "docs/d2/v2/examples/X-07.json",
+      "sha256": "c68605ddeb82b76991b10b62479a4751142307b884949a9f04218896db560618",
+      "bytes": 78265
+    },
+    {
+      "path": "docs/d2/v2/examples/X-08.json",
+      "sha256": "ba4a2a3a3af7b657c2ea2b7b41d06fdb0489f84ffcb39c4164e02ca115368225",
+      "bytes": 88542
+    },
+    {
+      "path": "docs/d2/v2/examples/X-09.json",
+      "sha256": "75f8bef26d4670c01bd4f1befe8449e595aacd195aa1826c1a7b263d4cccf74e",
+      "bytes": 97395
+    },
+    {
+      "path": "docs/d2/v2/examples/X-10.json",
+      "sha256": "97148d456727a5a6dfd34de25584a68a32f59620635739652b6c4c4d32dce102",
+      "bytes": 116273
+    },
+    {
+      "path": "docs/d2/v2/examples/X-11.json",
+      "sha256": "7d796abceb1802f4c0a21bd44d29878772854b991c78f379cecb083c5d515282",
+      "bytes": 62193
+    },
+    {
+      "path": "docs/d2/v2/examples/X-12.json",
+      "sha256": "658033e6808f81ca0d7274fa09bc05bc95abfc923dfba15405ae4c929249c88c",
+      "bytes": 38091
+    }
+  ],
+  "gaps": [
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingStaged.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingActivated.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingRotated.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ChallengeIssued.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "StepUpEstablished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "CapabilityGrantAccepted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OwnerTransferStaged.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OwnerTransferCompleted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SessionEstablished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessRequested.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/6/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SessionEstablished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessRequested.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/2/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantIssued.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantExpired.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantRevoked.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/0/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "CapabilityGrantRevoked.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationCancelled.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationReconciled.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/4/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationNonApplicationConfirmed.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SubmissionCorrected.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SubmissionDeletionRequested.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileCreated.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "HandleClaimed.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfilePublished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileUnpublished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "HandleReleased.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileDeletionRequested.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ChallengeIssued.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "StepUpEstablished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RulePublished.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "EvaluationStarted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RuleDisabled.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/8/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "EvaluationStarted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketCreated.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketAssigned.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketReviewStarted.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "JitRequested.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AppealReviewRecorded.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketReplied.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketResolved.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/8/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketClosed.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/9/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "JitClosed.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileDeletionRequested.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantRevoked.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingRotated.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RuleDisabled.v1"
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/negative_and_concurrency/0",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/negative_and_concurrency/1",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/30",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/31",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/32",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-01.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingStaged.v1"
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingActivated.v1"
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingRotated.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingStaged.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingActivated.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingRotated.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ChallengeIssued.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "StepUpEstablished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "CapabilityGrantAccepted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OwnerTransferStaged.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OwnerTransferCompleted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SessionEstablished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessRequested.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/6/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SessionEstablished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessRequested.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/2/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantIssued.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantExpired.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantRevoked.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/0/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "CapabilityGrantRevoked.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationCancelled.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationReconciled.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/4/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationNonApplicationConfirmed.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SubmissionCorrected.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SubmissionDeletionRequested.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileCreated.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "HandleClaimed.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfilePublished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileUnpublished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "HandleReleased.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileDeletionRequested.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ChallengeIssued.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "StepUpEstablished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RulePublished.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "EvaluationStarted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RuleDisabled.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/8/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "EvaluationStarted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketCreated.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketAssigned.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketReviewStarted.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "JitRequested.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AppealReviewRecorded.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketReplied.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketResolved.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/8/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketClosed.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/9/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "JitClosed.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileDeletionRequested.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantRevoked.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingRotated.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RuleDisabled.v1"
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/negative_and_concurrency/0",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/negative_and_concurrency/1",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-02.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ChallengeIssued.v1"
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "StepUpEstablished.v1"
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "CapabilityGrantAccepted.v1"
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OwnerTransferStaged.v1"
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OwnerTransferCompleted.v1"
+    },
+    {
+      "pointer": "X-03.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SessionEstablished.v1"
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessRequested.v1"
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/6/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "X-04.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SessionEstablished.v1"
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "X-05.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessRequested.v1"
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/2/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantIssued.v1"
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantExpired.v1"
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantRevoked.v1"
+    },
+    {
+      "pointer": "X-06.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessApproved.v1"
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/0/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessDeclined.v1"
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "CapabilityGrantRevoked.v1"
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationCancelled.v1"
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationReconciled.v1"
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/4/events/1",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OperationNonApplicationConfirmed.v1"
+    },
+    {
+      "pointer": "X-07.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingSubmitted.v1"
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SubmissionCorrected.v1"
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "SubmissionDeletionRequested.v1"
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "OnboardingStarted.v1"
+    },
+    {
+      "pointer": "X-08.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileCreated.v1"
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "HandleClaimed.v1"
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfilePublished.v1"
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileUnpublished.v1"
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "HandleReleased.v1"
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileDeletionRequested.v1"
+    },
+    {
+      "pointer": "X-09.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ChallengeIssued.v1"
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "StepUpEstablished.v1"
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/4/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RulePublished.v1"
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "EvaluationStarted.v1"
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RuleDisabled.v1"
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/8/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "EvaluationStarted.v1"
+    },
+    {
+      "pointer": "X-10.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketCreated.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketAssigned.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketReviewStarted.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "JitRequested.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/5/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AppealReviewRecorded.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/6/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketReplied.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/7/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketResolved.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/8/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "TicketClosed.v1"
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/9/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "JitClosed.v1"
+    },
+    {
+      "pointer": "X-11.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    },
+    {
+      "pointer": "X-11.json#/semanticVectors/0",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-11.json#/semanticVectors/1",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-11.json#/semanticVectors/2",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/0/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "ProfileDeletionRequested.v1"
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/1/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "AccessGrantRevoked.v1"
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/2/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "BindingRotated.v1"
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/3/events/0",
+      "kind": "EMBEDDED_EVENT_CATALOG_WITHOUT_CONCRETE_ENVELOPE",
+      "event_id": "RuleDisabled.v1"
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/negative_and_concurrency/0",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/negative_and_concurrency/1",
+      "kind": "SCHEMA_BINDING_UNRESOLVED",
+      "schema_key": "requestSchema",
+      "value": null
+    },
+    {
+      "pointer": "X-12.json#/schemaNegative",
+      "kind": "MUTATION_PROSE_WITHOUT_CONCRETE_INSTANCE"
+    }
+  ],
+  "counts": {
+    "total_checks": 838,
+    "bound_values": 664,
+    "embedded_meta_schemas": 174,
+    "rejected_values": 0,
+    "binding_gaps": 198
+  },
+  "limitations": [
+    "Prestate fragments and transaction/readmodel prose have no bound full entity schema.",
+    "Shape validity does not prove identifier continuity, authority, time validity, allowed transition, crash/replay or outcome.",
+    "Schema-negative mutation prose without a concrete mutated JSON value is not executed.",
+    "Historical copied X fixtures retain source defects until explicitly rebound and reviewed."
+  ],
+  "checked_bindings": [
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/0/request",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/0/expected_response",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/1/expected_response",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/2/request",
+      "schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/2/expected_response",
+      "schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/3/request",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/3/expected_response",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/4/request",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/4/expected_response",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/5/request",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/steps/5/expected_response",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/0/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/0/request",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/0/expected_response",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/1/request",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/1/expected_response",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/2/request",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/2/expected_response",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/3/request",
+      "schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/3/expected_response",
+      "schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/4/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/4/expected_response",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/5/request",
+      "schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/5/expected_response",
+      "schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/1/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/0/expected_response",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/1/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/2/request",
+      "schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/2/expected_response",
+      "schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/3/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/3/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/4/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/4/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/5/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/5/expected_response",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/6/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/6/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/6/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/7/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/7/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/8/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/steps/8/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/2/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/0/expected_response",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/1/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/2/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/2/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/3/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/3/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/4/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/steps/4/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/3/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/0/request",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/0/expected_response",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/1/expected_response",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/2/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/2/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/2/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/3/request",
+      "schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/3/expected_response",
+      "schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/4/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/4/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/5/request",
+      "schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/5/expected_response",
+      "schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/6/request",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/6/expected_response",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/7/request",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/steps/7/expected_response",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/4/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/0/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/0/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/1/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/1/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/2/request",
+      "schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/2/expected_response",
+      "schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/3/request",
+      "schema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/3/expected_response",
+      "schema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/4/request",
+      "schema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/4/expected_response",
+      "schema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/4/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/5/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/steps/5/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/5/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/0/request",
+      "schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/0/expected_response",
+      "schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/1/request",
+      "schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/1/expected_response",
+      "schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/2/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/2/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/3/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/3/expected_response",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/4/request",
+      "schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/4/expected_response",
+      "schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/5/request",
+      "schema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/5/expected_response",
+      "schema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/6/request",
+      "schema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/6/expected_response",
+      "schema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/7/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/7/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/6/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/0/request",
+      "schema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/0/expected_response",
+      "schema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/1/request",
+      "schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/1/expected_response",
+      "schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/2/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/2/expected_response",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/3/request",
+      "schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/3/expected_response",
+      "schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/4/request",
+      "schema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/4/expected_response",
+      "schema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/5/request",
+      "schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/5/expected_response",
+      "schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/6/request",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/6/expected_response",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/7/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/steps/7/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/7/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/0/request",
+      "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/0/expected_response",
+      "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/1/request",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/1/expected_response",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/2/request",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/2/expected_response",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/3/request",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/3/expected_response",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/4/request",
+      "schema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/4/expected_response",
+      "schema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/5/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/5/expected_response",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/6/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/6/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/7/request",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/7/expected_response",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/8/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/8/expected_response",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/steps/8/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/8/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/0/expected_response",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/1/request",
+      "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/1/expected_response",
+      "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/2/request",
+      "schema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/2/expected_response",
+      "schema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/3/request",
+      "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/3/expected_response",
+      "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/4/request",
+      "schema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/4/expected_response",
+      "schema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/5/request",
+      "schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/5/expected_response",
+      "schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/6/request",
+      "schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/6/expected_response",
+      "schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/7/request",
+      "schema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/7/expected_response",
+      "schema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/8/request",
+      "schema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/8/expected_response",
+      "schema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/8/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/9/request",
+      "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/9/expected_response",
+      "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/steps/9/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/9/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/0/request",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/0/expected_response",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/1/request",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/1/expected_response",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/2/request",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/2/expected_response",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/3/request",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/3/expected_response",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/5/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/10/steps/5/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/0/request",
+      "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/0/expected_response",
+      "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/1/request",
+      "schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/1/expected_response",
+      "schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/2/request",
+      "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/2/expected_response",
+      "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/3/request",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/3/expected_response",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/4/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/steps/4/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "MULTISTEP_X_TRACES.json#/traces/11/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/0/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/2/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/3/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/4/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/5/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/6/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/7/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/8/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/9/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/10/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/11/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/12/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/13/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/14/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/15/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/16/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/17/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/18/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/19/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/20/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/21/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/22/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/23/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/24/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/25/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/26/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/27/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/28/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/29/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/33/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/34/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "SEMANTIC_X_VECTORS.json#/vectors/35/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/expectedResult",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/0/request",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/0/expected_response",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/1/expected_response",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/2/request",
+      "schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/2/expected_response",
+      "schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/3/request",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/3/expected_response",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/4/request",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/4/expected_response",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/5/request",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/steps/5/expected_response",
+      "schema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/0/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/0/request",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/0/expected_response",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/1/request",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/1/expected_response",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/2/request",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/2/expected_response",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/3/request",
+      "schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/3/expected_response",
+      "schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/4/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/4/expected_response",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/5/request",
+      "schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/5/expected_response",
+      "schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/1/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/0/expected_response",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/1/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/2/request",
+      "schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/2/expected_response",
+      "schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/3/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/3/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/4/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/4/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/5/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/5/expected_response",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/6/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/6/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/6/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/7/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/7/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/8/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/steps/8/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/2/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/0/expected_response",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/1/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/2/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/2/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/3/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/3/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/4/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/steps/4/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/3/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/0/request",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/0/expected_response",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/1/expected_response",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/2/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/2/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/2/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/3/request",
+      "schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/3/expected_response",
+      "schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/4/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/4/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/5/request",
+      "schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/5/expected_response",
+      "schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/6/request",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/6/expected_response",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/7/request",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/steps/7/expected_response",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/4/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/0/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/0/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/1/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/1/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/2/request",
+      "schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/2/expected_response",
+      "schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/3/request",
+      "schema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/3/expected_response",
+      "schema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/4/request",
+      "schema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/4/expected_response",
+      "schema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/4/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/5/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/steps/5/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/5/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/0/request",
+      "schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/0/expected_response",
+      "schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/1/request",
+      "schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/1/expected_response",
+      "schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/2/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/2/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/3/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/3/expected_response",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/4/request",
+      "schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/4/expected_response",
+      "schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/5/request",
+      "schema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/5/expected_response",
+      "schema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/6/request",
+      "schema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/6/expected_response",
+      "schema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/7/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/7/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/6/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/0/request",
+      "schema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/0/expected_response",
+      "schema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/1/request",
+      "schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/1/expected_response",
+      "schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/2/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/2/expected_response",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/3/request",
+      "schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/3/expected_response",
+      "schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/4/request",
+      "schema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/4/expected_response",
+      "schema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/5/request",
+      "schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/5/expected_response",
+      "schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/6/request",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/6/expected_response",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/7/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/steps/7/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/7/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/0/request",
+      "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/0/expected_response",
+      "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/1/request",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/1/expected_response",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/2/request",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/2/expected_response",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/3/request",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/3/expected_response",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/4/request",
+      "schema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/4/expected_response",
+      "schema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/5/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/5/expected_response",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/6/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/6/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/7/request",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/7/expected_response",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/8/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/8/expected_response",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/steps/8/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/8/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/0/expected_response",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/1/request",
+      "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/1/expected_response",
+      "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/2/request",
+      "schema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/2/expected_response",
+      "schema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/3/request",
+      "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/3/expected_response",
+      "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/4/request",
+      "schema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/4/expected_response",
+      "schema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/5/request",
+      "schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/5/expected_response",
+      "schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/6/request",
+      "schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/6/expected_response",
+      "schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/7/request",
+      "schema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/7/expected_response",
+      "schema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/8/request",
+      "schema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/8/expected_response",
+      "schema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/8/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/9/request",
+      "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/9/expected_response",
+      "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/steps/9/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/9/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/0/request",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/0/expected_response",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/1/request",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/1/expected_response",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/2/request",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/2/expected_response",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/3/request",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/3/expected_response",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/5/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/10/steps/5/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/0/request",
+      "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/0/expected_response",
+      "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/1/request",
+      "schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/1/expected_response",
+      "schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/2/request",
+      "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/2/expected_response",
+      "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/3/request",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/3/expected_response",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/4/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/steps/4/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-01_TO_X-12_MULTISTEP_CONTROLS.json#/traces/11/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/request",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/expectedResult",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-02.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/expectedResult",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/6/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/6/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/6/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/7/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/7/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/8/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/steps/8/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-03.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/expectedResult",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-04.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/expectedResult",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/2/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/6/request",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/6/expected_response",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/7/request",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/steps/7/expected_response",
+      "schema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-05.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/expectedResult",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/0/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/4/events/1/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-06.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/expectedResult",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/6/request",
+      "schema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/6/expected_response",
+      "schema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/7/request",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/7/expected_response",
+      "schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-07.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/expectedResult",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/6/request",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/6/expected_response",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/7/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/steps/7/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-08.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/expectedResult",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/4/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/6/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/6/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/7/request",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/7/expected_response",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/8/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/8/expected_response",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/steps/8/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-09.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/expectedResult",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/5/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/6/request",
+      "schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/6/expected_response",
+      "schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/6/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/7/request",
+      "schema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/7/expected_response",
+      "schema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/7/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/8/request",
+      "schema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/8/expected_response",
+      "schema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/8/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/9/request",
+      "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/9/expected_response",
+      "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/steps/9/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-10.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/0/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/1/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/2/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/3/events/0/schema",
+      "schema": "JSON_SCHEMA_2020_12_META",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/5/request",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-11.json#/multiStepTrace/steps/5/expected_response",
+      "schema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/expectedResult",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/semanticVectors/0/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/semanticVectors/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/semanticVectors/2/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/0/request",
+      "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/0/expected_response",
+      "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/1/request",
+      "schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/1/expected_response",
+      "schema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/2/request",
+      "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/2/expected_response",
+      "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/3/request",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/3/expected_response",
+      "schema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/4/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/steps/4/expected_response",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/negative_and_concurrency/0/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    },
+    {
+      "pointer": "X-12.json#/multiStepTrace/negative_and_concurrency/1/request",
+      "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "valid": true
+    }
+  ],
+  "coverage_denominator": "Copies counted separately; not unique domain behaviors."
+}

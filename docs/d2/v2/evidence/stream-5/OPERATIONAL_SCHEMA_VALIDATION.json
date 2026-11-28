@@ -1,0 +1,4745 @@
+{
+  "publication_classification": "HISTORICAL_4d1_PARTIAL_59_FIELD_SLICE; current expanded scope is CONTROL_PLANE_SCHEMA_VALIDATION.json",
+  "provenance": {
+    "source_set": [
+      "07595d0ec7151a2a3a88334879e193da2c9c6ed4",
+      "4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534"
+    ],
+    "inventory": [
+      {
+        "path": "schemas/deployment-config.schema.json",
+        "source_sha": "4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534",
+        "git_path": "docs/d2/v2/schemas/deployment-config.schema.json",
+        "sha256": "2b25b9525ec65516f7d3a05073d7a3d4e25a114689df2ed0e31ebd5c52a9f1d0",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/operational-records.schema.json",
+        "source_sha": "4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534",
+        "git_path": "docs/d2/v2/schemas/operational-records.schema.json",
+        "sha256": "ba51ee965b3d3a9f1c3ac49889b4140870f6886db29b548a27d91f558a91054e",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "source_sha": "COMPOSITE_SEE_PER_FILE_PINS",
+  "runtime": "NOT_RUN",
+  "legal_transition_completeness": "NOT_ESTABLISHED_BY_SCHEMA_CHECKS; product STATE_TRANSITIONS207 excludes operational protocols. Enum variants are full-record shape controls only; see OPERATIONAL_STATE_CONTROL_LIMITS.json for exact sourced edge obligations.",
+  "counts": {
+    "full_records": 9,
+    "fields": 59,
+    "codec_constant_negatives": 9,
+    "schema_cases": 369,
+    "mismatches": 0
+  },
+  "checks": [
+    {
+      "id": "BootstrapMetadata:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "InstallationPermitConsumption:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "ConfigRevision:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "ActiveConfig:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "ProcessConfigApplication:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "ConfigAudit:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "CryptoKeyGeneration:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "NonceAllocation:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "SchemaMigration:full",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-001:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-001:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-001:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-001:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-001:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-001:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-001:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-002:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-002:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'phase0_checksum' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-002:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "phase0_checksum"
+          ],
+          "schema": [
+            "properties",
+            "phase0_checksum",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-002:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "phase0_checksum"
+          ],
+          "schema": [
+            "properties",
+            "phase0_checksum",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-003:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-003:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'state' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-003:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "state"
+          ],
+          "schema": [
+            "properties",
+            "state",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['PHASE0_READY', 'INSTALLED', 'MIGRATING', 'READY', 'RESTORE_LOCKED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-003:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-003:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-003:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-003:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-003:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-003:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "state"
+          ],
+          "schema": [
+            "properties",
+            "state",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['PHASE0_READY', 'INSTALLED', 'MIGRATING', 'READY', 'RESTORE_LOCKED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-004:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-004:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'version' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-004:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-004:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-004:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-005:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-005:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'created_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-005:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-005:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-005:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-006:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-006:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'permit_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-006:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "permit_id"
+          ],
+          "schema": [
+            "properties",
+            "permit_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-006:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-006:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "permit_id"
+          ],
+          "schema": [
+            "properties",
+            "permit_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-006:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-006:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "permit_id"
+          ],
+          "schema": [
+            "properties",
+            "permit_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-007:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-007:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-007:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-007:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-007:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-007:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-007:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-008:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-008:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'config_digest' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-008:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "config_digest"
+          ],
+          "schema": [
+            "properties",
+            "config_digest",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-008:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "config_digest"
+          ],
+          "schema": [
+            "properties",
+            "config_digest",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-009:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-009:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'issuer_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-009:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "issuer_id"
+          ],
+          "schema": [
+            "properties",
+            "issuer_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-009:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-009:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "issuer_id"
+          ],
+          "schema": [
+            "properties",
+            "issuer_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-009:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-009:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "issuer_id"
+          ],
+          "schema": [
+            "properties",
+            "issuer_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-010:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-010:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'key_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-010:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-010:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-010:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-010:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-010:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-011:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-011:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'consumed_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-011:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "consumed_at"
+          ],
+          "schema": [
+            "properties",
+            "consumed_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-011:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "consumed_at"
+          ],
+          "schema": [
+            "properties",
+            "consumed_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-011:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "consumed_at"
+          ],
+          "schema": [
+            "properties",
+            "consumed_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "consumed_at"
+          ],
+          "schema": [
+            "properties",
+            "consumed_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-012:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-012:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'permit_expires_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-012:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "permit_expires_at"
+          ],
+          "schema": [
+            "properties",
+            "permit_expires_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-012:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "permit_expires_at"
+          ],
+          "schema": [
+            "properties",
+            "permit_expires_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-012:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "permit_expires_at"
+          ],
+          "schema": [
+            "properties",
+            "permit_expires_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "permit_expires_at"
+          ],
+          "schema": [
+            "properties",
+            "permit_expires_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-013:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-013:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'receipt_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-013:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "receipt_id"
+          ],
+          "schema": [
+            "properties",
+            "receipt_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-013:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-013:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "receipt_id"
+          ],
+          "schema": [
+            "properties",
+            "receipt_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-013:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-013:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "receipt_id"
+          ],
+          "schema": [
+            "properties",
+            "receipt_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-014:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-014:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-014:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-014:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-014:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-014:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-014:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-015:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-015:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'version' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-015:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-015:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-015:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-016:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-016:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'expected_parent' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-016:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "expected_parent"
+          ],
+          "schema": [
+            "properties",
+            "expected_parent",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-016:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-016:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "expected_parent"
+          ],
+          "schema": [
+            "properties",
+            "expected_parent",
+            "minimum"
+          ],
+          "message": "-1 is less than the minimum of 0"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-017:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-017:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'digest' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-017:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "digest"
+          ],
+          "schema": [
+            "properties",
+            "digest",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-017:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "digest"
+          ],
+          "schema": [
+            "properties",
+            "digest",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-018:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-018:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'normalized_config' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-018:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "normalized_config"
+          ],
+          "schema": [
+            "properties",
+            "normalized_config",
+            "type"
+          ],
+          "message": "3 is not of type 'object'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-019:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-019:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'case_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-019:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "case_id"
+          ],
+          "schema": [
+            "properties",
+            "case_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string', 'null'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-019:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-019:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "case_id"
+          ],
+          "schema": [
+            "properties",
+            "case_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-019:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-019:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "case_id"
+          ],
+          "schema": [
+            "properties",
+            "case_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-020:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-020:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'actor_ref' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-020:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "actor_ref"
+          ],
+          "schema": [
+            "properties",
+            "actor_ref",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string', 'null'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-020:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-020:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "actor_ref"
+          ],
+          "schema": [
+            "properties",
+            "actor_ref",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-020:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-020:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "actor_ref"
+          ],
+          "schema": [
+            "properties",
+            "actor_ref",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-021:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-021:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'installation_receipt_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-021:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "installation_receipt_id"
+          ],
+          "schema": [
+            "properties",
+            "installation_receipt_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string', 'null'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-021:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-021:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "installation_receipt_id"
+          ],
+          "schema": [
+            "properties",
+            "installation_receipt_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-021:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-021:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "installation_receipt_id"
+          ],
+          "schema": [
+            "properties",
+            "installation_receipt_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-022:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-022:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'created_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-022:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-022:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-022:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-023:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-023:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'status' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-023:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['VALIDATED', 'PENDING_RESTART', 'ACTIVE', 'REJECTED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-023:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-023:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-023:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-023:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-023:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['VALIDATED', 'PENDING_RESTART', 'ACTIVE', 'REJECTED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-024:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-024:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-024:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-024:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-024:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-024:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-024:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-025:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-025:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'version' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-025:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-025:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-025:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-026:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-026:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'generation' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-026:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "generation"
+          ],
+          "schema": [
+            "properties",
+            "generation",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-026:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-026:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "generation"
+          ],
+          "schema": [
+            "properties",
+            "generation",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-027:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-027:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-027:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-027:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-027:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-027:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-027:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-028:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-028:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'process_instance_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-028:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "process_instance_id"
+          ],
+          "schema": [
+            "properties",
+            "process_instance_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-028:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-028:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "process_instance_id"
+          ],
+          "schema": [
+            "properties",
+            "process_instance_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-028:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-028:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "process_instance_id"
+          ],
+          "schema": [
+            "properties",
+            "process_instance_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-029:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-029:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'applied_version' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-029:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "applied_version"
+          ],
+          "schema": [
+            "properties",
+            "applied_version",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-029:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-029:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "applied_version"
+          ],
+          "schema": [
+            "properties",
+            "applied_version",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-030:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-030:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'mode' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-030:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "mode"
+          ],
+          "schema": [
+            "properties",
+            "mode",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['ingress', 'worker', 'all']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-030:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-030:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-030:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-030:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "mode"
+          ],
+          "schema": [
+            "properties",
+            "mode",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['ingress', 'worker', 'all']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-031:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-031:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'release_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-031:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "release_id"
+          ],
+          "schema": [
+            "properties",
+            "release_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-031:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-031:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "release_id"
+          ],
+          "schema": [
+            "properties",
+            "release_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-031:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-031:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "release_id"
+          ],
+          "schema": [
+            "properties",
+            "release_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-032:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-032:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'heartbeat_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-032:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "heartbeat_at"
+          ],
+          "schema": [
+            "properties",
+            "heartbeat_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-032:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "heartbeat_at"
+          ],
+          "schema": [
+            "properties",
+            "heartbeat_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-032:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "heartbeat_at"
+          ],
+          "schema": [
+            "properties",
+            "heartbeat_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "heartbeat_at"
+          ],
+          "schema": [
+            "properties",
+            "heartbeat_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-033:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-033:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'readiness' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-033:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "readiness"
+          ],
+          "schema": [
+            "properties",
+            "readiness",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['READY', 'NOT_READY', 'DRAINING']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-033:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-033:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-033:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-033:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "readiness"
+          ],
+          "schema": [
+            "properties",
+            "readiness",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['READY', 'NOT_READY', 'DRAINING']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-034:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-034:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'audit_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-034:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "audit_id"
+          ],
+          "schema": [
+            "properties",
+            "audit_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-034:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-034:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "audit_id"
+          ],
+          "schema": [
+            "properties",
+            "audit_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-034:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-034:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "audit_id"
+          ],
+          "schema": [
+            "properties",
+            "audit_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-035:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-035:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-035:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-035:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-035:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-035:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-035:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-036:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-036:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'config_version' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-036:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "config_version"
+          ],
+          "schema": [
+            "properties",
+            "config_version",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-036:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-036:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "config_version"
+          ],
+          "schema": [
+            "properties",
+            "config_version",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-037:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-037:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'digest' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-037:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "digest"
+          ],
+          "schema": [
+            "properties",
+            "digest",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-037:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "digest"
+          ],
+          "schema": [
+            "properties",
+            "digest",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-038:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-038:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'authority_ref' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-038:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "authority_ref"
+          ],
+          "schema": [
+            "properties",
+            "authority_ref",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-038:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-038:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "authority_ref"
+          ],
+          "schema": [
+            "properties",
+            "authority_ref",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-038:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-038:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "authority_ref"
+          ],
+          "schema": [
+            "properties",
+            "authority_ref",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-039:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-039:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'action' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-039:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "action"
+          ],
+          "schema": [
+            "properties",
+            "action",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['INSTALL', 'CONFIG_APPLY', 'CONFIG_ACTIVATE', 'CONFIG_REJECT']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-039:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-039:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-039:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-039:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-039:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "action"
+          ],
+          "schema": [
+            "properties",
+            "action",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['INSTALL', 'CONFIG_APPLY', 'CONFIG_ACTIVATE', 'CONFIG_REJECT']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-040:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-040:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'occurred_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-040:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "occurred_at"
+          ],
+          "schema": [
+            "properties",
+            "occurred_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-040:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "occurred_at"
+          ],
+          "schema": [
+            "properties",
+            "occurred_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-040:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "occurred_at"
+          ],
+          "schema": [
+            "properties",
+            "occurred_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "occurred_at"
+          ],
+          "schema": [
+            "properties",
+            "occurred_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-041:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-041:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'key_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-041:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-041:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-041:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-041:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-041:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-042:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-042:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'deployment_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-042:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-042:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-042:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-042:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-042:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "deployment_id"
+          ],
+          "schema": [
+            "properties",
+            "deployment_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-043:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-043:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'generation' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-043:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "generation"
+          ],
+          "schema": [
+            "properties",
+            "generation",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-043:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-043:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "generation"
+          ],
+          "schema": [
+            "properties",
+            "generation",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-044:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-044:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'purpose' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-044:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "purpose"
+          ],
+          "schema": [
+            "properties",
+            "purpose",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['SECRET', 'BACKUP']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-044:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-044:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-044:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "purpose"
+          ],
+          "schema": [
+            "properties",
+            "purpose",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['SECRET', 'BACKUP']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-045:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-045:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'secret_ref' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-045:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "secret_ref"
+          ],
+          "schema": [
+            "properties",
+            "secret_ref",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-045:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "secret_ref"
+          ],
+          "schema": [
+            "properties",
+            "secret_ref",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^file:///[A-Za-z0-9_-]{1,128}\\\\?version=[1-9][0-9]*$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-045:uri_key128",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-045:uri_key129",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "secret_ref"
+          ],
+          "schema": [
+            "properties",
+            "secret_ref",
+            "pattern"
+          ],
+          "message": "'file:///xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?version=1' does not match '^file:///[A-Za-z0-9_-]{1,128}\\\\?version=[1-9][0-9]*$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-046:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-046:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'status' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-046:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['ACTIVE', 'RETIRED', 'REVOKED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-046:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-046:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-046:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-046:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['ACTIVE', 'RETIRED', 'REVOKED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-047:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-047:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'created_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-047:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-047:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-047:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-048:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-048:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'key_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-048:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-048:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-048:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-048:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-048:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "key_id"
+          ],
+          "schema": [
+            "properties",
+            "key_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-049:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-049:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'nonce_hex' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-049:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "nonce_hex"
+          ],
+          "schema": [
+            "properties",
+            "nonce_hex",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-049:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "nonce_hex"
+          ],
+          "schema": [
+            "properties",
+            "nonce_hex",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{24}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-050:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-050:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'payload_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-050:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "payload_id"
+          ],
+          "schema": [
+            "properties",
+            "payload_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-050:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-050:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "payload_id"
+          ],
+          "schema": [
+            "properties",
+            "payload_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-050:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-050:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "payload_id"
+          ],
+          "schema": [
+            "properties",
+            "payload_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-051:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-051:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'status' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-051:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['ALLOCATED', 'SEALED', 'ABANDONED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-051:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-051:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-051:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-051:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['ALLOCATED', 'SEALED', 'ABANDONED']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-052:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-052:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'created_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-052:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-052:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-052:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "created_at"
+          ],
+          "schema": [
+            "properties",
+            "created_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-053:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-053:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'ciphertext_digest' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-053:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "ciphertext_digest"
+          ],
+          "schema": [
+            "properties",
+            "ciphertext_digest",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string', 'null'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-053:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "ciphertext_digest"
+          ],
+          "schema": [
+            "properties",
+            "ciphertext_digest",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-054:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-054:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'version' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-054:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'integer'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-054:minimum_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-054:minimum_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "version"
+          ],
+          "schema": [
+            "properties",
+            "version",
+            "minimum"
+          ],
+          "message": "0 is less than the minimum of 1"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-055:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-055:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'checksum' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-055:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "checksum"
+          ],
+          "schema": [
+            "properties",
+            "checksum",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-055:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "checksum"
+          ],
+          "schema": [
+            "properties",
+            "checksum",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match '^[0-9a-f]{64}$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-056:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-056:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'release_id' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-056:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "release_id"
+          ],
+          "schema": [
+            "properties",
+            "release_id",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-056:minLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-056:minLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "release_id"
+          ],
+          "schema": [
+            "properties",
+            "release_id",
+            "minLength"
+          ],
+          "message": "'' should be non-empty"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-056:maxLength_boundary",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-056:maxLength_outside",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "release_id"
+          ],
+          "schema": [
+            "properties",
+            "release_id",
+            "maxLength"
+          ],
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-057:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-057:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'started_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-057:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "started_at"
+          ],
+          "schema": [
+            "properties",
+            "started_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-057:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "started_at"
+          ],
+          "schema": [
+            "properties",
+            "started_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-057:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "started_at"
+          ],
+          "schema": [
+            "properties",
+            "started_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "started_at"
+          ],
+          "schema": [
+            "properties",
+            "started_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-058:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-058:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'finished_at' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-058:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "finished_at"
+          ],
+          "schema": [
+            "properties",
+            "finished_at",
+            "type"
+          ],
+          "message": "{'unexpected': True} is not of type 'string', 'null'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-058:invalid_calendar",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "finished_at"
+          ],
+          "schema": [
+            "properties",
+            "finished_at",
+            "format"
+          ],
+          "message": "'2026-02-29T20:01:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-058:invalid_pattern",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "finished_at"
+          ],
+          "schema": [
+            "properties",
+            "finished_at",
+            "format"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' is not a 'date-time'"
+        },
+        {
+          "instance": [
+            "finished_at"
+          ],
+          "schema": [
+            "properties",
+            "finished_at",
+            "pattern"
+          ],
+          "message": "'INVALID_PATTERN_CONTROL' does not match 'Z$'"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-059:baseline",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-059:required_missing",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "required"
+          ],
+          "message": "'status' is a required property"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-059:type_mismatch",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "{'unexpected': True} is not one of ['APPLIED', 'IN_PROGRESS']"
+        }
+      ]
+    },
+    {
+      "id": "OPFIELD-059:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-059:enum",
+      "expected_valid": true,
+      "actual_valid": true,
+      "errors": []
+    },
+    {
+      "id": "OPFIELD-059:enum_unknown",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "status"
+          ],
+          "schema": [
+            "properties",
+            "status",
+            "enum"
+          ],
+          "message": "'UNKNOWN_CONTROL' is not one of ['APPLIED', 'IN_PROGRESS']"
+        }
+      ]
+    },
+    {
+      "id": "BootstrapMetadata:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'BootstrapMetadata' was expected"
+        }
+      ]
+    },
+    {
+      "id": "InstallationPermitConsumption:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'InstallationPermitConsumption' was expected"
+        }
+      ]
+    },
+    {
+      "id": "ConfigRevision:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'ConfigRevision' was expected"
+        }
+      ]
+    },
+    {
+      "id": "ActiveConfig:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'ActiveConfig' was expected"
+        }
+      ]
+    },
+    {
+      "id": "ProcessConfigApplication:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'ProcessConfigApplication' was expected"
+        }
+      ]
+    },
+    {
+      "id": "ConfigAudit:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'ConfigAudit' was expected"
+        }
+      ]
+    },
+    {
+      "id": "CryptoKeyGeneration:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'CryptoKeyGeneration' was expected"
+        }
+      ]
+    },
+    {
+      "id": "NonceAllocation:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'NonceAllocation' was expected"
+        }
+      ]
+    },
+    {
+      "id": "SchemaMigration:codec_constant",
+      "expected_valid": false,
+      "actual_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "record_type"
+          ],
+          "schema": [
+            "properties",
+            "record_type",
+            "const"
+          ],
+          "message": "'SchemaMigration' was expected"
+        }
+      ]
+    }
+  ],
+  "fixture_sha256": "68f94ada030fa90744b519a8f54ccf3e92933f57e0c048ec2395a2c2298dca99",
+  "checker_sha256": "5b16c220cef94f9596b0bcc7802c74393895405136dfff0409ee8c4aebc064a1"
+}

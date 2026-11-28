@@ -1,0 +1,41 @@
+{
+  "source_sha": "a59c7f980ec550147647bdef509dbd779c8259a9",
+  "bindings": {
+    "ST-078": {
+      "kind": "COORDINATOR_OTHER_RECORD",
+      "expected_transition_target": "VERIFIED",
+      "response_states": [
+        "ACTIVE"
+      ],
+      "reason": "Enrollment VERIFIED creates separate ACTIVE FactorRegistration; enrollment_version is returned separately. S4 wire table mismatch remains separate review."
+    },
+    "ST-110": {
+      "kind": "COORDINATOR_OTHER_RECORD",
+      "expected_transition_target": "DISABLED",
+      "response_states": [
+        "STAGED"
+      ],
+      "reason": "Canonical postcondition.action_specific_guard explicitly returns target binding STAGED while source binding has already been disabled."
+    },
+    "ST-116": {
+      "kind": "DOCUMENTED_PUBLIC_PROJECTION",
+      "expected_transition_target": "ACTIVE",
+      "response_states": [
+        "PUBLISHED"
+      ],
+      "reason": "Same RuleVersion current-selection ACTIVE vs published-public-result projection as ST038; rollback creates new immutable published version."
+    },
+    "ST-129": {
+      "kind": "EXPLICIT_RESULT_FIELD",
+      "expected_transition_target": "CONSUMED",
+      "response_states": [
+        "CONSUMED"
+      ],
+      "result_state_field": "handoff_state",
+      "metadata_response_states": [
+        "CONFIRMED_ADAPTER_RESPONSE"
+      ],
+      "reason": "BrowserFlow state is result.handoff_state, while result.state is adapter confirmation outcome. Canonical postcondition.fresh_commit_rule explicitly distinguishes these."
+    }
+  }
+}

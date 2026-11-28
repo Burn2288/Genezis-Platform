@@ -1,0 +1,31 @@
+{
+  "status": "CHANGES_REQUIRED",
+  "source_commit": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "operational_records": 16,
+  "operational_material_fields": 162,
+  "operational_codec_fields": 16,
+  "custody_candidate_records": 3,
+  "custody_candidate_material_fields": 67,
+  "custody_codec_fields": 0,
+  "storage_classes": {
+    "APPLICATION_DB_SQL": 60,
+    "INDEPENDENT_CUSTODY_DB_SQL": 57,
+    "SIGNED_DESCRIPTOR_OR_EXTERNAL_FILE": 45
+  },
+  "schema_cases": {
+    "codec_constant_negatives": 16,
+    "material_fields": 229,
+    "full_record_or_port_controls": 36,
+    "state_enum_full_record_variants": 41,
+    "schema_cases": 1439,
+    "mismatches": 0,
+    "gaps": 0
+  },
+  "schema_validation_result_sha256": "7b392749521296b8e491d93a1f1e2521447ee30e662bd217aeccb5aed2957ff2",
+  "value_rule_sources_requiring_explicit_expression": [
+    "OPFIELD-004",
+    "OPFIELD-026"
+  ],
+  "scope": "Documentary literal source/storage/protocol review plus finite schema tests; not SQL/install/crypto/runtime/authority execution. Candidate BYOB requires canonical S3 adoption.",
+  "legal_edges": "OPERATIONAL_STATE_INVENTORY.csv and CUSTODY_STATE_INVENTORY.csv bounded prose extraction; not implied by schema tests."
+}

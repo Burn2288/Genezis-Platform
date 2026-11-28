@@ -1,6 +1,8 @@
 {
   "scope": "DOCUMENTARY_INTEGRITY_NOT_SEMANTIC_CLOSURE",
   "checks": {
+    "exact_current_dictionary_coverage": true,
+    "new_field_ids_unique_and_above_630": true,
     "unique_trace_ids": true,
     "preserved_baseline_trace_ids": true,
     "accepted_features_exact_scope": true,
@@ -8,19 +10,22 @@
     "preserved_field_ids": true,
     "all_preserved_rows_classified": true,
     "all_accepted_baseline_routes_named": true,
-    "no_inherited_execution_as_current": true,
+    "current_schema_case_counts_match_actual_vectors": true,
     "baseline_dictionary_mismatches_explicit": true
   },
   "passed": true,
   "counts": {
     "trace": 304,
     "accepted": 105,
-    "field_ids": 630
+    "field_ids": 1120,
+    "current_dictionary_fields": 1118,
+    "historical_ids_without_current_field": 2
   },
+  "current_dictionary_commit": "7acb11f7b73805eaa06f368495461db70f12c4cb",
   "baseline_mismatches": [
     "FIELD-263",
     "FIELD-264"
   ],
   "runtime": "NOT_RUN",
-  "schema_execution": "NOT_RUN_BY_THIS_CHECKER"
+  "schema_execution": "NOT_RUN_BY_THIS_CHECKER; casecounts/identity/sourcepins checked against actual vectorrecords only"
 }

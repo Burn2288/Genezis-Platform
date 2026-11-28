@@ -1,38 +1,64 @@
 {
-  "scope": "DOCUMENTARY_INTEGRITY_ONLY_NOT_FEATURE_CLOSURE",
+  "status": "CHANGES_REQUIRED",
+  "current_sources": {
+    "S1": "ee3a19d50f74dfa075262dfe023fb70d62880f43",
+    "S2": "2a81dbc0646182ad1cc8b0e25cb61e8d1942b041",
+    "S3": "7acb11f7b73805eaa06f368495461db70f12c4cb",
+    "S4": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae"
+  },
+  "scope": "Documentary identity/reference/schema integrity; not semantic or runtime closure",
   "trace_rows": 304,
-  "preserved_baseline_requirement_ids": true,
-  "accepted_feature_rows": 105,
-  "unique_accepted_features": true,
-  "all_105_feature_source_writer_storage_routes_populated": true,
-  "preserved_field_ids": true,
-  "field_rows": 630,
-  "current_v2_schema_execution_claim_count": 0,
-  "baseline_dictionary_mismatches": [
+  "preserved_requirement_rows": 199,
+  "accepted_features": 105,
+  "product_field_ids": 1120,
+  "actual_product_dictionary_fields": 1118,
+  "historical_not_current_ids": [
     "FIELD-263",
     "FIELD-264"
   ],
-  "feature_exact_correction_dependencies": 55,
-  "not_run": "runtime,live,product implementation,SQL migration execution,finalv2 schema vectors",
-  "preserved_199_dispositions": {
-    "DOCUMENTARY_PROCESS_REQUIREMENT_BOUND": 3,
-    "PARENT_REQUIREMENT_BOUND_TO_ACCEPTED_FEATURE_CHAINS": 40,
-    "NON_ACCEPTED_SCOPE_CLASSIFICATION_BOUND": 26,
-    "HISTORICAL_CANDIDATE_RETAINED_NOT_CANONICAL": 89,
-    "EXISTING_EXACT_CANONICAL_CHILD_BOUND": 41
+  "product_schema_cases": 6594,
+  "product_schema_contexts": {
+    "FULL_ENTITY": 6543,
+    "EXACT_FIELD_PROJECTION": 51
   },
-  "blanket_draft_retained_requirement_count": 0,
-  "current_scope_source": "4b3737b:docs/d2/v2/FEATURE_CATALOG.csv",
-  "feature_explicit_baseline_refs_bound_review_only": 50,
-  "reference_resolution_summary": {
+  "operational_records": 16,
+  "operational_material_fields": 162,
+  "operational_codec_fields": 16,
+  "custody_candidate_records": 3,
+  "custody_candidate_fields": 67,
+  "custody_codec_fields": 0,
+  "control_plane_schema_cases": 1439,
+  "route_references": {
     "feature_rows": 105,
-    "explicit_references": 4387,
+    "explicit_references": 8119,
     "feature_reference_failures": 0,
-    "field_rows": 630,
+    "field_rows": 1120,
     "field_reference_failures": [
       "FIELD-263",
       "FIELD-264"
     ],
+    "historical_unresolved_provenance": [
+      "FIELD-263",
+      "FIELD-264"
+    ],
+    "current_field_reference_failures": [],
     "undocumented_field_failures": []
-  }
+  },
+  "classification_integrity_passed": true,
+  "dictionary_IP_schema_DDL_binding_passed": true,
+  "operational_checks": {
+    "unique_operational_ids": true,
+    "exact_material_inventory_set": true,
+    "ops_constraints_equal": true,
+    "explicit_sql_record_field_sets": true,
+    "codec_constant_refs_exact": true,
+    "source_pins_exact": true,
+    "exact_byob_material_set": true,
+    "byob_constraints_equal": true,
+    "byob_DDL_fields_exact": true,
+    "no_fictitious_byob_codec_field": true
+  },
+  "runtime": "NOT_RUN",
+  "baseline_review_history": "50 reference-only/55 correction dependencies describe baseline only; not current closure.",
+  "semantic_review": "S3_REVIEW_FINDINGS/S4_INTEGRATION_FINDINGS plus current90 producer and bounded193 assignment review; literal source counterexamples remain."
 }

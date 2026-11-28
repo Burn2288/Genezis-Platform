@@ -1,4 +1,5 @@
 {
+  "publication_classification": "HISTORICAL_EARLY_INTERFACE_RELATIONS; not current complete domain semantics",
   "scope": "FINITE_DOCUMENT_FIXTURE_RELATIONS",
   "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
   "foundation_commit": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
@@ -234,15 +235,69 @@
       "matches": true
     },
     {
-      "check": "reservation committed total",
+      "check": "E1 compute hold upper bound",
+      "expected": 10000,
+      "actual": 10000,
+      "matches": true
+    },
+    {
+      "check": "E1 zero action hold",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "E1 zero generated event hold",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "E2 compute settlement",
+      "expected": 10000,
+      "actual": 10000,
+      "matches": true
+    },
+    {
+      "check": "E2 intent allocation total",
       "expected": 7,
       "actual": 7,
+      "matches": true
+    },
+    {
+      "check": "E2 event allocation total",
+      "expected": 13,
+      "actual": 13,
       "matches": true
     },
     {
       "check": "plan/outbox correlation",
       "expected": "plan_A",
       "actual": "plan_A",
+      "matches": true
+    },
+    {
+      "check": "uncertain crash burns full hold",
+      "expected": 10000,
+      "actual": 10000,
+      "matches": true
+    },
+    {
+      "check": "uncertain crash no auto rerun",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "check": "uncertain crash no action allocation",
+      "expected": 0,
+      "actual": 0,
+      "matches": true
+    },
+    {
+      "check": "uncertain crash no event allocation",
+      "expected": 0,
+      "actual": 0,
       "matches": true
     },
     {

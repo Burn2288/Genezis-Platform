@@ -1,20 +1,41 @@
-# S5 — full-scope intermediate corrective delivery
+# S5 source-pinned historical review delivery
 
-Status: `INTERMEDIATE_FULL_SCOPE_REVIEW_FINAL_CONTRACT_SYNC_PENDING`. This cut is published for immediate chief/S1–S4 cross-review. It is not final S5 closure, READY_FOR_D2_REAUDIT, independent PASS, a product build or permission to develop. Runtime/live NOT_RUN; implementation achieved_level NONE. Earlier v1/auditor/history and main remain unchanged.
+Status: **CHANGES_REQUIRED**. This completes S5's documentary review of the fixed source set below. It is a historical reviewed cut, **not a review of the later root fdaed34 or subsequent S3/S4 revisions**. Within frozen child artifacts, “current” always means this fixed cut. Expected results were not adjusted to hide source failures.
 
-| Package | Concrete delivered scope | Remaining closure evidence |
-|---|---|---|
-| D2R1-S5-01 | Reviewed reusable strict conformance checker; all218 baseline schemas/1430refs/119public/36internal/102events/97transitions inspected; Gregorian calendar controls; exact source Git bytes verified; complete diagnostics retained | Actual corrected S3/S4 schemas/protocols/allowed vocabulary, every transition post-state/result/event and typed joins; eliminate or explicitly justify all current completeness gaps |
-| D2R1-S5-02 | 304 trace rows including199 individually classified legacy IDs and105 accepted feature routes;630 FIELD IDs preserved;4387 explicit baseline refs resolve;628 field refs resolve, two exact budget mismatches retained | Corrected source→authority→writer→storage→read→acceptance on actual v2 sources; append genuinely new fields; resolve55 identified correction dependencies and precise neighbouring findings |
-| D2R1-S5-03 | Concrete X01…12 baseline request/results and failure/replay/restore/concurrency controls;10 corrective A69…78 cases; documentary assertions separated from product NOT_RUN | Rebind changed concrete requests/results/rows/events/readback to exact corrected schemas and lifecycle; verify every original counterexample and correlated accepted scope |
-| D2R1-S5-04 | 420 level rows preserved;315 feature-specific finite predicates for105 product functions; conditional scope separated; NONE throughout; actual S1 decisions/parameters reviewed | Final peer review of exact S3/S4 operation/producer/storage references; future runtime/audits/merge remain outside this documentary task |
-| D2R1-S5-05 | Independent S5 documentary reading of actual S1 decisions/architecture, S2 paths and early S3 interface; concrete clean-room route and detailed findings | Actual complete S3 data/auth/algorithm and S4 build/config/start/migrate/health/rollback/restore pack; walk every step using only accepted documented choices |
-| D2R1-S5-06 | Closure30/gates24/current findings/process ledger/progress12 proposal and reproducible checks; payload hashes/content reviews | All assigned processes complete; neighbor peer reviews and one final combined candidate SHA/tree; exact manifest/closure/handoff controlled by chief |
+- S1: `ee3a19d50f74dfa075262dfe023fb70d62880f43`
+- S2: `2a81dbc0646182ad1cc8b0e25cb61e8d1942b041`
+- S3: `7acb11f7b73805eaa06f368495461db70f12c4cb`
+- S4: `6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae`
 
-`EARLY_ROOT_REVIEW.json` records root verification of author payload hashes, structural preservation, explicit references and exact baseline checker results. Its baseline conformance exit1 is expected:8 diagnostics and116 explicitly unresolved completeness gaps are reported, not suppressed. Response-state mappings identify when a coordinator returns a different record or public projection; they do not excuse the original enrollment/proof/privacy defects. Type equality proves compatibility only.
+All four assigned children completed and froze their payloads: examples, acceptance, levels and trace. Root verified their exact manifest bytes/hashes and all 395 source Git blobs. Runtime NONE / NOT_RUN; implementation NONE; no independent PASS, READY, score increase or merge claim.
 
-The105 accepted feature rows currently divide into50 baseline explicit-reference paths for review only and55 precise correction-dependent paths. These numbers are dispositions of documents, never implemented feature counts or progress. The latest independent progress remains approximately65% for the audited subject; this delivery does not increase it. FIELD263/264 event budget obligations must not be renamed to action-intent budgets.
+The reviewed inventory is 127 public operations, 90 internal product protocols, 1118 actual product fields (1120 retained FIELD IDs), 228 transition rows plus one explicit alias, 232 event catalog entries, 322 composed schema paths and 3903 references. Scope counts overlap and do not measure implemented behavior.
 
-See `CURRENT_FINDINGS_PROPOSAL.csv`, `COVERAGE_FINDINGS.csv`, `EARLY_CROSS_REVIEW.md` and `CLEAN_ROOM_WALKTHROUGH.md` for exact remaining questions. Chief integration review64422c0 resolved enrollment PENDING (permit ISSUED), OtherText120 Unicode scalars and draft7days since last successful draft WRITE, not read/replay. Actual S1 source decisions include these later propagation notes; the final combined contract must use one selected vocabulary.
+- Product field controls: 6594, zero expectation mismatches; finite schema coverage only.
+- Main conformance: 7837 instance checks, 11 diagnostics and 21 mapping/coverage gaps; INCOMPLETE.
+- Source vectors: 883, 11 expectation mismatches retained.
+- X graph: 118 public nodes, one expected error, seven explicit GAP nodes; 794 schema controls and 41 reviewer continuity/security/receipt predicates, zero unexpected mismatches. No runtime, authority or transaction PASS follows.
+- Ops/Custody: 229 material fields; 1439 finite schema controls, zero mismatches. Shapes do not prove legal transitions or custody execution.
+- Trace: 304 requirements; 8119 exact references with zero current missing references. Product field/DDL bindings have zero structural errors, not semantic closure.
+- Levels: 140 catalog features, 105 accepted product features, 420 level rows, all achieved NONE. Thirty package, 24 gate and 12 weighted-area seeds remain proposals, not independent acceptance.
 
-Publication authority is the explicit D2-CORRECTION-R1 delegated instruction and OWNER_DELEGATION at ea3167e. Each exact payload has an author/root content review and hash inventory. No actual credentials, personal deployment principals, operational domains, private archive payloads or live measurements are supplied. This assertion describes reviewed content; pattern scanning alone is not treated as universal proof of absence. The chief integrates final peer-reviewed owned paths; no main merge is requested or performed here.
+## Remaining gaps at this historical cut
+
+1. Five literal writers assign seven states outside their stored-state schemas (factor enrollment, consumer application, evaluation plan, migration progress, bootstrap nomination).
+2. Privacy completion still rejects RESTORE generations; GLOBAL_OWNER consumer dedup uses a nullable-tenant UNIQUE key.
+3. Shared idempotency lacks a deterministic semantic uniqueness/absent-create key; its command_id writer points to the wrong command context.
+4. E1 reserve-first prose exists, but phase-specific cost writers and the reservation-free zero-budget terminal receipt/public mapping remain incomplete. Persisted STOPPED itself is valid.
+5. Protection episode/fact/generation/quota routing remains incomplete; retired fixed-bucket writer bindings still serve current sliding transitions.
+6. BYOB secure intake/custody is specified by S4, but canonical S3 registry/domain/coordinator/write-port adoption is pending at this cut.
+7. Explicit approval/parent expiry caps, locale normalization, reminder source anchors and retry contract alignment remain open; preview signing/release activation questions remain qualified review questions.
+8. Published fixtures retain 11 unexpected source-vector expectations; event validation retains one mismatch plus duplicate ModerationWindowActive.v1 identity; 23 UX schema snapshots are stale. Generic version/postcondition metadata and source/projection mappings also remain open.
+
+Resolved at this cut: PENDING enrollment and typed WebAuthn producers; FIRST_OWNER atomic owner/session activation; invited-first-factor union; RESOURCE/TENANT quota scope; shared configuration CAS and forwarding; reply result schema; operational persistence/config/trust controller. Prior failures remain history, not present failures. Generic reply metadata still needs correction. The withdrawn fact-uniqueness suspicion is not counted as a defect.
+
+## Reading precedence and provenance
+
+Use this delivery, the four frozen author reviews, CURRENT_EXAMPLE_VALIDATION.md, S3_REVIEW_FINDINGS.csv current_disposition/current_evidence, and current source-pinned acceptance/trace reports for this cut. Earlier S5_DELIVERY content is superseded by this file. CLOSURE_30_SEED.csv, GATES_24_SEED.csv, CURRENT_FINDINGS_PROPOSAL.csv, PROCESS_LEDGER.json, REPRODUCE.md and INTERMEDIATE_PUBLICATION_MANIFEST.json were intermediate drafts with earlier source cuts; their stale source/status statements are historical and are not the final disposition. Their original bytes are retained for provenance. FINAL_ROOT_REVIEW.json and FINAL_PUBLICATION_MANIFEST.json record this publication instead.
+
+No review of the later root was performed in this bounded publication. Re-review that root separately; do not transfer these counts or open findings without checking its exact sources.
+
+Publication is authorized by the delegated D2-R1 owner instruction. Author reviews cover normative documents, read-only parsers and synthetic fixtures. Offline WebAuthn uses known synthetic test scalar1, not a real key. No real credential, private conversation, person/customer data or live deployment evidence is introduced. Root's supplemental signature scan is finite and does not claim universal secret absence.

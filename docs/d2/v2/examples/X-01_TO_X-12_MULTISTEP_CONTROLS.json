@@ -1,4 +1,5 @@
 {
+  "correction_status": "BASELINE_KNOWN_DEFECT_CONTROL; NOT_CURRENT_CANONICAL_V2; runtime NOT_RUN",
   "traces": [
     {
       "scenario_id": "X-01",
@@ -17750,19 +17751,22 @@
       "corrected_contract_binding": "Schemas for changed R1 paths must be rebound to actual v2 source; baseline successful examples do not establish correction"
     }
   ],
-  "counts": {
-    "requests": 85,
-    "results": 85,
-    "steps": 85
-  },
-  "schema_failures": [],
   "runtime": "NOT_RUN",
-  "privacy_completion_reference": "PRIVACY_2FP_REVIEW.json",
-  "source_set": {
-    "S3": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
-    "S4": "c5a39782dd0a82cd45546259b5d85c46d74b3cf0"
-  },
   "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
   "source_foundations": "94f91d93dea8766845c2ff9eeab0e44c09b78508",
-  "status": "BASELINE_REQUEST_CONTROLS_PLUS_CORRECTION_ASSERTIONS"
+  "status": "BASELINE_REQUEST_CONTROLS_PLUS_CORRECTION_ASSERTIONS",
+  "historical_metadata": {
+    "schema_failures": [],
+    "privacy_completion_reference": "PRIVACY_2FP_REVIEW.json",
+    "counts": {
+      "requests": 85,
+      "results": 85,
+      "steps": 85
+    },
+    "source_set": {
+      "S3": "9bd618c257bc6da377f98e082ac0a4ecac73a1f4",
+      "S4": "c5a39782dd0a82cd45546259b5d85c46d74b3cf0"
+    }
+  },
+  "historical_metadata_status": "Provenance and previous results only; not current canonical authority or completion evidence."
 }
