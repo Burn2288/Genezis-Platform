@@ -1,0 +1,13 @@
+{
+  "scope": "EXACT_AUTHOR_MODE_KIND_BLOB_PRESERVATION_AFTER_EOL_CORRECTION",
+  "author_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+  "checked_subject": "eba5b8457f95cb64cb7db55f34179371a6f064b4",
+  "payload_paths_verified": 52,
+  "mismatches": [],
+  "earlier_converted_intermediate_commit": "4b538d7c9c79f03b7ce14c0bcd346ffdd469941c",
+  "corrective_subject": "eba5b8457f95cb64cb7db55f34179371a6f064b4",
+  "csv_author_line_endings_preserved": true,
+  "global_git_configuration_changed": false,
+  "future_merge_policy": "Use per-command core.autocrlf=false; snapshots from raw Git blobs. Allow author CR-at-EOL for whitespace diagnostics; never infer byte equality from worktree/archive conversion.",
+  "runtime": "NOT_RUN"
+}
