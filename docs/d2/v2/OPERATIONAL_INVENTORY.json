@@ -160,6 +160,54 @@
             "maxLength": 128
           },
           "required": true
+        },
+        {
+          "name": "release_manifest_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_authorization_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "migration_plan_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "phase0_checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "migration_target",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "source_tree",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "required": true
         }
       ],
       "primary_key": [
@@ -171,7 +219,7 @@
       ],
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
+      "restore": "all config/release/target/plan/phase0/tree bindings compared; expired replay read-only",
       "module_owner": "MOD06"
     },
     {
@@ -639,92 +687,6 @@
       "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
       "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
       "module_owner": "MOD03"
-    },
-    {
-      "record": "NonceAllocation",
-      "table": "nonce_allocation",
-      "scope": "deployment",
-      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
-      "fields": [
-        {
-          "name": "record_type",
-          "type": {
-            "const": "NonceAllocation"
-          },
-          "required": true
-        },
-        {
-          "name": "key_id",
-          "type": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "required": true
-        },
-        {
-          "name": "nonce_hex",
-          "type": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{24}$"
-          },
-          "required": true
-        },
-        {
-          "name": "payload_id",
-          "type": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "required": true
-        },
-        {
-          "name": "status",
-          "type": {
-            "enum": [
-              "ALLOCATED",
-              "SEALED",
-              "ABANDONED"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "created_at",
-          "type": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "Z$"
-          },
-          "required": true
-        },
-        {
-          "name": "ciphertext_digest",
-          "type": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "pattern": "^[0-9a-f]{64}$"
-          },
-          "required": true
-        }
-      ],
-      "primary_key": [
-        "key_id",
-        "nonce_hex"
-      ],
-      "writer": "MOD06 application receipt projection only; authoritative allocation KeyCustodian MOD03 ExternalNonceReservation",
-      "transaction_set": [
-        "nonce-allocate",
-        "nonce-seal"
-      ],
-      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
-      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
-      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled",
-      "module_owner": "MOD06",
-      "authority": "Application projection only; independent ExternalNonceReservation required before every encrypt"
     },
     {
       "record": "SchemaMigration",
@@ -1937,6 +1899,371 @@
       "lifecycle_reference": "OPERATIONAL_STORAGE.md",
       "retention": "all referenced keys/ciphertexts/backups and unresolved operations",
       "restore": "independent custody storage; mounted KEK unwrap only, product DEK fence+fresh generation"
+    },
+    {
+      "record": "ReleaseAuthorization",
+      "table": "external signed bounded input; not a product SQL table",
+      "schema": "schemas/release-authorization.schema.json#/$defs/ReleaseAuthorization",
+      "writer": "trusted ReleaseSigner",
+      "primary_key": "authorization_id",
+      "owner": "MOD06 verifies before release/phase0/migration admission; MOD02 trusted issuer policy",
+      "fields": [
+        {
+          "name": "version",
+          "type": {
+            "const": 1
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "trust_registry_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "source_tree",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_manifest_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "migration_from",
+          "type": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true
+        },
+        {
+          "name": "migration_target",
+          "type": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true
+        },
+        {
+          "name": "migration_plan_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "phase0_checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "required": true
+        },
+        {
+          "name": "record_type",
+          "type": {
+            "const": "ReleaseAuthorization"
+          },
+          "required": true
+        },
+        {
+          "name": "authorization_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "source_commit",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "required": true
+        },
+        {
+          "name": "channel",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        }
+      ],
+      "authority": "RELEASE_TRUST.md exact immutable trusted registry, signature, deployment/channel scopes and current revoke/expiry",
+      "cas": "immutable signed body; InstallationPermitConsumption binds accepted input digests and replay tuple",
+      "retention": "retained approved release and consumed installation provenance through deployment/backup/unresolved audit horizon; expired input never authorizes new writes"
+    },
+    {
+      "record": "InstallationPermit",
+      "table": "external signed bounded input; not a product SQL table",
+      "schema": "schemas/release-authorization.schema.json#/$defs/InstallationPermit",
+      "writer": "trusted InstallationIssuer",
+      "primary_key": "permit_id",
+      "owner": "MOD06 verifies before release/phase0/migration admission; MOD02 trusted issuer policy",
+      "fields": [
+        {
+          "name": "version",
+          "type": {
+            "const": 1
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "trust_registry_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "source_tree",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_manifest_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "migration_from",
+          "type": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true
+        },
+        {
+          "name": "migration_target",
+          "type": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true
+        },
+        {
+          "name": "migration_plan_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "phase0_checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "issued_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "signature",
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "required": true
+        },
+        {
+          "name": "record_type",
+          "type": {
+            "const": "InstallationPermit"
+          },
+          "required": true
+        },
+        {
+          "name": "permit_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "config_digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_authorization_sha256",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        }
+      ],
+      "authority": "RELEASE_TRUST.md exact immutable trusted registry, signature, deployment/channel scopes and current revoke/expiry",
+      "cas": "immutable signed body; InstallationPermitConsumption binds accepted input digests and replay tuple",
+      "retention": "retained approved release and consumed installation provenance through deployment/backup/unresolved audit horizon; expired input never authorizes new writes"
+    }
+  ],
+  "external_mappings": [
+    {
+      "record": "custody_nonce_counter",
+      "owner": "MOD03",
+      "canonical_schema_owner": "S3 §09 ef8e164",
+      "fields": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "wrapping_key_version",
+        "nonce_prefix",
+        "next_counter"
+      ],
+      "meaning": "local signed external head projection only; no nonce allocation",
+      "topology": "same application PostgreSQL restricted custody schema"
     }
   ]
 }

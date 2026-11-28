@@ -49,3 +49,5 @@ Final operational crossreview: explicit install --installer-db-ref and postREADY
 Final machine inventory has9 application tables,3 separate custody tables and3 external descriptor/checkpoint types. Original command tables updated directly with full input flags. Independent custody nonce authority and runtime connection survive application restore/installer disable.
 
 Critical dynamic-key closure: WrappedKeyMaterial independent custody store uses mounted static WRAP_ONLY KEK, external nonce reserve before AES-GCM wrap, SEALED material before product activation, no writable mount or DEK file. Product restore retires DEKs only; root KEK continues KEY_WRAP under independent nonce authority. Schema positive wrapped material passes; short ciphertext rejected. Inventory16 record types.
+
+StageA ef8e164 selected: same application PG restricted ciphertext T0→getMe→T1 fresh reseal, unused purge24h/tombstones37d, local custody_nonce_counter projection; independent key/nonce/wrappedDEK journal retained. SEC08 references chief RELEASE_TRUST/signed schemas and consumption binding fields synchronized into DDL/schema/inventory. No standalone release schema changes by ops.

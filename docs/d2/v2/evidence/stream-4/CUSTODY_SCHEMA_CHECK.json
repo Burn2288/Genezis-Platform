@@ -1,46 +1,52 @@
 {
-  "scope": "DOCUMENT_SCHEMA_ONLY",
+  "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b",
+  "scope": "STAGE_A_DOCUMENT_CHECKS_ONLY",
   "runtime": "NOT_RUN",
-  "notes": "Synthetic shapes only. No signature verification, encryption, provider call or transaction execution. Root rerun after final fields.",
-  "results": [
+  "canonical_operations": 129,
+  "s3_checker": {
+    "stage": "A_ONLY",
+    "scope": "changed-schema metadata/local references, inline public examples, descriptors, selected bounds, field/event joins and bounded credential scan; not full fixtures/runtime/PII proof",
+    "counts": {
+      "changed_json": 18,
+      "schema_meta": 13,
+      "local_schema_refs": 209,
+      "public_examples": 12,
+      "valid_descriptors": 2,
+      "descriptor_negative_rejections": 2,
+      "token_negative_rejections": 2,
+      "dictionary_fields": 1204,
+      "dictionary_entities": 94,
+      "new_field_pointers": 86,
+      "new_transitions": 19,
+      "new_ip_schema_refs": 8,
+      "bounded_credential_scan_hits": 0,
+      "public_operations": 129
+    },
+    "errors": [],
+    "full_fixture_stage": "B_NOT_RUN",
+    "s4_integration": "OPEN: see CE_R1_16_STAGE_A.md"
+  },
+  "s4_reconciliation": "SELECTED_PROTOCOL_ADOPTED_STAGE_B_PENDING",
+  "s4_record_mapping_fields": "4 exact source schemas",
+  "rule_full_instances_rerun": 14,
+  "release_schema_checks": [
     {
-      "schema": "CustodyIntakeAdmission",
-      "positive": "VALID",
-      "unknown_field": "REJECTED"
+      "schema": "ReleaseAuthorization",
+      "positive_shape": "VALID",
+      "unsigned": "REJECTED",
+      "unknown_field": "REJECTED",
+      "unbounded_target": "REJECTED",
+      "signature_execution": "NOT_RUN",
+      "semantic_binding_vectors": "SPECIFIED_NOT_RUN"
     },
     {
-      "case": "SEALED null receipt",
-      "result": "REJECTED"
-    },
-    {
-      "schema": "CustodyObject",
-      "positive": "VALID",
-      "unknown_field": "REJECTED"
-    },
-    {
-      "schema": "CustodyReceipt",
-      "positive": "VALID",
-      "unknown_field": "REJECTED"
-    },
-    {
-      "case": "CONSUMED missing binding",
-      "result": "REJECTED"
-    },
-    {
-      "schema": "WrappedKeyMaterial",
-      "positive_shape": "VALID"
-    },
-    {
-      "case": "short wrapped DEK",
-      "result": "REJECTED"
-    },
-    {
-      "schema": "CustodyHead",
-      "positive_shape": "VALID"
-    },
-    {
-      "schema": "ExternalNonceReservation",
-      "positive_shape": "VALID"
+      "schema": "InstallationPermit",
+      "positive_shape": "VALID",
+      "unsigned": "REJECTED",
+      "unknown_field": "REJECTED",
+      "unbounded_target": "REJECTED",
+      "signature_execution": "NOT_RUN",
+      "semantic_binding_vectors": "SPECIFIED_NOT_RUN"
     }
   ]
 }

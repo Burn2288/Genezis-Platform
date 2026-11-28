@@ -1,111 +1,28 @@
-# BYOB custody storage mapping
+# BYOB selected storage mapping — CE-R1-16 Stage A
 
-Design DDL for the three closed records in custody-records.schema.json. S3 integration is required before these ports are admitted by Registry. No migration or product code is delivered. Domain and custody databases are distinct transaction boundaries; cross-store references below are verified through typed ports, never a cross-database SQL FK. Field regex, UTC, decoded-byte and state-dependent checks additionally follow the schemas and BYOB_CUSTODY protocol.
+Authority: chief selected S3 ef8e164 Stage A. Current producer/read contracts are [BYOB_CUSTODY](BYOB_CUSTODY.md). [S3 exact §09](https://github.com/Burn2288/Genezis-Platform/blob/ef8e1648b8f384b1d2b71ccdde9e90635878f66b/docs/d2/v2/09_DATA.md) defines fields, types, keys, writer transactions and design DDL for four records. This mapping replaces previous three-record separate-payload-DB/attach/PROCESS_LOST design. No additional adapter endpoint or competing DTO/schema is defined.
 
-## CustodyIntakeAdmission
+| Canonical S3 record | Physical owner / transaction / meaning |
+| --- | --- |
+| custody_intake | MOD03, restricted schema in SAME application PostgreSQL. Persists original_request_id, intent/idempotency keyed MAC, control evidence/revision, actual LOCAL_MUTATION proof binding, credential/receipt links, fence/attempt count and PENDING_VALIDATION→VERIFYING→VERIFIED/RETRYABLE_VALIDATION/REJECTED/EXPIRED/REVOKED. |
+| sealed_credential | MOD03 only private storage port, same PG. Encrypted pending payload before getMe, then fresh external reservation/reseal before STAGED. ACTIVE lifecycle follows binding epoch, revoke/rotation, not receipt TTL. |
+| custody_receipt | MOD03 record, stage/rotate consume through binding coordinator in same local TX. ISSUED→CONSUMED/EXPIRED/REVOKED with exact scope/purpose/intent/version/epoch and one credential. |
+| custody_nonce_counter | MOD03 local signed-head projection. id stable external deployment head reference; next_counter=allocation_highwatermark; nonce_prefix display only. No local nonce generation/authority. |
 
-Store: domain DB, fixed owner coordinator in BYOB_INVENTORY; authorization MOD02
+Same-PG T0 atomically persists encrypted pending credential, intake, MAC/idempotency, mutation receipt, actual proof LOCAL_MUTATION binding and safe audit/event. External ReserveNonce/Encrypt/Seal happens before this short TX, and T0 rechecks current authority after external preparation. No SQL lock spans custody call or getMe. Failure burns external allocation and leaves no usable local receipt. Fenced worker resumes retained encrypted payload; it never frees proof binding after crash. getMe is read-only bot identity verification, not resource ownership or Telegram mutation.
 
-```sql
-CREATE TABLE custody_intake_admission (
- id text NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id)<=128),
- version bigint NOT NULL CHECK(version>=1),
- tenant_id text NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id)<=128),
- resource_id text NOT NULL CHECK(resource_id IS NULL OR length(resource_id)<=128),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- actor_id text NOT NULL CHECK(actor_id IS NULL OR length(actor_id)<=128),
- audience text NOT NULL CHECK(audience IS NULL OR length(audience)<=128),
- purpose text NOT NULL CHECK(purpose IN ('STAGE','ROTATE')),
- target_binding_id text CHECK(target_binding_id IS NULL OR length(target_binding_id)<=128),
- target_version bigint NOT NULL CHECK(target_version>=1),
- intent_id text NOT NULL CHECK(intent_id IS NULL OR length(intent_id)<=128),
- keyed_mac text NOT NULL,
- idempotency_key_digest text NOT NULL,
- mutation_receipt_id text NOT NULL CHECK(mutation_receipt_id IS NULL OR length(mutation_receipt_id)<=128),
- verification_attempt_id text NOT NULL CHECK(verification_attempt_id IS NULL OR length(verification_attempt_id)<=128),
- state text NOT NULL CHECK(state IN ('VERIFYING','FAILED','SEALED','EXPIRED','REVOKED')),
- expires_at timestamptz NOT NULL,
- receipt_id text CHECK(receipt_id IS NULL OR length(receipt_id)<=128),
- safe_reason text CHECK(safe_reason IN ('CREDENTIAL_UNVERIFIED','VERIFICATION_PENDING','AUTHORITY_REVOKED','EXPIRED','SEALED','PROCESS_LOST')),
- gc_claim_id text CHECK(gc_claim_id IS NULL OR length(gc_claim_id)<=128),
- dedup_key_version bigint NOT NULL CHECK(dedup_key_version>=1)
- );
-```
+T1 prepares fresh externally SEALED verified bot-bound ciphertext with new credential_version/payload_id, then short local TX rechecks original bound proof/control/session/binding/credential epochs and fence, sets STAGED/VERIFIED and creates exactly one ISSUED receipt. It does not consume another proof. Status resolves original_request_id or custody_receipt_id under current actor/audience visibility, without token re-entry. Unknown/foreign selector yields neutral NOT_FOUND. Stage/rotate CAS-consumes exact receipt while changing binding/credential epoch and invalidating old queued effects; remote token revoke is distinct.
 
-## CustodyObject
+Unused/failed ciphertext purges after24h, minimal nonsecret intake/receipt/epoch tombstones37d and longer through unresolved effects/allowed restores. Receipt expires no later than300s or intake deadline. Active credential has NULL expiry unless explicit policy expiry, and remains until rotate/disconnect/revoke.24h provides bounded read-only validation/crash recovery;37d covers30d backups+7d reconciliation margin. Cleanup cannot delete currently active material or weaken revocation/key/nonce/restore barriers. No old300s orphan/new-intake rule remains.
 
-Store: independent custody DB, MOD03 writer only
+## External operational boundary
 
-```sql
-CREATE TABLE custody_object (
- id text NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id)<=128),
- version bigint NOT NULL CHECK(version>=1),
- tenant_id text NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id)<=128),
- resource_id text NOT NULL CHECK(resource_id IS NULL OR length(resource_id)<=128),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- purpose text NOT NULL CHECK(purpose IN ('STAGE','ROTATE')),
- target_binding_id text CHECK(target_binding_id IS NULL OR length(target_binding_id)<=128),
- bot_id text NOT NULL CHECK(bot_id IS NULL OR length(bot_id)<=128),
- generation bigint NOT NULL CHECK(generation>=1),
- state text NOT NULL CHECK(state IN ('STAGED','ACTIVE','REVOKED','EXPIRED','DESTROYED')),
- expires_at timestamptz,
- revoked_at timestamptz,
- issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
- keyed_mac text NOT NULL,
- ciphertext text NOT NULL CHECK(ciphertext IS NULL OR length(ciphertext)<=43692),
- wrapped_key text NOT NULL CHECK(wrapped_key IS NULL OR length(wrapped_key)<=5464),
- nonce text NOT NULL CHECK(nonce IS NULL OR length(nonce)<=32),
- codec_version bigint NOT NULL CHECK(codec_version>=1),
- key_version bigint NOT NULL CHECK(key_version>=1),
- admission_id text NOT NULL CHECK(admission_id IS NULL OR length(admission_id)<=128),
- receipt_id text CHECK(receipt_id IS NULL OR length(receipt_id)<=128),
- lease_owner text CHECK(lease_owner IS NULL OR length(lease_owner)<=128),
- lease_until timestamptz,
- fencing_token bigint NOT NULL CHECK(fencing_token>=1),
- dedup_key_version bigint NOT NULL CHECK(dedup_key_version>=1)
- );
-```
+[OPERATIONAL_STORAGE](OPERATIONAL_STORAGE.md) and OPERATIONAL_INVENTORY own deployment/installation/config records, independently current CUSTODY-LEDGER-1 head/entry/checkpoint, ExternalNonceReservation, WrappedKeyMaterial and connection descriptors. Product four records above are S3-owned and not duplicated as another physical operational table set. The operational inventory external_mappings points to custody_nonce_counter; removed NonceAllocation is not a second allocator. Runtime custody_connection_descriptor_ref connects independent key/journal DB only, not dynamic BYOB payload DB. DEKs remain custodian-only, wrapped under static WRAP_ONLY KEK; no key/secret files written for dynamic intake.
 
-## CustodyReceipt
+Every publication, consume and resolution checks current external head, allocation sequence, SEALED status, exact key/material/payload/generation/digest and revocation completeness. Custodian reserves unique key+nonce/payload outside application SQL and performs AEAD; every reseal has fresh external allocation. SQL rollback cannot rewind journal. Restore starts closed; projection advances only to verified independent head, never authorises missing/above-head allocation. Wrong/missing external authority closes resolution/readiness. No cross-DB atomicity, FK or attachment reconciliation is claimed.
 
-Store: domain DB, fixed owner coordinator in BYOB_INVENTORY; authorization MOD02
+## Source pointers and verification scope
 
-```sql
-CREATE TABLE custody_receipt (
- id text NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id)<=128),
- version bigint NOT NULL CHECK(version>=1),
- tenant_id text NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id)<=128),
- resource_id text NOT NULL CHECK(resource_id IS NULL OR length(resource_id)<=128),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- admission_id text NOT NULL CHECK(admission_id IS NULL OR length(admission_id)<=128),
- custody_object_id text NOT NULL CHECK(custody_object_id IS NULL OR length(custody_object_id)<=128),
- purpose text NOT NULL CHECK(purpose IN ('STAGE','ROTATE')),
- target_binding_id text CHECK(target_binding_id IS NULL OR length(target_binding_id)<=128),
- target_version bigint NOT NULL CHECK(target_version>=1),
- issuer_subject_id text NOT NULL CHECK(issuer_subject_id IS NULL OR length(issuer_subject_id)<=128),
- issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
- expires_at timestamptz NOT NULL,
- state text NOT NULL CHECK(state IN ('ISSUED','CONSUMED','EXPIRED','REVOKED')),
- consumed_binding_id text CHECK(consumed_binding_id IS NULL OR length(consumed_binding_id)<=128),
- consumed_at timestamptz,
- object_generation bigint NOT NULL CHECK(object_generation>=1),
- ciphertext_digest text NOT NULL
- );
-```
+S3 [Stage A](https://github.com/Burn2288/Genezis-Platform/blob/ef8e1648b8f384b1d2b71ccdde9e90635878f66b/docs/d2/v2/evidence/streams/stream-3/CE_R1_16_STAGE_A.md) and [review](https://github.com/Burn2288/Genezis-Platform/blob/ef8e1648b8f384b1d2b71ccdde9e90635878f66b/docs/d2/v2/evidence/streams/stream-3/CE_R1_16_STAGE_A_REVIEW.md) define selected protocol. Canonical schema paths are S3-published entities and public Registry children, referenced by BYOB_CUSTODY; no old three local schemas apply. Stage B exhaustive schema/entity/state/operation fixtures and cross-stream validation remain explicit integration work. This mapping is documentation, runtime/provider NOT_RUN.
 
-## Constraints and write boundaries
-
-```sql
-CREATE UNIQUE INDEX intake_semantic_key ON custody_intake_admission(tenant_id,actor_id,intent_id,idempotency_key_digest);
-CREATE UNIQUE INDEX custody_receipt_object ON custody_receipt(custody_object_id);
-CREATE UNIQUE INDEX custody_receipt_admission ON custody_receipt(admission_id);
-ALTER TABLE custody_receipt ADD FOREIGN KEY(admission_id) REFERENCES custody_intake_admission(id);
-CREATE UNIQUE INDEX custody_object_admission ON custody_object(admission_id);
-```
-
-CustodyObject nonce/key reservation is owned by the external journal, not a second independent allocator. Domain receipt freezes object_generation and ciphertext_digest; resolver checks both against the sealed object and current journal. Its object reference has no cross-DB FK. Admission/receipt writes share the domain transaction and proof MutationReceipt binding; object writes use the independent custody transaction and its lease fence. The domain admission lock and terminal GC claim serialize finish versus orphan destruction exactly as BYOB_CUSTODY specifies. No generic SQL endpoint exists.
-
-SQL grants deny SELECT of ciphertext, wrapped_key, nonce and keyed_mac to tenant/domain read roles. Only private MOD03 custody ports can resolve/decrypt; domain records hold safe opaque references and protected MAC metadata. Inventory and schemas specify every field, bounded type, writer and key. S3 must integrate these names or publish an explicit exact mapping, then rerun schema/transaction vectors. Runtime/live NOT_RUN.
+The single unused/failed ciphertext purge boundary is custody_intake.created_at+86400s, never extended by reads, getMe retries or failure timestamps. Collector interval<=60s, batch<=256, rechecks inactive/unused state under the same domain row locks as publication/consume. ACTIVE material is excluded. Missing storage/current authority preserves denial and reports cleanup backlog instead of claiming successful purge. External burned nonce/key ledger metadata is not this payload: it retains its independent key/backup/reference horizon.24h gives one bounded operational day for encrypted recovery evidence/reconciliation; candidate/proof expiry still ends use earlier and does not become24h authority.
