@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-15.profile.delete.v1",
-            "internal.privacy.profile.purge.v1"
+            "COORD-profile-deletion-job.v1"
           ]
         },
         "target_id": {

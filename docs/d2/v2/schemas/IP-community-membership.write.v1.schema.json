@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-04.onboarding.start.v1"
+            "COORD-community-membership.v1"
           ]
         },
         "target_id": {

@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.community.catalog.publish.v1"
+            "COORD-interest-definition.v1"
           ]
         },
         "target_id": {

@@ -92,8 +92,7 @@
               "maxLength": 128
             },
             "version": {
-              "type": "integer",
-              "minimum": 2
+              "const": 1
             },
             "state": {
               "type": "string",
@@ -103,13 +102,18 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "source_version": {
+              "type": "integer",
+              "minimum": 2
             }
           },
           "required": [
             "binding_id",
             "version",
             "state",
-            "operation_id"
+            "operation_id",
+            "source_version"
           ],
           "additionalProperties": false
         },

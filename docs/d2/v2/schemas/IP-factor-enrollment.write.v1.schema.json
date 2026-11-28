@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.factor_enrollment.transition.v1"
+            "CR-14.assurance.factor.enroll.v1",
+            "CR-14.assurance.factor.enrollment.begin.v1",
+            "COORD-factor-enrollment.v1"
           ]
         },
         "target_id": {
@@ -747,6 +749,94 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: ISSUED at begin VERIFIED only after trusted adapter response then EXPIRED or REVOKED by exact transition"
+            },
+            "invited_permit_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "factor_enrollment.entity.schema.json#/properties/invited_permit_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: locked invited_factor_permit.id exclusivelyINVITED_FIRST_FACTOR admission otherwiseNULL"
+            },
+            "admission_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "factor_enrollment.entity.schema.json#/properties/admission_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified begin admission.kind FIRST_FACTOR/INVITED_FIRST_FACTOR/ADDITIONAL/RECOVERY with exact source XOR; immutable after creation"
             }
           },
           "required": [
@@ -763,7 +853,9 @@
             "authorizing_proof_id",
             "factor_id",
             "expires_at",
-            "state"
+            "state",
+            "invited_permit_id",
+            "admission_kind"
           ],
           "additionalProperties": false
         }
@@ -839,6 +931,12 @@
             },
             "state": {
               "$ref": "factor_enrollment.entity.schema.json#/properties/state"
+            },
+            "invited_permit_id": {
+              "$ref": "factor_enrollment.entity.schema.json#/properties/invited_permit_id"
+            },
+            "admission_kind": {
+              "$ref": "factor_enrollment.entity.schema.json#/properties/admission_kind"
             }
           },
           "required": [
@@ -855,7 +953,9 @@
             "authorizing_proof_id",
             "factor_id",
             "expires_at",
-            "state"
+            "state",
+            "invited_permit_id",
+            "admission_kind"
           ],
           "additionalProperties": false,
           "allOf": [

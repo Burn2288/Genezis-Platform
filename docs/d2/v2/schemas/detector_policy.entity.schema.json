@@ -73,7 +73,10 @@
     },
     "state": {
       "type": "string",
-      "maxLength": 2048
+      "enum": [
+        "ACTIVE",
+        "RETIRED"
+      ]
     }
   },
   "required": [

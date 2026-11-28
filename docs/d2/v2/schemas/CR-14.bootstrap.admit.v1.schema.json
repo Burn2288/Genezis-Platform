@@ -23,30 +23,111 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "project_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "project_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "nomination_receipt_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "control_review_receipt_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "kind": {
+                  "const": "FIRST_OWNER"
+                }
+              },
+              "required": [
+                "project_id",
+                "nomination_receipt_id",
+                "control_review_receipt_id",
+                "kind"
+              ],
+              "additionalProperties": false
             },
-            "nomination_receipt_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "control_review_receipt_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "INVITED_FIRST_FACTOR"
+                },
+                "source": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "TEAM_INVITATION"
+                        },
+                        "parent_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "parent_version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "issuer_epoch": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "parent_id",
+                        "parent_version",
+                        "issuer_epoch"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "OWNER_TRANSFER"
+                        },
+                        "parent_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "parent_version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "issuer_epoch": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "parent_id",
+                        "parent_version",
+                        "issuer_epoch"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "source"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "project_id",
-            "nomination_receipt_id",
-            "control_review_receipt_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -79,32 +160,84 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "bootstrap_permit_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "bootstrap_permit_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "const": 1
+                },
+                "state": {
+                  "const": "ISSUED"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "kind": {
+                  "const": "FIRST_OWNER"
+                }
+              },
+              "required": [
+                "bootstrap_permit_id",
+                "version",
+                "state",
+                "expires_at",
+                "kind"
+              ],
+              "additionalProperties": false
             },
-            "version": {
-              "const": 1
-            },
-            "state": {
-              "const": "ISSUED"
-            },
-            "expires_at": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "INVITED_FIRST_FACTOR"
+                },
+                "invited_permit_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "const": 1
+                },
+                "state": {
+                  "const": "ISSUED"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "source_kind": {
+                  "enum": [
+                    "TEAM_INVITATION",
+                    "OWNER_TRANSFER"
+                  ]
+                },
+                "source_version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "invited_permit_id",
+                "version",
+                "state",
+                "expires_at",
+                "source_kind",
+                "source_version"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "bootstrap_permit_id",
-            "version",
-            "state",
-            "expires_at"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

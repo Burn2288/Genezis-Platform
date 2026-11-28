@@ -11,7 +11,10 @@
         },
         "caller_id": {
           "enum": [
-            "internal.community.configure.v1"
+            "CR-01.project.create.v1",
+            "CR-01.binding.stage.v1",
+            "CR-01.resource.update.v1",
+            "COORD-community.v1"
           ]
         },
         "target_id": {

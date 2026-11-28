@@ -103,8 +103,7 @@
               "maxLength": 128
             },
             "version": {
-              "type": "integer",
-              "minimum": 2
+              "const": 1
             },
             "state": {
               "type": "string",

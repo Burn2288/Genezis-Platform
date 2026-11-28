@@ -11,9 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.entitlement.quota.reserve.v1",
-            "internal.entitlement.quota.consume.v1",
-            "internal.entitlement.quota.release.v1"
+            "COORD-quota-counter.v1"
           ]
         },
         "target_id": {

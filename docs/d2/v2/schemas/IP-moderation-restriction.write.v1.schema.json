@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.moderation_restriction.transition.v1"
+            "CR-08.restriction.apply.v1",
+            "CR-08.restriction.lift.v1",
+            "COORD-moderation-restriction.v1"
           ]
         },
         "target_id": {

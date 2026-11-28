@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-17.registry.register.v1"
+            "COORD-command-registration.v1"
           ]
         },
         "target_id": {

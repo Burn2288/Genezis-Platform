@@ -11,7 +11,10 @@
         },
         "caller_id": {
           "enum": [
-            "internal.onboarding_reminder.transition.v1"
+            "COORD-onboarding-reminder.v1",
+            "CR-04.onboarding.start.v1",
+            "CR-05.source.submit.v1",
+            "scheduler.reminder.due.v1"
           ]
         },
         "target_id": {
@@ -614,7 +617,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: admission time+3600seconds initially, then last admitted reminder time+3600seconds"
+              "description": "Computed inside trusted owner: first_received_at+3600seconds initially;then last_admitted_at+86400seconds,one UTCdate admission"
             },
             "deadline": {
               "type": "object",
@@ -658,7 +661,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(draft expiry,episode expiry,policy cutoff)"
+              "description": "Computed inside trusted owner: min(episode expiry,policy cutoff,next_due_at+86400seconds)"
             },
             "last_admitted_at": {
               "type": "object",

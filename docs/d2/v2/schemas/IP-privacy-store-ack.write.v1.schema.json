@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.privacy.store.ack.v1"
+            "COORD-privacy-store-ack.v1",
+            "worker.privacy.checkpoint.admit.v1"
           ]
         },
         "target_id": {

@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-01.binding.activate.v1",
-            "internal.binding.rights.reconcile.v1"
+            "COORD-binding-resource.v1"
           ]
         },
         "target_id": {

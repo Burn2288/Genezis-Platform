@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.bootstrap_nomination.transition.v1"
+            "CR-02.bootstrap.session.establish.v1",
+            "COORD-bootstrap-nomination.v1"
           ]
         },
         "target_id": {

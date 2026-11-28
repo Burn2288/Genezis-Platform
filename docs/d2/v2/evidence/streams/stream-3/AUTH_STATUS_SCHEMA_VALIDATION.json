@@ -266,6 +266,34 @@
       "state": "CLOSED",
       "valid": true,
       "errors": []
+    },
+    {
+      "transition_id": "ST-225",
+      "record_kind": "INVITED_FACTOR_PERMIT",
+      "state": "ISSUED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-226",
+      "record_kind": "INVITED_FACTOR_PERMIT",
+      "state": "CONSUMED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-227",
+      "record_kind": "INVITED_FACTOR_PERMIT",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-228",
+      "record_kind": "INVITED_FACTOR_PERMIT",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
     }
   ],
   "negative_controls": [

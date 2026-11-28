@@ -11,8 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.telegram.update.reduce.v1",
-            "internal.telegram.member.reconcile.v1"
+            "COORD-membership-observation.v1",
+            "adapter.telegram.observation.reduce.v1"
           ]
         },
         "target_id": {

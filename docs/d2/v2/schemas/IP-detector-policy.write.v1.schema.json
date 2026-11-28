@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.detector_policy.transition.v1"
+            "CR-09.rule.publish.v1",
+            "COORD-detector-policy.v1"
           ]
         },
         "target_id": {

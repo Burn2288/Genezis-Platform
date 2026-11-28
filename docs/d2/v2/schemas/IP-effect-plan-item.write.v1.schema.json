@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.effect_plan_item.transition.v1"
+            "CR-18.rule.evaluate.v1",
+            "COORD-effect-plan-item.v1"
           ]
         },
         "target_id": {

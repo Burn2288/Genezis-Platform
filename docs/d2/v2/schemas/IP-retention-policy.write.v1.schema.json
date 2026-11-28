@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.configuration.retention.publish.v1"
+            "COORD-retention-policy.v1"
           ]
         },
         "target_id": {

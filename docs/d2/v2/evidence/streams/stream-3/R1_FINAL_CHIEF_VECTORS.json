@@ -1,0 +1,564 @@
+{
+  "positive": 10,
+  "negative": 12,
+  "vectors": [
+    {
+      "operation_id": "CR-14.assurance.factor.enroll.v1",
+      "type": "request",
+      "case": "raw WebAuthn network response",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "enrollment_id": "fixture_enrollment_id",
+          "authenticator_response": {
+            "kind": "WEBAUTHN_REGISTRATION",
+            "id": "fixture_id",
+            "rawId": "fixture_rawId",
+            "type": "public-key",
+            "response": {
+              "clientDataJSON": "fixture_clientDataJSON",
+              "attestationObject": "fixture_attestationObject"
+            },
+            "authenticatorAttachment": "platform"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.enroll.v1",
+      "type": "request",
+      "case": "missing signed client data",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "enrollment_id": "fixture_enrollment_id",
+          "authenticator_response": {
+            "kind": "WEBAUTHN_REGISTRATION",
+            "id": "fixture_id",
+            "rawId": "fixture_rawId",
+            "type": "public-key",
+            "response": {
+              "attestationObject": "fixture_attestationObject"
+            },
+            "authenticatorAttachment": "platform"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.factor.enroll.v1",
+      "type": "request",
+      "case": "reject malformed raw credential ID",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "enrollment_id": "fixture_enrollment_id",
+          "authenticator_response": {
+            "kind": "WEBAUTHN_REGISTRATION",
+            "id": "fixture_id",
+            "rawId": "not valid base64!",
+            "type": "public-key",
+            "response": {
+              "clientDataJSON": "fixture_clientDataJSON",
+              "attestationObject": "fixture_attestationObject"
+            },
+            "authenticatorAttachment": "platform"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.establish.v1",
+      "type": "request",
+      "case": "raw WebAuthn network response",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "challenge_id": "fixture_challenge_id",
+          "authenticator_response": {
+            "kind": "WEBAUTHN_ASSERTION",
+            "id": "fixture_id",
+            "rawId": "fixture_rawId",
+            "type": "public-key",
+            "response": {
+              "clientDataJSON": "fixture_clientDataJSON",
+              "authenticatorData": "fixture_authenticatorData",
+              "signature": "fixture_signature",
+              "userHandle": null
+            }
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.establish.v1",
+      "type": "request",
+      "case": "missing signed client data",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "challenge_id": "fixture_challenge_id",
+          "authenticator_response": {
+            "kind": "WEBAUTHN_ASSERTION",
+            "id": "fixture_id",
+            "rawId": "fixture_rawId",
+            "type": "public-key",
+            "response": {
+              "authenticatorData": "fixture_authenticatorData",
+              "signature": "fixture_signature",
+              "userHandle": null
+            }
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.establish.v1",
+      "type": "request",
+      "case": "reject malformed raw credential ID",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "challenge_id": "fixture_challenge_id",
+          "authenticator_response": {
+            "kind": "WEBAUTHN_ASSERTION",
+            "id": "fixture_id",
+            "rawId": "not valid base64!",
+            "type": "public-key",
+            "response": {
+              "clientDataJSON": "fixture_clientDataJSON",
+              "authenticatorData": "fixture_authenticatorData",
+              "signature": "fixture_signature",
+              "userHandle": null
+            }
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.initial_spaces.publish.v1",
+      "type": "request",
+      "case": "shared configuration CAS supplied",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "fixture_community_id",
+          "initial_space_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.initial_spaces.publish.v1",
+      "type": "request",
+      "case": "shared configuration CAS mandatory",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "community_id": "fixture_community_id",
+          "initial_space_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "type": "request",
+      "case": "shared configuration CAS supplied",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.update.v1",
+      "type": "request",
+      "case": "shared configuration CAS mandatory",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "intent": "CONFIGURE",
+          "resource_id": "fixture_resource_id",
+          "name": "fixture_name",
+          "entry_mode": "STRICT",
+          "initial_space_ids": []
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "retain historical BOUNDLOCAL_MUTATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "terminal binding XOR BOUNDLOCAL_MUTATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "retain historical BOUNDEXTERNAL_OPERATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "terminal binding XOR BOUNDEXTERNAL_OPERATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "BOUND",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "retain historical EXPIREDLOCAL_MUTATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "terminal binding XOR EXPIREDLOCAL_MUTATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "retain historical EXPIREDEXTERNAL_OPERATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "terminal binding XOR EXPIREDEXTERNAL_OPERATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "EXPIRED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "retain historical REVOKEDLOCAL_MUTATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "terminal binding XOR REVOKEDLOCAL_MUTATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "LOCAL_MUTATION",
+            "mutation_receipt_id": "historical_ref",
+            "operation_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "retain historical REVOKEDEXTERNAL_OPERATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-14.assurance.read.v1",
+      "type": "result",
+      "case": "terminal binding XOR REVOKEDEXTERNAL_OPERATION",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "reference_id": "demo_reference_id",
+          "state": "REVOKED",
+          "expires_at": "2026-11-28T00:00:00Z",
+          "version": 1,
+          "record_kind": "PROOF",
+          "binding": {
+            "kind": "EXTERNAL_OPERATION",
+            "operation_id": "historical_ref",
+            "mutation_receipt_id": "wrong"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "semantic_race": {
+    "initial": "A reads Resource.version6 Community.version3 current policyP3; B publishesP4 under expected_policy_revision3 advancing Community.version4",
+    "stale_A": "resource.update CONFIGURE expected_version6 expected_policy_revision3 fails VERSION_CONFLICT under Community lock, no pointer/items/resource mutation",
+    "retry": "A must read current Community.version4 and policyP4; new intent/CAS required",
+    "runtime": "NOT_RUN"
+  }
+}

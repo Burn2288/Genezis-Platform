@@ -11,8 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "CR-01.project.create.v1",
-            "CR-12.owner.transfer.accept.v1"
+            "COORD-first-owner.activate.v1",
+            "COORD-tenant.v1"
           ]
         },
         "target_id": {

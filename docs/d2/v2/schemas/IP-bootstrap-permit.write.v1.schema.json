@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.bootstrap_permit.transition.v1"
+            "CR-14.bootstrap.admit.v1",
+            "COORD-bootstrap-permit.v1"
           ]
         },
         "target_id": {

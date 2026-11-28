@@ -878,7 +878,8 @@ CREATE TABLE factor_enrollment (
  authorizing_proof_id varchar(128) CHECK(authorizing_proof_id IS NULL OR length(authorizing_proof_id) BETWEEN 1 AND 128),
  factor_id varchar(128) CHECK(factor_id IS NULL OR length(factor_id) BETWEEN 1 AND 128),
  expires_at timestamptz NOT NULL,
- state text NOT NULL
+ state text NOT NULL,
+ admission_kind text NOT NULL
 );
 
 CREATE TABLE recovery_authorization (
@@ -1362,6 +1363,46 @@ CREATE TABLE automation_window (
 );
 ```
 
+```sql
+CREATE TABLE reminder_suppression (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL,
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ community_id varchar(128) NOT NULL,
+ subject_id varchar(128) NOT NULL,
+ last_accepted_at timestamptz,
+ next_eligible_at timestamptz NOT NULL,
+ operation_id varchar(128)
+);
+CREATE UNIQUE INDEX reminder_shared_subject ON reminder_suppression(tenant_id,community_id,subject_id);
+```
+
+```sql
+CREATE TABLE invited_factor_permit (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL,
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ subject_id varchar(128) NOT NULL,
+ audience text NOT NULL,
+ source_kind text NOT NULL,
+ team_invitation_id varchar(128),
+ owner_transfer_id varchar(128),
+ source_version bigint NOT NULL,
+ issuer_subject_id varchar(128) NOT NULL,
+ issuer_epoch bigint NOT NULL,
+ expires_at timestamptz NOT NULL,
+ enrollment_id varchar(128),
+ consumed_at timestamptz,
+ revoked_at timestamptz,
+ state text NOT NULL
+);
+ALTER TABLE factor_enrollment ADD COLUMN invited_permit_id varchar(128);
+```
+
 ### Keys, scope and canonical lifecycle
 
 
@@ -1572,7 +1613,12 @@ CREATE UNIQUE INDEX privacy_ack_exact ON privacy_store_ack(scope_kind,COALESCE(t
 ALTER TABLE privacy_watermark ADD CONSTRAINT privacy_watermark_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
 ALTER TABLE privacy_store_ack ADD CONSTRAINT privacy_store_ack_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
 ALTER TABLE session ADD CONSTRAINT session_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
-ALTER TABLE step_up_proof ADD CONSTRAINT proof_binding_xor CHECK ((state='ACTIVE' AND binding_kind='UNBOUND' AND operation_id IS NULL AND mutation_receipt_id IS NULL) OR (state='BOUND' AND ((binding_kind='LOCAL_MUTATION' AND mutation_receipt_id IS NOT NULL AND operation_id IS NULL) OR (binding_kind='EXTERNAL_OPERATION' AND operation_id IS NOT NULL AND mutation_receipt_id IS NULL))) OR state IN ('EXPIRED','REVOKED'));
+ALTER TABLE step_up_proof ADD CONSTRAINT proof_binding_xor CHECK
+ ((binding_kind='UNBOUND' AND operation_id IS NULL AND mutation_receipt_id IS NULL)
+ OR (binding_kind='LOCAL_MUTATION' AND mutation_receipt_id IS NOT NULL AND operation_id IS NULL)
+ OR (binding_kind='EXTERNAL_OPERATION' AND operation_id IS NOT NULL AND mutation_receipt_id IS NULL));
+ALTER TABLE step_up_proof ADD CONSTRAINT proof_state_binding CHECK
+ ((state='ACTIVE' AND binding_kind='UNBOUND') OR (state='BOUND' AND binding_kind IN ('LOCAL_MUTATION','EXTERNAL_OPERATION')) OR state IN ('EXPIRED','REVOKED'));
 ```
 
 All deferred references validate before commit. Polymorphic target_kind/target_id and generic audit aggregate references resolve through the registered typed owner port inside the same transaction, never arbitrary table names. Same-tenant composite FKs apply where both records have tenant scope; global references additionally verify tagged global owner through Identity authority. Supporting positive epoch/revision and bounded ID checks are in current CREATE definitions. Lease fencing starts at1; unused counters may be0.
@@ -1722,3 +1768,60 @@ EvaluationCommit is the durable terminal receipt: unique evaluation/reservation,
 EvaluationReservation persists tenant_window_id/resource_window_id from locked E1 minute rows; E2 and recovery settle those exact references even after minute rollover. Canonical reservation state is RESERVED→COMMITTED→CLOSED. MATCH/NO_MATCH/STOPPED are evaluation/commit outcomes, not reservation states. S4 table terms ABORTED/EXPIRED describe stopped evaluation with finalized charged reservation COMMITTED when hold exists; pre-admission budget rejection creates no reservation. No state name implies refund without proven unused compute.
 
 Reminder exact selected schedule: initial first_received_at+3600seconds; at most one attempt per UTCdate, next repeat eligibility24h after prior admission. deadline=min(episode expiry,policy cutoff,due_at+24h). Initial delay is not hourly repeated delivery.
+
+
+### CE-R1-11 shared configuration CAS
+
+Both initial_spaces.publish and resource.update CONFIGURE require expected_policy_revision in addition to their normal expected_version. Under one Community row lock perform exactly one shared configuration comparison: expected_policy_revision must equal Community.version. The field name is a wire alias for expected_configuration_version. Read and replace the current policy pointer only under that lock. Never compare this token to immutable policy header version or community.initial_space_policy_revision. The shared configuration CAS token is Community.version returned with the settings/resource read; expected_policy_revision denotes this monotonic configuration revision, not the immutable policy header constant1. A resource screen v6/P3 cannot overwrite P4: B's publication increments Community.version and stale A receives VERSION_CONFLICT even if Resource.version stays6. Both writers create immutable new policy/items, swap Community pointer and bump Community.version in the same transaction. Other resource-only branches cannot write initial-space fields.
+
+### CE-R1-13 rolling reminder suppression
+
+Reminder scheduler locks reminder_suppression(tenant,Community,subject) BEFORE any episode/resource reminder admission. This shared row spans resource changes, reentry episodes and policy versions. Eligibility is server now>=next_eligible_at. Successful Operation/outbox admission atomically records last_accepted_at=now,next_eligible_at=now+86400seconds,operation_id plus episode row progress. A daily effect key is secondary only. At23:59 admission,00:01 nextday is denied until24h elapsed. UNKNOWN external outcome preserves the accepted suppression and cannot create a new reminder through another resource/episode/policy. Missing row initializes nexteligible at first due time under unique create/CAS; conflicting parallel admission has one winner. Completion/leave invalidates episode work but does not erase the shared rolling barrier. GC waits24h plus replay/restore horizon and all dependent UNKNOWN closure; restore applies current suppression before scheduling.
+
+Terminal StepUpProof EXPIRED/REVOKED retains exactly its previous binding arm: UNBOUND with neither reference, LOCAL_MUTATION with receipt only, or EXTERNAL_OPERATION with Operation only. Terminal expiry/revocation never erases or switches the historical binding and never permits two references.
+
+CE-R1-12 reachability: each INTERNAL_PROTOCOLS entry now defines a typed COORD-* owner port with request/result schema, exact public root commands when applicable, trusted adapter/scheduler source otherwise, calls_writer link and allowed actions from real ST rows. Immutable facts have explicit append/unique-source N/A; parent-transaction value CAS records have explicit no-independent-machine rationale. A coordinator ID is an internal typed port declaration, not an invented public command.
+
+scheduler.reminder.due.v1 is a trusted internal port, invoked when persisted next_due_at is due. Its typed input is due_episode_id plus expected_version; now/actor/scope are server-derived. One UnitOfWork locks episode then shared subject/Community suppression, checks deadline/current membership-generation/policy/route/rolling24h, then writes both reminder and suppression plus deduplicated Operation/outbox/event/audit/receipt. NOT_DUE/SUPPRESSED creates no new Operation. On UNKNOWN prior send, rolling barrier persists. Public onboarding start/source submit can initialize the due episode but cannot replace the scheduler's due-admission checks. The full port input/output/error/retry contract is embedded in both coordinator entries in INTERNAL_PROTOCOLS.
+
+### FIRST_OWNER activation coordinator
+
+CR-01.binding.activate.v1 with intent FIRST_OWNER routes to COORD-first-owner.activate.v1. This branch takes exact typed project_id/bootstrap_permit_id/verified_enrollment_id and server-resolved fresh proof/independent approval. It requires the GLOBAL_OWNER restricted session, nomination, consumed permit, VERIFIED enrollment and ACTIVE factor to identify the same claimant/audience/project, with current revocation epochs. Lock staged tenant, session, proof/approval and identity references in stable order; compare expected tenant version.
+
+One UnitOfWork changes tenant STAGED→ACTIVE and sets verified owner_subject_id, creates exactly one first-owner CapabilityGrant ACTIVE/version1 tied to the current ownership epoch, promotes the same session from restricted bootstrap to ACTIVE/STANDARD with tenant scope/current epoch, and commits local mutation receipt, proof LOCAL_MUTATION binding, event/audit and idempotency response. A unique existing owner assignment check rejects another activation; no invitation or grant is inferred from client subject IDs. Failure rolls back every local write; replay reauthorizes the same receipt without duplicate grant/proof consumption. This branch does not activate a BotBinding or create an external Operation. The ordinary BINDING branch remains a separate TENANT-authorized operation after owner activation.
+
+
+## CE-R1-AUTH02 invited first factor
+
+INVITED_FIRST_FACTOR uses invited_factor_permit, a separate permit, never a bootstrap nomination, staged project or recovery authorization. source_kind TEAM_INVITATION requires team_invitation_id and NULL owner_transfer_id; OWNER_TRANSFER requires the inverse. Source version, issuer subject/authority epoch, addressed verified subject, audience and expiry are frozen. Active tenant and independently approved current source are required. Permit expiry is min(now+300s,parent expiry). Public admission resolves only the authenticated addressed subject; it creates no tenant capability and does not accept the invitation.
+
+Issue, enrollment begin and factor completion each lock/recheck the exact current parent state/version, revocation/expiry, issuer effective authority/epoch and actor/audience. At begin CAS ISSUED→CONSUMED and link one PENDING FactorEnrollment.invited_permit_id; bootstrap permit/recovery/proof source references are NULL. Completion rechecks parent again before creating factor and VERIFIED enrollment. A parent revoked before completion prevents completion. A factor already created before later invitation revocation remains an identity credential; subsequent invitation/transfer acceptance is independently denied by revoked parent and grants no role. No enrollment step manufactures a fresh parent or silently switches source branch.
+
+```sql
+CREATE UNIQUE INDEX invited_parent_active ON invited_factor_permit(source_kind,COALESCE(team_invitation_id,''),COALESCE(owner_transfer_id,''),source_version,subject_id,audience) WHERE state IN ('ISSUED','CONSUMED');
+CREATE UNIQUE INDEX invited_permit_enrollment ON invited_factor_permit(enrollment_id) WHERE enrollment_id IS NOT NULL;
+ALTER TABLE invited_factor_permit ADD CONSTRAINT invited_source_xor CHECK
+ ((source_kind='TEAM_INVITATION' AND team_invitation_id IS NOT NULL AND owner_transfer_id IS NULL)
+ OR (source_kind='OWNER_TRANSFER' AND owner_transfer_id IS NOT NULL AND team_invitation_id IS NULL));
+```
+
+AutomationWindow.scope_kind is accounting scope RESOURCE/TENANT only, scope_id is the corresponding trusted resource/tenant ID. It is never the authority Scope kind TENANT/GLOBAL_OWNER. Privacy/session/preferences/consumer/application scope fields use authority Scope; typed entity schemas enforce their separate enums. The scope-name audit must use domain-specific fixtures so GLOBAL_OWNER accounting windows and RESOURCE privacy scopes are invalid.
+
+Delivery retry policy selects max_attempts5 including the initial attempt, configured hard ceiling10. Retry delays1/5/30/120/600seconds are a bounded schedule consulted only before an authorized proven-unsent retry; with5attempts only four retry delays are used. Attempt5 failure is terminal or manual review; UNKNOWN never follows this retry schedule. For retry ordinal r>=1 use schedule[min(r,5)] in one-based indexing, so configured attempts beyond the fifth retry retain the600-second ceiling; default5attempts uses only four retries. Provider retry_after may defer a permitted retry within deadline but cannot add attempts. Operational config/inventory lifecycle is owned by S4 OPERATIONAL_INVENTORY/OPERATIONAL_STORAGE; these references are not duplicated as fake product tables here.
+
+### Operational inventory ownership boundary
+
+The exhaustive domain inventory in this chapter covers product-domain authoritative records and their module transactions. Deployment/control-plane records are separately owned by Operations controller in [S4 OPERATIONAL_INVENTORY](https://github.com/Burn2288/Genezis-Platform/blob/4d1c1d2983cceeeb9e81a2f368ed8357e4b8e534/docs/d2/v2/OPERATIONAL_INVENTORY.json) and its operational-records/config schemas. They use deployment scope, not tenant/global identity scope, and are not implicitly writable by product IP ports. Build/boot/release/backup metadata does not become user data or tenant authority through the domain inventory. Operations owns their persistence, access, CAS and retention described in BUILD_RUN_CONFIG/14_OPERATIONS; domain restore consumes only verified typed checkpoint/receipt interfaces. This explicit split supersedes any earlier unqualified assertion that the domain tables alone enumerate every physical record of every deployed role.
+
+
+```sql
+ALTER TABLE factor_enrollment ADD CONSTRAINT enrollment_admission_xor CHECK
+ ((admission_kind='FIRST_FACTOR' AND permit_id IS NOT NULL AND invited_permit_id IS NULL AND recovery_authorization_id IS NULL AND authorizing_proof_id IS NULL)
+ OR (admission_kind='INVITED_FIRST_FACTOR' AND permit_id IS NULL AND invited_permit_id IS NOT NULL AND recovery_authorization_id IS NULL AND authorizing_proof_id IS NULL)
+ OR (admission_kind='ADDITIONAL' AND permit_id IS NULL AND invited_permit_id IS NULL AND recovery_authorization_id IS NULL AND authorizing_proof_id IS NOT NULL)
+ OR (admission_kind='RECOVERY' AND permit_id IS NULL AND invited_permit_id IS NULL AND recovery_authorization_id IS NOT NULL AND authorizing_proof_id IS NULL));
+```
+
+admission_kind is persisted from the verified begin admission tag and remains immutable with its exact source reference throughout completion/revoke/expiry. Changing a client selector cannot switch the stored branch or fabricate a parent source.
+
+Retry ordinal is1-based over retries only: delay_seconds=delay[min(retry_ordinal,5)] with delay=[1,5,30,120,600]. The600second tail saturates for later authorized retries when max_attempts>6. Default max_attempts5 uses exactly four retry delays. Hard ceiling10 includes initial attempt. Applicable provider retry_after extends the selected delay using max(schedule_delay,retry_after), bounded by deadline; it never resets attempt count or creates extra attempts. UNKNOWN is reconciled rather than scheduled through this rule.

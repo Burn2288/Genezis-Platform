@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.community.configure.v1",
-            "CR-01.resource.update.v1"
+            "COORD-resource.v1"
           ]
         },
         "target_id": {

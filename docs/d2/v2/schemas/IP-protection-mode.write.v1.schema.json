@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.protection_mode.transition.v1"
+            "CR-01.resource.update.v1",
+            "COORD-protection-mode.v1"
           ]
         },
         "target_id": {

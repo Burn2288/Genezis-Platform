@@ -14,24 +14,117 @@
           "$ref": "common.schema.json#/$defs/ScopeSelector"
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "challenge_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "challenge_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "factor_receipt_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "challenge_id",
+                "factor_receipt_id"
+              ],
+              "additionalProperties": false
             },
-            "factor_receipt_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+            {
+              "type": "object",
+              "properties": {
+                "challenge_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "authenticator_response": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "WEBAUTHN_ASSERTION"
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16384,
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    },
+                    "rawId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16384,
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    },
+                    "type": {
+                      "const": "public-key"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "clientDataJSON": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16384,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "authenticatorData": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16384,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "signature": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16384,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "userHandle": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 16384,
+                              "pattern": "^[A-Za-z0-9_-]+$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "clientDataJSON",
+                        "authenticatorData",
+                        "signature",
+                        "userHandle"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "rawId",
+                    "type",
+                    "response"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "challenge_id",
+                "authenticator_response"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "challenge_id",
-            "factor_receipt_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",

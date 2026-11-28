@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-12.capability.invite.v1",
-            "CR-12.capability.accept.v1"
+            "COORD-team-invitation.v1"
           ]
         },
         "target_id": {

@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-11.ticket.reply.v1"
+            "COORD-ticket-message.v1"
           ]
         },
         "target_id": {

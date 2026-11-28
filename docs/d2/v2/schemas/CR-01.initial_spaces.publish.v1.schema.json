@@ -51,11 +51,16 @@
               "minItems": 0,
               "maxItems": 100,
               "uniqueItems": true
+            },
+            "expected_policy_revision": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
             "community_id",
-            "initial_space_ids"
+            "initial_space_ids",
+            "expected_policy_revision"
           ],
           "additionalProperties": false
         },

@@ -11,7 +11,11 @@
         },
         "caller_id": {
           "enum": [
-            "internal.jit_grant.transition.v1"
+            "CR-14.assurance.jit.request.v1",
+            "CR-14.assurance.jit.close.v1",
+            "CR-14.assurance.jit.decide.v1",
+            "CR-14.assurance.jit.revoke.v1",
+            "COORD-jit-grant.v1"
           ]
         },
         "target_id": {

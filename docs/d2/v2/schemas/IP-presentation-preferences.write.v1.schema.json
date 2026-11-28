@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.presentation_preferences.transition.v1"
+            "CR-02.preferences.read.v1",
+            "CR-02.preferences.update.v1",
+            "COORD-presentation-preferences.v1"
           ]
         },
         "target_id": {

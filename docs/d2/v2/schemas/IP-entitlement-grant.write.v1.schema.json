@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.entitlement.grant.issue.v1"
+            "COORD-entitlement-grant.v1"
           ]
         },
         "target_id": {

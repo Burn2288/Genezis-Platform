@@ -11,9 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-13.submission.correct.v1",
-            "CR-13.submission.delete.v1",
-            "internal.privacy.correction.apply.v1"
+            "COORD-correction-job.v1"
           ]
         },
         "target_id": {

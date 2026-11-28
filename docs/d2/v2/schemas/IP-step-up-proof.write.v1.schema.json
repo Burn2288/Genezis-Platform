@@ -11,7 +11,10 @@
         },
         "caller_id": {
           "enum": [
-            "internal.step_up_proof.transition.v1"
+            "COORD-first-owner.activate.v1",
+            "COORD-step-up-proof.v1",
+            "CR-14.assurance.establish.v1",
+            "CR-14.assurance.revoke.v1"
           ]
         },
         "target_id": {

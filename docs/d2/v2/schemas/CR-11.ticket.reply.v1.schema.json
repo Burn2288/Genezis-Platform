@@ -105,7 +105,8 @@
               "enum": [
                 "OPEN",
                 "ASSIGNED",
-                "IN_REVIEW"
+                "IN_REVIEW",
+                "RESOLVED"
               ]
             }
           },

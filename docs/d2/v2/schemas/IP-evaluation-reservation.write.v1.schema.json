@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.evaluation_reservation.transition.v1"
+            "CR-18.rule.evaluate.v1",
+            "COORD-evaluation-reservation.v1"
           ]
         },
         "target_id": {

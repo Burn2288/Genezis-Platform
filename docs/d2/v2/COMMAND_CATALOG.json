@@ -319,7 +319,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -491,8 +491,8 @@
       "request_schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/error",
-      "transaction": "Binding CAS + epoch + audit + outbox + idempotency",
-      "semantics": "Check trusted independent bootstrap, resource management evidence and current Telegram rights; unique active bot per tenant mapping.",
+      "transaction": "BINDING: bindingCAS+rights/epochs+receipt/events/audit; FIRST_OWNER: tenantCAS+firstownergrant+sessionpromotion+proofLOCAL_MUTATIONbinding+immutablemutationreceipt+events/audit/idempotency in oneUOW.",
+      "semantics": "Check trusted independent bootstrap, resource management evidence and current Telegram rights; unique active bot per tenant mapping. FIRST_OWNER is the reachable first-owner activation coordinator. GLOBAL_OWNER restricted nominated session selects only its STAGED project; consumes fresh current proof bound to FIRST_OWNER intent and distinct current independent approval; verifies original signed nomination/control evidence, consumed-but-not-revoked bootstrap permit lineage, VERIFIED enrollment and ACTIVE factor, subject/audience/session/epochs and no existing ACTIVE owner grant. Lock tenant/session/proof/admission and CAS expected_version=tenant.version. One UnitOfWork sets tenantACTIVE+version1increment, creates first owner CapabilityGrantACTIVEversion1, promotes nominated sessionBOOTSTRAP→ACTIVE+sessionversion1increment, records MutationReceipt and binds proofLOCAL_MUTATION, audit/events/idempotency atomically. No tenant reads before commit, no binding is implicitly activated, no external Operation. Failure rolls back all; same semantic replay returns authorized receipt; another intent cannot reuse proof. BINDING branch retains verified rights/current authority and only activates selected binding.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -518,7 +518,8 @@
           },
           "input": {
             "binding_id": "demo_binding_id",
-            "verification_id": "demo_verification_id"
+            "verification_id": "demo_verification_id",
+            "intent": "BINDING"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -532,7 +533,8 @@
             "binding_id": "demo_binding_id",
             "version": 2,
             "state": "ACTIVE",
-            "operation_id": "demo_operation_id"
+            "operation_id": "demo_operation_id",
+            "intent": "BINDING"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -589,9 +591,10 @@
       },
       "scope_policy": {
         "allowed_kinds": [
-          "TENANT"
+          "TENANT",
+          "GLOBAL_OWNER"
         ],
-        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+        "branch_guard": "BINDING requires TENANT current binding authority; FIRST_OWNER requires GLOBAL_OWNER restricted nominated session and exact staged project permit/enrollment ownership, no tenant general authority."
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
@@ -744,7 +747,7 @@
       "result_schema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/error",
       "transaction": "Binding CAS + epoch + audit + outbox + idempotency",
-      "semantics": "Pause source, verify authority in both scopes and dual approval for ownership transfer, atomically deactivate source before exclusive target activation. Fresh transfer returns target binding STAGED while source has already been disabled. Target activation is separate CR-01.binding.activate after target verification; no ACTIVE source/target overlap.",
+      "semantics": "Pause source, verify authority in both scopes and dual approval for ownership transfer, atomically deactivate source before exclusive target activation. Fresh transfer returns target binding STAGED while source has already been disabled. Target activation is separate CR-01.binding.activate after target verification; no ACTIVE source/target overlap. Result binding_id/version/state identify newly created target STAGED version1; source_version is old source version+1 after DISABLED/epoch invalidation. No result version conflates source and target.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -782,9 +785,10 @@
           "request_id": "fixture_request_id",
           "result": {
             "binding_id": "demo_binding_id",
-            "version": 2,
+            "version": 1,
             "state": "STAGED",
-            "operation_id": "demo_operation_id"
+            "operation_id": "demo_operation_id",
+            "source_version": 2
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -1061,7 +1065,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -1767,7 +1771,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -2176,7 +2180,7 @@
       "result_schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/error",
       "transaction": "Immutable form version + audit + idempotency",
-      "semantics": "Candidate includes OTHER and UNKNOWN; stable choice IDs retained in history; new version does not reinterpret pending answer.",
+      "semantics": "Candidate includes OTHER and UNKNOWN; stable choice IDs retained in history; new version does not reinterpret pending answer. Requires existing same-community DRAFT form_id at expected_version; publishes that exact draft aggregate with version=expected_version+1, freezes content and advances current pointer atomically. No ABSENT publish, no newly created form result mislabeled CAS+1. New form begins via form.draft.save write_modeCREATE.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -2203,7 +2207,8 @@
           "input": {
             "community_id": "demo_community_id",
             "choices": [],
-            "rules_text": "demo_rules_text"
+            "rules_text": "demo_rules_text",
+            "form_id": "form_demo"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -2981,7 +2986,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -3268,7 +3273,7 @@
       "result_schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/error",
       "transaction": "Grant CAS + version watermark + audit + outbox + idempotency",
-      "semantics": "Grant exact resource; release onboarding cause cannot remove independent sanction; external membership tracked separately.",
+      "semantics": "Grant exact resource; release onboarding cause cannot remove independent sanction; external membership tracked separately. Creates a new AccessGrant GRANTED version1; input grant_id is absent selected allocation key, never authority. Existing equivalent authorized receipt replays without version increment; conflicting existing grant uses INVALID_STATE/IDEMPOTENCY_CONFLICT, not a fabricated creation CAS+1.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -3305,7 +3310,7 @@
           "request_id": "fixture_request_id",
           "result": {
             "grant_id": "demo_grant_id",
-            "version": 2,
+            "version": 1,
             "state": "GRANTED",
             "operation_id": "demo_operation_id"
           },
@@ -3640,7 +3645,7 @@
       "result_schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/error",
       "transaction": "Rule version CAS + audit + idempotency",
-      "semantics": "Same bounded grammar for SIMPLE/ADVANCED. Preview scoped permitted data only, no outbox or durable quota. Publish/rollback requires static validation; rollback creates new version; disable blocks pending effects.",
+      "semantics": "Same bounded grammar for SIMPLE/ADVANCED. Preview scoped permitted data only, no outbox or durable quota. Publish/rollback requires static validation; rollback creates new version; disable blocks pending effects. write_mode CREATE requires selected draft identity absent, expected_version1 absent sentinel and creates DRAFT version1; UPDATE requires existing DRAFT exact expected_version and commits version=old+1. Existing/published identity on CREATE conflicts, absent/non-DRAFT on UPDATE denies. Same-key receipt preserves original write_mode/version. Result version belongs to selected draft aggregate, not another policy pointer.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -3685,7 +3690,8 @@
                 }
               ],
               "limitsVersion": 2
-            }
+            },
+            "write_mode": "UPDATE"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -3696,7 +3702,8 @@
             "rule_id": "demo_rule_id",
             "version": 2,
             "state": "DRAFT",
-            "evaluation": "NOT_EVALUATED"
+            "evaluation": "NOT_EVALUATED",
+            "write_mode": "UPDATE"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -4358,7 +4365,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -5260,12 +5267,12 @@
       "owner": "MOD-04",
       "capability": "ticket.reopen",
       "assurance": "SESSION",
-      "allowed_state": "CLOSED within PROPOSED 7-day window",
+      "allowed_state": "CLOSED within accepted7-day window since closed_at",
       "request_schema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/error",
       "transaction": "Ticket CAS + message/assignment + audit + idempotency",
-      "semantics": "Reopen by author or scoped supervisor with message; preserve prior outcome, never restores or withdraws sanction automatically.",
+      "semantics": "Reopen by author or scoped supervisor with message; preserve prior outcome, never restores or withdraws sanction automatically. Accepted delegated ticket policy: reopen only own authorized CLOSED ticket within7days of closed_at, CAS and audit; later request creates linked new ticket.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5578,7 +5585,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -5744,13 +5751,13 @@
       },
       "owner": "MOD-02",
       "capability": "invitation.accept",
-      "assurance": "SESSION",
+      "assurance": "SESSION_AND_SERVER_DERIVED_ROLE_POLICY",
       "allowed_state": "CURRENT",
       "request_schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/error",
       "transaction": "Capability grant/invitation CAS + revocation graph + audit + idempotency",
-      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Atomic TeamInvitation INVITED→ACCEPTED plus new ACTIVE CapabilityGrant; public result.state ACTIVE describes the grant, not invitation.",
+      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Atomic TeamInvitation INVITED→ACCEPTED plus new ACTIVE CapabilityGrant; public result.state ACTIVE describes the grant, not invitation. Accepted invitation CAS increments invitation_version; result id/version/state identify newly created CapabilityGrant ACTIVE version1, not the invitation. Invitation and grant are distinct persisted targets. Privileged Admin/Moderator acceptance additionally requires recipient ACTIVE verified factor plus fresh proof for this exact accept intent/parent_version/scope and current independent role approval before any ACTIVE grant. Resolve target role from authoritative invitation, never client role flag. Zero-factor subject may only request INVITED_FIRST_FACTOR permit, enroll and read own admission status; SESSION alone cannot activate a privileged grant. Parent revoke/expiry/issuer epoch change after factor verification leaves independent factor intact but blocks acceptance. Nonprivileged target still requires addressed current invitation and authoritative delegation checks.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5784,8 +5791,9 @@
           "request_id": "fixture_request_id",
           "result": {
             "id": "demo_id",
-            "version": 2,
-            "state": "ACTIVE"
+            "version": 1,
+            "state": "ACTIVE",
+            "invitation_version": 2
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -5843,7 +5851,11 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "privileged_role": "Server-resolved Admin/Moderator: current ACTIVE factor+fresh intentboundproof+independent approval required; no activegrant before commit.",
+        "other_role": "Current addressed invitation and delegation policy; no privilege inferred from session."
+      }
     },
     {
       "id": "CR-12.capability.revoke.v1",
@@ -5866,8 +5878,8 @@
       "request_schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/error",
-      "transaction": "Capability grant/invitation CAS + revocation graph + audit + idempotency",
-      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Successful result state is exactly REVOKED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate.",
+      "transaction": "CAPABILITY: grant+descendants+pending invitations+revocation epochs+receipt/event/audit; INVITATION: selected INVITED invitationCAS→REVOKED+receipt/event/audit only. No external Operation.",
+      "semantics": "Addressed acceptance, single use, current delegator authority. Revocation invalidates derived grants/invites while preserving independent bases; admin assignment requires applicable step-up/dual. Successful result state is exactly REVOKED. Existing-record CAS commits version expected_version + 1; replay returns the original permitted committed revision, without another increment. External operation state remains separate. target_kind CAPABILITY resolves current grant and revokes descendants/pending invitations atomically under grant CAS. target_kind INVITATION resolves own issued or scoped managed INVITED invitation under expected_version; checks current issuer authority/delegation ancestry, strong assurance and independent approval where protected role requires it, then CAS→REVOKED with version+1, receipt/event/audit, without creating or revoking a nonexistent grant. Accepted/expired/revoked invitation returns INVALID_STATE unless exact idempotent replay; concurrent accept/cancel serialize on same invitation row so only one commits. Hidden/foreign target returns NOT_FOUND. Selector cannot contain both invitation and grant IDs. Result target_kind/id/version identify that selected persisted target.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -5893,7 +5905,8 @@
           },
           "input": {
             "capability_grant_id": "demo_capability_grant_id",
-            "reason": "demo_reason"
+            "reason": "demo_reason",
+            "target_kind": "CAPABILITY"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -5906,7 +5919,8 @@
           "result": {
             "id": "demo_id",
             "version": 2,
-            "state": "REVOKED"
+            "state": "REVOKED",
+            "target_kind": "CAPABILITY"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -6058,7 +6072,7 @@
       },
       "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
       "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
-      "pagination": "PROPOSED limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
+      "pagination": "Accepted delegated pagination limit default 25 max 100; opaque signed cursor binds actor/scope/filter/snapshot and expires after 15 minutes; invalid cursor INVALID_REQUEST",
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
@@ -6583,7 +6597,7 @@
       "result_schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. For CREATE_APPROVAL continuation server returns state APPROVAL_REQUIRED, approval_status PENDING, next_action REQUEST_APPROVAL and approval_reference_id. Actor cannot self-approve. A proof challenge and independent approval are distinct records. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity. CHALLENGE when factor needed, APPROVAL_REQUIRED when independent approval is next, NOT_REQUIRED only outside protected scope under current policy; no proof issuance.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. For CREATE_APPROVAL continuation server returns state APPROVAL_REQUIRED, approval_status PENDING, next_action REQUEST_APPROVAL and approval_reference_id. Actor cannot self-approve. A proof challenge and independent approval are distinct records. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity. CHALLENGE when factor needed, APPROVAL_REQUIRED when independent approval is next, NOT_REQUIRED only outside protected scope under current policy; no proof issuance. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -6627,7 +6641,14 @@
             "approval_status": "NOT_REQUIRED",
             "next_action": "VERIFY_FACTOR",
             "approval_reference_id": null,
-            "version": 1
+            "version": 1,
+            "public_key_request_options": {
+              "challenge": "fixture_challenge",
+              "rpId": "fixture_rpId",
+              "timeout": 300000,
+              "userVerification": "required",
+              "allowCredentials": []
+            }
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -6719,7 +6740,7 @@
       "result_schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Authentication audience is derived from validated BotBinding/application configuration, never Profile visibility audience. Dedicated browser handoff binds original audience/session/intent and rotates one-time handoff; mismatched audience INVALID_CONTEXT, no fallback credential reuse. Authoritative proof lifecycle ACTIVE→BOUND→EXPIRED/REVOKED. CONSUMED is historical projection alias of BOUND only, not a second authority state. BOUND display never authorizes another intent; worker checks stored bound Operation identity. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -6744,8 +6765,8 @@
             "tenant_id": "fixture_tenant_id"
           },
           "input": {
-            "challenge_id": "demo_challenge_id",
-            "factor_receipt_id": "demo_factor_receipt_id"
+            "challenge_id": "fixture_challenge_id",
+            "factor_receipt_id": "fixture_factor_receipt_id"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -6783,8 +6804,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "challenge_id": "demo_challenge_id",
-              "factor_receipt_id": "demo_factor_receipt_id"
+              "challenge_id": "fixture_challenge_id",
+              "factor_receipt_id": "fixture_factor_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -8180,7 +8201,7 @@
       "result_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
       "transaction": "bounded read",
-      "semantics": "PROPOSED ASCII lowercase normalization, 3–24 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
+      "semantics": "Accepted S4 handle policy: trim ASCII surrounding whitespace, lowercase ASCII, validate [a-z][a-z0-9_]{2,23}, normalization_version1. Generic availability does not disclose owner or promise claim. Atomic global primary registry claim; release checks generation and starts30d cooldown. Reissue requires independent APPROVED review and elapsed cooldown; increment generation prevents old links/replay resolving new owner.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -8289,7 +8310,7 @@
       "result_schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error",
       "transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
-      "semantics": "PROPOSED ASCII lowercase normalization, 3–24 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
+      "semantics": "Accepted S4 handle policy: trim ASCII surrounding whitespace, lowercase ASCII, validate [a-z][a-z0-9_]{2,23}, normalization_version1. Generic availability does not disclose owner or promise claim. Atomic global primary registry claim; release checks generation and starts30d cooldown. Reissue requires independent APPROVED review and elapsed cooldown; increment generation prevents old links/replay resolving new owner.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -8403,7 +8424,7 @@
       "result_schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/error",
       "transaction": "Authoritative normalized handle unique CAS + profile pointer + audit + idempotency",
-      "semantics": "PROPOSED ASCII lowercase normalization, 3–24 chars. Availability generic, generation placeholder 1 without disclosure. Claim atomic; release verifies generation, removes lookup, cooldown/review before reissue. Old links/idempotency never resolve new holder.",
+      "semantics": "Accepted S4 handle policy: trim ASCII surrounding whitespace, lowercase ASCII, validate [a-z][a-z0-9_]{2,23}, normalization_version1. Generic availability does not disclose owner or promise claim. Atomic global primary registry claim; release checks generation and starts30d cooldown. Reissue requires independent APPROVED review and elapsed cooldown; increment generation prevents old links/replay resolving new owner.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -8887,7 +8908,7 @@
       "result_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/error",
       "transaction": "Resource CAS + CONFIGURE versioned policies OR PROTECTION_MODE scoped CAS + proof LOCAL_MUTATION receipt + audit/idempotency; no activation-time egress",
-      "semantics": "CONFIGURE validates same-community resource/name/entry_mode/initial_space_ids and atomically persists resource name+EntryPolicy/InitialSpacePolicy pointer. PROTECTION is separate closed intent: current protection.manage/STEP_UP/local receipt required, coordinator creates scoped ACTIVE manual protection for duration_seconds60..3600(default900) or CAS-stops it to STOPPED; policy revision resolved from published newcomer-review preset, no generic privileged tool or arbitrary mode string. Activation itself performs no mass restriction or effect. Future observed new joins with newcomer-age<24h use same bounded review/intent path; removal/expiry denies new mode effects at worker gate.",
+      "semantics": "CONFIGURE validates same-community resource/name/entry_mode/initial_space_ids and atomically persists resource name+EntryPolicy/InitialSpacePolicy pointer. PROTECTION is separate closed intent: current protection.manage/STEP_UP/local receipt required, coordinator creates scoped ACTIVE manual protection for duration_seconds60..3600(default900) or CAS-stops it to STOPPED; policy revision resolved from published newcomer-review preset, no generic privileged tool or arbitrary mode string. Activation itself performs no mass restriction or effect. Future observed new joins with newcomer-age<24h use same bounded review/intent path; removal/expiry denies new mode effects at worker gate. CE-R1-11: lock Community current policy pointer, compare mandatory expected_policy_revision equal to Community.version (shared monotonic configuration token, never immutable policy.version1); mismatch VERSION_CONFLICT before any writes. Resource aggregate CAS cannot substitute. Both publication routes atomically replace the same pointer; immutable prior policy/items remain unchanged.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -8916,7 +8937,8 @@
             "resource_id": "fixture_resource_id",
             "name": "fixture_name",
             "entry_mode": "STRICT",
-            "initial_space_ids": []
+            "initial_space_ids": [],
+            "expected_policy_revision": 1
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -8960,7 +8982,8 @@
               "resource_id": "fixture_resource_id",
               "name": "fixture_name",
               "entry_mode": "STRICT",
-              "initial_space_ids": []
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -9486,7 +9509,7 @@
       "result_schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/error",
       "transaction": "read committed quota snapshot",
-      "semantics": "Freemium candidate no billing activation. Security/tickets/basic identity not bypassed or disabled by quota. Quotas exact candidate must be approved in decision packet.",
+      "semantics": "Accepted delegated freemium policy: read authoritative versioned Plan+EntitlementGrant and remaining allowance from current policy; no billing activation. Security/tickets/basic identity remain available independently of automation quota. Exact limits resolve current S1 parameter registry and S4 RULES-2; unavailable policy denies automation admission, never invents unlimited allowance.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9594,7 +9617,7 @@
       "result_schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/error",
       "transaction": "Draft CAS + audit + idempotency",
-      "semantics": "Draft cannot alter active onboarding versions.",
+      "semantics": "Draft cannot alter active onboarding versions. write_mode CREATE requires selected draft identity absent, expected_version1 absent sentinel and creates DRAFT version1; UPDATE requires existing DRAFT exact expected_version and commits version=old+1. Existing/published identity on CREATE conflicts, absent/non-DRAFT on UPDATE denies. Same-key receipt preserves original write_mode/version. Result version belongs to selected draft aggregate, not another policy pointer.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -9621,7 +9644,8 @@
           "input": {
             "community_id": "demo_community_id",
             "choices": [],
-            "rules_text": "demo_rules_text"
+            "rules_text": "demo_rules_text",
+            "write_mode": "UPDATE"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -9631,7 +9655,8 @@
           "result": {
             "form_id": "demo_form_id",
             "version": 2,
-            "state": "DRAFT"
+            "state": "DRAFT",
+            "write_mode": "UPDATE"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -10849,7 +10874,7 @@
       "result_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
       "transaction": "Factor/challenge/handoff CAS + session epoch + audit + idempotency",
-      "semantics": "Lock PENDING enrollment/session/audience/challenge, validate trusted adapter registration receipt once, CAS→VERIFIED and create ACTIVE factor version1 atomically. Wrong owner/audience/expired/revoked source fails; duplicate completion same key returns original permitted factor reference, different intent no second factor. OP requires phishing-resistant factor.",
+      "semantics": "Lock PENDING enrollment/session/audience/challenge, validate trusted adapter registration receipt once, CAS→VERIFIED and create ACTIVE factor version1 atomically. Wrong owner/audience/expired/revoked source fails; duplicate completion same key returns original permitted factor reference, different intent no second factor. OP requires phishing-resistant factor. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events. INVITED_FIRST_FACTOR uses invited_permit_id referencing distinct invited_factor_permit, never bootstrap nomination. Begin CAS-consumes ISSUED permit while recording enrollment, checks current parent recipient/audience/version/issuer_epoch/authority/approval/expiry and zero active factors. Completion repeats parent guards and CASes PENDING→VERIFIED with ACTIVE factor atomically. Revoked/expired parent before completion blocks factor issue; later parent revoke after verified factor leaves independent credential intact but forbids capability/ownership acceptance until a new authorized parent. Neither enrollment nor factor grants tenant authority.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -10873,8 +10898,8 @@
             "kind": "GLOBAL_OWNER"
           },
           "input": {
-            "factor_registration_receipt_id": "demo_factor_registration_receipt_id",
-            "enrollment_id": "demo_enrollment_id"
+            "enrollment_id": "fixture_enrollment_id",
+            "factor_registration_receipt_id": "fixture_factor_registration_receipt_id"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -10908,8 +10933,8 @@
               "kind": "GLOBAL_OWNER"
             },
             "input": {
-              "factor_registration_receipt_id": "demo_factor_registration_receipt_id",
-              "enrollment_id": "demo_enrollment_id"
+              "enrollment_id": "fixture_enrollment_id",
+              "factor_registration_receipt_id": "fixture_factor_registration_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -13325,7 +13350,7 @@
       "result_schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/error",
       "transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
-      "semantics": "Current Owner+fresh assurance+independent required approval stage transfer; recipient remains unprivileged until own verified acceptance with fresh scope/epoch checks. Acceptance requires separate CR12.owner.transfer.accept contract. Owner CAS and invalidation of prior ownership chain atomic upon acceptance; bootstrap Q remains PROPOSED.",
+      "semantics": "Current Owner+fresh assurance+independent required approval stage transfer; recipient remains unprivileged until own verified acceptance with fresh scope/epoch checks. Acceptance requires separate CR-12.owner.transfer.accept contract. Owner CAS and invalidation of prior ownership chain atomic upon acceptance; initial ownership follows typed restricted nomination/permit/enrollment/proof activation contract.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -13669,7 +13694,8 @@
             "state": "ACTIVE",
             "expires_at": "2026-11-28T00:00:00Z",
             "version": 1,
-            "record_kind": "PROOF"
+            "record_kind": "PROOF",
+            "binding": null
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -13902,7 +13928,7 @@
       "result_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/error",
       "transaction": "Enrollment PENDING/challenge ISSUED + selected admission token consume/bind + audit/idempotency; ADDITIONAL proof LOCAL_MUTATION receipt in same transaction",
-      "semantics": "Server checks one admission branch. FIRST_FACTOR consumes own exact subject/audience/project one-use permit and creates PENDING factor_enrollment/challenge without circular proof. ADDITIONAL requires existing fresh step-up and binds local receipt. RECOVERY consumes approved one-use recovery_authorization after two independent reviewers. All receipts/expiry/revoke/trust revisions checked; mode text itself grants no privilege. Enrollment/challenge creation and permit/authorization consumption atomically committed; duplicate race creates at most one enrollment.",
+      "semantics": "Server checks one admission branch. FIRST_FACTOR consumes own exact subject/audience/project one-use permit and creates PENDING factor_enrollment/challenge without circular proof. ADDITIONAL requires existing fresh step-up and binds local receipt. RECOVERY consumes approved one-use recovery_authorization after two independent reviewers. All receipts/expiry/revoke/trust revisions checked; mode text itself grants no privilege. Enrollment/challenge creation and permit/authorization consumption atomically committed; duplicate race creates at most one enrollment. WEBAUTHN-NETWORK-1: begin/evaluate returns server-owned PublicKeyCredential creation/request options; browser navigator.credentials.create/get returns raw base64url fields posted to existing enroll/establish authenticator_response branch. Trusted adapter checks configured RP ID, origin, challenge bytes, type, subject/session/audience, UV, signature/attestation and credential uniqueness/counter; total decoded+encoded response envelope<=16KiB. Only successful verification produces immutable adapter receipt inside same backend; client cannot mint receipt. Receipt branch resolves existing server-owned receipt under identical guards. Failed/malformed/replayed response leaves enrollment/proof unchanged, returns FACTOR_REJECTED/INVALID_ARGUMENT; raw authenticator material excluded from logs/events. INVITED_FIRST_FACTOR uses invited_permit_id referencing distinct invited_factor_permit, never bootstrap nomination. Begin CAS-consumes ISSUED permit while recording enrollment, checks current parent recipient/audience/version/issuer_epoch/authority/approval/expiry and zero active factors. Completion repeats parent guards and CASes PENDING→VERIFIED with ACTIVE factor atomically. Revoked/expired parent before completion blocks factor issue; later parent revoke after verified factor leaves independent credential intact but forbids capability/ownership acceptance until a new authorized parent. Neither enrollment nor factor grants tenant authority.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -13942,7 +13968,32 @@
             "version": 1,
             "state": "PENDING",
             "challenge_ref": "demo_challenge_ref",
-            "expires_at": "2026-11-28T00:00:00Z"
+            "expires_at": "2026-11-28T00:00:00Z",
+            "public_key_creation_options": {
+              "challenge": "fixture_challenge",
+              "rp": {
+                "id": "fixture_id",
+                "name": "fixture_name"
+              },
+              "user": {
+                "id": "fixture_id",
+                "name": "fixture_name",
+                "displayName": "fixture_displayName"
+              },
+              "pubKeyCredParams": [
+                {
+                  "type": "public-key",
+                  "alg": -7
+                }
+              ],
+              "timeout": 300000,
+              "attestation": "none",
+              "authenticatorSelection": {
+                "residentKey": "required",
+                "userVerification": "required"
+              },
+              "excludeCredentials": []
+            }
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -14771,13 +14822,13 @@
       },
       "owner": "MOD-02",
       "capability": "bootstrap.first_factor.admit",
-      "assurance": "INDEPENDENT_REVIEW_RECEIPTS",
+      "assurance": "FIRST_OWNER_TRUSTED_CONTROL_OR_INVITEE_VERIFIED_SESSION",
       "allowed_state": "No active local factor; project STAGED; independent review satisfied",
       "request_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.bootstrap.admit.v1.schema.json#/$defs/error",
       "transaction": "Unique nomination + verified nomination/control claims digest + permit ISSUED + audit + idempotency",
-      "semantics": "Restricted bootstrap identity must match nominated subject/audience and STAGED project. Allowlisted reviewer issuer registry verifies signatures, current key versions and expiry/revoke; two distinct verified subjects, independent reviewer with bootstrap-review right and phishing-resistant MFA. Persist claim digests/trust revision and provenance. Permit bound subject/audience/project, TTL300s, one use only for FIRST_FACTOR enrollment. No tenant activation or sensitive privilege.",
+      "semantics": "Restricted bootstrap identity must match nominated subject/audience and STAGED project. Allowlisted reviewer issuer registry verifies signatures, current key versions and expiry/revoke; two distinct verified subjects, independent reviewer with bootstrap-review right and phishing-resistant MFA. Persist claim digests/trust revision and provenance. Permit bound subject/audience/project, TTL300s, one use only for FIRST_FACTOR enrollment. No tenant activation or sensitive privilege. CE-R1-AUTH02 INVITED_FIRST_FACTOR resolves TEAM_INVITATION/OWNER_TRANSFER source parent_id/version/issuer_epoch in active tenant; current authenticated recipient/audience must match addressed parent and have zero active factors. Independently approved protected-role invitation/transfer, current issuer capability/ancestry/epochs, parent pending/unaccepted state and expiry are checked at issue, enrollment begin and completion. Signed independent approval resolves from authoritative parent, not client evidence. Issue distinct InvitedFactorPermitISSUEDversion1, expires_at=min(now+300s,parent.expires_at), no nomination or bootstrap/recovery bypass. No proof demanded from zero-factor recipient; ordinary session authentication still required. INVITED branch only grants enrollment admission, no tenant reads/capability/owner mutation. Missing/foreign parent NOT_FOUND; changed version/issuer epoch VERSION_CONFLICT; expired/revoked/ineligible parent INVALID_STATE; already factored subject INVALID_STATE. Reauthorize on replay.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -14803,7 +14854,8 @@
           "input": {
             "project_id": "fixture_project_id",
             "nomination_receipt_id": "fixture_nomination_receipt_id",
-            "control_review_receipt_id": "fixture_control_review_receipt_id"
+            "control_review_receipt_id": "fixture_control_review_receipt_id",
+            "kind": "FIRST_OWNER"
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1
@@ -14814,7 +14866,8 @@
             "bootstrap_permit_id": "fixture_bootstrap_permit_id",
             "version": 1,
             "state": "ISSUED",
-            "expires_at": "2026-11-28T00:00:00Z"
+            "expires_at": "2026-11-28T00:00:00Z",
+            "kind": "FIRST_OWNER"
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -14867,7 +14920,11 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "branch_contracts": {
+        "FIRST_OWNER": "Current signed nomination+independent control review as existing initial owner procedure.",
+        "INVITED_FIRST_FACTOR": "Verified addressed zero-factor session; server-resolved approved current parent/issuer authority, no existing-factor proof required; only narrow enrollment permit."
+      }
     },
     {
       "id": "CR-14.assurance.recovery.authorization.read.v1",
@@ -15016,7 +15073,7 @@
       "result_schema": "schemas/CR-01.initial_spaces.publish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.initial_spaces.publish.v1.schema.json#/$defs/error",
       "transaction": "Lock Community current initial-policy pointer; validate resource ownership/eligibility; immutable policy+items + Community pointer CAS + proof LOCAL_MUTATION receipt + audit/event/idempotency",
-      "semantics": "All IDs resolved same authorized tenant/community, ACTIVE eligible types; ordinary forum topic implies navigation only. Publish replaces current pointer, never mutates old frozen policies, existing grants or in-flight submission defaults. Empty set is explicit valid choice.",
+      "semantics": "All IDs resolved same authorized tenant/community, ACTIVE eligible types; ordinary forum topic implies navigation only. Publish replaces current pointer, never mutates old frozen policies, existing grants or in-flight submission defaults. Empty set is explicit valid choice. CE-R1-11: lock Community current policy pointer, compare mandatory expected_policy_revision equal to Community.version (shared monotonic configuration token, never immutable policy.version1); mismatch VERSION_CONFLICT before any writes. Resource aggregate CAS cannot substitute. Both publication routes atomically replace the same pointer; immutable prior policy/items remain unchanged.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -15042,7 +15099,8 @@
           },
           "input": {
             "community_id": "fixture_community_id",
-            "initial_space_ids": []
+            "initial_space_ids": [],
+            "expected_policy_revision": 1
           },
           "idempotency_key": "demo_idempotency_key",
           "expected_version": 1,
@@ -15082,7 +15140,8 @@
             },
             "input": {
               "community_id": "fixture_community_id",
-              "initial_space_ids": []
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -15918,5 +15977,19 @@
   ],
   "manifest_version": 2,
   "audit_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
-  "base_subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b"
+  "base_subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "retry_policy": {
+    "max_attempts": 5,
+    "hard_max_attempts": 10,
+    "initial_attempt_number": 1,
+    "retry_delays_seconds": [
+      1,
+      5,
+      30,
+      120,
+      600
+    ],
+    "retry_index_definition": "Before attempt n>=2 use schedule index n-2, capped at last element; default5totalattempts uses indices0..3. Only proven-unsent current-authorized retry; UNKNOWN reconciles without retry. Attempt cap includes initial. Provider retry_after may defer within deadline, never add attempts."
+  },
+  "retry_policy_schema": "schemas/common.schema.json#/$defs/DeliveryRetryPolicy"
 }

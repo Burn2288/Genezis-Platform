@@ -11,8 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.effect.intent.commit.v1",
-            "internal.outbox.lease.acquire.v1"
+            "COORD-outbox.v1",
+            "worker.delivery.lease.v1"
           ]
         },
         "target_id": {

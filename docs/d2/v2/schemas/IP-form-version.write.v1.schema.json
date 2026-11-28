@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-04.form.publish.v1"
+            "COORD-form-version.v1"
           ]
         },
         "target_id": {

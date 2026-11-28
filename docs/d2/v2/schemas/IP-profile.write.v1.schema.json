@@ -11,7 +11,14 @@
         },
         "caller_id": {
           "enum": [
-            "internal.profile.transition.v1"
+            "CR-15.profile.create.v1",
+            "CR-15.profile.read.v1",
+            "CR-15.profile.update.v1",
+            "CR-15.profile.publish.v1",
+            "CR-15.profile.unpublish.v1",
+            "CR-15.profile.delete.v1",
+            "CR-15.profile.lookup.v1",
+            "COORD-profile.v1"
           ]
         },
         "target_id": {

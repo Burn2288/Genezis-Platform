@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.entitlement.transition.v1"
+            "COORD-entitlement.v1"
           ]
         },
         "target_id": {

@@ -101,6 +101,26 @@
         "EXPIRED",
         "REVOKED"
       ]
+    },
+    "invited_permit_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "admission_kind": {
+      "enum": [
+        "FIRST_FACTOR",
+        "INVITED_FIRST_FACTOR",
+        "ADDITIONAL",
+        "RECOVERY"
+      ]
     }
   },
   "required": [
@@ -117,7 +137,9 @@
     "authorizing_proof_id",
     "factor_id",
     "expires_at",
-    "state"
+    "state",
+    "invited_permit_id",
+    "admission_kind"
   ],
   "additionalProperties": false,
   "oneOf": [
@@ -133,6 +155,9 @@
         },
         "authorizing_proof_id": {
           "type": "null"
+        },
+        "invited_permit_id": {
+          "type": "null"
         }
       }
     },
@@ -148,6 +173,9 @@
         },
         "authorizing_proof_id": {
           "type": "null"
+        },
+        "invited_permit_id": {
+          "type": "null"
         }
       }
     },
@@ -160,6 +188,27 @@
           "type": "null"
         },
         "authorizing_proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "invited_permit_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "properties": {
+        "permit_id": {
+          "type": "null"
+        },
+        "recovery_authorization_id": {
+          "type": "null"
+        },
+        "authorizing_proof_id": {
+          "type": "null"
+        },
+        "invited_permit_id": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128
@@ -179,6 +228,90 @@
       "then": {
         "properties": {
           "factor_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "FIRST_FACTOR"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "INVITED_FIRST_FACTOR"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "invited_permit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "ADDITIONAL"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "authorizing_proof_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "admission_kind": {
+            "const": "RECOVERY"
+          }
+        },
+        "required": [
+          "admission_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "recovery_authorization_id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128

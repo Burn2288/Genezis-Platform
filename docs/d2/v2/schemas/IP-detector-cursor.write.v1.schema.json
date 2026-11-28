@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "IP-moderation.flood.observe.v1"
+            "COORD-detector-cursor.v1",
+            "adapter.telegram.new-message.admit.v1"
           ]
         },
         "target_id": {

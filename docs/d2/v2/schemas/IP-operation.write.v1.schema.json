@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.registry.mutation.commit.v1"
+            "COORD-operation.v1"
           ]
         },
         "target_id": {

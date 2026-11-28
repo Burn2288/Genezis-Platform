@@ -11,7 +11,11 @@
         },
         "caller_id": {
           "enum": [
-            "internal.mutation_receipt.transition.v1"
+            "COORD-first-owner.activate.v1",
+            "COORD-mutation-receipt.v1",
+            "CR-09.rule.publish.v1",
+            "CR-09.rule.rollback.v1",
+            "CR-12.owner.transfer.accept.v1"
           ]
         },
         "target_id": {

@@ -1,0 +1,402 @@
+{
+  "positive": 9,
+  "negative": 7,
+  "vectors": [
+    {
+      "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json",
+      "type": "request",
+      "case": "TEAM_INVITATION narrow permit issue",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "kind": "INVITED_FIRST_FACTOR",
+          "source": {
+            "kind": "TEAM_INVITATION",
+            "parent_id": "parent_demo",
+            "parent_version": 1,
+            "issuer_epoch": 1
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json",
+      "type": "request",
+      "case": "invited branch forbids nomination",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "kind": "INVITED_FIRST_FACTOR",
+          "source": {
+            "kind": "TEAM_INVITATION",
+            "parent_id": "parent_demo",
+            "parent_version": 1,
+            "issuer_epoch": 1
+          },
+          "nomination_receipt_id": "fake"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json",
+      "type": "result",
+      "case": "TEAM_INVITATION separate permit result",
+      "value": {
+        "request_id": "request_demo",
+        "correlation_id": "correlation_demo",
+        "result": {
+          "kind": "INVITED_FIRST_FACTOR",
+          "invited_permit_id": "invited_permit_demo",
+          "version": 1,
+          "state": "ISSUED",
+          "expires_at": "2026-11-28T20:05:00Z",
+          "source_kind": "TEAM_INVITATION",
+          "source_version": 1
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json",
+      "type": "request",
+      "case": "OWNER_TRANSFER narrow permit issue",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "kind": "INVITED_FIRST_FACTOR",
+          "source": {
+            "kind": "OWNER_TRANSFER",
+            "parent_id": "parent_demo",
+            "parent_version": 1,
+            "issuer_epoch": 1
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json",
+      "type": "request",
+      "case": "invited branch forbids nomination",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "kind": "INVITED_FIRST_FACTOR",
+          "source": {
+            "kind": "OWNER_TRANSFER",
+            "parent_id": "parent_demo",
+            "parent_version": 1,
+            "issuer_epoch": 1
+          },
+          "nomination_receipt_id": "fake"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.bootstrap.admit.v1.schema.json",
+      "type": "result",
+      "case": "OWNER_TRANSFER separate permit result",
+      "value": {
+        "request_id": "request_demo",
+        "correlation_id": "correlation_demo",
+        "result": {
+          "kind": "INVITED_FIRST_FACTOR",
+          "invited_permit_id": "invited_permit_demo",
+          "version": 1,
+          "state": "ISSUED",
+          "expires_at": "2026-11-28T20:05:00Z",
+          "source_kind": "OWNER_TRANSFER",
+          "source_version": 1
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json",
+      "type": "request",
+      "case": "invited enrollment branch",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "INVITED_FIRST_FACTOR",
+            "invited_permit_id": "invited_permit_demo"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json",
+      "type": "request",
+      "case": "no fake bootstrap permit",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "INVITED_FIRST_FACTOR",
+            "bootstrap_permit_id": "fake_first_owner"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/invited_factor_permit.entity.schema.json",
+      "type": "record",
+      "case": "full invited permit",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "subject_id": "fixture_subject_id",
+        "audience": "fixture_audience",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invite_demo",
+        "owner_transfer_id": null,
+        "source_version": 1,
+        "issuer_subject_id": "fixture_issuer_subject_id",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/invited_factor_permit.entity.schema.json",
+      "type": "record",
+      "case": "source XOR",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "subject_id": "fixture_subject_id",
+        "audience": "fixture_audience",
+        "source_kind": "TEAM_INVITATION",
+        "team_invitation_id": "invite_demo",
+        "owner_transfer_id": "transfer_conflict",
+        "source_version": 1,
+        "issuer_subject_id": "fixture_issuer_subject_id",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/automation_window.entity.schema.json",
+      "type": "record",
+      "case": "quota RESOURCE",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "scope_kind": "RESOURCE",
+        "scope_id": "resource_demo",
+        "minute_start": "2026-11-28T20:00:00Z",
+        "units_reserved": 1,
+        "units_charged": 1,
+        "intents_reserved": 1,
+        "intents_committed": 1,
+        "expires_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/automation_window.entity.schema.json",
+      "type": "record",
+      "case": "quota TENANT",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "scope_kind": "TENANT",
+        "scope_id": "tenant_demo",
+        "minute_start": "2026-11-28T20:00:00Z",
+        "units_reserved": 1,
+        "units_charged": 1,
+        "intents_reserved": 1,
+        "intents_committed": 1,
+        "expires_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/automation_window.entity.schema.json",
+      "type": "record",
+      "case": "quota cannot use authority owner scope",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "scope_kind": "GLOBAL_OWNER",
+        "scope_id": "fixture_scope_id",
+        "minute_start": "2026-11-28T20:00:00Z",
+        "units_reserved": 1,
+        "units_charged": 1,
+        "intents_reserved": 1,
+        "intents_committed": 1,
+        "expires_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "type": "record",
+      "case": "full invited enrollment distinctsource",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "invited_permit_demo",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "type": "record",
+      "case": "invited enrollment no parallel bootstrap source",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": "fake_nomination",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "invited_permit_demo",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "type": "record",
+      "case": "missing admission discriminator",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "invited_permit_demo"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "semantic_traces": [
+    {
+      "case": "invitee lifecycle",
+      "sequence": "addressedverifiedordinarysession\u2192currentapprovedparent\u2192INVITED_FIRST_FACTORpermitISSUED\u2264min(now+300s,parentexpiry)\u2192beginconsumesdistinctpermit\u2192WebAuthnverification\u2192factorACTIVE/enrollmentVERIFIED\u2192freshproof\u2192protectedacceptACTIVEgrant",
+      "guards": "Atissue/begin/complete recipient/audience/currentparentversion/issuer_epoch/approval/authority/expiry/zero-factor; no tenantread/grant beforeaccept.",
+      "negative": "Revokeparentbeforecompletion\u2192no factor; revokeafterverifiedfactor\u2192factorretained butacceptdenied. Wrongrecipient/expired/staleparent/source/issuerdenied; replaynotsecondpermit; concurrentcompletiononefactor.",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "scope_domain_audit": {
+    "automation_window.scope_kind": [
+      "RESOURCE",
+      "TENANT"
+    ],
+    "privacy_watermark/privacy_store_ack/session/consumer_application/mutation_receipt/presentation_preferences.scope_kind": [
+      "TENANT",
+      "GLOBAL_OWNER"
+    ],
+    "rule": "Automation quota locality is distinct from authority scope; no commonprivacy XOR applied to AutomationWindow."
+  }
+}

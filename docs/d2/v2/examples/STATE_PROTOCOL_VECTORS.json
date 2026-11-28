@@ -221,6 +221,33 @@
       ],
       "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
       "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "CEAUTH02-INVITED-FIRST-FACTOR",
+      "initial_records": {
+        "tenant": "tenant1 ACTIVE",
+        "recipient": "authenticated zero-factor ACTIVE participant session audiencebot1",
+        "parents": [
+          "invitation1 INVITEDversion2 issuerepoch3 recipient1",
+          "transfer1 PENDING_ACCEPTANCEversion4 issuerepoch5 recipient1"
+        ]
+      },
+      "steps": [
+        "issue INVITED_FIRST_FACTOR from exactly one taggedparent; expiry min(now+300s,parentexpiry)",
+        "begin consumesoneInvitedFactorPermit and stores PENDING enrollment parentref",
+        "complete verifiesadapter and rechecks sameparentversion/issuer_epoch/recipient/audience; factorACTIVE enrollmentVERIFIED",
+        "revoke parent AFTERverifiedfactor; attempt invitation/transferaccept",
+        "separate branch revoke/change issuer epoch BEFOREbegin or BEFOREcomplete"
+      ],
+      "expected": [
+        "only enrollment admission; no admin/owner capability beforeaccept",
+        "concurrentpermitconsume one enrollment; wrong recipient/audience/parentversion denies",
+        "aftercompletion parentrevoke leaves independentfactorACTIVE butacceptdenies",
+        "beforecompletion parentinvalidity deniesfactorcreation and fencespendingenrollment",
+        "no STEP_UP cycle forzero-factorinvitee; ADDITIONAL andRECOVERY retainownproof/independentreview gates"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
     }
   ]
 }

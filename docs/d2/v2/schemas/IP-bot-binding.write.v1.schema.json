@@ -11,7 +11,14 @@
         },
         "caller_id": {
           "enum": [
-            "internal.bot_binding.transition.v1"
+            "CR-01.binding.stage.v1",
+            "CR-01.binding.activate.v1",
+            "CR-01.binding.rotate.v1",
+            "CR-01.binding.transfer.v1",
+            "CR-01.binding.disconnect.v1",
+            "CR-01.binding.list.v1",
+            "CR-01.binding.read.v1",
+            "COORD-bot-binding.v1"
           ]
         },
         "target_id": {

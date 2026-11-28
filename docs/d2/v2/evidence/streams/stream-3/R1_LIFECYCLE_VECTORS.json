@@ -1,0 +1,210 @@
+{
+  "positive": 5,
+  "negative": 4,
+  "vectors": [
+    {
+      "operation_id": "CR-01.binding.activate.v1",
+      "type": "request",
+      "case": "FIRST_OWNER reachable restricted session",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "intent": "FIRST_OWNER",
+          "project_id": "fixture_project_id",
+          "bootstrap_permit_id": "fixture_bootstrap_permit_id",
+          "verified_enrollment_id": "fixture_verified_enrollment_id"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_first_owner",
+          "approval_ids": [
+            "approval_independent"
+          ]
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.binding.activate.v1",
+      "type": "request",
+      "case": "FIRST_OWNER wrong scope",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant_demo"
+        },
+        "input": {
+          "intent": "FIRST_OWNER",
+          "project_id": "fixture_project_id",
+          "bootstrap_permit_id": "fixture_bootstrap_permit_id",
+          "verified_enrollment_id": "fixture_verified_enrollment_id"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_first_owner",
+          "approval_ids": [
+            "approval_independent"
+          ]
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.binding.activate.v1",
+      "type": "request",
+      "case": "independent approval required",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "intent": "FIRST_OWNER",
+          "project_id": "fixture_project_id",
+          "bootstrap_permit_id": "fixture_bootstrap_permit_id",
+          "verified_enrollment_id": "fixture_verified_enrollment_id"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_first_owner",
+          "approval_ids": []
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.binding.activate.v1",
+      "type": "result",
+      "case": "FIRST_OWNER atomic multi-target outcome",
+      "value": {
+        "request_id": "request_demo",
+        "correlation_id": "correlation_demo",
+        "result": {
+          "intent": "FIRST_OWNER",
+          "project_id": "fixture_project_id",
+          "version": 2,
+          "state": "ACTIVE",
+          "owner_capability_grant_id": "fixture_owner_capability_grant_id",
+          "owner_capability_version": 1,
+          "session_id": "fixture_session_id",
+          "session_version": 2,
+          "session_state": "ACTIVE",
+          "mutation_receipt_id": "fixture_mutation_receipt_id",
+          "owner_capability_state": "ACTIVE"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-12.capability.revoke.v1",
+      "type": "request",
+      "case": "cancel pending invitation",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "target_kind": "INVITATION",
+          "invitation_id": "invitation_pending",
+          "reason": "issuer cancellation"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-12.capability.revoke.v1",
+      "type": "request",
+      "case": "disjoint selector",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "target_kind": "INVITATION",
+          "invitation_id": "invitation_pending",
+          "reason": "issuer cancellation",
+          "capability_grant_id": "grant_wrong"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-12.capability.revoke.v1",
+      "type": "result",
+      "case": "cancel invitation outcome",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "id": "demo_id",
+          "version": 2,
+          "state": "REVOKED",
+          "target_kind": "INVITATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-12.capability.accept.v1",
+      "type": "result",
+      "case": "new grant1 invitation2",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "id": "demo_id",
+          "version": 1,
+          "state": "ACTIVE",
+          "invitation_version": 2
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-12.capability.accept.v1",
+      "type": "result",
+      "case": "grant is new not invitationCAS",
+      "value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "id": "demo_id",
+          "version": 2,
+          "state": "ACTIVE",
+          "invitation_version": 2
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected_schema_valid": false,
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

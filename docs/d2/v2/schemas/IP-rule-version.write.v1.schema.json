@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.rule_version.transition.v1"
+            "CR-09.rule.publish.v1",
+            "CR-09.rule.rollback.v1",
+            "COORD-rule-version.v1"
           ]
         },
         "target_id": {

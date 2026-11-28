@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.community_preferences.transition.v1"
+            "CR-03.interests.update.v1",
+            "CR-03.interests.read.v1",
+            "COORD-community-preferences.v1"
           ]
         },
         "target_id": {

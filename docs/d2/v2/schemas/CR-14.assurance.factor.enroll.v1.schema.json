@@ -23,24 +23,104 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "factor_registration_receipt_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "enrollment_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "factor_registration_receipt_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "enrollment_id",
+                "factor_registration_receipt_id"
+              ],
+              "additionalProperties": false
             },
-            "enrollment_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+            {
+              "type": "object",
+              "properties": {
+                "enrollment_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "authenticator_response": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "WEBAUTHN_REGISTRATION"
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16384,
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    },
+                    "rawId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16384,
+                      "pattern": "^[A-Za-z0-9_-]+$"
+                    },
+                    "type": {
+                      "const": "public-key"
+                    },
+                    "response": {
+                      "type": "object",
+                      "properties": {
+                        "clientDataJSON": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16384,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        },
+                        "attestationObject": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16384,
+                          "pattern": "^[A-Za-z0-9_-]+$"
+                        }
+                      },
+                      "required": [
+                        "clientDataJSON",
+                        "attestationObject"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "authenticatorAttachment": {
+                      "enum": [
+                        "platform",
+                        "cross-platform",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "rawId",
+                    "type",
+                    "response",
+                    "authenticatorAttachment"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "enrollment_id",
+                "authenticator_response"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "factor_registration_receipt_id",
-            "enrollment_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",

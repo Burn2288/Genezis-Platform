@@ -11,7 +11,10 @@
         },
         "caller_id": {
           "enum": [
-            "internal.factor_registration.transition.v1"
+            "CR-14.assurance.factor.enroll.v1",
+            "CR-14.assurance.factor.revoke.v1",
+            "CR-14.assurance.factor.enrollment.begin.v1",
+            "COORD-factor-registration.v1"
           ]
         },
         "target_id": {

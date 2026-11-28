@@ -11,8 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.outbox.dispatch.v1",
-            "internal.operation.reconcile.v1"
+            "COORD-operation-attempt.v1",
+            "worker.delivery.attempt.v1"
           ]
         },
         "target_id": {
