@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 8969,
-      "sha256": "b0159163d101facbea89c5625e3c3dc6d64e9bab870341ac00d58b14c87d0964"
+      "bytes": 11790,
+      "sha256": "a407f135d232189c1e0956011ae3f2cd1fcae2343661643ca416149382ac372f"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
@@ -59,6 +59,11 @@
       "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",
       "bytes": 2446,
       "sha256": "2b8d626c7c44f4dc82d59944ee82bb6aac775500c15874983be17e562b140177"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/S4_PUBLISHED_REVIEW.md",
+      "bytes": 1860,
+      "sha256": "f0f84da99343bf89b506ee0e2c94f0196c1e3d11003c866ee5692886041e0d5c"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/SUPPORT_FINAL_REVIEW.md",
