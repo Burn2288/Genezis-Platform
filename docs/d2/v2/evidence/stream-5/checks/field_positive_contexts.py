@@ -4,6 +4,54 @@ These are shape fixtures, not authority/transaction/procedure execution evidence
 import copy
 
 def select_context(entity, field, value, base, published_records):
+    # E2 settlement changes coupled accounting fields, not merely the state enum.
+    # The selected current protocol uses a fixed10000 E1 liability in all phases.
+    if entity == 'evaluation_reservation' and field in {'committed_plan_id','actual_compute_units'} and value is not None:
+        candidate = copy.deepcopy(base)
+        matched = field == 'committed_plan_id'
+        actual = 300 if matched else value
+        candidate.update(state='COMMITTED', completion_proven=True,
+                         compute_units=10000, compute_upper_bound=10000,
+                         actual_compute_units=actual, compute_debited=actual,
+                         compute_refunded=10000-actual,
+                         committed_plan_id=value if matched else None,
+                         action_units=1 if matched else 0, event_units=1 if matched else 0,
+                         lease_until='2026-11-28T20:00:20Z',
+                         updated_at='2026-11-28T20:00:10Z',
+                         expires_at='2026-11-29T20:00:00Z')
+        candidate[field] = copy.deepcopy(value)
+        yield candidate, 'proven E2 MATCH or zero-compute STOPPED settlement: original10000 liability, actual debit,10000-actual refund, whole-plan action/event counts only when plan exists'
+        return
+    if entity == 'step_up_proof' and field in {'state','binding_kind','operation_id','mutation_receipt_id'}:
+        kind = base['binding_kind']
+        if field == 'state' and value == 'BOUND': kind = 'LOCAL_MUTATION'
+        elif field == 'binding_kind': kind = value
+        elif field == 'operation_id' and value is not None: kind = 'EXTERNAL_OPERATION'
+        elif field == 'mutation_receipt_id' and value is not None: kind = 'LOCAL_MUTATION'
+        if kind in {'LOCAL_MUTATION','EXTERNAL_OPERATION'}:
+            candidate = copy.deepcopy(base)
+            external = kind == 'EXTERNAL_OPERATION'
+            command = 'CR-08.restriction.apply.v1' if external else 'CR-09.rule.publish.v1'
+            action = 'moderation.restrict' if external else 'rule.publish'
+            tenant = candidate['scope'].get('tenant_id','fixture_tenant')
+            candidate.update(binding_kind=kind,state='BOUND',version=2,
+                             target_command=command,target_version=1,
+                             target_scope={'kind':'TENANT','tenant_id':tenant},
+                             operation_id='fixture_external_operation' if external else None,
+                             mutation_receipt_id=None if external else 'fixture_local_receipt',
+                             bound_at='2026-11-28T20:00:10Z',issued_at='2026-11-28T20:00:00Z',
+                             updated_at='2026-11-28T20:00:10Z',expires_at='2026-11-28T20:02:00Z',
+                             membership_epoch=1,binding_epoch=1)
+            candidate['scope'].update(kind='TENANT',tenant_id=tenant,action_id=action,
+                                      resource_id='fixture_resource',target_command=command,
+                                      target_kind='MODERATION_RESTRICTION' if external else 'RULE_VERSION',
+                                      target_mode='CREATE' if external else 'EXISTING',
+                                      target_id='fixture_prospective_restriction' if external else 'fixture_rule_version',
+                                      target_version=1,membership_epoch=1,binding_epoch=1,
+                                      deadline_at='2026-11-28T20:02:00Z')
+            candidate[field] = copy.deepcopy(value)
+            yield candidate, 'bound proof with coherent local rule-publication or external restriction target/action, XOR binding, epochs and issuance/binding/expiry times; synthetic hashes/IDs are shape data, not verified crypto/authority evidence'
+            return
     # Prefer an actual source-published full record in the selected lifecycle state.
     for record in published_records:
         if record.get('entity') == entity and record.get('fixture', {}).get(field, object()) == value:

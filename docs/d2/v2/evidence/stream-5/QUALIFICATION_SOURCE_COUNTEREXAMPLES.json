@@ -1240,6 +1240,20 @@
         "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result/properties/result/properties/usage/items/properties/limit"
       ],
       "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-EVAL-POSITIVE-DOMAIN-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "CURRENT_WRITE_DOMAIN_VS_GENERIC_SHAPE_BOUNDARY_NEEDS_EXPLICIT_SOURCE_SPLIT",
+      "actual_field_schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "actual_current_write_assignment": "E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost",
+      "witness": "compute_units=1 is a schema minimum-boundary positive, but selected E1 writer fixes original liability10000 and retains it throughE2/R. It is not evidenceofadmissiblenewE1record. NoquietN/A orvalue-substitution for the testedfield is justified.",
+      "fix_required": "Select/declare current-phase write constraint or versioned/historical read-only branch and source/retention mapping. Keep oldboundarypayload/history; proper newdisposition follows explicitsourcecorrection,notchangingexpectedtoconvertanunexplainedfailure.",
+      "inference_boundary": "Schema boundary evidence and actualwriter/semanticadmission are different scopes. Thisisnotanobservedcompute-bypass/runtimeclaim. Own57relatedE2basefieldsarebeingmade10000/actual/refund-consistentwithoutchangingtheirtestedplanID/value.",
+      "runtime": "NOT_RUN"
     }
   ]
 }

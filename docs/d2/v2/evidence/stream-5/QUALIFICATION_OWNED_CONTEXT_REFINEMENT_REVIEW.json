@@ -1,0 +1,45 @@
+{
+  "status": "PERSONAL_INTERMEDIATE_SEMANTIC_REVIEW_IN_PROGRESS",
+  "source": "c55cb121874dada67395185891c8d0127f53704d",
+  "review": "Personally read relevant current normative/operator/UX/contract/protocol/schema/storage/state/read chains; authored exact behavior-specific three-level oracles, preserving previous criteria. New bounded source counterexamples include exact actual JSON/schema values, not runtime findings. Public source references and synthetic fixtures only; no credentials/realpeople/customer/privatearchive data. Finite signature scan0findings supplements content review.",
+  "no_children_in_assignment": true,
+  "limits": "58of105featurespersonallyread; thispayloadrefinesowned57relatedrecordcontexts,notfinalqualification. OPinputs/finalintegratedroot/cleanroomremainpending. NoREADY/independentPASS/runtime.",
+  "files": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 14079,
+      "sha256": "2939bcac9637dce89db25a685d04dc70e5696a4998b1ca5c1585cf96bb0bc7f8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CONFORMANCE_c55cb12.json",
+      "bytes": 499625,
+      "sha256": "f82c725a296540fe53f1b9293ba47fb0298daedf2187524e4d7c05ac83d78103"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_GENERATION_c55cb12.json",
+      "bytes": 728,
+      "sha256": "ffe7ab546fe23353fbc6e5b61a6f81c9f5fc4af85bdb2be55d8206540f94e3e1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_M1_CONTEXT_DISPOSITIONS_c55cb12.json",
+      "bytes": 115607,
+      "sha256": "6be99ac28da5c378899fc849a62b6db6d379e45007cf1f39c533412e4003e7d5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_COUNTEREXAMPLES.json",
+      "bytes": 49112,
+      "sha256": "e151e48f088afbf5742dc1f7be0e25b2919a31b00e838307cdf911d364c5345b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/field_positive_contexts.py",
+      "bytes": 10248,
+      "sha256": "d68f5f036397543a3f002a582004a3c2fee4190845edec24372bc1b8d302ad18"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_FIELD_VECTORS.json",
+      "bytes": 8076204,
+      "sha256": "e3bea6028034b3e225ad6406de2861ef855be8be186a22b195ad06e763bec064"
+    }
+  ],
+  "self_excluded": true
+}
