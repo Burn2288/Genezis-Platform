@@ -1,0 +1,88 @@
+{
+  "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "status": "EXPLICIT_REVIEWED_BASELINE_RESULT_TARGET_MAP; v2 source must confirm/update",
+  "bindings": {
+    "ST-012": {
+      "kind": "COMMAND_OUTCOME",
+      "expected_transition_target": "SUBMITTED",
+      "response_states": [
+        "CORRECTED"
+      ],
+      "reason": "OnboardingSubmission remains SUBMITTED with corrected revision; public state reports correction command outcome and correction_id, not a stored submission state.",
+      "evidence": [
+        "STATE_TRANSITIONS.csv ST-012",
+        "COMMAND_CATALOG operation result contract",
+        "schemas corresponding operation #/$defs/result"
+      ]
+    },
+    "ST-026": {
+      "kind": "COORDINATOR_OTHER_RECORD",
+      "expected_transition_target": "ISSUED",
+      "response_states": [
+        "CHALLENGE",
+        "APPROVAL_REQUIRED",
+        "NOT_REQUIRED"
+      ],
+      "reason": "Transition persists Challenge. Evaluate response is an assurance decision outcome, not Challenge.state.",
+      "evidence": [
+        "STATE_TRANSITIONS.csv ST-026",
+        "COMMAND_CATALOG operation result contract",
+        "schemas corresponding operation #/$defs/result"
+      ]
+    },
+    "ST-027": {
+      "kind": "COORDINATOR_OTHER_RECORD",
+      "expected_transition_target": "VERIFIED",
+      "response_states": [
+        "ACTIVE"
+      ],
+      "reason": "Challenge VERIFIED permits creating a distinct StepUpProof ACTIVE. Response is proof; challenge_version separate.",
+      "evidence": [
+        "STATE_TRANSITIONS.csv ST-027",
+        "COMMAND_CATALOG operation result contract",
+        "schemas corresponding operation #/$defs/result"
+      ]
+    },
+    "ST-038": {
+      "kind": "DOCUMENTED_PUBLIC_PROJECTION",
+      "expected_transition_target": "ACTIVE",
+      "response_states": [
+        "PUBLISHED"
+      ],
+      "reason": "RuleVersion ACTIVE in transition denotes current published selection. Public publishing outcome is PUBLISHED; explicit projection mapping requires canonical v2 vocabulary review.",
+      "evidence": [
+        "STATE_TRANSITIONS.csv ST-038",
+        "COMMAND_CATALOG operation result contract",
+        "schemas corresponding operation #/$defs/result"
+      ]
+    },
+    "ST-040": {
+      "kind": "INTERMEDIATE_STATE_NOT_FINAL_RESPONSE",
+      "expected_transition_target": "EVALUATING",
+      "response_states": [
+        "MATCH",
+        "NO_MATCH",
+        "STOPPED"
+      ],
+      "reason": "EVALUATING is the admitted intermediate evaluation state; synchronous final response reports MATCH/NO_MATCH/STOPPED after final transition.",
+      "evidence": [
+        "STATE_TRANSITIONS.csv ST-040",
+        "COMMAND_CATALOG operation result contract",
+        "schemas corresponding operation #/$defs/result"
+      ]
+    },
+    "ST-078": {
+      "kind": "COORDINATOR_OTHER_RECORD",
+      "expected_transition_target": "COMPLETED",
+      "response_states": [
+        "ACTIVE"
+      ],
+      "reason": "FactorEnrollment completion creates distinct ACTIVE factor registration. Enrollment COMPLETED status mismatch remains independently checked; mapping response does not fix it.",
+      "evidence": [
+        "STATE_TRANSITIONS.csv ST-078",
+        "COMMAND_CATALOG operation result contract",
+        "schemas corresponding operation #/$defs/result"
+      ]
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "source": "Manual mapping of source3564 machine names; v2 additions require explicit review",
+  "bindings": {
+    "BotBinding": {
+      "entity_schema": "bot_binding.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Session": {
+      "entity_schema": "session.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "OnboardingSubmission": {
+      "entity_schema": "onboarding_submission.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "AccessRequest": {
+      "entity_schema": "access_request.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "AccessGrant": {
+      "entity_schema": "access_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "ModerationRestriction": {
+      "entity_schema": "moderation_restriction.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "CapabilityGrant": {
+      "entity_schema": "capability_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Challenge": {
+      "entity_schema": "auth_challenge.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "StepUpProof": {
+      "entity_schema": "step_up_proof.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Profile": {
+      "entity_schema": "profile.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "HandleReservation": {
+      "entity_schema": "handle_reservation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "RuleVersion": {
+      "entity_schema": "rule_version.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Evaluation": {
+      "entity_schema": "rule_evaluation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Operation": {
+      "entity_schema": "operation.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Ticket": {
+      "entity_schema": "ticket.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Approval": {
+      "entity_schema": "approval.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "OwnerTransfer": {
+      "entity_schema": "owner_transfer.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "JIT": {
+      "entity_schema": "jit_grant.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Recovery": {
+      "entity_schema": "recovery_case.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "FactorEnrollment": {
+      "entity_schema": "factor_enrollment.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Inbox": {
+      "entity_schema": "inbox.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Outbox": {
+      "entity_schema": "outbox.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "CausalRoot": {
+      "entity_schema": "causal_root.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "ExportJob": {
+      "entity_schema": "export_job.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "CorrectionJob": {
+      "entity_schema": "correction_job.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "ProfileDeletionJob": {
+      "entity_schema": "profile_deletion_job.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "ReadProjection": {
+      "entity_schema": "read_projection.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "Entitlement": {
+      "entity_schema": "entitlement.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "CommunityPreferences": {
+      "entity_schema": "community_preferences.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    },
+    "MigrationCampaign": {
+      "entity_schema": "migration_campaign.entity.schema.json",
+      "state_pointer": "/properties/state",
+      "status": "EXPLICIT_BINDING"
+    }
+  }
+}

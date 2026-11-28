@@ -1,0 +1,25 @@
+{
+  "scope": "INTERMEDIATE_DOCUMENTARY_PUBLICATION",
+  "reviewer": "/root/d2_acceptance",
+  "reviewed_at_utc": "2026-11-28T20:04:01+00:00",
+  "status": "EARLY_SLICE_FROZEN_FOR_ROOT_PUBLICATION",
+  "content_review": "Synthetic demo IDs and historic documentary fixtures only; no actual credentials/tokens/private archive payload introduced; known v1 defects explicitly identified; final S3/S4 sync pending",
+  "runtime": "NOT_RUN",
+  "files": [
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 105838,
+      "sha256": "fee8da872bee2b4bf98722c849bdf90b9cefa53d62a2dc5ad77f5222cb29efee"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CLEAN_ROOM_WALKTHROUGH.md",
+      "bytes": 30516,
+      "sha256": "b8b8e96460e4360afcc0e6bb044449be8da865c15d07e633c90e542523da56f9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/WALKTHROUGH_X_CASES.md",
+      "bytes": 211276,
+      "sha256": "1b01e02bc9c3e6dc699ecc6f94ea113c7e483f842e458b84fd310230effe1220"
+    }
+  ]
+}

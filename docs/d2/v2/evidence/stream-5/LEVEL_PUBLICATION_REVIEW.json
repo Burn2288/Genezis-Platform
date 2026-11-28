@@ -1,0 +1,50 @@
+{
+  "timestamp_utc": "2026-11-28T20:02:13+00:00",
+  "reviewer": "/root/d2_levels",
+  "destination": "Burn2288/Genezis-Platform docs/d2-r1-stream-5",
+  "scope": "Five author-owned artifacts; root-managed closure/gate seeds deliberately excluded",
+  "runtime_live": "NOT_RUN",
+  "files": [
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1079846,
+      "sha256": "b22edc4d56f85d5f5933934efb5ce2d1d5bd50c3d2000ab425a781928f888184",
+      "content_review": "Manual content review of author-owned criteria/provenance; synthetic test-policy values and public GitHub source links only",
+      "sensitivity_review": "No actual credentials, personal names, deployment domains, purchased provider identifiers or private archive payload included; pattern scan supplemental only",
+      "unreviewed": "Final S3/S4 semantic joins and runtime evidence outside this author review"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FEATURE_LEVEL_COVERAGE.csv",
+      "bytes": 97142,
+      "sha256": "9d863eff2f8c54474c12f5503bd38596bce4107b6b165aefab30c7f00427a295",
+      "content_review": "Manual content review of author-owned criteria/provenance; synthetic test-policy values and public GitHub source links only",
+      "sensitivity_review": "No actual credentials, personal names, deployment domains, purchased provider identifiers or private archive payload included; pattern scan supplemental only",
+      "unreviewed": "Final S3/S4 semantic joins and runtime evidence outside this author review"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/DENOMINATOR_REVIEW.md",
+      "bytes": 5589,
+      "sha256": "54a1f748516cceddfa3cfe4d4e9d92e7b7505c72d82b36db240a2d523ea3ea9a",
+      "content_review": "Manual content review of author-owned criteria/provenance; synthetic test-policy values and public GitHub source links only",
+      "sensitivity_review": "No actual credentials, personal names, deployment domains, purchased provider identifiers or private archive payload included; pattern scan supplemental only",
+      "unreviewed": "Final S3/S4 semantic joins and runtime evidence outside this author review"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PROGRESS_12_AREAS_PROPOSAL.csv",
+      "bytes": 4233,
+      "sha256": "9eb0568a2bf48b496e4959d01d58e5904f05a423ff668d2b42400e4e8d1803bf",
+      "content_review": "Manual content review of author-owned criteria/provenance; synthetic test-policy values and public GitHub source links only",
+      "sensitivity_review": "No actual credentials, personal names, deployment domains, purchased provider identifiers or private archive payload included; pattern scan supplemental only",
+      "unreviewed": "Final S3/S4 semantic joins and runtime evidence outside this author review"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/LEVEL_REVIEW_CHECKS.json",
+      "bytes": 1104,
+      "sha256": "536b0b574fb9692dc24ee186846610142ba90f98a029820692d7d377bd1618f8",
+      "content_review": "Manual content review of author-owned criteria/provenance; synthetic test-policy values and public GitHub source links only",
+      "sensitivity_review": "No actual credentials, personal names, deployment domains, purchased provider identifiers or private archive payload included; pattern scan supplemental only",
+      "unreviewed": "Final S3/S4 semantic joins and runtime evidence outside this author review"
+    }
+  ],
+  "self_excluded": "LEVEL_PUBLICATION_REVIEW.json"
+}

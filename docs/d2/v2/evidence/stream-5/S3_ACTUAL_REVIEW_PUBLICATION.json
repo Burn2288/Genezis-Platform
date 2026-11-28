@@ -1,0 +1,24 @@
+{
+  "scope": "EXACT_ACTUAL_S3_REVIEW_PUBLICATION",
+  "reviewed_at_utc": "2026-11-28T20:14:03.653846+00:00",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-5",
+  "authorization": "Explicit delegated D2-CORRECTION-R1 document publication",
+  "files": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/S3_ACTUAL_REVIEW.md",
+      "bytes": 5458,
+      "sha256": "ed3a210f7dca130717c57915330e3448ce46f1fc4532840b1aca355440b7389b",
+      "content_review": "Root inspected complete normative findings and synthetic public-catalog request/result controls. No actual secret/person/deployment domain/private archive payload; only exact public source IDs/fields and toy preview token."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/S3_ACTUAL_COUNTEREXAMPLES.json",
+      "bytes": 10335,
+      "sha256": "f6d59567861e1691924f04078063b5a1af1f89c103a1de3de0709f311a705775",
+      "content_review": "Root inspected complete normative findings and synthetic public-catalog request/result controls. No actual secret/person/deployment domain/private archive payload; only exact public source IDs/fields and toy preview token."
+    }
+  ],
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED",
+  "self_excluded": "S3_ACTUAL_REVIEW_PUBLICATION.json"
+}

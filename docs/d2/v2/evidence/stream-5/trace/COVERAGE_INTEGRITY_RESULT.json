@@ -1,0 +1,26 @@
+{
+  "scope": "DOCUMENTARY_INTEGRITY_NOT_SEMANTIC_CLOSURE",
+  "checks": {
+    "unique_trace_ids": true,
+    "preserved_baseline_trace_ids": true,
+    "accepted_features_exact_scope": true,
+    "accepted_trace_rows_exact": true,
+    "preserved_field_ids": true,
+    "all_preserved_rows_classified": true,
+    "all_accepted_baseline_routes_named": true,
+    "no_inherited_execution_as_current": true,
+    "baseline_dictionary_mismatches_explicit": true
+  },
+  "passed": true,
+  "counts": {
+    "trace": 304,
+    "accepted": 105,
+    "field_ids": 630
+  },
+  "baseline_mismatches": [
+    "FIELD-263",
+    "FIELD-264"
+  ],
+  "runtime": "NOT_RUN",
+  "schema_execution": "NOT_RUN_BY_THIS_CHECKER"
+}

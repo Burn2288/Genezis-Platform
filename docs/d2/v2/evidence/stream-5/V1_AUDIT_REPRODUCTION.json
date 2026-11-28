@@ -1,0 +1,450 @@
+{
+  "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "audit_package": "ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "observed_at_utc": "2026-11-28T19:52:19+00:00",
+  "scope": "REPRODUCTION_DOCUMENTS_ONLY",
+  "snapshot": {
+    "tree_files": 388,
+    "manifest_payloads": 387,
+    "byte_integrity_failures": [],
+    "counts": {
+      "operations": 119,
+      "unique_operations": 119,
+      "internal_protocols": 36,
+      "fields": 630,
+      "events": 102,
+      "transitions": 97,
+      "features": 140,
+      "levels": 420
+    },
+    "original_engineer_checks": {
+      "check_contracts.py": {
+        "exit_code": 0,
+        "result": {
+          "stats": {
+            "schemas": 218,
+            "operations": 119,
+            "valid": 357,
+            "invalid": 119,
+            "state_assertions": 7
+          },
+          "errors": []
+        }
+      },
+      "check_references.py": {
+        "exit_code": 0,
+        "result": {
+          "counts": {
+            "refs": 1430,
+            "links": 151,
+            "anchors": 1,
+            "UX_ACTIONS.csv": 119,
+            "CAPABILITY_MATRIX.csv": 119
+          },
+          "errors": []
+        }
+      }
+    },
+    "field_checks": 3599,
+    "field_mismatches": 0,
+    "internal_positive": 72,
+    "internal_negative": 72
+  },
+  "auth_counterexamples": {
+    "subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+    "scope": "DOCUMENT_SCHEMA_ONLY_NOT_PRODUCT_RUNTIME",
+    "expected_counterexamples_reproduced": true,
+    "checks": [
+      {
+        "case": "enrollment status COMPLETED",
+        "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+        "value": {
+          "request_id": "audit_rq",
+          "result": {
+            "reference_id": "enrollment_a",
+            "state": "COMPLETED",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "version": 2,
+            "record_kind": "ENROLLMENT"
+          },
+          "correlation_id": "audit_corr"
+        },
+        "valid": false,
+        "errors": [
+          "'COMPLETED' is not one of ['ACTIVE', 'APPROVED', 'BOUND', 'CLOSED', 'CONSUMED', 'DECLINED', 'EXPIRED', 'ISSUED', 'PENDING', 'PENDING_REVIEW', 'REJECTED', 'REVOKED', 'VERIFIED']",
+          "'COMPLETED' is not one of ['PENDING', 'VERIFIED', 'EXPIRED', 'REVOKED']"
+        ]
+      },
+      {
+        "case": "enrollment status VERIFIED",
+        "schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+        "value": {
+          "request_id": "audit_rq",
+          "result": {
+            "reference_id": "enrollment_a",
+            "state": "VERIFIED",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "version": 2,
+            "record_kind": "ENROLLMENT"
+          },
+          "correlation_id": "audit_corr"
+        },
+        "valid": true,
+        "errors": []
+      },
+      {
+        "case": "proof state INVALID",
+        "schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+        "value": "INVALID",
+        "valid": false,
+        "errors": [
+          "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+        ]
+      },
+      {
+        "case": "proof state EXPIRED",
+        "schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+        "value": "EXPIRED",
+        "valid": true,
+        "errors": []
+      },
+      {
+        "case": "proof state REVOKED",
+        "schema": "schemas/step_up_proof.entity.schema.json#/properties/state",
+        "value": "REVOKED",
+        "valid": true,
+        "errors": []
+      }
+    ],
+    "source_transitions": [
+      {
+        "transition_id": "ST-029",
+        "machine": "StepUpProof",
+        "from_state": "ACTIVE|BOUND",
+        "action": "internal.proof.invalidate.v1",
+        "guard": "deadline/revoke/epoch mismatch",
+        "to_state": "INVALID",
+        "atomic_changes": "revocation watermark; block definitely unsent effects",
+        "event_id": "StepUpInvalidated.v1",
+        "external_effect": "none",
+        "error": "INVALID_STATE",
+        "ui": "Refresh scoped view",
+        "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+        "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+        "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+        "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+      },
+      {
+        "transition_id": "ST-077",
+        "machine": "FactorEnrollment",
+        "from_state": "ABSENT",
+        "action": "CR-14.assurance.factor.enrollment.begin.v1",
+        "guard": "reauthenticated subject; enrollment policy allows",
+        "to_state": "PENDING",
+        "atomic_changes": "one-use enrollment challenge + expiry + event/audit/receipt; no active factor",
+        "event_id": "FactorEnrollmentStarted.v1",
+        "external_effect": "none",
+        "error": "INVALID_STATE",
+        "ui": "Refresh scoped view",
+        "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+        "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+        "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+        "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+      },
+      {
+        "transition_id": "ST-078",
+        "machine": "FactorEnrollment",
+        "from_state": "PENDING",
+        "action": "CR-14.assurance.factor.enroll.v1",
+        "guard": "trusted adapter verifies exact enrollment/session/audience/challenge; unexpired; OP phishing resistant",
+        "to_state": "COMPLETED",
+        "atomic_changes": "consume enrollment CAS + new ACTIVE factor version1 + event/audit/receipt",
+        "event_id": "FactorEnrollmentCompleted.v1",
+        "external_effect": "none",
+        "error": "INVALID_STATE",
+        "ui": "Refresh scoped view",
+        "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+        "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+        "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+        "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content"
+      }
+    ],
+    "enrollment_admission_evidence": {
+      "operation_id": "CR-14.assurance.factor.enrollment.begin.v1",
+      "json_pointer": "/operations/113",
+      "assurance": "STEP_UP",
+      "allowed_state": "Reauthentication verified; approved recovery may substitute independently verified path",
+      "semantics": "Bound subject/session/audience; candidate TTL300s. OP requires phishing-resistant factor. No ACTIVE factor at begin.",
+      "capability_matrix_assurance": "STEP_UP",
+      "capability_matrix_proof": "required for protected intent",
+      "boundary": "These exact fields require STEP_UP and name approved recovery as an alternative. Absence of a complete first-factor bootstrap mapping is a documentary review finding, not a property this script proves by keyword search."
+    }
+  },
+  "contract_counterexamples": {
+    "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+    "scope": "DOCUMENTS_ONLY_NO_RUNTIME",
+    "ack_scope": {
+      "watermark_tenant_null_valid": true,
+      "ack_tenant_null_valid": false,
+      "restore_ack_subsystem_valid": false,
+      "restore_manifest_subsystem_valid": false,
+      "ack_tenant_assignment": "resolved watermark tenant"
+    },
+    "physical_inventory": {
+      "causal_root": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "provenance",
+        "depth_limit",
+        "intent_limit",
+        "intents_reserved",
+        "state"
+      ],
+      "rule_evaluation": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "root_id",
+        "rule_version_id",
+        "parent_evaluation_id",
+        "depth",
+        "cost_units",
+        "plan",
+        "state"
+      ],
+      "inbox": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "binding_id",
+        "provider_event_id",
+        "binding_epoch",
+        "payload",
+        "state"
+      ],
+      "resource": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "community_id",
+        "kind",
+        "provider_chat_id",
+        "state"
+      ],
+      "community": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "name",
+        "state",
+        "primary_resource_id",
+        "entry_policy_id",
+        "entry_policy_revision"
+      ],
+      "entry_policy": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "community_id",
+        "mode",
+        "rules_version",
+        "state"
+      ],
+      "form_version": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "community_id",
+        "schema",
+        "notice_version",
+        "state"
+      ]
+    },
+    "initial_spaces": {
+      "required_by_resource_update": true,
+      "physical_fields_named_initial_space_ids": [],
+      "entry_policy_procedure_callers": [
+        "internal.community.configure.v1"
+      ]
+    },
+    "migration": {
+      "fresh_result_state": {
+        "type": "string",
+        "const": "DRAFT"
+      },
+      "physical_migration_entities": [],
+      "migration_state_transitions": [],
+      "migration_internal_procedures": [],
+      "state_document_explicitly_says_PLANNED": true
+    },
+    "local_proof_binding": {
+      "has_bound_mutation_id_property": false,
+      "bound_operation_id_schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "bound_operation_null_valid": false,
+      "publish_response_has_operation_id": false
+    }
+  },
+  "extended_counts": {
+    "calendar_controls": 7,
+    "meta_schemas": 218,
+    "ref_occurrences": 1430,
+    "public_operations": 119,
+    "schema_instance_checks": 4338,
+    "fresh_CAS_version_relations": 57,
+    "field_fixture_cases": 3599,
+    "internal_procedures_with_vectors": 36,
+    "event_schemas_reviewed": 102,
+    "transitions_reviewed": 97,
+    "full_poststate_instance_checks": 102,
+    "public_transition_result_state_joins": 59,
+    "from_state_checks": 96,
+    "auth_transition_status_joins": 12,
+    "internal_field_joins_reviewed": 163
+  },
+  "extended_failures": [
+    {
+      "kind": "POST_STATE_REJECTED",
+      "transition_id": "ST-029",
+      "machine": "StepUpProof",
+      "entity_schema": "step_up_proof.entity.schema.json",
+      "from_state": "ACTIVE|BOUND",
+      "to_state": "INVALID",
+      "action": "internal.proof.invalidate.v1",
+      "state": "INVALID",
+      "errors": [
+        "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "kind": "TRANSITION_STATUS_VARIANT_REJECTED",
+      "transition_id": "ST-029",
+      "machine": "StepUpProof",
+      "entity_schema": "step_up_proof.entity.schema.json",
+      "from_state": "ACTIVE|BOUND",
+      "to_state": "INVALID",
+      "action": "internal.proof.invalidate.v1",
+      "status": "CLOSED_STATE_CHECKED",
+      "internal_procedure_mappings": [],
+      "errors": [
+        "'INVALID' is not one of ['ACTIVE', 'APPROVED', 'BOUND', 'CLOSED', 'CONSUMED', 'DECLINED', 'EXPIRED', 'ISSUED', 'PENDING', 'PENDING_REVIEW', 'REJECTED', 'REVOKED', 'VERIFIED']",
+        "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-055",
+      "machine": "Ticket",
+      "entity_schema": "ticket.entity.schema.json",
+      "from_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+      "to_state": "SAME",
+      "action": "CR-11.ticket.reply.v1",
+      "status": "OPEN_STRING_SCHEMA_ONLY",
+      "internal_procedure_mappings": [
+        "IP-ticket-message.write.v1"
+      ],
+      "target": "RESOLVED",
+      "result_schema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-055",
+      "machine": "Ticket",
+      "entity_schema": "ticket.entity.schema.json",
+      "from_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+      "to_state": "SAME",
+      "action": "CR-11.ticket.reply.v1",
+      "status": "OPEN_STRING_SCHEMA_ONLY",
+      "internal_procedure_mappings": [
+        "IP-ticket-message.write.v1"
+      ],
+      "target": "RESOLVED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-070",
+      "machine": "Approval",
+      "entity_schema": "approval.entity.schema.json",
+      "from_state": "PENDING",
+      "to_state": "APPROVED|REJECTED",
+      "action": "CR-14.assurance.approve.v1",
+      "status": "OPEN_STRING_SCHEMA_ONLY",
+      "internal_procedure_mappings": [
+        "IP-approval.write.v1"
+      ],
+      "target": "REJECTED",
+      "result_schema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/result"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-070",
+      "machine": "Approval",
+      "entity_schema": "approval.entity.schema.json",
+      "from_state": "PENDING",
+      "to_state": "APPROVED|REJECTED",
+      "action": "CR-14.assurance.approve.v1",
+      "status": "OPEN_STRING_SCHEMA_ONLY",
+      "internal_procedure_mappings": [
+        "IP-approval.write.v1"
+      ],
+      "target": "REJECTED"
+    },
+    {
+      "kind": "TRANSITION_STATUS_VARIANT_REJECTED",
+      "transition_id": "ST-078",
+      "machine": "FactorEnrollment",
+      "entity_schema": "factor_enrollment.entity.schema.json",
+      "from_state": "PENDING",
+      "to_state": "COMPLETED",
+      "action": "CR-14.assurance.factor.enroll.v1",
+      "status": "NO_ENTITY_SCHEMA_MAPPING",
+      "internal_procedure_mappings": [],
+      "result_target_mapping": {
+        "kind": "COORDINATOR_OTHER_RECORD",
+        "expected_transition_target": "COMPLETED",
+        "response_states": [
+          "ACTIVE"
+        ],
+        "reason": "FactorEnrollment completion creates distinct ACTIVE factor registration. Enrollment COMPLETED status mismatch remains independently checked; mapping response does not fix it.",
+        "evidence": [
+          "STATE_TRANSITIONS.csv ST-078",
+          "COMMAND_CATALOG operation result contract",
+          "schemas corresponding operation #/$defs/result"
+        ]
+      },
+      "errors": [
+        "'COMPLETED' is not one of ['ACTIVE', 'APPROVED', 'BOUND', 'CLOSED', 'CONSUMED', 'DECLINED', 'EXPIRED', 'ISSUED', 'PENDING', 'PENDING_REVIEW', 'REJECTED', 'REVOKED', 'VERIFIED']",
+        "'COMPLETED' is not one of ['PENDING', 'VERIFIED', 'EXPIRED', 'REVOKED']"
+      ]
+    },
+    {
+      "kind": "CROSS_TYPE_DOMAIN_MISMATCH",
+      "left": "privacy_watermark",
+      "right": "privacy_store_ack",
+      "field": "tenant_id",
+      "value": null,
+      "left_valid": true,
+      "right_valid": false
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "extended_gap_count": 116
+}

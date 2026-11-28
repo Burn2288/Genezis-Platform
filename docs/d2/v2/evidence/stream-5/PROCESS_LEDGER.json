@@ -1,0 +1,46 @@
+{
+  "scope": "STREAM5_OBSERVED_PROCESS_LEDGER_INTERMEDIATE",
+  "observed_at_utc": "2026-11-28T20:03:24.034252+00:00",
+  "source": "collaboration.list_agents actual reply; no capacity-based or historical process count",
+  "observed_agents": [
+    {
+      "agent_name": "/root",
+      "observed_status": "running",
+      "role": "S5 integration/publication/peer review",
+      "work_complete": false
+    },
+    {
+      "agent_name": "/root/d2_acceptance",
+      "observed_status": "running",
+      "role": "acceptance/cleanroom/X narratives",
+      "work_complete": false,
+      "author_report": "Early payload review complete; final S3/S4 sync pending"
+    },
+    {
+      "agent_name": "/root/d2_examples",
+      "observed_status": "running",
+      "role": "schema/types/all-transitions/fixtures",
+      "work_complete": false
+    },
+    {
+      "agent_name": "/root/d2_levels",
+      "observed_status": "completed",
+      "role": "105 feature-specific criteria/420 rows/progress seeds",
+      "work_complete": true,
+      "remaining_integration": "Final S3/S4 canonical references reviewed by root or follow-up"
+    },
+    {
+      "agent_name": "/root/d2_trace",
+      "observed_status": "running",
+      "role": "105 semantic chains/304trace/630FIELD/provenance",
+      "work_complete": false
+    }
+  ],
+  "historical_agents_not_counted": [
+    "/root/acceptance",
+    "/root/market",
+    "/root/trace"
+  ],
+  "independent_acceptance": "NOT_CLAIMED",
+  "limits": "This snapshot is superseded by the final actual process report, and does not close unfinished assignments."
+}

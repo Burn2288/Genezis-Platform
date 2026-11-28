@@ -1,0 +1,98 @@
+{
+  "scope": "D2-CORRECTION-R1 initial vector interface",
+  "audit_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "status": "INTERFACE_WAITING_CANONICAL_CORRECTION_INPUTS",
+  "vectors": [
+    {
+      "finding_id": "D2-A01",
+      "acceptance_id": "A-69",
+      "case_id": "first_owner_without_factor",
+      "precondition": "verified identity and independently approved bootstrap invitation; no existing factor",
+      "required_postcondition": "enrollment begin reachable through explicitly scoped permit, no ordinary proof dependency",
+      "integration_dependency": "bootstrap permit/enrollment storage pendingS3/S4",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A02",
+      "acceptance_id": "A-70",
+      "case_id": "local_rule_publish_proof",
+      "precondition": "publish without external Telegram intent",
+      "required_postcondition": "proof BOUND to local mutation/receipt; external operation nullable; same intent replay only",
+      "integration_dependency": "binding discriminator pendingS3",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A03",
+      "acceptance_id": "A-71",
+      "case_id": "all_transition_poststates",
+      "precondition": "every transition target and read status variant",
+      "required_postcondition": "persisted target accepted by matching entity schema; explicit alias only",
+      "integration_dependency": "complete transition mapping pendingS3",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A04",
+      "acceptance_id": "A-72",
+      "case_id": "global_and_tenant_privacy_scope",
+      "precondition": "tenant and GLOBAL_OWNER manifests, RESTORE checkpoint",
+      "required_postcondition": "exact scope/revision/store generation manifest quorum; no mismatched scope completion",
+      "integration_dependency": "scope schema pendingS3",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A05",
+      "acceptance_id": "A-73",
+      "case_id": "consumer_partial_fanout_crash",
+      "precondition": "one consumer committed, second pending; evaluation reservation before/after commit",
+      "required_postcondition": "perconsumer marker and reservation identity allow deterministic retry/recovery",
+      "integration_dependency": "durable mapping pendingS3",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A06",
+      "acceptance_id": "A-74",
+      "case_id": "sixth_distinct_message",
+      "precondition": "six observed messages same subject/resource inside chosen ten-second window",
+      "required_postcondition": "typed detector threshold fact; duplicate delivery does not advance count",
+      "integration_dependency": "detector window schema pendingS4",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A07",
+      "acceptance_id": "A-75",
+      "case_id": "defaults_save_restart_admit",
+      "precondition": "save initial spaces version2; restart then start submission",
+      "required_postcondition": "readback correct policy version frozen; no retroactive grants on defaults change",
+      "integration_dependency": "storage policy pendingS3",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A08",
+      "acceptance_id": "A-76",
+      "case_id": "migration_pause_restart_resume",
+      "precondition": "declared campaign/cohort/cursor; pause after durable progress",
+      "required_postcondition": "restart uses same campaign/version/cohort and resumes without duplicate effects",
+      "integration_dependency": "migration aggregate pendingS3",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A09",
+      "acceptance_id": "A-77",
+      "case_id": "clean_build_config_start",
+      "precondition": "clean source manifest with typed deployment inputs",
+      "required_postcondition": "walkthrough selects one toolchain/serving/migration/config/readiness path",
+      "integration_dependency": "build config schema pendingS4",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "D2-A10",
+      "acceptance_id": "A-78",
+      "case_id": "unified_operating_profile",
+      "precondition": "fixed UTC failure/snapshot/support boundary instants",
+      "required_postcondition": "one accepted support/RPO/RTO profile produces unambiguous expected states",
+      "integration_dependency": "delegated chosen profile pendingS1/S4",
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

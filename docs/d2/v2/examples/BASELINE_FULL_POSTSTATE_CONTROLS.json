@@ -1,0 +1,2188 @@
+{
+  "source_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "controls": [
+    {
+      "transition_id": "ST-001",
+      "entity": "bot_binding",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provider_bot_id": "x",
+        "secret_ref": "x",
+        "binding_epoch": 1,
+        "credential_epoch": 1,
+        "state": "STAGED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-002",
+      "entity": "bot_binding",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provider_bot_id": "x",
+        "secret_ref": "x",
+        "binding_epoch": 1,
+        "credential_epoch": 1,
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-003",
+      "entity": "bot_binding",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provider_bot_id": "x",
+        "secret_ref": "x",
+        "binding_epoch": 1,
+        "credential_epoch": 1,
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-004",
+      "entity": "bot_binding",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provider_bot_id": "x",
+        "secret_ref": "x",
+        "binding_epoch": 1,
+        "credential_epoch": 1,
+        "state": "DEGRADED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-005",
+      "entity": "bot_binding",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provider_bot_id": "x",
+        "secret_ref": "x",
+        "binding_epoch": 1,
+        "credential_epoch": 1,
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-006",
+      "entity": "bot_binding",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provider_bot_id": "x",
+        "secret_ref": "x",
+        "binding_epoch": 1,
+        "credential_epoch": 1,
+        "state": "DISABLED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-007",
+      "entity": "session",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-008",
+      "entity": "session",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REVOKED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-009",
+      "entity": "onboarding_submission",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": false
+        },
+        "submitted_at": "2026-11-28T16:00:00Z",
+        "state": "IN_PROGRESS"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-010",
+      "entity": "onboarding_submission",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": false
+        },
+        "submitted_at": "2026-11-28T16:00:00Z",
+        "state": "SUBMITTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-011",
+      "entity": "onboarding_submission",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": false
+        },
+        "submitted_at": "2026-11-28T16:00:00Z",
+        "state": "EXPIRED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-012",
+      "entity": "onboarding_submission",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": false
+        },
+        "submitted_at": "2026-11-28T16:00:00Z",
+        "state": "SUBMITTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-013",
+      "entity": "onboarding_submission",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": false
+        },
+        "submitted_at": "2026-11-28T16:00:00Z",
+        "state": "DELETION_PENDING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-014",
+      "entity": "onboarding_submission",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": false
+        },
+        "submitted_at": "2026-11-28T16:00:00Z",
+        "state": "DELETED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-015",
+      "entity": "access_request",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "kind": "x",
+        "decision_reason": "x",
+        "state": "PENDING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-016",
+      "entity": "access_request",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "kind": "x",
+        "decision_reason": "x",
+        "state": "APPROVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-017",
+      "entity": "access_request",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "kind": "x",
+        "decision_reason": "x",
+        "state": "DECLINED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-018",
+      "entity": "access_request",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "kind": "x",
+        "decision_reason": "x",
+        "state": "EXPIRED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-019",
+      "entity": "access_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "request_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "GRANTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-020",
+      "entity": "access_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "request_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REVOKED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-021",
+      "entity": "access_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "request_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "EXPIRED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-022",
+      "entity": "moderation_restriction",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "rule_version_id": "x",
+        "reason_class": "x",
+        "dimensions": {},
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "IN_FORCE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-023",
+      "entity": "moderation_restriction",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "rule_version_id": "x",
+        "reason_class": "x",
+        "dimensions": {},
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "LIFTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-024",
+      "entity": "capability_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "action": "x",
+        "parent_grant_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-025",
+      "entity": "capability_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "action": "x",
+        "parent_grant_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REVOKED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-026",
+      "entity": "auth_challenge",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "action": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "ISSUED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-027",
+      "entity": "auth_challenge",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "action": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "VERIFIED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-028",
+      "entity": "step_up_proof",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "x",
+        "target_scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "target_version": 0,
+        "intent_digest": "x",
+        "operation_id": "x",
+        "issued_at": "2026-11-28T16:00:00Z",
+        "revoked_at": "2026-11-28T16:00:00Z"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-029",
+      "entity": "step_up_proof",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "INVALID",
+        "actor_id": "x",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "x",
+        "target_scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "target_version": 0,
+        "intent_digest": "x",
+        "operation_id": "x",
+        "issued_at": "2026-11-28T16:00:00Z",
+        "revoked_at": "2026-11-28T16:00:00Z"
+      },
+      "schema_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "state"
+          ],
+          "schema": [
+            "properties",
+            "state",
+            "enum"
+          ],
+          "message": "'INVALID' is not one of ['ACTIVE', 'BOUND', 'EXPIRED', 'REVOKED']"
+        }
+      ]
+    },
+    {
+      "transition_id": "ST-030",
+      "entity": "profile",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "owner_identity_id": "x",
+        "fields": {},
+        "visibility": {
+          "audience": "PRIVATE",
+          "context_ids": []
+        },
+        "notice_version": "x",
+        "state": "PRIVATE",
+        "privacy_epoch": 1,
+        "deletion_requested_at": "2026-11-28T16:00:00Z",
+        "deletion_completed_at": "2026-11-28T16:00:00Z",
+        "published_fields": []
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-031",
+      "entity": "profile",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "owner_identity_id": "x",
+        "fields": {},
+        "visibility": {
+          "audience": "PRIVATE",
+          "context_ids": []
+        },
+        "notice_version": "x",
+        "state": "PUBLISHED",
+        "privacy_epoch": 1,
+        "deletion_requested_at": "2026-11-28T16:00:00Z",
+        "deletion_completed_at": "2026-11-28T16:00:00Z",
+        "published_fields": []
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-032",
+      "entity": "profile",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "owner_identity_id": "x",
+        "fields": {},
+        "visibility": {
+          "audience": "PRIVATE",
+          "context_ids": []
+        },
+        "notice_version": "x",
+        "state": "PRIVATE",
+        "privacy_epoch": 1,
+        "deletion_requested_at": "2026-11-28T16:00:00Z",
+        "deletion_completed_at": "2026-11-28T16:00:00Z",
+        "published_fields": []
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-033",
+      "entity": "profile",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "owner_identity_id": "x",
+        "fields": {},
+        "visibility": {
+          "audience": "PRIVATE",
+          "context_ids": []
+        },
+        "notice_version": "x",
+        "state": "DELETION_PENDING",
+        "privacy_epoch": 1,
+        "deletion_requested_at": "2026-11-28T16:00:00Z",
+        "deletion_completed_at": "2026-11-28T16:00:00Z",
+        "published_fields": []
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-034",
+      "entity": "profile",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "owner_identity_id": "x",
+        "fields": {},
+        "visibility": {
+          "audience": "PRIVATE",
+          "context_ids": []
+        },
+        "notice_version": "x",
+        "state": "DELETED",
+        "privacy_epoch": 1,
+        "deletion_requested_at": "2026-11-28T16:00:00Z",
+        "deletion_completed_at": "2026-11-28T16:00:00Z",
+        "published_fields": []
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-035",
+      "entity": "handle_reservation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "normalized_handle": "x",
+        "namespace_version": 0,
+        "owner_identity_id": "x",
+        "profile_id": "x",
+        "generation": 1,
+        "cooldown_until": "2026-11-28T16:00:00Z",
+        "review_state": "x",
+        "state": "RESERVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-036",
+      "entity": "handle_reservation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "normalized_handle": "x",
+        "namespace_version": 0,
+        "owner_identity_id": "x",
+        "profile_id": "x",
+        "generation": 1,
+        "cooldown_until": "2026-11-28T16:00:00Z",
+        "review_state": "x",
+        "state": "COOLDOWN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-037",
+      "entity": "handle_reservation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "normalized_handle": "x",
+        "namespace_version": 0,
+        "owner_identity_id": "x",
+        "profile_id": "x",
+        "generation": 1,
+        "cooldown_until": "2026-11-28T16:00:00Z",
+        "review_state": "x",
+        "state": "REISSUE_ELIGIBLE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-038",
+      "entity": "rule_version",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "rule_id": "x",
+        "spec": {
+          "ruleId": "rule_demo",
+          "tenantId": "demo_tenant_id",
+          "resourceId": "demo_resource_id",
+          "version": 1,
+          "enabled": true,
+          "trigger": "MESSAGE",
+          "predicate": {
+            "op": "contains",
+            "field": "event.text",
+            "value": "sale"
+          },
+          "actions": [
+            {
+              "type": "warn"
+            }
+          ],
+          "limitsVersion": 1
+        },
+        "compiled_digest": "x",
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-039",
+      "entity": "rule_version",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "rule_id": "x",
+        "spec": {
+          "ruleId": "rule_demo",
+          "tenantId": "demo_tenant_id",
+          "resourceId": "demo_resource_id",
+          "version": 1,
+          "enabled": true,
+          "trigger": "MESSAGE",
+          "predicate": {
+            "op": "contains",
+            "field": "event.text",
+            "value": "sale"
+          },
+          "actions": [
+            {
+              "type": "warn"
+            }
+          ],
+          "limitsVersion": 1
+        },
+        "compiled_digest": "x",
+        "state": "DISABLED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-040",
+      "entity": "rule_evaluation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "rule_version_id": "x",
+        "parent_evaluation_id": "x",
+        "depth": 0,
+        "cost_units": 0,
+        "plan": [],
+        "state": "EVALUATING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-041",
+      "entity": "rule_evaluation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "rule_version_id": "x",
+        "parent_evaluation_id": "x",
+        "depth": 0,
+        "cost_units": 0,
+        "plan": [],
+        "state": "PLANNED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-042",
+      "entity": "rule_evaluation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "rule_version_id": "x",
+        "parent_evaluation_id": "x",
+        "depth": 0,
+        "cost_units": 0,
+        "plan": [],
+        "state": "STOPPED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-043",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "QUEUED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-044",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "RUNNING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-045",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "EXPIRED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-046",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "CANCELLED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-047",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "CONFIRMED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-048",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "FAILED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-049",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "UNKNOWN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-050",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "QUEUED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-051",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "CONFIRMED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-052",
+      "entity": "operation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "intent_id": "x",
+        "command_id": "x",
+        "decision_version": 0,
+        "binding_epoch": 1,
+        "proof_id": "x",
+        "cause_root_id": "x",
+        "deadline": "2026-11-28T16:00:00Z",
+        "reason_code": "x",
+        "state": "FAILED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-053",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-054",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "ASSIGNED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-055",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-055",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "ASSIGNED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-055",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "IN_REVIEW"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-055",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "RESOLVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-056",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "IN_REVIEW"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-057",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "CLOSED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-058",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-059",
+      "entity": "jit_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "operator_case_id": "x",
+        "operator_identity_id": "x",
+        "approval_id": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-060",
+      "entity": "jit_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "operator_case_id": "x",
+        "operator_identity_id": "x",
+        "approval_id": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "CLOSED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-061",
+      "entity": "entitlement",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "plan_id": "x",
+        "grant_id": "x",
+        "feature": "x",
+        "limit_value": 0,
+        "effective_at": "2026-11-28T16:00:00Z",
+        "state": "ACTIVE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-062",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "RESOLVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-063",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-064",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-064",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "ASSIGNED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-064",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "IN_REVIEW"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-065",
+      "entity": "community_preferences",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "subject_id": "x",
+        "interest_ids": [],
+        "state": "CURRENT"
+      },
+      "schema_valid": false,
+      "errors": [
+        {
+          "instance": [],
+          "schema": [
+            "additionalProperties"
+          ],
+          "message": "Additional properties are not allowed ('state' was unexpected)"
+        }
+      ]
+    },
+    {
+      "transition_id": "ST-066",
+      "entity": "ticket",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": "x",
+        "related_restriction_id": "x",
+        "state": "IN_REVIEW"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-067",
+      "entity": "owner_transfer",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "source_owner_id": "x",
+        "target_subject_id": "x",
+        "source_ownership_epoch": 1,
+        "intent_id": "x",
+        "approval_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "accepted_at": "2026-11-28T16:00:00Z",
+        "state": "PENDING_ACCEPTANCE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-068",
+      "entity": "owner_transfer",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "source_owner_id": "x",
+        "target_subject_id": "x",
+        "source_ownership_epoch": 1,
+        "intent_id": "x",
+        "approval_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "accepted_at": "2026-11-28T16:00:00Z",
+        "state": "COMPLETED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-069",
+      "entity": "owner_transfer",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "source_owner_id": "x",
+        "target_subject_id": "x",
+        "source_ownership_epoch": 1,
+        "intent_id": "x",
+        "approval_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "accepted_at": "2026-11-28T16:00:00Z",
+        "state": "EXPIRED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-070",
+      "entity": "approval",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "intent_id": "x",
+        "approver_subject_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "APPROVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-070",
+      "entity": "approval",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "intent_id": "x",
+        "approver_subject_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REJECTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-071",
+      "entity": "approval",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "intent_id": "x",
+        "approver_subject_id": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REVOKED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-072",
+      "entity": "jit_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "operator_case_id": "x",
+        "operator_identity_id": "x",
+        "approval_id": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "PENDING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-073",
+      "entity": "jit_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "operator_case_id": "x",
+        "operator_identity_id": "x",
+        "approval_id": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REJECTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-074",
+      "entity": "jit_grant",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "operator_case_id": "x",
+        "operator_identity_id": "x",
+        "approval_id": "x",
+        "scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "REVOKED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-075",
+      "entity": "recovery_case",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "case_reference": "x",
+        "provider_proof_ref": "x",
+        "reviewer_ids": [],
+        "decision_reason": "x",
+        "state": "PENDING_REVIEW"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-076",
+      "entity": "recovery_case",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "case_reference": "x",
+        "provider_proof_ref": "x",
+        "reviewer_ids": [],
+        "decision_reason": "x",
+        "state": "APPROVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-076",
+      "entity": "recovery_case",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "case_reference": "x",
+        "provider_proof_ref": "x",
+        "reviewer_ids": [],
+        "decision_reason": "x",
+        "state": "REJECTED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-079",
+      "entity": "handle_reservation",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "normalized_handle": "x",
+        "namespace_version": 0,
+        "owner_identity_id": "x",
+        "profile_id": "x",
+        "generation": 1,
+        "cooldown_until": "2026-11-28T16:00:00Z",
+        "review_state": "x",
+        "state": "COOLDOWN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-080",
+      "entity": "inbox",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "binding_id": "x",
+        "provider_event_id": "x",
+        "binding_epoch": 1,
+        "payload": {
+          "provider_update_id": "x",
+          "update_type": "CHAT_JOIN_REQUEST"
+        },
+        "state": "RECEIVED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-081",
+      "entity": "inbox",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "binding_id": "x",
+        "provider_event_id": "x",
+        "binding_epoch": 1,
+        "payload": {
+          "provider_update_id": "x",
+          "update_type": "CHAT_JOIN_REQUEST"
+        },
+        "state": "APPLIED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-082",
+      "entity": "inbox",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "binding_id": "x",
+        "provider_event_id": "x",
+        "binding_epoch": 1,
+        "payload": {
+          "provider_update_id": "x",
+          "update_type": "CHAT_JOIN_REQUEST"
+        },
+        "state": "QUARANTINED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-083",
+      "entity": "outbox",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "operation_id": "x",
+        "effect_kind": "x",
+        "effect_payload": {
+          "kind": "APPROVE_JOIN",
+          "resource_id": "x",
+          "binding_epoch": 1,
+          "decision_version": 1
+        },
+        "effect_key": "x",
+        "lease_owner": "x",
+        "lease_until": "2026-11-28T16:00:00Z",
+        "fencing_token": 0,
+        "state": "LEASED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-084",
+      "entity": "outbox",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "operation_id": "x",
+        "effect_kind": "x",
+        "effect_payload": {
+          "kind": "APPROVE_JOIN",
+          "resource_id": "x",
+          "binding_epoch": 1,
+          "decision_version": 1
+        },
+        "effect_key": "x",
+        "lease_owner": "x",
+        "lease_until": "2026-11-28T16:00:00Z",
+        "fencing_token": 0,
+        "state": "CLOSED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-085",
+      "entity": "causal_root",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provenance": "x",
+        "depth_limit": 0,
+        "intent_limit": 0,
+        "intents_reserved": 0,
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-086",
+      "entity": "causal_root",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provenance": "x",
+        "depth_limit": 0,
+        "intent_limit": 0,
+        "intents_reserved": 0,
+        "state": "OPEN"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-087",
+      "entity": "causal_root",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "provenance": "x",
+        "depth_limit": 0,
+        "intent_limit": 0,
+        "intents_reserved": 0,
+        "state": "CLOSED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-088",
+      "entity": "correction_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "watermark_id": "x",
+        "source_applied": 0,
+        "projections_applied": 0,
+        "jobs_applied": 0,
+        "cache_applied": 0,
+        "state": "PENDING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-089",
+      "entity": "correction_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "watermark_id": "x",
+        "source_applied": 0,
+        "projections_applied": 0,
+        "jobs_applied": 0,
+        "cache_applied": 0,
+        "state": "RUNNING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-090",
+      "entity": "correction_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "watermark_id": "x",
+        "source_applied": 0,
+        "projections_applied": 0,
+        "jobs_applied": 0,
+        "cache_applied": 0,
+        "state": "COMPLETED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-091",
+      "entity": "profile_deletion_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "profile_id": "x",
+        "watermark_id": "x",
+        "source_applied": 0,
+        "projections_applied": 0,
+        "jobs_applied": 0,
+        "cache_applied": 0,
+        "deadline": "2026-11-28T16:00:00Z",
+        "state": "PENDING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-092",
+      "entity": "profile_deletion_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "profile_id": "x",
+        "watermark_id": "x",
+        "source_applied": 0,
+        "projections_applied": 0,
+        "jobs_applied": 0,
+        "cache_applied": 0,
+        "deadline": "2026-11-28T16:00:00Z",
+        "state": "RUNNING"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-093",
+      "entity": "profile_deletion_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "subject_id": "x",
+        "profile_id": "x",
+        "watermark_id": "x",
+        "source_applied": 0,
+        "projections_applied": 0,
+        "jobs_applied": 0,
+        "cache_applied": 0,
+        "deadline": "2026-11-28T16:00:00Z",
+        "state": "COMPLETED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-094",
+      "entity": "export_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "requested_scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "artifact_ref": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "READY"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-095",
+      "entity": "export_job",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "requested_scope": {
+          "tenant_id": "x",
+          "action_id": "x"
+        },
+        "artifact_ref": "x",
+        "expires_at": "2026-11-28T16:00:00Z",
+        "state": "EXPIRED"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-096",
+      "entity": "read_projection",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "projection_kind": "x",
+        "source_id": "x",
+        "source_version": 0,
+        "privacy_epoch": 1,
+        "data": {
+          "request_id": "x",
+          "result": {
+            "id": "x",
+            "version": 1,
+            "state": "STAGED"
+          },
+          "correlation_id": "x"
+        },
+        "state": "STALE"
+      },
+      "schema_valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-097",
+      "entity": "read_projection",
+      "instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T16:00:00Z",
+        "updated_at": "2026-11-28T16:00:00Z",
+        "tenant_id": "x",
+        "projection_kind": "x",
+        "source_id": "x",
+        "source_version": 0,
+        "privacy_epoch": 1,
+        "data": {
+          "request_id": "x",
+          "result": {
+            "id": "x",
+            "version": 1,
+            "state": "STAGED"
+          },
+          "correlation_id": "x"
+        },
+        "state": "CURRENT"
+      },
+      "schema_valid": true,
+      "errors": []
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "limits": "Full synthesized schema instances; rejected controls require canonical fixture or schema review, never interpreted as product execution."
+}

@@ -1,0 +1,156 @@
+{
+  "reviewed_at_utc": "2026-11-28T20:03:14+00:00",
+  "reviewer": "/root/d2_examples",
+  "scope": "Exact early checker/examples package after last edit",
+  "content_review": "Reviewed scripts as document parsers and finite fixture comparisons only; no product imports/network handlers. JSON samples contain synthetic public-source demo/fixture records plus explicitly fictional correction records. Raw credentials, unpublished source payload and personal answers are absent. Pattern checks supplement manual object/provenance review; no universal secret-free guarantee inferred.",
+  "sensitive_replacements": [],
+  "scan_findings": [],
+  "files": [
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_SEMANTIC_CASES.json",
+      "bytes": 20105,
+      "sha256": "614feba2ed72be80b702f27218f6679c9d7349ef58699dc790be2e41fb53dfdb"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-04.json",
+      "bytes": 57321,
+      "sha256": "e72f5149c29328c1ddcba6d87554a0840515cc9c9cb53e3bee00e17c2ec93638"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01_TO_X-12_MULTISTEP_CONTROLS.json",
+      "bytes": 831117,
+      "sha256": "684e72a54e068d6b1c2d795abe914209438909dfce408f3c8e10f0c716231d12"
+    },
+    {
+      "path": "docs/d2/v2/examples/BASELINE_FULL_POSTSTATE_CONTROLS.json",
+      "bytes": 56943,
+      "sha256": "9efa6a5e32827ce5c795287eeedddba2f6ae64b6f98ab278f416a61770956360"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-01.json",
+      "bytes": 61393,
+      "sha256": "b10826babbaf0f9d28aec01abdaf50c86085d5d24115bda3e1249cd21fd17e48"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-11.json",
+      "bytes": 62048,
+      "sha256": "1fc0b0fc288e998685a2f9ed995e7c85d4bb87fda25bb73f264e64284687e3c1"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-02.json",
+      "bytes": 82608,
+      "sha256": "cb1dad337ece0e0ee25236436051d862faf4a925733625193b4031fadf59f1ee"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-12.json",
+      "bytes": 37946,
+      "sha256": "aea46440ccfad9d7790082a390286018bf6ce36bd93b86c1af050776f824bb53"
+    },
+    {
+      "path": "docs/d2/v2/examples/INDEX.md",
+      "bytes": 1376,
+      "sha256": "8eb989da1e17770c810ee432ef88cf5f2cb26a2886f10274596553b18851994f"
+    },
+    {
+      "path": "docs/d2/v2/examples/SEMANTIC_X_VECTORS.json",
+      "bytes": 90861,
+      "sha256": "147aa38b46a7334703851c5525c5dab22064681fe03f8854be33dec83e1ac6ed"
+    },
+    {
+      "path": "docs/d2/v2/examples/CORRECTION_VECTOR_INTERFACE.json",
+      "bytes": 4432,
+      "sha256": "061a4c26db11f5eb8f9f218c0d2b24668a253e58d279f2518224af0264d1ce1d"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-08.json",
+      "bytes": 88397,
+      "sha256": "eacc1cf27adac61ab082132fde2756d17b1517dbb19669b5b5331a2c57b57178"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-07.json",
+      "bytes": 78120,
+      "sha256": "f2b0ce19fc21f1e76100ab88ace338ed6b0d05fa9e278cfb90905b1763c14594"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-03.json",
+      "bytes": 91137,
+      "sha256": "43757a98ae28b16526cda873633f7c980fb056ada8f33c8a11a2d6d2ae9994c9"
+    },
+    {
+      "path": "docs/d2/v2/examples/MULTISTEP_X_TRACES.json",
+      "bytes": 827499,
+      "sha256": "a85ba8fdb94aec352abd2b22c09af91f711d6e72a7899c5e80c8cc089be39135"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-10.json",
+      "bytes": 116128,
+      "sha256": "9a978852d2ee2fa0b659abbb45f4f0ff2f2b893118ba9fbfb83f44c8cc32f7d3"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-05.json",
+      "bytes": 86278,
+      "sha256": "7315d667a32365591da18f802bcd2ddd9645b8d1f9caae48dfd2514e4bedb396"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-09.json",
+      "bytes": 97250,
+      "sha256": "9d57a1cededf0cdcc8591c794e6e222b39c161d81c683f42778c170792b1e3b2"
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "bytes": 2414508,
+      "sha256": "e1565e6beca43c781f960af52a2c05c7632507bf1d155979e6524f1ad70d10d7"
+    },
+    {
+      "path": "docs/d2/v2/examples/X-06.json",
+      "bytes": 80819,
+      "sha256": "cfc1e235253abd0fa4214b9763f1fea1a187fe3a402626005ed123f5bce4c3b6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CHECK_INTERFACE.md",
+      "bytes": 1877,
+      "sha256": "f8ef09df50d20bbd174a1a22cc4654682a2cdeef178d036d12f57dd29a5f89be"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/V1_AUDIT_REPRODUCTION.json",
+      "bytes": 15618,
+      "sha256": "df8187b1617588ea91eb42d10733d971a40c0137387164a95e2a276adfc2b5c6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/VECTOR_RELATION_CHECKS.json",
+      "bytes": 8695,
+      "sha256": "1198429c505c7ce85c41b68be3bce4055abf5721fcd3b92b0158e85f5c7c629f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/BASELINE_POSTSTATE_DIAGNOSTICS.json",
+      "bytes": 128004,
+      "sha256": "83d29faef42ae59be68620d4e9ba3a09bc91bb29194603573e041e180285a1ee"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/MACHINE_BINDINGS.json",
+      "bytes": 5116,
+      "sha256": "0969d36e1d20d02da0d8f7e4ea08e2b7126a42b45bf6d01258d13abc4b2e2917"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/RESULT_TARGET_BINDINGS.json",
+      "bytes": 3338,
+      "sha256": "3465d010529d02b9036bc0d54538759ceb09bc4d0838b6e82cd753b9723994a7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_vector_relations.py",
+      "bytes": 6418,
+      "sha256": "82231d64064c70847d01800c1b77590e24e998eeb0dd2d104a45725145cb85e0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_document_conformance.py",
+      "bytes": 24633,
+      "sha256": "769597f5908e19edde18b2392901e6cd493576ddb413ff49c0a61223142c9085"
+    }
+  ],
+  "destination": "Burn2288/Genezis-Platform docs/d2/v2 task branch via chief",
+  "limits": [
+    "Baseline controls remain tagged; corrected canonical input sync still required",
+    "Unresolved state/protocol/readmodel definitions remain explicit gaps"
+  ],
+  "excluded": "root-owned check_stream5_structure.py and other canonical owners files"
+}
