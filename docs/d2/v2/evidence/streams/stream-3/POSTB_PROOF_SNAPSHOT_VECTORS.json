@@ -1,0 +1,314 @@
+{
+  "normalizer_cases": [
+    {
+      "scope_kind": "TENANT",
+      "evaluate_input_intent_hash": "55598abfad1e79750899171e2933fe8077bd7f702ccdcae6986412a4308cd9f9",
+      "challenge_record": {
+        "id": "challenge_demo",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "owner_demo",
+        "session_id": "session_demo",
+        "intent_id": "intent_demo",
+        "audience": "audience_demo",
+        "action": "CR-09.rule.publish.v1",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant_demo",
+          "action_id": "CR-09.rule.publish.v1",
+          "resource_id": "resource_demo",
+          "target_kind": "RULE_VERSION",
+          "target_mode": "EXISTING",
+          "target_id": "target_demo",
+          "target_version": 3,
+          "target_command": "CR-09.rule.publish.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "intent_demo",
+          "payload_commitment": "55598abfad1e79750899171e2933fe8077bd7f702ccdcae6986412a4308cd9f9",
+          "session_epoch": 4,
+          "membership_epoch": 12,
+          "binding_epoch": 7,
+          "deadline_at": "2026-11-28T20:02:00Z",
+          "intent_digest": "f0e489a5655bee45e551bf51b2b1fbccc0d037451097ba076a4b5a53ae3f0622"
+        },
+        "expires_at": "2026-11-28T20:02:00Z",
+        "state": "ISSUED"
+      },
+      "proof_record": {
+        "id": "proof_demo",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "owner_demo",
+        "session_id": "session_demo",
+        "challenge_id": "challenge_demo",
+        "intent_id": "intent_demo",
+        "audience": "audience_demo",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant_demo",
+          "action_id": "CR-09.rule.publish.v1",
+          "resource_id": "resource_demo",
+          "target_kind": "RULE_VERSION",
+          "target_mode": "EXISTING",
+          "target_id": "target_demo",
+          "target_version": 3,
+          "target_command": "CR-09.rule.publish.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "intent_demo",
+          "payload_commitment": "55598abfad1e79750899171e2933fe8077bd7f702ccdcae6986412a4308cd9f9",
+          "session_epoch": 4,
+          "membership_epoch": 12,
+          "binding_epoch": 7,
+          "deadline_at": "2026-11-28T20:02:00Z",
+          "intent_digest": "f0e489a5655bee45e551bf51b2b1fbccc0d037451097ba076a4b5a53ae3f0622"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 5,
+        "expires_at": "2026-11-28T20:02:00Z",
+        "state": "ACTIVE",
+        "actor_id": "owner_demo",
+        "membership_epoch": 12,
+        "session_epoch": 4,
+        "binding_epoch": 7,
+        "target_command": "CR-09.rule.publish.v1",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant_demo"
+        },
+        "target_version": 3,
+        "intent_digest": "f0e489a5655bee45e551bf51b2b1fbccc0d037451097ba076a4b5a53ae3f0622",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "UNBOUND",
+        "mutation_receipt_id": null,
+        "bound_at": null
+      },
+      "canonical_nonsecret_mutation_input": {
+        "rule_id": "demo_rule_id",
+        "rule_version": 1
+      },
+      "server_digest_input": {
+        "actor_id": "owner_demo",
+        "audience": "audience_demo",
+        "admitted_scope_snapshot": {
+          "kind": "TENANT",
+          "tenant_id": "tenant_demo",
+          "action_id": "CR-09.rule.publish.v1",
+          "resource_id": "resource_demo",
+          "target_kind": "RULE_VERSION",
+          "target_mode": "EXISTING",
+          "target_id": "target_demo",
+          "target_version": 3,
+          "target_command": "CR-09.rule.publish.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "intent_demo",
+          "payload_commitment": "55598abfad1e79750899171e2933fe8077bd7f702ccdcae6986412a4308cd9f9",
+          "session_epoch": 4,
+          "membership_epoch": 12,
+          "binding_epoch": 7,
+          "deadline_at": "2026-11-28T20:02:00Z"
+        }
+      },
+      "expected_commitment_equals_server_digest": false,
+      "proof_copies_challenge_digest": true,
+      "different_actual_payload_denied": {
+        "candidate": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "_semantic_change": "must_fail"
+        },
+        "computed_commitment": "75e4d45e77ff48f04a9108aaf83382f6c3131d94984ef4c0432eb65d2af95b55",
+        "matches": false
+      },
+      "authority_epoch_change": {
+        "current": {
+          "identity_epoch": 5,
+          "session_epoch": 4,
+          "membership_epoch": 12,
+          "binding_epoch": 7
+        },
+        "changed_authority": {
+          "identity_epoch": 6,
+          "session_epoch": 4,
+          "membership_epoch": 12,
+          "binding_epoch": 7
+        },
+        "proof_epoch_remains": 5,
+        "expected_use_allowed": false
+      },
+      "runtime": "NOT_RUN"
+    },
+    {
+      "scope_kind": "GLOBAL_OWNER",
+      "evaluate_input_intent_hash": "7fed3df5a10f1cf697f326dc4f0db1fce83b12339f89afdd7e23bf934a30ea45",
+      "challenge_record": {
+        "id": "challenge_demo",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "owner_demo",
+        "session_id": "session_demo",
+        "intent_id": "intent_demo",
+        "audience": "audience_demo",
+        "action": "CR-15.profile.update.v1",
+        "scope": {
+          "kind": "GLOBAL_OWNER",
+          "owner_subject_id": "owner_demo",
+          "action_id": "CR-15.profile.update.v1",
+          "resource_id": null,
+          "target_kind": "PROFILE",
+          "target_mode": "EXISTING",
+          "target_id": "target_demo",
+          "target_version": 3,
+          "target_command": "CR-15.profile.update.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "intent_demo",
+          "payload_commitment": "7fed3df5a10f1cf697f326dc4f0db1fce83b12339f89afdd7e23bf934a30ea45",
+          "session_epoch": 4,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:02:00Z",
+          "intent_digest": "c35ea08c34e7f11f56b4dd999d1ac441f458d6a2da56e69d006efafab33e9ffd"
+        },
+        "expires_at": "2026-11-28T20:02:00Z",
+        "state": "ISSUED"
+      },
+      "proof_record": {
+        "id": "proof_demo",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "owner_demo",
+        "session_id": "session_demo",
+        "challenge_id": "challenge_demo",
+        "intent_id": "intent_demo",
+        "audience": "audience_demo",
+        "scope": {
+          "kind": "GLOBAL_OWNER",
+          "owner_subject_id": "owner_demo",
+          "action_id": "CR-15.profile.update.v1",
+          "resource_id": null,
+          "target_kind": "PROFILE",
+          "target_mode": "EXISTING",
+          "target_id": "target_demo",
+          "target_version": 3,
+          "target_command": "CR-15.profile.update.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "intent_demo",
+          "payload_commitment": "7fed3df5a10f1cf697f326dc4f0db1fce83b12339f89afdd7e23bf934a30ea45",
+          "session_epoch": 4,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:02:00Z",
+          "intent_digest": "c35ea08c34e7f11f56b4dd999d1ac441f458d6a2da56e69d006efafab33e9ffd"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 5,
+        "expires_at": "2026-11-28T20:02:00Z",
+        "state": "ACTIVE",
+        "actor_id": "owner_demo",
+        "membership_epoch": null,
+        "session_epoch": 4,
+        "binding_epoch": null,
+        "target_command": "CR-15.profile.update.v1",
+        "target_scope": {
+          "kind": "GLOBAL_OWNER",
+          "owner_subject_id": "owner_demo"
+        },
+        "target_version": 3,
+        "intent_digest": "c35ea08c34e7f11f56b4dd999d1ac441f458d6a2da56e69d006efafab33e9ffd",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "UNBOUND",
+        "mutation_receipt_id": null,
+        "bound_at": null
+      },
+      "canonical_nonsecret_mutation_input": {
+        "fields": {
+          "display_name": "Demo"
+        }
+      },
+      "server_digest_input": {
+        "actor_id": "owner_demo",
+        "audience": "audience_demo",
+        "admitted_scope_snapshot": {
+          "kind": "GLOBAL_OWNER",
+          "owner_subject_id": "owner_demo",
+          "action_id": "CR-15.profile.update.v1",
+          "resource_id": null,
+          "target_kind": "PROFILE",
+          "target_mode": "EXISTING",
+          "target_id": "target_demo",
+          "target_version": 3,
+          "target_command": "CR-15.profile.update.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "intent_demo",
+          "payload_commitment": "7fed3df5a10f1cf697f326dc4f0db1fce83b12339f89afdd7e23bf934a30ea45",
+          "session_epoch": 4,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:02:00Z"
+        }
+      },
+      "expected_commitment_equals_server_digest": false,
+      "proof_copies_challenge_digest": true,
+      "different_actual_payload_denied": {
+        "candidate": {
+          "fields": {
+            "display_name": "Demo"
+          },
+          "_semantic_change": "must_fail"
+        },
+        "computed_commitment": "b2a70a528e53642cd8c3a41a43f41891e9908d004539a89b533f1251fca0e311",
+        "matches": false
+      },
+      "authority_epoch_change": {
+        "current": {
+          "identity_epoch": 5,
+          "session_epoch": 4,
+          "membership_epoch": null,
+          "binding_epoch": null
+        },
+        "changed_authority": {
+          "identity_epoch": 6,
+          "session_epoch": 4,
+          "membership_epoch": null,
+          "binding_epoch": null
+        },
+        "proof_epoch_remains": 5,
+        "expected_use_allowed": false
+      },
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "custody_commitment": {
+    "nonsecret_metadata": {
+      "resource_id": "fixture_resource_id",
+      "intent_id": "fixture_intent_id",
+      "control_evidence_id": "fixture_control_evidence_id",
+      "expected_binding_version": 1,
+      "purpose": "STAGE",
+      "binding_id": null,
+      "expected_credential_epoch": 1
+    },
+    "public_payload_commitment": "97ee5d24f1f147295965a50e54475ce59c269928569fbcc065bbd860b4c7207b",
+    "raw_token_in_proof_hash": false,
+    "raw_token_plain_hash_persisted": false,
+    "private_mac_A": "89b407170a61ea7a042c1e3a47f1c0f37400d3da050da06332b3c0cb1ef7a2dd",
+    "private_mac_B": "ee9431a727e4cdedc74a430ed8cbc329c87674b6455f59997bbe4b69dc866328",
+    "private_MACs_differ": true,
+    "changed_token_same_replay_key": "IDEMPOTENCY_CONFLICT from isolated custody keyed-MAC gate before generic replay",
+    "key_status": "Synthetic test key used transiently; no deployment credential."
+  },
+  "limit": "Full records/schema and finite commitment/epoch model checks; no product authentication/signature/provider execution."
+}

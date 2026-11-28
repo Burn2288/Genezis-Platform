@@ -1,0 +1,636 @@
+{
+  "counts": {
+    "positive_request": 1,
+    "positive_result": 1,
+    "positive_error": 1,
+    "negative_request": 1,
+    "negative_result": 1,
+    "negative_error": 1
+  },
+  "protocol_count": 1,
+  "typed_write_field_count": 36,
+  "vectors": [
+    {
+      "protocol_id": "IP-custody-intake.write.v1",
+      "entity": "custody_intake",
+      "schema": "schemas/IP-custody-intake.write.v1.schema.json",
+      "literal_assignments_sha256": "409e40a2bae7f17094cd1e37192c3da5185c7baa93a698428d94cd0ebea7419c",
+      "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
+      "runtime": "NOT_RUN",
+      "cases": {
+        "request": {
+          "positive": {
+            "procedure_id": "IP-custody-intake.write.v1",
+            "caller_id": "COORD-custody.verify.v1",
+            "target_id": "intake1",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "tenant1"
+              },
+              "module_id": "MOD-03",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.custody.intake.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "intake1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "tenant1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "actor_id": {
+                "source_value": "actor1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "audience": {
+                "source_value": "bot-audience",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "resource_id": {
+                "source_value": "resource1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "binding_id": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "purpose": {
+                "source_value": "STAGE",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "intent_id": {
+                "source_value": "intent1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expected_binding_version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expected_credential_epoch": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "idempotency_key": {
+                "source_value": "key1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "payload_mac": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "mac_key_version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "credential_id": {
+                "source_value": "credential1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "receipt_id": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "verified_bot_id": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "lease_owner": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "lease_until": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "fencing_token": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expires_at": {
+                "source_value": "2026-11-28T20:05:00Z",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "state": {
+                "source_value": "PENDING_VALIDATION",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "reason_code": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "proof_id": {
+                "source_value": "proof1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "proof_reservation_state": {
+                "source_value": "COMMITTED",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "mutation_receipt_id": {
+                "source_value": "admission1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "control_evidence_id": {
+                "source_value": "x",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "control_evidence_revision": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "input_identity_version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "validation_attempts": {
+                "source_value": 0,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "original_request_id": {
+                "source_value": "request1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "prepare_ref": {
+                "source_value": "prepare1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "verification_attestation": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "verified_phase_ref": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            }
+          },
+          "negative": {
+            "procedure_id": "IP-custody-intake.write.v1",
+            "caller_id": "COORD-custody.verify.v1",
+            "target_id": "intake1",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "tenant1"
+              },
+              "module_id": "MOD-03",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.custody.intake.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "tenant1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "actor_id": {
+                "source_value": "actor1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "audience": {
+                "source_value": "bot-audience",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "resource_id": {
+                "source_value": "resource1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "binding_id": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "purpose": {
+                "source_value": "STAGE",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "intent_id": {
+                "source_value": "intent1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expected_binding_version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expected_credential_epoch": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "idempotency_key": {
+                "source_value": "key1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "payload_mac": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "mac_key_version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "credential_id": {
+                "source_value": "credential1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "receipt_id": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "verified_bot_id": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "lease_owner": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "lease_until": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "fencing_token": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expires_at": {
+                "source_value": "2026-11-28T20:05:00Z",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "state": {
+                "source_value": "PENDING_VALIDATION",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "reason_code": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "proof_id": {
+                "source_value": "proof1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "proof_reservation_state": {
+                "source_value": "COMMITTED",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "mutation_receipt_id": {
+                "source_value": "admission1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "control_evidence_id": {
+                "source_value": "x",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "control_evidence_revision": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "input_identity_version": {
+                "source_value": 1,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "validation_attempts": {
+                "source_value": 0,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "original_request_id": {
+                "source_value": "request1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "prepare_ref": {
+                "source_value": "prepare1",
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "verification_attestation": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "verified_phase_ref": {
+                "source_value": null,
+                "authority_record_id": "intake1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            }
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "procedure_id": "IP-custody-intake.write.v1",
+            "target_id": "intake1",
+            "committed_version": 1,
+            "write_set": {
+              "id": "intake1",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "tenant_id": "tenant1",
+              "actor_id": "actor1",
+              "audience": "bot-audience",
+              "resource_id": "resource1",
+              "binding_id": null,
+              "purpose": "STAGE",
+              "intent_id": "intent1",
+              "expected_binding_version": 1,
+              "expected_credential_epoch": 1,
+              "idempotency_key": "key1",
+              "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mac_key_version": 1,
+              "credential_id": "credential1",
+              "receipt_id": null,
+              "verified_bot_id": null,
+              "lease_owner": null,
+              "lease_until": null,
+              "fencing_token": 1,
+              "expires_at": "2026-11-28T20:05:00Z",
+              "state": "PENDING_VALIDATION",
+              "reason_code": null,
+              "proof_id": "proof1",
+              "proof_reservation_state": "COMMITTED",
+              "mutation_receipt_id": "admission1",
+              "control_evidence_id": "x",
+              "control_evidence_revision": 1,
+              "input_identity_version": 1,
+              "validation_attempts": 0,
+              "original_request_id": "request1",
+              "prepare_ref": "prepare1",
+              "verification_attestation": null,
+              "verified_phase_ref": null
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0
+          },
+          "negative": {
+            "procedure_id": "IP-custody-intake.write.v1",
+            "target_id": "intake1",
+            "committed_version": 1,
+            "write_set": {
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "tenant_id": "tenant1",
+              "actor_id": "actor1",
+              "audience": "bot-audience",
+              "resource_id": "resource1",
+              "binding_id": null,
+              "purpose": "STAGE",
+              "intent_id": "intent1",
+              "expected_binding_version": 1,
+              "expected_credential_epoch": 1,
+              "idempotency_key": "key1",
+              "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "mac_key_version": 1,
+              "credential_id": "credential1",
+              "receipt_id": null,
+              "verified_bot_id": null,
+              "lease_owner": null,
+              "lease_until": null,
+              "fencing_token": 1,
+              "expires_at": "2026-11-28T20:05:00Z",
+              "state": "PENDING_VALIDATION",
+              "reason_code": null,
+              "proof_id": "proof1",
+              "proof_reservation_state": "COMMITTED",
+              "mutation_receipt_id": "admission1",
+              "control_evidence_id": "x",
+              "control_evidence_revision": 1,
+              "input_identity_version": 1,
+              "validation_attempts": 0,
+              "original_request_id": "request1",
+              "prepare_ref": "prepare1",
+              "verification_attestation": null,
+              "verified_phase_ref": null
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_UNDECLARED_ERROR",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    }
+  ],
+  "runtime": "NOT_RUN"
+}

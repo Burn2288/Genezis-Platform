@@ -1,0 +1,1002 @@
+{
+  "scope": "BOUNDED_EXTERNAL_CUSTODY_CONTINUATION_DOCUMENTARY_ONLY",
+  "source_commit": "7a8c8d4",
+  "imported_schema": "schemas/custody-preparation-continuation.schema.json",
+  "signature_verification": "NOT_RUN_SYNTHETIC_SHAPE_ONLY",
+  "cases": [
+    {
+      "case": "complete current published parent",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PrepareCase",
+      "fixture": {
+        "record_type": "PrepareCase",
+        "prepare_ref": "synthetic-id",
+        "version": 4,
+        "tenant_id": "synthetic-id",
+        "actor_id": "synthetic-id",
+        "audience": "synthetic-id",
+        "purpose": "STAGE",
+        "intent_id": "synthetic-id",
+        "proof_id": "synthetic-id",
+        "payload_mac": "0000000000000000000000000000000000000000000000000000000000000000",
+        "mac_key_version": 1,
+        "resource_id": "synthetic-id",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 0,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "privacy_epoch": 1,
+        "authorization_revision": 1,
+        "service_policy_revision": 1,
+        "candidate_intake_id": "synthetic-id",
+        "candidate_credential_id": "synthetic-id",
+        "credential_version": 1,
+        "payload_id": "synthetic-id",
+        "reservation_ref": "synthetic-id",
+        "seal_ref": "synthetic-id",
+        "state": "PUBLISHED",
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "source_request": {
+          "protocol_id": "custody.prepare.admit.v1",
+          "request_id": "synthetic-id",
+          "context": {
+            "tenant_id": "synthetic-id",
+            "actor_id": "synthetic-id",
+            "audience": "synthetic-id",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-id"
+          },
+          "purpose": "STAGE",
+          "intent_id": "synthetic-id",
+          "proof_id": "synthetic-id",
+          "proof_expires_at": "2026-11-28T12:02:00Z",
+          "payload_mac": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mac_key_version": 1,
+          "resource_id": "synthetic-id",
+          "binding_id": "synthetic-id",
+          "expected_binding_version": 1,
+          "expected_credential_epoch": 0,
+          "idempotency_key": "synthetic-id"
+        },
+        "signed_result": {
+          "request_id": "synthetic-id",
+          "case": {
+            "prepare_ref": "synthetic-id",
+            "version": 4,
+            "tenant_id": "synthetic-id",
+            "actor_id": "synthetic-id",
+            "audience": "synthetic-id",
+            "purpose": "STAGE",
+            "intent_id": "synthetic-id",
+            "proof_id": "synthetic-id",
+            "payload_mac": "0000000000000000000000000000000000000000000000000000000000000000",
+            "mac_key_version": 1,
+            "resource_id": "synthetic-id",
+            "expected_binding_version": 1,
+            "expected_credential_epoch": 0,
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "service_policy_revision": 1,
+            "candidate_intake_id": "synthetic-id",
+            "candidate_credential_id": "synthetic-id",
+            "credential_version": 1,
+            "payload_id": "synthetic-id",
+            "reservation_ref": "synthetic-id",
+            "seal_ref": "synthetic-id",
+            "state": "PUBLISHED",
+            "issued_at": "2026-11-28T12:00:00Z",
+            "expires_at": "2026-11-28T12:02:00Z"
+          },
+          "signature": {
+            "issuer_id": "synthetic-id",
+            "key_id": "synthetic-id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T00:00:00Z",
+            "valid_until": "2026-11-28T00:00:00Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "correlation_id": "synthetic-id"
+        },
+        "local_receipt_ref": "synthetic-receipt"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "complete immutable getMe attestation",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+      "fixture": {
+        "attestation_ref": "synthetic-attestation_ref",
+        "version": 1,
+        "producer": "MOD03_GETME_VERIFIER",
+        "prepare_ref": "synthetic-prepare_ref",
+        "credential_id": "synthetic-credential_id",
+        "credential_version": 1,
+        "payload_id": "synthetic-payload_id",
+        "external_reservation_ref": "synthetic-external_reservation_ref",
+        "local_mutation_receipt_id": "synthetic-local_mutation_receipt_id",
+        "verified_bot_id": "synthetic-verified_bot_id",
+        "context": {
+          "tenant_id": "synthetic-tenant_id",
+          "actor_id": "synthetic-actor_id",
+          "audience": "synthetic-audience",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "control_evidence_id": "synthetic-control_evidence_id",
+          "control_evidence_revision": 1,
+          "service_policy_revision": 1,
+          "service_assertion_ref": "synthetic-service_assertion_ref"
+        },
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:01:00Z",
+        "signature": {
+          "issuer_id": "synthetic-issuer_id",
+          "key_id": "synthetic-key_id",
+          "key_version": 1,
+          "algorithm": "Ed25519",
+          "signed_at": "2026-11-28T12:00:00Z",
+          "valid_until": "2026-11-28T12:01:00Z",
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "complete phase PREPARED",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PreparePhase",
+      "fixture": {
+        "record_type": "PreparePhase",
+        "phase_ref": "synthetic-phase",
+        "prepare_ref": "synthetic-prepare",
+        "version": 1,
+        "kind": "VERIFIED_RESEAL",
+        "credential_id": "synthetic-credential",
+        "credential_version": 2,
+        "payload_id": "synthetic-credential-v2",
+        "bot_id": "synthetic-bot",
+        "local_mutation_receipt_id": "synthetic-mutation",
+        "verification_attestation_ref": "synthetic-attestation",
+        "source_case_version": 4,
+        "authority_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "state": "PREPARED",
+        "reservation_ref": null,
+        "seal_ref": null,
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "publication_ref": null
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "complete phase SEALED",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PreparePhase",
+      "fixture": {
+        "record_type": "PreparePhase",
+        "phase_ref": "synthetic-phase",
+        "prepare_ref": "synthetic-prepare",
+        "version": 3,
+        "kind": "VERIFIED_RESEAL",
+        "credential_id": "synthetic-credential",
+        "credential_version": 2,
+        "payload_id": "synthetic-credential-v2",
+        "bot_id": "synthetic-bot",
+        "local_mutation_receipt_id": "synthetic-mutation",
+        "verification_attestation_ref": "synthetic-attestation",
+        "source_case_version": 4,
+        "authority_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "state": "SEALED",
+        "reservation_ref": "synthetic-reservation",
+        "seal_ref": "synthetic-seal",
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "publication_ref": null
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "complete phase PUBLISHED",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PreparePhase",
+      "fixture": {
+        "record_type": "PreparePhase",
+        "phase_ref": "synthetic-phase",
+        "prepare_ref": "synthetic-prepare",
+        "version": 4,
+        "kind": "VERIFIED_RESEAL",
+        "credential_id": "synthetic-credential",
+        "credential_version": 2,
+        "payload_id": "synthetic-credential-v2",
+        "bot_id": "synthetic-bot",
+        "local_mutation_receipt_id": "synthetic-mutation",
+        "verification_attestation_ref": "synthetic-attestation",
+        "source_case_version": 4,
+        "authority_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "state": "PUBLISHED",
+        "reservation_ref": "synthetic-reservation",
+        "seal_ref": "synthetic-seal",
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "publication_ref": "synthetic-custody-receipt"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "complete phase QUARANTINED",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PreparePhase",
+      "fixture": {
+        "record_type": "PreparePhase",
+        "phase_ref": "synthetic-phase",
+        "prepare_ref": "synthetic-prepare",
+        "version": 3,
+        "kind": "VERIFIED_RESEAL",
+        "credential_id": "synthetic-credential",
+        "credential_version": 2,
+        "payload_id": "synthetic-credential-v2",
+        "bot_id": "synthetic-bot",
+        "local_mutation_receipt_id": "synthetic-mutation",
+        "verification_attestation_ref": "synthetic-attestation",
+        "source_case_version": 4,
+        "authority_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "state": "QUARANTINED",
+        "reservation_ref": "synthetic-reservation",
+        "seal_ref": null,
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "publication_ref": null
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "attestation rejects secret field",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+      "fixture": {
+        "attestation_ref": "synthetic-attestation_ref",
+        "version": 1,
+        "producer": "MOD03_GETME_VERIFIER",
+        "prepare_ref": "synthetic-prepare_ref",
+        "credential_id": "synthetic-credential_id",
+        "credential_version": 1,
+        "payload_id": "synthetic-payload_id",
+        "external_reservation_ref": "synthetic-external_reservation_ref",
+        "local_mutation_receipt_id": "synthetic-local_mutation_receipt_id",
+        "verified_bot_id": "synthetic-verified_bot_id",
+        "context": {
+          "tenant_id": "synthetic-tenant_id",
+          "actor_id": "synthetic-actor_id",
+          "audience": "synthetic-audience",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "control_evidence_id": "synthetic-control_evidence_id",
+          "control_evidence_revision": 1,
+          "service_policy_revision": 1,
+          "service_assertion_ref": "synthetic-service_assertion_ref"
+        },
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:01:00Z",
+        "signature": {
+          "issuer_id": "synthetic-issuer_id",
+          "key_id": "synthetic-key_id",
+          "key_version": 1,
+          "algorithm": "Ed25519",
+          "signed_at": "2026-11-28T12:00:00Z",
+          "valid_until": "2026-11-28T12:01:00Z",
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "token": "forbidden"
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('token' was unexpected)"
+      ]
+    },
+    {
+      "case": "phase never admits credential version3",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PreparePhase",
+      "fixture": {
+        "record_type": "PreparePhase",
+        "phase_ref": "synthetic-phase",
+        "prepare_ref": "synthetic-prepare",
+        "version": 3,
+        "kind": "VERIFIED_RESEAL",
+        "credential_id": "synthetic-credential",
+        "credential_version": 3,
+        "payload_id": "synthetic-credential-v2",
+        "bot_id": "synthetic-bot",
+        "local_mutation_receipt_id": "synthetic-mutation",
+        "verification_attestation_ref": "synthetic-attestation",
+        "source_case_version": 4,
+        "authority_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "state": "SEALED",
+        "reservation_ref": "synthetic-reservation",
+        "seal_ref": "synthetic-seal",
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "publication_ref": null
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "2 was expected"
+      ]
+    },
+    {
+      "case": "SEALED phase requires exact reservation and seal",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody-preparation-continuation.schema.json#/$defs/PreparePhase",
+      "fixture": {
+        "record_type": "PreparePhase",
+        "phase_ref": "synthetic-phase",
+        "prepare_ref": "synthetic-prepare",
+        "version": 3,
+        "kind": "VERIFIED_RESEAL",
+        "credential_id": "synthetic-credential",
+        "credential_version": 2,
+        "payload_id": "synthetic-credential-v2",
+        "bot_id": "synthetic-bot",
+        "local_mutation_receipt_id": "synthetic-mutation",
+        "verification_attestation_ref": "synthetic-attestation",
+        "source_case_version": 4,
+        "authority_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "state": "SEALED",
+        "reservation_ref": null,
+        "seal_ref": null,
+        "issued_at": "2026-11-28T12:00:00Z",
+        "expires_at": "2026-11-28T12:02:00Z",
+        "publication_ref": null
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "None is not of type 'string'",
+        "None is not of type 'string'"
+      ]
+    },
+    {
+      "case": "pending has persisted parent and no attestation or phase",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody_intake.entity.schema.json",
+      "fixture": {
+        "id": "intake1",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": null,
+        "verified_bot_id": null,
+        "lease_owner": "validator1",
+        "lease_until": "2026-11-28T20:00:30Z",
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFYING",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": null,
+        "verified_phase_ref": null
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "getMe body persisted before immutable append",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody_intake.entity.schema.json",
+      "fixture": {
+        "id": "intake1",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": null,
+        "verified_bot_id": null,
+        "lease_owner": "validator1",
+        "lease_until": "2026-11-28T20:00:30Z",
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFYING",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": null
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "verified retains exact parent body and phase",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/custody_intake.entity.schema.json",
+      "fixture": {
+        "id": "intake1",
+        "version": 5,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:10Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": "custody1",
+        "verified_bot_id": "bot1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFIED",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": "phase1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "getMe denied until real T0 receipt confirmation",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "prepare_ref": "prepare1",
+        "committed_admission_receipt": "admission1",
+        "external_parent_state": "SEALED"
+      }
+    },
+    {
+      "case": "lost T0 confirmation reuses known parent and real receipt",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": "PUBLISHED",
+      "actual": "PUBLISHED",
+      "witness": {
+        "request": {
+          "target_kind": "T0_PARENT",
+          "preparation_ref": "prepare1",
+          "publication_ref": "admission1"
+        },
+        "new_proof_consumptions": 0,
+        "SQL_lock_across_external_call": false
+      }
+    },
+    {
+      "case": "lost immutable append acknowledgment replays exact persisted body",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": "EXACT_REPLAY",
+      "actual": "EXACT_REPLAY",
+      "witness": {
+        "stored_signed_body": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "no_regenerated_attestation": true
+      }
+    },
+    {
+      "case": "same attestation ref changed body conflicts",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": "IDEMPOTENCY_CONFLICT",
+      "actual": "IDEMPOTENCY_CONFLICT",
+      "witness": {
+        "changed_body": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "changed-bot",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        }
+      }
+    },
+    {
+      "case": "lost verified-admit result returns same one phase",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": "phase1",
+      "actual": "phase1",
+      "witness": {
+        "persisted_parent": "prepare1",
+        "persisted_attestation_ref": "attestation1",
+        "returned_phase_ref": "phase1",
+        "save_before_ReserveNonce": true,
+        "credential_version": 2
+      }
+    },
+    {
+      "case": "unknown seal quarantines without new payload or version3",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": [
+        "QUARANTINED",
+        2,
+        0
+      ],
+      "actual": [
+        "QUARANTINED",
+        2,
+        0
+      ],
+      "witness": {
+        "phase_ref": "synthetic-phase",
+        "burned_reservation": "synthetic-reservation",
+        "new_allocations_after_ambiguity": 0,
+        "automatic_rotation": false
+      }
+    },
+    {
+      "case": "lost T1 confirmation reads same SQL custody receipt",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": "custody1",
+      "actual": "custody1",
+      "witness": {
+        "verified_phase_ref": "phase1",
+        "known_parent": "prepare1",
+        "T1_committed_receipt": "custody1",
+        "subsequent_action": "T1_VERIFIED_PHASE confirm after SQL or authorized status read",
+        "new_proof_consumptions": 0,
+        "new_local_publications": 0
+      }
+    },
+    {
+      "case": "SQL VERIFIED before external confirm",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/result",
+      "fixture": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "request1",
+          "intake_version": 3,
+          "custody_receipt_id": "custody1",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot1",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "EXTERNAL_CONFIRMATION_PENDING"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "phase PUBLISHED permits receipt",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/result",
+      "fixture": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "request1",
+          "intake_version": 3,
+          "custody_receipt_id": "custody1",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot1",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": true,
+          "readiness": "READY"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "VERIFIED cannot project initial pending",
+      "kind": "FULL_TYPED_RECORD_SCHEMA",
+      "schema": "schemas/CR-01.custody.status.v1.schema.json#/$defs/result",
+      "fixture": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "intake_request_id": "request1",
+          "intake_version": 3,
+          "custody_receipt_id": "custody1",
+          "receipt_version": 1,
+          "receipt_state": "ISSUED",
+          "state": "VERIFIED",
+          "bot_identity": {
+            "bot_id": "bot1",
+            "username": null
+          },
+          "credential_version": 2,
+          "expires_at": "2026-11-28T20:05:00Z",
+          "receipt_usable": false,
+          "readiness": "PENDING_VALIDATION"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "'PENDING_VALIDATION' is not one of ['READY', 'EXTERNAL_CONFIRMATION_PENDING']"
+      ]
+    },
+    {
+      "case": "existing SQL receipt alone cannot make usable before phase confirm",
+      "kind": "FINITE_DOCUMENTARY_PHASE_INTERLEAVING_NOT_RUNTIME",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "local_state": "VERIFIED",
+        "receipt_state": "ISSUED",
+        "external_phase_state": "SEALED",
+        "receipt_usable": false,
+        "readiness": "EXTERNAL_CONFIRMATION_PENDING"
+      }
+    },
+    {
+      "case": "ST-249 event rejects signed body",
+      "kind": "FULL_CLOSED_EVENT_SCHEMA",
+      "fixture": {
+        "event_id": "x",
+        "event_type": "CustodyAttestationPersisted.v1",
+        "schema_version": 1,
+        "aggregate_id": "intake1",
+        "aggregate_version": 3,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "intake1",
+          "previous_state": "VERIFYING",
+          "state": "VERIFYING",
+          "reason_code": "x",
+          "prepare_ref": "prepare1",
+          "attestation_ref": "attestation1",
+          "verification_attestation": {
+            "attestation_ref": "attestation1",
+            "version": 1,
+            "producer": "MOD03_GETME_VERIFIER",
+            "prepare_ref": "prepare1",
+            "credential_id": "credential1",
+            "credential_version": 1,
+            "payload_id": "credential1-v1",
+            "external_reservation_ref": "ledger1",
+            "local_mutation_receipt_id": "admission1",
+            "verified_bot_id": "bot1",
+            "context": {
+              "tenant_id": "tenant1",
+              "actor_id": "actor1",
+              "audience": "bot-audience",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "control_evidence_id": "synthetic-control_evidence_id",
+              "control_evidence_revision": 1,
+              "service_policy_revision": 1,
+              "service_assertion_ref": "synthetic-service_assertion_ref"
+            },
+            "issued_at": "2026-11-28T20:00:05Z",
+            "expires_at": "2026-11-28T20:01:05Z",
+            "signature": {
+              "issuer_id": "synthetic-issuer_id",
+              "key_id": "synthetic-key_id",
+              "key_version": 1,
+              "algorithm": "Ed25519",
+              "signed_at": "2026-11-28T20:00:05Z",
+              "valid_until": "2026-11-28T20:01:05Z",
+              "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          }
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('verification_attestation' was unexpected)"
+      ]
+    },
+    {
+      "case": "ST-250 event rejects signed body",
+      "kind": "FULL_CLOSED_EVENT_SCHEMA",
+      "fixture": {
+        "event_id": "x",
+        "event_type": "CustodyVerifiedPhasePersisted.v1",
+        "schema_version": 1,
+        "aggregate_id": "intake1",
+        "aggregate_version": 4,
+        "tenant_id": "tenant1",
+        "resource_id": "resource1",
+        "correlation_id": "x",
+        "causation_id": null,
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
+        "payload": {
+          "aggregate_id": "intake1",
+          "previous_state": "VERIFYING",
+          "state": "VERIFYING",
+          "reason_code": "x",
+          "prepare_ref": "prepare1",
+          "phase_ref": "phase1",
+          "verification_attestation": {
+            "attestation_ref": "attestation1",
+            "version": 1,
+            "producer": "MOD03_GETME_VERIFIER",
+            "prepare_ref": "prepare1",
+            "credential_id": "credential1",
+            "credential_version": 1,
+            "payload_id": "credential1-v1",
+            "external_reservation_ref": "ledger1",
+            "local_mutation_receipt_id": "admission1",
+            "verified_bot_id": "bot1",
+            "context": {
+              "tenant_id": "tenant1",
+              "actor_id": "actor1",
+              "audience": "bot-audience",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "control_evidence_id": "synthetic-control_evidence_id",
+              "control_evidence_revision": 1,
+              "service_policy_revision": 1,
+              "service_assertion_ref": "synthetic-service_assertion_ref"
+            },
+            "issued_at": "2026-11-28T20:00:05Z",
+            "expires_at": "2026-11-28T20:01:05Z",
+            "signature": {
+              "issuer_id": "synthetic-issuer_id",
+              "key_id": "synthetic-key_id",
+              "key_version": 1,
+              "algorithm": "Ed25519",
+              "signed_at": "2026-11-28T20:00:05Z",
+              "valid_until": "2026-11-28T20:01:05Z",
+              "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          }
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('verification_attestation' was unexpected)"
+      ]
+    }
+  ],
+  "summary": {
+    "cases": 25,
+    "pass": 25,
+    "fail": 0
+  },
+  "limitations": "No operational service, signer, provider, SQL CAS, nonce allocation, distributed atomicity or product handler was executed. Model exact-body digest is a fixture replay comparison, not a cryptographic signature check."
+}

@@ -38,7 +38,8 @@
                   "SOURCE",
                   "PROJECTION",
                   "JOBS",
-                  "CACHE"
+                  "CACHE",
+                  "RESTORE"
                 ]
               },
               "store_id": {

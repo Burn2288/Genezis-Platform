@@ -10,8 +10,14 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "validated newly created resource.id whose community_id matches this community",
-          "published entry policy aggregate id selected in same tenant",
-          "locked entry policy.version"
+          "entry_policy.id from same-transaction validated PUBLISHED entry_policy row",
+          "entry_policy.version locked in same transaction",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name in project/Community initialization UOW;settings.update COMMUNITY_HOME writes description only and leaves name unchanged;no current Community rename route",
+          "ST-167: internal.community.create.v1 ABSENT -> ACTIVE; ST-168: internal.community.disable.v1 ACTIVE -> DISABLED",
+          "newly published same-tenant initial_space_policy.id",
+          "published immutable initial_space_policy.version",
+          "validated protected settings.update owner Community display text max2000 scalars"
         ]
       },
       "writes": [
@@ -76,14 +82,14 @@
           "schema_pointer": "schemas/community.entity.schema.json#/properties/name",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field community.name per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name in project/Community initialization UOW;settings.update COMMUNITY_HOME writes description only and leaves name unchanged;no current Community rename route"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/community.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-167: internal.community.create.v1 ABSENT -> ACTIVE; ST-168: internal.community.disable.v1 ACTIVE -> DISABLED"
         },
         {
           "field": "initial_space_policy_id",
@@ -172,7 +178,10 @@
         "source_records": [
           "authorized same-tenant Community.id",
           "validated resource-type discriminator from verified Telegram getChat.type or APP_SECTION declaration",
-          "lossless signed decimal getChat.id from trusted adapter"
+          "lossless signed decimal getChat.id from trusted adapter",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE",
+          "validated resource.update input.name within owner resource capability"
         ]
       },
       "writes": [
@@ -237,7 +246,7 @@
           "schema_pointer": "schemas/resource.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE"
         },
         {
           "field": "name",
@@ -301,7 +310,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "allowlisted administrator rights from fresh trusted getChatMember bot response",
-          "server receipt UTC for that response"
+          "server receipt UTC for that response",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked authorized BotBinding.id resolved from stage/activate coordinator;provider bot verified by custody receipt",
+          "locked Resource.id from same tenant and verified chat-control relation"
         ]
       },
       "writes": [
@@ -359,14 +371,14 @@
           "schema_pointer": "schemas/binding_resource.entity.schema.json#/properties/binding_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-01.binding.activate.v1#/$defs/request/properties/input/properties/binding_id;CR-01.binding.rotate.v1#/$defs/request/properties/input/properties/binding_id;CR-01.binding.transfer.v1#/$defs/request/properties/input/properties/binding_id;CR-01.binding.disconnect.v1#/$defs/request/properties/input/properties/binding_id"
+          "assignment": "locked authorized BotBinding.id resolved from stage/activate coordinator;provider bot verified by custody receipt"
         },
         {
           "field": "resource_id",
           "schema_pointer": "schemas/binding_resource.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-01.binding.stage.v1#/$defs/request/properties/input/properties/resource_id;CR-01.resource.update.v1#/$defs/request/properties/input/properties/resource_id"
+          "assignment": "locked Resource.id from same tenant and verified chat-control relation"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -427,7 +439,8 @@
           "constant TELEGRAM for validated adapter",
           "server selected active BotBinding.provider_bot_id",
           "cryptographically verified initData.user.id converted losslessly",
-          "server verification completion UTC"
+          "server verification completion UTC",
+          "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         ]
       },
       "writes": [
@@ -499,7 +512,7 @@
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -561,7 +574,10 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "Identity port verified identity for current audience and permitted linking policy"
+          "Identity port verified identity for current audience and permitted linking policy",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "ST-151: internal.tenant_subject.establish.v1 ABSENT -> ACTIVE; ST-152: internal.tenant_subject.revoke.v1 ACTIVE -> REVOKED"
         ]
       },
       "writes": [
@@ -612,14 +628,14 @@
           "schema_pointer": "schemas/tenant_subject.entity.schema.json#/properties/subject_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/tenant_subject.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-151: internal.tenant_subject.establish.v1 ABSENT -> ACTIVE; ST-152: internal.tenant_subject.revoke.v1 ACTIVE -> REVOKED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -683,9 +699,11 @@
         "source_records": [
           "verified addressed local subject lookup",
           "current effective delegating CapabilityGrant.id",
-          "intersection of requested actions and issuer delegable scope",
+          "closedarray of validated delegated entries{action,resource_id nullable,expires_at nullable};intersect current issuergrantscope and freeze issued scope;accept rechecks parent/current epochs then copies each exact entry to grant",
           "SHA256 of CSPRNG single-use token",
-          "server now plus approved invitation TTL bounded by issuer expiry"
+          "min(issuecommitUTC+900seconds,issuer CapabilityGrant.expires_at whenfinite);immutableinvitationdeadline,read/replayneverextends",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-194: CR-12.capability.invite.v1 ABSENT -> INVITED; ST-195: CR-12.capability.accept.v1 INVITED -> ACCEPTED; ST-196: CR-12.capability.revoke.v1 INVITED -> REVOKED; ST-197: internal.team_invitation.expire.v1 INVITED -> EXPIRED"
         ]
       },
       "writes": [
@@ -708,7 +726,7 @@
           "schema_pointer": "schemas/team_invitation.entity.schema.json#/properties/capabilities",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "intersection of requested actions and issuer delegable scope"
+          "assignment": "closedarray of validated delegated entries{action,resource_id nullable,expires_at nullable};intersect current issuergrantscope and freeze issued scope;accept rechecks parent/current epochs then copies each exact entry to grant"
         },
         {
           "field": "token_digest",
@@ -722,7 +740,7 @@
           "schema_pointer": "schemas/team_invitation.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "server now plus approved invitation TTL bounded by issuer expiry"
+          "assignment": "min(issuecommitUTC+900seconds,issuer CapabilityGrant.expires_at whenfinite);immutableinvitationdeadline,read/replayneverextends"
         },
         {
           "field": "id",
@@ -764,7 +782,7 @@
           "schema_pointer": "schemas/team_invitation.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-194: CR-12.capability.invite.v1 ABSENT -> INVITED; ST-195: CR-12.capability.accept.v1 INVITED -> ACCEPTED; ST-196: CR-12.capability.revoke.v1 INVITED -> REVOKED; ST-197: internal.team_invitation.expire.v1 INVITED -> EXPIRED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -829,7 +847,11 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "authenticated independent approver subject from current session"
+          "authenticated independent approver subject from current session",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table",
+          "min(approvalissuecommitUTC+900seconds,matched persisted AuthChallenge.expires_at);approval target snapshot resolved by challenge.intent_id;no undeclared intentdeadline",
+          "ST-070: CR-14.assurance.approve.v1 PENDING -> APPROVED|DECLINED; ST-071: CR-14.assurance.approval.revoke.v1 PENDING|APPROVED -> REVOKED; ST-186: internal.approval.expired.v1 PENDING|APPROVED -> EXPIRED"
         ]
       },
       "writes": [
@@ -880,24 +902,24 @@
           "schema_pointer": "schemas/approval.entity.schema.json#/properties/intent_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.approve.v1#/$defs/request/properties/input/properties/intent_id;CR-14.assurance.browser.start.v1#/$defs/request/properties/input/properties/intent_id"
+          "assignment": "locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/approval.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field approval.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "min(approvalissuecommitUTC+900seconds,matched persisted AuthChallenge.expires_at);approval target snapshot resolved by challenge.intent_id;no undeclared intentdeadline"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/approval.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-070: CR-14.assurance.approve.v1 PENDING -> APPROVED|DECLINED; ST-071: CR-14.assurance.approval.revoke.v1 PENDING|APPROVED -> REVOKED; ST-186: internal.approval.expired.v1 PENDING|APPROVED -> EXPIRED"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Pendingapproval issuer is CR14evaluate protected-action coordinator resolving persisted AuthChallenge.intent_id+scope snapshot;approve acts on existing approval_id. OPcase/JITapproval uses its explicit storedcase/JIT scopedrequest producer,never fictitious general Intent row.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -958,7 +980,12 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "separate OP authentication context identity"
+          "separate OP authentication context identity",
+          "verified trusted context tenant after exact owner-port scope check",
+          "validated CR-14.assurance.jit.request.v1#/$defs/request/properties/input/properties/purpose text<=2048 then current approved OP case policy validates purpose;no claim of wireenum",
+          "intersection of approved case action/resource scope and current OP/JIT policy;never raw requested scope",
+          "min(case issueUTC+1800seconds,independent approval expiry);case closure revokes immediately",
+          "ST-169: internal.operator_case.create.v1 ABSENT -> OPEN; ST-170: internal.operator_case.close.v1 OPEN -> CLOSED"
         ]
       },
       "writes": [
@@ -1009,28 +1036,28 @@
           "schema_pointer": "schemas/operator_case.entity.schema.json#/properties/purpose",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.evaluate.v1#/$defs/request/properties/input/properties/purpose;CR-14.assurance.jit.request.v1#/$defs/request/properties/input/properties/purpose"
+          "assignment": "validated CR-14.assurance.jit.request.v1#/$defs/request/properties/input/properties/purpose text<=2048 then current approved OP case policy validates purpose;no claim of wireenum"
         },
         {
           "field": "scope",
           "schema_pointer": "schemas/operator_case.entity.schema.json#/properties/scope",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field operator_case.scope per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "intersection of approved case action/resource scope and current OP/JIT policy;never raw requested scope"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/operator_case.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field operator_case.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "min(case issueUTC+1800seconds,independent approval expiry);case closure revokes immediately"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/operator_case.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-169: internal.operator_case.create.v1 ABSENT -> OPEN; ST-170: internal.operator_case.close.v1 OPEN -> CLOSED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -1093,7 +1120,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "current verified tenant subject",
-          "previous episode generation plus one under membership row lock"
+          "previous episode generation plus one under membership row lock",
+          "verified trusted context tenant after exact owner-port scope check",
+          "onboarding target Resource.community_id resolved under current binding and same-tenant Community",
+          "ST-153: internal.membership.begin.v1 ABSENT -> PENDING; ST-154: internal.membership.activate.v1 PENDING -> ACTIVE; ST-155: internal.membership.leave.v1 PENDING|ACTIVE -> LEFT; ST-156: internal.membership.revoke.v1 PENDING|ACTIVE|LEFT -> REVOKED"
         ]
       },
       "writes": [
@@ -1151,14 +1181,14 @@
           "schema_pointer": "schemas/community_membership.entity.schema.json#/properties/community_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-03.interests.update.v1#/$defs/request/properties/input/properties/community_id"
+          "assignment": "onboarding target Resource.community_id resolved under current binding and same-tenant Community"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/community_membership.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-153: internal.membership.begin.v1 ABSENT -> PENDING; ST-154: internal.membership.activate.v1 PENDING -> ACTIVE; ST-155: internal.membership.leave.v1 PENDING|ACTIVE -> LEFT; ST-156: internal.membership.revoke.v1 PENDING|ACTIVE|LEFT -> REVOKED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -1223,7 +1253,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "closed canonical form schema validated by form compiler",
-          "current purpose/notice revision accepted for publication"
+          "current purpose/notice revision accepted for publication",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked same-tenant Community.id selected by authorized form configuration command",
+          "ST-125: CR-04.form.draft.save.v1 ABSENT -> DRAFT; ST-224: CR-04.form.draft.save.v1 DRAFT -> DRAFT"
         ]
       },
       "writes": [
@@ -1281,14 +1314,14 @@
           "schema_pointer": "schemas/form_version.entity.schema.json#/properties/community_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-04.onboarding.start.v1#/$defs/request/properties/input/properties/community_id;CR-04.onboarding.resume.v1#/$defs/request/properties/input/properties/community_id;CR-04.form.publish.v1#/$defs/request/properties/input/properties/community_id;CR-04.form.draft.save.v1#/$defs/request/properties/input/properties/community_id"
+          "assignment": "locked same-tenant Community.id selected by authorized form configuration command"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/form_version.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-125: CR-04.form.draft.save.v1 ABSENT -> DRAFT; ST-224: CR-04.form.draft.save.v1 DRAFT -> DRAFT"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -1347,7 +1380,10 @@
           "optional invite link reported by verified Telegram update",
           "server-resolved active campaign alias for target community",
           "enum OBSERVED when trusted route exists otherwise SELF_REPORTED or UNKNOWN with separate conflict marker",
-          "trusted source observation UTC or explicit server receive UTC with provenance"
+          "trusted source observation UTC or explicit server receive UTC with provenance",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked subject-owned OnboardingSubmission.id from source.submit target after membership episode validation",
+          "Validated client data copied only through scoped owning operation; exact matches=NO_TYPED_INPUT_MATCH"
         ]
       },
       "writes": [
@@ -1419,7 +1455,7 @@
           "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/submission_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-05.source.submit.v1#/$defs/request/properties/input/properties/submission_id"
+          "assignment": "locked subject-owned OnboardingSubmission.id from source.submit target after membership episode validation"
         },
         {
           "field": "self_report",
@@ -1494,7 +1530,9 @@
           "verified bot audience plus update.update_id",
           "provider event date converted UTC",
           "COMPLETE_EVENT or POINT_LOOKUP or GAP according to trusted adapter evidence",
-          "PRESENT or ABSENT from explicit member status otherwise UNKNOWN"
+          "PRESENT or ABSENT from explicit member status otherwise UNKNOWN",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         ]
       },
       "writes": [
@@ -1580,7 +1618,7 @@
           "schema_pointer": "schemas/membership_observation.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
@@ -1646,7 +1684,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "current authenticated local subject or authorized scoped staff",
-          "PUBLIC_TO_REQUESTER or STAFF_ONLY according to message command and actor capability"
+          "PUBLIC_TO_REQUESTER or STAFF_ONLY according to message command and actor capability",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked scoped Ticket.id selected by reply action,visible to actor and exact message visibility capability",
+          "Validated client data copied only through scoped owning operation; exact matches=CR-11.ticket.create.v1#/$defs/request/properties/input/properties/body;CR-11.ticket.reply.v1#/$defs/request/properties/input/properties/body;CR-11.ticket.reopen.v1#/$defs/request/properties/input/properties/body"
         ]
       },
       "writes": [
@@ -1704,7 +1745,7 @@
           "schema_pointer": "schemas/ticket_message.entity.schema.json#/properties/ticket_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-11.ticket.assign.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.reply.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.close.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.reopen.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.start_review.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.resolve.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.escalate.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.ticket.link_diagnostic.v1#/$defs/request/properties/input/properties/ticket_id;CR-11.appeal.review.v1#/$defs/request/properties/input/properties/ticket_id"
+          "assignment": "locked scoped Ticket.id selected by reply action,visible to actor and exact message visibility capability"
         },
         {
           "field": "body",
@@ -1777,7 +1818,11 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "exact bot audience and update.update_id",
-          "validated supported update DTO with prohibited secret fields removed"
+          "validated supported update DTO with prohibited secret fields removed",
+          "verified trusted context tenant after exact owner-port scope check",
+          "current BotBinding.id selected by authenticated webhook/poll ingress bot identity;never update payload selector",
+          "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "ST-080: internal.inbox.receive.v1 ABSENT -> RECEIVED; ST-081: internal.inbox.apply.v1 RECEIVED -> APPLIED; ST-082: internal.inbox.quarantine.v1 RECEIVED -> QUARANTINED"
         ]
       },
       "writes": [
@@ -1835,21 +1880,21 @@
           "schema_pointer": "schemas/inbox.entity.schema.json#/properties/binding_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-01.binding.activate.v1#/$defs/request/properties/input/properties/binding_id;CR-01.binding.rotate.v1#/$defs/request/properties/input/properties/binding_id;CR-01.binding.transfer.v1#/$defs/request/properties/input/properties/binding_id;CR-01.binding.disconnect.v1#/$defs/request/properties/input/properties/binding_id"
+          "assignment": "current BotBinding.id selected by authenticated webhook/poll ingress bot identity;never update payload selector"
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/inbox.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/inbox.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-080: internal.inbox.receive.v1 ABSENT -> RECEIVED; ST-081: internal.inbox.apply.v1 RECEIVED -> APPLIED; ST-082: internal.inbox.quarantine.v1 RECEIVED -> QUARANTINED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -1955,9 +2000,17 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "verified command context actor",
-          "canonical target kind plus resolved target id",
+          "canonical resolved typed target identity;NULL for absentcreate,empty forbidden,semanticuniqueNULLsafe",
           "validated opaque request idempotency_key",
-          "SHA256 of canonical command version selectors expected_version and input excluding request_id"
+          "ordinarylane SHA256 canonical validated nonsecret semanticinput+selectors+expectedversion/childversion excludingrequestid;SECRET_INTAKE hashes nonsecretmetadata only and privatecustody keyedMAC checked BEFOREgenericreplay;rawtoken excluded,changedtoken samekey givesIDEMPOTENCY_CONFLICT viaMACguard",
+          "verified trusted context tenant after exact owner-port scope check",
+          "trusted_context.command_id from actual selected Registry descriptor for direct child,not CR17 input",
+          "exact validated child result serialized after aggregate/event/outbox commit preparation in same transaction;secret/rawsource fields excluded;delivery rechecks visibility",
+          "first admission created_at+604800seconds;do not extend by read/replay;retain longer while unresolved effect/backup/privacy receipt reference requires",
+          "ST-182: internal.idempotency.commit.v1 ABSENT -> COMMITTED",
+          "trusted verified command AuthorityScope.kind",
+          "trusted GLOBAL_OWNER owner_subject_id elseNULL",
+          "trusted Registry selected descriptor.contract_version for directchild"
         ]
       },
       "writes": [
@@ -1972,8 +2025,8 @@
           "field": "target_key",
           "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/target_key",
           "sql_type": "text",
-          "nullable": false,
-          "assignment": "canonical target kind plus resolved target id"
+          "nullable": true,
+          "assignment": "canonical resolved typed target identity;NULL for absentcreate,empty forbidden,semanticuniqueNULLsafe"
         },
         {
           "field": "client_key",
@@ -1987,7 +2040,7 @@
           "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/payload_digest",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "SHA256 of canonical command version selectors expected_version and input excluding request_id"
+          "assignment": "ordinarylane SHA256 canonical validated nonsecret semanticinput+selectors+expectedversion/childversion excludingrequestid;SECRET_INTAKE hashes nonsecretmetadata only and privatecustody keyedMAC checked BEFOREgenericreplay;rawtoken excluded,changedtoken samekey givesIDEMPOTENCY_CONFLICT viaMACguard"
         },
         {
           "field": "id",
@@ -2029,28 +2082,49 @@
           "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/command_id",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-17.registry.dispatch.v1#/$defs/request/properties/input/properties/command_id"
+          "assignment": "trusted_context.command_id from actual selected Registry descriptor for direct child,not CR17 input"
         },
         {
           "field": "result",
           "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/result",
           "sql_type": "jsonb",
           "nullable": true,
-          "assignment": "Authoritative server field idempotency_record.result per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "exact validated child result serialized after aggregate/event/outbox commit preparation in same transaction;secret/rawsource fields excluded;delivery rechecks visibility"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field idempotency_record.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "first admission created_at+604800seconds;do not extend by read/replay;retain longer while unresolved effect/backup/privacy receipt reference requires"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-182: internal.idempotency.commit.v1 ABSENT -> COMMITTED"
+        },
+        {
+          "field": "scope_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/scope_kind",
+          "assignment": "trusted verified command AuthorityScope.kind"
+        },
+        {
+          "field": "global_owner_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/global_owner_id",
+          "assignment": "trusted GLOBAL_OWNER owner_subject_id elseNULL"
+        },
+        {
+          "field": "contract_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/idempotency_record.entity.schema.json#/properties/contract_version",
+          "assignment": "trusted Registry selected descriptor.contract_version for directchild"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -2144,11 +2218,16 @@
         "source_records": [
           "accepted command trusted actor",
           "accepted immutable intent record id",
-          "Registry exact accepted child command id",
+          "trusted admitted Registry descriptor childcommand_id,never clientdispatchpayload",
           "committed aggregate decision version",
           "validated same-intent proof id if required otherwise NULL",
           "verified causal root id or independent trusted root creation",
-          "minimum of policy operation deadline and applicable proof approval JIT deadlines"
+          "minimum of policy operation deadline and applicable proof approval JIT deadlines",
+          "verified trusted context tenant after exact owner-port scope check",
+          "typed authorized effect plan target Resource.id locked in same tenant,verified bot-binding association",
+          "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "safe enumerated adapter/authorization/state transition reason from exact Operation outcome,never raw provider exception or secret",
+          "ST-043: internal.operation.queued.v1 ABSENT -> QUEUED; ST-044: internal.operation.running.v1 QUEUED -> RUNNING; ST-045: internal.operation.expired.v1 QUEUED -> EXPIRED; ST-046: CR-10.operation.cancel.v1 QUEUED -> CANCELLED; ST-047: internal.operation.confirmed.v1 RUNNING -> CONFIRMED; ST-048: internal.operation.failed.v1 RUNNING -> FAILED; ST-049: internal.operation.unknown.v1 RUNNING -> UNKNOWN; ST-050: internal.operation.queued.v1 RUNNING -> QUEUED; ST-051: CR-10.operation.reconcile.v1 UNKNOWN -> CONFIRMED; ST-052: CR-10.operation.reconcile.v1 UNKNOWN -> FAILED; ST-191: internal.operation.superseded.v1 QUEUED -> SUPERSEDED"
         ]
       },
       "writes": [
@@ -2171,7 +2250,7 @@
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/command_id",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Registry exact accepted child command id"
+          "assignment": "trusted admitted Registry descriptor childcommand_id,never clientdispatchpayload"
         },
         {
           "field": "decision_version",
@@ -2241,28 +2320,28 @@
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected operation.resource_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "typed authorized effect plan target Resource.id locked in same tenant,verified bot-binding association"
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "reason_code",
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/reason_code",
           "sql_type": "text",
           "nullable": true,
-          "assignment": "Authoritative server field operation.reason_code per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "safe enumerated adapter/authorization/state transition reason from exact Operation outcome,never raw provider exception or secret"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-043: internal.operation.queued.v1 ABSENT -> QUEUED; ST-044: internal.operation.running.v1 QUEUED -> RUNNING; ST-045: internal.operation.expired.v1 QUEUED -> EXPIRED; ST-046: CR-10.operation.cancel.v1 QUEUED -> CANCELLED; ST-047: internal.operation.confirmed.v1 RUNNING -> CONFIRMED; ST-048: internal.operation.failed.v1 RUNNING -> FAILED; ST-049: internal.operation.unknown.v1 RUNNING -> UNKNOWN; ST-050: internal.operation.queued.v1 RUNNING -> QUEUED; ST-051: CR-10.operation.reconcile.v1 UNKNOWN -> CONFIRMED; ST-052: CR-10.operation.reconcile.v1 UNKNOWN -> FAILED; ST-191: internal.operation.superseded.v1 QUEUED -> SUPERSEDED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -2343,7 +2422,10 @@
           "canonical tenant decision generation effect type target tuple",
           "authenticated worker instance id",
           "server now plus configured lease duration",
-          "previous token plus one under lease CAS"
+          "previous token plus one under lease CAS",
+          "verified trusted context tenant after exact owner-port scope check",
+          "same local transaction Operation.id generated from authorized effect intent",
+          "ST-083: internal.outbox.lease.v1 QUEUED -> LEASED; ST-084: internal.outbox.close.v1 LEASED -> CLOSED"
         ]
       },
       "writes": [
@@ -2429,14 +2511,14 @@
           "schema_pointer": "schemas/outbox.entity.schema.json#/properties/operation_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-10.operation.cancel.v1#/$defs/request/properties/input/properties/operation_id;CR-10.operation.reconcile.v1#/$defs/request/properties/input/properties/operation_id;CR-11.ticket.link_diagnostic.v1#/$defs/request/properties/input/properties/operation_id"
+          "assignment": "same local transaction Operation.id generated from authorized effect intent"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/outbox.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-083: internal.outbox.lease.v1 QUEUED -> LEASED; ST-084: internal.outbox.close.v1 LEASED -> CLOSED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -2543,7 +2625,10 @@
           "current acquired outbox token",
           "server UTC immediately before possible send",
           "server UTC when known attempt outcome persisted",
-          "classified adapter response ACCEPTED REJECTED RETRYABLE_UNSENT or AMBIGUOUS"
+          "classified adapter response ACCEPTED REJECTED RETRYABLE_UNSENT or AMBIGUOUS",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked leased outbox.operation_id matched current Operation and fence before attempt start",
+          "ST-160: internal.attempt.prepare.v1 ABSENT -> PREPARED; ST-161: internal.attempt.send_start.v1 PREPARED -> SEND_STARTED; ST-162: internal.attempt.result.v1 SEND_STARTED -> ACK_SUCCESS; ST-163: internal.attempt.result.v1 SEND_STARTED -> DEFINITIVE_REFUSAL; ST-164: internal.attempt.result.v1 SEND_STARTED -> AMBIGUOUS"
         ]
       },
       "writes": [
@@ -2622,14 +2707,14 @@
           "schema_pointer": "schemas/operation_attempt.entity.schema.json#/properties/operation_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-10.operation.cancel.v1#/$defs/request/properties/input/properties/operation_id;CR-10.operation.reconcile.v1#/$defs/request/properties/input/properties/operation_id"
+          "assignment": "locked leased outbox.operation_id matched current Operation and fence before attempt start"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/operation_attempt.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-160: internal.attempt.prepare.v1 ABSENT -> PREPARED; ST-161: internal.attempt.send_start.v1 PREPARED -> SEND_STARTED; ST-162: internal.attempt.result.v1 SEND_STARTED -> ACK_SUCCESS; ST-163: internal.attempt.result.v1 SEND_STARTED -> DEFINITIVE_REFUSAL; ST-164: internal.attempt.result.v1 SEND_STARTED -> AMBIGUOUS"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -2705,7 +2790,14 @@
           "verified independent ingress id and source or inherited signed internal root",
           "active evaluator profile causal depth limit",
           "active evaluator profile shared root intent cap",
-          "old reserved count plus complete successful plan action count under root CAS"
+          "old reserved count plus complete successful plan action count under root CAS",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-085: internal.causal_root.allocate.v1 ABSENT -> OPEN; ST-086: internal.causal_root.reserve.v1 OPEN -> OPEN; ST-087: internal.causal_root.close.v1 OPEN -> CLOSED",
+          "active bounded evaluator profile compute budget",
+          "old counter plus evaluation_reservation.compute_units in same charge commit",
+          "validated causal_root transition input.expires_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "active bounded evaluator profile descendant event quota",
+          "old counter plus evaluation_reservation.event_units in same charge commit"
         ]
       },
       "writes": [
@@ -2777,7 +2869,7 @@
           "schema_pointer": "schemas/causal_root.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-085: internal.causal_root.allocate.v1 ABSENT -> OPEN; ST-086: internal.causal_root.reserve.v1 OPEN -> OPEN; ST-087: internal.causal_root.close.v1 OPEN -> CLOSED"
         },
         {
           "field": "max_compute_units",
@@ -2874,7 +2966,9 @@
           "allowlisted audit event for actual transition",
           "changed aggregate.id",
           "committed changed aggregate.version",
-          "closed redacted reason and policy version DTO without payload secrets"
+          "closed redacted reason and policy version DTO without payload secrets",
+          "verified trusted context tenant after exact owner-port scope check",
+          "trusted ingress correlation id validated bounded opaque;server allocates one if absent and propagates unchanged to child events/operations"
         ]
       },
       "writes": [
@@ -2953,7 +3047,7 @@
           "schema_pointer": "schemas/audit_event.entity.schema.json#/properties/correlation_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected audit_event.correlation_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "trusted ingress correlation id validated bounded opaque;server allocates one if absent and propagates unchanged to child events/operations"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
@@ -3016,7 +3110,13 @@
           "authorized resolved target id",
           "validated CORRECT DELETE WITHDRAW or REVOKE intent",
           "committed privacy revision",
-          "server UTC at admission commit"
+          "server UTC at admission commit",
+          "sealed exact registered consumer/store/generation/target projection set at admission",
+          "SHA256 canonical required_consumers immutable manifest",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-171: internal.privacy.seal.v1 ABSENT -> SEALED; ST-172: internal.privacy.complete.v1 SEALED -> APPLIED",
+          "verified context tagged scope discriminator TENANT or GLOBAL_OWNER",
+          "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
         ]
       },
       "writes": [
@@ -3109,7 +3209,7 @@
           "schema_pointer": "schemas/privacy_watermark.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-171: internal.privacy.seal.v1 ABSENT -> SEALED; ST-172: internal.privacy.complete.v1 SEALED -> APPLIED"
         },
         {
           "field": "scope_kind",
@@ -3198,7 +3298,8 @@
           "reviewed purpose text from policy decision",
           "approved lifecycle trigger enum",
           "approved duration or PROPOSED candidate value with state PROPOSED",
-          "verified owner/privacy approval record id otherwise NULL"
+          "verified owner/privacy approval record id otherwise NULL",
+          "ST-179: internal.retention.publish.v1 ABSENT -> ACTIVE; ST-180: internal.retention.retire.v1 ACTIVE -> RETIRED"
         ]
       },
       "writes": [
@@ -3270,7 +3371,7 @@
           "schema_pointer": "schemas/retention_policy.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-179: internal.retention.publish.v1 ABSENT -> ACTIVE; ST-180: internal.retention.retire.v1 ACTIVE -> RETIRED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -3335,7 +3436,9 @@
           "authenticated requester subject",
           "intersection of requested export and current purpose-bound capability",
           "protected object-store locator returned by trusted writer",
-          "server completion plus approved artifact TTL"
+          "server completion plus approved artifact TTL",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
         ]
       },
       "writes": [
@@ -3407,7 +3510,7 @@
           "schema_pointer": "schemas/export_job.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -3473,7 +3576,9 @@
         "source_records": [
           "validated owner-selected candidate plan code",
           "locked plan-definition revision",
-          "server UTC committed plan switch"
+          "server UTC committed plan switch",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-177: internal.plan_policy.publish.v1 ABSENT -> ACTIVE; ST-178: internal.plan_policy.retire.v1 ACTIVE -> RETIRED"
         ]
       },
       "writes": [
@@ -3538,7 +3643,7 @@
           "schema_pointer": "schemas/plan.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-177: internal.plan_policy.publish.v1 ABSENT -> ACTIVE; ST-178: internal.plan_policy.retire.v1 ACTIVE -> RETIRED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -3604,7 +3709,9 @@
           "validated grant limit bounded by issuer authority",
           "trusted authorizing subject",
           "PLAN or MANUAL according to authority path",
-          "approved expiry bounded by issuing grant"
+          "approved expiry bounded by issuing grant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-175: internal.entitlement.issue.v1 ABSENT -> ACTIVE; ST-176: internal.entitlement.revoke.v1 ACTIVE -> REVOKED"
         ]
       },
       "writes": [
@@ -3697,7 +3804,7 @@
           "schema_pointer": "schemas/entitlement_grant.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-175: internal.entitlement.issue.v1 ABSENT -> ACTIVE; ST-176: internal.entitlement.revoke.v1 ACTIVE -> REVOKED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -3761,7 +3868,8 @@
           "UTC floor of server admission time to configured window",
           "window_start plus configured duration",
           "prior used plus committed admitted usage minus authorized release",
-          "prior reserved plus atomic reservation minus committed consume or release"
+          "prior reserved plus atomic reservation minus committed consume or release",
+          "verified trusted context tenant after exact owner-port scope check"
         ]
       },
       "writes": [
@@ -3896,7 +4004,9 @@
           "static trusted descriptor command name",
           "static descriptor supported positive contract version",
           "validated immutable module descriptor",
-          "SHA256 canonical descriptor bytes"
+          "SHA256 canonical descriptor bytes",
+          "trusted static module descriptor.module_id validated at Registry build;not dispatch payload",
+          "ST-121: CR-17.registry.register.v1 ABSENT -> ACTIVE"
         ]
       },
       "writes": [
@@ -3961,14 +4071,14 @@
           "schema_pointer": "schemas/command_registration.entity.schema.json#/properties/module_id",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-17.registry.register.v1#/$defs/request/properties/input/properties/module_id"
+          "assignment": "trusted static module descriptor.module_id validated at Registry build;not dispatch payload"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/command_registration.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-121: CR-17.registry.register.v1 ABSENT -> ACTIVE"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -4028,7 +4138,8 @@
           "committed source aggregate.version",
           "accepted input command or event id",
           "verified causal root or NULL for non-causal fact",
-          "closed registered event payload assembled from committed transition"
+          "closed registered event payload assembled from committed transition",
+          "verified trusted context tenant after exact owner-port scope check"
         ]
       },
       "writes": [
@@ -4210,7 +4321,10 @@
           "registered projection handler key",
           "source event aggregate id",
           "source event committed aggregate version",
-          "allowlisted projection fields after current privacy watermark filter"
+          "allowlisted projection fields after current privacy watermark filter",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "ST-096: internal.projection.invalidate.v1 CURRENT -> STALE; ST-097: internal.projection.rebuild.v1 STALE -> CURRENT"
         ]
       },
       "writes": [
@@ -4282,14 +4396,14 @@
           "schema_pointer": "schemas/read_projection.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/read_projection.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-096: internal.projection.invalidate.v1 CURRENT -> STALE; ST-097: internal.projection.rebuild.v1 STALE -> CURRENT"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -4358,7 +4472,10 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "validated owner form/catalog configuration text bounded by interest label schema"
+          "validated owner form/catalog configuration text bounded by interest label schema",
+          "verified trusted context tenant after exact owner-port scope check",
+          "locked authorized Community.id on catalog publication;all interests stay in that Community",
+          "ST-173: internal.interest.publish.v1 ABSENT -> ACTIVE; ST-174: internal.interest.retire.v1 ACTIVE -> RETIRED"
         ]
       },
       "writes": [
@@ -4409,14 +4526,14 @@
           "schema_pointer": "schemas/interest_definition.entity.schema.json#/properties/community_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-03.interests.update.v1#/$defs/request/properties/input/properties/community_id"
+          "assignment": "locked authorized Community.id on catalog publication;all interests stay in that Community"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/interest_definition.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-173: internal.interest.publish.v1 ABSENT -> ACTIVE; ST-174: internal.interest.retire.v1 ACTIVE -> RETIRED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -4483,7 +4600,9 @@
           "source store acknowledged applied watermark version",
           "minimum required projection acknowledgment version",
           "job invalidation acknowledgment watermark version",
-          "cache invalidation acknowledgment watermark version"
+          "cache invalidation acknowledgment watermark version",
+          "verified trusted context tenant after exact owner-port scope check",
+          "ST-088: internal.correction.enqueue.v1 ABSENT -> PENDING; ST-089: internal.correction.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-090: internal.correction.complete.v1 RUNNING -> COMPLETED"
         ]
       },
       "writes": [
@@ -4583,7 +4702,7 @@
           "schema_pointer": "schemas/correction_job.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-088: internal.correction.enqueue.v1 ABSENT -> PENDING; ST-089: internal.correction.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-090: internal.correction.complete.v1 RUNNING -> COMPLETED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Sources in DELETION_PENDING/DELETED are valid cleanup targets. Duplicate subsystem acknowledgment returns the existing maximum; lower acknowledgment never overwrites a higher applied watermark. Every applied value is minimum durable acknowledgment revision across all required stores in that category, tied to watermark_id, tenant, target kind/id and store generation. Unknown/missing store acknowledgment leaves value below required revision and denies completion/read/job/restore.",
@@ -4647,7 +4766,12 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "verified addressed owner transfer recipient on accepted CAS or approved bootstrap subject"
+          "verified addressed owner transfer recipient on accepted CAS or approved bootstrap subject",
+          "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name;settings.update TENANT_PRESENTATION changes locale only,never project name;no current rename route",
+          "ST-109: CR-01.project.create.v1 ABSENT -> STAGED; ST-218: CR-01.binding.activate.v1 STAGED -> ACTIVE",
+          "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "validated wire ru\u2192storedRU,en\u2192storedEN;read inverse RU\u2192ru,EN\u2192en;create defaultRU;no otherlocale accepted"
         ]
       },
       "writes": [
@@ -4691,35 +4815,35 @@
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/name",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-01.project.create.v1#/$defs/request/properties/input/properties/name;CR-01.resource.update.v1#/$defs/request/properties/input/properties/name"
+          "assignment": "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name;settings.update TENANT_PRESENTATION changes locale only,never project name;no current rename route"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-109: CR-01.project.create.v1 ABSENT -> STAGED; ST-218: CR-01.binding.activate.v1 STAGED -> ACTIVE"
         },
         {
           "field": "policy_epoch",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/policy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "ownership_epoch",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/ownership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "default_locale",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/default_locale",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "validated settings.update TENANT_PRESENTATION locale RU/EN, create defaultRU"
+          "assignment": "validated wire ru\u2192storedRU,en\u2192storedEN;read inverse RU\u2192ru,EN\u2192en;create defaultRU;no otherlocale accepted"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -4801,9 +4925,15 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "initiating verified session bot audience",
+          "initiating verified Session.audience frozen at browser start and compared on return",
           "SHA256 CSPRNG single-use browser state",
-          "trusted MFA adapter confirmation reference after callback verification"
+          "trusted MFA adapter confirmation reference after callback verification",
+          "initiating verified Session.subject_id,never callback actor parameter",
+          "initiating authenticated Session.id frozen at browser start",
+          "locked live same-session AuthChallenge.id whose intent/scope/audience match browser start",
+          "AuthChallenge.intent_id frozen at browser start;callback cannot replace",
+          "min(browser startUTC+120seconds,AuthChallenge.expires_at,Session.expires_at)",
+          "ST-128: CR-14.assurance.browser.start.v1 ABSENT -> PENDING; ST-129: CR-14.assurance.browser.complete.v1 PENDING -> CONSUMED; ST-188: internal.browserflow.expired.v1 PENDING -> EXPIRED; ST-189: internal.browserflow.revoked.v1 PENDING -> REVOKED"
         ]
       },
       "writes": [
@@ -4812,7 +4942,7 @@
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "initiating verified session bot audience"
+          "assignment": "initiating verified Session.audience frozen at browser start and compared on return"
         },
         {
           "field": "state_digest",
@@ -4861,42 +4991,42 @@
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected browser_flow.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "initiating verified Session.subject_id,never callback actor parameter"
         },
         {
           "field": "session_id",
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/session_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-02.session.refresh.v1#/$defs/request/properties/input/properties/session_id;CR-02.session.revoke.v1#/$defs/request/properties/input/properties/session_id"
+          "assignment": "initiating authenticated Session.id frozen at browser start"
         },
         {
           "field": "challenge_id",
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/challenge_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.establish.v1#/$defs/request/properties/input/properties/challenge_id;CR-14.assurance.browser.start.v1#/$defs/request/properties/input/properties/challenge_id"
+          "assignment": "locked live same-session AuthChallenge.id whose intent/scope/audience match browser start"
         },
         {
           "field": "intent_id",
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/intent_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.approve.v1#/$defs/request/properties/input/properties/intent_id;CR-14.assurance.browser.start.v1#/$defs/request/properties/input/properties/intent_id"
+          "assignment": "AuthChallenge.intent_id frozen at browser start;callback cannot replace"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field browser_flow.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "min(browser startUTC+120seconds,AuthChallenge.expires_at,Session.expires_at)"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/browser_flow.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-128: CR-14.assurance.browser.start.v1 ABSENT -> PENDING; ST-129: CR-14.assurance.browser.complete.v1 PENDING -> CONSUMED; ST-188: internal.browserflow.expired.v1 PENDING -> EXPIRED; ST-189: internal.browserflow.revoked.v1 PENDING -> REVOKED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -4968,7 +5098,9 @@
           "minimum required projection purge acknowledgment version",
           "queued projection cancellation acknowledged watermark version",
           "cache purge acknowledged watermark version",
-          "server admission UTC plus proposed cleanup deadline 86400 seconds"
+          "server admission UTC plus proposed cleanup deadline 86400 seconds",
+          "locked Profile.id owned by authenticated Identity and accepted delete command",
+          "ST-091: internal.profile_deletion.enqueue.v1 ABSENT -> PENDING; ST-092: internal.profile_deletion.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-093: internal.profile_deletion.complete.v1 RUNNING -> COMPLETED"
         ]
       },
       "writes": [
@@ -5054,14 +5186,14 @@
           "schema_pointer": "schemas/profile_deletion_job.entity.schema.json#/properties/profile_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected profile_deletion_job.profile_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "locked Profile.id owned by authenticated Identity and accepted delete command"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/profile_deletion_job.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-091: internal.profile_deletion.enqueue.v1 ABSENT -> PENDING; ST-092: internal.profile_deletion.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-093: internal.profile_deletion.complete.v1 RUNNING -> COMPLETED"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Sources in DELETION_PENDING/DELETED are valid cleanup targets. Duplicate subsystem acknowledgment returns the existing maximum; lower acknowledgment never overwrites a higher applied watermark.",
@@ -6259,7 +6391,7 @@
           "assignment": "verified event protected global owner or NULL"
         }
       ],
-      "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
+      "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority taggedglobal/tenant nullsafeunique(scope_kind,tenant/globalowner,consumer,event) serializesGLOBALOWNERtenantNULL.",
       "transaction": "TX-R1-03 complete named atomic write set in09_DATA; expected_version CAS and event/audit/receipt commit together",
       "errors": [
         "NOT_FOUND",
@@ -6490,7 +6622,7 @@
         }
       ],
       "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Root lock BEFORE remainingcheck+reservation+countercommit beforecompute; insuffbudget evaluationSTOPPED reservation_idNULL/no row/zerocharge/nocompute. Fixed10000 uppercharge mustnotexceedconfiguredruleceiling;insufficientlockedwindow/rootcapacity produceszeroreservationSTOPPED/noCPU.",
-      "transaction": "E1 locks tenantAutomationWindow→resourceAutomationWindow→root→evaluation/reservation;uppercomputehold commit beforework. E2/R sameorder settles original persistedwindows then complete action/eventplan or zeroactions with EvaluationCommit outcome. Canonical reservation COMMITTED for all terminalaccounting.",
+      "transaction": "E1 locks tenantAutomationWindow\u2192resourceAutomationWindow\u2192root\u2192evaluation/reservation;uppercomputehold commit beforework. E2/R sameorder settles original persistedwindows then complete action/eventplan or zeroactions with EvaluationCommit outcome. Canonical reservation COMMITTED for all terminalaccounting.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -7996,35 +8128,35 @@
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/provider_bot_id",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server resolves protected bot_binding.provider_bot_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "verified custody_receipt.bot_id from trusted getMe identity;resource ownership checked separately"
         },
         {
           "field": "secret_ref",
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/secret_ref",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server resolves protected bot_binding.secret_ref through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "server-only sealed_credential.id resolved from consumed custody receipt;not raw token or clientvaultpath"
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "credential_epoch",
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/credential_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-001: CR-01.binding.stage.v1 ABSENT -> STAGED; ST-002: CR-01.binding.activate.v1 STAGED -> ACTIVE; ST-003: CR-01.binding.rotate.v1 ACTIVE -> ACTIVE; ST-004: internal.telegram.rights_observed.v1 ACTIVE -> DEGRADED; ST-005: internal.telegram.rights_recovered.v1 DEGRADED -> ACTIVE; ST-006: CR-01.binding.disconnect.v1 ACTIVE|DEGRADED -> DISABLED; ST-110: CR-01.binding.transfer.v1 ACTIVE|DEGRADED -> DISABLED"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -8129,14 +8261,14 @@
           "schema_pointer": "schemas/internal_identity.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "ST-146: internal.identity.establish.v1 ABSENT -> ESTABLISHED; ST-147: internal.identity.delete.v1 ESTABLISHED -> DELETION_PENDING; ST-148: internal.identity.purge.complete.v1 DELETION_PENDING -> DELETED"
         },
         {
           "field": "identity_epoch",
           "schema_pointer": "schemas/internal_identity.entity.schema.json#/properties/identity_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -8239,35 +8371,35 @@
           "schema_pointer": "schemas/session.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected session.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity."
         },
         {
           "field": "audience",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field session.audience per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience."
         },
         {
           "field": "session_epoch",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/session_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field session.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         },
         {
           "field": "scope_kind",
@@ -8426,42 +8558,42 @@
           "schema_pointer": "schemas/capability_grant.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected capability_grant.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Invitation acceptance: locked TeamInvitation.target_subject_id must equal current Session.subject_id; first-owner activation: verified nomination subject equal Session.subject_id; owner-transfer: locked OwnerTransfer.target_subject_id equal accepting session subject. Copy the selected verified InternalIdentity.id."
         },
         {
           "field": "resource_id",
           "schema_pointer": "schemas/capability_grant.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-12.capability.invite.v1#/$defs/request/properties/input/properties/resource_id"
+          "assignment": "Invitation acceptance copies selected closed TeamInvitation.capabilities entry.resource_id after current issuer grant tenant/resource-subset validation. First-owner projectwide owner root uses NULL; resource-scoped grants require existing same-tenant Resource.id. Do not re-read lost invitation HTTP input."
         },
         {
           "field": "action",
           "schema_pointer": "schemas/capability_grant.entity.schema.json#/properties/action",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field capability_grant.action per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Invitation acceptance copies entry.action from immutable TeamInvitation.capabilities closed permission entry after active server capability catalog and issuer.action subset check. First-owner activation uses server owner-root capability code from accepted role catalog, not client role text."
         },
         {
           "field": "parent_grant_id",
           "schema_pointer": "schemas/capability_grant.entity.schema.json#/properties/parent_grant_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected capability_grant.parent_grant_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Invitation acceptance copies TeamInvitation.issuer_grant_id after locking that current active same-tenant issuer CapabilityGrant and validating action/resource/expiry subset. First-owner root has NULL. Owner-transfer root follows selected ownership root replacement transaction; no arbitrary client parent."
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/capability_grant.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field capability_grant.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Delegated grant expiry=min(selected TeamInvitation.capabilities entry.expires_at, current issuer CapabilityGrant.expires_at) over finite values; NULL only when both permit unbounded authority. Invitation.expires_at is independently checked at acceptance and is not substituted for intended grant lifetime. First-owner root NULL unless explicit owner policy limits it."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/capability_grant.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-024,ST-025,ST-117, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -8579,56 +8711,56 @@
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected auth_challenge.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Copy verified current Session.subject_id after authenticated actor/InternalIdentity lookup; challenge issuer may not substitute caller-selected subject."
         },
         {
           "field": "session_id",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/session_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-02.session.refresh.v1#/$defs/request/properties/input/properties/session_id;CR-02.session.revoke.v1#/$defs/request/properties/input/properties/session_id"
+          "assignment": "Copy current authenticated Session.id from trusted dispatcher authentication; same session/audience/epochs rechecked at establishment. Never session.refresh/revoke payload selector."
         },
         {
           "field": "intent_id",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/intent_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.approve.v1#/$defs/request/properties/input/properties/intent_id;CR-14.assurance.browser.start.v1#/$defs/request/properties/input/properties/intent_id"
+          "assignment": "Allocate server opaque immutable intent identity once for this challenge semantic request; persist all admitted target/intent snapshot fields in Challenge.scope JSONB, not an undeclared Intent table. Same-key replay reuses same intent_id."
         },
         {
           "field": "audience",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field auth_challenge.audience per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Copy authenticated Session.audience and exact configured endpoint audience; enforce provider receipt/RP origin binding."
         },
         {
           "field": "action",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/action",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field auth_challenge.action per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Resolve evaluate input.action_id through active trusted capability/action-to-command catalog; copy canonical action code after target scope/capability/static argument validation, never treat requested action as authority."
         },
         {
           "field": "scope",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/scope",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field auth_challenge.scope per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Persist exact closed ChallengeIntentScope: taggedAuthorityScope/action/resource,target_kind,target_mode,target_id,target_version,target_command,contract_version1,manifest_version2,intent_id,payload_commitment,intent_digest,session_epoch,membership_epoch,binding_epoch,deadline_at. input.intent_hash is payload_commitment only;scope.intent_digest=serverSHA256 RFC8785 verifiedcontext+commitment. session_epoch=Session.session_epoch;membership_epoch=CommunityMembership.entry_generation alias;binding_epoch=BotBinding.binding_epoch;NULL onlynotapplicablebranch. Actual protected NONSECRET payload hash must match commitment beforeproofbind. Proof scope copies admitted challenge snapshot afterfactorverification."
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field auth_challenge.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "min(issuecommitUTC+300seconds,initiating Session.expires_at);targetcurrentversionandauthority separatelyrechecked,read/replayneverextends"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/auth_challenge.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-026,ST-027,ST-184,ST-185, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -8723,147 +8855,147 @@
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected step_up_proof.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Copy locked verified AuthChallenge.subject_id and require equality with current Session.subject_id/InternalIdentity.id before proof issuance."
         },
         {
           "field": "session_id",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/session_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-02.session.refresh.v1#/$defs/request/properties/input/properties/session_id;CR-02.session.revoke.v1#/$defs/request/properties/input/properties/session_id"
+          "assignment": "Copy AuthChallenge.session_id and require current authenticated Session.id/audience/epoch equality; not an arbitrary refresh/revoke selector."
         },
         {
           "field": "challenge_id",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/challenge_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.establish.v1#/$defs/request/properties/input/properties/challenge_id;CR-14.assurance.browser.start.v1#/$defs/request/properties/input/properties/challenge_id"
+          "assignment": "Use locked AuthChallenge.id selected by establish input.challenge_id; verify ISSUED challenge belongs to current subject/session/audience and verified factor receipt names same challenge."
         },
         {
           "field": "intent_id",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/intent_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.approve.v1#/$defs/request/properties/input/properties/intent_id;CR-14.assurance.browser.start.v1#/$defs/request/properties/input/properties/intent_id"
+          "assignment": "Copy locked AuthChallenge.intent_id; never input approval/browser intent selector. Require Challenge.scope.intent_id equality with persisted top-level intent_id."
         },
         {
           "field": "audience",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.audience per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Copy AuthChallenge.audience after equality with current Session.audience and factor adapter RP/bot audience."
         },
         {
           "field": "scope",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/scope",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.scope per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Persist exact closed ChallengeIntentScope: taggedAuthorityScope/action/resource,target_kind,target_mode,target_id,target_version,target_command,contract_version1,manifest_version2,intent_id,payload_commitment,intent_digest,session_epoch,membership_epoch,binding_epoch,deadline_at. input.intent_hash is payload_commitment only;scope.intent_digest=serverSHA256 RFC8785 verifiedcontext+commitment. session_epoch=Session.session_epoch;membership_epoch=CommunityMembership.entry_generation alias;binding_epoch=BotBinding.binding_epoch;NULL onlynotapplicablebranch. Actual protected NONSECRET payload hash must match commitment beforeproofbind. Proof scope copies admitted challenge snapshot afterfactorverification."
         },
         {
           "field": "assurance",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/assurance",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.assurance per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Set from trusted MOD-02 verified WebAuthn/factor adapter assurance classification after UV/signature/RP/challenge/ownership verification; never requested factor_kind alone."
         },
         {
           "field": "epoch",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.epoch per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "issuance COPY verified InternalIdentity.identity_epoch;immutableproofsnapshot;identitychange invalidatesproof notmutatesepoch"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Set min(issued_at+120seconds, AuthChallenge.expires_at, current Session.expires_at, Challenge.scope.deadline_at); no read/replay/rebind extends expiry."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-028,ST-029,ST-098,ST-119, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         },
         {
           "field": "actor_id",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/actor_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected step_up_proof.actor_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Copy current verified InternalIdentity.id bound to authenticated Session and factor adapter receipt; require same subject authority as AuthChallenge.subject_id."
         },
         {
           "field": "membership_epoch",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/membership_epoch",
           "sql_type": "bigint",
-          "nullable": false,
-          "assignment": "Owner increments authoritative step_up_proof.membership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "nullable": true,
+          "assignment": "issuance COPY frozen AuthChallenge.scope.membership_epoch aliasCommunityMembership.entry_generation;NULLonlynotapplicableGLOBALOWNERbranch;immutable,changedauthoritydeniesuse notrefresh"
         },
         {
           "field": "session_epoch",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/session_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative step_up_proof.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "issuance COPY frozen AuthChallenge.scope.session_epoch from Session.session_epoch;immutable throughbind/terminal,neverrefresh on authoritychange"
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
-          "nullable": false,
-          "assignment": "Owner increments authoritative step_up_proof.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "nullable": true,
+          "assignment": "issuance COPY frozen AuthChallenge.scope.binding_epoch from BotBinding.binding_epoch;NULLonlynotapplicable nonresourcebranch;immutable,changedauthoritydeniesuse notrefresh"
         },
         {
           "field": "target_command",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/target_command",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.target_command per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Copy AuthChallenge.scope.target_command resolved to canonical registered target child by trusted action normalizer; not current establish child and not client command string."
         },
         {
           "field": "target_scope",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/target_scope",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.target_scope per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Project authoritative tagged scope from AuthChallenge.scope: TENANT{tenant_id} or GLOBAL_OWNER{owner_subject_id}; resource selector belongs to same authorized target snapshot. Owner identity always server-derived."
         },
         {
           "field": "target_version",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/target_version",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.evaluate.v1#/$defs/request/properties/input/properties/target_version"
+          "assignment": "Copy AuthChallenge.scope.target_version, the normalized authoritative target version at challenge creation; recheck current target version equals this before protected mutation; not later input target_version."
         },
         {
           "field": "intent_digest",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/intent_digest",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.intent_digest per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "copy exact admitted AuthChallenge.scope.intent_digest serverdigest after verified factor completion;never copy input.intent_hash payloadcommitment as proofdigest"
         },
         {
           "field": "operation_id",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/operation_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected step_up_proof.operation_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Initial ACTIVE/UNBOUND proof has NULL. Only atomic external-intent admission sets Operation.id created in that same UnitOfWork and binding_kind EXTERNAL_OPERATION; LOCAL_MUTATION requires NULL. EXPIRED/REVOKED retains original historical binding without reassignment."
         },
         {
           "field": "issued_at",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/issued_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field step_up_proof.issued_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Set authoritative transaction commit_at when challenge verification/ACTIVE proof issuance commits; preserve on reads and binding/terminal transitions."
         },
         {
           "field": "revoked_at",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/revoked_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field step_up_proof.revoked_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "NULL at issuance and ordinary binding; set DB commit_at only on authoritative revoke/compromise transition; preserve timestamp and historical binding thereafter, never set merely for expiry."
         },
         {
           "field": "binding_kind",
@@ -9005,42 +9137,42 @@
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/operator_case_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected jit_grant.operator_case_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Resolve request.case_id to locked current operator_case.id through separate verified OP identity owner port; require case active, scoped purpose and subject/tenant match. Preserve id on decision/revoke/close."
         },
         {
           "field": "operator_identity_id",
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/operator_identity_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected jit_grant.operator_identity_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Copy current separately verified OP InternalIdentity.id and require equality to operator_case.operator_identity_id; ordinary tenant actor/session cannot nominate an OP identity."
         },
         {
           "field": "approval_id",
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/approval_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.approve.v1#/$defs/request/properties/input/properties/approval_id;CR-14.assurance.approval.revoke.v1#/$defs/request/properties/input/properties/approval_id"
+          "assignment": "Resolve the independent current Approval bound to this JIT request/case/intent and operator scope, with distinct authorized reviewer and fresh assurance. Store that Approval.id; do not copy generic approve/revoke HTTP selector unrelated to this JIT. Pending request must reference its declared PENDING approval record, not fabricate APPROVED."
         },
         {
           "field": "scope",
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/scope",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field jit_grant.scope per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "At request persist typed approved-candidate permission scope: authoritative case tenant scope, requested action catalog IDs and resource IDs all subsets of locked operator_case.scope/current OP policy; decision may only approve stored subset. Never broaden from requested text."
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field jit_grant.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "At JIT request set min(commit_at+1800seconds, operator_case.expires_at, current OP session expiry and bound approval expiry when finite); decision cannot extend original. ACTIVE use rechecks case/approval/policy/epochs regardless of stored deadline."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-059,ST-060,ST-072,ST-073,ST-074,ST-187, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -9150,21 +9282,21 @@
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/membership_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected onboarding_submission.membership_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Resolve current authenticated subject+tenant+community to locked CommunityMembership.id/entry_generation. Preserve that episode on draft/resume/submit/correction; no cross-subject membership selector."
         },
         {
           "field": "form_version_id",
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/form_version_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected onboarding_submission.form_version_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "At start resolve Community current PUBLISHED FormVersion.id under same-tenant/community pointer lock; freeze that immutable published form reference for this submission. Resume/submit/correction use frozen form, never current replacement."
         },
         {
           "field": "rules_version",
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/rules_version",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Authoritative server field onboarding_submission.rules_version per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "At start freeze Community.entry_policy_id\u2192PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
         },
         {
           "field": "answers",
@@ -9178,14 +9310,14 @@
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/submitted_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field onboarding_submission.submitted_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "NULL for new/draft submission; set commit_at only on first accepted submit DRAFT\u2192SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-009,ST-010,ST-011,ST-012,ST-013,ST-014,ST-126, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         },
         {
           "field": "initial_space_policy_id",
@@ -9327,35 +9459,35 @@
           "schema_pointer": "schemas/access_request.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected access_request.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "User JOIN/ADDITIONAL request copies current verified Session.subject_id through InternalIdentity. Migration-derived request copies frozen verified MigrationCohort.subject_id for matching tenant/resource/entry generation under coordinator; no generic client subject."
         },
         {
           "field": "resource_id",
           "schema_pointer": "schemas/access_request.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-06.access.request.v1#/$defs/request/properties/input/properties/resource_id;CR-06.migration.plan.v1#/$defs/request/properties/input/properties/resource_id"
+          "assignment": "Resolve selected Resource.id under same tenant/current route and access eligibility; migration uses frozen plan.resource_id with current binding/rights check. Store resolved Resource.id, never selector-as-authority."
         },
         {
           "field": "kind",
           "schema_pointer": "schemas/access_request.entity.schema.json#/properties/kind",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-06.access.request.v1#/$defs/request/properties/input/properties/kind"
+          "assignment": "For direct CR-06.access.request accept closed input kind JOIN/ADDITIONAL after server eligibility classification; for migration coordinator use declared migration admission kind from frozen plan. Arbitrary strings/foreign routes rejected."
         },
         {
           "field": "decision_reason",
           "schema_pointer": "schemas/access_request.entity.schema.json#/properties/decision_reason",
           "sql_type": "text",
           "nullable": true,
-          "assignment": "Authoritative server field access_request.decision_reason per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "NULL on PENDING creation. Decision uses safe closed reason code emitted by authorized entry-policy/answer/eligibility evaluator (or normalized scoped staff decision), persisted with decision CAS; never raw user/profile text. Preserve current reason on replay."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/access_request.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-015,ST-016,ST-017,ST-018,ST-113,ST-114, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -9466,35 +9598,35 @@
           "schema_pointer": "schemas/access_grant.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected access_grant.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Request-based grant copies locked approved AccessRequest.subject_id; explicit staff grant resolves subject_selector to same-tenant InternalIdentity/current CommunityMembership after grant authority check; initial-space admission uses frozen submission membership subject. Never arbitrary client subject ID."
         },
         {
           "field": "resource_id",
           "schema_pointer": "schemas/access_grant.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-08.grant.grant.v1#/$defs/request/properties/input/properties/resource_id;CR-08.grant.revoke.v1#/$defs/request/properties/input/properties/resource_id;CR-08.grant.expire.v1#/$defs/request/properties/input/properties/resource_id;CR-08.restriction.apply.v1#/$defs/request/properties/input/properties/resource_id"
+          "assignment": "Request-based grant copies AccessRequest.resource_id; explicit staff grant resolves input resource_id to same-tenant Resource under current route/rights/entitlement checks; initial-space grant uses frozen InitialSpaceItem.resource_id. All selected target rows must agree."
         },
         {
           "field": "request_id",
           "schema_pointer": "schemas/access_grant.entity.schema.json#/properties/request_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected access_grant.request_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Set locked approved AccessRequest.id for request-derived grant; NULL for independently authorized manual/initial-space grant without AccessRequest. Never invent a request or select unrelated foreign row."
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/access_grant.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field access_grant.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "NULL for current request/manual/initial-space grants: validity is bounded by current membership episode/policy/explicit revocation,not fabricatedtimer;replay preservesNULL;anyfuturefiniteexpiryrequires explicitversionedsourcecontract"
         },
         {
           "field": "state",
           "schema_pointer": "schemas/access_grant.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-019,ST-020,ST-021, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -9597,35 +9729,35 @@
           "schema_pointer": "schemas/rule_version.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected rule_version.resource_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Draft save resolves RuleSpec.resourceId to current same-tenant Resource and requires equality to selected RuleVersion resource on UPDATE. Publish/disable/rollback copy selected current RuleVersion.resource_id; rollback source must match target rule/tenant/resource."
         },
         {
           "field": "rule_id",
           "schema_pointer": "schemas/rule_version.entity.schema.json#/properties/rule_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-09.rule.draft.save.v1#/$defs/request/properties/input/properties/rule_id;CR-09.rule.publish.v1#/$defs/request/properties/input/properties/rule_id;CR-09.rule.rollback.v1#/$defs/request/properties/input/properties/rule_id;CR-09.rule.disable.v1#/$defs/request/properties/input/properties/rule_id"
+          "assignment": "On draft save validate input.rule_id equals RuleSpec.ruleId and same-tenant stable rule identity; CREATE requires absent draft identity, UPDATE same current DRAFT. Publish/disable use selected existing rule identity; rollback selected historical source must share it."
         },
         {
           "field": "spec",
           "schema_pointer": "schemas/rule_version.entity.schema.json#/properties/spec",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field rule_version.spec per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "CREATE/UPDATE draft stores exact normalized schema-valid bounded RuleSpec from input.rule (OTHER plaintext data never executable code), with tenant/resource/rule/version set from validated authoritative target. Publish freezes selected DRAFT.spec; rollback clones authorized historical spec into new target revision and recomputes version/digest, never mutates history."
         },
         {
           "field": "compiled_digest",
           "schema_pointer": "schemas/rule_version.entity.schema.json#/properties/compiled_digest",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field rule_version.compiled_digest per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "Compute SHA256(UTF8(\"D2-RULESPEC-2\\u0000\") || RFC8785(canonical normalized validated RuleSpec)) after deterministic static validation/compile under selected grammar+limitsVersion2; prefix pins interpreter contract. Verify produced bounded compiler artifact carries same spec identity. No caller digest or unhashed mutable source accepted."
         },
         {
           "field": "state",
           "schema_pointer": "schemas/rule_version.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "assignment": "Use exact target state from authorized action-specific transition ST-038,ST-039,ST-115,ST-116, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -9726,42 +9858,42 @@
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected moderation_restriction.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Explicit staff restriction resolves subject_selector to protected InternalIdentity/current same-tenant CommunityMembership after scoped moderation authority; rule-derived restriction copies verified fact/evaluation intent subject. Store resolved subject, not a free client ID."
         },
         {
           "field": "resource_id",
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-08.grant.grant.v1#/$defs/request/properties/input/properties/resource_id;CR-08.grant.revoke.v1#/$defs/request/properties/input/properties/resource_id;CR-08.grant.expire.v1#/$defs/request/properties/input/properties/resource_id;CR-08.restriction.apply.v1#/$defs/request/properties/input/properties/resource_id"
+          "assignment": "Resolve explicit input resource_id or trusted evaluation intent.resource_id to locked same-tenant current Resource; verify subject membership/current binding and source authority; rule-derived source must match RuleVersion.resource_id. Store this resolved ID."
         },
         {
           "field": "rule_version_id",
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/rule_version_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected moderation_restriction.rule_version_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "Rule-derived restriction follows locked EvaluationPlan.evaluation_id\u2192RuleEvaluation.rule_version_id;verify same tenant/resource/current committed plan and scope. Manual/ONBOARDING nonrule cause storesNULL;no caller rule ref"
         },
         {
           "field": "reason_class",
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/reason_class",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field moderation_restriction.reason_class per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "validated apply.input.cause mapped to canonical cause class; trusted rule intent cause for automation; preserve independent cause identity"
         },
         {
           "field": "dimensions",
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/dimensions",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field moderation_restriction.dimensions per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "current explicit apply causes ONBOARDING/SPAM/ABUSE/MANUAL all normalize to closed{send_messages:false};RuleSpec restrict dimension sendMessages maps same{send_messages:false};warn/review creates noRestriction;onlyschema keys send_messages/send_media/join permitted,noMUTE/BANtype orpolls/other_messages source"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field moderation_restriction.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "staff CR-08.restriction.apply.v1.input.until requiredUTC >admissionDBnow;automated restrict action expiry=firstadmissionDBnow+frozenRuleVersion.spec.actions[i].durationSeconds(1..2592000);ONBOARDINGwithouttimedactionNULLuntilcompletionlift;frozenretryneverextends"
         },
         {
           "field": "state",
@@ -9878,14 +10010,14 @@
           "schema_pointer": "schemas/ticket.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected ticket.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "verified requester subject of ticket.create or authorized scoped existing ticket; never assignee"
         },
         {
           "field": "resource_id",
           "schema_pointer": "schemas/ticket.entity.schema.json#/properties/resource_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected ticket.resource_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "validated create resource belongs to ticket tenant and requester context; preserve on other mutations"
         },
         {
           "field": "assignee_id",
@@ -9899,7 +10031,7 @@
           "schema_pointer": "schemas/ticket.entity.schema.json#/properties/related_restriction_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected ticket.related_restriction_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "optional restriction lookup same tenant/resource/subject and appeal permission; preserve when unrelated"
         },
         {
           "field": "state",
@@ -10030,7 +10162,7 @@
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/owner_identity_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected profile.owner_identity_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "authenticated current owner InternalIdentity.id via trusted identity port; profile remains owned by it"
         },
         {
           "field": "fields",
@@ -10065,21 +10197,21 @@
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "deletion_requested_at",
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/deletion_requested_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field profile.deletion_requested_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "DB commit time of first profile.delete admission; replay preserves original timestamp"
         },
         {
           "field": "deletion_completed_at",
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/deletion_completed_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field profile.deletion_completed_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "DB time only in atomic completion after exact current SOURCE/PROJECTION/JOBS/CACHE/RESTORE ACK quorum; null before completion"
         },
         {
           "field": "published_fields",
@@ -10191,49 +10323,49 @@
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/normalized_handle",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field handle_reservation.normalized_handle per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "ASCII lowercase input;accept only[a-z][a-z0-9_]{2,23};reject reserved names;no Unicode transliteration;unique normalized key under server namespace_version1"
         },
         {
           "field": "namespace_version",
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/namespace_version",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Authoritative server field handle_reservation.namespace_version per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "server selected current normalization/namespace version1; never client supplied"
         },
         {
           "field": "owner_identity_id",
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/owner_identity_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected handle_reservation.owner_identity_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "authenticated claim owner identity from identity port, preserve until distinct reviewed claim"
         },
         {
           "field": "profile_id",
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/profile_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected handle_reservation.profile_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "validated claimed profile owned by same identity/current audience, unique namespace linkage"
         },
         {
           "field": "generation",
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/generation",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-16.handle.release.v1#/$defs/request/properties/input/properties/generation;CR-16.handle.reissue.review.v1#/$defs/request/properties/input/properties/generation"
+          "assignment": "new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation"
         },
         {
           "field": "cooldown_until",
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/cooldown_until",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field handle_reservation.cooldown_until per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "release commit time+30days; claim null; review/replay preserves original cooldown deadline"
         },
         {
           "field": "review_state",
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/review_state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field handle_reservation.review_state per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "release requires independent review; trusted scoped nonowner review decision APPROVE\u2192APPROVED / REJECT\u2192REJECTED; no immediate claim"
         },
         {
           "field": "state",
@@ -10342,42 +10474,42 @@
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/root_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected rule_evaluation.root_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "trusted verified event causal root; own-effect correlation retains existing root; ambiguous self-effect quarantined without new root"
         },
         {
           "field": "rule_version_id",
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/rule_version_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected rule_evaluation.rule_version_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "immutable published rule version selected for event/mode under current activation and scope gates"
         },
         {
           "field": "parent_evaluation_id",
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/parent_evaluation_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected rule_evaluation.parent_evaluation_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "trusted causal plan/item lineage resolves parent evaluation in same root; null for verified external root"
         },
         {
           "field": "depth",
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/depth",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Authoritative server field rule_evaluation.depth per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "root evaluation0; child=parent.depth+1; reject depth>4 and repeated(rule_id,version) path"
         },
         {
           "field": "cost_units",
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/cost_units",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Authoritative server field rule_evaluation.cost_units per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "0 before admitted compute or insufficient budget; proven completion actual metered units; ambiguous recovery full held upper bound, never min(actual,remaining)"
         },
         {
           "field": "plan",
           "schema_pointer": "schemas/rule_evaluation.entity.schema.json#/properties/plan",
           "sql_type": "jsonb",
           "nullable": true,
-          "assignment": "Authoritative server field rule_evaluation.plan per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "null until matched complete E2; exact atomically committed EvaluationPlan+items from this evaluation/reservation; terminal no-match/stop null"
         },
         {
           "field": "state",
@@ -10538,35 +10670,35 @@
           "schema_pointer": "schemas/entitlement.entity.schema.json#/properties/plan_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected entitlement.plan_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "server current authoritative Plan selected by tenant entitlement/grant ledger, not client plan name"
         },
         {
           "field": "grant_id",
           "schema_pointer": "schemas/entitlement.entity.schema.json#/properties/grant_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Server resolves protected entitlement.grant_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "current scoped EntitlementGrant.id whose plan/feature/subject match this projection"
         },
         {
           "field": "feature",
           "schema_pointer": "schemas/entitlement.entity.schema.json#/properties/feature",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field entitlement.feature per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "feature key of the selected current Plan/EntitlementGrant definition; not user supplied"
         },
         {
           "field": "limit_value",
           "schema_pointer": "schemas/entitlement.entity.schema.json#/properties/limit_value",
           "sql_type": "bigint",
           "nullable": true,
-          "assignment": "Authoritative server field entitlement.limit_value per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "base current Plan feature limit;active unexpired authorized MANUAL grants for samefeature/resource may raise to maximum authorized limit;NULLunbounded only explicit approvedgrant;downgrade preservesdata and blocks growth;capability/security never bypassed"
         },
         {
           "field": "effective_at",
           "schema_pointer": "schemas/entitlement.entity.schema.json#/properties/effective_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field entitlement.effective_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "authoritative selected grant effective time, preserve across projection/replay"
         },
         {
           "field": "state",
@@ -10674,7 +10806,7 @@
           "schema_pointer": "schemas/community_preferences.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected community_preferences.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "current verified identity membership subject for selected community from trusted actor context"
         },
         {
           "field": "interest_ids",
@@ -10776,49 +10908,49 @@
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/source_owner_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected owner_transfer.source_owner_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "current authenticated owner resolved from locked tenant owner reference and active ownership grant"
         },
         {
           "field": "target_subject_id",
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/target_subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected owner_transfer.target_subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "validated recipient_selector resolved to addressed verified subject, distinct/current tenant transfer target"
         },
         {
           "field": "source_ownership_epoch",
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/source_ownership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "intent_id",
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/intent_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected owner_transfer.intent_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "server protected owner-transfer semantic intent bound to source/target/scope/current epochs and proof/approval"
         },
         {
           "field": "approval_id",
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/approval_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-12.owner.transfer.v1#/$defs/request/properties/input/properties/approval_id"
+          "assignment": "validated input.approval_id resolves independently approved exact transfer intent/current authority epoch, not arbitrary approval ID"
         },
         {
           "field": "expires_at",
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field owner_transfer.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "min(stagecommitUTC+900seconds,independentapproval.expires_at);freeze no retryextension;recipientacceptance needs its ownfreshproof/currentepochs"
         },
         {
           "field": "accepted_at",
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/accepted_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field owner_transfer.accepted_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "null until atomic recipient acceptance; then DB commit time exactly once with ownership CAS/chain invalidation"
         },
         {
           "field": "state",
@@ -10918,42 +11050,42 @@
           "schema_pointer": "schemas/factor_registration.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected factor_registration.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "verified FactorEnrollment.subject_id bound to authenticated subject and exact admission source; no actor override"
         },
         {
           "field": "provider_ref",
           "schema_pointer": "schemas/factor_registration.entity.schema.json#/properties/provider_ref",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server resolves protected factor_registration.provider_ref through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "trusted verified enrollment adapter receipt provider identity scoped to enrollment, never request arbitrary ref"
         },
         {
           "field": "credential_ref",
           "schema_pointer": "schemas/factor_registration.entity.schema.json#/properties/credential_ref",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server resolves protected factor_registration.credential_ref through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "opaque credential handle from trusted successful enrollment adapter receipt for this subject/enrollment; never raw material"
         },
         {
           "field": "assurance",
           "schema_pointer": "schemas/factor_registration.entity.schema.json#/properties/assurance",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Authoritative server field factor_registration.assurance per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "server assurance classification derived from verified provider factor type and enrollment receipt policy, never asserted client strength"
         },
         {
           "field": "enrolled_at",
           "schema_pointer": "schemas/factor_registration.entity.schema.json#/properties/enrolled_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "Authoritative server field factor_registration.enrolled_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "DB commit time of atomic VERIFIED enrollment/ACTIVE factor publication"
         },
         {
           "field": "revoked_at",
           "schema_pointer": "schemas/factor_registration.entity.schema.json#/properties/revoked_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "Authoritative server field factor_registration.revoked_at per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "null while ACTIVE; first DB commit time of authorized revoke; replay retains it"
         },
         {
           "field": "state",
@@ -11050,35 +11182,35 @@
           "schema_pointer": "schemas/recovery_case.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Server resolves protected recovery_case.subject_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "verified claimant subject from trusted recovery adapter identity/control evidence; no reviewer or selector substitution"
         },
         {
           "field": "case_reference",
           "schema_pointer": "schemas/recovery_case.entity.schema.json#/properties/case_reference",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Authoritative server field recovery_case.case_reference per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "server generated opaque recovery case locator, unique in owning scoped ledger and stable on replay"
         },
         {
           "field": "provider_proof_ref",
           "schema_pointer": "schemas/recovery_case.entity.schema.json#/properties/provider_proof_ref",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server resolves protected recovery_case.provider_proof_ref through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+          "assignment": "trusted recovery adapter proof receipt reference verified for the same claimant/case/audience; not user supplied token"
         },
         {
           "field": "reviewer_ids",
           "schema_pointer": "schemas/recovery_case.entity.schema.json#/properties/reviewer_ids",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "Authoritative server field recovery_case.reviewer_ids per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "append authenticated scoped independent reviewer subject once per committed decision; reject claimant/duplicate; first approval pending, second distinct approval may finalize"
         },
         {
           "field": "decision_reason",
           "schema_pointer": "schemas/recovery_case.entity.schema.json#/properties/decision_reason",
           "sql_type": "text",
           "nullable": true,
-          "assignment": "Authoritative server field recovery_case.decision_reason per dictionary; definition in entity schema constrains type but not source calculation"
+          "assignment": "validated decide.input.reason_code attached to committed reviewer decision with actor/correlation, no raw provider evidence"
         },
         {
           "field": "state",
@@ -11611,7 +11743,7 @@
           "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/locale",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "validated preferences.update input locale RU or EN"
+          "assignment": "validated wire ru\u2192storedRU,en\u2192storedEN;read inverse RU\u2192ru,EN\u2192en;create defaultRU;no otherlocale accepted"
         },
         {
           "field": "reduced_motion",
@@ -11756,7 +11888,7 @@
           "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/deadline",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "min(episode expiry,policy cutoff,next_due_at+86400seconds)"
+          "assignment": "immutable onboarding_reminder.created_at+86400seconds;draft_expiry and current membership/policy gates separately rechecked beforeadmission;advancingdue neverextendsdeadline"
         },
         {
           "field": "last_admitted_at",
@@ -12014,7 +12146,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "STARTprotectedlocalproof underresourcelock:checknoACTIVEandstart/minute;allocate nextgeneration;createACTIVEv1 mode+counters0+coverageOBSERVED_ONLY+mutationreceipt/proofLOCALbinding+audit/event. STOPexpectedversion+generationCAS ACTIVE→STOPPED stopped_atnow+generationrevoke fence+receipt/audit/event. EXPIREservernow>=expires CASACTIVE→EXPIRED samefence. OBSERVE ST222 onlycounter/coverage updates samefactcommit,neverextendsmodeexpiry.",
+      "transaction": "STARTprotectedlocalproof underresourcelock:checknoACTIVEandstart/minute;allocate nextgeneration;createACTIVEv1 mode+counters0+coverageOBSERVED_ONLY+mutationreceipt/proofLOCALbinding+audit/event. STOPexpectedversion+generationCAS ACTIVE\u2192STOPPED stopped_atnow+generationrevoke fence+receipt/audit/event. EXPIREservernow>=expires CASACTIVE\u2192EXPIRED samefence. OBSERVE ST222 onlycounter/coverage updates samefactcommit,neverextendsmodeexpiry.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -12517,7 +12649,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -12654,7 +12786,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -12826,7 +12958,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -13184,7 +13316,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -13307,7 +13439,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -14014,9 +14146,11 @@
       "entity": "custody_intake",
       "owner_module": "MOD-03",
       "callers": [
+        "COORD-custody.verify.v1",
         "CR-01.custody.intake.v1",
-        "worker.custody.validate.v1",
-        "COORD-custody.verify.v1"
+        "internal.custody.validation.attestation.persist.v1",
+        "internal.custody.validation.phase.persist.v1",
+        "worker.custody.validate.v1"
       ],
       "coordinator": {
         "coordinator_id": "COORD-custody.verify.v1",
@@ -14031,12 +14165,42 @@
         "calls_writer": "IP-custody-intake.write.v1",
         "allowed_actions": [
           "CR-01.custody.intake.v1",
+          "internal.custody.validation.attestation.persist.v1",
           "internal.custody.intake.expire.v1",
           "internal.custody.intake.revoke.v1",
+          "internal.custody.validation.phase.persist.v1",
           "internal.custody.validation.claim.v1",
           "internal.custody.validation.publish.v1",
           "internal.custody.validation.reject.v1",
           "internal.custody.validation.retryable.v1"
+        ],
+        "external_call_chain": [
+          "localT0commit",
+          "custody.prepare.publish.confirm.v1:T0_PARENT",
+          "trustedgetMe",
+          "custody.verification.record.v1",
+          "custody.prepare.verified.admit.v1",
+          "externalReserveNonce/Encrypt/Seal:phaseVersion2",
+          "localT1atomicVERIFY+receipt SAMEBOUNDproof",
+          "custody.prepare.publish.confirm.v1:T1_VERIFIED_PHASE"
+        ],
+        "checkpoint_actions": [
+          {
+            "transition_id": "ST-249",
+            "action": "internal.custody.validation.attestation.persist.v1",
+            "from_state": "VERIFYING",
+            "to_state": "VERIFYING",
+            "guard": "current intake lease/fence,exact signed GetMeVerificationAttestation for persisted prepare_ref/version1/T0receipt;store once or identical replay",
+            "write": "verification_attestation exactsignedbody + intakeversionCAS + safe checkpoint event/audit;no proofconsume/externalcall"
+          },
+          {
+            "transition_id": "ST-250",
+            "action": "internal.custody.validation.phase.persist.v1",
+            "from_state": "VERIFYING",
+            "to_state": "VERIFYING",
+            "guard": "current lease/fence,nonnull persisted attestation,verified signed unique phase for sameparent/attestation/version2;store once or identical replay",
+            "write": "verified_phase_ref + intakeversionCAS + safe checkpoint event/audit;no ReserveNonce/Seal untilcommit"
+          }
         ]
       },
       "inputs": {
@@ -14274,9 +14438,30 @@
           "sql_type": "varchar(128)",
           "nullable": false,
           "assignment": "validated intake request.request_id immutable safe locator"
+        },
+        {
+          "field": "prepare_ref",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/prepare_ref",
+          "assignment": "verified signed external PrepareCase.prepare_ref persistedT0 required;usedexactconfirm/status"
+        },
+        {
+          "field": "verification_attestation",
+          "sql_type": "jsonb",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/verification_attestation",
+          "assignment": "ST-249 internal.custody.validation.attestation.persist.v1 VERIFYINGselfCAS stores exact immutable signed GetMeVerificationAttestation before externalrecordappend;currentlease/fence,prepare_ref/T0receipt tuple;identical replayonly"
+        },
+        {
+          "field": "verified_phase_ref",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "schema_pointer": "schemas/custody_intake.entity.schema.json#/properties/verified_phase_ref",
+          "assignment": "ST-250 internal.custody.validation.phase.persist.v1 VERIFYINGselfCAS stores verified signed uniquephase_ref afterverified.admit and BEFOREphaseReserve/Seal;requires persistedattestation and exactparent/version2;identical replayonly"
         }
       ],
-      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL",
+      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL T1requires exactcurrent signedoneversion2 phase+safeimmutablegetMeattestation;T0publicationconfirmedbeforegetMe;T1publicationconfirmedbeforeconsume. No secondproofconsume/no version3fallback. Required durableprepare_ref; signedattestation storedBEFOREexternalappend;phase_ref storedBEFOREphaseI/O. CREATEunboundSTAGE externalcontext prospectivebindingepoch1 absenttargetversion1 only;proofsnapshotNULLnotfabricatedexistingrow.",
       "transaction": "T0 beforegetMe: dynamicpendingciphertext+durableintake+realmutationreceipt+proofLOCAL_MUTATION binding+idempotencysafestatus+audit atomic. T1 fencedvalidationreseal+ISSUEDreceipt+safeaudit atomic, rechecksSAMEBOUNDproof/currentepochs, nosecondconsume. Stage/rotate receiptCAS andbindingepoch/priorrevoke atomic.",
       "errors": [
         "NOT_FOUND",
@@ -14296,7 +14481,9 @@
         "ST-232",
         "ST-233",
         "ST-234",
-        "ST-235"
+        "ST-235",
+        "ST-249",
+        "ST-250"
       ],
       "acceptance_ids": [
         "CE-R1-16",
@@ -14306,7 +14493,33 @@
       "stage": "A_ONLY",
       "request_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/result",
-      "error_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/error"
+      "error_schema": "schemas/IP-custody-intake.write.v1.schema.json#/$defs/error",
+      "external_continuation_ports": [
+        {
+          "port_id": "custody.prepare.publish.confirm.v1",
+          "caller": "MOD03_PUBLICATION_CONFIRM",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyPrepareConfirmRequest",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyPrepareConfirmResult",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "T0_PARENT afterreal intakeMutationReceipt commit BEFOREgetMe;T1_VERIFIED_PHASE afterreal custody_receipt+VERIFIEDintake/version2 commit. Externalwriter rereads actual application receipt;noSQLlock acrosscall;repeat exactstatus no duplicatepublication."
+        },
+        {
+          "port_id": "custody.verification.record.v1",
+          "caller": "MOD03_GETME_VERIFIER",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "immutable signedsafe getMe fact for exact parent/version1/reservation/T0receipt/currentcontext;no token, no clientbotassertion, appendonce changedbodyconflict;N/Aimmutableproducer"
+        },
+        {
+          "port_id": "custody.prepare.verified.admit.v1",
+          "caller": "MOD03_VERIFIED_CONTINUATION",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareRequest",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareResult",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation\u2192one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
+        }
+      ]
     },
     {
       "protocol_id": "IP-sealed-credential.write.v1",
@@ -14335,6 +14548,16 @@
           "internal.custody.credential.revoke.v1",
           "internal.custody.pending.seal.v1",
           "internal.custody.validation.publish.v1"
+        ],
+        "external_call_chain": [
+          "localT0commit",
+          "custody.prepare.publish.confirm.v1:T0_PARENT",
+          "trustedgetMe",
+          "custody.verification.record.v1",
+          "custody.prepare.verified.admit.v1",
+          "externalReserveNonce/Encrypt/Seal:phaseVersion2",
+          "localT1atomicVERIFY+receipt SAMEBOUNDproof",
+          "custody.prepare.publish.confirm.v1:T1_VERIFIED_PHASE"
         ]
       },
       "inputs": {
@@ -14431,7 +14654,7 @@
           "sql_type": "bigint",
           "nullable": false,
           "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/credential_version",
-          "assignment": "1initial or locked current credentialversion+1"
+          "assignment": "1forT0parent immutablepayload;2onlyoneadmitted VERIFIED_RESEALphase samecredential aftersignedgetMeattestation;no automaticversion3"
         },
         {
           "field": "aad_digest",
@@ -14452,7 +14675,7 @@
           "sql_type": "timestamptz",
           "nullable": true,
           "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/expires_at",
-          "assignment": "intakeexpiry forunboundcredential;active retention uses binding lifecycle"
+          "assignment": "candidate:fixed intake.expires_at<=T0+300s;ACTIVE:NULL;transitionfromACTIVEtoREVOKED:set expires_at=revoked_at commitUTC;purge by this terminalinstant+60s"
         },
         {
           "field": "revoked_at",
@@ -14515,10 +14738,10 @@
           "schema_pointer": "schemas/sealed_credential.entity.schema.json#/properties/payload_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "canonical credential.id+credential_version encryption identity"
+          "assignment": "canonical(credential_id,1)fromparent forT0;canonical(samecredential_id,2)fromoneverifiedphase forT1;nevercallerincrement"
         }
       ],
-      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL Current external CUSTODY-LEDGER-1 allocation/head/generation required;AEAD AAD includes intake.resource_id;singlePGrestrictedcustodyschema selected,no separatedDBatomicclaim.",
+      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL Current external CUSTODY-LEDGER-1 allocation/head/generation required;AEAD AAD includes intake.resource_id;singlePGrestrictedcustodyschema selected,no separatedDBatomicclaim. Neveractivatedcandidate hardpurge T0+360sincludingscan. PreviouslyACTIVE excludedfromoldcandidateclock;onrevoke expires_at=revoked_at andlivecipherpurge<=revoked_at+60s. Priorstate verifiedunderbinding/credentialrowlock. T1requires exactcurrent signedoneversion2 phase+safeimmutablegetMeattestation;T0publicationconfirmedbeforegetMe;T1publicationconfirmedbeforeconsume. No secondproofconsume/no version3fallback.",
       "transaction": "T0 beforegetMe: dynamicpendingciphertext+durableintake+realmutationreceipt+proofLOCAL_MUTATION binding+idempotencysafestatus+audit atomic. T1 fencedvalidationreseal+ISSUEDreceipt+safeaudit atomic, rechecksSAMEBOUNDproof/currentepochs, nosecondconsume. Stage/rotate receiptCAS andbindingepoch/priorrevoke atomic.",
       "errors": [
         "NOT_FOUND",
@@ -14548,7 +14771,33 @@
       "stage": "A_ONLY",
       "request_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/result",
-      "error_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/error"
+      "error_schema": "schemas/IP-sealed-credential.write.v1.schema.json#/$defs/error",
+      "external_continuation_ports": [
+        {
+          "port_id": "custody.prepare.publish.confirm.v1",
+          "caller": "MOD03_PUBLICATION_CONFIRM",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyPrepareConfirmRequest",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyPrepareConfirmResult",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "T0_PARENT afterreal intakeMutationReceipt commit BEFOREgetMe;T1_VERIFIED_PHASE afterreal custody_receipt+VERIFIEDintake/version2 commit. Externalwriter rereads actual application receipt;noSQLlock acrosscall;repeat exactstatus no duplicatepublication."
+        },
+        {
+          "port_id": "custody.verification.record.v1",
+          "caller": "MOD03_GETME_VERIFIER",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "immutable signedsafe getMe fact for exact parent/version1/reservation/T0receipt/currentcontext;no token, no clientbotassertion, appendonce changedbodyconflict;N/Aimmutableproducer"
+        },
+        {
+          "port_id": "custody.prepare.verified.admit.v1",
+          "caller": "MOD03_VERIFIED_CONTINUATION",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareRequest",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareResult",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation\u2192one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
+        }
+      ]
     },
     {
       "protocol_id": "IP-custody-receipt.write.v1",
@@ -14576,6 +14825,16 @@
           "internal.custody.receipt.expire.v1",
           "internal.custody.receipt.revoke.v1",
           "internal.custody.validation.publish.v1"
+        ],
+        "external_call_chain": [
+          "localT0commit",
+          "custody.prepare.publish.confirm.v1:T0_PARENT",
+          "trustedgetMe",
+          "custody.verification.record.v1",
+          "custody.prepare.verified.admit.v1",
+          "externalReserveNonce/Encrypt/Seal:phaseVersion2",
+          "localT1atomicVERIFY+receipt SAMEBOUNDproof",
+          "custody.prepare.publish.confirm.v1:T1_VERIFIED_PHASE"
         ]
       },
       "inputs": {
@@ -14731,7 +14990,7 @@
           "assignment": "ISSUED CONSUMED EXPIRED REVOKED exact lifecycle"
         }
       ],
-      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL",
+      "guard": "CE16 bounded SECRET_INTAKE admission;strongproof reservation;currentcontrol/epoch;MACsemanticdedup;restrictedcustodyrole;no plaintext persistence orrequestlogging;getMe outsideSQL T1requires exactcurrent signedoneversion2 phase+safeimmutablegetMeattestation;T0publicationconfirmedbeforegetMe;T1publicationconfirmedbeforeconsume. No secondproofconsume/no version3fallback.",
       "transaction": "T0 beforegetMe: dynamicpendingciphertext+durableintake+realmutationreceipt+proofLOCAL_MUTATION binding+idempotencysafestatus+audit atomic. T1 fencedvalidationreseal+ISSUEDreceipt+safeaudit atomic, rechecksSAMEBOUNDproof/currentepochs, nosecondconsume. Stage/rotate receiptCAS andbindingepoch/priorrevoke atomic.",
       "errors": [
         "NOT_FOUND",
@@ -14759,7 +15018,33 @@
       "stage": "A_ONLY",
       "request_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/result",
-      "error_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/error"
+      "error_schema": "schemas/IP-custody-receipt.write.v1.schema.json#/$defs/error",
+      "external_continuation_ports": [
+        {
+          "port_id": "custody.prepare.publish.confirm.v1",
+          "caller": "MOD03_PUBLICATION_CONFIRM",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyPrepareConfirmRequest",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyPrepareConfirmResult",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "T0_PARENT afterreal intakeMutationReceipt commit BEFOREgetMe;T1_VERIFIED_PHASE afterreal custody_receipt+VERIFIEDintake/version2 commit. Externalwriter rereads actual application receipt;noSQLlock acrosscall;repeat exactstatus no duplicatepublication."
+        },
+        {
+          "port_id": "custody.verification.record.v1",
+          "caller": "MOD03_GETME_VERIFIER",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/GetMeVerificationAttestation",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "immutable signedsafe getMe fact for exact parent/version1/reservation/T0receipt/currentcontext;no token, no clientbotassertion, appendonce changedbodyconflict;N/Aimmutableproducer"
+        },
+        {
+          "port_id": "custody.prepare.verified.admit.v1",
+          "caller": "MOD03_VERIFIED_CONTINUATION",
+          "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareRequest",
+          "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareResult",
+          "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
+          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation\u2192one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
+        }
+      ]
     },
     {
       "protocol_id": "IP-custody-nonce-counter.write.v1",

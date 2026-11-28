@@ -46,61 +46,7 @@
       "maxLength": 2048
     },
     "scope": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "const": "TENANT"
-            },
-            "tenant_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "action_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "resource_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          "required": [
-            "kind",
-            "tenant_id",
-            "action_id"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "const": "GLOBAL_OWNER"
-            },
-            "owner_subject_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "action_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          "required": [
-            "kind",
-            "owner_subject_id",
-            "action_id"
-          ],
-          "additionalProperties": false
-        }
-      ]
+      "$ref": "common.schema.json#/$defs/ChallengeIntentScope"
     },
     "expires_at": {
       "type": "string",

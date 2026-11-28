@@ -1,0 +1,1842 @@
+{
+  "scope": "POSTB_COMPLETE_SCHEMA_RECORDS_AND_FINITE_DOCUMENTARY_MODELS_NOT_RUNTIME",
+  "resolver": "local Registry + explicit UTC FormatChecker",
+  "cases": [
+    {
+      "case": "consumer complete TENANTtenant1",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "consumer_application",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "consumer_id": "consumer1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "TENANT",
+        "global_owner_id": null
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "consumer tagged key nonnull TENANTtenant1",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": true,
+      "actual": true,
+      "witness": {
+        "scope_key": [
+          "TENANT",
+          "tenant1"
+        ]
+      }
+    },
+    {
+      "case": "consumer complete GLOBAL_OWNERowner1",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "consumer_application",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "consumer_id": "consumer1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "consumer tagged key nonnull GLOBAL_OWNERowner1",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": true,
+      "actual": true,
+      "witness": {
+        "scope_key": [
+          "GLOBAL_OWNER",
+          "owner1"
+        ]
+      }
+    },
+    {
+      "case": "consumer complete GLOBAL_OWNERowner2",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "consumer_application",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "consumer_id": "consumer1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner2"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "consumer tagged key nonnull GLOBAL_OWNERowner2",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": true,
+      "actual": true,
+      "witness": {
+        "scope_key": [
+          "GLOBAL_OWNER",
+          "owner2"
+        ]
+      }
+    },
+    {
+      "case": "different global owners and tenant do not collide",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 3,
+      "actual": 3,
+      "witness": {
+        "keys": [
+          [
+            "TENANT",
+            "tenant1",
+            "consumer1",
+            "event1"
+          ],
+          [
+            "GLOBAL_OWNER",
+            "owner1",
+            "consumer1",
+            "event1"
+          ],
+          [
+            "GLOBAL_OWNER",
+            "owner2",
+            "consumer1",
+            "event1"
+          ]
+        ]
+      }
+    },
+    {
+      "case": "consumer rejects mixed scope arms",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "consumer_application",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "consumer_id": "consumer1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "'tenant1' is not of type 'null'"
+      ]
+    },
+    {
+      "case": "GLOBAL_OWNER consumer semantic replay and digest conflict",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [
+        "APPLY_ONCE",
+        "REPLAY_APPLIED",
+        "DIGEST_CONFLICT"
+      ],
+      "actual": [
+        "APPLY_ONCE",
+        "REPLAY_APPLIED",
+        "DIGEST_CONFLICT"
+      ],
+      "witness": {
+        "first": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "consumer_id": "consumer1",
+          "event_id": "event1",
+          "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "state": "APPLIED",
+          "applied_at": "2026-11-28T20:00:00Z",
+          "domain_commit_id": "commit1",
+          "lease_owner": null,
+          "lease_until": null,
+          "fencing_token": 1,
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner1"
+        },
+        "different_storage_id": {
+          "id": "random-other",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "consumer_id": "consumer1",
+          "event_id": "event1",
+          "event_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "state": "APPLIED",
+          "applied_at": "2026-11-28T20:00:00Z",
+          "domain_commit_id": "commit1",
+          "lease_owner": null,
+          "lease_until": null,
+          "fencing_token": 1,
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner1"
+        }
+      }
+    },
+    {
+      "case": "idempotency complete TENANTtenant1",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "idempotency_record",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "command_id": "CR-15.profile.create.v1",
+        "target_key": null,
+        "client_key": "key1",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "profile_id": "demo_profile_id",
+            "version": 1,
+            "state": "PRIVATE",
+            "fields": {}
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expires_at": "2026-12-05T20:00:00Z",
+        "state": "COMMITTED",
+        "scope_kind": "TENANT",
+        "global_owner_id": null,
+        "contract_version": 1
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "absent-create serialized TENANTtenant1",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [
+        "CREATED",
+        "REPLAY",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "actual": [
+        "CREATED",
+        "REPLAY",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "witness": {
+        "first": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant1",
+          "actor_id": "actor1",
+          "command_id": "CR-15.profile.create.v1",
+          "target_key": null,
+          "client_key": "key1",
+          "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expires_at": "2026-12-05T20:00:00Z",
+          "state": "COMMITTED",
+          "scope_kind": "TENANT",
+          "global_owner_id": null,
+          "contract_version": 1
+        },
+        "competing_random_id": {
+          "id": "random-different-row-id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant1",
+          "actor_id": "actor1",
+          "command_id": "CR-15.profile.create.v1",
+          "target_key": null,
+          "client_key": "key1",
+          "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expires_at": "2026-12-05T20:00:00Z",
+          "state": "COMMITTED",
+          "scope_kind": "TENANT",
+          "global_owner_id": null,
+          "contract_version": 1
+        },
+        "domain_commits": 1
+      }
+    },
+    {
+      "case": "idempotency complete GLOBAL_OWNERowner1",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "idempotency_record",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "actor_id": "actor1",
+        "command_id": "CR-15.profile.create.v1",
+        "target_key": null,
+        "client_key": "key1",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "profile_id": "demo_profile_id",
+            "version": 1,
+            "state": "PRIVATE",
+            "fields": {}
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expires_at": "2026-12-05T20:00:00Z",
+        "state": "COMMITTED",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1",
+        "contract_version": 1
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "absent-create serialized GLOBAL_OWNERowner1",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [
+        "CREATED",
+        "REPLAY",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "actual": [
+        "CREATED",
+        "REPLAY",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "witness": {
+        "first": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "actor_id": "actor1",
+          "command_id": "CR-15.profile.create.v1",
+          "target_key": null,
+          "client_key": "key1",
+          "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expires_at": "2026-12-05T20:00:00Z",
+          "state": "COMMITTED",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner1",
+          "contract_version": 1
+        },
+        "competing_random_id": {
+          "id": "random-different-row-id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "actor_id": "actor1",
+          "command_id": "CR-15.profile.create.v1",
+          "target_key": null,
+          "client_key": "key1",
+          "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expires_at": "2026-12-05T20:00:00Z",
+          "state": "COMMITTED",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner1",
+          "contract_version": 1
+        },
+        "domain_commits": 1
+      }
+    },
+    {
+      "case": "idempotency complete GLOBAL_OWNERowner2",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "idempotency_record",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "actor_id": "actor1",
+        "command_id": "CR-15.profile.create.v1",
+        "target_key": null,
+        "client_key": "key1",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "profile_id": "demo_profile_id",
+            "version": 1,
+            "state": "PRIVATE",
+            "fields": {}
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "expires_at": "2026-12-05T20:00:00Z",
+        "state": "COMMITTED",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner2",
+        "contract_version": 1
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "absent-create serialized GLOBAL_OWNERowner2",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [
+        "CREATED",
+        "REPLAY",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "actual": [
+        "CREATED",
+        "REPLAY",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "witness": {
+        "first": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "actor_id": "actor1",
+          "command_id": "CR-15.profile.create.v1",
+          "target_key": null,
+          "client_key": "key1",
+          "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expires_at": "2026-12-05T20:00:00Z",
+          "state": "COMMITTED",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner2",
+          "contract_version": 1
+        },
+        "competing_random_id": {
+          "id": "random-different-row-id",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "actor_id": "actor1",
+          "command_id": "CR-15.profile.create.v1",
+          "target_key": null,
+          "client_key": "key1",
+          "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "profile_id": "demo_profile_id",
+              "version": 1,
+              "state": "PRIVATE",
+              "fields": {}
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "expires_at": "2026-12-05T20:00:00Z",
+          "state": "COMMITTED",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner2",
+          "contract_version": 1
+        },
+        "domain_commits": 1
+      }
+    },
+    {
+      "case": "three scopes independent semantic creates",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 3,
+      "actual": 3,
+      "witness": {
+        "semantic_keys": [
+          [
+            "TENANT",
+            "tenant1",
+            "actor1",
+            "CR-15.profile.create.v1",
+            1,
+            null,
+            "key1"
+          ],
+          [
+            "GLOBAL_OWNER",
+            "owner1",
+            "actor1",
+            "CR-15.profile.create.v1",
+            1,
+            null,
+            "key1"
+          ],
+          [
+            "GLOBAL_OWNER",
+            "owner2",
+            "actor1",
+            "CR-15.profile.create.v1",
+            1,
+            null,
+            "key1"
+          ]
+        ]
+      }
+    },
+    {
+      "case": "trusted catalog command accepted",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": true,
+      "actual": true,
+      "witness": {
+        "source": "selected server Registry descriptor"
+      }
+    },
+    {
+      "case": "request forged command cannot change trusted dispatch key",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": "CR-15.profile.create.v1",
+      "actual": "CR-15.profile.create.v1",
+      "witness": {
+        "request_claim": "FORGED_COMMAND",
+        "server_selected_descriptor": "CR-15.profile.create.v1",
+        "rule": "ignore request command authority; typed input closure separately enforced"
+      }
+    },
+    {
+      "case": "closed child request rejects client command authority",
+      "kind": "FULL_REQUEST_SCHEMA",
+      "fixture": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "notice_version": 1,
+          "opt_in": true,
+          "command_id": "FORGED_COMMAND"
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('command_id' was unexpected)"
+      ]
+    },
+    {
+      "case": "full GLOBAL_OWNER ACK SOURCE",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "privacy_store_ack",
+      "fixture": {
+        "id": "ack-SOURCE",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "SOURCE",
+        "store_id": "store-SOURCE",
+        "store_generation": 2,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": "PRIMARY",
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "full GLOBAL_OWNER ACK PROJECTION",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "privacy_store_ack",
+      "fixture": {
+        "id": "ack-PROJECTION",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "PROJECTION",
+        "store_id": "store-PROJECTION",
+        "store_generation": 2,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": "PRIMARY",
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "full GLOBAL_OWNER ACK JOBS",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "privacy_store_ack",
+      "fixture": {
+        "id": "ack-JOBS",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "JOBS",
+        "store_id": "store-JOBS",
+        "store_generation": 2,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": "PRIMARY",
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "full GLOBAL_OWNER ACK CACHE",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "privacy_store_ack",
+      "fixture": {
+        "id": "ack-CACHE",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "CACHE",
+        "store_id": "store-CACHE",
+        "store_generation": 2,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": "PRIMARY",
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "full GLOBAL_OWNER ACK RESTORE",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "privacy_store_ack",
+      "fixture": {
+        "id": "ack-RESTORE",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "RESTORE",
+        "store_id": "store-RESTORE",
+        "store_generation": 2,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": "PRIMARY",
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "complete GLOBAL_OWNER completion registry includes RESTORE",
+      "kind": "FULL_COMPLETION_REQUEST_SCHEMA",
+      "fixture": {
+        "watermark": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "target_kind": "x",
+          "target_id": "x",
+          "action": "CORRECT",
+          "target_version": 1,
+          "effective_at": "2026-11-28T20:00:00Z",
+          "state": "APPLIED",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "store-SOURCE",
+              "store_generation": 2,
+              "projection_kind": "PRIMARY"
+            },
+            {
+              "subsystem": "PROJECTION",
+              "store_id": "store-PROJECTION",
+              "store_generation": 2,
+              "projection_kind": "PRIMARY"
+            },
+            {
+              "subsystem": "JOBS",
+              "store_id": "store-JOBS",
+              "store_generation": 2,
+              "projection_kind": "PRIMARY"
+            },
+            {
+              "subsystem": "CACHE",
+              "store_id": "store-CACHE",
+              "store_generation": 2,
+              "projection_kind": "PRIMARY"
+            },
+            {
+              "subsystem": "RESTORE",
+              "store_id": "store-RESTORE",
+              "store_generation": 2,
+              "projection_kind": "PRIMARY"
+            }
+          ],
+          "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner1"
+        },
+        "checkpoints": [
+          {
+            "id": "ack-SOURCE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "x",
+            "target_kind": "x",
+            "target_id": "x",
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "applied_revision": 1,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 1,
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_kind": "PRIMARY",
+            "watermark_revision": 1,
+            "target_revision": 1,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner1"
+          },
+          {
+            "id": "ack-PROJECTION",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "x",
+            "target_kind": "x",
+            "target_id": "x",
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "applied_revision": 1,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 1,
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_kind": "PRIMARY",
+            "watermark_revision": 1,
+            "target_revision": 1,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner1"
+          },
+          {
+            "id": "ack-JOBS",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "x",
+            "target_kind": "x",
+            "target_id": "x",
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "applied_revision": 1,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 1,
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_kind": "PRIMARY",
+            "watermark_revision": 1,
+            "target_revision": 1,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner1"
+          },
+          {
+            "id": "ack-CACHE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "x",
+            "target_kind": "x",
+            "target_id": "x",
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "applied_revision": 1,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 1,
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_kind": "PRIMARY",
+            "watermark_revision": 1,
+            "target_revision": 1,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner1"
+          },
+          {
+            "id": "ack-RESTORE",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": null,
+            "watermark_id": "x",
+            "target_kind": "x",
+            "target_id": "x",
+            "subsystem": "RESTORE",
+            "store_id": "store-RESTORE",
+            "store_generation": 2,
+            "applied_revision": 1,
+            "acknowledged_at": "2026-11-28T20:00:00Z",
+            "required_revision": 1,
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_kind": "PRIMARY",
+            "watermark_revision": 1,
+            "target_revision": 1,
+            "scope_kind": "GLOBAL_OWNER",
+            "global_owner_id": "owner1"
+          }
+        ],
+        "current_store_registry_revision": 1,
+        "current_store_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store-RESTORE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          }
+        ]
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "current complete RESTORE quorum",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": true,
+      "actual": true,
+      "witness": {
+        "ack_ids": [
+          "ack-SOURCE",
+          "ack-PROJECTION",
+          "ack-JOBS",
+          "ack-CACHE",
+          "ack-RESTORE"
+        ],
+        "current_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store-RESTORE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          }
+        ]
+      }
+    },
+    {
+      "case": "missing RESTORE fails closed",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "ack_ids": [
+          "ack-SOURCE",
+          "ack-PROJECTION",
+          "ack-JOBS",
+          "ack-CACHE"
+        ],
+        "current_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store-RESTORE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          }
+        ]
+      }
+    },
+    {
+      "case": "rebuilt RESTORE generation invalidates old ACK",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "ack_ids": [
+          "ack-SOURCE",
+          "ack-PROJECTION",
+          "ack-JOBS",
+          "ack-CACHE",
+          "ack-RESTORE"
+        ],
+        "current_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store-RESTORE",
+            "store_generation": 3,
+            "projection_kind": "PRIMARY"
+          }
+        ]
+      }
+    },
+    {
+      "case": "RESTORE ACK from different owner rejected",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "ack": {
+          "id": "ack-RESTORE",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "watermark_id": "x",
+          "target_kind": "x",
+          "target_id": "x",
+          "subsystem": "RESTORE",
+          "store_id": "store-RESTORE",
+          "store_generation": 2,
+          "applied_revision": 1,
+          "acknowledged_at": "2026-11-28T20:00:00Z",
+          "required_revision": 1,
+          "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "projection_kind": "PRIMARY",
+          "watermark_revision": 1,
+          "target_revision": 1,
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "other-owner"
+        },
+        "required_scope": [
+          "GLOBAL_OWNER",
+          "owner1"
+        ]
+      }
+    },
+    {
+      "case": "RESTORE ACK from different target rejected",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "ack": {
+          "id": "ack-RESTORE",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "watermark_id": "x",
+          "target_kind": "x",
+          "target_id": "different-target",
+          "subsystem": "RESTORE",
+          "store_id": "store-RESTORE",
+          "store_generation": 2,
+          "applied_revision": 1,
+          "acknowledged_at": "2026-11-28T20:00:00Z",
+          "required_revision": 1,
+          "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "projection_kind": "PRIMARY",
+          "watermark_revision": 1,
+          "target_revision": 1,
+          "scope_kind": "GLOBAL_OWNER",
+          "global_owner_id": "owner1"
+        },
+        "required_target": "x"
+      }
+    },
+    {
+      "case": "missing RESTORE current registry entry fails closed",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": false,
+      "actual": false,
+      "witness": {
+        "sealed_manifest": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "RESTORE",
+            "store_id": "store-RESTORE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          }
+        ],
+        "current_generations": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "store-SOURCE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "PROJECTION",
+            "store_id": "store-PROJECTION",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "JOBS",
+            "store_id": "store-JOBS",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          },
+          {
+            "subsystem": "CACHE",
+            "store_id": "store-CACHE",
+            "store_generation": 2,
+            "projection_kind": "PRIMARY"
+          }
+        ]
+      }
+    },
+    {
+      "case": "expiry inclusive scan",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 360,
+      "actual": 360,
+      "witness": {
+        "created_at": "2026-11-28T20:00:00+00:00",
+        "candidate_expiry_seconds": 300,
+        "scan_max_seconds": 60,
+        "active": false
+      }
+    },
+    {
+      "case": "early rejection inclusive scan",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 90,
+      "actual": 90,
+      "witness": {
+        "created_at": "2026-11-28T20:00:00+00:00",
+        "candidate_expiry_seconds": 300,
+        "scan_max_seconds": 60,
+        "active": false
+      }
+    },
+    {
+      "case": "ACTIVE excluded",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": null,
+      "actual": null,
+      "witness": {
+        "created_at": "2026-11-28T20:00:00+00:00",
+        "candidate_expiry_seconds": 300,
+        "scan_max_seconds": 60,
+        "active": true
+      }
+    },
+    {
+      "case": "old ACTIVE excluded from candidate purge",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "sealed_credential",
+      "fixture": {
+        "id": "credential1",
+        "version": 1,
+        "created_at": "2026-11-27T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "intake_id": "intake1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "bot_id": null,
+        "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "aead_nonce": "AAAAAAAAAAAAAAAA",
+        "wrapping_key_version": 1,
+        "credential_version": 1,
+        "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "expires_at": null,
+        "revoked_at": null,
+        "state": "ACTIVE",
+        "external_reservation_id": "ledger1",
+        "product_key_id": "product-key1",
+        "key_generation": 1,
+        "store_generation": 1,
+        "material_version": 1,
+        "allocation_sequence": 1,
+        "payload_id": "credential1-v1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "previous ACTIVE revocation expires at new revoked time",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "sealed_credential",
+      "fixture": {
+        "id": "credential1",
+        "version": 1,
+        "created_at": "2026-11-27T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "intake_id": "intake1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "bot_id": null,
+        "encrypted_blob": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "aead_nonce": "AAAAAAAAAAAAAAAA",
+        "wrapping_key_version": 1,
+        "credential_version": 1,
+        "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "revoked_at": "2026-11-28T20:00:00Z",
+        "state": "REVOKED",
+        "external_reservation_id": "ledger1",
+        "product_key_id": "product-key1",
+        "key_generation": 1,
+        "store_generation": 1,
+        "material_version": 1,
+        "allocation_sequence": 1,
+        "payload_id": "credential1-v1"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "old ACTIVE later revoke starts new60s purge bound",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 86460,
+      "actual": 86460,
+      "witness": {
+        "prestate": "ACTIVE",
+        "created_seconds": 0,
+        "revoked_seconds": 86400,
+        "expires_at_seconds": 86400,
+        "no_retroactive_candidate_deadline": true
+      }
+    },
+    {
+      "case": "receipt publication cannot extend intake expiry",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 300,
+      "actual": 300,
+      "witness": {
+        "publication_seconds": 250,
+        "intake_expiry_seconds": 300
+      }
+    },
+    {
+      "case": "current restriction normalizer full stored shape",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "moderation_restriction",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "rule_version_id": null,
+        "reason_class": "SPAM",
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "IN_FORCE"
+      },
+      "expected": true,
+      "actual": true,
+      "errors": []
+    },
+    {
+      "case": "reject invented polls restriction dimension",
+      "kind": "FULL_RECORD_SCHEMA",
+      "entity": "moderation_restriction",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "rule_version_id": null,
+        "reason_class": "SPAM",
+        "dimensions": {
+          "send_messages": false,
+          "polls": false
+        },
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "IN_FORCE"
+      },
+      "expected": false,
+      "actual": false,
+      "errors": [
+        "Additional properties are not allowed ('polls' was unexpected)"
+      ]
+    },
+    {
+      "case": "frozen restrict duration boundary 1",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": {
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_seconds": 1
+      },
+      "actual": {
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_seconds": 1
+      },
+      "witness": {
+        "frozen_action_duration": 1,
+        "first_admission_seconds": 0,
+        "later_retry_seconds": 120,
+        "retry_uses_original_admission": true
+      }
+    },
+    {
+      "case": "frozen restrict duration boundary 300",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": {
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_seconds": 300
+      },
+      "actual": {
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_seconds": 300
+      },
+      "witness": {
+        "frozen_action_duration": 300,
+        "first_admission_seconds": 0,
+        "later_retry_seconds": 120,
+        "retry_uses_original_admission": true
+      }
+    },
+    {
+      "case": "frozen restrict duration boundary 2592000",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": {
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_seconds": 2592000
+      },
+      "actual": {
+        "dimensions": {
+          "send_messages": false
+        },
+        "expires_seconds": 2592000
+      },
+      "witness": {
+        "frozen_action_duration": 2592000,
+        "first_admission_seconds": 0,
+        "later_retry_seconds": 120,
+        "retry_uses_original_admission": true
+      }
+    },
+    {
+      "case": "reject restrict duration outside actual RuleSpec 0",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": "INVALID_ACTION",
+      "actual": "INVALID_ACTION",
+      "witness": {
+        "durationSeconds": 0
+      }
+    },
+    {
+      "case": "reject restrict duration outside actual RuleSpec 2592001",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": "INVALID_ACTION",
+      "actual": "INVALID_ACTION",
+      "witness": {
+        "durationSeconds": 2592001
+      }
+    },
+    {
+      "case": "warn produces no restriction",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": null,
+      "actual": null,
+      "witness": {
+        "selected_action": "warn"
+      }
+    },
+    {
+      "case": "review produces no restriction",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": null,
+      "actual": null,
+      "witness": {
+        "selected_action": "review"
+      }
+    },
+    {
+      "case": "automated restriction expiry freezes selected RuleSpec duration",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 300,
+      "actual": 300,
+      "witness": {
+        "first_admission_seconds": 0,
+        "RuleVersion.spec.actions[0]": {
+          "type": "restrict",
+          "durationSeconds": 300,
+          "dimension": "sendMessages"
+        },
+        "later_retry_seconds": 120,
+        "expiry_seconds": 300,
+        "no_retry_extension": true
+      }
+    },
+    {
+      "case": "fixed reminder deadline unaffected by advancing due",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": 86400,
+      "actual": 86400,
+      "witness": {
+        "origin": "onboarding_reminder.created_at",
+        "initial_due": 3600,
+        "later_next_due": 90000,
+        "deadline": 86400,
+        "due_after_deadline": "DENY"
+      }
+    },
+    {
+      "case": "old illegal literals remain removed factor_enrollment",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [],
+      "actual": [],
+      "witness": {
+        "current_assignment": "PENDING at begin;VERIFIED only trusted factor completion;EXPIRED/REVOKED exact terminal transition",
+        "old_illegal_literals": [
+          "ISSUED"
+        ]
+      }
+    },
+    {
+      "case": "old illegal literals remain removed consumer_application",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [],
+      "actual": [],
+      "witness": {
+        "current_assignment": "CLAIMED at durable consumer lease admission;APPLIED only same atomic domain commit",
+        "old_illegal_literals": [
+          "PENDING",
+          "APPLYING"
+        ]
+      }
+    },
+    {
+      "case": "old illegal literals remain removed evaluation_plan",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [],
+      "actual": [],
+      "witness": {
+        "current_assignment": "READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill",
+        "old_illegal_literals": [
+          "COMMITTED"
+        ]
+      }
+    },
+    {
+      "case": "old illegal literals remain removed migration_progress",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [],
+      "actual": [],
+      "witness": {
+        "current_assignment": "PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch",
+        "old_illegal_literals": [
+          "WAITING_EXTERNAL"
+        ]
+      }
+    },
+    {
+      "case": "old illegal literals remain removed bootstrap_nomination",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [],
+      "actual": [],
+      "witness": {
+        "current_assignment": "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal",
+        "old_illegal_literals": [
+          "NOMINATED",
+          "PROJECT_STAGED"
+        ]
+      }
+    },
+    {
+      "case": "64-row current assignment bytes match typed writers",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [],
+      "actual": [],
+      "witness": {
+        "field_ids": [
+          "FIELD-176",
+          "FIELD-177",
+          "FIELD-178",
+          "FIELD-179",
+          "FIELD-182",
+          "FIELD-183",
+          "FIELD-184",
+          "FIELD-185",
+          "FIELD-186",
+          "FIELD-195",
+          "FIELD-197",
+          "FIELD-198",
+          "FIELD-199",
+          "FIELD-552",
+          "FIELD-553",
+          "FIELD-554",
+          "FIELD-202",
+          "FIELD-203",
+          "FIELD-204",
+          "FIELD-205",
+          "FIELD-206",
+          "FIELD-207",
+          "FIELD-208",
+          "FIELD-209",
+          "FIELD-268",
+          "FIELD-269",
+          "FIELD-270",
+          "FIELD-271",
+          "FIELD-272",
+          "FIELD-273",
+          "FIELD-274",
+          "FIELD-482",
+          "FIELD-483",
+          "FIELD-308",
+          "FIELD-309",
+          "FIELD-310",
+          "FIELD-311",
+          "FIELD-508",
+          "FIELD-509",
+          "FIELD-510",
+          "FIELD-516",
+          "FIELD-517",
+          "FIELD-519",
+          "FIELD-520",
+          "FIELD-521",
+          "FIELD-522",
+          "FIELD-523",
+          "FIELD-559",
+          "FIELD-560",
+          "FIELD-561",
+          "FIELD-562",
+          "FIELD-563",
+          "FIELD-564",
+          "FIELD-565",
+          "FIELD-570",
+          "FIELD-571",
+          "FIELD-572",
+          "FIELD-573",
+          "FIELD-574",
+          "FIELD-575",
+          "FIELD-911",
+          "FIELD-977",
+          "FIELD-988",
+          "FIELD-1081"
+        ],
+        "row_count": 64
+      }
+    },
+    {
+      "case": "64-row original ordered FIELD IDs preserved",
+      "kind": "EXPLICIT_DOCUMENTARY_KEY_CAS_OR_TIME_MODEL_NOT_SQL",
+      "expected": [
+        "FIELD-176",
+        "FIELD-177",
+        "FIELD-178",
+        "FIELD-179",
+        "FIELD-182",
+        "FIELD-183",
+        "FIELD-184",
+        "FIELD-185",
+        "FIELD-186",
+        "FIELD-195",
+        "FIELD-197",
+        "FIELD-198",
+        "FIELD-199",
+        "FIELD-552",
+        "FIELD-553",
+        "FIELD-554",
+        "FIELD-202",
+        "FIELD-203",
+        "FIELD-204",
+        "FIELD-205",
+        "FIELD-206",
+        "FIELD-207",
+        "FIELD-208",
+        "FIELD-209",
+        "FIELD-268",
+        "FIELD-269",
+        "FIELD-270",
+        "FIELD-271",
+        "FIELD-272",
+        "FIELD-273",
+        "FIELD-274",
+        "FIELD-482",
+        "FIELD-483",
+        "FIELD-308",
+        "FIELD-309",
+        "FIELD-310",
+        "FIELD-311",
+        "FIELD-508",
+        "FIELD-509",
+        "FIELD-510",
+        "FIELD-516",
+        "FIELD-517",
+        "FIELD-519",
+        "FIELD-520",
+        "FIELD-521",
+        "FIELD-522",
+        "FIELD-523",
+        "FIELD-559",
+        "FIELD-560",
+        "FIELD-561",
+        "FIELD-562",
+        "FIELD-563",
+        "FIELD-564",
+        "FIELD-565",
+        "FIELD-570",
+        "FIELD-571",
+        "FIELD-572",
+        "FIELD-573",
+        "FIELD-574",
+        "FIELD-575",
+        "FIELD-911",
+        "FIELD-977",
+        "FIELD-988",
+        "FIELD-1081"
+      ],
+      "actual": [
+        "FIELD-176",
+        "FIELD-177",
+        "FIELD-178",
+        "FIELD-179",
+        "FIELD-182",
+        "FIELD-183",
+        "FIELD-184",
+        "FIELD-185",
+        "FIELD-186",
+        "FIELD-195",
+        "FIELD-197",
+        "FIELD-198",
+        "FIELD-199",
+        "FIELD-552",
+        "FIELD-553",
+        "FIELD-554",
+        "FIELD-202",
+        "FIELD-203",
+        "FIELD-204",
+        "FIELD-205",
+        "FIELD-206",
+        "FIELD-207",
+        "FIELD-208",
+        "FIELD-209",
+        "FIELD-268",
+        "FIELD-269",
+        "FIELD-270",
+        "FIELD-271",
+        "FIELD-272",
+        "FIELD-273",
+        "FIELD-274",
+        "FIELD-482",
+        "FIELD-483",
+        "FIELD-308",
+        "FIELD-309",
+        "FIELD-310",
+        "FIELD-311",
+        "FIELD-508",
+        "FIELD-509",
+        "FIELD-510",
+        "FIELD-516",
+        "FIELD-517",
+        "FIELD-519",
+        "FIELD-520",
+        "FIELD-521",
+        "FIELD-522",
+        "FIELD-523",
+        "FIELD-559",
+        "FIELD-560",
+        "FIELD-561",
+        "FIELD-562",
+        "FIELD-563",
+        "FIELD-564",
+        "FIELD-565",
+        "FIELD-570",
+        "FIELD-571",
+        "FIELD-572",
+        "FIELD-573",
+        "FIELD-574",
+        "FIELD-575",
+        "FIELD-911",
+        "FIELD-977",
+        "FIELD-988",
+        "FIELD-1081"
+      ],
+      "witness": {
+        "slice": "zero-based rows[129:193], indices129..192 inclusive"
+      }
+    }
+  ],
+  "summary": {
+    "cases": 56,
+    "pass": 56,
+    "fail": 0
+  },
+  "limitations": "Semantic-key interleavings, CAS guards, ACK quorums and deadlines are explicit finite document models, not SQL concurrency, actual purge, provider execution or restore tests."
+}

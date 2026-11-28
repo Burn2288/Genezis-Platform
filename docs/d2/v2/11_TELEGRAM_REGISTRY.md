@@ -93,7 +93,7 @@ TG-R01/getMe may validate the submitted token only inside the trusted custody ad
 
 Stage and rotation recheck current authority, control evidence, issuer and credential epochs and consume the exact purpose-bound receipt by CAS in the binding transaction. Rotation of local custody revokes prior local resolution and fences queued work. It does not assert remote token invalidation. Any possibly sent Telegram mutation remains independently UNKNOWN in its Operation ledger. Intake publication, safe status and orphan/expiry cleanup follow §09/10 and do not dispatch Telegram mutations.
 
-Integration baseline is S2 `2a81dbc0646182ad1cc8b0e25cb61e8d1942b041` CE_R1_16_CUSTODY_INTAKE and fresh S4 `6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae` BYOB/crypto/build contracts. Chief stage-B acceptance selects this SECRET_INTAKE/single-PG encrypted-pending protocol. S4 must align its owned adapter/build/storage inventories; the current decision and dependencies are recorded in CE_R1_STAGE_B.md, superseding the stage-A unresolved topology list. This is a documentation protocol, with provider/runtime validation still NOT_RUN.
+Integration baseline is S2 `2a81dbc0646182ad1cc8b0e25cb61e8d1942b041` CE_R1_16_CUSTODY_INTAKE and fresh S4 `6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae` BYOB/crypto/build contracts. Root CE-R1-CUSTODY-01 at5ab1c8a selects this SECRET_INTAKE/single-PG encrypted-pending protocol and candidate300s/scan60s/hard360s retention. Fresh S4 47c5caa aligns its selected custody topology and retention; remaining current inventory/PrepareCase and reverse-review dependencies are recorded in POSTB_ROOT_CLOSURE.md. This is a documentation protocol, with provider/runtime validation still NOT_RUN.
 
 ## Stage-B manual protection and observation boundary
 

@@ -1,0 +1,10 @@
+{
+  "source_rows": 193,
+  "classified_rows": 193,
+  "unique_field_ids": 193,
+  "missing": [],
+  "duplicate": [],
+  "stale_current_assignment": [],
+  "method": "exact fieldID coverage and current IP assignment byte equality across DATA65 CONTRACTS64 STATES64 reports",
+  "runtime": "NOT_RUN"
+}

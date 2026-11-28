@@ -191,6 +191,17 @@
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "receipt_usable": {
+              "type": "boolean"
+            },
+            "readiness": {
+              "enum": [
+                "PENDING_VALIDATION",
+                "EXTERNAL_CONFIRMATION_PENDING",
+                "READY",
+                "TERMINAL"
+              ]
             }
           },
           "required": [
@@ -202,7 +213,9 @@
             "state",
             "bot_identity",
             "credential_version",
-            "expires_at"
+            "expires_at",
+            "receipt_usable",
+            "readiness"
           ],
           "additionalProperties": false,
           "allOf": [
@@ -263,6 +276,149 @@
                   "credential_version": {
                     "type": "integer",
                     "minimum": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "receipt_usable": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "VERIFIED"
+                  },
+                  "receipt_state": {
+                    "const": "ISSUED"
+                  },
+                  "readiness": {
+                    "const": "READY"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "readiness": {
+                    "const": "READY"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "receipt_usable": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "REJECTED",
+                          "EXPIRED",
+                          "REVOKED"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "receipt_state": {
+                        "enum": [
+                          "CONSUMED",
+                          "EXPIRED",
+                          "REVOKED"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "receipt_usable": {
+                    "const": false
+                  },
+                  "readiness": {
+                    "const": "TERMINAL"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "PENDING_VALIDATION",
+                      "VERIFYING",
+                      "RETRYABLE_VALIDATION"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "receipt_usable": {
+                    "const": false
+                  },
+                  "readiness": {
+                    "const": "PENDING_VALIDATION"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "VERIFIED"
+                  },
+                  "receipt_state": {
+                    "const": "ISSUED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "readiness": {
+                    "enum": [
+                      "READY",
+                      "EXTERNAL_CONFIRMATION_PENDING"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "readiness": {
+                    "const": "EXTERNAL_CONFIRMATION_PENDING"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "VERIFIED"
+                  },
+                  "receipt_state": {
+                    "const": "ISSUED"
+                  },
+                  "receipt_usable": {
+                    "const": false
                   }
                 }
               }

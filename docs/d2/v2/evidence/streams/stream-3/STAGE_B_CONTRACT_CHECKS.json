@@ -17,5 +17,7 @@
   "errors": [],
   "runtime": "NOT_RUN",
   "sql": "NOT_RUN",
-  "external_prepare_adoption": "S4 operational integration dependency; typed contract and synthetic shapes do not implement custodian"
+  "external_prepare_adoption": "S4 operational integration dependency; typed contract and synthetic shapes do not implement custodian",
+  "historical_source_commit": "3bced1b1685152710aaab829ff0eb1aceaf4f396",
+  "superseded_by": "POSTB_CONTRACT_CHECKS.json"
 }
