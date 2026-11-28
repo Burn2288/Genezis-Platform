@@ -105,3 +105,5 @@
 Исторический вариант35d backup сохранён источниками; по делегации выбран30d rolling для одного конечного общего профиля и ограниченного бюджета хранения. Это явный supersession проектного срока, не переписывание первичной истории и не сокращение37d minimum privacy ledger. Цены не измерены; до расхода обязательна смета в потолке3000RUB и подтверждённые deployment inputs.
 
 RPO24h — измеряемая цель по последнему завершённому и проверенному snapshot. Само наступление00:00 или начало задания не подтверждает пригодность. При failed verification/missing snapshot read model показывает RPO_AT_RISK либо RPO_BREACHED по возрасту последней пригодной копии; восстановление не обещает24h, если такой копии нет. Неуспешный restore сохраняет закрытые gates и escalation.
+
+Нормативное уточнение CE-R1-02/03: FactorEnrollment PENDING→VERIFIED/EXPIRED/REVOKED; ISSUED относится к bootstrap permit. OtherNote максимум120 Unicode scalars. Draft7d от последнего успешного write, read не продлевает.
