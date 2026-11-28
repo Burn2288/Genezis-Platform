@@ -160,3 +160,19 @@ CR-11.appeal.review.v1 хранит решение в IN_REVIEW без меры 
 CR-12.owner.transfer.v1 создаёт PENDING_ACCEPTANCE с исходной ownership epoch и адресатом; accept требует verified recipient с fresh intent-bound proof, проверяет независимое одобрение и текущего owner, затем атомарно меняет owner/epoch и инвалидирует зависимую цепочку старого владельца. Передача binding CR-01 остаётся другим процессом.
 
 CR-14.assurance.evaluate.v1 при необходимости независимого одобрения выдаёт APPROVAL_REQUIRED с approval_reference_id, approval_status=PENDING, next_action=REQUEST_APPROVAL. Это защищённая ссылка на запись одобрения, не capability и не proof. Последующее approve проверяет независимого approver и привязку intent/epoch.
+
+## Continuation · proof, audience и delete envelope
+
+Каждый request допускает security_references из common.schema.json: proof_id, approval_ids и jit_id — только opaque selectors. Отсутствие security_references остаётся schema-valid, но не удовлетворяет обязательный proof: защищённая команда получает STEP_UP_REQUIRED до commit. Это semantic denial; схема не исполняет authentication policy. PEP/PDP всегда загружает авторитетные записи и проверяет требуемое независимое approval/JIT; отсутствие ссылки не снимает требования. У query OP-контур также требует JIT при защищённом чтении; tenant-сессия не становится OP.
+
+Proof audience выводится из проверенного BotBinding/приложения и сверяется с исходной сессией. Profile publication audience PUBLIC/TENANT_MEMBERS определяет видимость полей и не является authentication audience. Для TENANT_MEMBERS текущий tenant задаётся серверным scope и сохраняется в авторитетной публикации; перенос публикации на другой tenant требует нового явного publish с текущими правами. PUBLIC требует явного opt-in и допустимости принятой политики. Неподтверждённый scope/audience даёт INVALID_CONTEXT без информации о чужих объектах.
+
+Поля proof_id/approval_id в старом owner-transfer input сохранены как совместимость. Они должны совпасть с security_references; конфликт INVALID_REQUEST. Security refs не включаются в domain semantic payload для переопределения идемпотентности: после admission привязка proof/approval к тому же intent/Operation неизменна. Другой ключ не получает право повторно использовать proof. Другой proof при повторе старого ключа не обновляет истёкшее намерение.
+
+Submission correction/delete и Profile delete допускают reason_code; delete также допускает confirmation_ref на серверное подтверждение намерения. Required policy определяется сервером, confirmation не заменяет усиленную аутентификацию, полномочие или approval. Profile delete не удаляет operational identity, submission delete немедленно закрывает ответ и создаёт correction watermark. Legacy UX reasonCode/confirmationRef отображаются только в эти canonical поля. Непереданное поле остаётся отсутствующим, null не принимается.
+
+Численные TTL, factor/provider и новая область mandatory assurance остаются зависимостями S4 и owner decision candidate. Эта редакция формализует уже обязательные проверки и не объявляет неизвестные четыре S4 finding закрытыми.
+
+Worker проверяет тот же proof, уже consumed/bound при admission именно этой Operation. Состояние consumed само по себе не запрещает её продолжение; свежесть, отсутствие отзыва, epochs и точная intent binding остаются обязательными. Повторное потребление для другой Operation запрещено. Истечение после возможной отправки сохраняет UNKNOWN, а до отправки прекращает старое намерение.
+
+Authoritative proof state ACTIVE→BOUND, consumed metadata означает одноразовую привязку. Историческое projection имя CONSUMED — alias BOUND. CR-14 status проекции поддерживают BOUND и не создают второго состояния authority.

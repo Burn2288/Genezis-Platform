@@ -20,6 +20,16 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "confirmation_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
@@ -35,6 +45,9 @@
         "expected_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [

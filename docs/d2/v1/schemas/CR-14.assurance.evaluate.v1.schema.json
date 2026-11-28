@@ -47,6 +47,9 @@
         "expected_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -83,7 +86,8 @@
                 "DECLINED",
                 "REVOKED",
                 "CLOSED",
-                "APPROVAL_REQUIRED"
+                "APPROVAL_REQUIRED",
+                "BOUND"
               ]
             },
             "expires_at": {
@@ -97,7 +101,8 @@
                 "NOT_ISSUED",
                 "ACTIVE",
                 "EXPIRED",
-                "REVOKED"
+                "REVOKED",
+                "BOUND"
               ]
             },
             "approval_status": {

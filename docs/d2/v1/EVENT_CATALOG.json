@@ -38,7 +38,7 @@
     "ordering": "aggregate_version establishes local order; cross aggregate no total order",
     "dedup": "consumer_id + event_id unique; changed payload under same ID quarantined",
     "replay": "fresh visibility and privacy/revocation watermarks required; no re-execution of historical external effects",
-    "retention": "PROPOSED 30 days operational event payload; purge/correction may shorten; minimal protected audit per approved retention policy",
+    "retention": "PROPOSED operational event payload upper bound 30 days, overridden by approved purpose-specific retention/deletion/correction policy; replay never restores deleted personal payload or withdrawn visibility. Minimal fences only within approved purpose/duration.",
     "dead_letter": "PROPOSED 8 bounded processing attempts then quarantine; scoped operator reason and authorized replay with same event ID",
     "clock": "server authoritative UTC for expiry; provider clock informational; aggregate version orders local facts"
   },

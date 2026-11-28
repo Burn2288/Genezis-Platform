@@ -26,6 +26,9 @@
             "export_id"
           ],
           "additionalProperties": false
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [

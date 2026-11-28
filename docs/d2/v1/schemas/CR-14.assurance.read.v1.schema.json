@@ -26,6 +26,9 @@
             "reference_id"
           ],
           "additionalProperties": false
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -58,7 +61,8 @@
                 "PROOF_ACTIVE",
                 "EXPIRED",
                 "REVOKED",
-                "CONSUMED"
+                "CONSUMED",
+                "BOUND"
               ]
             },
             "expires_at": {
