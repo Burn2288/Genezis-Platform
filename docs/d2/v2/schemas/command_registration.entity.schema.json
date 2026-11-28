@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "command_registration.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "command_name": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "contract_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "module_id": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "descriptor": {
+      "$ref": "registry-descriptor.schema.json"
+    },
+    "descriptor_digest": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "ACTIVE"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "command_name",
+    "contract_version",
+    "module_id",
+    "descriptor",
+    "descriptor_digest",
+    "state"
+  ],
+  "additionalProperties": false
+}

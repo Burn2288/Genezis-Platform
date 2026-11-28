@@ -1,0 +1,935 @@
+{
+  "counts": {
+    "positive": 25,
+    "negative": 9,
+    "semantic_not_run": 0
+  },
+  "vectors": [
+    {
+      "case_id": "A01-FIRST-FACTOR-PERMIT",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "FIRST_FACTOR",
+            "bootstrap_permit_id": "bootstrap_permit_demo"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Fresh independent permit allows this narrow admission without circular StepUpProof; authority guards remain semantic.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A01-ADDITIONAL",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "ADDITIONAL"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
+      },
+      "expected_schema_valid": true,
+      "explanation": "Mode-specific record authority/expiry/revoke and one-use consumption are future semantic tests.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A01-RECOVERY",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "RECOVERY",
+            "recovery_authorization_id": "recovery_authorization_demo"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Mode-specific record authority/expiry/revoke and one-use consumption are future semantic tests.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A01-MISSING-PERMIT",
+      "schema": "schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/request",
+      "value": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "factor_kind": "STRONG_MFA",
+          "admission": {
+            "kind": "FIRST_FACTOR"
+          }
+        },
+        "idempotency_key": "demo_idempotency_key",
+        "expected_version": 1
+      },
+      "expected_schema_valid": false,
+      "explanation": "First-factor branch requires permit reference; declaring mode alone does not grant admission.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A01-ENROLLMENT-ISSUED",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": "permit_demo",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "ISSUED"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Persisted enrollment and factor references have exact storage mapping.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A01-ENROLLMENT-VERIFIED",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": "permit_demo",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": "factor_demo",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "VERIFIED"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Persisted enrollment and factor references have exact storage mapping.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A03-NO-COMPLETED-ALIAS",
+      "schema": "schemas/factor_enrollment.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "audience": "fixture_audience",
+        "challenge_id": "fixture_challenge_id",
+        "permit_id": "permit_demo",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "COMPLETED"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Canonical completion is VERIFIED, not unsupported literal COMPLETED.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A02-LOCAL_MUTATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id",
+          "action_id": "fixture_action_id"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "mutation_receipt_demo",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Same proof binds exactly one persisted local receipt or real external Operation, not both.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A02-XOR-LOCAL_MUTATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id",
+          "action_id": "fixture_action_id"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "operation_wrong",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "receipt_wrong",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Both links nonnull violates binding discriminator.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A02-EXTERNAL_OPERATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id",
+          "action_id": "fixture_action_id"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "operation_demo",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": null,
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Same proof binds exactly one persisted local receipt or real external Operation, not both.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A02-XOR-EXTERNAL_OPERATION",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id",
+          "action_id": "fixture_action_id"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "operation_wrong",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": "receipt_wrong",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Both links nonnull violates binding discriminator.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A03-NO-INVALID",
+      "schema": "schemas/step_up_proof.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "session_id": "fixture_session_id",
+        "challenge_id": "fixture_challenge_id",
+        "intent_id": "fixture_intent_id",
+        "audience": "fixture_audience",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id",
+          "action_id": "fixture_action_id"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "INVALID",
+        "actor_id": "fixture_actor_id",
+        "membership_epoch": 1,
+        "session_epoch": 1,
+        "binding_epoch": 1,
+        "target_command": "fixture_target_command",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "UNBOUND",
+        "mutation_receipt_id": null,
+        "bound_at": null
+      },
+      "expected_schema_valid": false,
+      "explanation": "Invalidate transition must choose EXPIRED or REVOKED.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-privacy_watermark-TENANT",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant_demo",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "RESTORE",
+            "store_id": "restored_store",
+            "store_generation": 2,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "TENANT",
+        "global_owner_id": null
+      },
+      "expected_schema_valid": true,
+      "explanation": "RESTORE and exact tenant/global owner scope share one persisted representation.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_watermark-TENANT",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "other_tenant",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "RESTORE",
+            "store_id": "restored_store",
+            "store_generation": 2,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "TENANT",
+        "global_owner_id": "other_owner"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Mixed authority scopes cannot satisfy ACK or manifest shape.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-privacy_watermark-GLOBAL_OWNER",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "RESTORE",
+            "store_id": "restored_store",
+            "store_generation": 2,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner_demo"
+      },
+      "expected_schema_valid": true,
+      "explanation": "RESTORE and exact tenant/global owner scope share one persisted representation.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_watermark-GLOBAL_OWNER",
+      "schema": "schemas/privacy_watermark.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "other_tenant",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "RESTORE",
+            "store_id": "restored_store",
+            "store_generation": 2,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "other_owner"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Mixed authority scopes cannot satisfy ACK or manifest shape.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-privacy_store_ack-TENANT",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant_demo",
+        "watermark_id": "fixture_watermark_id",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "subsystem": "RESTORE",
+        "store_id": "fixture_store_id",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "TENANT",
+        "global_owner_id": null
+      },
+      "expected_schema_valid": true,
+      "explanation": "RESTORE and exact tenant/global owner scope share one persisted representation.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_store_ack-TENANT",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "other_tenant",
+        "watermark_id": "fixture_watermark_id",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "subsystem": "RESTORE",
+        "store_id": "fixture_store_id",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "TENANT",
+        "global_owner_id": "other_owner"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Mixed authority scopes cannot satisfy ACK or manifest shape.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-privacy_store_ack-GLOBAL_OWNER",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "fixture_watermark_id",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "subsystem": "RESTORE",
+        "store_id": "fixture_store_id",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "owner_demo"
+      },
+      "expected_schema_valid": true,
+      "explanation": "RESTORE and exact tenant/global owner scope share one persisted representation.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "A04-REJECT-MIXED-privacy_store_ack-GLOBAL_OWNER",
+      "schema": "schemas/privacy_store_ack.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "other_tenant",
+        "watermark_id": "fixture_watermark_id",
+        "target_kind": "fixture_target_kind",
+        "target_id": "fixture_target_id",
+        "subsystem": "RESTORE",
+        "store_id": "fixture_store_id",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "other_owner"
+      },
+      "expected_schema_valid": false,
+      "explanation": "Mixed authority scopes cannot satisfy ACK or manifest shape.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-consumer_application",
+      "schema": "schemas/consumer_application.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant_demo",
+        "consumer_id": "fixture_consumer_id",
+        "event_id": "fixture_event_id",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": null,
+        "domain_commit_id": null,
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "TENANT",
+        "global_owner_id": null
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-evaluation_reservation",
+      "schema": "schemas/evaluation_reservation.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "root_id": "fixture_root_id",
+        "evaluation_id": "fixture_evaluation_id",
+        "compute_units": 1,
+        "action_units": 1,
+        "state": "CLOSED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 1,
+        "compute_debited": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-evaluation_plan",
+      "schema": "schemas/evaluation_plan.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "evaluation_id": "fixture_evaluation_id",
+        "reservation_id": "fixture_reservation_id",
+        "state": "DISABLED",
+        "intent_count": 1,
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "committed_at": null
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-effect_plan_item",
+      "schema": "schemas/effect_plan_item.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "plan_id": "fixture_plan_id",
+        "item_ordinal": 1,
+        "effect_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "fixture_operation_id",
+        "outbox_id": "fixture_outbox_id"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-initial_space_policy",
+      "schema": "schemas/initial_space_policy.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "community_id": "fixture_community_id",
+        "state": "PUBLISHED"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-initial_space_item",
+      "schema": "schemas/initial_space_item.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "policy_id": "fixture_policy_id",
+        "policy_revision": 1,
+        "resource_id": "fixture_resource_id",
+        "ordinal": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-admission_space_grant",
+      "schema": "schemas/admission_space_grant.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "submission_id": "fixture_submission_id",
+        "policy_id": "fixture_policy_id",
+        "policy_revision": 1,
+        "resource_id": "fixture_resource_id",
+        "access_grant_id": "grant_demo",
+        "state": "fixture_state",
+        "outcome_code": "GRANTED",
+        "denial_reason": null
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-migration_plan",
+      "schema": "schemas/migration_plan.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "community_id": "fixture_community_id",
+        "entry_policy_id": "fixture_entry_policy_id",
+        "entry_policy_revision": 1,
+        "cohort_snapshot_id": "fixture_cohort_snapshot_id",
+        "coverage_kind": "fixture_coverage_kind",
+        "known_count": 1,
+        "unknown_count": null,
+        "notice_at": "2026-11-28T20:00:00Z",
+        "grace_until": "2026-11-28T20:00:00Z",
+        "state": "CANCELLED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "migration_epoch": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-migration_cohort",
+      "schema": "schemas/migration_cohort.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "plan_id": "fixture_plan_id",
+        "subject_id": "fixture_subject_id",
+        "source_observation_id": null,
+        "snapshot_ordinal": 1,
+        "state": "ADMITTED",
+        "entry_generation": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-migration_progress",
+      "schema": "schemas/migration_progress.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "plan_id": "fixture_plan_id",
+        "cohort_id": "fixture_cohort_id",
+        "operation_id": null,
+        "result_code": null,
+        "completed_at": null,
+        "state": "ADMITTED"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-migration_checkpoint",
+      "schema": "schemas/migration_checkpoint.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "fixture_tenant_id",
+        "plan_id": "fixture_plan_id",
+        "last_committed_ordinal": 1,
+        "completed_count": 1,
+        "pending_count": 1,
+        "failed_count": 1,
+        "commit_id": "fixture_commit_id"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-bootstrap_permit",
+      "schema": "schemas/bootstrap_permit.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "audience": "fixture_audience",
+        "project_id": "fixture_project_id",
+        "nomination_id": "fixture_nomination_id",
+        "reviewer_id": "fixture_reviewer_id",
+        "control_evidence_ref": "fixture_control_evidence_ref",
+        "enrollment_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "CONSUMED",
+        "nomination_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "control_review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "trust_anchor_version": 1
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-recovery_authorization",
+      "schema": "schemas/recovery_authorization.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "fixture_subject_id",
+        "recovery_case_id": "fixture_recovery_case_id",
+        "reviewer_one_id": "fixture_reviewer_one_id",
+        "reviewer_two_id": "fixture_reviewer_two_id",
+        "enrollment_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "consumed_at": null,
+        "state": "CONSUMED"
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "STORAGE-mutation_receipt",
+      "schema": "schemas/mutation_receipt.entity.schema.json",
+      "value": {
+        "id": "fixture_id",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant_demo",
+        "actor_id": "fixture_actor_id",
+        "command_id": "fixture_command_id",
+        "intent_id": "fixture_intent_id",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aggregate_id": "fixture_aggregate_id",
+        "aggregate_version": 1,
+        "committed_at": "2026-11-28T20:00:00Z",
+        "scope_kind": "TENANT",
+        "global_owner_id": null
+      },
+      "expected_schema_valid": true,
+      "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "semantic_traces_file": "R1_SEMANTIC_TRACES.json",
+  "semantic_runtime": "NOT_RUN"
+}

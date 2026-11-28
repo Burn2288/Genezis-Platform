@@ -1,0 +1,203 @@
+record_or_operation,kind,machine,states,transitions,non_machine_reason,authority
+access_grant,ENTITY,AccessGrant,EXPIRED|GRANTED|REVOKED,ST-019;ST-020;ST-021,,owning module port; no client authority
+access_request,ENTITY,AccessRequest,APPROVED|CANCELLED|DECLINED|EXPIRED|PENDING,ST-015;ST-016;ST-017;ST-018;ST-113;ST-114,,owning module port; no client authority
+admission_space_grant,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+approval,ENTITY,Approval,APPROVED|DECLINED|EXPIRED|PENDING|REVOKED,ST-070;ST-071;ST-186,,owning module port; no client authority
+attribution_touch,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+audit_event,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+auth_challenge,ENTITY,Challenge,EXPIRED|ISSUED|REVOKED|VERIFIED,ST-026;ST-027;ST-184;ST-185,,owning module port; no client authority
+binding_resource,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+bootstrap_permit,ENTITY,BootstrapPermit,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-101;ST-102;ST-103;ST-104,,owning module port; no client authority
+bot_binding,ENTITY,BotBinding,ACTIVE|DEGRADED|DISABLED|STAGED,ST-001;ST-002;ST-003;ST-004;ST-005;ST-006;ST-110,,owning module port; no client authority
+browser_flow,ENTITY,BrowserFlow,CONSUMED|EXPIRED|PENDING|REVOKED,ST-128;ST-129;ST-188;ST-189,,owning module port; no client authority
+capability_grant,ENTITY,CapabilityGrant,ACTIVE|INVITED|REVOKED,ST-024;ST-025;ST-117,,owning module port; no client authority
+causal_root,ENTITY,CausalRoot,CLOSED|OPEN,ST-085;ST-086;ST-087,,owning module port; no client authority
+command_registration,ENTITY,RegistryGeneration,ACTIVE,ST-121,,owning module port; no client authority
+community,ENTITY,Community,ACTIVE|DISABLED,ST-167;ST-168,,owning module port; no client authority
+community_membership,ENTITY,CommunityMembership,ACTIVE|LEFT|PENDING|REVOKED,ST-153;ST-154;ST-155;ST-156,,owning module port; no client authority
+community_preferences,ENTITY,CommunityPreferences,,ST-065,,owning module port; no client authority
+consumer_application,ENTITY,ConsumerApplication,APPLIED|CLAIMED,ST-140;ST-141,,owning module port; no client authority
+correction_job,ENTITY,CorrectionJob,COMPLETED|PENDING|RUNNING,ST-088;ST-089;ST-090,,owning module port; no client authority
+effect_plan_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+entitlement,ENTITY,Entitlement,ACTIVE,ST-061,,owning module port; no client authority
+entitlement_grant,ENTITY,EntitlementGrant,ACTIVE|REVOKED,ST-175;ST-176,,owning module port; no client authority
+entry_policy,ENTITY,EntryPolicy,DRAFT|PUBLISHED|RETIRED,ST-165;ST-166,,owning module port; no client authority
+evaluation_plan,ENTITY,ExecutionPlan,DISABLED|DISPATCHED|READY,ST-144;ST-145,,owning module port; no client authority
+evaluation_reservation,ENTITY,EvaluationReservation,CLOSED|COMMITTED|NO_MATCH|STOPPED,ST-142;ST-143;ST-192;ST-193,,owning module port; no client authority
+event_record,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+export_job,ENTITY,ExportJob,EXPIRED|QUEUED|READY,ST-094;ST-095;ST-118,,owning module port; no client authority
+factor_enrollment,ENTITY,FactorEnrollment,EXPIRED|ISSUED|REVOKED|VERIFIED,ST-077;ST-078;ST-099;ST-100,,owning module port; no client authority
+factor_registration,ENTITY,Factor,ACTIVE|REVOKED,ST-127,,owning module port; no client authority
+flood_observation,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+flood_window,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+form_version,ENTITY,FormVersion,DRAFT|PUBLISHED,ST-112,,owning module port; no client authority
+handle_reservation,ENTITY,HandleReservation,AVAILABLE|COOLDOWN|REISSUE_ELIGIBLE|RESERVED,ST-035;ST-036;ST-037;ST-079,,owning module port; no client authority
+idempotency_record,ENTITY,IdempotencyRecord,COMMITTED,ST-182,,owning module port; no client authority
+inbox,ENTITY,Inbox,APPLIED|QUARANTINED|RECEIVED,ST-080;ST-081;ST-082,,owning module port; no client authority
+initial_space_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+initial_space_policy,ENTITY,InitialSpacePolicy,PUBLISHED,ST-130,,owning module port; no client authority
+interest_definition,ENTITY,InterestDefinition,ACTIVE|RETIRED,ST-173;ST-174,,owning module port; no client authority
+internal_identity,ENTITY,InternalIdentity,DELETED|DELETION_PENDING|ESTABLISHED,ST-146;ST-147;ST-148,,owning module port; no client authority
+jit_grant,ENTITY,JIT,ACTIVE|CLOSED|EXPIRED|PENDING|REJECTED|REVOKED,ST-059;ST-060;ST-072;ST-073;ST-074;ST-187,,owning module port; no client authority
+membership_observation,ENTITY,MembershipObservation,ABSENT_RECORD|PRESENT|UNKNOWN,ST-157;ST-158;ST-159,,owning module port; no client authority
+migration_checkpoint,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+migration_cohort,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+migration_plan,ENTITY,Migration,CANCELLED|COMPLETED|DRAFT|EXPIRED|PAUSED|RUNNING,ST-131;ST-132;ST-133;ST-134;ST-135;ST-136;ST-137,,owning module port; no client authority
+migration_progress,ENTITY,MigrationMember,ADMITTED|COMPLETED|FAILED|PENDING|SKIPPED,ST-138;ST-139,,owning module port; no client authority
+moderation_restriction,ENTITY,ModerationRestriction,IN_FORCE|LIFTED,ST-022;ST-023,,owning module port; no client authority
+mutation_receipt,ENTITY,MutationReceipt,COMMITTED,ST-181,,owning module port; no client authority
+notification_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+onboarding_submission,ENTITY,OnboardingSubmission,DELETED|DELETION_PENDING|EXPIRED|IN_PROGRESS|SUBMITTED,ST-009;ST-010;ST-011;ST-012;ST-013;ST-014;ST-126,,owning module port; no client authority
+operation,ENTITY,Operation,CANCELLED|CONFIRMED|EXPIRED|FAILED|QUEUED|RUNNING|SUPERSEDED|UNKNOWN,ST-043;ST-044;ST-045;ST-046;ST-047;ST-048;ST-049;ST-050;ST-051;ST-052;ST-191,,owning module port; no client authority
+operation_attempt,ENTITY,OperationAttempt,ACK_SUCCESS|AMBIGUOUS|DEFINITIVE_REFUSAL|PREPARED|SEND_STARTED,ST-160;ST-161;ST-162;ST-163;ST-164,,owning module port; no client authority
+operator_case,ENTITY,OperatorCase,CLOSED|OPEN,ST-169;ST-170,,owning module port; no client authority
+outbox,ENTITY,Outbox,CLOSED|LEASED|QUEUED,ST-083;ST-084,,owning module port; no client authority
+owner_transfer,ENTITY,OwnerTransfer,COMPLETED|EXPIRED|PENDING_ACCEPTANCE,ST-067;ST-068;ST-069,,owning module port; no client authority
+plan,ENTITY,Plan,ACTIVE|RETIRED,ST-177;ST-178,,owning module port; no client authority
+privacy_store_ack,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+privacy_watermark,ENTITY,PrivacyWatermark,APPLIED|SEALED,ST-171;ST-172,,owning module port; no client authority
+profile,ENTITY,Profile,DELETED|DELETION_PENDING|PRIVATE|PUBLISHED,ST-030;ST-031;ST-032;ST-033;ST-034;ST-120,,owning module port; no client authority
+profile_deletion_job,ENTITY,ProfileDeletionJob,COMPLETED|PENDING|RUNNING,ST-091;ST-092;ST-093,,owning module port; no client authority
+provider_binding,ENTITY,ProviderBinding,REVOKED|VERIFIED,ST-149;ST-150,,owning module port; no client authority
+quota_counter,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+read_projection,ENTITY,ReadProjection,STALE,ST-096;ST-097,,owning module port; no client authority
+recovery_authorization,ENTITY,RecoveryAuthorization,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-105;ST-106;ST-107;ST-108,,owning module port; no client authority
+recovery_case,ENTITY,Recovery,APPROVED|CLOSED|PENDING_REVIEW|REJECTED,ST-075;ST-076;ST-190,,owning module port; no client authority
+resource,ENTITY,Resource,ACTIVE,ST-122,,owning module port; no client authority
+retention_policy,ENTITY,RetentionPolicy,ACTIVE|RETIRED,ST-179;ST-180,,owning module port; no client authority
+rule_evaluation,ENTITY,Evaluation,EVALUATING|PLANNED|READY|STOPPED,ST-040;ST-041;ST-042,,owning module port; no client authority
+rule_version,ENTITY,RuleVersion,ACTIVE|DISABLED|DRAFT,ST-038;ST-039;ST-115;ST-116,,owning module port; no client authority
+session,ENTITY,Session,ACTIVE|BOOTSTRAP|REVOKED,ST-007;ST-008;ST-111;ST-183,,owning module port; no client authority
+step_up_proof,ENTITY,StepUpProof,ACTIVE|BOUND|EXPIRED|REVOKED,ST-028;ST-029;ST-098;ST-119,,owning module port; no client authority
+team_invitation,ENTITY,TeamInvitation,ACCEPTED|EXPIRED|INVITED|REVOKED,ST-194;ST-195;ST-196;ST-197,,owning module port; no client authority
+tenant,ENTITY,Tenant,STAGED,ST-109,,owning module port; no client authority
+tenant_subject,ENTITY,TenantSubject,ACTIVE|REVOKED,ST-151;ST-152,,owning module port; no client authority
+ticket,ENTITY,Ticket,ASSIGNED|CLOSED|IN_REVIEW|OPEN|RESOLVED,ST-053;ST-054;ST-055;ST-056;ST-057;ST-058;ST-062;ST-063;ST-064;ST-066,,owning module port; no client authority
+ticket_message,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+CR-01.project.create.v1,OPERATION,Tenant,,ST-109,,server auth/scope and exact child contract
+CR-01.project.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-01.project.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-01.binding.stage.v1,OPERATION,BotBinding,,ST-001,,server auth/scope and exact child contract
+CR-01.binding.activate.v1,OPERATION,BotBinding,,ST-002,,server auth/scope and exact child contract
+CR-01.binding.rotate.v1,OPERATION,BotBinding,,ST-003,,server auth/scope and exact child contract
+CR-01.binding.transfer.v1,OPERATION,BotBinding,,ST-110,,server auth/scope and exact child contract
+CR-01.binding.disconnect.v1,OPERATION,BotBinding,,ST-006,,server auth/scope and exact child contract
+CR-01.binding.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-02.session.establish.v1,OPERATION,Session,,ST-007,,server auth/scope and exact child contract
+CR-02.session.refresh.v1,OPERATION,Session,,ST-111,,server auth/scope and exact child contract
+CR-02.session.revoke.v1,OPERATION,Session,,ST-008,,server auth/scope and exact child contract
+CR-02.session.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-03.home.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-03.spaces.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-04.onboarding.start.v1,OPERATION,OnboardingSubmission,,ST-009,,server auth/scope and exact child contract
+CR-04.onboarding.resume.v1,OPERATION,NO_SEPARATE_MACHINE,,,resolve existing frozen attempt; no state/version mutation; draft-save explicit separate action,server auth/scope and exact child contract
+CR-04.form.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-04.form.publish.v1,OPERATION,FormVersion,,ST-112,,server auth/scope and exact child contract
+CR-05.source.submit.v1,OPERATION,OnboardingSubmission,,ST-010,,server auth/scope and exact child contract
+CR-05.source.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-05.analytics.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-06.access.request.v1,OPERATION,AccessRequest,,ST-015,,server auth/scope and exact child contract
+CR-06.access.cancel.v1,OPERATION,AccessRequest,,ST-113,,server auth/scope and exact child contract
+CR-06.access.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-07.request.decide.v1,OPERATION,AccessRequest,,ST-016;ST-017,,server auth/scope and exact child contract
+CR-07.request.override.v1,OPERATION,AccessRequest,,ST-114,,server auth/scope and exact child contract
+CR-08.grant.grant.v1,OPERATION,AccessGrant,,ST-019,,server auth/scope and exact child contract
+CR-08.grant.revoke.v1,OPERATION,AccessGrant,,ST-020,,server auth/scope and exact child contract
+CR-08.grant.expire.v1,OPERATION,AccessGrant,,ST-021,,server auth/scope and exact child contract
+CR-09.rule.draft.save.v1,OPERATION,RuleVersion,,ST-115,,server auth/scope and exact child contract
+CR-09.rule.preview.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-09.rule.publish.v1,OPERATION,RuleVersion,,ST-038,,server auth/scope and exact child contract
+CR-09.rule.rollback.v1,OPERATION,RuleVersion,,ST-116,,server auth/scope and exact child contract
+CR-09.rule.disable.v1,OPERATION,RuleVersion,,ST-039,,server auth/scope and exact child contract
+CR-09.rule.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-10.operation.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-10.operation.cancel.v1,OPERATION,Operation,,ST-046,,server auth/scope and exact child contract
+CR-10.operation.reconcile.v1,OPERATION,Operation,,ST-051;ST-052,,server auth/scope and exact child contract
+CR-11.ticket.create.v1,OPERATION,Ticket,,ST-053,,server auth/scope and exact child contract
+CR-11.ticket.assign.v1,OPERATION,Ticket,,ST-054,,server auth/scope and exact child contract
+CR-11.ticket.reply.v1,OPERATION,Ticket,,ST-055,,server auth/scope and exact child contract
+CR-11.ticket.close.v1,OPERATION,Ticket,,ST-057,,server auth/scope and exact child contract
+CR-11.ticket.reopen.v1,OPERATION,Ticket,,ST-058,,server auth/scope and exact child contract
+CR-11.ticket.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-11.ticket.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-12.capability.invite.v1,OPERATION,CapabilityGrant;TeamInvitation,,ST-117;ST-194,,server auth/scope and exact child contract
+CR-12.capability.accept.v1,OPERATION,CapabilityGrant;TeamInvitation,,ST-024;ST-195,,server auth/scope and exact child contract
+CR-12.capability.revoke.v1,OPERATION,CapabilityGrant;TeamInvitation,,ST-025;ST-196,,server auth/scope and exact child contract
+CR-12.team.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-13.submission.correct.v1,OPERATION,OnboardingSubmission,,ST-012,,server auth/scope and exact child contract
+CR-13.submission.delete.v1,OPERATION,OnboardingSubmission,,ST-013,,server auth/scope and exact child contract
+CR-13.export.request.v1,OPERATION,ExportJob,,ST-118,,server auth/scope and exact child contract
+CR-13.export.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-14.assurance.evaluate.v1,OPERATION,Challenge,,ST-026,,server auth/scope and exact child contract
+CR-14.assurance.establish.v1,OPERATION,Challenge,,ST-027,,server auth/scope and exact child contract
+CR-14.assurance.approve.v1,OPERATION,Approval,,ST-070,,server auth/scope and exact child contract
+CR-14.assurance.revoke.v1,OPERATION,StepUpProof,,ST-119,,server auth/scope and exact child contract
+CR-14.assurance.jit.request.v1,OPERATION,JIT,,ST-072,,server auth/scope and exact child contract
+CR-14.assurance.jit.close.v1,OPERATION,JIT,,ST-060,,server auth/scope and exact child contract
+CR-15.profile.create.v1,OPERATION,Profile,,ST-030,,server auth/scope and exact child contract
+CR-15.profile.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-15.profile.update.v1,OPERATION,Profile,,ST-120,,server auth/scope and exact child contract
+CR-15.profile.publish.v1,OPERATION,Profile,,ST-031,,server auth/scope and exact child contract
+CR-15.profile.unpublish.v1,OPERATION,Profile,,ST-032,,server auth/scope and exact child contract
+CR-15.profile.delete.v1,OPERATION,Profile,,ST-033,,server auth/scope and exact child contract
+CR-15.profile.lookup.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-16.handle.availability.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-16.handle.claim.v1,OPERATION,HandleReservation,,ST-035,,server auth/scope and exact child contract
+CR-16.handle.release.v1,OPERATION,HandleReservation,,ST-036,,server auth/scope and exact child contract
+CR-17.registry.register.v1,OPERATION,RegistryGeneration,,ST-121,,server auth/scope and exact child contract
+CR-17.registry.dispatch.v1,OPERATION,NO_SEPARATE_MACHINE,,,routing procedure delegates exact registered child transition; no independent domain mutation,server auth/scope and exact child contract
+CR-18.rule.evaluate.v1,OPERATION,Evaluation,,ST-040,,server auth/scope and exact child contract
+CR-01.resource.update.v1,OPERATION,Resource,,ST-122,,server auth/scope and exact child contract
+CR-01.settings.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-01.settings.update.v1,OPERATION,TenantSettings,,ST-123,,server auth/scope and exact child contract
+CR-02.preferences.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-02.preferences.update.v1,OPERATION,SubjectPreferences,,ST-124,,server auth/scope and exact child contract
+CR-03.entitlements.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-04.form.draft.save.v1,OPERATION,FormDraft,,ST-125,,server auth/scope and exact child contract
+CR-04.form.preview.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-04.onboarding.draft.save.v1,OPERATION,OnboardingSubmission,,ST-126,,server auth/scope and exact child contract
+CR-06.migration.plan.v1,OPERATION,Migration,,ST-131,,server auth/scope and exact child contract
+CR-06.migration.start.v1,OPERATION,Migration,,ST-132,,server auth/scope and exact child contract
+CR-06.migration.pause.v1,OPERATION,Migration,,ST-133,,server auth/scope and exact child contract
+CR-06.migration.resume.v1,OPERATION,Migration,,ST-134,,server auth/scope and exact child contract
+CR-08.restriction.apply.v1,OPERATION,ModerationRestriction,,ST-022,,server auth/scope and exact child contract
+CR-08.restriction.lift.v1,OPERATION,ModerationRestriction,,ST-023,,server auth/scope and exact child contract
+CR-10.diagnostics.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-14.assurance.factor.enroll.v1,OPERATION,FactorEnrollment,,ST-078,,server auth/scope and exact child contract
+CR-14.assurance.factor.revoke.v1,OPERATION,Factor,,ST-127,,server auth/scope and exact child contract
+CR-14.assurance.recovery.start.v1,OPERATION,Recovery,,ST-075,,server auth/scope and exact child contract
+CR-14.assurance.browser.start.v1,OPERATION,BrowserFlow,,ST-128,,server auth/scope and exact child contract
+CR-14.assurance.browser.complete.v1,OPERATION,BrowserFlow,,ST-129,,server auth/scope and exact child contract
+CR-11.ticket.start_review.v1,OPERATION,Ticket,,ST-056,,server auth/scope and exact child contract
+CR-11.ticket.resolve.v1,OPERATION,Ticket,,ST-062,,server auth/scope and exact child contract
+CR-11.ticket.escalate.v1,OPERATION,Ticket,,ST-063,,server auth/scope and exact child contract
+CR-11.ticket.link_diagnostic.v1,OPERATION,Ticket,,ST-064,,server auth/scope and exact child contract
+CR-11.ticket.list_messages.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-11.ticket.list_assignees.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-11.ticket.get_availability.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-01.binding.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-03.interests.update.v1,OPERATION,CommunityPreferences,,ST-065,,server auth/scope and exact child contract
+CR-03.interests.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-04.form.versions.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-08.grant.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-08.grant.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-10.operation.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-11.appeal.review.v1,OPERATION,Ticket,,ST-066,,server auth/scope and exact child contract
+CR-12.owner.transfer.v1,OPERATION,OwnerTransfer,,ST-067,,server auth/scope and exact child contract
+CR-13.correction.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-14.assurance.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-12.owner.transfer.accept.v1,OPERATION,OwnerTransfer,,ST-068,,server auth/scope and exact child contract
+CR-14.assurance.factor.enrollment.begin.v1,OPERATION,FactorEnrollment,,ST-077,,server auth/scope and exact child contract
+CR-14.assurance.approval.revoke.v1,OPERATION,Approval,,ST-071,,server auth/scope and exact child contract
+CR-14.assurance.jit.decide.v1,OPERATION,JIT,,ST-059;ST-073,,server auth/scope and exact child contract
+CR-14.assurance.jit.revoke.v1,OPERATION,JIT,,ST-074,,server auth/scope and exact child contract
+CR-14.assurance.recovery.decide.v1,OPERATION,Recovery,,ST-076,,server auth/scope and exact child contract
+CR-16.handle.reissue.review.v1,OPERATION,HandleReservation,,ST-079,,server auth/scope and exact child contract
+CR-02.bootstrap.session.establish.v1,OPERATION,Session,,ST-183,,server auth/scope and exact child contract
+CR-14.bootstrap.admit.v1,OPERATION,BootstrapPermit,,ST-101,,server auth/scope and exact child contract
+CR-14.assurance.recovery.authorization.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-01.initial_spaces.publish.v1,OPERATION,InitialSpacePolicy,,ST-130,,server auth/scope and exact child contract
+CR-01.initial_spaces.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
+CR-06.migration.cancel.v1,OPERATION,Migration,,ST-136,,server auth/scope and exact child contract
+CR-06.migration.finish.v1,OPERATION,Migration,,ST-135,,server auth/scope and exact child contract
+CR-06.migration.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract

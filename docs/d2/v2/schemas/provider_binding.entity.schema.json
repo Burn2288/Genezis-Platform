@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "provider_binding.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "identity_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "provider_subject": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "REVOKED",
+        "VERIFIED"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "identity_id",
+    "provider",
+    "audience",
+    "provider_subject",
+    "verified_at",
+    "state"
+  ],
+  "additionalProperties": false
+}

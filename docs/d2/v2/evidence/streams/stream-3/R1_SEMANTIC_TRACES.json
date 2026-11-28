@@ -1,0 +1,61 @@
+{
+  "source_audit": "ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "traces": [
+    {
+      "finding_id": "A01",
+      "case_id": "first-owner",
+      "exact_sequence": "bootstrap.session.establish→project.create(STAGED)→bootstrap.admit(ISSUED permit)→enrollment.begin FIRST_FACTOR(ISSUED)→factor.enroll(VERIFIED enrollment/ACTIVE factor)→establish(ACTIVE proof)→independent approval→binding.activate(ACTIVE)",
+      "negative_and_recovery": "duplicate/expired/revoked nomination or wrong subject/audience: no permit/enrollment/activation; concurrent completion maxonefactor",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A02",
+      "case_id": "local-publish",
+      "exact_sequence": "rule.publish locks target/proof, writes rule_version+mutation_receipt+proof LOCAL_MUTATION binding+audit/receipt atomically, no external Operation",
+      "negative_and_recovery": "same key no new consume; second key cannot reuse BOUND proof; external result not invented",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A04",
+      "case_id": "global-restore",
+      "exact_sequence": "privacy watermark GLOBAL_OWNER(owner_demo) seals SOURCE/PROJECTION/JOBS/CACHE/RESTORE and current store generation, exact durable checkpoints precede reopening",
+      "negative_and_recovery": "wrong owner/tenant/revision/generation or missing RESTORE keeps reads/worker closed",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A05",
+      "case_id": "partial-fanout",
+      "exact_sequence": "consumer_application(consumerA,event) APPLIED in domain commit; consumerB absent; restart skipsA processesB exactly once by unique marker",
+      "negative_and_recovery": "inbox.APPLIED does not imply all consumers; digest mismatch quarantine",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A05",
+      "case_id": "reservation-crash",
+      "exact_sequence": "evaluation_reservation exact owner/lease/fence/root units; plan/item/outbox/commit refs atomically resolve whether charged/committed",
+      "negative_and_recovery": "NO_MATCH/STOPPED keeps capped compute_debited, no actions/events/plan; orphan release once, UNKNOWN external no resend",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A06",
+      "case_id": "antiflood",
+      "exact_sequence": "immutable receive-time normalized message events bucket [start,start+10s), sixth distinct event creates one trusted threshold fact and bounded review plan; notification once24h",
+      "negative_and_recovery": "duplicate same event never increments; identical distinct messages count; boundary belongs nextbucket; stale retry uses original bucket; overflow safe review no uncontrolled effect",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A07",
+      "case_id": "defaults-restart-admit",
+      "exact_sequence": "initial_spaces.publish new immutable policyID1/items and Community pointerCAS; initial_spaces.read same ordered IDs after restart; onboarding freezes reference; admission per-resource GRANTED or typed DENIED",
+      "negative_and_recovery": "new defaults never change old freeze/grants; foreigntenant resource refuses publish; removedresource yields durable denial without Operation",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "finding_id": "A08",
+      "case_id": "migration-restart",
+      "exact_sequence": "migration.plan DRAFT immutable cohort/coverage; start RUNNING, partial progress/cursor commit; pause raises epoch; restart reads savedcursor; resume rechecks/fences, finish only accounted cohort",
+      "negative_and_recovery": "UNKNOWN historicalcoverage remainsnull; duplicate dispatch uses durable progress/Operation; cancel blocks unsent only, expiry exacttimer",
+      "runtime": "NOT_RUN"
+    }
+  ]
+}

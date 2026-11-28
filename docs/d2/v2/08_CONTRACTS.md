@@ -1,0 +1,201 @@
+# 08 · Канонические контракты manifest2
+
+Текущая версия по аудиту ea3167e7b4751532341fb3df81c72e1861ae2130, subject3564b6bc4273e6098aec05bdac487e7b91ca189b и OWNER_DELEGATION. Выбранные инженерные параметры фиксируются CHIEF_ENGINEER_UNDER_OWNER_DELEGATION в реестре S1. Схемы описывают будущую реализацию. Runtime/live NOT_RUN. Источник происхождения предыдущего wire manifest — [D2 v1](https://github.com/Burn2288/Genezis-Platform/tree/3564b6bc4273e6098aec05bdac487e7b91ca189b/docs/d2/v1).
+
+## 1. Транспорт, типы и источник authority
+
+Единый канонический источник DTO — schemas/; COMMAND_CATALOG.json дополняет каждый request/result/error exact authority, capability/assurance, state guards, transaction, idempotency, postcondition и examples. Вызов POST /v2/contracts/{canonical child ID}, Content-Type application/json, X-Contract-Manifest:2. Query остаётся чтением при POST; мутация требует текущую HttpOnly Secure SameSite session и CSRF header. Только bootstrap.session.establish принимает independently verified assertion receipt вместо заранее существующей сессии; pre-session nonce+same-origin CSRF связываются с assertion и потребляются один раз. Manifest1 остаётся в истории; его DTO не смешиваются с manifest2. Семантические CR-01…18/child IDs сохраняются, восемь новых child IDs перечислены ниже.
+
+Opaque ID — строка1…128, Version — positive integer; Instant — RFC3339 UTC Z с календарной проверкой. Null только в явном nullable union; отсутствие optional поля не null. Неизвестные поля запрещены. Payload plain Unicode не исполняет HTML/script; unpaired surrogate отклоняется. Source OTHER note <=120 Unicode scalars; handle ASCII lowercase3…24, первая буква, atomic global claim в single-primary. Совместимые additions ограничены существующей optional областью; несовместимый manifest/schema проходит явную новую версию, старые receipts привязаны к своему manifest.
+
+Request ScopeSelector = TENANT{kind,tenant_id,resource_id?} либо GLOBAL_OWNER{kind}. GLOBAL_OWNER не принимает owner UID: субъект выводится из verified session. Authoritative Scope = TENANT{kind,tenant_id} либо GLOBAL_OWNER{kind,owner_subject_id}. Storage mapping: scope_kind=kind; ровно один из tenant_id/global_owner_id, второй NULL. Никаких sentinel tenants. Все127 операции имеют scope_policy; client selectors не устанавливают actor, principal, bot audience, ownership или права. Несуществующий/скрытый объект даёт одинаковый NOT_FOUND. Current epochs, revocation/privacy watermarks и PEP/PDP обязательны до раскрытия сохранённого receipt и перед эффектом.
+
+Ошибки определены один раз в common.schema.json#/$defs/Error. INVALID_REQUEST/INVALID_CONTEXT→400; UNAUTHENTICATED→401; FORBIDDEN/STEP_UP_REQUIRED/APPROVAL_REQUIRED/JIT_REQUIRED→403; NOT_FOUND→404; CAS/idempotency/state/claim conflict→409; RATE_LIMITED→429; TEMPORARILY_UNAVAILABLE→503. Локально подтверждённый результат200, accepted external intent202. Diagnostic correlation содержит безопасный ID без initData/tokens/factor material/ответов. Отсутствие proof может быть schema-valid, но получает semantic deny до защищённого commit.
+
+## 2. Идемпотентность, CAS и результаты
+
+Мутация использует key=(authority scope,actor,child ID,manifest,target,idempotency_key). Canonical semantic payload включает цель, ожидаемую версию и входные значения; request_id и security references не дают новое domain intent. Тот же key/payload возвращает original typed receipt после текущей проверки видимости; другой payload — IDEMPOTENCY_CONFLICT. New-key stale version — VERSION_CONFLICT без частичного commit/outbox. Same-key replay не увеличивает version второй раз и не может переиздать handle или поднять отозванный grant. Receipt — исторический результат; текущий статус читается отдельным read contract.
+
+Create expected_version1 — absent-object sentinel, новая aggregate version1. Fresh update существующего aggregate возвращает expected_version+1. Read/resume возвращают current snapshot; reconciliation не выдумывает терминальный outcome. Каждый catalog.postcondition задаёт конкретную version class и исключения. Schema ограничивает форму/состояния, междокументное равенство request.expected_version+1 остаётся отдельным semantic guard. Локальный aggregate/event/audit/receipt/outbox intent commit атомарен; внешняя отправка вне SQL transaction. Возможно отправленный эффект UNKNOWN до сверки, lease expiry не доказывает неотправку.
+
+## 3. Первичный MFA и recovery без цикла
+
+| Шаг | Контракт и сохраняемая основа |
+| --- | --- |
+| До tenant/BYOB | CR-02.bootstrap.session.establish.v1 принимает opaque verified provider_assertion_receipt_id для configured bootstrap audience. Signature/nonce/expiry/revoke проверяет доверенный adapter. Выдаётся GLOBAL_OWNER session с правами подготовки собственного staged проекта и enrollment admission; community login остаётся BYOB-specific. |
+| Проект | CR-01.project.create.v1 создаёт STAGED проект с provisional owner; подготовка не активирует binding и не даёт tenant content/внешних эффектов. |
+| Независимый допуск | CR-14.bootstrap.admit.v1 проверяет signed nomination+independent control-review receipts, allowlisted trust registry key/version, два различных verified subjects, reviewer permission и phishing-resistant MFA. Протокол receipt ниже. Создаёт bootstrap_permit ISSUED с claim digests, subject/audience/project/nomination/reviewer/evidence/trust revision, expiry300s. |
+| Первый фактор | Existing factor.enrollment.begin admission FIRST_FACTOR потребляет точный fresh permit, создаёт FactorEnrollment ISSUED и challenge в одной транзакции. StepUpProof до первого фактора не требуется; узкое исключение не разрешает другие sensitive mutations. |
+| Дополнительный фактор | admission ADDITIONAL требует существующий fresh proof, consume через LOCAL_MUTATION receipt. |
+| Потеря факторов | recovery.start создаёт PENDING_REVIEW case. recovery.decide хранит первый independent review без выдачи доступа; второй distinct authorized review создаёт APPROVED case и one-use recovery_authorization ISSUED, отзывает затронутые credentials/sessions/proofs. Read authorization показывает только own status. admission RECOVERY потребляет authorization для reenrollment, не выдаёт bypass credential/tenant capability. |
+| Завершение | factor.enroll проверяет trusted adapter receipt именно для ISSUED enrollment/session/audience/challenge, CAS→VERIFIED и создаёт ACTIVE factor version1 атомарно. Истёкший/отозванный permit, wrong subject/audience, duplicate challenge или racing completion не создают второй фактор. |
+| Proof и activation | Только после factor verification establish выдаёт ACTIVE proof; protected activation дополнительно требует независимое approval и текущие права ресурса/бота. Отсутствие approver сохраняет STAGED. |
+
+Trust anchor — versioned deployment reviewer registry с allowlisted issuer key IDs/Ed25519 versions, reviewer subject refs/permissions и независимым phishing-resistant factor. Бounded signed receipt имеет issuer/key_version/nomination_id/nominated_subject/project/audience/reviewer/evidence digest/issued/expiry/nonce. Adapter проверяет signature над RFC8785 canonical claims, max16KiB, issuer current trust/revocation и nonce. Реальные keys/persons/provider audience — типизированные deployment inputs S4, а не выдуманные значения. В public DTO только receipts refs. Permit хранит verified claim digests и trust revision для restart/recheck; unique nomination позволяет лишь один permit/enrollment. First-factor exception и recovery не ослабляют нормальную strong auth.
+
+## 4. Proof binding и authoritative автоматы
+
+Proof ACTIVE/BOUND/EXPIRED/REVOKED; enrollment ISSUED/VERIFIED/EXPIRED/REVOKED. INVALID/COMPLETED не authoritative aliases этих автоматов. Status read record_kind выбирает ровно один допустимый enum; proof, approval, factor, JIT и recovery не подменяют друг друга.
+
+При admission fresh protected mutation lock proof+target: проверить actor/audience/action/scope/intent digest/target version/epochs/expiry/revoke/approval/JIT. Для local-only publish создать mutation_receipt со scope, actor, command, intent, payload digest, aggregate id/new revision и commit timestamp; proof BOUND с binding_kind=LOCAL_MUTATION, mutation_receipt_id nonnull, operation_id NULL. Для реального внешнего действия binding_kind=EXTERNAL_OPERATION и обратный XOR. Unbound ACTIVE имеет UNBOUND и обе ссылкиNULL; EXPIRED/REVOKED могут хранить прежнюю binding history. Один proof не связывается с новым key/другой Operation. Same-key повтор не потребляет proof второй раз. Локальный rule.publish не создаёт фиктивную Telegram Operation.
+
+Worker проверяет тот же BOUND proof/Operation и актуальные epochs/approval/JIT. Definitely unsent expiry→EXPIRED, revoke→CANCELLED; возможная старая отправка→UNKNOWN. Browser completion возвращает CONFIRMED_ADAPTER_RESPONSE, consumed handoff и trusted factor receipt; challenge остаётся ISSUED до establish. Это не proof issuance.
+
+## 5. Privacy ACK, scope и restore
+
+Tenant/global-owner Scope одинаков в watermark seal, ACK admission, completion event и read gate. Manifest/ACK subsystem enum SOURCE/PROJECTION/JOBS/CACHE/RESTORE. Точная scope equality включает kind и tenant ID либо protected owner ID; global-profile cleanup не назначается произвольному tenant. Data75-табличная модель хранит sealed consumer set, scope/revision/digest и per-store ACK ID/version/consumer/store-generation/projection identity.
+
+Owner запечатывает непустой manifest текущих registered consumers. Quorum требует exact scope/target/watermark revisions и все required store generations; положительный integer или stale true не доказательство. RESTORE consumer специфичен восстановленному store generation и обязателен перед data delivery/worker resume этого поколения. Новый manifest/epoch после rebuild делает старые ACK неприменимыми. При недоступном ledger scope остаётся закрытым. В completion event/receipt сохраняются exact ACK IDs и manifest identity. Operational UID, optional Profile и CommunityMembership имеют отдельные lifecycle.
+
+## 6. Durable consumers, evaluator и anti-flood
+
+consumer_application unique(scope,consumer_id,event_id) хранит event digest/state/lease/fence/applied timestamp/domain_commit_id. Applied marker и доменный commit в одной транзакции. Commit одного consumer не отмечает другой. Смена digest при прежнем ключе quarantined; retry после сбоя читает exact marker и не повторяет внешний эффект.
+
+rule_evaluation unique(tenant,rule_version,event_id,mode) имеет reservation/plan/lease/fence/commit refs. evaluation_reservation связывает root/evaluation/amount/state/lease/fence; root хранит independent compute,event,action limits/counters и expiry. EvaluationPlan и EffectPlanItem связывают exact evaluation/reservation/Operation/outbox. Выбран один протокол: bounded compute reservation допускает оценку; завершённая evaluation атомарно debit фактически потраченных capped compute units, reserve весь action/event план и фиксирует plan/items/outbox. NO_MATCH/STOPPED оставляют capped compute receipt без action/event/plan. Preview использует те же границы, но не durable runtime reservation/charge. Orphan lease после crash сверяется по reservation/commit/plan; release выполняется один раз, не по одной сумме root counters. Late replay после GC не создаёт новый root без допустимого trusted ingress.
+
+Схема RuleSpec принадлежит S4; ссылки используют только её текущий rules.schema.json. Stateful антифлуд имеет отдельные flood_observation/window/notification_suppression records и owner detector, не entitlement quota. Типизированный detector fact проходит тот же authorized evaluation/intent path. Fixed UTC receive-time bucket10s [start,end), distinct normalized message-event ID, порог6, dedup/конкуренция/overflow/restart и notification suppression24h определены S4+§09/10. Boundary at end входит в следующий bucket. Личные тексты не нужны в счетчике.
+
+## 7. Initial spaces и миграция
+
+InitialSpacePolicy publish/read — exact immutable row+ordered items. Publish новый policy ID/revision, Community pointer CAS и local proof receipt атомарны. Старые headers/items не меняются; SUPERSEDED — pointer projection, не переписывание frozen revision. Resource.update маршрутизирует name/entry_mode/initial_space_ids в тот же owner coordinator и возвращает сохранённые policy refs. Onboarding start фиксирует form/rules/initial-policy revisions; resume после restart читает те же refs. При admission одна durable admission_space_grant на tenant/submission/resource: eligible→AccessGrant, ineligible/removed/unsupported→typed DENIED reason без внешней Operation. Новые defaults не переигрывают старые grants и не повышают допуск чужого ресурса.
+
+Migration plan хранит DRAFT, frozen cohort snapshot/entry_generation, observed coverage/unknown, notice/grace/expiry, policy refs и migration_epoch. Plan creation не ограничивает участников. Start/resume проверяют сроки/rights/proof, worker lease/fence и committed cursor. Pause/cancel повышает generation fence, блокирует unsent jobs; ранее возможные эффекты имеют независимые Operations/UNKNOWN. Finish требует все выбранные элементы accounted и отсутствие активной local dispatch работы; неизвестная историческая численность не становится нулём. Read показывает план/cohort/progress/checkpoint и opaque bound cursor. Expiry — internal timer CAS; не дублирует cancel и не удаляет outcome history.
+
+## 8. Registry и владельцы портов
+
+Registry key=(manifest,child ID,version). Trusted static module descriptor задаёт request/result/error schemas, selector resolver, capability/assurance и scoped ports. Duplicate/conflicting generation отвергается целиком. Единый dispatcher строит authority, применяет admission, идемпотентность/версию и ограничения; handler получает validated DTO и immutable server context. Read/write ports ограничены владельцем агрегата, raw SQL/secrets/direct-send отсутствуют. Intent идёт только через UnitOfWork/effect gate. Новый synthetic descriptor добавляется без изменения dispatcher; неизвестный key/version и попытка bypass отвергаются. Generation activation атомарна, draining requests удерживают свой manifest/schema, актуальные revocation checks не pin-ятся старой конфигурацией.
+
+Сущности/DDL/typed writers находятся в §09 и DATA_DICTIONARY/INTERNAL_PROTOCOLS. Полный разрешённый граф состояний §10/STATE_TRANSITIONS; Telegram/BYOB §11; auth/privacy/evaluator/config нормы S4. Конечные A01…A08 vectors и source mappings — evidence/streams/stream-3. Field/token/rules schema conformance не считается реализацией приложения.
+
+## 9. Индекс canonical операций
+
+
+| Child ID | Mode | Owner / capability | Scope |
+| --- | --- | --- | --- |
+| CR-01.project.create.v1 | mutation | MOD-01 / project.create | GLOBAL_OWNER |
+| CR-01.project.read.v1 | query | MOD-01 / project.read | TENANT |
+| CR-01.project.list.v1 | query | MOD-01 / project.list | GLOBAL_OWNER |
+| CR-01.binding.stage.v1 | mutation | MOD-01 / binding.manage | TENANT |
+| CR-01.binding.activate.v1 | mutation | MOD-01 / binding.manage | TENANT |
+| CR-01.binding.rotate.v1 | mutation | MOD-01 / binding.manage | TENANT |
+| CR-01.binding.transfer.v1 | mutation | MOD-01 / binding.manage | TENANT |
+| CR-01.binding.disconnect.v1 | mutation | MOD-01 / binding.manage | TENANT |
+| CR-01.binding.list.v1 | query | MOD-01 / binding.read | TENANT |
+| CR-02.session.establish.v1 | mutation | MOD-02 / session.establish | TENANT,GLOBAL_OWNER |
+| CR-02.session.refresh.v1 | mutation | MOD-02 / session.self | TENANT,GLOBAL_OWNER |
+| CR-02.session.revoke.v1 | mutation | MOD-02 / session.self | TENANT,GLOBAL_OWNER |
+| CR-02.session.read.v1 | query | MOD-02 / session.self | TENANT,GLOBAL_OWNER |
+| CR-03.home.read.v1 | query | MOD-04 / home.read | TENANT |
+| CR-03.spaces.list.v1 | query | MOD-04 / space.list | TENANT |
+| CR-04.onboarding.start.v1 | mutation | MOD-04 / onboarding.self | TENANT |
+| CR-04.onboarding.resume.v1 | mutation | MOD-04 / onboarding.self | TENANT |
+| CR-04.form.read.v1 | query | MOD-04 / submission.self | TENANT |
+| CR-04.form.publish.v1 | mutation | MOD-04 / form.publish | TENANT |
+| CR-05.source.submit.v1 | mutation | MOD-04 / submission.self | TENANT |
+| CR-05.source.read.v1 | query | MOD-04 / source.answer.read | TENANT |
+| CR-05.analytics.read.v1 | query | MOD-04 / source.aggregate.read | TENANT |
+| CR-06.access.request.v1 | mutation | MOD-04 / access.self | TENANT |
+| CR-06.access.cancel.v1 | mutation | MOD-04 / access.self | TENANT |
+| CR-06.access.list.v1 | query | MOD-04 / access.read | TENANT |
+| CR-07.request.decide.v1 | mutation | MOD-04 / request.decide | TENANT |
+| CR-07.request.override.v1 | mutation | MOD-04 / request.override | TENANT |
+| CR-08.grant.grant.v1 | mutation | MOD-04 / access.manage | TENANT |
+| CR-08.grant.revoke.v1 | mutation | MOD-04 / access.manage | TENANT |
+| CR-08.grant.expire.v1 | mutation | MOD-04 / access.manage | TENANT |
+| CR-09.rule.draft.save.v1 | mutation | MOD-05 / rule.draft.save | TENANT |
+| CR-09.rule.preview.v1 | query | MOD-05 / rule.preview | TENANT |
+| CR-09.rule.publish.v1 | mutation | MOD-05 / rule.publish | TENANT |
+| CR-09.rule.rollback.v1 | mutation | MOD-05 / rule.rollback | TENANT |
+| CR-09.rule.disable.v1 | mutation | MOD-05 / rule.disable | TENANT |
+| CR-09.rule.list.v1 | query | MOD-05 / rule.read | TENANT |
+| CR-10.operation.read.v1 | query | MOD-06 / operation.self | TENANT |
+| CR-10.operation.cancel.v1 | mutation | MOD-06 / operation.manage | TENANT |
+| CR-10.operation.reconcile.v1 | mutation | MOD-06 / operation.manage | TENANT |
+| CR-11.ticket.create.v1 | mutation | MOD-04 / ticket.self | TENANT |
+| CR-11.ticket.assign.v1 | mutation | MOD-04 / ticket.assign | TENANT |
+| CR-11.ticket.reply.v1 | mutation | MOD-04 / ticket.reply | TENANT |
+| CR-11.ticket.close.v1 | mutation | MOD-04 / ticket.close | TENANT |
+| CR-11.ticket.reopen.v1 | mutation | MOD-04 / ticket.reopen | TENANT |
+| CR-11.ticket.read.v1 | query | MOD-04 / ticket.read | TENANT |
+| CR-11.ticket.list.v1 | query | MOD-04 / ticket.read | TENANT |
+| CR-12.capability.invite.v1 | mutation | MOD-02 / capability.delegate | TENANT |
+| CR-12.capability.accept.v1 | mutation | MOD-02 / invitation.accept | TENANT |
+| CR-12.capability.revoke.v1 | mutation | MOD-02 / capability.delegate | TENANT |
+| CR-12.team.list.v1 | query | MOD-02 / team.read | TENANT |
+| CR-13.submission.correct.v1 | mutation | MOD-04 / submission.self_or_privacy_agent | TENANT |
+| CR-13.submission.delete.v1 | mutation | MOD-04 / submission.self_or_privacy_agent | TENANT |
+| CR-13.export.request.v1 | mutation | MOD-04 / data.export | TENANT |
+| CR-13.export.read.v1 | query | MOD-04 / data.export | TENANT |
+| CR-14.assurance.evaluate.v1 | mutation | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.establish.v1 | mutation | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.approve.v1 | mutation | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.revoke.v1 | mutation | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.jit.request.v1 | mutation | MOD-02 / operator.jit | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.jit.close.v1 | mutation | MOD-02 / operator.jit | TENANT,GLOBAL_OWNER |
+| CR-15.profile.create.v1 | mutation | MOD-02 / profile.self | GLOBAL_OWNER |
+| CR-15.profile.read.v1 | query | MOD-02 / profile.self | GLOBAL_OWNER |
+| CR-15.profile.update.v1 | mutation | MOD-02 / profile.self | GLOBAL_OWNER |
+| CR-15.profile.publish.v1 | mutation | MOD-02 / profile.self | GLOBAL_OWNER |
+| CR-15.profile.unpublish.v1 | mutation | MOD-02 / profile.self | GLOBAL_OWNER |
+| CR-15.profile.delete.v1 | mutation | MOD-02 / profile.self | GLOBAL_OWNER |
+| CR-15.profile.lookup.v1 | query | MOD-02 / profile.visible | GLOBAL_OWNER |
+| CR-16.handle.availability.v1 | query | MOD-02 / handle.self | GLOBAL_OWNER |
+| CR-16.handle.claim.v1 | mutation | MOD-02 / handle.self | GLOBAL_OWNER |
+| CR-16.handle.release.v1 | mutation | MOD-02 / handle.self | GLOBAL_OWNER |
+| CR-17.registry.register.v1 | mutation | MOD-06 / system.registry.configure | TENANT |
+| CR-17.registry.dispatch.v1 | mutation | MOD-06 / system.registry.dispatch | TENANT |
+| CR-18.rule.evaluate.v1 | mutation | MOD-05 / system.rule.evaluate | TENANT |
+| CR-01.resource.update.v1 | mutation | MOD-01 / resource.configure | TENANT |
+| CR-01.settings.read.v1 | query | MOD-01 / settings.read | TENANT |
+| CR-01.settings.update.v1 | mutation | MOD-01 / settings.configure | TENANT |
+| CR-02.preferences.read.v1 | query | MOD-02 / preferences.self | TENANT,GLOBAL_OWNER |
+| CR-02.preferences.update.v1 | mutation | MOD-02 / preferences.self | TENANT,GLOBAL_OWNER |
+| CR-03.entitlements.read.v1 | query | MOD-04 / entitlements.read | TENANT |
+| CR-04.form.draft.save.v1 | mutation | MOD-04 / form.draft | TENANT |
+| CR-04.form.preview.v1 | query | MOD-04 / form.preview | TENANT |
+| CR-04.onboarding.draft.save.v1 | mutation | MOD-04 / submission.self | TENANT |
+| CR-06.migration.plan.v1 | mutation | MOD-04 / migration.manage | TENANT |
+| CR-06.migration.start.v1 | mutation | MOD-04 / migration.manage | TENANT |
+| CR-06.migration.pause.v1 | mutation | MOD-04 / migration.manage | TENANT |
+| CR-06.migration.resume.v1 | mutation | MOD-04 / migration.manage | TENANT |
+| CR-08.restriction.apply.v1 | mutation | MOD-04 / moderation.restrict | TENANT |
+| CR-08.restriction.lift.v1 | mutation | MOD-04 / moderation.restrict | TENANT |
+| CR-10.diagnostics.read.v1 | query | MOD-06 / diagnostics.read | TENANT |
+| CR-14.assurance.factor.enroll.v1 | mutation | MOD-02 / assurance.self | GLOBAL_OWNER |
+| CR-14.assurance.factor.revoke.v1 | mutation | MOD-02 / assurance.self | GLOBAL_OWNER |
+| CR-14.assurance.recovery.start.v1 | mutation | MOD-02 / assurance.self | GLOBAL_OWNER |
+| CR-14.assurance.browser.start.v1 | mutation | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.browser.complete.v1 | mutation | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-11.ticket.start_review.v1 | mutation | MOD-04 / ticket.review | TENANT |
+| CR-11.ticket.resolve.v1 | mutation | MOD-04 / ticket.resolve | TENANT |
+| CR-11.ticket.escalate.v1 | mutation | MOD-04 / ticket.escalate | TENANT |
+| CR-11.ticket.link_diagnostic.v1 | mutation | MOD-04 / ticket.link_evidence | TENANT |
+| CR-11.ticket.list_messages.v1 | query | MOD-04 / ticket.read | TENANT |
+| CR-11.ticket.list_assignees.v1 | query | MOD-04 / ticket.assign | TENANT |
+| CR-11.ticket.get_availability.v1 | query | MOD-04 / support.availability | TENANT |
+| CR-01.binding.read.v1 | query | MOD-03 / binding.read | TENANT |
+| CR-03.interests.update.v1 | mutation | MOD-04 / interests.self | TENANT |
+| CR-03.interests.read.v1 | query | MOD-04 / interests.self | TENANT |
+| CR-04.form.versions.list.v1 | query | MOD-04 / form.configure | TENANT |
+| CR-08.grant.read.v1 | query | MOD-04 / grant.read | TENANT |
+| CR-08.grant.list.v1 | query | MOD-04 / grant.read | TENANT |
+| CR-10.operation.list.v1 | query | MOD-07 / operation.read | TENANT |
+| CR-11.appeal.review.v1 | mutation | MOD-04 / appeal.review | TENANT |
+| CR-12.owner.transfer.v1 | mutation | MOD-01 / owner.transfer | TENANT |
+| CR-13.correction.read.v1 | query | MOD-04 / submission.self | TENANT |
+| CR-14.assurance.read.v1 | query | MOD-02 / assurance.self | TENANT,GLOBAL_OWNER |
+| CR-12.owner.transfer.accept.v1 | mutation | MOD-01 / owner.transfer.accept | TENANT |
+| CR-14.assurance.factor.enrollment.begin.v1 | mutation | MOD-02 / factor.enroll | GLOBAL_OWNER |
+| CR-14.assurance.approval.revoke.v1 | mutation | MOD-02 / approval.revoke | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.jit.decide.v1 | mutation | MOD-02 / operator.jit.decide | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.jit.revoke.v1 | mutation | MOD-02 / operator.jit.revoke | TENANT,GLOBAL_OWNER |
+| CR-14.assurance.recovery.decide.v1 | mutation | MOD-02 / security.recovery.decide | GLOBAL_OWNER |
+| CR-16.handle.reissue.review.v1 | mutation | MOD-02 / handle.reissue.review | GLOBAL_OWNER |
+| CR-02.bootstrap.session.establish.v1 | mutation | MOD-02 / bootstrap.identity.establish | GLOBAL_OWNER |
+| CR-14.bootstrap.admit.v1 | mutation | MOD-02 / bootstrap.first_factor.admit | GLOBAL_OWNER |
+| CR-14.assurance.recovery.authorization.read.v1 | query | MOD-02 / recovery.authorization.self | GLOBAL_OWNER |
+| CR-01.initial_spaces.publish.v1 | mutation | MOD-01 / community.initial_spaces.publish | TENANT |
+| CR-01.initial_spaces.read.v1 | query | MOD-01 / community.initial_spaces.read | TENANT |
+| CR-06.migration.cancel.v1 | mutation | MOD-04 / migration.manage | TENANT |
+| CR-06.migration.finish.v1 | mutation | MOD-04 / migration.manage | TENANT |
+| CR-06.migration.read.v1 | query | MOD-04 / migration.read | TENANT |

@@ -1,0 +1,711 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "IP-jit-grant.write.v1.schema.json",
+  "$comment": "Manifest2 trusted-only owner port, not HTTP command. Equality/source-authority/state/epoch/transaction guards normative in INTERNAL_PROTOCOLS; scalar form does not confer authority.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-jit-grant.write.v1"
+        },
+        "caller_id": {
+          "enum": [
+            "internal.jit_grant.transition.v1"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trusted_context": {
+          "type": "object",
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/AuthorityScope"
+            },
+            "module_id": {
+              "enum": [
+                "MOD-01",
+                "MOD-02",
+                "MOD-03",
+                "MOD-04",
+                "MOD-05",
+                "MOD-06",
+                "MOD-07",
+                "MOD-08",
+                "MOD-09",
+                "MOD-10"
+              ]
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "authorization_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "commit_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "trusted_ingress_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "actor_id",
+            "scope",
+            "module_id",
+            "audience",
+            "session_epoch",
+            "binding_epoch",
+            "privacy_epoch",
+            "authorization_revision",
+            "commit_at",
+            "correlation_id",
+            "trusted_ingress_id"
+          ],
+          "additionalProperties": false
+        },
+        "old_target": {
+          "anyOf": [
+            {
+              "$ref": "jit_grant.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_records": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+            },
+            "version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+            },
+            "created_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/created_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+            },
+            "updated_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/updated_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+            },
+            "operator_case_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/operator_case_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: Server resolves protected jit_grant.operator_case_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+            },
+            "operator_identity_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/operator_identity_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: Server resolves protected jit_grant.operator_identity_id through owner-scoped lookup/aggregate linkage; no client authority. Exact foreign-key validation source must be identified if not present in owning transaction."
+            },
+            "approval_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/approval_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-14.assurance.approve.v1#/$defs/request/properties/input/properties/approval_id;CR-14.assurance.approval.revoke.v1#/$defs/request/properties/input/properties/approval_id"
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/scope"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: Authoritative server field jit_grant.scope per dictionary; definition in entity schema constrains type but not source calculation"
+            },
+            "expires_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/expires_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: Authoritative server field jit_grant.expires_at per dictionary; definition in entity schema constrains type but not source calculation"
+            },
+            "state": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "jit_grant.entity.schema.json#/properties/state"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "operator_case_id",
+            "operator_identity_id",
+            "approval_id",
+            "scope",
+            "expires_at",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "procedure_id",
+        "caller_id",
+        "target_id",
+        "expected_version",
+        "idempotency_key",
+        "trusted_context",
+        "old_target",
+        "source_records"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-jit-grant.write.v1"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "committed_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "write_set": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "jit_grant.entity.schema.json#/properties/id"
+            },
+            "version": {
+              "$ref": "jit_grant.entity.schema.json#/properties/version"
+            },
+            "created_at": {
+              "$ref": "jit_grant.entity.schema.json#/properties/created_at"
+            },
+            "updated_at": {
+              "$ref": "jit_grant.entity.schema.json#/properties/updated_at"
+            },
+            "operator_case_id": {
+              "$ref": "jit_grant.entity.schema.json#/properties/operator_case_id"
+            },
+            "operator_identity_id": {
+              "$ref": "jit_grant.entity.schema.json#/properties/operator_identity_id"
+            },
+            "approval_id": {
+              "$ref": "jit_grant.entity.schema.json#/properties/approval_id"
+            },
+            "scope": {
+              "$ref": "jit_grant.entity.schema.json#/properties/scope"
+            },
+            "expires_at": {
+              "$ref": "jit_grant.entity.schema.json#/properties/expires_at"
+            },
+            "state": {
+              "$ref": "jit_grant.entity.schema.json#/properties/state"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "operator_case_id",
+            "operator_identity_id",
+            "approval_id",
+            "scope",
+            "expires_at",
+            "state"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "$ref": "jit_grant.entity.schema.json"
+            }
+          ]
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "external_effect_count": {
+          "const": 0
+        }
+      },
+      "required": [
+        "procedure_id",
+        "target_id",
+        "committed_version",
+        "write_set",
+        "committed_at",
+        "correlation_id",
+        "external_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "scope": "D2_CORRECTION_R1_A01_A08",
+  "vectors": [
+    {
+      "id": "R1-A01-FIRST",
+      "initial_records": {
+        "permit": "permit-1 ISSUED v1 subject-s1 audience-b1 expiry2026-11-28T20:05:00Z"
+      },
+      "steps": [
+        "FIRST_FACTOR begin at20:01 consumes permit-1 and creates enrollment-1 ISSUED v1 in same commit",
+        "trusted adapter completion verifies exact enrollment/session/audience and CAS1"
+      ],
+      "expected": [
+        "permit CONSUMED v2",
+        "enrollment VERIFIED v2; factor ACTIVE v1",
+        "same-key completion replay returns factor-1; competing other enrollment attempt fails",
+        "wrong audience, expired or revoked permit produces no enrollment/factor"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A01-ADDITIONAL-RECOVERY",
+      "initial_records": {
+        "factor": "factor-1 ACTIVE",
+        "recovery": "recovery-1 PENDING_REVIEW"
+      },
+      "steps": [
+        "ADDITIONAL enrollment requires independent existing proof",
+        "loss of all OP factors requires two distinct authorized reviews",
+        "APPROVED recovery creates authorization-1 ISSUED",
+        "RECOVERY begin consumes authorization-1 once"
+      ],
+      "expected": [
+        "no restored privileged session from recovery approval alone",
+        "new enrollment ISSUED; trusted completion VERIFIED",
+        "second consumption and claimant-only recovery denied"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A02-LOCAL-CONSUME",
+      "initial_records": {
+        "proof": "proof-1 ACTIVE v1",
+        "rule": "rule-1 DRAFT v3"
+      },
+      "steps": [
+        "publish rq1 keyk1 expected3",
+        "atomic receipt mr-1 + ruleACTIVEv4 + proofBOUND LOCAL_MUTATION mutation_receipt_id=mr-1",
+        "repeat keyk1 then new keyk2 same proof"
+      ],
+      "expected": [
+        "first receipt success; no Operation or outbox",
+        "replay returns original permitted version4",
+        "keyk2 denied proof already bound; revoke/read visibility rechecked"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A03-ENUMS",
+      "initial_records": {},
+      "steps": [
+        "proof expires before definite non-send",
+        "proof authority explicitly revoked",
+        "factor enrollment completion",
+        "binding disconnect"
+      ],
+      "expected": [
+        "proof EXPIRED or REVOKED respectively; never INVALID",
+        "enrollment VERIFIED; never COMPLETED",
+        "binding DISABLED; no SUSPENDED/REVOKED binding persistence"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A04-TENANT-RESTORE",
+      "initial_records": {
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "t1"
+        },
+        "watermark": "wm-1 revision7 targetsubmission-s1",
+        "store_generation": 2
+      },
+      "steps": [
+        "seal SOURCE/PROJECTION/JOBS/CACHE/RESTORE members for generation2",
+        "receive ack IDs matching all exact scope,target,revision,digest,member identities",
+        "try generation1 ACK then missing RESTORE then complete generation2 quorum"
+      ],
+      "expected": [
+        "first two completions denied and reads remain closed",
+        "final completion emits exact ack_ids and manifest evidence",
+        "tenant t2 ACK cannot complete t1 target"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A04-GLOBAL-DELETE",
+      "initial_records": {
+        "scope": {
+          "kind": "GLOBAL_OWNER",
+          "owner_subject_id": "s1"
+        },
+        "profile": "p1 PUBLISHEDv3"
+      },
+      "steps": [
+        "delete admission creates DELETION_PENDINGv4 and global-owner watermark",
+        "restore new store generation3",
+        "rebuild RESTORE ACK for same global-owner scope",
+        "complete sealed exact quorum"
+      ],
+      "expected": [
+        "public fields deny immediately",
+        "no fake tenant sentinel",
+        "stale generation ACK denied; final p1 DELETED only with valid quorum",
+        "operational identity and memberships unchanged"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A05-FANOUT",
+      "initial_records": {
+        "inbox": "e1 RECEIVED",
+        "consumer_application": []
+      },
+      "steps": [
+        "consumer projection/e1 commits domain_commit_id=dc1 APPLIED",
+        "crash before runner/e1 applies",
+        "restart resolves unique consumer/event keys"
+      ],
+      "expected": [
+        "projection replay no second effect",
+        "runner independently claims/applies once",
+        "inbox APPLIED alone never stands in for both consumer receipts"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A05-RESERVATION",
+      "initial_records": {
+        "root": "root1 OPEN remainingActions2",
+        "evaluation": "eval1 EVALUATING"
+      },
+      "steps": [
+        "compute tentative two-item plan; crash before commit",
+        "retry same tenant/rule/event/mode key",
+        "single commit reservationres1 COMMITTED planp1/items0,1 and rootcharge",
+        "crash after first item admission op1/outbox1",
+        "resume second item only"
+      ],
+      "expected": [
+        "precommit crash has no shared quota reservation to refund",
+        "postcommit reservation identified by eval1 and planp1",
+        "op1 preserved; second item unique admission",
+        "ambiguous commit evidence quarantines; no lease-only refund"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A05-GC",
+      "initial_records": {
+        "root": "closed-root1 expires2026-11-28T20:00:00Z",
+        "descendant": "op1 UNKNOWN"
+      },
+      "steps": [
+        "try markerGC at37d",
+        "replay old root event after data payload purge"
+      ],
+      "expected": [
+        "unresolved descendant prevents required fenceGC",
+        "late replay never receives new root budget; quarantine/manual review"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A07-FROZEN",
+      "initial_records": {
+        "policy": "isp1 revision1 spaces[r1,r2]",
+        "attempt": "a1 freezesisp1rev1"
+      },
+      "steps": [
+        "publishisp1rev2 spaces[r3]",
+        "decidea1 then starta2",
+        "restart and replaya1 admission"
+      ],
+      "expected": [
+        "a1 deterministically creates eligible r1/r2 grants by unique tenant/submission/resource key (submission freezes membership/episode/policy)",
+        "a2 usesr3",
+        "existing grants unchanged; replay no duplicates; removed/ineligible resource explicitly withheld"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "id": "R1-A08-MIGRATION",
+      "initial_records": {
+        "migration": "m1 DRAFTv1",
+        "cohort": "sealed memberss1,s2;coverageOBSERVED_SUBSET"
+      },
+      "steps": [
+        "start expected1 ->RUNNINGv2",
+        "s1admission commits memberprogress/cursor+op1",
+        "pause expected2 ->PAUSEDv3",
+        "restart; resume expected3 ->RUNNINGv4",
+        "s2admit then finish with terminal member counts"
+      ],
+      "expected": [
+        "no s1duplicate job/effect",
+        "worker withv2 epoch denied after pause",
+        "op1possible send remainsUNKNOWN independent of migration",
+        "unobserved Telegram members never added; no full coverage claim"
+      ],
+      "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+      "runtime_status": "NOT_RUN"
+    }
+  ]
+}
