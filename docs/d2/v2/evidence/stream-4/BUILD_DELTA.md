@@ -36,3 +36,5 @@ Config examples revised for manifest2, versioned secret references and auth star
 A09 follow-up adds manifest2 transport, strict npm engines, locked vendor Telegram SDK, complete config controller/CAS/readback, strict versioned secret URI, typed auth roots, selected crypto adapters and diagnostic schema. No runtime execution. Three schemas are current outputs.
 
 Final controller review: PENDING_RESTART persistable transition and restart CAS defined; --auth-fd request envelope specified; one-use installation permit resolves initial DB/config cycle without tenant grants. Two typed trusted registry schemas added. All five owned schemas meta-valid under Draft202012; targeted content assertions passed and credential-pattern scan zero hits.
+
+CE operational continuation: OPERATIONAL_STORAGE.md and OPERATIONAL_INVENTORY.json define9 records/DDL/schema/keys/writers and transaction/recovery. Phase0 artifact checksum is noncircular, installation trust path and installer DB ref explicit. Six owned schemas meta-valid; positive NonceAllocation fixture valid and invalid nonce rejected. No runtime executed.

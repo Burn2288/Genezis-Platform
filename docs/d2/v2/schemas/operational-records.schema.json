@@ -1,0 +1,513 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:operational-records:v1",
+  "$defs": {
+    "BootstrapMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "BootstrapMetadata"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "phase0_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "enum": [
+            "PHASE0_READY",
+            "INSTALLED",
+            "MIGRATING",
+            "READY",
+            "RESTORE_LOCKED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "phase0_checksum",
+        "state",
+        "version",
+        "created_at"
+      ]
+    },
+    "InstallationPermitConsumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "InstallationPermitConsumption"
+        },
+        "permit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "consumed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "permit_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "record_type",
+        "permit_id",
+        "deployment_id",
+        "config_digest",
+        "issuer_id",
+        "key_id",
+        "consumed_at",
+        "permit_expires_at",
+        "receipt_id"
+      ]
+    },
+    "ConfigRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ConfigRevision"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_parent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "normalized_config": {
+          "$ref": "deployment-config.schema.json"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "installation_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "enum": [
+            "VALIDATED",
+            "PENDING_RESTART",
+            "ACTIVE",
+            "REJECTED"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "expected_parent",
+        "digest",
+        "normalized_config",
+        "case_id",
+        "actor_ref",
+        "installation_receipt_id",
+        "created_at",
+        "status"
+      ]
+    },
+    "ActiveConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ActiveConfig"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "generation"
+      ]
+    },
+    "ProcessConfigApplication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ProcessConfigApplication"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "process_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "applied_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "enum": [
+            "ingress",
+            "worker",
+            "all"
+          ]
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "heartbeat_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "readiness": {
+          "enum": [
+            "READY",
+            "NOT_READY",
+            "DRAINING"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "process_instance_id",
+        "applied_version",
+        "mode",
+        "release_id",
+        "heartbeat_at",
+        "readiness"
+      ]
+    },
+    "ConfigAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ConfigAudit"
+        },
+        "audit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authority_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "action": {
+          "enum": [
+            "INSTALL",
+            "CONFIG_APPLY",
+            "CONFIG_ACTIVATE",
+            "CONFIG_REJECT"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "audit_id",
+        "deployment_id",
+        "config_version",
+        "digest",
+        "authority_ref",
+        "action",
+        "occurred_at"
+      ]
+    },
+    "CryptoKeyGeneration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "CryptoKeyGeneration"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "purpose": {
+          "enum": [
+            "SECRET",
+            "BACKUP"
+          ]
+        },
+        "secret_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "RETIRED",
+            "REVOKED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "key_id",
+        "deployment_id",
+        "generation",
+        "purpose",
+        "secret_ref",
+        "status",
+        "created_at"
+      ]
+    },
+    "NonceAllocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "NonceAllocation"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nonce_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "payload_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "ALLOCATED",
+            "SEALED",
+            "ABANDONED"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "ciphertext_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "record_type",
+        "key_id",
+        "nonce_hex",
+        "payload_id",
+        "status",
+        "created_at",
+        "ciphertext_digest"
+      ]
+    },
+    "SchemaMigration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "SchemaMigration"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "finished_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "enum": [
+            "APPLIED",
+            "IN_PROGRESS"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "version",
+        "checksum",
+        "release_id",
+        "started_at",
+        "finished_at",
+        "status"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/BootstrapMetadata"
+    },
+    {
+      "$ref": "#/$defs/InstallationPermitConsumption"
+    },
+    {
+      "$ref": "#/$defs/ConfigRevision"
+    },
+    {
+      "$ref": "#/$defs/ActiveConfig"
+    },
+    {
+      "$ref": "#/$defs/ProcessConfigApplication"
+    },
+    {
+      "$ref": "#/$defs/ConfigAudit"
+    },
+    {
+      "$ref": "#/$defs/CryptoKeyGeneration"
+    },
+    {
+      "$ref": "#/$defs/NonceAllocation"
+    },
+    {
+      "$ref": "#/$defs/SchemaMigration"
+    }
+  ]
+}

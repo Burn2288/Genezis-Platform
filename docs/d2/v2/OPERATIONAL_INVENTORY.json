@@ -1,0 +1,728 @@
+{
+  "version": 1,
+  "owner": "Operations controller",
+  "records": [
+    {
+      "record": "BootstrapMetadata",
+      "table": "bootstrap_metadata",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/BootstrapMetadata",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "phase0_checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": {
+            "enum": [
+              "PHASE0_READY",
+              "INSTALLED",
+              "MIGRATING",
+              "READY",
+              "RESTORE_LOCKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id"
+      ],
+      "writer": "Phase0Installer",
+      "transaction_set": [
+        "phase0",
+        "install",
+        "migration-final"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "InstallationPermitConsumption",
+      "table": "installation_permit_consumption",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/InstallationPermitConsumption",
+      "fields": [
+        {
+          "name": "permit_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "config_digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "issuer_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "consumed_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "permit_expires_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "receipt_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "permit_id"
+      ],
+      "writer": "Phase0Installer",
+      "transaction_set": [
+        "install"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "ConfigRevision",
+      "table": "config_revision",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigRevision",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "expected_parent",
+          "type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "normalized_config",
+          "type": {
+            "$ref": "deployment-config.schema.json"
+          },
+          "required": true
+        },
+        {
+          "name": "case_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "actor_ref",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "installation_receipt_id",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "VALIDATED",
+              "PENDING_RESTART",
+              "ACTIVE",
+              "REJECTED"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "version"
+      ],
+      "writer": "ConfigController/Phase0Installer",
+      "transaction_set": [
+        "install",
+        "config-apply",
+        "config-activate"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "ActiveConfig",
+      "table": "active_config",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ActiveConfig",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id"
+      ],
+      "writer": "ConfigController/Phase0Installer",
+      "transaction_set": [
+        "install",
+        "config-apply",
+        "config-activate"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "ProcessConfigApplication",
+      "table": "process_config_application",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ProcessConfigApplication",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "process_instance_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "applied_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": {
+            "enum": [
+              "ingress",
+              "worker",
+              "all"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "heartbeat_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "readiness",
+          "type": {
+            "enum": [
+              "READY",
+              "NOT_READY",
+              "DRAINING"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "process_instance_id"
+      ],
+      "writer": "own process",
+      "transaction_set": [
+        "process-snapshot-applied"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "ConfigAudit",
+      "table": "config_audit",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/ConfigAudit",
+      "fields": [
+        {
+          "name": "audit_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "config_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "authority_ref",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "action",
+          "type": {
+            "enum": [
+              "INSTALL",
+              "CONFIG_APPLY",
+              "CONFIG_ACTIVATE",
+              "CONFIG_REJECT"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "occurred_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "audit_id"
+      ],
+      "writer": "ConfigController/Phase0Installer",
+      "transaction_set": [
+        "install",
+        "config-apply",
+        "config-activate"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "CryptoKeyGeneration",
+      "table": "crypto_key_generation",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/CryptoKeyGeneration",
+      "fields": [
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "generation",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "purpose",
+          "type": {
+            "enum": [
+              "SECRET",
+              "BACKUP"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "secret_ref",
+          "type": {
+            "type": "string",
+            "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "ACTIVE",
+              "RETIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "key_id"
+      ],
+      "writer": "KeyCustodian",
+      "transaction_set": [
+        "key-activate",
+        "key-retire"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "NonceAllocation",
+      "table": "nonce_allocation",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/NonceAllocation",
+      "fields": [
+        {
+          "name": "key_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "nonce_hex",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          },
+          "required": true
+        },
+        {
+          "name": "payload_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "ALLOCATED",
+              "SEALED",
+              "ABANDONED"
+            ]
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "ciphertext_digest",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "key_id",
+        "nonce_hex"
+      ],
+      "writer": "EncryptionCoordinator",
+      "transaction_set": [
+        "nonce-allocate",
+        "nonce-seal"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    },
+    {
+      "record": "SchemaMigration",
+      "table": "schema_migrations",
+      "scope": "deployment",
+      "schema": "schemas/operational-records.schema.json#/$defs/SchemaMigration",
+      "fields": [
+        {
+          "name": "version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "checksum",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "release_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "started_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "finished_at",
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": {
+            "enum": [
+              "APPLIED",
+              "IN_PROGRESS"
+            ]
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "version"
+      ],
+      "writer": "MigrationCoordinator/Phase0Installer",
+      "transaction_set": [
+        "migration-apply"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md",
+      "retention": "Operational lifetime and backup horizon; ProcessConfigApplication7d after ended lease; ConfigAudit90d and unresolved-case hold",
+      "restore": "RESTORE_LOCKED until authoritative config/key/checksum/revocation state reconciled"
+    }
+  ]
+}

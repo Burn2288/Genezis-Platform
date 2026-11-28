@@ -1,31 +1,41 @@
 {
-  "base": "4a3f42eeb02ed2b9d5af76179ec388c63b633e93",
+  "base": "65ccb76a928738f31558a12181cdd0e767d96e43",
   "self_excluded": true,
   "files": [
     {
       "path": "12_AUTH_PRIVACY.md",
-      "bytes": 31497,
-      "sha256": "5a99aac89ebb03d4c96f5e88b32d9b7317063b970a351e127ed5268561d8895b"
+      "bytes": 31984,
+      "sha256": "59c4cceca02bc16677bee1101fa9fb4a23142c12ad3481c4b282849deb2670e7"
     },
     {
       "path": "13_RULESPEC.md",
-      "bytes": 36731,
-      "sha256": "ee387eafbd726d7428f51ba056bbc3109c4fd3b9d33a8a4d90d08e0ef6780fd1"
+      "bytes": 39761,
+      "sha256": "b001662834a3a0b9854e770875db39172a5e54726f06f79637c60961bafa2c7b"
     },
     {
       "path": "14_OPERATIONS.md",
-      "bytes": 17543,
-      "sha256": "d40e4131033c61e5f1412e0f491056d3a669ec8d32063969dfa61da4dd48545f"
+      "bytes": 17787,
+      "sha256": "c804269e1de809f50546e33d6b9bea5bba6b7efd7b17b82fd2606593fd0be459"
     },
     {
       "path": "BUILD_RUN_CONFIG.md",
-      "bytes": 25362,
-      "sha256": "597d3a8d18642194843c24aef8c3360d89c7d4a5f64181e82bf5376a744db945"
+      "bytes": 23135,
+      "sha256": "cfb40f9cf19eab7d7173d9767135a3068159016a94dbad0938ba00122c59bf6e"
     },
     {
       "path": "CAPABILITY_MATRIX.csv",
       "bytes": 237526,
       "sha256": "82321c1fb7fe4ed54ab007a93238f68486bffcfcd8534f04fb621275f3df7abf"
+    },
+    {
+      "path": "OPERATIONAL_INVENTORY.json",
+      "bytes": 18596,
+      "sha256": "c416e5a8fd32e85f50900359228e8cf16b320d3fe22cddc17ad6546ad4ce145c"
+    },
+    {
+      "path": "OPERATIONAL_STORAGE.md",
+      "bytes": 14705,
+      "sha256": "8885288edb0f35bbce76db8743fa1caa2e52f1dae539d44c9b8495fa405ce80d"
     },
     {
       "path": "evidence/stream-4/AUTH_DELTA.md",
@@ -34,8 +44,13 @@
     },
     {
       "path": "evidence/stream-4/BUILD_DELTA.md",
-      "bytes": 4183,
-      "sha256": "7d8718f12d6e2c477752f7341b6a456198e2d808a644d3471570a77478d5dd50"
+      "bytes": 4547,
+      "sha256": "57458b1918b09952413c4ced5fe642e7152fc9cacd89bdab6fef7cc391137514"
+    },
+    {
+      "path": "evidence/stream-4/CE11_13_REVIEW.md",
+      "bytes": 1512,
+      "sha256": "33156f85fc6baaeb918566602963bad153d83185976861453f296603ec2bba3a"
     },
     {
       "path": "evidence/stream-4/CLOSURE.csv",
@@ -49,8 +64,8 @@
     },
     {
       "path": "evidence/stream-4/COVERAGE_POLICY_DELTA.md",
-      "bytes": 3501,
-      "sha256": "d78d9aa3d3ef2d04faf8c83d32c79e10318cfb0efe9b9a462687671c0f39367c"
+      "bytes": 3774,
+      "sha256": "42d0f34cfa92c0839e84b36603a73439a9b97bcc67423a857baae0281a664b41"
     },
     {
       "path": "evidence/stream-4/CROSS_REVIEW.md",
@@ -64,18 +79,18 @@
     },
     {
       "path": "evidence/stream-4/README.md",
-      "bytes": 1822,
-      "sha256": "2da6870dcd8a985a3944de9eed8e7e5f149b5a2c91ad1140f9de1931a6b4fa8b"
+      "bytes": 2915,
+      "sha256": "26a19058e627b8aad717cf71ba73933445916518b78b17e19192322590783fc2"
     },
     {
       "path": "evidence/stream-4/RULES_DELTA.md",
-      "bytes": 4570,
-      "sha256": "5e53d4b7f09bd975f0a601f2d1a6a3264c773f941c0f4e607186c2f40dffc35c"
+      "bytes": 7824,
+      "sha256": "fb23a7bdcfc22f1eb20daf88c31cdbdd2aeb0cf4afe9e31726d4cd4842f96e5c"
     },
     {
       "path": "evidence/stream-4/S3_AUTH_STORAGE_REVIEW.md",
-      "bytes": 3837,
-      "sha256": "ee16b69b319ff7cbcd31942f21552b2a37da1fd4cfeac75f5955925cd9ff4839"
+      "bytes": 7313,
+      "sha256": "fbbb6bf3d5291d036361c09fe4ee99bf63e39487e533292d85a780677db750d1"
     },
     {
       "path": "evidence/stream-4/S3_MODERATION_STORAGE_REVIEW.md",
@@ -94,13 +109,18 @@
     },
     {
       "path": "schemas/diagnostic-record.schema.json",
-      "bytes": 2459,
-      "sha256": "76b86522270cc528484e4445b3361cd898ba3d650f3bff307c80fcb924b0c20c"
+      "bytes": 2527,
+      "sha256": "b2e49f4a1dcaed1658b434072a794e9760af21af4e63376552dc3ec31037ca90"
+    },
+    {
+      "path": "schemas/operational-records.schema.json",
+      "bytes": 11252,
+      "sha256": "ba51ee965b3d3a9f1c3ac49889b4140870f6886db29b548a27d91f558a91054e"
     },
     {
       "path": "schemas/release-manifest.schema.json",
-      "bytes": 2182,
-      "sha256": "ea686448709e1b38ac29242ae166bf500cd2baa397a6a858afa4a6dc357c97d7"
+      "bytes": 2295,
+      "sha256": "63e8721552d25f89e1b07bd03e31283fa2299fcd26e1183787f5e25122ae64c9"
     },
     {
       "path": "schemas/rules.schema.json",
