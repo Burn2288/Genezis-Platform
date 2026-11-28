@@ -1400,6 +1400,197 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DIAG-OWNER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 ownerdiagnosisofbinding/rights/operationswithsafecorrelation; diagnostics.readindependentfromadministrativerole.",
+      "actor_assurance": "Currentdiagnostics.read/resource/tenantvisibility; binding.readandoperation.readowncapabilities. Ownerlabelaloneinsufficientforprotecteddiagnosticprojection.",
+      "reachable_input": "DIAGNOSTICSbindingcard->binding.readforcurrentchecks; operation.list/read->diagnostics.readwithoperation_id. Notanunboundedrawlogviewer.",
+      "exact_producer": "MOD03rightsadapterownssafecurrentobservations; Operationownerreason_codefromallowlistedoutcome; publicdiagnosticDTOoperation_id/state/attempt_count/last_checked_at/safe_reason.",
+      "authoritative_storage": "BotBinding/BindingResourcecurrentrights+observed_at; Operation/Attemptstate/count/evidence; operationalDiagnosticRecordseparatescoped/privateS4inventory,notimaginednewproducttable.",
+      "state_TX_outcome": "Readonlyprojection,noOperationstatechangefromdiagnosticread. Missing/stalechecksnotready; localadmissionnotexternalconfirmation. Reconcileisexplicitboundedreadback.",
+      "read_projection": "Displaycurrentchecktime/reason,UNKNOWNifpossible-send; noanswer/conversation/proof/token/credential_ref.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Allowedownresourcevieweridentifiesrights-lossandUNKNOWNoperationwithsafereason/time; Ownerwithoutdiagnostics.readgetsdenial.",
+        "STANDARD": "Foreign/hiddenOperationNOT_FOUND; absent/oldrightsnevergreen; readhasnoeffect/retryreservation.",
+        "HIGH_PRODUCTION": "Revoke/currentprivacywatermark/restart/restorebetweenpagesclearsoldprojectionandkeepsunknownoutcomeswithoutblindresend."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "schemas/CR-10.diagnostics.read.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-01.binding.read.v1;CR-10.operation.list.v1",
+        "INTERNAL_PROTOCOLS.json#IP-operation.write.v1/writes/reason_code",
+        "14_OPERATIONS.md#Diagnostics"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DIAG-REDACT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05/TB-09 commondiagnosticsmustexcludesecrets/tenantcontentwhilekeepingreproducibleversionedreasoncodes.",
+      "actor_assurance": "Authorizeddiagnosticreadergetsminimizedprojection; OPusesseparatephishing-resistantcaseJIT,neverrawtenantcontentfroma genericlogright.",
+      "reachable_input": "Publicdiagnostics.readonlyclosedOperationprojection; S4DiagnosticRecordclosedallowlistforoperationalcollector,correlationinputbounded.",
+      "exact_producer": "IP-operation.reason_code safepublishedreasonselector,notproviderexception; approvedUIlocalizationmapsreason->safe_reason. S4collectorforbidsfreemetadata/rawbodies/credentials/proof/challenge/answers.",
+      "authoritative_storage": "AllowlistedDiagnosticRecordcomponent/code/config_version/time/resultandnullableownscope/Operationrefs; contentretentionseparate. Commonauditminimalactorref/revision/reason,notmessage/answers.",
+      "state_TX_outcome": "Redactionappliesbeforepersistentcapture/trace/analytics,notonlyinbrowser. Mandatoryauditfailureclosesprotectedadmission; diagnosticfailurecannotenableauthority.",
+      "read_projection": "Safe_reasonboundedtextdoesnotitselfproveprivacy; actualproducerallowlistandnegativecanaryoracleareseparatefromschemasuccess.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Syntheticsecret/message/answer/proofcanariesdonotappearinnormaldiagnostic/audit/publicerrorpayload; safeenumcorrelationstillreproducesfailurecategory.",
+        "STANDARD": "Malformedprovidererror/URL/rawstackandforeignscopefilteredbeforecollector; independentdiagnosticrightdoesnotunlockmessagebody.",
+        "HIGH_PRODUCTION": "Collectorfailure/retry/backuprestoreandoldprojectionreplaypreservecurrentredaction/privacydenial; norecoverabletokeninretaineddiagnosticpath."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "14_OPERATIONS.md#DiagnosticRecord",
+        "schemas/CR-10.diagnostics.read.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-operation.write.v1/writes/reason_code",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Обращения, жалобы и апелляции"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DIAG-CASE-LINK",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 supportcasecanlinkverifiedredacteddiagnosticwithoutcopyingpayloadorexpandingvisibility.",
+      "actor_assurance": "ticket.link_evidence+currentindependentdiagnosticrightbothatlinkanddereference; OPcaseJITindependentfromtenantticketrole.",
+      "reachable_input": "ticket.link_diagnosticinputticket_id/operation_id; returnslink_id/version. Ticketreadprovidespermittedlinkedprojectiononlyafterfreshchecks.",
+      "exact_producer": "SupportownerstorespointeronlyunderTicketCAS; typedcurrentTicket/Messagewritesandeventsdonotselectlinkrecordoroperation-IDstorage. link_idreturnedisnotitselfpersistentassociationproof.",
+      "authoritative_storage": "ActualTicketfieldsnodiagnosticlinks; Messagebodysourceonlycreate/reply/reopen; TicketDiagnosticLinkedeventstate/reasononly. Genericreplayreceiptcanholdlink_idbutnotdeclaredkeyedTicket->Operationrelationship/readretention.",
+      "state_TX_outcome": "ST064sameTicketstate(versionincrement),noexternalpayloadcopyorautomaticOPcasegrant. Revokeaftersuccessmustmakedereferenceunavailablewithoutrewritinghistory.",
+      "read_projection": "Linklabelmayremainredactedbutcontentneedsfreshscope/privacy; noownerticketstateallowsOPtenantcontent.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Linkauthorizedoperationtoownticketthenrestartandreadsamepointer: selecteddurablemappingrequired,currentlyQ-TICKET-DATAextension.",
+        "STANDARD": "Withoutindependentdiagnosticrightorforeignoperationlinkwriteszero; revokeafterlinkblockscontentdereference.",
+        "HIGH_PRODUCTION": "Raceprivacydelete/caserevoke/restoreandlinkreadnevercopiesrawpayloadorresurrectscontent; immutablelinkhistorynotauthorization."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01 includesmissingselecteddiagnosticlinkowner/key/store/returnedlink_idmapping,notonlykind/outcome. Q-PENDING-OP-ENTRY foractualOPcasepath."
+      ],
+      "source_refs": [
+        "schemas/CR-11.ticket.link_diagnostic.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-064",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1;IP-ticket-message.write.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PLAN-ENTITLEMENT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 freemiumentitlementisnotcapability/security/operationalpermission; basicidentity/security/ticketsremainavailablewithoutautomationquota.",
+      "actor_assurance": "Tenantcurrententitlements.readforview; trustedMOD01policy/manualgrantpublisher,notclientplannameorpaidUI. Currentactorcapabilityrequiredseparatelyforeachaction.",
+      "reachable_input": "HOMEPLAN->CR03.entitlements.read; trustedinternalplan_policy.publish/entitlement.issue/revoke/changeports,notbillingAPI. FREE1primaryresource/10publishedrulesfromS1registry.",
+      "exact_producer": "Plan+EntitlementGrantownercomputesEntitlementprojection; MANUALlimitboundedbyverifiedissuer,expiry/currentresource; NULLunboundedonlyexplicitapprovedgrant. Currentcoordinatorproducerlabelgenericingress/schedulerdoesnotnamepolicy/default/manualadmissioncaller.",
+      "authoritative_storage": "Plan.plan_code/policy_revision/effective_at; EntitlementGrantplan/feature/resource/limit/source_kind/issuer/expiry/state; Entitlementeffectiveprojection. QuotaCounterseparatefromCapabilityGrantandRULES-2rootlimits.",
+      "state_TX_outcome": "Plan/grantrevocationrecomputesversionedprojection; unavailablepolicystopsautomation,noinventedunlimited. NewtenantdefaultFREEpublisher/authorityneedsselectedexactproducer.",
+      "read_projection": "CR03planenumFREE/LIMITED/SUSPENDED+usage; currentlimitintegercannotrepresentapprovedNULLunboundedprojectionwithoutdeclaredalias/branch.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "FREEviewshows1primaryresource/10simultaneousrules; sparequotaalonecannotauthorizepublishorreadanotherresource.",
+        "STANDARD": "Expired/revokedgrantorunavailablepolicydeniesautomationgrowthbutnotsecurity/tickets/basicidentity; MANUALunboundedreadcurrentlyQ-ENTITLEMENT-PROJECTIONgap.",
+        "HIGH_PRODUCTION": "Concurrentgrant/policyrevoke/restoreusescurrentversion/issuer/resource,notstaleplannameoroldreceipt; noimplicitbillingactivation."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01 approvedNULLunboundedlimitvsinteger-onlyusage.limit. Exacttrustedplan/default/manual-grantpublisherandadmissionauthorityarenottracedbeyondgenericproducer_ports; requiresnamedprivatecontroller/input,notnewpaidfeature."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-03.entitlements.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-plan.write.v1;IP-entitlement-grant.write.v1;IP-entitlement.write.v1",
+        "decisions/PARAMETER_REGISTRY.md#FREE",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Freemium и лимиты"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PLAN-QUOTA",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 quotaadmissionatomic,lastunitonereservation; allowance/usedisclosedhonestly,securityandtechnicalbudgetsindependent.",
+      "actor_assurance": "Sameauthorizeddomainactorpluscurrentplan/feature/resourceprojection; unknownlimitsnotunlimited. Workerrechecksplanrevisionandfence.",
+      "reachable_input": "Entitlements.readusage->domainaction(rulepublish/addresource/etc),notclientdecrementcounter. Sourceoffeaturewindowdurationmustbeauthoritativepolicy.",
+      "exact_producer": "IP-quota-counter.write ownerCAS used/reserved/feature/windowunderownerUOW; consumption/releaseboundexactOperation/currentrevision; domaincommit+quota+receiptatomic.",
+      "authoritative_storage": "QuotaCounterfeature/window_start/window_end/used/reservedandEntitlementlimit; resource/tenantautomationwindowsseparatefromfreemiumcounts. Concurrentpublishedrulecountisnotautomaticallyrenewingtimebudget.",
+      "state_TX_outcome": "Twolast-unitcompetitorsonewinner; downgradeovercurrentusepreservesdataandblocksnewgrowth. Releaseonlyprovenunusedreservation; UNKNOWNdoesnotfreecapacityforblindduplicate.",
+      "read_projection": "usage.used/limit/resets_atmustmeanactualfeaturekind; NULLunboundedandnonresettingconcurrentquotaneedtypedprojectionratherthanphantomzero/fakeresetdate.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Atused9/limit10twoatomicpublishes:oneadmitted,onequota-denied,noextraeffect; unrelatedcapabilitystillrequired.",
+        "STANDARD": "Lowerlimitbelowusedpreservesallrecords/reads/export/safe-reduction; overlimitnewactiondeniedandoldreservedunknownnotrefundedasunsent.",
+        "HIGH_PRODUCTION": "Crash/fence/replay/policychange/restorekeepsreservationidentityandcurrentcount; readresettimeonlyifactualtimedwindow,notfabricatedforconcurrentquota."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01 nullable/unboundedlimitandmeaningfulresetkindnotrepresentedbyintegerlimit+mandatoryresets_atforallsimultaneousfeatures. Exactmanual/defaultpublishergapsharedPLAN-ENTITLEMENT."
+      ],
+      "source_refs": [
+        "schemas/CR-03.entitlements.read.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-quota-counter.write.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Freemium и лимиты",
+        "decisions/PARAMETER_REGISTRY.md#FREE"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PLAN-CHANGE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 downgradepreservesdata,read/export/reduction; upgradepermitsfreshactivationbutneverreplaysoldintents.",
+      "actor_assurance": "Trustedinternalplan/grantissuerwithcurrentauthority/version/reason/audit; tenantUIhasnobillingactivationpathandcannotchooseclientplan.",
+      "reachable_input": "Internalplan/entitlementchange->CR03readnewversion->ordinaryauthorizedreactivationofselectedsavedrule. NoautomaticresumeoldOperationwhenquotaexpands.",
+      "exact_producer": "MOD01Plan/EntitlementGrant/Entitlementportsandepochwatermark; exactexternalpolicy/manualcontrollerentrycurrentlynotnamedbeyondgenerictrustedproducer.",
+      "authoritative_storage": "PreservedRuleVersions/Profiles/Tickets; currentplanpolicyrevision/entitlementprojection+QuotaCounter; oldOperationdecision/epochimmutable.",
+      "state_TX_outcome": "Downgradeblocksnewgrowth/pausesaffectedautomationundercheckedchoice,keepsindependentrestrictions. UpgradedoesnotturnUNKNOWNintonewsend; authorselectsneweligibleintent.",
+      "read_projection": "Planviewnewversionandusage,retainedrecordsreadableifauthorized; unavailableauthoritynotoldcachedFREEsuccess.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Used11publishedrulesthenlimit10:all11stored,oneadditionalpublishdenied; upgradepermitsfreshselectedactivationonly.",
+        "STANDARD": "Missingpublishcapability/expiredgrantstilldeniesdespiteexpandedlimit; security/ticketsnotpaywalled; noimplicitdatawipe.",
+        "HIGH_PRODUCTION": "Raceplanchange/publish/revoke/restart/restorehasatomicquotaepochandonefreshintent; oldentitlementOperationneverresent."
+      },
+      "concrete_gaps": [
+        "Exactselectedtrustedpolicy/default/manualchangeproducer/authorityremainsuntraced; genericinternalwriternameisnotend-to-endadmission. Q-SOURCE-ENTITLEMENT-PROJECTION-01limitsviewapplies."
+      ],
+      "source_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-plan.write.v1;IP-entitlement-grant.write.v1;IP-entitlement.write.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#X-12",
+        "COMMAND_CATALOG.json#CR-03.entitlements.read.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-SESSION",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 sessionrequiresverifiedfreshlaunch,audienceandepochs; externalmembershipobservationisnotbrowserauthentication.",
+      "actor_assurance": "MOD02trustedTelegraminitDataverificationunderconfiguredbot/actualresource; ordinaryactororaddressedbootstrapseparate. Noactor_type/UID/profileauthorityfromclient.",
+      "reachable_input": "session.establishinputlaunch_context<=16KiB/bot_id/resource_idselectors->HttpOnlySecurecookie/CSRF; session.read/refresh/revokeactualchildren. Bootstrapnominationusesseparatelimitedentry.",
+      "exact_producer": "ProviderBinding/Identityownerresolvesverifiedsubject/audience; Sessionownercopiestrustedsubject,audience,identity/binding/sessionepochs; refreshpreservessubject/audienceandrotatescredential,detectsreuse.",
+      "authoritative_storage": "Sessionid/subject/audience/session_epoch/expires_at/state/purpose/bootstrap_nomination,tenant/globalownerscope; immutablecreated_atforhardlifetime,currentversionforCAS. Refresh/lastactivityverifierlineageneedsexactownerprotocol,notclientclock.",
+      "state_TX_outcome": "Access900s; adminhard8h/member7d andinactivityadmin15m/member24hadditionalguard. Revoke/epochchangeinvalidateslinkedproofs; noautomaticaudiencechangeorprivilegerestorefromrefresh.",
+      "read_projection": "session.readlocalsubject/audience/expiry/capability_versiononly,noforeignmembership; ordinaryresponseACTIVEdoesnotmeanbootstraprestrictedhasTenantauthority.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Validfreshsignedlaunchyieldsownaudienceboundcookie; forged/oldcontext/wrongbot/resource/observation-onlyinputcannotestablishSession.",
+        "STANDARD": "Refreshrotatesonce,reusedoldcredentialdenies/revokesaspolicy; expiredhard/inactivitywindowcannotextendviaidempotentreplayorclienttimestamp.",
+        "HIGH_PRODUCTION": "Concurrentrefresh/revoke/bindingrotation/restoreusescurrentepoch/version; bootstrapcookiecannotreadtenant/OPcontentbeforeguardedowneractivation."
+      },
+      "concrete_gaps": [
+        "Exactpersistedlast-activitysource/refreshcredentialversion-or-reusemappingmustbeconfirmedintheauthprocedure; Sessionhasno namedlast_activity_atfield,so do notinventitorgivePASSfromtokenenvelopealone. OPentryisaseparatependinggraph."
+      ],
+      "source_refs": [
+        "schemas/CR-02.session.establish.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-02.session.refresh.v1;CR-02.session.revoke.v1;CR-02.session.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-session.write.v1;IP-provider-binding.write.v1",
+        "12_AUTH_PRIVACY.md#Authority and wire surface"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }

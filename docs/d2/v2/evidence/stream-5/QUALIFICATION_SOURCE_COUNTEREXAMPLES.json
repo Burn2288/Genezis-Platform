@@ -381,7 +381,8 @@
         "escalate": "target_queue_id",
         "appeal.review": "decision UPHOLD/CHANGE/LIFT and review reason",
         "resolve": "participant_reason/outcome and separate operation link",
-        "reopen": "authoritative closure instant/retained outcome"
+        "reopen": "authoritative closure instant/retained outcome",
+        "diagnostic_link": "ticket.link_diagnostic inputoperation_id -> returnedlink_id anddurableTicket->Operationassociation"
       },
       "read_projection": {
         "type": "object",
@@ -599,7 +600,7 @@
         }
       },
       "bounded_witness": "HELP vs COMPLAINT withsamebody requiresdistinctkindafterrestart; resolve mustread latestsavedreviewdecision and preserveparticipant_reason up to500characters. ExactTicketfields/writes lackthese; eventpayloads onlyaggregate/previous/state/reason_code<=64. Escalateresultdoesnotpersisttargetqueue. TicketMessagebodywriter namescreate/reply/reopen,notresolveparticipant_reason.",
-      "inference_boundary": "Genericidempotencyresult canretainparticularresponsefields forreplay; this is not universalphysicaldataabsence. No declared authoritative keyedproducer/retention/read/guardmapping fromthatgenericreceipt oranotherdurablestorecoversallrequiredsupportfacts. An explicit event/receipt-sourced design canresolveinstead ofnewTicketcolumns.",
+      "inference_boundary": "Genericidempotencyresult canretainparticularresponsefields forreplay; this is not universalphysicaldataabsence. No declared authoritative keyedproducer/retention/read/guardmapping fromthatgenericreceipt oranotherdurablestorecoversallrequiredsupportfacts. An explicit event/receipt-sourced design canresolveinstead ofnewTicketcolumns. Diagnosticlinkmayuseaselectedimmutable/signedalternative,butnoactualproducer/key/dereference/retentionmappingisdeclaredbycurrentTicket/Message/state-onlyevents.",
       "fix_required": "Select exact durable support-data owner/record/schema/key/writer and read/guard mapping forkind/queue/review/resolution/closure/operationlink; update dictionary/DDL/fixtures andprivacy-retention. Do not claimfromA-ID/state-onlyCAS/shapevalidation.",
       "refs": [
         "INTERNAL_PROTOCOLS.json#/protocols/63",
@@ -608,7 +609,129 @@
         "schemas/CR-11.ticket.read.v1.schema.json#/$defs/result",
         "STATE_TRANSITIONS.csv#ST-053;ST-062;ST-063;ST-066"
       ],
-      "runtime": "NOT_RUN"
+      "runtime": "NOT_RUN",
+      "diagnostic_link_contract": {
+        "request": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "TENANT"
+                },
+                "tenant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "kind",
+                "tenant_id"
+              ],
+              "additionalProperties": false
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "ticket_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "operation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "ticket_id",
+                "operation_id"
+              ],
+              "additionalProperties": false
+            },
+            "idempotency_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "security_references": {
+              "$ref": "common.schema.json#/$defs/SecurityReferences"
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input",
+            "idempotency_key",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "ticket_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "link_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "ticket_id",
+                "version",
+                "link_id"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false,
+          "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+        }
+      }
     },
     {
       "id": "Q-SOURCE-TICKET-REASSIGN-01",
@@ -1055,6 +1178,66 @@
         "schemas/operation.entity.schema.json",
         "schemas/CR-10.operation.read.v1.schema.json#/$defs/request/properties/scope",
         "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-ENTITLEMENT-PROJECTION-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "SUPPORTED_UNBOUNDED_LIMIT_NOT_REPRESENTABLE_IN_PUBLIC_DTO",
+      "selected_source_rule": "IP-entitlement.write.limit_value permitsNULLunboundedonlyexplicitapprovedMANUALgrant; security/capability/RULES2technicalceilingsremainindependent.",
+      "actual_grant_limit_schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "actual_projection_limit_schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "required_read_value_if_selected_authorized_branch": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "plan": "FREE",
+          "version": 1,
+          "usage": [
+            {
+              "quota_id": "synthetic_manual_feature",
+              "used": 0,
+              "limit": null,
+              "resets_at": "2026-11-29T00:00:00Z"
+            }
+          ]
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "diagnostics": [
+        {
+          "instance_pointer": "/result/usage/0/limit",
+          "keyword": "type",
+          "message": "None is not of type 'integer'"
+        }
+      ],
+      "fix_required": "DeclaretypedFINITE/UNBOUNDEDpubliclimitrepresentationorselectconsistentauthorizedsourcecorrection; nevermasqueradeNULLas0/unlimitedpositiveinteger. Explainresets_atforconcurrent/nonwindowedfeaturesratherthaninventresetdate.",
+      "inference_boundary": "Thisisnotanactualunboundedgrantissuanceclaimorcapabilitybypass; witnessconsidersabranchalreadyexplicitlyallowedbysource. GenerictrustedPlan/MANUALproducerentryalsoneedsdocumentedcaller/authority.",
+      "refs": [
+        "INTERNAL_PROTOCOLS.json#IP-entitlement.write.v1/writes/limit_value",
+        "schemas/entitlement_grant.entity.schema.json#/properties/limit_value",
+        "schemas/entitlement.entity.schema.json#/properties/limit_value",
+        "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result/properties/result/properties/usage/items/properties/limit"
       ],
       "runtime": "NOT_RUN"
     }
