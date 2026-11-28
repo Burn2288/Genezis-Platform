@@ -1,0 +1,175 @@
+{
+  "status": "FROZEN_COMPLETE_BOUNDED_M1_DISPOSITION_CHANGES_REQUIRED",
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "source_root": "/tmp/s5-m1-fdaed34",
+  "source_manifest": {
+    "path": "SOURCE_MANIFEST.json",
+    "bytes": 229635,
+    "sha256": "79ccc613d137010b94eee8d5c0b389425cbc8cef55eee96bf2654bd363341d99"
+  },
+  "source_manifest_entries": 609,
+  "author": "/root/d2_acceptance",
+  "scope": "Exact historical11 source-vector, ST215 event/duplicate,23 UX snapshot dispositions and read-only finite wrapper/event checks. No broad105 semantic or cleanroom re-audit.",
+  "runtime": "NOT_RUN",
+  "implementation_level": "NONE",
+  "independent_pass": false,
+  "outcomes": {
+    "historic11": "11 STILL_FAILING unchanged values",
+    "historic23UX": "23 FIXED_CURRENT_SNAPSHOT individually",
+    "ST215": "FIXED_CURRENT_SCHEMA",
+    "duplicate_event_id": "STILL_FAILING",
+    "current_source_vectors": {
+      "checks": 1477,
+      "case_mismatches": 14,
+      "narrative_gaps": 12,
+      "strict_exit_code": 1
+    },
+    "additional_current_cases": {
+      "case_mismatches": 3,
+      "unique_values": 2
+    },
+    "invoked_base": {
+      "checks": 11588,
+      "failures": 0,
+      "gaps": 62
+    },
+    "source_mismatches": 0
+  },
+  "content_sensitivity_review": "Public specification identifiers, schema diagnostics, synthetic documentary records and repository-local commands only. No real credentials, tokens, private people/provider data, live service evidence or product execution. Initial harness/cwd errors explicitly retained as invocation history, not source failures.",
+  "helper_review": [
+    "Disposition helper uses read-only git show -C with exact source pins, local JSON Schema registry, hash-verified old event fixture and exact key joins; writes only new M1 reports.",
+    "Source-vector helper forwards strict/current M1 scope and mandatory operational/current field/IP inputs; validates97 current published IP row formats rather than excluding them. Strict propagates base failures/gaps and every mode rejects source byte mismatches; explicit exit reasons recorded.",
+    "Existing event helper unchanged. Main checker, generated fixtures and operational helpers are dependencies owned by other agents."
+  ],
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_SOURCE_VECTOR_DISPOSITION.json",
+      "bytes": 31591,
+      "sha256": "ef047e46b123664c035d84476497a49165439b7f488852ce69f29fcddc17e94d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_UX_SNAPSHOT_DISPOSITION.json",
+      "bytes": 39304,
+      "sha256": "fa9937a7edec2ceb0b1754b30d857e7206dd9e3558d02569ba57b84076a84515"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_EVENT_DISPOSITION.json",
+      "bytes": 2558,
+      "sha256": "93bbb598a927b7af0c0562d767e42f5a9cb43e8244cb6724b4f9b3ed93dfb0d1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_DISPOSITION_SOURCE_PROVENANCE.json",
+      "bytes": 75579,
+      "sha256": "55d9120192a68d154aa699d3fe89495ce7c3634e2f0b03992ac567e48407a62b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_EVENT_CONTROLS.json",
+      "bytes": 592375,
+      "sha256": "39d4662ef9f95560ad89f0f805c4f302ec017dcf105e5adff5d1fcb3a72bc92e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_EVENT_SCHEMA_VALIDATION.json",
+      "bytes": 118220,
+      "sha256": "7ccc253ffb211badbc0ca1002e6293b343cbf2215155c12bcb6d00f23574b814"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_CURRENT_SOURCE_VECTOR_VALIDATION.json",
+      "bytes": 361422,
+      "sha256": "5096aab94da0fa6881224b439bcc2f7bf8f90bb6a1ed4488c31a9fbc29787594"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_CURRENT_SOURCE_VECTOR_VALIDATION.base.json",
+      "bytes": 502301,
+      "sha256": "f48ea035ce2476f535859f7c0019bb48f19d8ccee934b5ce324fb70905b1414b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_ADDITIONAL_SOURCE_VECTOR_MISMATCHES.json",
+      "bytes": 7175,
+      "sha256": "6376532a195b745e928b12e8a963e8f8dfcdc90f1b81d50180da0a1eefd12edb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_SOURCE_VECTOR_BASE_ATTEMPT_1.json",
+      "bytes": 1910,
+      "sha256": "6bd53792c31f3c3f193670e70944f88a6a5540b3de84a19d4203c550e0772134"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_SOURCE_VECTOR_BASE_ATTEMPT_2.json",
+      "bytes": 1365,
+      "sha256": "8528a7afbdac75c7e01194b3f582798432191a023c959bac168e4cef4d02a1d9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_HISTORICAL_DISPOSITION_REVIEW.md",
+      "bytes": 7577,
+      "sha256": "0fda0cbf136d8a057b420de7a3ad293187c4225c5e466c446f3a7f4011b3f720"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_historical_disposition.py",
+      "bytes": 13240,
+      "sha256": "ccbfe39c847244e71a67a7fc511f99e62a43c11b38546b378357cfbd07d8428f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_source_vectors.py",
+      "bytes": 8618,
+      "sha256": "27753db1c5cdc4f9c42c596cf9929709bc6050c94e164a671e61306d45395d4e"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_document_conformance.py",
+      "bytes": 38049,
+      "sha256": "769a6c6fd73d84d13514f05bf83c1c9d6768367eb90eca21b31d71c15789cf32"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/m1_product_validation.py",
+      "bytes": 22568,
+      "sha256": "0aaec594ec1871daba2832144629a97fc38de683f96e95cf14a3f8273c4c591c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_event_controls.py",
+      "bytes": 5076,
+      "sha256": "2da1901fffe4aa538cff554705ff25a7ef64cfaaafb6d5dceb536bd20bc9ac7f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/source_provenance.py",
+      "bytes": 1335,
+      "sha256": "1086c68751729aecb3cb3e03a38fffeed5555e745f684a4e14a2a94cb52a6ed2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_RESULT.json",
+      "bytes": 119417,
+      "sha256": "e3ddd8f472a3cec72e4786dd55e05e6cf93de56783ee7e224ac11cf4c2925165"
+    },
+    {
+      "path": "docs/d2/v2/examples/M1_FIELD_VECTORS.json",
+      "bytes": 7133821,
+      "sha256": "e9ac6490dfc0d369c7a39621c23306220f6130d324adc9fba54c30ebf1b98cd5"
+    },
+    {
+      "path": "docs/d2/v2/examples/M1_INTERNAL_PROTOCOL_VECTORS.json",
+      "bytes": 997267,
+      "sha256": "47dc46e6368d569faf68300792fc6fe633f2acd60099a55f3678d5ee57006000"
+    }
+  ],
+  "historical_reports_preserved": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_SOURCE_VECTOR_VALIDATION.json",
+      "bytes": 219005,
+      "sha256": "e10e740b423e3e4c9426d5260059ef6a63563f6b98cad70bf99b4ca8a28125b1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/EVENT_SCHEMA_VALIDATION.json",
+      "bytes": 113411,
+      "sha256": "9fbbd90a14cf24de00a4d7a4504ca045b7a16dc1022f22ab2e864739ec380ed8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/UX_COVERAGE_REVIEW_RESULT.json",
+      "bytes": 36523,
+      "sha256": "da49bdf0bbdba537451c002d6b8cbdffa56cb2750300609cab848b0a90c96287"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/UX_PAYLOAD_REVIEW.json",
+      "bytes": 1001,
+      "sha256": "142ee3cda57349cc9cc2481ce0526a859e76460ad94a36c8cf6e76fdf85860dc"
+    }
+  ]
+}

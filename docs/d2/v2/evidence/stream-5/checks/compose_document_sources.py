@@ -92,9 +92,10 @@ def main():
                           'sha256': hashlib.sha256(data).hexdigest(),
                           'source_blob_equal': True, 'explicit_override': path in overrides,
                           'other_declared_sources': [item for item in versions if item != chosen]})
-    manifest = {'kind': 'EXPLICIT_MIXED_SOURCE_OVERLAY', 'sources': list(sources.values()),
+    single_source = len(set(sources.values())) == 1
+    manifest = {'kind': 'SINGLE_PINNED_GIT_DOCUMENT_TREE' if single_source else 'EXPLICIT_MIXED_SOURCE_OVERLAY', 'sources': list(sources.values()),
                 'source_labels': sources, 'files': inventory,
-                'limits': 'Document bytes only; not one integrated Git commit/tree or a runtime/build/semantic PASS. Conflicting bytes require explicit owner selection.'}
+                'limits': ('Exact docs/d2/v2 subset of one pinned Git commit; document bytes only, not a runtime/build/semantic PASS.' if single_source else 'Document bytes only; not one integrated Git commit/tree or a runtime/build/semantic PASS. Conflicting bytes require explicit owner selection.')}
     payload = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
     (args.output / 'SOURCE_MANIFEST.json').write_bytes(payload)
     print(json.dumps({'files': len(inventory), 'source_labels': sources,

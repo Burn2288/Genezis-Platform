@@ -1,0 +1,68 @@
+{
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "runtime": "NOT_RUN",
+  "scope": "temporary document omissions only; immutable source unchanged",
+  "cases": [
+    {
+      "name": "missing-field",
+      "expected_diagnostic": "MISSING_ACTUAL_FIELD_FIXTURE",
+      "exit_code": 1,
+      "detected": true,
+      "diagnostics": [
+        {
+          "kind": "MISSING_ACTUAL_FIELD_FIXTURE",
+          "id": "tenant.id"
+        }
+      ]
+    },
+    {
+      "name": "missing-internal-fixture",
+      "expected_diagnostic": "MISSING_ACTUAL_INTERNAL_FIXTURE",
+      "exit_code": 1,
+      "detected": true,
+      "diagnostics": [
+        {
+          "kind": "MISSING_ACTUAL_INTERNAL_FIXTURE",
+          "id": "IP-community.write.v1"
+        }
+      ]
+    },
+    {
+      "name": "missing-transition",
+      "expected_diagnostic": "MISSING_ACTUAL_TRANSITION_FIXTURE",
+      "exit_code": 1,
+      "detected": true,
+      "diagnostics": [
+        {
+          "kind": "MISSING_ACTUAL_TRANSITION_FIXTURE",
+          "id": "ST-001"
+        }
+      ]
+    },
+    {
+      "name": "missing-ip-binding",
+      "expected_diagnostic": "MISSING_ACTUAL_INTERNAL_BINDING",
+      "exit_code": 1,
+      "detected": true,
+      "diagnostics": [
+        {
+          "kind": "MISSING_ACTUAL_INTERNAL_BINDING",
+          "id": "IP-community.write.v1"
+        }
+      ]
+    },
+    {
+      "name": "missing-result-binding",
+      "expected_diagnostic": "MISSING_ACTUAL_RESULT_MAPPING",
+      "exit_code": 1,
+      "detected": true,
+      "diagnostics": [
+        {
+          "kind": "MISSING_ACTUAL_RESULT_MAPPING",
+          "id": "ST-001"
+        }
+      ]
+    }
+  ],
+  "all_detected": true
+}

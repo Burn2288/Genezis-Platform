@@ -1,0 +1,31 @@
+{
+  "status": "SECOND_STRICT_ATTEMPT_WRONG_CWD_INVOCATION_ERROR_NOT_SOURCE_FAILURE",
+  "source_sha": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
+  "actual_invocation_cwd": "/workspace",
+  "required_repository_cwd": "/workspace/s5",
+  "exit_code": 1,
+  "observed_base_failures": 611,
+  "observed_base_source_lookup_failures": 609,
+  "observed_relative_ops_input_failures": [
+    {
+      "kind": "OPERATIONAL_SUBREPORT_INPUT_HASH_MISMATCH",
+      "path": "docs/d2/v2/examples/M1_CONTROL_PLANE_INSTANCES.json"
+    },
+    {
+      "kind": "OPERATIONAL_SUBREPORT_INPUT_HASH_MISMATCH",
+      "path": "docs/d2/v2/evidence/stream-5/M1_CONTROL_PLANE_SCOPE.json"
+    }
+  ],
+  "interpretation": "Git show and relative operational input paths resolved outside repository cwd; these lookup failures are not evidence of changed source bytes. Final correct-cwd run supersedes this invocation.",
+  "prior_wrapper_report_sha256": "0ad7814764ce8e61fb9666d92efd9512b6873c3243fd52b0d03df500e7dbb27e",
+  "prior_base_report_sha256": "b4c4ee0b875d591a10c909a6b8b0134acf1d5e58c805f4bf686c970056802964",
+  "runtime": "NOT_RUN",
+  "related_event_invocation": {
+    "initial_cwd": "/workspace",
+    "initial_provenance_lookup_failures": 339,
+    "corrected_cwd": "/workspace/s5",
+    "final_provenance_failures": 0,
+    "schema_mismatches_unchanged": 0,
+    "duplicate_gap_unchanged": 1
+  }
+}
