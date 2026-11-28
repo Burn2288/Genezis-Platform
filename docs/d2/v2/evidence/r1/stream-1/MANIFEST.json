@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 31441,
-      "sha256": "da59ae82e4c81fc710f93ec79c685320595eaed8179f5b00a74f6bbb1af62b2b"
+      "bytes": 33594,
+      "sha256": "1dde56fa183b95125b695b8245e68a142d50ebfdd622189be30203313f714770"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
@@ -42,8 +42,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/D2-D01.md",
-      "bytes": 3208,
-      "sha256": "714842231bcf27a973e3efb1f5a0334b9de1a38df03792aa05ef054be5bb85a8"
+      "bytes": 4517,
+      "sha256": "266dd6788f280cbe25a2fa34e2e73624c99c13976d8f24e961fd6a1f7d547864"
     },
     {
       "path": "docs/d2/v2/decisions/D2-D02.md",
@@ -57,8 +57,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/P-R1-01.md",
-      "bytes": 2741,
-      "sha256": "069120c372114d27357ed86991b60fd3ab31bfd794a57c9e3694d787d97455a8"
+      "bytes": 4050,
+      "sha256": "24cece90195b5cffe30a153891b8cb462340313681ca863ab799957342d4ffbf"
     },
     {
       "path": "docs/d2/v2/decisions/P-R1-02.md",
@@ -77,8 +77,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/PARAMETER_REGISTRY.md",
-      "bytes": 15923,
-      "sha256": "0ac4cf10ebf1236bb18208c8ec44896a351cf0743f87e554f3aa36aee2d11e7e"
+      "bytes": 17467,
+      "sha256": "5f788e5a27f0c5b5bf8ca7b89cc82f060177ed0352d14e84c6d33fc885edd842"
     },
     {
       "path": "docs/d2/v2/decisions/Q-01.md",
@@ -127,8 +127,8 @@
     },
     {
       "path": "docs/d2/v2/decisions/Q-10.md",
-      "bytes": 2925,
-      "sha256": "2f88b1a780691547afa07d7e1f7360fe6338652dbde7c844304e95b4995d59b6"
+      "bytes": 4234,
+      "sha256": "c688abded6de5e35c892ca7b61a98c867f90d36bd2538ef03d6b54e779f3db7e"
     },
     {
       "path": "docs/d2/v2/decisions/Q-11.md",
@@ -194,6 +194,11 @@
       "path": "docs/d2/v2/evidence/r1/stream-1/ACCEPTED_SCOPE_OWNERSHIP_REVIEW.csv",
       "bytes": 13989,
       "sha256": "50896ec7a4623eed9f6c1d1c4507e9e11547ff23693e5ca4a4157bc208f7eb4e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/AUTH_OPERATIONAL_REVIEW.md",
+      "bytes": 3046,
+      "sha256": "bbe035092c3c0acec07e2666b9fb7f2f017f6b4af11c38f7822cc208871cfd0d"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/DELIVERY.md",
