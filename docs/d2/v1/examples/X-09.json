@@ -214,8 +214,19 @@
           "idempotency digest/result for mutation"
         ],
         "external_effect": "separate Operation after commit; never in local transaction",
-        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
-      }
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
+        "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-18.rule.evaluate.v1",
@@ -271,8 +282,19 @@
         "transaction_write_set": [],
         "effect_count": 0,
         "audit": "redacted denial if audit available; no raw proof/answers",
-        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
-      }
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
+        "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-18.rule.evaluate.v1",
@@ -329,11 +351,22 @@
       "expected": {
         "outcome": "BUDGET_EXCEEDED",
         "second_write_set": [],
-        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
-      }
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance",
+        "kill_switch_state": "DISABLED; queued worker rechecks rule version/state before effect; interrupted evaluation releases/discards its incomplete plan"
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     }
   ],
-  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

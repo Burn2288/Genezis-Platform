@@ -208,7 +208,17 @@
         ],
         "external_effect": "none in this local step",
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-13.submission.correct.v1",
@@ -258,7 +268,17 @@
         "effect_count": 0,
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-13.submission.correct.v1",
@@ -315,10 +335,20 @@
         "outcome": "INVALID_STATE",
         "second_write_set": [],
         "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     }
   ],
-  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

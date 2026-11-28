@@ -180,7 +180,17 @@
         ],
         "external_effect": "none in this local step",
         "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "consistent read model",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-03.home.read.v1",
@@ -231,7 +241,17 @@
         "effect_count": 0,
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "consistent read model",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-03.home.read.v1",
@@ -289,10 +309,20 @@
         "outcome": "READ_CURRENT_PROJECTION",
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "consistent read model",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     }
   ],
-  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

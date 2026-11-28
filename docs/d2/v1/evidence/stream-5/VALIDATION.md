@@ -13,3 +13,5 @@ Timestamp UTC — 2026-11-28T16:24:39+00:00. База f0d28357a1d5912b86778ead93
 Final pinned pass4e43eee:113 canonical records;112request113result113error113invalid rejected. Expanded539 field vectors1155valid1904rejected2blocked. Feature140/level420 validated. Schema boundaries only; S4 BLOCKED and semantic bindings remain. Prior manifest validation interrupted on outdated343-row expectation; corrected to539 before final publication.
 
 D2-CONTINUATION-01 base9e73: CURRENT_FINDINGS unique877 IDs;36semantic vectors;33public DTO shape checks;420 level rows/140features denom105accepted product. Checkpoint076f three manifest entries matched. Three old UX result gaps closed98 exact definitions at base. Seven catalog post-state semantic contradictions remain CHANGES_REQUIRED. RuntimeNOT_RUN; no S4 replacement.
+
+S3dba61c5 final:7original SEMSTATE resolved;113semantic join records individually dispositioned52documented14namedS4dependencies23concrete defects24documentedtxprotocols. UXa156113action226schema definitions exact. Current877findings retain historical status origins; no PASS inferred.

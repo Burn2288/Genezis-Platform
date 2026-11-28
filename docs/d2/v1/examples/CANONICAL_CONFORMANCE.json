@@ -1,7 +1,7 @@
 [
   {
     "operationId": "CR-01.project.create.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.project.create.v1.schema.json#/$defs/error",
@@ -50,7 +50,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -59,7 +58,7 @@
   },
   {
     "operationId": "CR-01.project.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.project.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.project.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.project.read.v1.schema.json#/$defs/error",
@@ -101,7 +100,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -110,7 +108,7 @@
   },
   {
     "operationId": "CR-01.project.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.project.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.project.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.project.list.v1.schema.json#/$defs/error",
@@ -154,7 +152,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -163,7 +160,7 @@
   },
   {
     "operationId": "CR-01.binding.stage.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/error",
@@ -179,7 +176,10 @@
           "resource_id": "demo_resource_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -209,7 +209,10 @@
             "resource_id": "demo_resource_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks binding.manage",
         "expected_error": "FORBIDDEN",
@@ -217,7 +220,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -226,7 +228,7 @@
   },
   {
     "operationId": "CR-01.binding.activate.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/error",
@@ -241,7 +243,10 @@
           "verification_id": "demo_verification_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -270,7 +275,10 @@
             "verification_id": "demo_verification_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks binding.manage",
         "expected_error": "FORBIDDEN",
@@ -278,7 +286,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -287,7 +294,7 @@
   },
   {
     "operationId": "CR-01.binding.rotate.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.rotate.v1.schema.json#/$defs/error",
@@ -302,7 +309,10 @@
           "secret_receipt_id": "demo_secret_receipt_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -331,7 +341,10 @@
             "secret_receipt_id": "demo_secret_receipt_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks binding.manage",
         "expected_error": "FORBIDDEN",
@@ -339,7 +352,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -348,7 +360,7 @@
   },
   {
     "operationId": "CR-01.binding.transfer.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.transfer.v1.schema.json#/$defs/error",
@@ -363,7 +375,10 @@
           "target_tenant_id": "demo_target_tenant_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -392,7 +407,10 @@
             "target_tenant_id": "demo_target_tenant_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks binding.manage",
         "expected_error": "FORBIDDEN",
@@ -400,7 +418,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -409,7 +426,7 @@
   },
   {
     "operationId": "CR-01.binding.disconnect.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.disconnect.v1.schema.json#/$defs/error",
@@ -423,14 +440,17 @@
           "binding_id": "demo_binding_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
         "result": {
           "binding_id": "demo_binding_id",
-          "version": 1,
-          "state": "STAGED",
+          "version": 2,
+          "state": "DISABLED",
           "operation_id": "demo_operation_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -451,15 +471,30 @@
             "binding_id": "demo_binding_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks binding.manage",
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "binding_id": "demo_binding_id",
+            "version": 1,
+            "state": "STAGED",
+            "operation_id": "demo_operation_id"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -468,7 +503,7 @@
   },
   {
     "operationId": "CR-01.binding.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.list.v1.schema.json#/$defs/error",
@@ -512,7 +547,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -521,7 +555,7 @@
   },
   {
     "operationId": "CR-02.session.establish.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/error",
@@ -575,7 +609,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -584,7 +617,7 @@
   },
   {
     "operationId": "CR-02.session.refresh.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/error",
@@ -633,7 +666,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -642,7 +674,7 @@
   },
   {
     "operationId": "CR-02.session.revoke.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.revoke.v1.schema.json#/$defs/error",
@@ -662,7 +694,7 @@
         "request_id": "demo_request_id",
         "result": {
           "session_id": "demo_session_id",
-          "state": "ACTIVE",
+          "state": "REVOKED",
           "expires_at": "2026-11-28T00:00:00Z"
         },
         "correlation_id": "demo_correlation_id"
@@ -689,9 +721,20 @@
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "session_id": "demo_session_id",
+            "state": "ACTIVE",
+            "expires_at": "2026-11-28T00:00:00Z"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -700,7 +743,7 @@
   },
   {
     "operationId": "CR-02.session.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-02.session.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.session.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.session.read.v1.schema.json#/$defs/error",
@@ -742,7 +785,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -751,7 +793,7 @@
   },
   {
     "operationId": "CR-03.home.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/error",
@@ -808,7 +850,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -817,7 +858,7 @@
   },
   {
     "operationId": "CR-03.spaces.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.spaces.list.v1.schema.json#/$defs/error",
@@ -861,7 +902,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -870,7 +910,7 @@
   },
   {
     "operationId": "CR-04.onboarding.start.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error",
@@ -921,7 +961,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -930,7 +969,7 @@
   },
   {
     "operationId": "CR-04.onboarding.resume.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.onboarding.resume.v1.schema.json#/$defs/error",
@@ -981,7 +1020,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -990,7 +1028,7 @@
   },
   {
     "operationId": "CR-04.form.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.read.v1.schema.json#/$defs/error",
@@ -1036,7 +1074,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1045,7 +1082,7 @@
   },
   {
     "operationId": "CR-04.form.publish.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.publish.v1.schema.json#/$defs/error",
@@ -1061,7 +1098,10 @@
           "rules_text": "demo_rules_text"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -1089,7 +1129,10 @@
             "rules_text": "demo_rules_text"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks form.publish",
         "expected_error": "FORBIDDEN",
@@ -1097,7 +1140,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1106,7 +1148,7 @@
   },
   {
     "operationId": "CR-05.source.submit.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-05.source.submit.v1.schema.json#/$defs/error",
@@ -1167,7 +1209,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1176,7 +1217,7 @@
   },
   {
     "operationId": "CR-05.source.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-05.source.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-05.source.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-05.source.read.v1.schema.json#/$defs/error",
@@ -1225,7 +1266,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1234,7 +1274,7 @@
   },
   {
     "operationId": "CR-05.analytics.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/error",
@@ -1283,7 +1323,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1292,7 +1331,7 @@
   },
   {
     "operationId": "CR-06.access.request.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/error",
@@ -1343,7 +1382,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1352,7 +1390,7 @@
   },
   {
     "operationId": "CR-06.access.cancel.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.access.cancel.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.access.cancel.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.access.cancel.v1.schema.json#/$defs/error",
@@ -1401,7 +1439,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1410,7 +1447,7 @@
   },
   {
     "operationId": "CR-06.access.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.access.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.access.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.access.list.v1.schema.json#/$defs/error",
@@ -1454,7 +1491,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1463,7 +1499,7 @@
   },
   {
     "operationId": "CR-07.request.decide.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/error",
@@ -1517,7 +1553,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1526,7 +1561,7 @@
   },
   {
     "operationId": "CR-07.request.override.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-07.request.override.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-07.request.override.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-07.request.override.v1.schema.json#/$defs/error",
@@ -1580,7 +1615,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1589,7 +1623,7 @@
   },
   {
     "operationId": "CR-08.grant.grant.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.grant.v1.schema.json#/$defs/error",
@@ -1645,7 +1679,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1654,7 +1687,7 @@
   },
   {
     "operationId": "CR-08.grant.revoke.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.revoke.v1.schema.json#/$defs/error",
@@ -1677,8 +1710,8 @@
         "request_id": "demo_request_id",
         "result": {
           "grant_id": "demo_grant_id",
-          "version": 1,
-          "state": "GRANTED",
+          "version": 2,
+          "state": "REVOKED",
           "operation_id": "demo_operation_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -1708,9 +1741,21 @@
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "grant_id": "demo_grant_id",
+            "version": 1,
+            "state": "GRANTED",
+            "operation_id": "demo_operation_id"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1719,7 +1764,7 @@
   },
   {
     "operationId": "CR-08.grant.expire.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.expire.v1.schema.json#/$defs/error",
@@ -1742,8 +1787,8 @@
         "request_id": "demo_request_id",
         "result": {
           "grant_id": "demo_grant_id",
-          "version": 1,
-          "state": "GRANTED",
+          "version": 2,
+          "state": "EXPIRED",
           "operation_id": "demo_operation_id"
         },
         "correlation_id": "demo_correlation_id"
@@ -1773,9 +1818,21 @@
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "grant_id": "demo_grant_id",
+            "version": 1,
+            "state": "GRANTED",
+            "operation_id": "demo_operation_id"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1784,7 +1841,7 @@
   },
   {
     "operationId": "CR-09.rule.draft.save.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.draft.save.v1.schema.json#/$defs/error",
@@ -1850,7 +1907,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1859,7 +1915,7 @@
   },
   {
     "operationId": "CR-09.rule.preview.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.preview.v1.schema.json#/$defs/error",
@@ -1909,7 +1965,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1918,7 +1973,7 @@
   },
   {
     "operationId": "CR-09.rule.publish.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.publish.v1.schema.json#/$defs/error",
@@ -1933,7 +1988,10 @@
           "rule_version": 1
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -1962,7 +2020,10 @@
             "rule_version": 1
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks rule.publish",
         "expected_error": "FORBIDDEN",
@@ -1970,7 +2031,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -1979,7 +2039,7 @@
   },
   {
     "operationId": "CR-09.rule.rollback.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-09.rule.rollback.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.rollback.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.rollback.v1.schema.json#/$defs/error",
@@ -1994,7 +2054,10 @@
           "rule_version": 1
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -2023,7 +2086,10 @@
             "rule_version": 1
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks rule.rollback",
         "expected_error": "FORBIDDEN",
@@ -2031,7 +2097,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2040,7 +2105,7 @@
   },
   {
     "operationId": "CR-09.rule.disable.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.disable.v1.schema.json#/$defs/error",
@@ -2061,8 +2126,8 @@
         "request_id": "demo_request_id",
         "result": {
           "rule_id": "demo_rule_id",
-          "version": 1,
-          "state": "DRAFT",
+          "version": 2,
+          "state": "DISABLED",
           "evaluation": "NOT_EVALUATED"
         },
         "correlation_id": "demo_correlation_id"
@@ -2090,9 +2155,21 @@
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "rule_id": "demo_rule_id",
+            "version": 1,
+            "state": "DRAFT",
+            "evaluation": "NOT_EVALUATED"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2101,7 +2178,7 @@
   },
   {
     "operationId": "CR-09.rule.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-09.rule.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-09.rule.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-09.rule.list.v1.schema.json#/$defs/error",
@@ -2145,7 +2222,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2154,7 +2230,7 @@
   },
   {
     "operationId": "CR-10.operation.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.read.v1.schema.json#/$defs/error",
@@ -2200,7 +2276,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2209,7 +2284,7 @@
   },
   {
     "operationId": "CR-10.operation.cancel.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.cancel.v1.schema.json#/$defs/error",
@@ -2259,7 +2334,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2268,7 +2342,7 @@
   },
   {
     "operationId": "CR-10.operation.reconcile.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.reconcile.v1.schema.json#/$defs/error",
@@ -2318,7 +2392,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2327,7 +2400,7 @@
   },
   {
     "operationId": "CR-11.ticket.create.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/error",
@@ -2380,7 +2453,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2389,7 +2461,7 @@
   },
   {
     "operationId": "CR-11.ticket.assign.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/error",
@@ -2442,7 +2514,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2451,7 +2522,7 @@
   },
   {
     "operationId": "CR-11.ticket.reply.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/error",
@@ -2503,7 +2574,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2512,7 +2582,7 @@
   },
   {
     "operationId": "CR-11.ticket.close.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.close.v1.schema.json#/$defs/error",
@@ -2561,7 +2631,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2570,7 +2639,7 @@
   },
   {
     "operationId": "CR-11.ticket.reopen.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.reopen.v1.schema.json#/$defs/error",
@@ -2621,7 +2690,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2630,7 +2698,7 @@
   },
   {
     "operationId": "CR-11.ticket.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.read.v1.schema.json#/$defs/error",
@@ -2682,7 +2750,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2691,7 +2758,7 @@
   },
   {
     "operationId": "CR-11.ticket.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.list.v1.schema.json#/$defs/error",
@@ -2737,7 +2804,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2746,7 +2812,7 @@
   },
   {
     "operationId": "CR-12.capability.invite.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/error",
@@ -2762,7 +2828,10 @@
           "resource_id": "demo_resource_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -2791,7 +2860,10 @@
             "resource_id": "demo_resource_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks capability.delegate",
         "expected_error": "FORBIDDEN",
@@ -2799,7 +2871,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2808,7 +2879,7 @@
   },
   {
     "operationId": "CR-12.capability.accept.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.capability.accept.v1.schema.json#/$defs/error",
@@ -2857,7 +2928,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2866,7 +2936,7 @@
   },
   {
     "operationId": "CR-12.capability.revoke.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.capability.revoke.v1.schema.json#/$defs/error",
@@ -2881,14 +2951,17 @@
           "reason": "demo_reason"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
         "result": {
           "id": "demo_id",
-          "version": 1,
-          "state": "demo_state"
+          "version": 2,
+          "state": "REVOKED"
         },
         "correlation_id": "demo_correlation_id"
       },
@@ -2909,15 +2982,29 @@
             "reason": "demo_reason"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks capability.delegate",
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "id": "demo_id",
+            "version": 1,
+            "state": "demo_state"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2926,7 +3013,7 @@
   },
   {
     "operationId": "CR-12.team.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-12.team.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.team.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.team.list.v1.schema.json#/$defs/error",
@@ -2970,7 +3057,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -2979,7 +3065,7 @@
   },
   {
     "operationId": "CR-13.submission.correct.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/error",
@@ -3035,7 +3121,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3044,7 +3129,7 @@
   },
   {
     "operationId": "CR-13.submission.delete.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.submission.delete.v1.schema.json#/$defs/error",
@@ -3094,7 +3179,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3103,7 +3187,7 @@
   },
   {
     "operationId": "CR-13.export.request.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-13.export.request.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.export.request.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.export.request.v1.schema.json#/$defs/error",
@@ -3154,7 +3238,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3163,7 +3246,7 @@
   },
   {
     "operationId": "CR-13.export.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-13.export.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.export.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.export.read.v1.schema.json#/$defs/error",
@@ -3208,7 +3291,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3217,7 +3299,7 @@
   },
   {
     "operationId": "CR-14.assurance.evaluate.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/error",
@@ -3274,7 +3356,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3283,7 +3364,7 @@
   },
   {
     "operationId": "CR-14.assurance.establish.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.establish.v1.schema.json#/$defs/error",
@@ -3337,7 +3418,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3346,7 +3426,7 @@
   },
   {
     "operationId": "CR-14.assurance.approve.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.approve.v1.schema.json#/$defs/error",
@@ -3397,7 +3477,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3406,7 +3485,7 @@
   },
   {
     "operationId": "CR-14.assurance.revoke.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.revoke.v1.schema.json#/$defs/error",
@@ -3455,7 +3534,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3464,7 +3542,7 @@
   },
   {
     "operationId": "CR-14.assurance.jit.request.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/error",
@@ -3517,7 +3595,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3526,7 +3603,7 @@
   },
   {
     "operationId": "CR-14.assurance.jit.close.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/error",
@@ -3575,7 +3652,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3584,7 +3660,7 @@
   },
   {
     "operationId": "CR-15.profile.create.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.create.v1.schema.json#/$defs/error",
@@ -3630,7 +3706,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3639,7 +3714,7 @@
   },
   {
     "operationId": "CR-15.profile.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.read.v1.schema.json#/$defs/error",
@@ -3681,7 +3756,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3690,7 +3764,7 @@
   },
   {
     "operationId": "CR-15.profile.update.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.update.v1.schema.json#/$defs/error",
@@ -3740,7 +3814,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3749,7 +3822,7 @@
   },
   {
     "operationId": "CR-15.profile.publish.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.publish.v1.schema.json#/$defs/error",
@@ -3801,7 +3874,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3810,7 +3882,7 @@
   },
   {
     "operationId": "CR-15.profile.unpublish.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.unpublish.v1.schema.json#/$defs/error",
@@ -3856,7 +3928,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3865,7 +3936,7 @@
   },
   {
     "operationId": "CR-15.profile.delete.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.delete.v1.schema.json#/$defs/error",
@@ -3883,8 +3954,8 @@
         "request_id": "demo_request_id",
         "result": {
           "profile_id": "demo_profile_id",
-          "version": 1,
-          "state": "PRIVATE",
+          "version": 2,
+          "state": "DELETION_PENDING",
           "fields": {}
         },
         "correlation_id": "demo_correlation_id"
@@ -3909,9 +3980,21 @@
         "expected_error": "FORBIDDEN",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      },
+      "schema_negative_result": {
+        "value": {
+          "request_id": "demo_request_id",
+          "result": {
+            "profile_id": "demo_profile_id",
+            "version": 1,
+            "state": "PRIVATE",
+            "fields": {}
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "reason": "pre-state cannot be a successful committed post-state"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3920,7 +4003,7 @@
   },
   {
     "operationId": "CR-15.profile.lookup.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-15.profile.lookup.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-15.profile.lookup.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-15.profile.lookup.v1.schema.json#/$defs/error",
@@ -3967,7 +4050,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -3976,7 +4058,7 @@
   },
   {
     "operationId": "CR-16.handle.availability.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
@@ -4020,7 +4102,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4029,7 +4110,7 @@
   },
   {
     "operationId": "CR-16.handle.claim.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error",
@@ -4077,7 +4158,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4086,7 +4166,7 @@
   },
   {
     "operationId": "CR-16.handle.release.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-16.handle.release.v1.schema.json#/$defs/error",
@@ -4136,7 +4216,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4145,7 +4224,7 @@
   },
   {
     "operationId": "CR-17.registry.register.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-17.registry.register.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-17.registry.register.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-17.registry.register.v1.schema.json#/$defs/error",
@@ -4195,7 +4274,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4204,7 +4282,7 @@
   },
   {
     "operationId": "CR-17.registry.dispatch.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-17.registry.dispatch.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-17.registry.dispatch.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-17.registry.dispatch.v1.schema.json#/$defs/error",
@@ -4257,7 +4335,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4266,7 +4343,7 @@
   },
   {
     "operationId": "CR-18.rule.evaluate.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/error",
@@ -4324,7 +4401,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4333,7 +4409,7 @@
   },
   {
     "operationId": "CR-01.resource.update.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.resource.update.v1.schema.json#/$defs/error",
@@ -4350,7 +4426,10 @@
           "initial_space_ids": []
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -4380,7 +4459,10 @@
             "initial_space_ids": []
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks resource.configure",
         "expected_error": "FORBIDDEN",
@@ -4388,7 +4470,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4397,7 +4478,7 @@
   },
   {
     "operationId": "CR-01.settings.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.settings.read.v1.schema.json#/$defs/error",
@@ -4438,7 +4519,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4447,7 +4527,7 @@
   },
   {
     "operationId": "CR-01.settings.update.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.settings.update.v1.schema.json#/$defs/error",
@@ -4461,7 +4541,10 @@
           "locale": "ru"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -4487,7 +4570,10 @@
             "locale": "ru"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks settings.configure",
         "expected_error": "FORBIDDEN",
@@ -4495,7 +4581,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4504,7 +4589,7 @@
   },
   {
     "operationId": "CR-02.preferences.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.preferences.read.v1.schema.json#/$defs/error",
@@ -4545,7 +4630,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4554,7 +4638,7 @@
   },
   {
     "operationId": "CR-02.preferences.update.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/error",
@@ -4605,7 +4689,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4614,7 +4697,7 @@
   },
   {
     "operationId": "CR-03.entitlements.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/error",
@@ -4655,7 +4738,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4664,7 +4746,7 @@
   },
   {
     "operationId": "CR-04.form.draft.save.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/error",
@@ -4717,7 +4799,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4726,7 +4807,7 @@
   },
   {
     "operationId": "CR-04.form.preview.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.form.preview.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.preview.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.preview.v1.schema.json#/$defs/error",
@@ -4774,7 +4855,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4783,7 +4863,7 @@
   },
   {
     "operationId": "CR-04.onboarding.draft.save.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.onboarding.draft.save.v1.schema.json#/$defs/error",
@@ -4836,7 +4916,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4845,7 +4924,7 @@
   },
   {
     "operationId": "CR-06.migration.plan.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.plan.v1.schema.json#/$defs/error",
@@ -4861,7 +4940,10 @@
           "notice_text": "demo_notice_text"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -4890,7 +4972,10 @@
             "notice_text": "demo_notice_text"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks migration.manage",
         "expected_error": "FORBIDDEN",
@@ -4898,7 +4983,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4907,7 +4991,7 @@
   },
   {
     "operationId": "CR-06.migration.start.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.start.v1.schema.json#/$defs/error",
@@ -4921,7 +5005,10 @@
           "migration_id": "demo_migration_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -4948,7 +5035,10 @@
             "migration_id": "demo_migration_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks migration.manage",
         "expected_error": "FORBIDDEN",
@@ -4956,7 +5046,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -4965,7 +5054,7 @@
   },
   {
     "operationId": "CR-06.migration.pause.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.migration.pause.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.pause.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.pause.v1.schema.json#/$defs/error",
@@ -4979,7 +5068,10 @@
           "migration_id": "demo_migration_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -5006,7 +5098,10 @@
             "migration_id": "demo_migration_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks migration.manage",
         "expected_error": "FORBIDDEN",
@@ -5014,7 +5109,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5023,7 +5117,7 @@
   },
   {
     "operationId": "CR-06.migration.resume.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-06.migration.resume.v1.schema.json#/$defs/error",
@@ -5037,7 +5131,10 @@
           "migration_id": "demo_migration_id"
         },
         "idempotency_key": "demo_idempotency_key",
-        "expected_version": 1
+        "expected_version": 1,
+        "security_references": {
+          "proof_id": "proof_demo"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -5064,7 +5161,10 @@
             "migration_id": "demo_migration_id"
           },
           "idempotency_key": "demo_idempotency_key",
-          "expected_version": 1
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
         },
         "precondition": "actor lacks migration.manage",
         "expected_error": "FORBIDDEN",
@@ -5072,7 +5172,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5081,7 +5180,7 @@
   },
   {
     "operationId": "CR-08.restriction.apply.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.restriction.apply.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.restriction.apply.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.restriction.apply.v1.schema.json#/$defs/error",
@@ -5138,7 +5237,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5147,7 +5245,7 @@
   },
   {
     "operationId": "CR-08.restriction.lift.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.restriction.lift.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.restriction.lift.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.restriction.lift.v1.schema.json#/$defs/error",
@@ -5198,7 +5296,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5207,7 +5304,7 @@
   },
   {
     "operationId": "CR-10.diagnostics.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.diagnostics.read.v1.schema.json#/$defs/error",
@@ -5254,7 +5351,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5263,7 +5359,7 @@
   },
   {
     "operationId": "CR-14.assurance.factor.enroll.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.factor.enroll.v1.schema.json#/$defs/error",
@@ -5312,7 +5408,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5321,7 +5416,7 @@
   },
   {
     "operationId": "CR-14.assurance.factor.revoke.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.factor.revoke.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.factor.revoke.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.factor.revoke.v1.schema.json#/$defs/error",
@@ -5370,7 +5465,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5379,7 +5473,7 @@
   },
   {
     "operationId": "CR-14.assurance.recovery.start.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.recovery.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.recovery.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.recovery.start.v1.schema.json#/$defs/error",
@@ -5428,7 +5522,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5437,7 +5530,7 @@
   },
   {
     "operationId": "CR-14.assurance.browser.start.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.browser.start.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.browser.start.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.browser.start.v1.schema.json#/$defs/error",
@@ -5486,7 +5579,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5495,7 +5587,7 @@
   },
   {
     "operationId": "CR-14.assurance.browser.complete.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.browser.complete.v1.schema.json#/$defs/error",
@@ -5546,7 +5638,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5555,7 +5646,7 @@
   },
   {
     "operationId": "CR-11.ticket.start_review.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.start_review.v1.schema.json#/$defs/error",
@@ -5604,7 +5695,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5613,7 +5703,7 @@
   },
   {
     "operationId": "CR-11.ticket.resolve.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error",
@@ -5667,7 +5757,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5676,7 +5765,7 @@
   },
   {
     "operationId": "CR-11.ticket.escalate.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.escalate.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.escalate.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.escalate.v1.schema.json#/$defs/error",
@@ -5729,7 +5818,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5738,7 +5826,7 @@
   },
   {
     "operationId": "CR-11.ticket.link_diagnostic.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/error",
@@ -5789,7 +5877,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5798,7 +5885,7 @@
   },
   {
     "operationId": "CR-11.ticket.list_messages.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.list_messages.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.list_messages.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.list_messages.v1.schema.json#/$defs/error",
@@ -5842,7 +5929,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5851,7 +5937,7 @@
   },
   {
     "operationId": "CR-11.ticket.list_assignees.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.list_assignees.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.list_assignees.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.list_assignees.v1.schema.json#/$defs/error",
@@ -5895,7 +5981,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5904,7 +5989,7 @@
   },
   {
     "operationId": "CR-11.ticket.get_availability.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/error",
@@ -5950,7 +6035,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -5959,7 +6043,7 @@
   },
   {
     "operationId": "CR-01.binding.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-01.binding.read.v1.schema.json#/$defs/error",
@@ -6012,7 +6096,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6021,7 +6104,7 @@
   },
   {
     "operationId": "CR-03.interests.update.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/error",
@@ -6072,7 +6155,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6081,7 +6163,7 @@
   },
   {
     "operationId": "CR-03.interests.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/error",
@@ -6126,7 +6208,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6135,7 +6216,7 @@
   },
   {
     "operationId": "CR-04.form.versions.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/error",
@@ -6180,7 +6261,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6189,7 +6269,7 @@
   },
   {
     "operationId": "CR-08.grant.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/error",
@@ -6237,7 +6317,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6246,7 +6325,7 @@
   },
   {
     "operationId": "CR-08.grant.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/error",
@@ -6290,7 +6369,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6299,7 +6377,7 @@
   },
   {
     "operationId": "CR-10.operation.list.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/error",
@@ -6343,7 +6421,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6352,7 +6429,7 @@
   },
   {
     "operationId": "CR-11.appeal.review.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/error",
@@ -6406,7 +6483,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6415,7 +6491,7 @@
   },
   {
     "operationId": "CR-12.owner.transfer.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/error",
@@ -6431,7 +6507,13 @@
           "proof_id": "demo_proof_id"
         },
         "expected_version": 1,
-        "idempotency_key": "demo_idempotency_key"
+        "idempotency_key": "demo_idempotency_key",
+        "security_references": {
+          "proof_id": "demo_proof_id",
+          "approval_ids": [
+            "demo_approval_id"
+          ]
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -6460,7 +6542,13 @@
             "proof_id": "demo_proof_id"
           },
           "expected_version": 1,
-          "idempotency_key": "demo_idempotency_key"
+          "idempotency_key": "demo_idempotency_key",
+          "security_references": {
+            "proof_id": "demo_proof_id",
+            "approval_ids": [
+              "demo_approval_id"
+            ]
+          }
         },
         "precondition": "actor lacks owner.transfer",
         "expected_error": "FORBIDDEN",
@@ -6468,7 +6556,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6477,7 +6564,7 @@
   },
   {
     "operationId": "CR-13.correction.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/error",
@@ -6523,7 +6610,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6532,7 +6618,7 @@
   },
   {
     "operationId": "CR-14.assurance.read.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/error",
@@ -6578,7 +6664,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",
@@ -6587,7 +6672,7 @@
   },
   {
     "operationId": "CR-12.owner.transfer.accept.v1",
-    "canonicalSchemaCommit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "canonicalSchemaCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
     "requestSchema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
     "resultSchema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
     "errorSchema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/error",
@@ -6602,7 +6687,10 @@
           "proof_id": "demo_proof_id"
         },
         "expected_version": 1,
-        "idempotency_key": "demo_idempotency_key"
+        "idempotency_key": "demo_idempotency_key",
+        "security_references": {
+          "proof_id": "demo_proof_id"
+        }
       },
       "valid_result": {
         "request_id": "demo_request_id",
@@ -6631,7 +6719,10 @@
             "proof_id": "demo_proof_id"
           },
           "expected_version": 1,
-          "idempotency_key": "demo_idempotency_key"
+          "idempotency_key": "demo_idempotency_key",
+          "security_references": {
+            "proof_id": "demo_proof_id"
+          }
         },
         "precondition": "actor lacks owner.transfer.accept",
         "expected_error": "FORBIDDEN",
@@ -6639,7 +6730,6 @@
         "runtime_status": "NOT_RUN"
       }
     },
-    "provenance": "Exact catalog examples; documentary schema checks only",
     "canonicalErrorExample": {
       "code": "FORBIDDEN",
       "correlation_id": "corr_demo",

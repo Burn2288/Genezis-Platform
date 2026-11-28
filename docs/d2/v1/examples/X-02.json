@@ -144,7 +144,13 @@
           "proof_id": "demo_proof_id"
         },
         "expected_version": 1,
-        "idempotency_key": "idem_X-02"
+        "idempotency_key": "idem_X-02",
+        "security_references": {
+          "proof_id": "demo_proof_id",
+          "approval_ids": [
+            "demo_approval_id"
+          ]
+        }
       },
       "trusted_actor": {
         "subject_id": "owner_demo",
@@ -201,8 +207,34 @@
           "idempotency digest/result for mutation"
         ],
         "external_effect": "separate Operation after commit; never in local transaction",
-        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
-      }
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
+        "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
+      "authorityInvariants": [
+        {
+          "record": "proof.demo_proof_id",
+          "required_state": "ACTIVE or BOUND to this exact intent/Operation",
+          "actor": "owner_demo",
+          "audience": "server expected bot",
+          "intent": "transfer_X02",
+          "epoch": "current ownership/session/binding epoch",
+          "on_mismatch": "STEP_UP_REQUIRED or safe INVALID_CONTEXT before commit"
+        },
+        {
+          "record": "approval.demo_approval_id",
+          "required_state": "APPROVED and unrevoked",
+          "approver": "independent verified approver",
+          "target": "recipient and ownership version1",
+          "on_failure": "APPROVAL_REQUIRED before transfer record commit"
+        },
+        {
+          "record": "tenant/demo_tenant_id",
+          "CAS_expected_version": 1,
+          "on_conflict": "VERSION_CONFLICT; no transfer/owner mutation"
+        }
+      ]
     },
     {
       "operation_id": "CR-12.owner.transfer.v1",
@@ -217,7 +249,13 @@
           "proof_id": "demo_proof_id"
         },
         "expected_version": 1,
-        "idempotency_key": "idem_X-02"
+        "idempotency_key": "idem_X-02",
+        "security_references": {
+          "proof_id": "demo_proof_id",
+          "approval_ids": [
+            "demo_approval_id"
+          ]
+        }
       },
       "trusted_actor": {
         "subject_id": "owner_demo",
@@ -256,8 +294,34 @@
         "transaction_write_set": [],
         "effect_count": 0,
         "audit": "redacted denial if audit available; no raw proof/answers",
-        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
-      }
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
+        "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
+      "authorityInvariants": [
+        {
+          "record": "proof.demo_proof_id",
+          "required_state": "ACTIVE or BOUND to this exact intent/Operation",
+          "actor": "owner_demo",
+          "audience": "server expected bot",
+          "intent": "transfer_X02",
+          "epoch": "current ownership/session/binding epoch",
+          "on_mismatch": "STEP_UP_REQUIRED or safe INVALID_CONTEXT before commit"
+        },
+        {
+          "record": "approval.demo_approval_id",
+          "required_state": "APPROVED and unrevoked",
+          "approver": "independent verified approver",
+          "target": "recipient and ownership version1",
+          "on_failure": "APPROVAL_REQUIRED before transfer record commit"
+        },
+        {
+          "record": "tenant/demo_tenant_id",
+          "CAS_expected_version": 1,
+          "on_conflict": "VERSION_CONFLICT; no transfer/owner mutation"
+        }
+      ]
     },
     {
       "operation_id": "CR-12.owner.transfer.v1",
@@ -272,7 +336,13 @@
           "proof_id": "demo_proof_id"
         },
         "expected_version": 1,
-        "idempotency_key": "idem_X-02"
+        "idempotency_key": "idem_X-02",
+        "security_references": {
+          "proof_id": "demo_proof_id",
+          "approval_ids": [
+            "demo_approval_id"
+          ]
+        }
       },
       "trusted_actor": {
         "subject_id": "owner_demo",
@@ -317,11 +387,37 @@
       "expected": {
         "outcome": "VERSION_CONFLICT",
         "second_write_set": [],
-        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
-      }
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent",
+        "proof_admission": "atomically bind ACTIVE proof to transfer_X02; BOUND continues only this admitted operation, fresh reference cannot replace expired binding on replay"
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
+      "authorityInvariants": [
+        {
+          "record": "proof.demo_proof_id",
+          "required_state": "ACTIVE or BOUND to this exact intent/Operation",
+          "actor": "owner_demo",
+          "audience": "server expected bot",
+          "intent": "transfer_X02",
+          "epoch": "current ownership/session/binding epoch",
+          "on_mismatch": "STEP_UP_REQUIRED or safe INVALID_CONTEXT before commit"
+        },
+        {
+          "record": "approval.demo_approval_id",
+          "required_state": "APPROVED and unrevoked",
+          "approver": "independent verified approver",
+          "target": "recipient and ownership version1",
+          "on_failure": "APPROVAL_REQUIRED before transfer record commit"
+        },
+        {
+          "record": "tenant/demo_tenant_id",
+          "CAS_expected_version": 1,
+          "on_conflict": "VERSION_CONFLICT; no transfer/owner mutation"
+        }
+      ]
     }
   ],
-  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

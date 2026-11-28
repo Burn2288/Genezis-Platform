@@ -193,7 +193,17 @@
         ],
         "external_effect": "separate Operation after commit; never in local transaction",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Submission + membership episode + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-04.onboarding.start.v1",
@@ -241,7 +251,17 @@
         "effect_count": 0,
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Submission + membership episode + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     },
     {
       "operation_id": "CR-04.onboarding.start.v1",
@@ -299,10 +319,20 @@
         "outcome": "IDEMPOTENT_RESUME",
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+      "source_transaction": "Submission + membership episode + audit + idempotency",
+      "authorityInvariants": [
+        {
+          "serverContext": "actor/tenant/resource derived from authenticated routing",
+          "selectorAuthority": "none",
+          "versionGuard": "compare expected_version against owning aggregate when mutation; read projection uses current scope",
+          "on_failure": "safe canonical authorization/state/CAS error before owning write"
+        }
+      ]
     }
   ],
-  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }

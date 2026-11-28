@@ -182,7 +182,8 @@
         ],
         "external_effect": "none in this local step",
         "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68"
     },
     {
       "operation_id": "INTERNAL.restoreReconcile.v1",
@@ -234,7 +235,8 @@
         "effect_count": 0,
         "audit": "redacted denial if audit available; no raw proof/answers",
         "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68"
     },
     {
       "operation_id": "INTERNAL.restoreReconcile.v1",
@@ -292,10 +294,11 @@
         "outcome": "REPEAT_RECONCILIATION_BARRIER",
         "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
         "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
-      }
+      },
+      "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68"
     }
   ],
-  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationBaseCommit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
   "continuationCheckpointCommit": "076f5ce",
   "semanticRuntimeStatus": "NOT_RUN"
 }
