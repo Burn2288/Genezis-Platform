@@ -280,6 +280,497 @@
       "guard": "notice_type FLOODorPROTECTION,exact sameCommunitysubject acrossresources/episodes;rolling24h;privacycurrent",
       "fix_required": "Copy trusted selected noticekind and derive retention/expiry from actual rollingnexteligible+replay/unresolvedrestore guards; do not inferProtectionMode forordinaryFLOOD.",
       "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-TICKET-DATA-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "REQUIRED_SUPPORT_FACTS_AUTHORITATIVE_MAPPING_GAP",
+      "actual_ticket_fields": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "subject_id",
+        "resource_id",
+        "assignee_id",
+        "related_restriction_id",
+        "state"
+      ],
+      "actual_ticket_writer": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified trusted context tenant after exact owner-port scope check"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified requester subject of ticket.create or authorized scoped existing ticket; never assignee"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "validated create resource belongs to ticket tenant and requester context; preserve on other mutations"
+        },
+        {
+          "field": "assignee_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/assignee_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-11.ticket.assign.v1#/$defs/request/properties/input/properties/assignee_id"
+        },
+        {
+          "field": "related_restriction_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/related_restriction_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "optional restriction lookup same tenant/resource/subject and appeal permission; preserve when unrelated"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        }
+      ],
+      "actual_message_body_source": {
+        "field": "body",
+        "schema_pointer": "schemas/ticket_message.entity.schema.json#/properties/body",
+        "sql_type": "text",
+        "nullable": true,
+        "assignment": "Validated client data copied only through scoped owning operation; exact matches=CR-11.ticket.create.v1#/$defs/request/properties/input/properties/body;CR-11.ticket.reply.v1#/$defs/request/properties/input/properties/body;CR-11.ticket.reopen.v1#/$defs/request/properties/input/properties/body"
+      },
+      "required_current_contract_data": {
+        "create": "kind HELP/COMPLAINT/APPEAL",
+        "escalate": "target_queue_id",
+        "appeal.review": "decision UPHOLD/CHANGE/LIFT and review reason",
+        "resolve": "participant_reason/outcome and separate operation link",
+        "reopen": "authoritative closure instant/retained outcome"
+      },
+      "read_projection": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "display_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "HELP",
+              "COMPLAINT",
+              "APPEAL"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ASSIGNED",
+              "IN_REVIEW",
+              "RESOLVED",
+              "CLOSED"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "allowed_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxItems": 30
+          },
+          "participant_outcome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "operation_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "ticket_id",
+          "display_ref",
+          "version",
+          "kind",
+          "state",
+          "created_at",
+          "updated_at",
+          "allowed_actions",
+          "participant_outcome",
+          "operation_id"
+        ],
+        "additionalProperties": false
+      },
+      "actual_closed_events": {
+        "ST-053": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aggregate_id",
+            "previous_state",
+            "state",
+            "reason_code"
+          ],
+          "properties": {
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "previous_state": {
+              "enum": [
+                "ABSENT"
+              ]
+            },
+            "state": {
+              "enum": [
+                "OPEN"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "ST-062": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aggregate_id",
+            "previous_state",
+            "state",
+            "reason_code"
+          ],
+          "properties": {
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "previous_state": {
+              "enum": [
+                "IN_REVIEW"
+              ]
+            },
+            "state": {
+              "enum": [
+                "RESOLVED"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "ST-063": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aggregate_id",
+            "previous_state",
+            "state",
+            "reason_code"
+          ],
+          "properties": {
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "previous_state": {
+              "enum": [
+                "OPEN",
+                "ASSIGNED",
+                "IN_REVIEW"
+              ]
+            },
+            "state": {
+              "enum": [
+                "OPEN"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "ST-066": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aggregate_id",
+            "previous_state",
+            "state",
+            "reason_code"
+          ],
+          "properties": {
+            "aggregate_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "previous_state": {
+              "enum": [
+                "IN_REVIEW"
+              ]
+            },
+            "state": {
+              "enum": [
+                "IN_REVIEW"
+              ]
+            },
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        }
+      },
+      "bounded_witness": "HELP vs COMPLAINT withsamebody requiresdistinctkindafterrestart; resolve mustread latestsavedreviewdecision and preserveparticipant_reason up to500characters. ExactTicketfields/writes lackthese; eventpayloads onlyaggregate/previous/state/reason_code<=64. Escalateresultdoesnotpersisttargetqueue. TicketMessagebodywriter namescreate/reply/reopen,notresolveparticipant_reason.",
+      "inference_boundary": "Genericidempotencyresult canretainparticularresponsefields forreplay; this is not universalphysicaldataabsence. No declared authoritative keyedproducer/retention/read/guardmapping fromthatgenericreceipt oranotherdurablestorecoversallrequiredsupportfacts. An explicit event/receipt-sourced design canresolveinstead ofnewTicketcolumns.",
+      "fix_required": "Select exact durable support-data owner/record/schema/key/writer and read/guard mapping forkind/queue/review/resolution/closure/operationlink; update dictionary/DDL/fixtures andprivacy-retention. Do not claimfromA-ID/state-onlyCAS/shapevalidation.",
+      "refs": [
+        "INTERNAL_PROTOCOLS.json#/protocols/63",
+        "INTERNAL_PROTOCOLS.json#/protocols/12/writes",
+        "schemas/ticket.entity.schema.json",
+        "schemas/CR-11.ticket.read.v1.schema.json#/$defs/result",
+        "STATE_TRANSITIONS.csv#ST-053;ST-062;ST-063;ST-066"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-TICKET-REASSIGN-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "DECLARED_REASSIGNMENT_EDGES_MISSING",
+      "declared_semantics": "Assignment requires assignee within tenant. Applicant replies only own ticket. Closing appeal never silently lifts sanction; separate authorized command required. OPEN/ASSIGNED→ASSIGNED; IN_REVIEW stays IN_REVIEW after reassignment.",
+      "actual_assignment_transitions": [
+        {
+          "csv_row": 55,
+          "value": {
+            "transition_id": "ST-054",
+            "machine": "Ticket",
+            "from_state": "OPEN",
+            "action": "CR-11.ticket.assign.v1",
+            "guard": "current scoped actor; expected version; reopen policy if applicable",
+            "to_state": "ASSIGNED",
+            "atomic_changes": "ticket revision + message/assignment; redacted audit",
+            "event_id": "TicketAssigned.v1",
+            "external_effect": "none",
+            "error": "INVALID_STATE",
+            "ui": "Refresh scoped view",
+            "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+            "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+            "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+            "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content",
+            "transition_kind": "ACTIVE",
+            "alias_of_transition": "",
+            "result_target_entity": "Ticket",
+            "result_target_role": "SAME_AGGREGATE",
+            "result_state_pointer": "/result/state",
+            "result_projection": "IDENTITY",
+            "result_version_pointer": "/result/version",
+            "result_timing": "SAME_COMMIT",
+            "result_fixture_branch": "DEFAULT"
+          }
+        }
+      ],
+      "actual_event_payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "aggregate_id",
+          "previous_state",
+          "state",
+          "reason_code"
+        ],
+        "properties": {
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "previous_state": {
+            "enum": [
+              "OPEN"
+            ]
+          },
+          "state": {
+            "enum": [
+              "ASSIGNED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      },
+      "expected_behavior_witnesses": [
+        {
+          "from": "ASSIGNED",
+          "action": "CR-11.ticket.assign.v1",
+          "to": "ASSIGNED"
+        },
+        {
+          "from": "IN_REVIEW",
+          "action": "CR-11.ticket.assign.v1",
+          "to": "IN_REVIEW"
+        }
+      ],
+      "fix_required": "Representcurrentacceptedreassignmentbranches explicitlywithsameauthoritativeassignee/CAS/auditandcompletefullrecord/publicresult/eventfixtures; do notdrop change-assignee behavior.",
+      "refs": [
+        "COMMAND_CATALOG.json#/operations/40/semantics",
+        "STATE_TRANSITIONS.csv#ST-054",
+        "EVENT_CATALOG.json#TicketAssigned.v1"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-TICKET-RESOLVED-UX-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "CURRENT_UX_PROSE_STALE_AFTER_SCHEMA_CORRECTION",
+      "actual_transition": {
+        "transition_id": "ST-055",
+        "machine": "Ticket",
+        "from_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+        "action": "CR-11.ticket.reply.v1",
+        "guard": "own author or authorized scoped staff; visible ticket; expected version",
+        "to_state": "SAME",
+        "atomic_changes": "ticket revision + protected message + audit + idempotency; status preserved",
+        "event_id": "TicketReplied.v1",
+        "external_effect": "none",
+        "error": "INVALID_STATE",
+        "ui": "Refresh scoped view",
+        "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+        "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
+        "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
+        "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content",
+        "transition_kind": "ACTIVE",
+        "alias_of_transition": "",
+        "result_target_entity": "Ticket",
+        "result_target_role": "SAME_AGGREGATE",
+        "result_state_pointer": "/result/state",
+        "result_projection": "IDENTITY",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT",
+        "result_fixture_branch": "DEFAULT"
+      },
+      "actual_reply_result": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "message_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ASSIGNED",
+              "IN_REVIEW",
+              "RESOLVED"
+            ]
+          }
+        },
+        "required": [
+          "ticket_id",
+          "message_id",
+          "version",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "actual_07_line": "| `CR-11.ticket.start_review.v1`, `CR-11.ticket.reply.v1` | «Взять в работу» и «Ответить». | Старт `ASSIGNED → IN_REVIEW`. Ответ в `OPEN`, `ASSIGNED` или `IN_REVIEW` добавляет видимое сообщение и повышает версию, сохраняя состояние. Кнопка для `RESOLVED` закрыта до согласования enum результата с автоматом. Проекция запрашивает свежие разрешённые действия. |",
+      "fix_required": "Reconcile07currentbutton/allowedactionprosewithalreadycorrectST055/resultenum; preserveRESOLVEDreplywithoutreopen/close. Catalogsummaryalsoneedscompletecurrentstatelist.",
+      "refs": [
+        "07_SUPPORT_ENTITLEMENTS_UX.md#CR-11.ticket.reply.v1",
+        "STATE_TRANSITIONS.csv#ST-055",
+        "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result"
+      ],
+      "runtime": "NOT_RUN"
     }
   ]
 }

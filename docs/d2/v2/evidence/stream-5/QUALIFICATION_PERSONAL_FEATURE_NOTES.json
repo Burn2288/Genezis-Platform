@@ -843,6 +843,234 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-CREATE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 mandatorytickets:tenant-scopedauthorcanregisterHELP/COMPLAINT/APPEALwithvisibleack,notdependentondaytimeduty.",
+      "actor_assurance": "Verifiedapplicant/memberwithticket.self andauthorizedroute; APPEALrestrictionmustbeownvisiblemeasure,sameten/resource. Chatrestrictionalonecannotremovehelpentry.",
+      "reachable_input": "SUPPORTNew->ticket.create kind/body/community,APPEALrequiresrestriction_id; HELP/COMPLAINTforbidit. Lostresponsequeriesownsamekey,notblindnewticket.",
+      "exact_producer": "Ticketowner+TicketMessageownerinMOD06UOW; subjectfromverifiedrequester,resourcevalidated/defaulttopicwithincommunity,bodyfromboundedinput1..4000. Auditexcludesrawbody.",
+      "authoritative_storage": "ActualTicketid/version/times/tenant/subject/resource/assignee/relatedrestriction/state andTicketMessagebody/visibility. CurrentTicketstorehasnokindfieldandnoexplicitdurablealternativemapping; TicketCreatedeventpayloadonlystate/reason.",
+      "state_TX_outcome": "ST053OPEN+firstmessage/audit/receiptatomic; sameactiveownappeal/restrictionepisodecoalescesexistingreference. Requestkindmustsurviverestartforreadandcompatiblelaterresolve,currentlyunmapped.",
+      "read_projection": "ticket.read/listrequirekindandparticipant_outcome; resultcreateOPEN/localregistrationnotnotificationdeliveryorstaffavailability.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "HELPandCOMPLAINTwithsamebodyremaincorrectlydistinguishableafterrestart; ownAPPEALbindsexactrestriction; currentlydurablekindgapQ-TICKET-DATA.",
+        "STANDARD": "Wrong/foreignrestrictionorAPPEALwithoutmeasuredenies; duplicateactiveappealreturnsonevisibleexistingticket; lostresponseoneinitialmessage.",
+        "HIGH_PRODUCTION": "Crashbefore/afterUOW,privacyrestoreandstaffunavailablepreserveauthorizedownregistration/historywithoutleak orfictitiousanswerpromise."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: kindrequiredbycreate/read/list/resolveguardsisnotinTicketwriter/schema/DDL; noselecteddurablealternative."
+      ],
+      "source_refs": [
+        "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+        "schemas/CR-11.ticket.read.v1.schema.json#/$defs/result",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1;IP-ticket-message.write.v1",
+        "STATE_TRANSITIONS.csv#ST-053",
+        "EVENT_CATALOG.json#TicketCreated.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-LIST",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 own/scopedqueue listanddetailswithper-messagevisibility; noforeignexistencedisclosure.",
+      "actor_assurance": "ticket.readcurrentauthororassignedscopedstaff/supervisor; diagnosticdereferenceindependentdiagnosticright,noroleautomatic.",
+      "reachable_input": "SUPPORTOWN/QUEUEfiltersstate/kind/assignee,stablekeyset; cardticket.read andlist_messages undercurrentactor. Clearlocalcursor/dataafterrevoke.",
+      "exact_producer": "SupportreadownerfiltersTicket/TicketMessageatreadtime,cursorsboundtoscope/query/snapshot; hiddenabsentNOT_FOUND. allowed_actionsreturnedperTicket,unlikemissinggeneralroleHomeactions.",
+      "authoritative_storage": "Ticket+messageclosedstoredfields; currentkind/queue/participant_outcome/operation_idrequiredreadprojectionslackselectedownerstorage/source,sharedQ-TICKET-DATA.",
+      "state_TX_outcome": "Readonlydoesnotrepairmissingauthorityormintgrants; currentprivacydeletion andvisibilityfilterbeforepagination/dereference,notafterleakycount.",
+      "read_projection": "Per-ticketkind/state/version/displayref/allowed_actions/participant_outcome/operationIDsafe; messagesstaff-onlyfilteredandstaffidentitiesminimized.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Authorseesonlyown,staffonlycurrentallowedqueue; kindfilter/readmustderiveactualdurablerecord,notinputecho.",
+        "STANDARD": "ForeignID/hiddenIDidenticalNOT_FOUND; staff-onlybody/diagnosticlinknotdisclosedtoauthororrevokedreviewer; cursorcannotcrossscope/filter.",
+        "HIGH_PRODUCTION": "Concurrentappend/delete/revokeandpaginationrestartproducesstablepermittedorderwithoutduplicate/leakedmessages orstaleofflinecard."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: requiredkind/outcome/queue/operationprojectionlineageisnotdeclaredbyactualTicketfields/writes; genericreadstatementisnotcoverage."
+      ],
+      "source_refs": [
+        "schemas/CR-11.ticket.list.v1.schema.json",
+        "schemas/CR-11.ticket.read.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-11.ticket.list_messages.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-ASSIGN",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05/U-04 assignorchangeeligiblestaffwithaudit;assignmentdoesnotgrantmoderationorOPaccess.",
+      "actor_assurance": "ticket.assignscopedsupervisor/currentqueueauthority; assigneelisteligibletenantstaffrecheckedatcommit,notclientroleflag.",
+      "reachable_input": "SUPPORTQUEUE->list_assignees->assign withticketversion/assignee. CommandsemanticsallowsOPEN/ASSIGNED->ASSIGNEDandIN_REVIEWreassignmentpreservesIN_REVIEW.",
+      "exact_producer": "IP-ticket.write assignee_id fromvalidatedinput,currenteligibility/targetscopeunderlock; clearpreviousassignmentasoneCAS,audit/receipt.",
+      "authoritative_storage": "Ticket.assignee_id/version/state exists; durablequeueassignmentcontext/historyrequiresQ-TICKET-DATA selectedsource. CurrentTicketAssignedeventandST054onlyOPEN->ASSIGNED.",
+      "state_TX_outcome": "ReassignmentacceptedbehaviorhasnoASSIGNED->ASSIGNED/IN_REVIEW->IN_REVIEWedgeinactualstatetable,despitepublicschema/semantics. OneCASwinner,noimplicitreview/start.",
+      "read_projection": "Readcardcurrentassignee/actions/state; previousstafflosesvisibilityifpolicyrequires,notjustmenuhide.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "OPENassigneligiblemember->ASSIGNED; reassignASSIGNEDandIN_REVIEWmustpreserveintendedstatewithoneversionincrement,currentlyQ-REASSIGNgap.",
+        "STANDARD": "Ineligible/foreign/removedqueuecandidateorcurrentrevocationdenies; selectingoldassigneepageisnotauthority.",
+        "HIGH_PRODUCTION": "Twoassignersraceandrestoreoldticketrevision: oneCAScommit,oldstaffviewcleared,noinvalidcurrentassignmentrestored."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-REASSIGN-01: CR11assignsemanticsincludesASSIGNEDandIN_REVIEWreassignment,ST054/EventTicketAssignedonlyOPEN->ASSIGNED; nootheredge."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-11.ticket.assign.v1;CR-11.ticket.list_assignees.v1",
+        "STATE_TRANSITIONS.csv#ST-054",
+        "EVENT_CATALOG.json#TicketAssigned.v1",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-REPLY",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 addmessagewithexplicitvisibilityandreportlocaloutcometoticketparticipant; replydoesnotresolve/reopen.",
+      "actor_assurance": "AuthorownvisibleTicketorcurrentauthorizedscopedstaff,ticket.reply; visibilitycannotbeinferredfrompublicprofile. Currentmessagevisibilityrightscheckedatwrite/read.",
+      "reachable_input": "TicketcardReplyticket_id/body+expectedversion; schemahasnovisibilityselector. CurrentST055allowsOPEN/ASSIGNED/IN_REVIEW/RESOLVEDpreservingstate.",
+      "exact_producer": "TicketMessageownerresolvesticket/author/body; sourcevisibilityassignmentPUBLIC_TO_REQUESTERorSTAFF_ONLY accordingcommand/actorcapabilitydoesnotspellwhichbranchonreply. Normalparticipantreplyshouldbeexplicitlypublic; staff-onlyproducerneedsexactpolicy.",
+      "authoritative_storage": "ticket_message.ticket_id/author_id/body/visibility plusTicket.version; auditonlymessagepointer,norawbody. Bodybounds4000; samekeypreservessinglemessage.",
+      "state_TX_outcome": "ST055sameconcretestate,includingRESOLVED; CLOSEDdenied. S3schemaalreadyadmitsRESOLVED,but07UXexplicitlyclosesreplybuttonuntilenumsagreedandcatalogsummaryomitsit.",
+      "read_projection": "list_messagesfiltersvisibility; savedreplyislocalreceipt,notificationdeliveryseparateUNKNOWN. Noimplicitstatusadvance.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "ReplyinallfourST055source-statespreservesthatstate/version+1andsinglemessage; RESOLVEDUIcurrentlyblockedbyobsoleteprose.",
+        "STANDARD": "Authorcannotaccessstaff-onlymessages; staffreplyvisibilitymustfollowdeclaredpolicy,notaccidentaldefault; staleversionwriteszero.",
+        "HIGH_PRODUCTION": "Lostresponse/retry/reconnect/revocationandprivacyrestoreleaveonemessageandcurrentvisibility,notduplicatepost orimplicitreopen."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-RESOLVED-UX-01: current07manualexplicitlydisablesRESOLVEDreplybutcurrentST055/wirepermitit; cataloghumanstate-summaryalsostale. PUBLIC/STAFF_ONLYsourcepolicyisnotfullyderivedbycurrentbody-onlyreplyinput andgenericwritertext; needsselectedmapping,notinventedselector."
+      ],
+      "source_refs": [
+        "07_SUPPORT_ENTITLEMENTS_UX.md#CR-11.ticket.reply.v1",
+        "STATE_TRANSITIONS.csv#ST-055",
+        "schemas/CR-11.ticket.reply.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-ticket-message.write.v1/writes/visibility"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-ESCALATE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 escalatetoonlypermittedrecipientwithlimitedevidence; OPcaseisnottenantownershiporautomaticJIT.",
+      "actor_assurance": "Currentticket.escalate right+same-tenanttargetqueueeligibility; OPaccessseparatephishing-resistantidentity/caseJIT/audit.",
+      "reachable_input": "SUPPORTreview->target_queue_id/reason_code->ticket.escalate; diagnosticlinkstoredpointeronlyafterindependentrightatlinkanddereference.",
+      "exact_producer": "SupportownerqueueCAS+assignmentclear+audit; OPcasebridgecreatesminimizeddistinctrecord,notcopyrawticketconversationorgrantJIT. ExactOPentry/caseproducerpendingnewS4contracts.",
+      "authoritative_storage": "Ticketcurrentlyhasnoqueue_id; TicketEscalatedclosedpayloadhasaggregate/state/reasononly; requesttargetqueuecannotberetainedbyexactescalateresult(onlyid/version/OPEN). Genericreceiptdigestisnotqueuecontent.",
+      "state_TX_outcome": "ST063OPEN/ASSIGNED/IN_REVIEW->OPEN,clearsassignmentandmovesqueue; localstatealonecannotrepresenttargetqueue. CurrentstoredownermappinggapQ-TICKET-DATA.",
+      "read_projection": "AuthorizedticketreadremainsseparatefromOPredactedcaseview; noautomaticdiagnosticcontentorbroadenedstaffrights.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Allowedtargetqueuegetsoneescalationandclearedassignment; afterrestartqueueidentitymustremainexact,currentlynostoremapping.",
+        "STANDARD": "Foreign/unpermittedqueueorindependentdiagnosticdenialchangesnothing; OPcasecontainsminimizedrefs,noautomaticJIT/tenantcontent.",
+        "HIGH_PRODUCTION": "Raceescalation/assign/revoke/restorepreservesonequeue/versionandsamevisibility; currentOPcase/MFA/auditrecheckedbeforeanyredactedaccess."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01 targetqueue_idlacksselectedpersistentownerfield/durablealternativeandread/guardmapping. Q-PENDING-OP-ENTRY foractualOPcaseentry."
+      ],
+      "source_refs": [
+        "schemas/CR-11.ticket.escalate.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-063",
+        "EVENT_CATALOG.json#TicketEscalated.v1",
+        "COMMAND_CATALOG.json#CR-11.ticket.link_diagnostic.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-CLOSE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 closewithparticipant-visibleoutcomeandpreservedhistory; closuredoesnotautomaticallyliftsanction.",
+      "actor_assurance": "Currentticket.resolve/review rights; MODIFY/REVOKEaddcurrentmoderationcapability,proofwhereapplicable,restrictionversionandintent. ticket.closeauthorizedactoronlyafterRESOLVED.",
+      "reachable_input": "Reviewdecision->ticket.resolve participant_reason/outcome->RESOLVED->ticket.closeCLOSED; HELP/COMPLAINTANSWERED,APPEALoutcomemustmatchreview.",
+      "exact_producer": "Supportownervalidateskind/reviewandcallsmoderationownerplan,sametransactionticketdecision/restrictionCAS/outbox/receipt. ExternalUNKNOWNdoesnotblocklocalclosureonceproperlyrecorded.",
+      "authoritative_storage": "Ticketactualstorehasnostoredparticipant_reason/outcome/reviewdecision/operationlink; TicketResolvedeventonlystate/reason<=64,notrequiredparticipant_reason<=500. Exactmessagewriterdoesnotname resolveinput; sharedQ-TICKET-DATA.",
+      "state_TX_outcome": "ST062IN_REVIEW->RESOLVED; restrictionCASconflictabortswholedecision; ST057RESOLVED->CLOSEDsanctionunchanged. NotificationfailuredoesnotundoCLOSED.",
+      "read_projection": "ticket.readrequiresparticipant_outcomeandoperation_id,safehistoryafterclosure; resultid/version/statealonecannotreproducefullparticipantoutcome.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "ANSWEREDresolvesHELP,APPEALUPHELDdoesnotchangeanyrestriction; MODIFY/REVOKEneedsseparatecurrentownerchecksandthencloseCLOSED.",
+        "STANDARD": "Kind/review/outcomeincompatibilityorrestrictionCASconflictrollsbackall; unresolvednotificationdeliveryshownseparately,notfalsesuccess.",
+        "HIGH_PRODUCTION": "Restart/restoreafterresolve/closepreservesparticipantoutcome/operationlink/historyandindependentrestriction,withoutduplicateeffectorimplicitunban."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: persistentresolution/review/participant_outcome/operationlinkmappingmissingfromactualTicket/Message/closedevents; cannotclaimcompletehistoryfromgenericreadpointer."
+      ],
+      "source_refs": [
+        "schemas/CR-11.ticket.resolve.v1.schema.json",
+        "schemas/CR-11.ticket.read.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-062;ST-057",
+        "EVENT_CATALOG.json#TicketResolved.v1",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1;IP-ticket-message.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-REOPEN",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 reopenunderselectedpolicy/CAS,newmessageandoldoutcomehistory; notsanctionstatechange.",
+      "actor_assurance": "Ownclosedticketauthororscopedsupervisor,currentvisibility; seven-dayclockserverderived,notclientclosed_atclaim.",
+      "reachable_input": "CLOSEDcardReopenwithbody/version; after7days createlinkednewticketunderchosenpolicy,notrewriteoldclosure.",
+      "exact_producer": "TicketownerlocksCLOSEDandchecks<=7dayssinceauthoritativeclosure; sourceusesclosed_atconceptbutTicketfieldsomitclosed_at. CanmaptoimmutableTicketClosedoccurred_atorCLOSEDupdated_atonlyifexplicitselectedinvariant,notfabricatedcolumn.",
+      "authoritative_storage": "Ticket.state/version/updated_at,TicketMessagebody; immutableTicketClosedeventoccurred_atavailable. Priorparticipantoutcome/historylineagecurrentlyQ-TICKET-DATAgap.",
+      "state_TX_outcome": "ST058CLOSED->OPEN+newmessage/audit/receipt; noautomaticrestrictionrestore/lift; duplicatekeyonereopen. PROPOSEDwordinguardneedscleanupagainstselected7daypolicy,notnewownerapprovalwait.",
+      "read_projection": "Reopenedreadkeepsoldhistory/newmessageandcurrentallowedactions; oldrestriction/outcomeexternalstatusindependent.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "OwnCLOSEDat6d23h59mreopensoncewithmessage; >7ddenies/newlinkedticket; exactboundaryselectedconsistentlyserverUTC.",
+        "STANDARD": "Wrongauthor/staleversion/otherstateorprivacydenialwriteszero; oldoutcomeandindependentrestrictionremain.",
+        "HIGH_PRODUCTION": "Raceclose/reopen/retry/restart/restoreusesimmutableclosuretimeandoneCASreceipt,norenewedwindowfromread/replay."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01 includesmissingexplicitclosuretime/historyderivation; chooseexistingimmutableevent/CLOSEDupdated_ataliasoractualfieldwithtypedwriter,notphantomTicket.closed_at."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-11.ticket.reopen.v1",
+        "STATE_TRANSITIONS.csv#ST-058",
+        "EVENT_CATALOG.json#TicketClosed.v1",
+        "schemas/ticket.entity.schema.json",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#CR-11.ticket.close.v1;CR-11.ticket.reopen.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-APPEAL",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 appealoneownmeasureindependentlyofothercauses; reviewdecisionandactualsanctionexecutiondistinct.",
+      "actor_assurance": "OwnvisiblerestrictionauthorcreatesAPPEAL; assignedcurrentreviewer/scopedsupervisorrecorddecision; finalmoderationrequiresitsownrights/proofandtargetversion.",
+      "reachable_input": "Restrictioncard->ticket.createAPPEALrestriction_id->assign/start_review->appeal.reviewUPHOLD/CHANGE/LIFT->ticket.resolveUPHELD/MODIFY/REVOKE->close.",
+      "exact_producer": "Appeal.reviewST066storesreviewonly(noRestriction/outbox),thenresolvechecksimmutablelatestreviewdecisionandmoderationintent. Exactkind/review/outcomedataownercurrentlynotselectedbyactualTicketfields.",
+      "authoritative_storage": "Ticket.related_restriction_idexists; no review_decision/reviewer/review_reason/kind/participantoutcomefieldsorselecteddurablealternative. AppealReviewRecordedeventpayloadonlyaggregate/previous/state/reasoncode; notexplicitdecisionlink.",
+      "state_TX_outcome": "ST066IN_REVIEWstaysIN_REVIEW; ST062finalresolutionCAS+moderationownerwrite/Operationatomicifneeded. OtherSPAM/MANUAL/ONBOARDING/externalcausesremainafterliftingappealedcause.",
+      "read_projection": "Participantseesreviewoutcome/currentticketstateandseparateOperationUNKNOWN; noautomaticclaimofrestoredTelegrampermissions.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "OwnrestrictionappealUPHOLDleavesmeasure; LIFTreviewalonechangesnoRestriction; authorizedREVOKEonlyliftsselectedreason.",
+        "STANDARD": "Anothermember/foreignmeasuredenied; reviewerwithoutmoderationcannotexecuteCHANGE/LIFT; resolveincompatiblewithsavedreviewrejects.",
+        "HIGH_PRODUCTION": "Raceotherindependentsanction/appealreview/resolve/restoreandsamekey: onefinaldecision,retainedreview/outcome,unionstillappliesothercausesandUNKNOWNnotresent."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: durablekind/reviewdecision/reason/outcome/operationlinkmissing; genericCAS+state/schemaIN_REVIEWdoesnotstoretheappealdecision. Q-SOURCE-TICKET-REASSIGN-01 affectsreviewerchange."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-11.appeal.review.v1;CR-11.ticket.resolve.v1",
+        "STATE_TRANSITIONS.csv#ST-066;ST-062",
+        "EVENT_CATALOG.json#AppealReviewRecorded.v1",
+        "schemas/ticket.entity.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }
