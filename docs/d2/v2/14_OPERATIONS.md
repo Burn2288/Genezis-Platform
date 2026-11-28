@@ -1,0 +1,78 @@
+# Эксплуатация, custody и восстановление
+
+D2-S4-05/06, D2-R1 A09/A10. Нормативный профиль OPS-DAILY-UTC-1 принят CHIEF_ENGINEER_UNDER_OWNER_DELEGATION 2026-11-28 UTC. [Полная сборка и запуск](BUILD_RUN_CONFIG.md). Нормы ACCEPTED из O-02…O-05, SEC-03/06, TB-09 и D1 v2. Источники закреплены на f0d28357a1d5912b86778ead93d6ebbc6d172101, принятый D1 — cff2e1bce49084af8aed615217e292dd752ca9ed. [Пакет D2](../../auditor/D2-CONTRACT-MANIFEST-2026-11-28/CHIEF_ENGINEER_PROMPT.txt) · [Ledger](../../d1/v2/evidence/r1/VERIFIED_SOURCE_LEDGER.md). Действующий операционный реестр ниже заменяет прежние hourly/RPO1h/local10–18 варианты v1; остальные design decisions фиксируются интегратором по делегации. Измерения эксплуатации ещё не проводились.
+
+## Сборка и конфигурация
+
+Канонические toolchains, outputs, CLI, loader, secret resolver, migration, health и rollback находятся в [BUILD_RUN_CONFIG](BUILD_RUN_CONFIG.md) и его двух схемах. Эта ссылка заменяет старую неполную таблицу конфигурации. Admission резервирует квоту очереди атомарно с мутацией, аудитом и outbox; при QUEUE_FULL вся транзакция откатывается.
+
+## Наблюдаемость и точные записи
+
+DiagnosticRecord имеет required поля record_id, correlation_id, deployment_id, component (opaque strings <=128), occurred_at (RFC3339 UTC), severity (INFO/WARN/ERROR), code (allowlist enum), config_version (positive integer), result (SUCCEEDED/DENIED/STOPPED/UNKNOWN). tenant_id/resource_id/operation_id/attempt_id nullable opaque strings, только если scoped запись требует их. Допустимый enum code: CONFIG_INVALID, INPUT_TOO_LARGE, QUEUE_FULL, STORAGE_UNAVAILABLE, AUDIT_UNAVAILABLE, STEP_UP_REQUIRED, STEP_UP_EXPIRED, JIT_EXPIRED, JIT_REVOKED, APPROVAL_REQUIRED, BINDING_REVOKED, TELEGRAM_RIGHTS_UNCONFIRMED, EXTERNAL_OUTCOME_UNKNOWN, RULE_BUDGET_EXCEEDED, RULE_RECURSION_BLOCKED, RULE_DISABLED, RESTORE_WATERMARK_UNAVAILABLE, OPERATION_SUCCEEDED. Расширение enum требует новой версии диагностического контракта. labels ограничены именованными полями, свободное metadata отсутствует. Эксплуатационная агрегированная проекция исключает tenant content. Поле actor_ref доступно только scoped audit. Токены, initData, proof, challenge, сырые conversation payload, ответы анкет и fingerprint запрещены.
+
+Selected retention under delegated design: эксплуатационные записи 14 суток, security audit 90 суток, закрытые Operation/attempt 30 суток; Q-13 выбран в реестре решений; профильная проверка применимости обязательна до реальных данных. Удаления и privacy watermarks удерживаются минимум весь срок существования backup плюс 7 суток, без удалённых полей. Метрики используют низкую cardinality component/code/result, без user/handle/UID labels.
+
+| Метрика | Сигнал и действие candidate |
+| --- | --- |
+| oldest_pending_seconds | >60 s в течение 5 min — предупреждение; >300 s — admission внешних мутаций приостановлен по affected scope. |
+| queue_depth / limit | >80% 5 min — предупреждение; 100% — QUEUE_FULL без принятия. |
+| unknown_operations | Любой UNKNOWN старше 15 min создаёт case; автоматического replay нет. |
+| audit_write_failures | Любая ошибка блокирует защищённые мутации и OP/JIT до восстановления записи. |
+| rule_budget_stops | 3 остановки одной версии за 5 min — выбранное auto-disable и review; опубликованное правило не удаляется. |
+| restore_age / restore_duration | RPO <=24 h; RTO <=4 рабочих часа внутри установленного окна поддержки. Измерять по последней пригодной копии и времени до завершения reconciliation. |
+| local_read_latency | p95 <=500 ms при 10 Tenant, 5 входящих events/s и всплеске25/s до60s. Внешнее ожидание измеряется отдельно. |
+
+## Runbooks
+
+Каждый запуск runbook создаёт Case с case_id, reason_code, affected scope, assigned OP, started_at, approved_action, expected_version и результатом. OP использует отдельную identity, phishing-resistant MFA и case-bound JIT. Истечение, отзыв, отсутствие нужного approval или сбой MFA/аудита блокируют следующий шаг.
+
+| Случай | Последовательность и критерий выхода |
+| --- | --- |
+| Потеря DB | Закрыть admission мутаций, остановить новые внешние отправки, отметить readiness STORAGE_UNAVAILABLE. Незавершённые попытки с возможной отправкой сохранить UNKNOWN после восстановления. Проверить durable commit и outbox до возобновления. |
+| Таймаут Telegram | Зафиксировать attempt UNKNOWN и время возможной отправки; запретить слепой retry; выполнить доступный read-back. Совместимое наблюдение закрывает исход попытки; отсутствие достаточного наблюдения оставляет case открытым. |
+| Потеря прав бота | Приостановить scope, поднять binding epoch при отзыве, уведомить владельца безопасным кодом. Восстановить только после подтверждения новых прав, текущего actor capability и reconciliation. |
+| Компрометация секрета | Заблокировать credential version и задания старого epoch, закрыть доступ secret reader, пройти утверждённую ротацию у провайдера, предъявить новый секрет через закрытый поток. Проверить идентичность бота, активировать новое поколение атомарно с audit. Возможные старые эффекты сверить. |
+| Rule runaway | Kill switch по rule/version; остановить неотправленные планы, сохранить budget/causal diagnostic. Уже отправленные меры не отменять автоматически. Исправить новой версией, preview по тем же лимитам, publish со step-up. |
+| Переполненная очередь | Ограничить admission по Tenant, сохранить fairness и deadline tasks. Не удалять принятые записи ради места. После снижения глубины проверить proof, deadline и версии каждой Operation. |
+
+Backup OPS-DAILY-UTC-1: encrypted snapshot ежедневно в 00:00 UTC, rolling retention 30 дней в отдельном контуре; ключ backup отдельно от payload и DB. Restore выполняется в изолированном контуре с effects_enabled=false. Проверить digest, manifest и schema; восстановить данные; применить актуальные deletion/privacy watermarks, session/membership/binding epochs, JIT/proof revocations, handle generation и disabled rule versions из авторитетного журнала; перестроить проекции и инвалидировать кэши; классифицировать незавершённые attempts; сверить внешние UNKNOWN; только затем открыть чтения и admission. Если авторитетный журнал недоступен, затронутые чтения и эффекты закрыты. Restore не восстанавливает удалённый UID из tombstone и не выдаёт прежние ссылки новому владельцу handle. Будущий сценарий A-57/A-60 проверяет это до пилота.
+
+## Secret custody и threat map
+
+BYOB token хранится только в secret store по secret_ref/credential_version, с отдельным правом адаптера чтения одного binding. Owner вводит секрет по защищённому каналу, UI возвращает безопасное обозначение бота. Сам token не доказывает владение проектом. Secret store выдаёт значение только адаптеру в текущем binding epoch, запрещает чтение из аналитики, логов, export и OP aggregate diagnostics. На отключении revoke local reference и provider credential по допустимому внешнему пути; неизвестный внешний результат сохраняет UNKNOWN. Старые версии недоступны задачам после epoch change. Backup секретов имеет отдельное шифрование, доступ и срок; сырые tokens отсутствуют в docs/examples.
+
+| Угроза | Owner контроля и mitigation | Будущий критерий / уровень |
+| --- | --- | --- |
+| Подмена Tenant/Resource | Core PEP/PDP строит context сервером и ограничивает ports | A-04/A-58, FUNCTIONAL_TEST на синтетике; STANDARD с реальным хранилищем. |
+| Credential leak и захват BYOB | Adapter/Identity проверяют владение отдельно, secret refs, rotation и epochs | A-31 и negative log/export probes; STANDARD до реальных credentials. |
+| Replay после отзыва proof/JIT | Identity/runner проверяют authoritative state перед эффектом | A-55/A-60; STANDARD. |
+| Raid/false positive | Moderation: scoped bounded windows, manual review, независимые меры и appeal | A-19/A-59; FUNCTIONAL_TEST synthetic, STANDARD client checks. |
+| Recursive rules/ReDoS | MOD-05 bounded evaluator, causal quotas и kill switch | A-59; STANDARD, расширенный fuzz/нагрузка HIGH_PRODUCTION. |
+| Restore privacy regression | Data/Identity применяют watermarks до выдачи | A-57, STANDARD; независимый disaster drill HIGH_PRODUCTION. |
+| OP misuse | Operations отдельная identity, phishing-resistant MFA, case-bound JIT и обязательный audit | A-55/A-60, STANDARD до tenant data. |
+
+## Бюджет и решения владельца
+
+ACCEPTED O-02: потолок 3000 RUB за календарный месяц включает hosting, DB/objects, backup, diagnostics, месячную долю домена и резерв. AI/API, налоги и legal отдельно. Candidate allocation PROPOSED: compute 1400, storage 400, backup 250, diagnostics 200, domain 150, reserve 600 RUB. Сумма 3000, это рамка выбора без ценовой котировки и без разрешения тратить. До закупки нужны актуальные предложения, оператор, регион РФ-first, провайдер и условия обработки данных. Поддержка Monday–Friday [07:00,15:00) UTC; фактический назначенный ответственный задаётся typed deployment input. При прогнозе превышения лимита оператор приостанавливает расширение пилота и передаёт смету владельцу.
+
+FUNCTIONAL_TEST допускает только согласованный синтетический контур и явные mock integrations, с демонстрацией runbooks по документальным vectors. STANDARD требует измеренных restore/latency/custody проверок и отдельных live-gates. HIGH_PRODUCTION добавляет нагрузку, fault combinations, disaster drill и конечный threat review. Каждый уровень будущей реализации требует двух отдельных аудитов и merge evidence. Нынешний документ не присваивает достигнутый runtime level. После окончательной приёмки документации действует DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND.
+
+
+## OPS-DAILY-UTC-1 — единый нормативный реестр
+
+| Параметр | Выбранное значение и измерение |
+| --- | --- |
+| Backup | Ежедневно в00:00 UTC, encrypted consistent snapshot. Snapshot manifest содержит DB checkpoint, schema/config revision, creation UTC, encryption key version, SHA-256 и verification result. Retention30 суток от creation UTC. Failed snapshot не считается пригодным. |
+| RPO |24 elapsed hours между incident time и последним восстановимым checkpoint. Ошибка daily backup немедленно создаёт alert/case; цель нарушена, если возраст последней пригодной копии >24h. Поздний успех не стирает breach. |
+| Support | Monday–Friday [07:00,15:00) UTC, без DST и без преобразования IANA local zone. Holiday exclusions отсутствуют в выбранном профиле. User locale влияет только на отображение. |
+| RTO |4 working hours, считаются только пересечения elapsed incident interval с support windows до завершения restore barriers и readiness. Вне окна clock рабочего RTO приостановлен, incident elapsed отдельно виден. |
+| Capacity |10 Tenant, sustained5 ingress events/s суммарно, burst25/s до60s,20 одновременных сессий, local decision p95<=500ms без внешнего ожидания. Target, не измеренный результат. |
+| Availability | Tickets принимаются durable вне часов при доступном сервисе; ответ человека ожидается в следующем окне. Локальный status доступен независимо от смены оператора; отсутствие runtime availability не обещается как SLA. |
+
+Пограничные vectors: Friday14:30 UTC incident →30min recovery work до15:00, затем Monday07:00–10:30 даёт ровно4h, elapsed68h. Monday07:00 OPEN, Monday15:00 CLOSED, Sunday12:00 CLOSED. Snapshot00:00, потеря23:59 соответствует RPO24h; последняя копия вчера00:00 при incident сегодня01:00 нарушает RPO. Support не обещает24/7. Все даты в машинах — RFC3339 UTC.
+
+Стоимость выбранного режима включает30 daily копий, а не720 hourly копий. Смета3000 RUB остаётся потолком; реальная котировка и размер backup проверяются до закупки. Недостаточность тарифа вызывает уменьшение согласованного pilot footprint либо новое документированное решение, без молчаливого ухудшения privacy/security.
+
+## Snapshot eligibility and RPO clock
+
+00:00 UTC is the scheduled consistency-cut request, not proof of a usable backup. Each backup record stores scheduled_at, consistency_cut_at, completed_at, verified_at, checksum and status PENDING/VERIFIED/FAILED. Only a VERIFIED copy whose manifest/digest and restore prerequisites are usable qualifies for RPO. At incident declaration, loss exposure is incident_at minus latest usable consistency_cut_at, never minus upload completion time. A delayed, missed or failed daily backup can breach24h and generates an incident; schedule alone gives no acceptance. Restore/GC guards survive all still-admissible backups and unresolved Operations even beyond minimum retention.
