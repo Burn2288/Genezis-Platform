@@ -748,7 +748,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ISSUED at begin VERIFIED only after trusted adapter response then EXPIRED or REVOKED by exact transition"
+              "description": "Computed inside trusted owner: PENDING at begin;VERIFIED only trusted factor completion;EXPIRED/REVOKED exact terminal transition"
             },
             "invited_permit_id": {
               "type": "object",

@@ -58,6 +58,66 @@
         "EXPIRED",
         "STOPPED"
       ]
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "activation_mutation_receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reason_code": {
+      "enum": [
+        "MANUAL_RAID",
+        "NEWCOMER_REVIEW"
+      ]
+    },
+    "coverage": {
+      "enum": [
+        "OBSERVED_ONLY",
+        "LIMITED"
+      ]
+    },
+    "stopped_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fact_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "current_minute_start": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "current_minute_fact_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "last_diagnostic_minute": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -71,7 +131,16 @@
     "activated_by",
     "starts_at",
     "expires_at",
-    "state"
+    "state",
+    "generation",
+    "activation_mutation_receipt_id",
+    "reason_code",
+    "coverage",
+    "stopped_at",
+    "fact_count",
+    "current_minute_start",
+    "current_minute_fact_count",
+    "last_diagnostic_minute"
   ],
   "additionalProperties": false
 }

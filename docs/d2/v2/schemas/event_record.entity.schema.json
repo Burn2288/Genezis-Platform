@@ -772,6 +772,66 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/231/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/232/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/233/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/234/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/235/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/236/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/237/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/238/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/239/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/240/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/241/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/242/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/243/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/244/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/245/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/246/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/247/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/248/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/249/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/250/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/251/schema/properties/payload"
         }
       ]
     }

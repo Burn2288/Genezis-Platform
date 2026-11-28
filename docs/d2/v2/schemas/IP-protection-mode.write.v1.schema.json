@@ -11,8 +11,9 @@
         },
         "caller_id": {
           "enum": [
+            "COORD-protection-mode.v1",
             "CR-01.resource.update.v1",
-            "COORD-protection-mode.v1"
+            "scheduler.protection.expire.v1"
           ]
         },
         "target_id": {
@@ -571,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: starts_at+validated input duration_seconds in60..3600 default900"
+              "description": "Computed inside trusted owner: min(active mode.expires_at,newcomer_until)"
             },
             "state": {
               "type": "object",
@@ -616,6 +617,402 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop"
+            },
+            "generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: locked resource prior protection generation+1 onSTART;unchangedonfact"
+            },
+            "activation_mutation_receipt_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/activation_mutation_receipt_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: START samecommit localmutationreceipt.id"
+            },
+            "reason_code": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/reason_code"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: validated START MANUAL_RAID/NEWCOMER_REVIEW"
+            },
+            "coverage": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/coverage"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
+            },
+            "stopped_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/stopped_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: DBUTC protectedSTOP otherwiseNULL"
+            },
+            "fact_count": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/fact_count"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: oldcount+1 onlynew unique episodefact accepted"
+            },
+            "current_minute_start": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/current_minute_start"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: UTCfloor DBnow minute underresource lock"
+            },
+            "current_minute_fact_count": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/current_minute_fact_count"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: 0onnewminute then+1onlyacceptedfact bounded100"
+            },
+            "last_diagnostic_minute": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "protection_mode.entity.schema.json#/properties/last_diagnostic_minute"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: currentUTCminute onlyaggregatequota diagnostic committed elseprior"
             }
           },
           "required": [
@@ -629,7 +1026,16 @@
             "activated_by",
             "starts_at",
             "expires_at",
-            "state"
+            "state",
+            "generation",
+            "activation_mutation_receipt_id",
+            "reason_code",
+            "coverage",
+            "stopped_at",
+            "fact_count",
+            "current_minute_start",
+            "current_minute_fact_count",
+            "last_diagnostic_minute"
           ],
           "additionalProperties": false
         }
@@ -696,6 +1102,33 @@
             },
             "state": {
               "$ref": "protection_mode.entity.schema.json#/properties/state"
+            },
+            "generation": {
+              "$ref": "protection_mode.entity.schema.json#/properties/generation"
+            },
+            "activation_mutation_receipt_id": {
+              "$ref": "protection_mode.entity.schema.json#/properties/activation_mutation_receipt_id"
+            },
+            "reason_code": {
+              "$ref": "protection_mode.entity.schema.json#/properties/reason_code"
+            },
+            "coverage": {
+              "$ref": "protection_mode.entity.schema.json#/properties/coverage"
+            },
+            "stopped_at": {
+              "$ref": "protection_mode.entity.schema.json#/properties/stopped_at"
+            },
+            "fact_count": {
+              "$ref": "protection_mode.entity.schema.json#/properties/fact_count"
+            },
+            "current_minute_start": {
+              "$ref": "protection_mode.entity.schema.json#/properties/current_minute_start"
+            },
+            "current_minute_fact_count": {
+              "$ref": "protection_mode.entity.schema.json#/properties/current_minute_fact_count"
+            },
+            "last_diagnostic_minute": {
+              "$ref": "protection_mode.entity.schema.json#/properties/last_diagnostic_minute"
             }
           },
           "required": [
@@ -709,7 +1142,16 @@
             "activated_by",
             "starts_at",
             "expires_at",
-            "state"
+            "state",
+            "generation",
+            "activation_mutation_receipt_id",
+            "reason_code",
+            "coverage",
+            "stopped_at",
+            "fact_count",
+            "current_minute_start",
+            "current_minute_fact_count",
+            "last_diagnostic_minute"
           ],
           "additionalProperties": false,
           "allOf": [

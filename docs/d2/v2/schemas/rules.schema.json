@@ -428,18 +428,21 @@
         "observed_at": {
           "type": "string",
           "format": "date-time",
-          "pattern": "Z$"
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
         },
         "expires_at": {
           "type": "string",
           "format": "date-time",
-          "pattern": "Z$"
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
         },
         "kind": {
           "const": "NEWCOMER_PROTECTION_REVIEW"
         },
         "coverage": {
-          "const": "OBSERVED_ONLY"
+          "enum": [
+            "OBSERVED_ONLY",
+            "LIMITED"
+          ]
         },
         "notification_eligible": {
           "type": "boolean"
@@ -463,7 +466,198 @@
         "notification_eligible"
       ],
       "additionalProperties": false
+    },
+    "ProtectionMode": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "activated_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "activation_mutation_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "policy_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "STOPPED",
+            "EXPIRED"
+          ]
+        },
+        "activated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "stopped_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "enum": [
+            "MANUAL_RAID",
+            "NEWCOMER_REVIEW"
+          ]
+        },
+        "coverage": {
+          "enum": [
+            "OBSERVED_ONLY",
+            "LIMITED"
+          ]
+        },
+        "fact_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "current_minute_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "current_minute_fact_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "tenant_id",
+        "resource_id",
+        "mode_id",
+        "activated_by",
+        "activation_mutation_receipt_id",
+        "version",
+        "generation",
+        "policy_revision",
+        "state",
+        "activated_at",
+        "expires_at",
+        "stopped_at",
+        "reason_code",
+        "coverage",
+        "fact_count",
+        "current_minute_start",
+        "current_minute_fact_count"
+      ],
+      "additionalProperties": false
+    },
+    "NewcomerObservation": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "membership_episode_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "binding_epoch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "verified_join_event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_join_event_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "observed_join_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "first_received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "newcomer_until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+        },
+        "source_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "tenant_id",
+        "resource_id",
+        "subject_id",
+        "membership_episode_id",
+        "binding_epoch",
+        "verified_join_event_id",
+        "provider_join_event_key",
+        "observed_join_at",
+        "first_received_at",
+        "newcomer_until",
+        "source_revision"
+      ],
+      "additionalProperties": false
     }
   },
-  "$comment": "RULES-2 selected under owner delegation. Semantic compiler enforces UTF-8 byte limits, total tree nodes/depth, trigger-field compatibility, active profile action cap8, RE2 syntax and bounded cost. Fact values only from verified Moderation producer."
+  "$comment": "RULES-2 selected under owner delegation. Semantic compiler enforces UTF-8 byte limits, total tree nodes/depth, trigger-field compatibility, active profile action cap8, RE2 syntax and bounded cost. Fact values only from verified Moderation producer. Newcomer facts are distinct from flood facts; protection mode and observation definitions are semantic integration shapes owned physically by S3."
 }

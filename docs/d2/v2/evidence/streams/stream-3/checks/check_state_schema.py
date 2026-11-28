@@ -30,6 +30,7 @@ for r in rs:
  src=r['from_state'].split('|')[0];dst=src if r['to_state']=='SAME' else r['to_state'].split('|')[0]
  payload={'aggregate_id':'ag1','previous_state':src,'state':dst,'reason_code':'DOCUMENTARY_VECTOR'}
  if 'scope' in s['properties']['payload']['properties']:payload.update(scope={'kind':'TENANT','tenant_id':'t1'},manifest_digest='a'*64,watermark_id='wm1',watermark_revision=7,target_revision=7,target_kind='SUBMISSION',target_id='s1',ack_ids=['acksource','ackprojection','ackjobs','ackcache','ackrestore'])
+ if 'generation' in s['properties']['payload']['properties']:payload.update(generation=1,coverage='LIMITED')
  sample={'event_id':'ev1','event_type':r['event_id'],'schema_version':1,'aggregate_id':'ag1','aggregate_version':2,'tenant_id':'t1','resource_id':'r1','correlation_id':'corr1','causation_id':'cause1','occurred_at':'2026-11-28T20:00:00Z','recorded_at':'2026-11-28T20:00:00Z','payload':payload,'scope':{'kind':'TENANT','tenant_id':'t1'}}
  errs=list(Draft202012Validator(s, format_checker=FormatChecker()).iter_errors(sample));eventchecks.append({'transition_id':r['transition_id'],'event_id':r['event_id'],'valid':not errs,'errors':[x.message for x in errs]})
 

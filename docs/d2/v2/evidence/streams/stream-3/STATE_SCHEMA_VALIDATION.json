@@ -1,6 +1,6 @@
 {
   "scope": "DOCUMENT_SCHEMA_ONLY",
-  "transition_count": 207,
+  "transition_count": 247,
   "state_checks": [
     {
       "transition_id": "ST-001",
@@ -1223,16 +1223,6 @@
       "closed_enum": true
     },
     {
-      "transition_id": "ST-117",
-      "machine": "CapabilityGrant",
-      "target_state": "INVITED",
-      "schemas": [
-        "capability_grant"
-      ],
-      "valid": true,
-      "closed_enum": true
-    },
-    {
       "transition_id": "ST-118",
       "machine": "ExportJob",
       "target_state": "QUEUED",
@@ -2131,6 +2121,416 @@
       ],
       "valid": true,
       "closed_enum": true
+    },
+    {
+      "transition_id": "ST-208",
+      "machine": "BootstrapNomination",
+      "target_state": "ISSUED",
+      "schemas": [
+        "bootstrap_nomination"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-209",
+      "machine": "BootstrapNomination",
+      "target_state": "REVIEWED",
+      "schemas": [
+        "bootstrap_nomination"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-210",
+      "machine": "BootstrapNomination",
+      "target_state": "CONSUMED",
+      "schemas": [
+        "bootstrap_nomination"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-211",
+      "machine": "BootstrapNomination",
+      "target_state": "EXPIRED",
+      "schemas": [
+        "bootstrap_nomination"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-212",
+      "machine": "BootstrapNomination",
+      "target_state": "REVOKED",
+      "schemas": [
+        "bootstrap_nomination"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-213",
+      "machine": "DetectorPolicy",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "detector_policy"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-214",
+      "machine": "DetectorPolicy",
+      "target_state": "RETIRED",
+      "schemas": [
+        "detector_policy"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-215",
+      "machine": "ModerationWindow",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "moderation_window"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-216",
+      "machine": "ModerationWindow",
+      "target_state": "OVERFLOW",
+      "schemas": [
+        "moderation_window"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-217",
+      "machine": "ModerationWindow",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "moderation_window"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-218",
+      "machine": "Tenant",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "tenant"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-219",
+      "machine": "CapabilityGrant",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "capability_grant"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-220",
+      "machine": "Session",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "session"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-221",
+      "machine": "ModerationWindow",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "moderation_window"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-222",
+      "machine": "ProtectionMode",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "protection_mode"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-223",
+      "machine": "RuleVersion",
+      "target_state": "DRAFT",
+      "schemas": [
+        "rule_version"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-224",
+      "machine": "FormDraft",
+      "target_state": "DRAFT",
+      "schemas": [
+        "form_version"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-225",
+      "machine": "InvitedFactorPermit",
+      "target_state": "ISSUED",
+      "schemas": [
+        "invited_factor_permit"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-226",
+      "machine": "InvitedFactorPermit",
+      "target_state": "CONSUMED",
+      "schemas": [
+        "invited_factor_permit"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-227",
+      "machine": "InvitedFactorPermit",
+      "target_state": "EXPIRED",
+      "schemas": [
+        "invited_factor_permit"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-228",
+      "machine": "InvitedFactorPermit",
+      "target_state": "REVOKED",
+      "schemas": [
+        "invited_factor_permit"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-229",
+      "machine": "CustodyIntake",
+      "target_state": "PENDING_VALIDATION",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-230",
+      "machine": "CustodyIntake",
+      "target_state": "VERIFYING",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-231",
+      "machine": "CustodyIntake",
+      "target_state": "VERIFIED",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-232",
+      "machine": "CustodyIntake",
+      "target_state": "REJECTED",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-233",
+      "machine": "CustodyIntake",
+      "target_state": "RETRYABLE_VALIDATION",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-234",
+      "machine": "CustodyIntake",
+      "target_state": "EXPIRED",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-235",
+      "machine": "CustodyIntake",
+      "target_state": "REVOKED",
+      "schemas": [
+        "custody_intake"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-236",
+      "machine": "SealedCredential",
+      "target_state": "PENDING_VALIDATION",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-237",
+      "machine": "SealedCredential",
+      "target_state": "STAGED",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-238",
+      "machine": "SealedCredential",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-239",
+      "machine": "SealedCredential",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-240",
+      "machine": "SealedCredential",
+      "target_state": "REVOKED",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-241",
+      "machine": "SealedCredential",
+      "target_state": "EXPIRED",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-242",
+      "machine": "SealedCredential",
+      "target_state": "REVOKED",
+      "schemas": [
+        "sealed_credential"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-243",
+      "machine": "CustodyReceipt",
+      "target_state": "ISSUED",
+      "schemas": [
+        "custody_receipt"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-244",
+      "machine": "CustodyReceipt",
+      "target_state": "CONSUMED",
+      "schemas": [
+        "custody_receipt"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-245",
+      "machine": "CustodyReceipt",
+      "target_state": "CONSUMED",
+      "schemas": [
+        "custody_receipt"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-246",
+      "machine": "CustodyReceipt",
+      "target_state": "EXPIRED",
+      "schemas": [
+        "custody_receipt"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-247",
+      "machine": "CustodyReceipt",
+      "target_state": "REVOKED",
+      "schemas": [
+        "custody_receipt"
+      ],
+      "valid": true,
+      "closed_enum": true
+    },
+    {
+      "transition_id": "ST-248",
+      "machine": "ProtectionMode",
+      "target_state": "ACTIVE",
+      "schemas": [
+        "protection_mode"
+      ],
+      "valid": true,
+      "closed_enum": true
     }
   ],
   "event_positive_checks": [
@@ -2831,12 +3231,6 @@
       "errors": []
     },
     {
-      "transition_id": "ST-117",
-      "event_id": "CapabilityGrantInvite.v1",
-      "valid": true,
-      "errors": []
-    },
-    {
       "transition_id": "ST-118",
       "event_id": "ExportJobRequest.v1",
       "valid": true,
@@ -3375,6 +3769,252 @@
       "event_id": "MigrationEnforcementAuthorized.v1",
       "valid": true,
       "errors": []
+    },
+    {
+      "transition_id": "ST-208",
+      "event_id": "BootstrapNominationIssued.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-209",
+      "event_id": "BootstrapNominationReviewed.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-210",
+      "event_id": "BootstrapNominationConsumed.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-211",
+      "event_id": "BootstrapNominationExpired.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-212",
+      "event_id": "BootstrapNominationRevoked.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-213",
+      "event_id": "DetectorPolicyActive.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-214",
+      "event_id": "DetectorPolicyRetired.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-215",
+      "event_id": "ModerationWindowActive.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-216",
+      "event_id": "ModerationWindowOverflow.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-217",
+      "event_id": "ModerationWindowActive.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-218",
+      "event_id": "FirstOwnerTenantActivated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-219",
+      "event_id": "FirstOwnerCapabilityGrantActivated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-220",
+      "event_id": "FirstOwnerSessionActivated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-221",
+      "event_id": "ModerationWindowObservationApplied.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-222",
+      "event_id": "ProtectionModeObservationApplied.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-223",
+      "event_id": "RuleVersionDraftUpdated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-224",
+      "event_id": "FormDraftDraftUpdated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-225",
+      "event_id": "InvitedFirstFactorPermitIssued.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-226",
+      "event_id": "InvitedFactorPermitConsumed.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-227",
+      "event_id": "InvitedFactorPermitExpired.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-228",
+      "event_id": "InvitedFactorPermitRevoked.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-229",
+      "event_id": "CustodyIntakePrepared.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-230",
+      "event_id": "CustodyValidationStarted.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-231",
+      "event_id": "CustodyIntakeVerified.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-232",
+      "event_id": "CustodyIntakeRejected.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-233",
+      "event_id": "CustodyValidationRetryable.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-234",
+      "event_id": "CustodyIntakeExpired.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-235",
+      "event_id": "CustodyIntakeRevoked.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-236",
+      "event_id": "PendingCredentialSealed.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-237",
+      "event_id": "CredentialStaged.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-238",
+      "event_id": "CredentialActivated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-239",
+      "event_id": "RotatedCredentialActivated.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-240",
+      "event_id": "PriorCredentialRevoked.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-241",
+      "event_id": "CredentialExpired.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-242",
+      "event_id": "CredentialRevoked.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-243",
+      "event_id": "CustodyReceiptIssued.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-244",
+      "event_id": "CustodyReceiptStageConsumed.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-245",
+      "event_id": "CustodyReceiptRotateConsumed.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-246",
+      "event_id": "CustodyReceiptExpired.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-247",
+      "event_id": "CustodyReceiptRevoked.v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-248",
+      "event_id": "ProtectionCoverageLimited.v1",
+      "valid": true,
+      "errors": []
     }
   ],
   "missing_or_invalid_state_bindings": [],
@@ -3429,6 +4069,18 @@
       "actual_valid": false
     },
     {
+      "entity": "bootstrap_nomination",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "bootstrap_nomination",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
       "entity": "bootstrap_permit",
       "alias": "SAME",
       "expected_valid": false,
@@ -3544,6 +4196,42 @@
     },
     {
       "entity": "correction_job",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "custody_intake",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "custody_intake",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "custody_receipt",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "custody_receipt",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "detector_policy",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "detector_policy",
       "alias": "CURRENT",
       "expected_valid": false,
       "actual_valid": false
@@ -3729,6 +4417,18 @@
       "actual_valid": false
     },
     {
+      "entity": "invited_factor_permit",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "invited_factor_permit",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
       "entity": "jit_grant",
       "alias": "SAME",
       "expected_valid": false,
@@ -3784,6 +4484,18 @@
     },
     {
       "entity": "moderation_restriction",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "moderation_window",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "moderation_window",
       "alias": "CURRENT",
       "expected_valid": false,
       "actual_valid": false
@@ -4018,6 +4730,18 @@
     },
     {
       "entity": "rule_version",
+      "alias": "CURRENT",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "sealed_credential",
+      "alias": "SAME",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "entity": "sealed_credential",
       "alias": "CURRENT",
       "expected_valid": false,
       "actual_valid": false

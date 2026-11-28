@@ -1,0 +1,253 @@
+{
+  "scope": "SOURCE_WRITER_AND_FINITE_FULL_SCHEMA_REPLAY_DOCUMENTARY_ONLY",
+  "s5_source": "72a3b22c875ca9cb9267df55b41933c11cbd9eb6",
+  "s4_source": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
+  "s4_reconciliation_source": "2bf8cbb9a533a0acb091c08fec9721b115ad2231",
+  "current_writer_source_sha256": "7154f767b270e4da7fb6b6a8b0f6093f956995f4492af8e1ac01330c3f2e1796",
+  "state_writer_cases": [
+    {
+      "writer": "IP-factor-enrollment.write.v1",
+      "actual_assignment": "PENDING at begin;VERIFIED only trusted factor completion;EXPIRED/REVOKED exact terminal transition",
+      "declared_values": [
+        "EXPIRED",
+        "PENDING",
+        "REVOKED",
+        "VERIFIED"
+      ],
+      "field_schema": "schemas/factor_enrollment.entity.schema.json#/properties/state",
+      "current_values_all_valid": true,
+      "original_invalid_values": [
+        "ISSUED"
+      ],
+      "original_values_still_rejected": [
+        "ISSUED"
+      ]
+    },
+    {
+      "writer": "IP-consumer-application.write.v1",
+      "actual_assignment": "CLAIMED at durable consumer lease admission;APPLIED only same atomic domain commit",
+      "declared_values": [
+        "APPLIED",
+        "CLAIMED"
+      ],
+      "field_schema": "schemas/consumer_application.entity.schema.json#/properties/state",
+      "current_values_all_valid": true,
+      "original_invalid_values": [
+        "PENDING",
+        "APPLYING"
+      ],
+      "original_values_still_rejected": [
+        "PENDING",
+        "APPLYING"
+      ]
+    },
+    {
+      "writer": "IP-evaluation-plan.write.v1",
+      "actual_assignment": "READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill",
+      "declared_values": [
+        "DISABLED",
+        "DISPATCHED",
+        "READY"
+      ],
+      "field_schema": "schemas/evaluation_plan.entity.schema.json#/properties/state",
+      "current_values_all_valid": true,
+      "original_invalid_values": [
+        "COMMITTED"
+      ],
+      "original_values_still_rejected": [
+        "COMMITTED"
+      ]
+    },
+    {
+      "writer": "IP-migration-progress.write.v1",
+      "actual_assignment": "PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch",
+      "declared_values": [
+        "ADMITTED",
+        "COMPLETED",
+        "FAILED",
+        "PENDING"
+      ],
+      "field_schema": "schemas/migration_progress.entity.schema.json#/properties/state",
+      "current_values_all_valid": true,
+      "original_invalid_values": [
+        "WAITING_EXTERNAL"
+      ],
+      "original_values_still_rejected": [
+        "WAITING_EXTERNAL"
+      ]
+    },
+    {
+      "writer": "IP-bootstrap-nomination.write.v1",
+      "actual_assignment": "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal",
+      "declared_values": [
+        "CONSUMED",
+        "EXPIRED",
+        "ISSUED",
+        "REVIEWED",
+        "REVOKED"
+      ],
+      "field_schema": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
+      "current_values_all_valid": true,
+      "original_invalid_values": [
+        "NOMINATED",
+        "PROJECT_STAGED"
+      ],
+      "original_values_still_rejected": [
+        "NOMINATED",
+        "PROJECT_STAGED"
+      ]
+    }
+  ],
+  "phase_assignments": {
+    "E1": {
+      "guard": "durable root/window remaining>=upper;beforeinterpreter",
+      "compute_units": "compute_upper_bound",
+      "compute_debited": "compute_upper_bound",
+      "actual_compute_units": null,
+      "compute_refunded": 0,
+      "completion_proven": false,
+      "action_units": 0,
+      "event_units": 0,
+      "state": "RESERVED"
+    },
+    "E2_PROVEN": {
+      "guard": "samecurrentfence+provencompletion+originalwindowlocks",
+      "compute_units": "unchanged compute_upper_bound",
+      "compute_debited": "actual_compute_units",
+      "compute_refunded": "compute_upper_bound-actual_compute_units",
+      "completion_proven": true,
+      "state": "COMMITTED",
+      "action_units": "fullMATCH plan count else0",
+      "event_units": "fullMATCH generated-event count else0"
+    },
+    "AMBIGUOUS_R": {
+      "guard": "compute mayhavestarted and completioncannotbeproven",
+      "compute_units": "unchanged compute_upper_bound",
+      "compute_debited": "compute_upper_bound",
+      "actual_compute_units": null,
+      "compute_refunded": 0,
+      "completion_proven": false,
+      "action_units": 0,
+      "event_units": 0,
+      "state": "COMMITTED",
+      "outcome": "STOPPED;no rerun"
+    }
+  },
+  "full_reservation_cases": [
+    {
+      "case": "E1_10000",
+      "record": {
+        "id": "synthetic_id",
+        "version": 1,
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z",
+        "tenant_id": "synthetic_tenant_id",
+        "root_id": "synthetic_root_id",
+        "evaluation_id": "synthetic_evaluation_id",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "RESERVED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T12:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "synthetic_tenant_window_id",
+        "resource_window_id": "synthetic_resource_window_id"
+      },
+      "schema_errors": []
+    },
+    {
+      "case": "E2_300",
+      "record": {
+        "id": "synthetic_id",
+        "version": 1,
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z",
+        "tenant_id": "synthetic_tenant_id",
+        "root_id": "synthetic_root_id",
+        "evaluation_id": "synthetic_evaluation_id",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T12:00:00Z",
+        "event_units": 0,
+        "compute_debited": 300,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 300,
+        "compute_refunded": 9700,
+        "completion_proven": true,
+        "tenant_window_id": "synthetic_tenant_window_id",
+        "resource_window_id": "synthetic_resource_window_id"
+      },
+      "schema_errors": []
+    },
+    {
+      "case": "R_10000",
+      "record": {
+        "id": "synthetic_id",
+        "version": 1,
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z",
+        "tenant_id": "synthetic_tenant_id",
+        "root_id": "synthetic_root_id",
+        "evaluation_id": "synthetic_evaluation_id",
+        "compute_units": 10000,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": null,
+        "expires_at": "2026-11-28T12:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": null,
+        "compute_refunded": 0,
+        "completion_proven": false,
+        "tenant_window_id": "synthetic_tenant_window_id",
+        "resource_window_id": "synthetic_resource_window_id"
+      },
+      "schema_errors": []
+    }
+  ],
+  "E1_nonzero_action_schema_rejected": true,
+  "zero_budget_commit": {
+    "id": "synthetic_id",
+    "version": 1,
+    "created_at": "2026-11-28T12:00:00Z",
+    "updated_at": "2026-11-28T12:00:00Z",
+    "tenant_id": "synthetic_tenant_id",
+    "evaluation_id": "synthetic_evaluation_id",
+    "reservation_id": null,
+    "status": "STOPPED",
+    "actual_units": 0,
+    "committed_intents": 0,
+    "plan_id": null,
+    "completed_event_id": "synthetic_completed_event_id",
+    "audit_event_id": "synthetic_audit_event_id",
+    "committed_at": "2026-11-28T12:00:00Z"
+  },
+  "zero_budget_schema_errors": [],
+  "null_reservation_MATCH_rejected": true,
+  "rolling_notice": {
+    "accepted": "2026-11-28T23:59:00+00:00",
+    "next_eligible": "2026-11-29T23:59:00+00:00",
+    "next_day_0001_denied": true,
+    "at_24h_accepted": true,
+    "writer_transaction": "locksharedtenant/community/subject/notice_type rollingrow;now>=nexteligible;facteligible+lastaccepted+nexteligible=now+86400+intentoutbox atomically;UTCdate secondaryonly;UNKNOWN no refund"
+  },
+  "errors": [],
+  "runtime": "NOT_RUN"
+}

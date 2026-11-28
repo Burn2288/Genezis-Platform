@@ -1,0 +1,49 @@
+{
+  "scope": "DOCUMENTARY_WRITER_AND_FIELD_JOIN_CHECK",
+  "field_count": 1259,
+  "protocol_count": 97,
+  "literal_state_sources": {
+    "factor_enrollment": "PENDING at begin;VERIFIED only trusted factor completion;EXPIRED/REVOKED exact terminal transition",
+    "consumer_application": "CLAIMED at durable consumer lease admission;APPLIED only same atomic domain commit",
+    "evaluation_plan": "READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill",
+    "migration_progress": "PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch",
+    "bootstrap_nomination": "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
+  },
+  "reservation_phase_assignments": {
+    "E1": {
+      "guard": "durable root/window remaining>=upper;beforeinterpreter",
+      "compute_units": "compute_upper_bound",
+      "compute_debited": "compute_upper_bound",
+      "actual_compute_units": null,
+      "compute_refunded": 0,
+      "completion_proven": false,
+      "action_units": 0,
+      "event_units": 0,
+      "state": "RESERVED"
+    },
+    "E2_PROVEN": {
+      "guard": "samecurrentfence+provencompletion+originalwindowlocks",
+      "compute_units": "unchanged compute_upper_bound",
+      "compute_debited": "actual_compute_units",
+      "compute_refunded": "compute_upper_bound-actual_compute_units",
+      "completion_proven": true,
+      "state": "COMMITTED",
+      "action_units": "fullMATCH plan count else0",
+      "event_units": "fullMATCH generated-event count else0"
+    },
+    "AMBIGUOUS_R": {
+      "guard": "compute mayhavestarted and completioncannotbeproven",
+      "compute_units": "unchanged compute_upper_bound",
+      "compute_debited": "compute_upper_bound",
+      "actual_compute_units": null,
+      "compute_refunded": 0,
+      "completion_proven": false,
+      "action_units": 0,
+      "event_units": 0,
+      "state": "COMMITTED",
+      "outcome": "STOPPED;no rerun"
+    }
+  },
+  "runtime": "NOT_RUN",
+  "note": "Schema instance conformance owned by contracts; this check reads actual declared writers and does not execute product transitions."
+}

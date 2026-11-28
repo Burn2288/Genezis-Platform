@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "adapter.custody.aead.seal.v1"
+            "adapter.custody.journal.project.v1"
           ]
         },
         "target_id": {

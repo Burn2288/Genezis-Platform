@@ -38,8 +38,10 @@
       "maxLength": 128
     },
     "notice_type": {
-      "type": "string",
-      "maxLength": 2048
+      "enum": [
+        "FLOOD",
+        "PROTECTION"
+      ]
     },
     "utc_date": {
       "type": "string",
@@ -51,6 +53,16 @@
       "maxLength": 128
     },
     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "last_accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "next_eligible_at": {
       "type": "string",
       "format": "date-time",
       "pattern": "Z$"
@@ -67,7 +79,9 @@
     "notice_type",
     "utc_date",
     "claimed_fact_id",
-    "expires_at"
+    "expires_at",
+    "last_accepted_at",
+    "next_eligible_at"
   ],
   "additionalProperties": false
 }

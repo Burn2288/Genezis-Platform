@@ -528,7 +528,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: PENDING at admission APPLYING after lease APPLIED same domain commit"
+              "description": "Computed inside trusted owner: CLAIMED at durable consumer lease admission;APPLIED only same atomic domain commit"
             },
             "applied_at": {
               "type": "object",

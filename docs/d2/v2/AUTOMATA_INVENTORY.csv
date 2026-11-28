@@ -20,6 +20,9 @@ community_membership,ENTITY,CommunityMembership,ACTIVE|LEFT|PENDING|REVOKED,ST-1
 community_preferences,ENTITY,CommunityPreferences,,ST-065,,owning module port; no client authority
 consumer_application,ENTITY,ConsumerApplication,APPLIED|CLAIMED,ST-140;ST-141,,owning module port; no client authority
 correction_job,ENTITY,CorrectionJob,COMPLETED|PENDING|RUNNING,ST-088;ST-089;ST-090,,owning module port; no client authority
+custody_intake,ENTITY,CustodyIntake,EXPIRED|PENDING_VALIDATION|REJECTED|RETRYABLE_VALIDATION|REVOKED|VERIFIED|VERIFYING,ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235,,owning module port; no client authority
+custody_nonce_counter,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+custody_receipt,ENTITY,CustodyReceipt,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-243;ST-244;ST-245;ST-246;ST-247,,owning module port; no client authority
 detector_cursor,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 detector_policy,ENTITY,DetectorPolicy,ACTIVE|RETIRED,ST-213;ST-214,,owning module port; no client authority
 effect_plan_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
@@ -55,6 +58,7 @@ moderation_fact,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progre
 moderation_restriction,ENTITY,ModerationRestriction,IN_FORCE|LIFTED,ST-022;ST-023,,owning module port; no client authority
 moderation_window,ENTITY,ModerationWindow,ACTIVE|OVERFLOW,ST-215;ST-216;ST-217;ST-221,,owning module port; no client authority
 mutation_receipt,ENTITY,MutationReceipt,COMMITTED,ST-181,,owning module port; no client authority
+newcomer_observation,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 notice_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 notification_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 onboarding_reminder,ENTITY,OnboardingReminder,ADMITTED|CANCELLED|EXPIRED|SCHEDULED,ST-199;ST-200;ST-201;ST-202,,owning module port; no client authority
@@ -70,7 +74,9 @@ privacy_store_ack,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/prog
 privacy_watermark,ENTITY,PrivacyWatermark,APPLIED|SEALED,ST-171;ST-172,,owning module port; no client authority
 profile,ENTITY,Profile,DELETED|DELETION_PENDING|PRIVATE|PUBLISHED,ST-030;ST-031;ST-032;ST-033;ST-034;ST-120,,owning module port; no client authority
 profile_deletion_job,ENTITY,ProfileDeletionJob,COMPLETED|PENDING|RUNNING,ST-091;ST-092;ST-093,,owning module port; no client authority
-protection_mode,ENTITY,ProtectionMode,ACTIVE|EXPIRED|STOPPED,ST-203;ST-204;ST-205;ST-222,,owning module port; no client authority
+protection_fact,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
+protection_mode,ENTITY,ProtectionMode,ACTIVE|EXPIRED|STOPPED,ST-203;ST-204;ST-205;ST-222;ST-248,,owning module port; no client authority
+protection_mode_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 provider_binding,ENTITY,ProviderBinding,REVOKED|VERIFIED,ST-149;ST-150,,owning module port; no client authority
 quota_counter,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 read_projection,ENTITY,ReadProjection,STALE,ST-096;ST-097,,owning module port; no client authority
@@ -81,6 +87,7 @@ resource,ENTITY,Resource,ACTIVE,ST-122,,owning module port; no client authority
 retention_policy,ENTITY,RetentionPolicy,ACTIVE|RETIRED,ST-179;ST-180,,owning module port; no client authority
 rule_evaluation,ENTITY,Evaluation,EVALUATING|PLANNED|READY|STOPPED,ST-040;ST-041;ST-042;ST-206,,owning module port; no client authority
 rule_version,ENTITY,RuleVersion,ACTIVE|DISABLED|DRAFT,ST-038;ST-039;ST-115;ST-116;ST-223,,owning module port; no client authority
+sealed_credential,ENTITY,SealedCredential,ACTIVE|EXPIRED|PENDING_VALIDATION|REVOKED|STAGED,ST-236;ST-237;ST-238;ST-239;ST-240;ST-241;ST-242,,owning module port; no client authority
 session,ENTITY,Session,ACTIVE|BOOTSTRAP|REVOKED,ST-007;ST-008;ST-111;ST-183;ST-220,,owning module port; no client authority
 step_up_proof,ENTITY,StepUpProof,ACTIVE|BOUND|EXPIRED|REVOKED,ST-028;ST-029;ST-098;ST-119,,owning module port; no client authority
 team_invitation,ENTITY,TeamInvitation,ACCEPTED|EXPIRED|INVITED|REVOKED,ST-194;ST-195;ST-196;ST-197,,owning module port; no client authority
@@ -92,9 +99,9 @@ window_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress c
 CR-01.project.create.v1,OPERATION,Tenant,,ST-109,,server auth/scope and exact child contract
 CR-01.project.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
 CR-01.project.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
-CR-01.binding.stage.v1,OPERATION,BotBinding,,ST-001,,server auth/scope and exact child contract
-CR-01.binding.activate.v1,OPERATION,BotBinding;CapabilityGrant;Session;Tenant,,ST-002;ST-218;ST-219;ST-220,,server auth/scope and exact child contract
-CR-01.binding.rotate.v1,OPERATION,BotBinding,,ST-003,,server auth/scope and exact child contract
+CR-01.binding.stage.v1,OPERATION,BotBinding;CustodyReceipt,,ST-001;ST-244,,server auth/scope and exact child contract
+CR-01.binding.activate.v1,OPERATION,BotBinding;CapabilityGrant;SealedCredential;Session;Tenant,,ST-002;ST-218;ST-219;ST-220;ST-238,,server auth/scope and exact child contract
+CR-01.binding.rotate.v1,OPERATION,BotBinding;CustodyReceipt;SealedCredential,,ST-003;ST-239;ST-240;ST-245,,server auth/scope and exact child contract
 CR-01.binding.transfer.v1,OPERATION,BotBinding,,ST-110,,server auth/scope and exact child contract
 CR-01.binding.disconnect.v1,OPERATION,BotBinding,,ST-006,,server auth/scope and exact child contract
 CR-01.binding.list.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
@@ -162,7 +169,7 @@ CR-16.handle.release.v1,OPERATION,HandleReservation,,ST-036,,server auth/scope a
 CR-17.registry.register.v1,OPERATION,RegistryGeneration,,ST-121,,server auth/scope and exact child contract
 CR-17.registry.dispatch.v1,OPERATION,NO_SEPARATE_MACHINE,,,routing procedure delegates exact registered child transition; no independent domain mutation,server auth/scope and exact child contract
 CR-18.rule.evaluate.v1,OPERATION,Evaluation,,ST-040,,server auth/scope and exact child contract
-CR-01.resource.update.v1,OPERATION,Resource,,ST-122,,server auth/scope and exact child contract
+CR-01.resource.update.v1,OPERATION,ProtectionMode;Resource,,ST-122;ST-203;ST-205,,server auth/scope and exact child contract
 CR-01.settings.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
 CR-01.settings.update.v1,OPERATION,TenantSettings,,ST-123,,server auth/scope and exact child contract
 CR-02.preferences.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
@@ -216,7 +223,5 @@ CR-01.initial_spaces.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: sco
 CR-06.migration.cancel.v1,OPERATION,Migration,,ST-136,,server auth/scope and exact child contract
 CR-06.migration.finish.v1,OPERATION,Migration,,ST-135,,server auth/scope and exact child contract
 CR-06.migration.read.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
-custody_intake,ENTITY,CustodyIntake,PENDING_VALIDATION|VERIFYING|VERIFIED|REJECTED|RETRYABLE_VALIDATION|EXPIRED|REVOKED,ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235,,custody owner port; exact fenced transaction
-sealed_credential,ENTITY,SealedCredential,PENDING_VALIDATION|STAGED|ACTIVE|REVOKED|EXPIRED,ST-236;ST-237;ST-238;ST-239;ST-240;ST-241;ST-242,,custody owner port; exact fenced transaction
-custody_receipt,ENTITY,CustodyReceipt,ISSUED|CONSUMED|EXPIRED|REVOKED,ST-243;ST-244;ST-245;ST-246;ST-247,,custody owner port; exact fenced transaction
-custody_nonce_counter,ENTITY,NONE_COMPONENT,NONE,ST-229;ST-236,local projection of external CUSTODY-LEDGER-1 reservation recorded in T0; no independent allocation or lifecycle,external KeyCustodian nonce/key/store-generation authority; local projection only
+CR-01.custody.intake.v1,OPERATION,CustodyIntake,,ST-229,,server auth/scope and exact child contract
+CR-01.custody.status.v1,OPERATION,NO_SEPARATE_MACHINE,,,read/predicate: scoped snapshot; no state/version mutation,server auth/scope and exact child contract
