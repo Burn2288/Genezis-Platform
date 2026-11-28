@@ -1,0 +1,118 @@
+# 03. Архитектура GENEZIS
+
+**Действующая архитектура D2 R1.** Rust modular monolith, CORE FIRST и десять логических модулей сохраняются. Целевой backend опирается на один PostgreSQL primary. Источник принятых по делегации решений и их области — [реестр решений](02_DECISIONS.md). Поля, полномочия и автоматы определяют [контракты](08_CONTRACTS.md), [данные](09_DATA.md), [доставка](10_DELIVERY_STATES.md), [Registry](11_TELEGRAM_REGISTRY.md) и [Auth/Privacy](12_AUTH_PRIVACY.md).
+
+## 1. Топология и состав
+
+Один Cargo workspace, один выпуск backend для Linux x86-64, одна authoritative транзакционная база. Composition root одного backend executable подключает HTTP, Telegram ingress, Registry и executor. Ingress принимает команды и устойчиво фиксирует вход, worker исполняет намерения, совместный профиль обслуживает обе роли. При разделении процессов на них распространяются общая схема БД, один release ID, один config contract и одинаковые границы авторизации и reconciliation. Отдельный broker и отдельные deployment для MOD-01…10 не входят в целевую топологию.
+
+Mini App — статический артефакт MOD-09, подключаемый после независимой приёмки Core. В браузер поступают разрешённые DTO и публичный frontend bundle. MOD-03 разрешает версионный BYOB secret reference внутри доверенного адаптера. Секреты custody и БД хранятся за отдельной границей разрешения. Browser bundle, диагностика и доменные handlers получают только пригодные для их области сведения.
+
+### 1.1. Контракт артефактов
+
+| Артефакт / владелец | Вход | Выход и следующий потребитель |
+| --- | --- | --- |
+| Исходная ревизия / release engineering | Допущенная будущая реализация target workspace, одинаковый Git commit/tree для Core, Mini App и схем; закреплённые toolchains и транзитивные locks | Clean checkout, проверенный на tracked changes и соответствие dependency/release policy. Этим checkout питаются обе сборки. |
+| Backend / Core release | Workspace `apps/core`, domain+adapter layers, transport contracts, versioned migrations и lockfile принятого toolchain | Linux x86-64 executable одной версии для ingress и worker, target Linux/container delivery, digest артефакта. Совместимость с schema revision объявляется в метаданных выпуска. |
+| Mini App / MOD-09 | `apps/mini-app`, закреплённый frontend toolchain/lockfile, статические ассеты и публичные контракты Core, locale catalog MOD-10 | Статический bundle с собственным digest. Его entry и immutable assets публикуются в одном выпуске; runtime принимает только совместимую пару API/bundle. Входы сборки полностью публичны. |
+| Миграции / MOD-06 + владелец БД | Упорядоченные SQL revisions из исходной ревизии, schema checksums, ожидаемая и целевая ревизии | Миграция ведёт журнал применённых ревизий и checksums. Процесс runtime проверяет совместимость и готовность схемы. Применение миграции — отдельное действие release, выполняемое уполномоченной ролью. |
+| Конфигурация и secret reference / эксплуатация | Версионированная схема и конкретный launch profile, типизированные deployment inputs, secret refs с границами доступа | Проверенная runtime config; значения refs доступны только заявленному потребителю. Подлинные назначения людей, домены, секреты, инфраструктура и подтверждённая смета заполняются на установленном deployment gate. |
+| Release manifest / release engineering | Commit/tree, toolchain и lock digests, backend/bundle digests, manifests migration checksums, config/schema compatibility | Неизменяемый набор происхождения и заявленной совместимости для synthetic boot, upgrade, readiness и rollback. Реальные digest вычисляются будущей сборкой из фактических байтов. |
+
+Каноническое описание команд, названий файлов, lock generation/check, frontend serving, precedence конфигурации, resolver, мигратора, HTTP health/readiness и exit semantics ведёт [эксплуатационный пакет](14_OPERATIONS.md). Архитектурная проверка D2-A09 проходит по цепочке: clean checkout → проверка идентичности build inputs → два артефакта и release manifest → synthetic config с изолированным хранилищем и запрещённым live egress → мигратор → startup и readiness → upgrade и rollback на совместимый выпуск. Каждое пересечение границы передаёт release ID/schema revision, а на ошибке совместимости affected admission остаётся закрытым. Успешный старт, измерения и rollback требуют будущего запуска.
+
+## 2. Владелец записей, операций и границ
+
+| Историческая граница | Логическая Rust-граница | Авторитетные записи и действия | Разрешённые входы и выходы |
+| --- | --- | --- | --- |
+| MOD-01 Tenant Core | tenant_core | Tenant, Community, TelegramResource, политика допустимости привязки бота к tenant и права конфигурации проекта. Управляет register/bind/rotate/disconnect/transfer и effective entitlements/quotas tenant в принятой области. | Публикует TenantScope и EntitlementSnapshot. Запрашивает у MOD-03 evidence о bot/resource, BindingSnapshot и staged credential reference через coordinator. |
+| MOD-02 Identity/Auth | identity_auth | InternalIdentity, ProviderBinding, TenantSubjectBinding, Profile, HandleReservation, Session, Challenge, StepUpProof, scoped Grant на действия команды, Approval, OP/JIT, security/revocation epoch. Участвует в replay и удалении собственных записей. | Trusted session verification, ScopedSubject, current PDP, proof-consume и JIT ports. Принимает проверенные наблюдения MOD-03 через Core. Выдаёт минимальный профиль только для разрешённой аудитории. |
+| MOD-03 Telegram adapter и custody | telegram_adapter | Проверка Telegram ingress/session evidence и текущих прав, TelegramMembershipObservation, дедуп-идентификаторы транспорта, BotBinding, его lifecycle, исключительная активная привязка, binding/credential epochs, staged secret refs и связь refs с binding epoch. Внешний Telegram send и разбор reply. | Принимает inbound Telegram и передаёт нормализованное наблюдение durable inbox MOD-06. Принимает только scoped, fenced, single-attempt dispatch permit от MOD-06. Никогда не принимает клиентскую команду как приказ Telegram. |
+| MOD-04 Community Management и tickets | community_management | OnboardingPolicy/version, OnboardingSubmission, CommunityMembership, наблюдаемая атрибуция, server campaign и self-report как отдельные записи, AccessRequest, AccessGrant, SupportTicket, сообщения и appointments. Настройка локали сообщества и scoped пользовательские предпочтения хранятся с владельцем соответствующего aggregate. | Обрабатывает формы, права участия, рассмотрение, обращения и апелляции. Через проверенный port получает ресурс, external observation и scoped entitlement. Передаёт доменные события и разрешённые intent в MOD-06. |
+| MOD-05 Rule Engine | rule_engine | RuleSpec/version, публикация и kill switch, ModerationCase и ModerationRestriction по самостоятельным причинам. Дескрипторы из фиксированного набора predicates и actions. | Оценивает проверенное scoped событие и bounded causal context. Владеет измерением bounded signal anti-flood и scoped состоянием окна согласно RuleSpec и DDL. Возвращает complete plan. Применение плана проходит Registry, бюджет и эффекты MOD-06. Preview использует ту же семантику и не меняет durable state. |
+| MOD-06 Event Processing | event_processing | Durable inbox/outbox, Offset/Dedup, причинная квота исполнения, Operation, OperationAttempt, Lease/Fence, correlation и результат. Владеет доставкой и retry/reconciliation. | Принимает typed event/intent от владельцев. Владеет активным Registry, execution UnitOfWork и effect gate. Вызывает только закрытые порты внешних адаптеров. Подтверждённые наблюдения возвращает модулю-владельцу для изменения domain state. |
+| MOD-07 Redacted Audit | redacted_audit | Append-only AuditEvent с redacted decision/effect references, DiagnosticProjection, checkpoints. | Запись минимального обязательного аудита в той же транзакции. Scoped read после PDP, с JIT при применимости. Projection rebuild из разрешённых событий и актуальных privacy guards. |
+| MOD-08 API DTO | api_contracts | Версионированные схемы, Command Registry descriptor/transport binding, validated selector, typed errors. Transport admission принимает команды. Активный Registry и выполнение принадлежат MOD-06. | Нормализует вход, строит server context через MOD-01/02/03, выполняет admission и вызывает handler, которому Registry выдаёт только заявленные порты. HTTP/Telegram route один и тот же policy entry. |
+| MOD-09 UI | mini_app | View state сессии интерфейса, locale selection и временный draft в разрешённых пределах. | Читает Core DTO. Мутации только через MOD-08. Скрытие кнопки и cached read остаются удобством UI. |
+| MOD-10 locale | locale | Версии каталога RU/EN, ключи ошибок, тексты уведомлений и deterministic fallback. | Чистый read port для MOD-08/09, template resolver для разрешённых уведомлений. Утверждённый пользовательский текст остаётся в владеющем aggregate. |
+
+`AccessGrant` MOD-04 относится к участию и пространствам. Grant MOD-02 относится к внутреннему scoped действию. Telegram administrator — отдельное наблюдение MOD-03. Три записи не предоставляют права друг друга. Предметный модуль формирует ограниченный event или intent, однако состояние попытки, отправки и её результата принадлежит MOD-06.
+
+## 3. Допустимые зависимости и порты
+
+```mermaid
+flowchart LR
+UI["MOD-09 Mini App"] --> HTTP["MOD-08 Registry and admission"]
+TG["Telegram"] --> AD["MOD-03 Telegram adapter"]
+AD --> E["MOD-06 inbox / effects"]
+E --> HTTP
+HTTP --> T["MOD-01 Tenant"]
+HTTP --> I["MOD-02 Identity and Auth"]
+HTTP --> C["MOD-04 Community"]
+HTTP --> R["MOD-05 Rule Engine"]
+HTTP --> A["MOD-07 Redacted Audit"]
+HTTP --> L["MOD-10 locale"]
+E -->|effect permit| AD
+AD -->|credential resolved inside adapter| TG
+```
+
+Стрелки показывают runtime-вызовы. Rust-зависимости направлены к contract types и небольшим trait/API портам. Composition root связывает реализации. Цикл доставки MOD-03 → MOD-06 → MOD-08 → MOD-03 проходит проверку контекста и durable event; между пакетами реализаций compile-time cycle не допускается.
+
+| Порт | Реализатор и потребитель | Семантика |
+| --- | --- | --- |
+| ResolveScope | MOD-01 → MOD-08/MOD-06 | Проверяет selectors в контексте сессии, выдаёт TenantScope и привязки с версиями. External identifiers используются внутри MOD-03 и routing. |
+| VerifyActor, CheckPermit, ConsumeProof | MOD-02 → MOD-08/MOD-06 | Возвращает server-minted principal и scoped grant с версиями. ConsumeProof доступен только UnitOfWork и связывает proof с одной мутацией. |
+| VerifyProviderEvidence, CheckTelegramRights | MOD-03 → admission/egress | Выдаёт bounded по scope снимок фактических доказательств с provenance и временем. Недостаточные доказательства приводят к запрету защищённой операции или сверке возможного эффекта. |
+| ScopedRepository | Владелец aggregate → свой handler и доверенный transaction coordinator | Scope, ключ aggregate и expected version явны. Другие modules получают minimal queries или typed command, без общего repository/SQL handle. |
+| EnqueueIntent, AcceptEvent, GetOperation | MOD-06 → admitted handlers и scoped queries | Запись intent/event в UnitOfWork. Validate kind, producer, version, root, target scope и operation link. Чтение Operation проходит текущую видимость. |
+| RecordRequiredAudit, ReadDiagnostic | MOD-07 → UnitOfWork и scoped query | Запись redacted audit в integrity path. Диагностика выдаётся по capability и, где требуется, JIT конкретного кейса. |
+| DispatchTelegram | MOD-03 → private executor MOD-06 | Scoped one-attempt permit с operation ID, attempt ID, lease fence, binding epoch и текущей разрешённой целью. AD выбирает credential внутри port. |
+| RenderLocale | MOD-10 → MOD-08/09 и исполнитель уведомлений | Локализация versioned key для RU/EN. Коды контрактов и смысл действия стабильны при смене языка. |
+
+Feature handlers не получают transport client, runtime secrets, необработанный ingress, общий transaction connection или право выдавать capability. Разрешение на SQL-операцию обеспечивается закрытым storage implementation и статически заданными портами. Защита tenant-owned записей включает composite tenant FK/unique constraints и проверяемые storage queries с обязательным tenant predicate. Браузерные селекторы не участвуют в выборе tenant вне повторной проверки ResolveScope. OP identity и JIT не наследуют полномочия tenant.
+
+## 4. Транзакционные границы
+
+У каждой команды один business owner. Координатор передаёт указанным владельцам scoped доступ к одной SQL-транзакции по объявленному atomic set. Каждый владелец пишет только свои таблицы и получает typed input. Ни один такой set не удерживается во время сетевого вызова.
+
+| Atomic set | Участвующие владельцы | Единый результат commit |
+| --- | --- | --- |
+| Приём мутации | MOD-08 admission → business owner + MOD-02 proof + MOD-06 dedup/outbox + MOD-07 audit | Проверенные authoritative epoch и expected version; reservation ключа идемпотентности; одноразовая связь proof с Operation или доменной мутацией; записи владельца; event/intent/Operation при необходимости; обязательный аудит. Ошибка откатывает набор целиком. |
+| Изменение команды, owner, bot binding | MOD-01/MOD-02/MOD-03 + MOD-06/07 | Уникальность актуальной привязки, смена owner/binding/authorization epoch, отзыв старой области, событие и аудит. Создание staged credential и проверка Telegram происходят отдельно. Активируется только уже проверенная версия. Неиспользованный staged ref подлежит очистке. |
+| Onboarding и запрос доступа | MOD-04 + MOD-06/07 | Submission хранит версии правил и формы. Решение заявки проверяет одну ожидаемую версию, создаёт/меняет scoped grant и фиксирует намерение сверить внешнее участие при необходимости. |
+| Публикация/запуск правила | MOD-05 + MOD-06/07 | Публикация создаёт одну неизменяемую версию и переключает active pointer. Успешная runtime evaluation сохраняет полный план и атомарно резервирует общую causal quota. Незавершённая evaluation durable intent не выдаёт. |
+| Profile/Handle claim, release, delete | MOD-02 + MOD-06/07 | Authoritative unique claim или release, версия Profile, generation reservation и immediate withdrawal marker. Очистка проекций выполняется после commit и проверяет generation и актуальность запрета. |
+| Приём Telegram наблюдения | MOD-03 + MOD-06 | Дедуп транспорта, scope/binding epoch и минимальный payload/pointer commit до подтверждения доставки. Нормализация, classification и application используют durable processing offset. Устаревшие epochs не открывают новый scoped эффект. |
+| Подготовка попытки и закрытие | MOD-06 + MOD-07, текущие authoritative reads владельцев | Уникальная попытка с fence/epoch и audit подготовлена durable до I/O. Позднее подтверждение либо новый observation сохраняются отдельной транзакцией. Устаревший fence не меняет текущую Operation. |
+
+Конкуренцию регулируют unique keys и CAS по ожидаемой версии, блокировка рядов для cross-record инвариантов и quota counter. Порядок блокировок внутри атомарного набора фиксируется storage pack по scope, владельцу и ID. Transaction retry допустим до отправки при повторной валидации. Один semantic idempotency key связывается с одним payload и исходным результатом. Повтор возвращает только актуально разрешённую видимость результата, после отзыва scope — общий отказ. Доменный apply публикует версию aggregate, consumer дедуплицирует событие по producer/event ID; пропуски версий приводят к retry/rebuild по принадлежащей происхождению проекции.
+
+## 5. Жизненный цикл эффекта и восстановление
+
+1. Registry собирает доверенные descriptors до приёма запросов, отклоняет конфликт и оставляет неизвестные операции за пределами dispatch. Диспетчер проверяет размер, версию и схему, восстанавливает trusted scope, проверяет capability, assurance/approval/JIT, идемпотентность и ожидаемую версию.
+2. Business owner фиксирует локальный факт или меняет локальное решение и ставит Operation с намерением внешнего эффекта. UI отдельно получает локальный исход и внешний статус.
+3. Worker берёт lease с возрастающим fence. Перед выдачей dispatch permit сверяются scope, право на действие, binding/session/policy epochs, proof, версия RuleSpec и kill switch, действующие ограничения, права бота, TTL и пригодность стейта для повтора. При отзыве до выдачи permit прекращается неотправленная попытка. Возможная прежняя отправка остаётся UNKNOWN. Если gate нельзя подтвердить, новый внешний вызов не начинается.
+4. Только MOD-03 выполняет Telegram I/O. Durably записанная подготовка и результат не делают отправку частью SQL-транзакции. Между последней проверкой и внешним принятием возможна гонка отзыва. Локальный fence останавливает новые попытки и запись устаревшего результата, но не отзывает уже отправленный Telegram запрос. В этой границе применяется сверка и при необходимости отдельное безопасное компенсирующее решение.
+5. При однозначном ответе сохраняются outcome и источник. Если транспорт, процесс или хранилище теряют подтверждение после потенциальной отправки, следующая обработка переводит результат в UNKNOWN и пытается сверить внешнее состояние по документированному наблюдению. Неидемпотентное действие с неподтверждённым исходом не исполняется вслепую. Для просроченного lease с возможной отправкой повышение fence даёт право на сверку, а не на повторную отправку.
+6. При восстановлении из backup ingress и dispatch стартуют закрытыми. Сначала применяются актуальные watermarks удаления/отзыва, затем сверяются active binding epochs, owned scopes, checkpoint журнала и незавершённые попытки. Проекции строятся заново с проверкой видимости и поколения. До разрешения расхождений чувствительные операции остаются остановленными. Исторический replay воспроизводит факты в проекцию, но не создаёт внешние эффекты либо право доступа сам по себе.
+
+Обязательная диагностика содержит correlation, owner/module, действие и класс результата. Credentials, raw initData, ответы анкеты, содержание тикета и данные скрытого профиля не попадают в общую диагностику. Tickets и JIT связывают разрешённые ссылки на redacted evidence с конкретным кейсом.
+
+## 6. Маршрутизация контрактов
+
+Источник точного operation ID, admission owner и descriptor — [COMMAND_CATALOG](COMMAND_CATALOG.json). Источник физического writer и ключей — [DATA_DICTIONARY](DATA_DICTIONARY.csv), а разрешённых sync/transaction интерфейсов — [INTERNAL_PROTOCOLS](INTERNAL_PROTOCOLS.json). Семейства CR задают навигацию; для каждого вызова проверяется конкретный дочерний контракт. В одном вызове могут участвовать admission owner, отдельный writer агрегата и координатор доставки. Каждый сохраняет собственную ответственность.
+
+| Контуры | Владелец допуска и authoritative writer |
+| --- | --- |
+| CR-01 проект, ресурсы и привязка | MOD-01 управляет проектом и отвечает за допуск binding mutations. MOD-03 единственный writer BotBinding, эксклюзивности, lifecycle и epochs. Чтение binding — MOD-03. TX-01 связывает CAS, epochs, audit, idempotency и outbox в одном SQL commit. |
+| CR-02, CR-12, CR-14…16 identity, команда и auth | MOD-02. Transfer/accept owner относится к MOD-01. MOD-03 даёт verification evidence для Telegram audience. |
+| CR-03…08, CR-11, CR-13 Community, onboarding, access, support | MOD-04. MOD-03 поставляет разрешённые внешние наблюдения. MOD-07 владеет redacted diagnostic projection обращения. |
+| CR-09, CR-18 RuleSpec и bounded evaluation | MOD-05. MOD-06 владеет durable causal quota и доставкой принятых intents. |
+| CR-10 операция и диагностика | MOD-06 владеет Operation и попыткой, координирует diagnostics read через MOD-07. Operation list принадлежит MOD-07 как проекция. |
+| CR-17 Registry | MOD-06 владеет регистрацией, активным manifest и execution UnitOfWork. MOD-08 владеет форматом/валидацией descriptors и transport mapping. MOD-02 выполняет общую авторизацию. |
+
+## 7. Эксплуатационная граница
+
+Принятая ревизия задаёт ежедневную зашифрованную копию в 00:00 UTC и хранение 30 суток. RPO ≤24 ч по последней пригодной копии. Поддержка работает понедельник–пятница 07:00–15:00 UTC, интервал включает начало и исключает конец. RTO ≤4 рабочих часов этого окна измеряется до завершения reconciliation по принятому runbook. Готовность зависит от проверенного восстановления и применения текущих privacy/revocation watermarks. Типизированные deployment inputs и полная семантика инцидента закреплены в [эксплуатационном пакете](14_OPERATIONS.md).
+
+Происхождение границ MOD-01…10, принятый CORE FIRST и основание R1 сохраняются в [D1 v2 Core](../../d1/v2/08_CORE_AND_API_CONTRACTS.md) и [аудите D2 R1](../../auditor/D2-REVIEW-2026-11-28-R1/AUDIT_REPORT.md). Стратегия и границы использования исторического кода закреплены в [ADR Core](decisions/CORE-STRATEGY.md).
