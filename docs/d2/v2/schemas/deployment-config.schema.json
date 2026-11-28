@@ -33,7 +33,7 @@
     },
     "database_ref": {
       "type": "string",
-      "pattern": "^file:///[A-Za-z0-9_-]{1,128}$"
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
     },
     "secrets_root": {
       "type": "string",
@@ -144,11 +144,36 @@
     },
     "tls_certificate_ref": {
       "type": "string",
-      "pattern": "^file:///[A-Za-z0-9_-]{1,128}$"
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
     },
     "tls_key_ref": {
       "type": "string",
-      "pattern": "^file:///[A-Za-z0-9_-]{1,128}$"
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "allowed_browser_origins": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://[^/?#@]+$"
+      }
+    },
+    "webauthn_rp_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[A-Za-z0-9.-]+$"
+    },
+    "trusted_issuer_registry_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
+    },
+    "trusted_reviewer_registry_ref": {
+      "type": "string",
+      "pattern": "^file:///[A-Za-z0-9_-]{1,128}\\?version=[1-9][0-9]*$"
     }
   },
   "required": [
@@ -161,7 +186,11 @@
     "secrets_root",
     "public_origin",
     "assets_dir",
-    "migration_dir"
+    "migration_dir",
+    "allowed_browser_origins",
+    "webauthn_rp_id",
+    "trusted_issuer_registry_ref",
+    "trusted_reviewer_registry_ref"
   ],
   "allOf": [
     {
@@ -182,6 +211,11 @@
         "properties": {
           "public_origin": {
             "pattern": "^https://[^/?#@]+$"
+          },
+          "allowed_browser_origins": {
+            "items": {
+              "pattern": "^https://[^/?#@]+$"
+            }
           }
         }
       },
