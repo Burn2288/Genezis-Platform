@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "$defs": {
+    "OpaqueId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "Version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "Page": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ScopeSelector": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "tenant_id"
+      ],
+      "additionalProperties": false
+    },
+    "Intent": {
+      "type": "object",
+      "properties": {
+        "proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approval_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 2
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "additionalProperties": false
+    },
+    "ProfileFields": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "SourceAnswer": {
+      "type": "object",
+      "properties": {
+        "choice_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "other_text": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "choice_id"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "INVALID_CONTEXT",
+            "NOT_FOUND",
+            "FORBIDDEN",
+            "VERSION_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "INVALID_STATE",
+            "EXPIRED",
+            "RATE_LIMITED",
+            "TEMPORARILY_UNAVAILABLE",
+            "STEP_UP_REQUIRED",
+            "STEP_UP_EXPIRED",
+            "APPROVAL_REQUIRED",
+            "JIT_REQUIRED",
+            "HANDLE_UNAVAILABLE",
+            "UNSUPPORTED_COMMAND_VERSION",
+            "UNKNOWN_COMMAND",
+            "REGISTRY_CONFLICT",
+            "RULE_INVALID",
+            "BUDGET_EXCEEDED",
+            "RULE_RECURSION_BLOCKED",
+            "RULE_DISABLED",
+            "ENTITLEMENT_LIMIT"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "field_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "REQUIRED",
+                  "TYPE",
+                  "RANGE",
+                  "FORMAT",
+                  "UNKNOWN_FIELD"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

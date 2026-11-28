@@ -1,0 +1,144 @@
+# 08 · Контракты и общие типы
+
+Канонические DTO находятся в schemas/ и COMMAND_CATALOG.json. JSON Schema 2020-12 определяет структуры, каталог — authority, транзакции, состояния, эффекты и примеры каждой операции. CR-01…CR-18 остаются семействами D1. Child ID содержит неизменный смысл и версию. Изменение несовместимого поля требует нового vN. Неизвестные поля отклоняются.
+
+## Общий протокол
+
+Каждый child contract использует POST /v1/contracts/{id}, application/json. Query остаётся безопасным чтением несмотря на POST. Session cookie HttpOnly/Secure, мутация требует CSRF header. Scope/client IDs только селекторы. Сервер заново определяет actor, tenant/resource, bot audience, current capabilities, epochs, assurance/approval/JIT. Отсутствующий и скрытый объект дают одинаковый NOT_FOUND. HTTP mapping: 400 INVALID_REQUEST/INVALID_CONTEXT, 401 UNAUTHENTICATED, 403 FORBIDDEN/assurance denial, 404 NOT_FOUND, 409 version/idempotency/state/claim conflict, 429 RATE_LIMITED, 503 unavailable; успешный локальный результат 200, принятая внешняя операция 202. Ошибка никогда не содержит raw initData/token/личный ответ.
+
+Opaque IDs — непустые строки ≤128, version — positive integer, timestamps — RFC3339 UTC Z. Null разрешён только явным type null. Все остальные поля required согласно schema, defaults перечислены отдельно. Непереданный optional не равен null. Параметры page/retention/нормализации — конкретный PROPOSED candidate для синхронизации, не решение владельца.
+
+Idempotency применяется до CAS повторной попытки после auth: тот же ключ и semantic payload возвращает текущее разрешённое состояние исходной мутации; другой payload IDEMPOTENCY_CONFLICT. При потере ответа до/после commit клиент повторяет тот же ключ. До получения Operation ID показывает проверку сохранения решения. Новый proof не прикрепляется автоматически к старому намерению после expiry.
+
+Creation expected_version=1 означает ожидание отсутствия записи; для existing — текущая версия. Это wire convention кандидата. Повтор после отзыва права не выдаёт прежний скрытый payload. Privacy/reissue watermark исключает stale ownership даже при найденном ключе.
+
+## Индекс внешних операций
+
+| Child ID | Вид | Capability | Транзакция и результат |
+| --- | --- | --- | --- |
+| CR-01.project.create.v1 | mutation | project.create | Tenant + owner capability + audit + idempotency |
+| CR-01.project.read.v1 | query | project.read | read snapshot |
+| CR-01.project.list.v1 | query | project.list | read snapshot |
+| CR-01.binding.stage.v1 | mutation | binding.manage | Binding CAS + epoch + audit + outbox + idempotency |
+| CR-01.binding.activate.v1 | mutation | binding.manage | Binding CAS + epoch + audit + outbox + idempotency |
+| CR-01.binding.rotate.v1 | mutation | binding.manage | Binding CAS + epoch + audit + outbox + idempotency |
+| CR-01.binding.transfer.v1 | mutation | binding.manage | Binding CAS + epoch + audit + outbox + idempotency |
+| CR-01.binding.disconnect.v1 | mutation | binding.manage | Binding CAS + epoch + audit + outbox + idempotency |
+| CR-01.binding.list.v1 | query | binding.read | read snapshot |
+| CR-02.session.establish.v1 | mutation | session.establish | Session + provider proof + audit + idempotency |
+| CR-02.session.refresh.v1 | mutation | session.self | Session epoch + audit + idempotency |
+| CR-02.session.revoke.v1 | mutation | session.self | Session epoch + audit + idempotency |
+| CR-02.session.read.v1 | query | session.self | read authoritative session |
+| CR-03.home.read.v1 | query | home.read | consistent read model |
+| CR-03.spaces.list.v1 | query | space.list | read snapshot |
+| CR-04.onboarding.start.v1 | mutation | onboarding.self | Submission + membership episode + audit + idempotency |
+| CR-04.onboarding.resume.v1 | mutation | onboarding.self | Submission + membership episode + audit + idempotency |
+| CR-04.form.read.v1 | query | submission.self | read frozen version |
+| CR-04.form.publish.v1 | mutation | form.publish | Immutable form version + audit + idempotency |
+| CR-05.source.submit.v1 | mutation | submission.self | Submission CAS + self-report + audit + idempotency |
+| CR-05.source.read.v1 | query | source.answer.read | read authorized record |
+| CR-05.analytics.read.v1 | query | source.aggregate.read | read projection |
+| CR-06.access.request.v1 | mutation | access.self | AccessRequest CAS + audit + idempotency |
+| CR-06.access.cancel.v1 | mutation | access.self | AccessRequest CAS + audit + idempotency |
+| CR-06.access.list.v1 | query | access.read | read snapshot |
+| CR-07.request.decide.v1 | mutation | request.decide | Request CAS + grant + audit + outbox + idempotency |
+| CR-07.request.override.v1 | mutation | request.override | Request CAS + grant + audit + outbox + idempotency |
+| CR-08.grant.grant.v1 | mutation | access.manage | Grant CAS + version watermark + audit + outbox + idempotency |
+| CR-08.grant.revoke.v1 | mutation | access.manage | Grant CAS + version watermark + audit + outbox + idempotency |
+| CR-08.grant.expire.v1 | mutation | access.manage | Grant CAS + version watermark + audit + outbox + idempotency |
+| CR-09.rule.draft.save.v1 | mutation | rule.draft.save | Rule version CAS + audit + idempotency |
+| CR-09.rule.preview.v1 | query | rule.preview | Preview read only |
+| CR-09.rule.publish.v1 | mutation | rule.publish | Rule version CAS + audit + idempotency |
+| CR-09.rule.rollback.v1 | mutation | rule.rollback | Rule version CAS + audit + idempotency |
+| CR-09.rule.disable.v1 | mutation | rule.disable | Rule version CAS + audit + idempotency |
+| CR-09.rule.list.v1 | query | rule.read | read snapshot |
+| CR-10.operation.read.v1 | query | operation.self | read current outcome |
+| CR-10.operation.cancel.v1 | mutation | operation.manage | Operation CAS + audit + reconciliation intent + idempotency |
+| CR-10.operation.reconcile.v1 | mutation | operation.manage | Operation CAS + audit + reconciliation intent + idempotency |
+| CR-11.ticket.create.v1 | mutation | ticket.self | Ticket CAS + message/assignment + audit + idempotency |
+| CR-11.ticket.assign.v1 | mutation | ticket.assign | Ticket CAS + message/assignment + audit + idempotency |
+| CR-11.ticket.reply.v1 | mutation | ticket.reply | Ticket CAS + message/assignment + audit + idempotency |
+| CR-11.ticket.close.v1 | mutation | ticket.close | Ticket CAS + message/assignment + audit + idempotency |
+| CR-11.ticket.reopen.v1 | mutation | ticket.reopen | Ticket CAS + message/assignment + audit + idempotency |
+| CR-11.ticket.read.v1 | query | ticket.read | read snapshot |
+| CR-11.ticket.list.v1 | query | ticket.read | read snapshot |
+| CR-12.capability.invite.v1 | mutation | capability.delegate | Capability grant/invitation CAS + revocation graph + audit + idempotency |
+| CR-12.capability.accept.v1 | mutation | invitation.accept | Capability grant/invitation CAS + revocation graph + audit + idempotency |
+| CR-12.capability.revoke.v1 | mutation | capability.delegate | Capability grant/invitation CAS + revocation graph + audit + idempotency |
+| CR-12.team.list.v1 | query | team.read | read snapshot |
+| CR-13.submission.correct.v1 | mutation | submission.self_or_privacy_agent | Submission CAS + privacy watermark + invalidation jobs + audit + idempotency |
+| CR-13.submission.delete.v1 | mutation | submission.self_or_privacy_agent | Submission CAS + privacy watermark + invalidation jobs + audit + idempotency |
+| CR-13.export.request.v1 | mutation | data.export | Export request + audit + outbox + idempotency |
+| CR-13.export.read.v1 | query | data.export | read current capability |
+| CR-14.assurance.evaluate.v1 | mutation | assurance.self | Challenge/proof/approval/JIT CAS + audit + idempotency |
+| CR-14.assurance.establish.v1 | mutation | assurance.self | Challenge/proof/approval/JIT CAS + audit + idempotency |
+| CR-14.assurance.approve.v1 | mutation | assurance.self | Challenge/proof/approval/JIT CAS + audit + idempotency |
+| CR-14.assurance.revoke.v1 | mutation | assurance.self | Challenge/proof/approval/JIT CAS + audit + idempotency |
+| CR-14.assurance.jit.request.v1 | mutation | operator.jit | Challenge/proof/approval/JIT CAS + audit + idempotency |
+| CR-14.assurance.jit.close.v1 | mutation | operator.jit | Challenge/proof/approval/JIT CAS + audit + idempotency |
+| CR-15.profile.create.v1 | mutation | profile.self | Profile CAS + projection watermark + audit + idempotency |
+| CR-15.profile.read.v1 | query | profile.self | read own profile |
+| CR-15.profile.update.v1 | mutation | profile.self | Profile CAS + projection watermark + audit + idempotency |
+| CR-15.profile.publish.v1 | mutation | profile.self | Profile CAS + projection watermark + audit + idempotency |
+| CR-15.profile.unpublish.v1 | mutation | profile.self | Profile CAS + projection watermark + audit + idempotency |
+| CR-15.profile.delete.v1 | mutation | profile.self | Profile CAS + projection watermark + audit + idempotency |
+| CR-15.profile.lookup.v1 | query | profile.visible | visibility-authorized read |
+| CR-16.handle.availability.v1 | query | handle.self | bounded read |
+| CR-16.handle.claim.v1 | mutation | handle.self | Authoritative normalized handle unique CAS + profile pointer + audit + idempotency |
+| CR-16.handle.release.v1 | mutation | handle.self | Authoritative normalized handle unique CAS + profile pointer + audit + idempotency |
+| CR-17.registry.register.v1 | mutation | system.registry.configure | Atomic registry generation publish + audit |
+| CR-17.registry.dispatch.v1 | mutation | system.registry.dispatch | Target command own transaction |
+| CR-18.rule.evaluate.v1 | mutation | system.rule.evaluate | Execute: evaluation + root quota reservation + plan/outbox atomically. Preview: no durable quota/effect |
+| CR-01.resource.update.v1 | mutation | resource.configure | Resource CAS + policy version + audit + idempotency |
+| CR-01.settings.read.v1 | query | settings.read | read snapshot |
+| CR-01.settings.update.v1 | mutation | settings.configure | Settings CAS + audit + idempotency |
+| CR-02.preferences.read.v1 | query | preferences.self | read snapshot |
+| CR-02.preferences.update.v1 | mutation | preferences.self | Preference CAS + audit + idempotency |
+| CR-03.entitlements.read.v1 | query | entitlements.read | read committed quota snapshot |
+| CR-04.form.draft.save.v1 | mutation | form.draft | Draft CAS + audit + idempotency |
+| CR-04.form.preview.v1 | query | form.preview | read draft version |
+| CR-04.onboarding.draft.save.v1 | mutation | submission.self | Submission draft CAS + audit + idempotency |
+| CR-06.migration.plan.v1 | mutation | migration.manage | Migration plan + audit + idempotency |
+| CR-06.migration.start.v1 | mutation | migration.manage | Migration CAS + bounded jobs + audit + idempotency |
+| CR-06.migration.pause.v1 | mutation | migration.manage | Migration CAS + bounded jobs + audit + idempotency |
+| CR-06.migration.resume.v1 | mutation | migration.manage | Migration CAS + bounded jobs + audit + idempotency |
+| CR-08.restriction.apply.v1 | mutation | moderation.restrict | Restriction CAS + effective union + audit + outbox + idempotency |
+| CR-08.restriction.lift.v1 | mutation | moderation.restrict | Restriction CAS + effective union + audit + outbox + idempotency |
+| CR-10.diagnostics.read.v1 | query | diagnostics.read | authorized projection |
+| CR-14.assurance.factor.enroll.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
+| CR-14.assurance.factor.revoke.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
+| CR-14.assurance.recovery.start.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
+| CR-14.assurance.browser.start.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
+| CR-14.assurance.browser.complete.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
+
+## Registry и внутренний путь
+
+CR-17.registration принимает доверенный module descriptor из deployment configuration. Descriptor содержит module ID/version, child key/version, request/result/error schema URI, selector resolver, capability/assurance policy ID, allowed port IDs и handler ref. Конфликт key/version отвергает весь generation. Handler(ctx, validated DTO, scoped ports) → DomainCommitPlan либо typed error. Контекст неизменяемый server-derived; порты проверяют scope и capability, лишённые raw DB/secret/external-send полномочий. Только UnitOfWork owner агрегата принимает commit plan. Effect dispatcher независимо повторяет actor/policy/epoch/proof/approval/JIT и права бота.
+
+Пример расширения REG-01: synthetic module MOD-DEMO declares CR-demo.echo.v1, read-only port tenant.settings.read и capability demo.read. Включение descriptor добавляет обработчик без изменения dispatcher; запрос чужого tenant отвергает resolver до handler; попытка внешней отправки отсутствует в port interface. Конфликт регистрации оставляет старый generation активным. Полные descriptor/port lifecycle определены ниже в этом разделе.
+
+## Транзакционные и privacy границы
+
+CR-14 связывает challenge/proof с intent hash и одной доменной мутацией/Operation в той же admission transaction. Approval независим, точно связан с action/target/version/epoch. OP требует отдельную identity и case-bound JIT. Недоступный обязательный audit или фактор закрывает действие. CR-15 profile private default; delete немедленно закрывает public visibility и затем чистит проекции/освобождает handle. CR-16 authoritative unique normalized key; release/reissue новое поколение и cooldown/review. Bare availability не даёт владельца. CR-09/18 preview/runtime имеют одну bounded grammar, но preview не создаёт outbox/durable quota.
+
+## Поля источников и приёмки
+
+Основа — принятый D1 v2 cff2e1bce49084af8aed615217e292dd752ca9ed, CR-01…18, U-01…U-11, AUTH-01/HANDLE-01/REG-01/RULE-BOUND-01, A-01…A-60. Registry extension соответствует A-58; evaluator A-59; proof expiry A-55/A-60; Profile/Handle A-33/A-56/A-57. Реализационные уровни FUNCTIONAL_TEST/STANDARD/HIGH_PRODUCTION определяет Stream 5, все текущие runtime-критерии NOT_RUN.
+
+Внешние пользовательские действия и системные операции перечислены в каталоге. Кандидат не включает billing activation, AI inference или скрытый userbot. Экспорт — защищённый receipt, custody — отдельная закрытая boundary с receipt, raw secret не проходит общий catalog. Синтетические примеры документационные, служба и handlers не реализованы.
+
+## Bootstrap и параметры
+
+CR-02.session.establish.v1 допускает отсутствие cookie только для нового browser-bound launch challenge. Same-origin pre-session cookie и CSRF nonce создаются публичным bootstrap, nonce связывается с Telegram signed context и consume-once challenge. После валидации audience сервер ротирует pre-session в scoped session; исходный токен не логируется. Existing mutations используют обычные session/CSRF gates. Initial-owner независимый bootstrap остаётся отдельным OPEN решением, staged bot сам не удостоверяет своего инициатора.
+
+Локальные таблицы имеют типизированные схемы *.entity.schema.json, согласованные с DATA_DICTIONARY.csv. Registry descriptor и module-port schemas задают закрытые интерфейсы. Событийная схема канонична inline в EVENT_CATALOG.json и не копируется в schemas. rules.schema.json принадлежит потоку 4, это явная интеграционная зависимость.
+
+Кандидат параметров общих DTO: лимит страницы 100/default25, cursor lifetime15m, idempotency retention7d, handle ASCII lowercase 3–32. Все PROPOSED и должны быть синхронизированы с owner packet и нормативной моделью потока 4 до freeze.
+
+## Registry descriptor, ports и lifecycle
+
+Канонические схемы descriptor/port находятся в schemas/registry-descriptor.schema.json и schemas/module-port.schema.json. Допустимые порты модульного монолита: tenant.config.read/write (MOD-01); identity.subject.read и session.verify (MOD-02); telegram.observation.read и effect.intent.append (MOD-03); community.membership.read/write и ticket.read/write (MOD-04); rule.compiled.read и evaluation.plan.append (MOD-05); unit_of_work.commit и operation.enqueue (MOD-06); audit.append_redacted (MOD-07); dto.validate (MOD-08); UI projection.read (MOD-09); locale.bundle.read (MOD-10). Write/commit доступны только владельцу агрегата, остальные модули вызывают публичный scoped интерфейс владельца. Транзакция не даёт handler произвольный SQL. Ни один port не предоставляет raw token, общее cross-tenant чтение или direct external send.
+
+Lifecycle registry: DECLARED → VALIDATED → STAGED → ACTIVE → DRAINING → RETIRED. Проверить JSON Schema descriptor, уникальность command/version, разрешённую зависимость модулей и отсутствие лишних port IDs. Валидировать весь generation до атомарного переключения указателя ACTIVE. Ошибка сохраняет прежний generation. Запрос удерживает generation pin до local commit. При draining новые запросы старого контракта допускаются только в объявленное compatibility окно; ранее поставленные Operation удерживают schema/decision version и актуально проверяют policy. Удаление handler до завершения поддерживаемых запросов запрещено; unsupported version после окна отклоняется до handler. Rollback pointer не восстанавливает отозванные capabilities/epochs и не повторяет внешний эффект.
+
+Пример descriptor — {"command_id":"CR-demo.echo","contract_version":1,"module_id":"MOD-DEMO","request_schema":"demo.request.schema","result_schema":"demo.result.schema","error_schema":"common.error","selector_resolver":"tenant_from_session","capability":"demo.read","assurance_policy":"session","port_ids":["tenant.config.read"],"handler_reference":"demo.echo.v1"}. Для paper extension MOD-DEMO получает ровно read port через утверждённую declaration. Попытка запросить tenant.config.write или telegram.send напрямую отвергает validation. Для разрешённого запроса dispatcher независимо строит tenant context, проверяет demo.read и передаёт read projection. Код dispatcher в примере неизменен. A-58 проверяет этот diff и denial traces при будущей реализации.
