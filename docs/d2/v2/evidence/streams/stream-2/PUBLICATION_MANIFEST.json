@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 12576,
-      "sha256": "798621655b5200441e8dfcde9b9a5e6cc08cc4a010ed96f3bd02d9597f6948c0"
+      "bytes": 13251,
+      "sha256": "c298b491b71d0d6bf7df37408b34e08148a45cade3e223d706c35c42bc853f55"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
@@ -59,6 +59,11 @@
       "path": "docs/d2/v2/evidence/streams/stream-2/INVITED_FIRST_FACTOR_TRACE.md",
       "bytes": 7158,
       "sha256": "7d3657a78aa7e45dd194e1f738c9395164be9b77a00ccac9e0d6de9bcfe50dde"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CE_R1_16_CUSTODY_INTAKE.md",
+      "bytes": 8339,
+      "sha256": "506b7dcc4dfb7f237a90a0401ae7635cf1b94a6fbea813050ec58e2ed80c0de2"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
