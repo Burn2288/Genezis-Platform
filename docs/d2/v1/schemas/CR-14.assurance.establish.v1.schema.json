@@ -83,12 +83,43 @@
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "proof_status": {
+              "type": "string",
+              "enum": [
+                "NOT_ISSUED",
+                "ACTIVE",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            },
+            "approval_status": {
+              "type": "string",
+              "enum": [
+                "NOT_REQUIRED",
+                "PENDING",
+                "APPROVED",
+                "DECLINED"
+              ]
+            },
+            "next_action": {
+              "type": "string",
+              "enum": [
+                "VERIFY_FACTOR",
+                "OPEN_BROWSER",
+                "REQUEST_APPROVAL",
+                "RETRY_MUTATION",
+                "DENIED"
+              ]
             }
           },
           "required": [
             "reference_id",
             "state",
-            "expires_at"
+            "expires_at",
+            "proof_status",
+            "approval_status",
+            "next_action"
           ],
           "additionalProperties": false
         },
@@ -134,7 +165,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

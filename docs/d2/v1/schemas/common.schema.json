@@ -105,7 +105,7 @@
         },
         "other_text": {
           "type": "string",
-          "maxLength": 500
+          "maxLength": 120
         }
       },
       "required": [
@@ -142,7 +142,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

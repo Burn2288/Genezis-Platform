@@ -27,12 +27,21 @@
             },
             "answer": {
               "$ref": "common.schema.json#/$defs/SourceAnswer"
+            },
+            "rules_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "accepted_rules": {
+              "const": true
             }
           },
           "required": [
             "submission_id",
             "form_version",
-            "answer"
+            "answer",
+            "rules_version",
+            "accepted_rules"
           ],
           "additionalProperties": false
         },
@@ -131,7 +140,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

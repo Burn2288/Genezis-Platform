@@ -16,12 +16,48 @@
         "input": {
           "type": "object",
           "properties": {
+            "view": {
+              "type": "string",
+              "enum": [
+                "OWN",
+                "QUEUE"
+              ]
+            },
+            "community_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "state_filter": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "ASSIGNED",
+                "IN_REVIEW",
+                "RESOLVED",
+                "CLOSED"
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "HELP",
+                "COMPLAINT",
+                "APPEAL"
+              ]
+            },
+            "assignee_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
             "page": {
               "$ref": "common.schema.json#/$defs/Page"
             }
           },
           "required": [
-            "page"
+            "view",
+            "community_id"
           ],
           "additionalProperties": false
         }
@@ -54,54 +90,78 @@
                     "minLength": 1,
                     "maxLength": 128
                   },
+                  "display_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
                   "version": {
                     "type": "integer",
                     "minimum": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "HELP",
+                      "COMPLAINT",
+                      "APPEAL"
+                    ]
                   },
                   "state": {
                     "type": "string",
                     "enum": [
                       "OPEN",
                       "ASSIGNED",
-                      "WAITING",
+                      "IN_REVIEW",
+                      "RESOLVED",
                       "CLOSED"
                     ]
                   },
-                  "messages": {
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "allowed_actions": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "message_id": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128
-                        },
-                        "body": {
-                          "type": "string",
-                          "maxLength": 2048
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "Z$"
-                        }
-                      },
-                      "required": [
-                        "message_id",
-                        "body",
-                        "created_at"
-                      ],
-                      "additionalProperties": false
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
                     },
-                    "maxItems": 100
+                    "maxItems": 30
+                  },
+                  "participant_outcome": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "operation_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 128
                   }
                 },
                 "required": [
                   "ticket_id",
+                  "display_ref",
                   "version",
+                  "kind",
                   "state",
-                  "messages"
+                  "created_at",
+                  "updated_at",
+                  "allowed_actions",
+                  "participant_outcome",
+                  "operation_id"
                 ],
                 "additionalProperties": false
               },
@@ -163,7 +223,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

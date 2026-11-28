@@ -13,7 +13,9 @@ community,updated_at,timestamptz,False,MOD-01,server,updated at,SCOPED,community
 community,tenant_id,varchar(128),False,MOD-01,server,tenant id,SCOPED,community,new revision; watermark purge
 community,name,text,False,MOD-01,server,name,SCOPED,community,new revision; watermark purge
 community,state,text,False,MOD-01,server,state,SCOPED,community,new revision; watermark purge
+community,primary_resource_id,varchar(128),False,MOD-01,server,primary resource id,SCOPED,community,new revision; watermark purge
 community,entry_policy_id,varchar(128),False,MOD-01,server,entry policy id,SCOPED,community,new revision; watermark purge
+community,entry_policy_revision,bigint,False,MOD-01,server,entry policy revision,SCOPED,community,new revision; watermark purge
 resource,id,varchar(128),False,MOD-01,server,id,SCOPED,resource,new revision; watermark purge
 resource,version,bigint,False,MOD-01,server,version,SCOPED,resource,new revision; watermark purge
 resource,created_at,timestamptz,False,MOD-01,server,created at,SCOPED,resource,new revision; watermark purge
@@ -358,8 +360,8 @@ causal_root,updated_at,timestamptz,False,MOD-05,server,updated at,SCOPED,causal_
 causal_root,tenant_id,varchar(128),False,MOD-05,server,tenant id,SCOPED,causal_root,new revision; watermark purge
 causal_root,provenance,text,False,MOD-05,server,provenance,SCOPED,causal_root,new revision; watermark purge
 causal_root,depth_limit,bigint,False,MOD-05,server,depth limit,SCOPED,causal_root,new revision; watermark purge
-causal_root,event_limit,bigint,False,MOD-05,server,event limit,SCOPED,causal_root,new revision; watermark purge
-causal_root,events_reserved,bigint,False,MOD-05,server,events reserved,SCOPED,causal_root,new revision; watermark purge
+causal_root,intent_limit,bigint,False,MOD-05,server,intent limit,SCOPED,causal_root,new revision; watermark purge
+causal_root,intents_reserved,bigint,False,MOD-05,server,intents reserved,SCOPED,causal_root,new revision; watermark purge
 causal_root,state,text,False,MOD-05,server,state,SCOPED,causal_root,new revision; watermark purge
 rule_evaluation,id,varchar(128),False,MOD-05,server,id,SCOPED,rule_evaluation,new revision; watermark purge
 rule_evaluation,version,bigint,False,MOD-05,server,version,SCOPED,rule_evaluation,new revision; watermark purge
@@ -415,11 +417,35 @@ export_job,requested_scope,jsonb,False,MOD-04,server,requested scope,SCOPED,expo
 export_job,artifact_ref,text,True,MOD-04,server,artifact ref,SCOPED,export_job,new revision; watermark purge
 export_job,expires_at,timestamptz,True,MOD-04,server,expires at,SCOPED,export_job,new revision; watermark purge
 export_job,state,text,False,MOD-04,server,state,SCOPED,export_job,new revision; watermark purge
+plan,id,varchar(128),False,MOD-01,server,id,SCOPED,plan,new revision; watermark purge
+plan,version,bigint,False,MOD-01,server,version,SCOPED,plan,new revision; watermark purge
+plan,created_at,timestamptz,False,MOD-01,server,created at,SCOPED,plan,new revision; watermark purge
+plan,updated_at,timestamptz,False,MOD-01,server,updated at,SCOPED,plan,new revision; watermark purge
+plan,tenant_id,varchar(128),False,MOD-01,server,tenant id,SCOPED,plan,new revision; watermark purge
+plan,plan_code,text,False,MOD-01,server,plan code,SCOPED,plan,new revision; watermark purge
+plan,policy_revision,bigint,False,MOD-01,server,policy revision,SCOPED,plan,new revision; watermark purge
+plan,effective_at,timestamptz,False,MOD-01,server,effective at,SCOPED,plan,new revision; watermark purge
+plan,state,text,False,MOD-01,server,state,SCOPED,plan,new revision; watermark purge
+entitlement_grant,id,varchar(128),False,MOD-01,server,id,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,version,bigint,False,MOD-01,server,version,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,created_at,timestamptz,False,MOD-01,server,created at,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,updated_at,timestamptz,False,MOD-01,server,updated at,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,tenant_id,varchar(128),False,MOD-01,server,tenant id,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,plan_id,varchar(128),False,MOD-01,server,plan id,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,feature,text,False,MOD-01,server,feature,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,resource_id,varchar(128),True,MOD-01,server,resource id,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,limit_value,bigint,True,MOD-01,server,limit value,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,issuer_subject_id,varchar(128),False,MOD-01,server,issuer subject id,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,source_kind,text,False,MOD-01,server,source kind,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,expires_at,timestamptz,True,MOD-01,server,expires at,SCOPED,entitlement_grant,new revision; watermark purge
+entitlement_grant,state,text,False,MOD-01,server,state,SCOPED,entitlement_grant,new revision; watermark purge
 entitlement,id,varchar(128),False,MOD-01,server,id,SCOPED,entitlement,new revision; watermark purge
 entitlement,version,bigint,False,MOD-01,server,version,SCOPED,entitlement,new revision; watermark purge
 entitlement,created_at,timestamptz,False,MOD-01,server,created at,SCOPED,entitlement,new revision; watermark purge
 entitlement,updated_at,timestamptz,False,MOD-01,server,updated at,SCOPED,entitlement,new revision; watermark purge
 entitlement,tenant_id,varchar(128),False,MOD-01,server,tenant id,SCOPED,entitlement,new revision; watermark purge
+entitlement,plan_id,varchar(128),False,MOD-01,server,plan id,SCOPED,entitlement,new revision; watermark purge
+entitlement,grant_id,varchar(128),True,MOD-01,server,grant id,SCOPED,entitlement,new revision; watermark purge
 entitlement,feature,text,False,MOD-01,server,feature,SCOPED,entitlement,new revision; watermark purge
 entitlement,limit_value,bigint,True,MOD-01,server,limit value,SCOPED,entitlement,new revision; watermark purge
 entitlement,effective_at,timestamptz,False,MOD-01,server,effective at,SCOPED,entitlement,new revision; watermark purge

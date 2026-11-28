@@ -340,6 +340,30 @@
             },
             {
               "$ref": "CR-14.assurance.browser.complete.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.start_review.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.resolve.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.escalate.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.link_diagnostic.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.list_messages.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.list_assignees.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.ticket.get_availability.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-01.binding.read.v1.schema.json#/$defs/result"
             }
           ]
         },

@@ -133,7 +133,7 @@ CR-02.session.establish.v1 допускает отсутствие cookie тол
 
 Локальные таблицы имеют типизированные схемы *.entity.schema.json, согласованные с DATA_DICTIONARY.csv. Registry descriptor и module-port schemas задают закрытые интерфейсы. Событийная схема канонична inline в EVENT_CATALOG.json и не копируется в schemas. rules.schema.json принадлежит потоку 4, это явная интеграционная зависимость.
 
-Кандидат параметров общих DTO: лимит страницы 100/default25, cursor lifetime15m, idempotency retention7d, handle ASCII lowercase 3–32. Все PROPOSED и должны быть синхронизированы с owner packet и нормативной моделью потока 4 до freeze.
+Кандидат параметров общих DTO: лимит страницы 100/default25, cursor lifetime15m, idempotency retention7d, handle ASCII lowercase 3–24. Все PROPOSED и должны быть синхронизированы с owner packet и нормативной моделью потока 4 до freeze.
 
 ## Registry descriptor, ports и lifecycle
 
@@ -142,3 +142,11 @@ CR-02.session.establish.v1 допускает отсутствие cookie тол
 Lifecycle registry: DECLARED → VALIDATED → STAGED → ACTIVE → DRAINING → RETIRED. Проверить JSON Schema descriptor, уникальность command/version, разрешённую зависимость модулей и отсутствие лишних port IDs. Валидировать весь generation до атомарного переключения указателя ACTIVE. Ошибка сохраняет прежний generation. Запрос удерживает generation pin до local commit. При draining новые запросы старого контракта допускаются только в объявленное compatibility окно; ранее поставленные Operation удерживают schema/decision version и актуально проверяют policy. Удаление handler до завершения поддерживаемых запросов запрещено; unsupported version после окна отклоняется до handler. Rollback pointer не восстанавливает отозванные capabilities/epochs и не повторяет внешний эффект.
 
 Пример descriptor — {"command_id":"CR-demo.echo","contract_version":1,"module_id":"MOD-DEMO","request_schema":"demo.request.schema","result_schema":"demo.result.schema","error_schema":"common.error","selector_resolver":"tenant_from_session","capability":"demo.read","assurance_policy":"session","port_ids":["tenant.config.read"],"handler_reference":"demo.echo.v1"}. Для paper extension MOD-DEMO получает ровно read port через утверждённую declaration. Попытка запросить tenant.config.write или telegram.send напрямую отвергает validation. Для разрешённого запроса dispatcher независимо строит tenant context, проверяет demo.read и передаёт read projection. Код dispatcher в примере неизменен. A-58 проверяет этот diff и denial traces при будущей реализации.
+
+## W3 · точная привязка UX
+
+COMMAND_CATALOG.aliases определяет 11 документальных UX aliases. Это единственные альтернативные названия, они не отдельные wire endpoints. Клиент преобразует форму в канонический DTO до вызова; expectedVersion→expected_version находится в общем конверте, *Ref→*_id является селектором и не authority. Полная таблица исправлений находится в evidence/streams/stream-3/W3_CONTRACT_REVIEW.md.
+
+Поддержка использует состояния OPEN→ASSIGNED→IN_REVIEW→RESOLVED→CLOSED и reopen→OPEN, независимую доставку Telegram. CR-11.ticket.resolve.v1 согласует revision меры с Moderation через owner commit plan в одной локальной транзакции; failure CAS отменяет локальное решение целиком. Конкретный внешний эффект создаёт отдельную Operation и может иметь UNKNOWN.
+
+Кандидат P-R1-02 из Stream 1 закрепляет handle длиной 3–24 ASCII, начало буква, нормализация lowercase; OTHER note ≤120 Unicode scalar values. Schema maxLength считает code points, сервер дополнительно отклоняет unpaired surrogate перед валидацией. Эти ограничения PROPOSED и не заменяют обязательную global uniqueness/atomic claim.

@@ -27,6 +27,23 @@
       "minLength": 1,
       "maxLength": 128
     },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "grant_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "feature": {
       "type": "string",
       "maxLength": 2048
@@ -58,6 +75,8 @@
     "created_at",
     "updated_at",
     "tenant_id",
+    "plan_id",
+    "grant_id",
     "feature",
     "limit_value",
     "effective_at",

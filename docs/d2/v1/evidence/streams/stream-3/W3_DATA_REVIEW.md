@@ -1,0 +1,13 @@
+# W3 data review
+
+Reviewed DESIGN_CANDIDATE and 04_GLOSSARY at 9dc96cc. Scope is own DDL/dictionary and compatibility with typed entity schemas. Schema editor owns matching updates; dictionary field changes were sent directly to the entity-schema editor.
+
+| Finding | Answer and status |
+| --- | --- |
+| D2-W3-DATA-01, P2. Candidate parameters were only OPEN in storage text and had no exact retention/expiry mapping. | RESOLVED in 09_DATA.md, W3 candidate alignment. Q-13/P-R1-01/P-R1-02 numerical candidates map to persisted fields and seconds, all retain PROPOSED status. |
+| D2-W3-DATA-02, P2. Physical names differ from canonical glossary. | RESOLVED in same section with aliases and separate provider/admission/commit time semantics. |
+| D2-W3-DATA-03, P1. Community primary resource and versioned entry-policy configuration have no concrete persisted reference. | RESOLVED in own DDL/dictionary. community now persists primary_resource_id and positive entry_policy_revision. Deferred same-tenant circular reference semantics and atomic Community/resource creation are documented. Schema editor received exact fields. |
+| D2-W3-DATA-04, P1. D2-D02 Plan and EntitlementGrant are not represented by effective entitlement alone. | RESOLVED in own DDL/dictionary. Added plan and entitlement_grant with issuer/scope/provenance/expiry, plus plan_id/grant_id on effective entitlement. Candidate FREE constraints and downgrade semantics are explicit. Schema editor received exact definitions. |
+| D2-W3-DATA-05, P2. Root budget terminology may count events instead of action intents. | RESOLVED in own DDL/dictionary. Renamed to intents_reserved/intent_limit, documented atomic whole-plan reservation and enforced nonnegative bounded quota. Entity schema editor and parent received exact names for downstream alignment. |
+
+Checks executed: dictionary now contains 47 entities/494 unique fields; planned schema changes explicitly delivered to editor; own documentation changes pass whitespace validation. No runtime checks. No child tasks started.

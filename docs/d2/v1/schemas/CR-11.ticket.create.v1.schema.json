@@ -16,30 +16,64 @@
         "input": {
           "type": "object",
           "properties": {
-            "category": {
+            "community_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
               "type": "string",
               "enum": [
-                "SUPPORT",
-                "APPEAL",
-                "ACCESS"
+                "HELP",
+                "COMPLAINT",
+                "APPEAL"
               ]
             },
-            "message": {
+            "body": {
               "type": "string",
-              "maxLength": 2048
+              "minLength": 1,
+              "maxLength": 4000
             },
-            "related_id": {
+            "restriction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "topic_resource_id": {
               "type": "string",
               "minLength": 1,
               "maxLength": 128
             }
           },
           "required": [
-            "category",
-            "message",
-            "related_id"
+            "community_id",
+            "kind",
+            "body"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "APPEAL"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "restriction_id"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "restriction_id"
+                  ]
+                }
+              }
+            }
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -83,10 +117,7 @@
             "state": {
               "type": "string",
               "enum": [
-                "OPEN",
-                "ASSIGNED",
-                "WAITING",
-                "CLOSED"
+                "OPEN"
               ]
             }
           },
@@ -139,7 +170,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

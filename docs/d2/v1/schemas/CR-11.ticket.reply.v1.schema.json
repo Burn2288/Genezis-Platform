@@ -21,14 +21,15 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "message": {
+            "body": {
               "type": "string",
-              "maxLength": 2048
+              "minLength": 1,
+              "maxLength": 4000
             }
           },
           "required": [
             "ticket_id",
-            "message"
+            "body"
           ],
           "additionalProperties": false
         },
@@ -67,6 +68,11 @@
               "minLength": 1,
               "maxLength": 128
             },
+            "message_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
             "version": {
               "type": "integer",
               "minimum": 1
@@ -76,13 +82,15 @@
               "enum": [
                 "OPEN",
                 "ASSIGNED",
-                "WAITING",
+                "IN_REVIEW",
+                "RESOLVED",
                 "CLOSED"
               ]
             }
           },
           "required": [
             "ticket_id",
+            "message_id",
             "version",
             "state"
           ],
@@ -130,7 +138,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

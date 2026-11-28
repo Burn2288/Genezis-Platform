@@ -7785,8 +7785,8 @@
       "transition_id": "ST-055",
       "payload": {
         "aggregate_id": "opaque string 1..128",
-        "previous_state": "ASSIGNED",
-        "state": "WAITING_USER",
+        "previous_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+        "state": "same concrete previous_state",
         "reason_code": "bounded safe code <=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -7898,154 +7898,19 @@
               },
               "previous_state": {
                 "enum": [
-                  "ASSIGNED"
+                  "OPEN",
+                  "ASSIGNED",
+                  "IN_REVIEW",
+                  "RESOLVED"
                 ]
               },
               "state": {
-                "const": "WAITING_USER"
-              },
-              "reason_code": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              }
-            }
-          }
-        }
-      },
-      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
-    },
-    {
-      "event_id": "TicketUserReplied.v1",
-      "kind": "DOMAIN_FACT",
-      "producer": "Ticket",
-      "consumers": [
-        "scoped_read_models",
-        "redacted_audit",
-        "reconciliation_if_required"
-      ],
-      "authority": "aggregate owner after committed transition",
-      "transition_id": "ST-056",
-      "payload": {
-        "aggregate_id": "opaque string 1..128",
-        "previous_state": "WAITING_USER",
-        "state": "ASSIGNED",
-        "reason_code": "bounded safe code <=64"
-      },
-      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:genezis:d2:event:TicketUserReplied.v1",
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "event_id",
-          "event_type",
-          "schema_version",
-          "aggregate_id",
-          "aggregate_version",
-          "tenant_id",
-          "resource_id",
-          "correlation_id",
-          "causation_id",
-          "occurred_at",
-          "recorded_at",
-          "payload"
-        ],
-        "properties": {
-          "event_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "event_type": {
-            "const": "TicketUserReplied.v1"
-          },
-          "schema_version": {
-            "const": 1
-          },
-          "aggregate_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "aggregate_version": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "tenant_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "resource_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "correlation_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "causation_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "occurred_at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "Z$"
-          },
-          "recorded_at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "Z$"
-          },
-          "payload": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "aggregate_id",
-              "previous_state",
-              "state",
-              "reason_code"
-            ],
-            "properties": {
-              "aggregate_id": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              "previous_state": {
                 "enum": [
-                  "WAITING_USER"
+                  "OPEN",
+                  "ASSIGNED",
+                  "IN_REVIEW",
+                  "RESOLVED"
                 ]
-              },
-              "state": {
-                "const": "ASSIGNED"
               },
               "reason_code": {
                 "type": "string",
@@ -8071,7 +7936,7 @@
       "transition_id": "ST-057",
       "payload": {
         "aggregate_id": "opaque string 1..128",
-        "previous_state": "OPEN|ASSIGNED|WAITING_USER",
+        "previous_state": "RESOLVED",
         "state": "CLOSED",
         "reason_code": "bounded safe code <=64"
       },
@@ -8184,9 +8049,7 @@
               },
               "previous_state": {
                 "enum": [
-                  "OPEN",
-                  "ASSIGNED",
-                  "WAITING_USER"
+                  "RESOLVED"
                 ]
               },
               "state": {
@@ -9576,6 +9439,586 @@
                     "minimum": 1
                   }
                 }
+              }
+            }
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "TicketReviewStarted.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "Ticket",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-056",
+      "payload": {
+        "aggregate_id": "opaque string 1..128",
+        "previous_state": "ASSIGNED",
+        "state": "IN_REVIEW",
+        "reason_code": "bounded safe code <=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:event:TicketReviewStarted.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "TicketReviewStarted.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ASSIGNED"
+                ]
+              },
+              "state": {
+                "const": "IN_REVIEW"
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "TicketResolved.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "Ticket",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-062",
+      "payload": {
+        "aggregate_id": "opaque string 1..128",
+        "previous_state": "IN_REVIEW",
+        "state": "RESOLVED",
+        "reason_code": "bounded safe code <=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:event:TicketResolved.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "TicketResolved.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "IN_REVIEW"
+                ]
+              },
+              "state": {
+                "const": "RESOLVED"
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "TicketEscalated.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "Ticket",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-063",
+      "payload": {
+        "aggregate_id": "opaque string 1..128",
+        "previous_state": "OPEN|ASSIGNED|IN_REVIEW",
+        "state": "OPEN",
+        "reason_code": "bounded safe code <=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:event:TicketEscalated.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "TicketEscalated.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "OPEN",
+                  "ASSIGNED",
+                  "IN_REVIEW"
+                ]
+              },
+              "state": {
+                "const": "OPEN"
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "TicketDiagnosticLinked.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "Ticket",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-064",
+      "payload": {
+        "aggregate_id": "opaque string 1..128",
+        "previous_state": "OPEN|ASSIGNED|IN_REVIEW",
+        "state": "same concrete previous_state",
+        "reason_code": "bounded safe code <=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:event:TicketDiagnosticLinked.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "TicketDiagnosticLinked.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "OPEN",
+                  "ASSIGNED",
+                  "IN_REVIEW"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "OPEN",
+                  "ASSIGNED",
+                  "IN_REVIEW"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
               }
             }
           }

@@ -23,7 +23,9 @@ CREATE TABLE community (
   tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
   name text NOT NULL,
   state text NOT NULL,
-  entry_policy_id varchar(128) NOT NULL CHECK (entry_policy_id IS NULL OR length(entry_policy_id) BETWEEN 1 AND 128)
+  primary_resource_id varchar(128) NOT NULL CHECK (primary_resource_id IS NULL OR length(primary_resource_id) BETWEEN 1 AND 128),
+  entry_policy_id varchar(128) NOT NULL CHECK (entry_policy_id IS NULL OR length(entry_policy_id) BETWEEN 1 AND 128),
+  entry_policy_revision bigint NOT NULL
 );
 
 CREATE TABLE resource (
@@ -467,8 +469,8 @@ CREATE TABLE causal_root (
   tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
   provenance text NOT NULL,
   depth_limit bigint NOT NULL,
-  event_limit bigint NOT NULL,
-  events_reserved bigint NOT NULL,
+  intent_limit bigint NOT NULL,
+  intents_reserved bigint NOT NULL,
   state text NOT NULL
 );
 
@@ -541,12 +543,42 @@ CREATE TABLE export_job (
   state text NOT NULL
 );
 
+CREATE TABLE plan (
+  id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
+  version bigint NOT NULL CHECK (version > 0),
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  plan_code text NOT NULL,
+  policy_revision bigint NOT NULL,
+  effective_at timestamptz NOT NULL,
+  state text NOT NULL
+);
+
+CREATE TABLE entitlement_grant (
+  id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
+  version bigint NOT NULL CHECK (version > 0),
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  plan_id varchar(128) NOT NULL CHECK (plan_id IS NULL OR length(plan_id) BETWEEN 1 AND 128),
+  feature text NOT NULL,
+  resource_id varchar(128) CHECK (resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+  limit_value bigint,
+  issuer_subject_id varchar(128) NOT NULL CHECK (issuer_subject_id IS NULL OR length(issuer_subject_id) BETWEEN 1 AND 128),
+  source_kind text NOT NULL,
+  expires_at timestamptz,
+  state text NOT NULL
+);
+
 CREATE TABLE entitlement (
   id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
   version bigint NOT NULL CHECK (version > 0),
   created_at timestamptz NOT NULL,
   updated_at timestamptz NOT NULL,
   tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  plan_id varchar(128) NOT NULL CHECK (plan_id IS NULL OR length(plan_id) BETWEEN 1 AND 128),
+  grant_id varchar(128) CHECK (grant_id IS NULL OR length(grant_id) BETWEEN 1 AND 128),
   feature text NOT NULL,
   limit_value bigint,
   effective_at timestamptz NOT NULL,
@@ -676,3 +708,25 @@ Restore starts closed for reads and effects. Load current authoritative identity
 Migration artifacts carry schema version, checksum, preconditions, backfill, validation, cutover and rollback boundary. Expand and validate before changing writers. Immutable form options and old normalizers retain provenance. Namespace conversion is reviewed atomically. Irreversible purge uses an approved recovery boundary. No stale backup may silently downgrade policy/credential/privacy epochs.
 
 Future checks cover composite tenant FK violation, stale version, concurrent handle claim, normalization migration collision, shared quota race, inbox/idempotency payload conflict, stale fencing token, restore after deletion/unpublish/revoke and missing privacy ledger. These are future data tests, NOT_RUN. This D2 candidate documents storage and its checks. Engine/topology, numerical retention, cooldown and operational budgets are PROPOSED/OPEN for owner decision and Stream 4 cross-review.
+
+## W3 candidate alignment, snapshot 9dc96cc
+
+The physical names are explicit aliases of the glossary: tenant_subject = TenantSubjectBinding; membership_observation = TelegramMembershipObservation; attribution_touch = one AcquisitionEvidence touch; ticket = SupportTicket; resource = Resource, with kind distinguishing TelegramResource, app section and forum navigation. These aliases do not create additional domain entities. created_at is local durable admission time, updated_at is last committed revision time, observed_at is external observation time. An event's provider occurrence time remains in its typed payload when supplied and is never substituted for local admission.
+
+The primary-resource choice Q-01 is PROPOSED. community.primary_resource_id references its primary resource and entry_policy_id/revision pins the exact entry-policy interpretation. resource.community_id must point back to the same Community. Creation uses deferred composite foreign keys so Community and its initial resource commit together. The typed storage transaction checks both directions before commit. Additional resources require separate grants and never inherit membership/form automatically. Entry policy revision is positive and a policy change increments Community version.
+
+Candidate Q-13 values map to retention_policy entries as follows: onboarding draft 604800 seconds from last activity; attribution response 7776000 seconds after exit or replacement; redacted diagnostics 1209600 seconds after creation; closed ticket/restriction 7776000 seconds after appeal expiry; backup 2592000 seconds rolling. These are PROPOSED values, not legal clearance. Policy state stays PROPOSED until approved. Missing trigger evidence does not silently start a different clock.
+
+P-R1-01 proposes challenge 300 seconds, proof 120 seconds, approval 900 seconds and JIT maximum 1800 seconds. The issuing transaction writes expires_at explicitly and preserves actor/scope/audience/action/intent binding. P-R1-02 proposes lowercase ASCII handle with pattern ^[a-z][a-z0-9_]{2,23}$ and cooldown 2592000 seconds. Identity normalizes before registry lookup and still applies reserved-name and review rules. P-R1-04 values populate the versioned evaluator profile; causal_root depth_limit=4 and intent_limit=8 are proposed root limits. intents_reserved counts reserved action intents across all parallel branches. A successful plan reserves its whole action count atomically against intent_limit; event delivery does not increment this counter.
+
+D2-D02 uses plan as a versioned tenant aggregate. plan_code FREE and policy_revision identify the candidate profile; switching plan records a new plan revision and event. entitlement_grant records feature, optional resource scope, issuing subject, source_kind MANUAL or PLAN and optional expiry. The effective entitlement row carries plan_id and optional grant_id as provenance. Grant creation checks issuer capability, tenant and current plan revision. Revocation/expiry rebuild effective rows without deleting retained user data. The PROPOSED FREE profile limits one primary resource and ten simultaneously published rules; quota_counter reserves admissions atomically. A downgrade blocks growth beyond the new limit while retaining read/support/export and safe correction. Reopening requires fresh authorization and does not replay old actions.
+
+```sql
+CREATE UNIQUE INDEX active_plan_per_tenant ON plan(tenant_id) WHERE state='ACTIVE';
+CREATE UNIQUE INDEX effective_entitlement ON entitlement(tenant_id,feature);
+CREATE INDEX grant_scope ON entitlement_grant(tenant_id,feature,resource_id,state,expires_at);
+ALTER TABLE community ADD CONSTRAINT entry_revision_positive CHECK (entry_policy_revision > 0);
+ALTER TABLE causal_root ADD CONSTRAINT intent_quota_valid CHECK (intent_limit >= 0 AND intents_reserved >= 0 AND intents_reserved <= intent_limit);
+```
+
+Plan and EntitlementGrant ownership is MOD-01. Foreign keys for plan_id/grant_id follow the same composite tenant rule. Community-primary and Resource-community references are DEFERRABLE INITIALLY DEFERRED; reference migrations create the supporting UNIQUE(tenant_id,id) keys before installing them.

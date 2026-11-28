@@ -15,8 +15,16 @@
         },
         "input": {
           "type": "object",
-          "properties": {},
-          "required": [],
+          "properties": {
+            "community_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "community_id"
+          ],
           "additionalProperties": false
         }
       },
@@ -45,23 +53,70 @@
             },
             "name": {
               "type": "string",
-              "maxLength": 2048
+              "maxLength": 120
             },
             "description": {
               "type": "string",
               "maxLength": 2048
             },
-            "membership_state": {
-              "type": "string",
-              "enum": [
-                "VISITOR",
-                "PENDING",
-                "ACTIVE",
-                "LEFT",
-                "REVOKED"
-              ]
+            "rules_version": {
+              "type": "integer",
+              "minimum": 1
             },
-            "external_state": {
+            "onboarding": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "NOT_STARTED",
+                    "IN_PROGRESS",
+                    "SUBMITTED",
+                    "EXPIRED"
+                  ]
+                },
+                "submission_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "state",
+                "submission_id"
+              ],
+              "additionalProperties": false
+            },
+            "grant": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "PENDING",
+                    "GRANTED",
+                    "EXPIRED",
+                    "REVOKED"
+                  ]
+                },
+                "version": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "state",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "observation": {
               "type": "string",
               "enum": [
                 "PRESENT",
@@ -70,30 +125,43 @@
               ]
             },
             "observed_at": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            },
-            "next_action": {
-              "type": "string",
-              "enum": [
-                "START",
-                "RESUME",
-                "REENTER",
-                "SUPPORT",
-                "UNAVAILABLE",
-                "NONE"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
               ]
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "START",
+                  "RESUME",
+                  "REENTER",
+                  "SUPPORT",
+                  "UNAVAILABLE",
+                  "NONE"
+                ]
+              },
+              "maxItems": 6
             }
           },
           "required": [
             "community_id",
             "name",
             "description",
-            "membership_state",
-            "external_state",
+            "rules_version",
+            "onboarding",
+            "grant",
+            "observation",
             "observed_at",
-            "next_action"
+            "actions"
           ],
           "additionalProperties": false
         },
@@ -139,7 +207,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

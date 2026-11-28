@@ -27,12 +27,15 @@
             },
             "answer": {
               "$ref": "common.schema.json#/$defs/SourceAnswer"
+            },
+            "accepted_rules": {
+              "type": "boolean"
             }
           },
           "required": [
             "submission_id",
             "form_version",
-            "answer"
+            "accepted_rules"
           ],
           "additionalProperties": false
         },
@@ -131,7 +134,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {

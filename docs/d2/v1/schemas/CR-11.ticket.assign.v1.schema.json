@@ -21,7 +21,12 @@
               "minLength": 1,
               "maxLength": 128
             },
-            "assignee_selector": {
+            "assignee_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "reason_code": {
               "type": "string",
               "minLength": 1,
               "maxLength": 128
@@ -29,7 +34,8 @@
           },
           "required": [
             "ticket_id",
-            "assignee_selector"
+            "assignee_id",
+            "reason_code"
           ],
           "additionalProperties": false
         },
@@ -77,7 +83,8 @@
               "enum": [
                 "OPEN",
                 "ASSIGNED",
-                "WAITING",
+                "IN_REVIEW",
+                "RESOLVED",
                 "CLOSED"
               ]
             }
@@ -131,7 +138,10 @@
             "BUDGET_EXCEEDED",
             "RULE_RECURSION_BLOCKED",
             "RULE_DISABLED",
-            "ENTITLEMENT_LIMIT"
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE"
           ]
         },
         "correlation_id": {
