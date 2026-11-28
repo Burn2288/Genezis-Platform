@@ -1,0 +1,9 @@
+# Document conformance interface
+
+Checks accept --root PATH naming a complete docs/d2/v2 package and --output PATH naming compact JSON evidence. They only parse documents and validate finite fixtures. No command dispatcher, authorizer, evaluator, database, provider or application module is imported.
+
+check_document_conformance.py covers actual JSON Schema2020-12 meta-schemas, every local ref, public and internal catalog example shapes, explicit calendar timestamps with FormatChecker, complete transition persisted-state vocabulary and declared operation mappings. Unresolvable joins and unclassified machine states are reported as errors or explicit gaps. Timestamp controls include invalid Gregorian dates, offset versus canonical UTC and leap-day positive controls. Scope joins compare privacy manifest/ACK enum and nullability, rather than infer equality from similar field names.
+
+The original audit scripts were read before execution. Exact subject3564b6bc4273e6098aec05bdac487e7b91ca189b reproduction is a separate baseline. Corrected v2 conformance and audit counterexample expectations require actual delivered owner definitions; changing expected outcome alone never closes a defect.
+
+Strict mode --strict exits nonzero for either failures or unresolved gaps and reports COMPLETE/INCOMPLETE. --verify-source compares every inspected artifact to Git blobs under --source-sha, while default source labels are caller assertions. Schema discovery is recursive and duplicate schema/catalog/protocol/event IDs are errors. Machine and result-target bindings are explicit reviewed data files. Same-state transitions expand every permitted input state; intermediate/coordinator result targets are mapped separately. Metadata schema equality establishes type compatibility only. Full record controls and all public state joins are retained in compact baseline diagnostics.

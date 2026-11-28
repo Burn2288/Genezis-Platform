@@ -1,0 +1,20 @@
+{
+  "timestamp_utc": "2026-11-28T20:01:02+00:00",
+  "status": "FEATURE_SPECIFIC_AUTHOR_REVIEW_COMPLETE_FINAL_S3_JOIN_PENDING",
+  "source_catalog_sha": "4b3737beefd3cfac161c052d4533f71c1ce6b110",
+  "historical_catalog_provenance_sha": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "feature_rows": 140,
+  "accepted_product_ids": 105,
+  "accepted_normative_ids": 108,
+  "level_rows": 420,
+  "achieved_none": 420,
+  "accepted_subject_specific_predicates": 315,
+  "operation_ref_source_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "operation_ref_check": "all accepted operation refs exist in audited119-operation catalog; corrected final S3 catalog pending",
+  "runtime_live": "NOT_RUN",
+  "criteria_limit": "Subject-specific predicates reviewed, final field/writer/state joins remain integration work",
+  "sha256_matrix": "b22edc4d56f85d5f5933934efb5ce2d1d5bd50c3d2000ab425a781928f888184",
+  "newcomer_raid_mapping_gap": "Join threshold producer/manual mode command pending final S3/S4; no message flood substitute",
+  "accepted_unique_predicates": 315,
+  "former_generic_predicates_replaced": true
+}
