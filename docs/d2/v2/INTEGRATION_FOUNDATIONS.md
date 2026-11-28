@@ -1,6 +1,6 @@
 # D2-CORRECTION-R1: общие основания интеграции
 
-Статус: `DRAFT_INTERFACES_FOR_CROSS_REVIEW`. Это опубликованный ранний интерфейс для параллельной работы, не итоговая приёмка. Дата: 2026-11-28 UTC. Автор: `CHIEF_ENGINEER_UNDER_OWNER_DELEGATION`.
+Статус решений: `ACCEPTED_UNDER_OWNER_DELEGATION`. Статус комплекта: `INTEGRATION_IN_PROGRESS`, не итоговая приёмка. Дата: 2026-11-28 UTC. Автор: `CHIEF_ENGINEER_UNDER_OWNER_DELEGATION`. Этот файл сохраняет общие ограничения интеграции; полные действующие варианты и параметры находятся в [реестре решений](02_DECISIONS.md), специальных CE-R1 ADR и предметных главах. Ранняя редакция `DRAFT_INTERFACES_FOR_CROSS_REVIEW` сохранена в Git history и не действует как параллельный кандидат. В частности, compute precharge определён CE-R1-EVAL-01, первый фактор — CE-R1-AUTH-01/02, custody — CE-R1-CUSTODY-01. Наличие этих решений не означает закрытия найденных расхождений в их реализации документами.
 
 Основание полномочий: [OWNER_DELEGATION](https://github.com/Burn2288/Genezis-Platform/blob/ea3167e7b4751532341fb3df81c72e1861ae2130/docs/auditor/D2-REVIEW-2026-11-28-R1/OWNER_DELEGATION.md). Предмет коррекции: `3564b6bc4273e6098aec05bdac487e7b91ca189b`. Прежние нормы сохранены в `docs/d2/v1`; действующий исправленный комплект собирается в `docs/d2/v2` на ветке `docs/d2-correction-r1`.
 
