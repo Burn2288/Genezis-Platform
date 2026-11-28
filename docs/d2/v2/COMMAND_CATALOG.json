@@ -25,8 +25,8 @@
       "request_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/error",
-      "transaction": "Nomination CAS NOMINATED→PROJECT_STAGED + STAGED Tenant using prospective ID + provisional ownership metadata + audit+receipt; no active owner grant or outbox effect",
-      "semantics": "BOOTSTRAP_RESTRICTED session resolves active signed bootstrap_nomination whose nominated subject/audience matches. Resolve prospective_project_id from persisted signed claims, never client authority. Create STAGED tenant/project once and mark nomination PROJECT_STAGED in one transaction. No ACTIVE owner CapabilityGrant, tenant-content read, bot effect or StepUpProof is issued by preparation. Ordinary session path also creates staged project only under project.create capability; owner activation later requires first ACTIVE factor, fresh proof and independent review/approval. No owner-decision wait remains.",
+      "transaction": "Revalidate live ISSUED/REVIEWED nomination under lock; create STAGED Tenant using frozen prospective ID + provisional ownership metadata + audit/receipt atomically; nomination state is unchanged at this step; no active owner grant or outbox effect",
+      "semantics": "BOOTSTRAP_RESTRICTED session resolves active signed bootstrap_nomination whose nominated subject/audience matches. Resolve prospective_project_id from persisted signed claims, never client authority. Create STAGED tenant/project once and retain its current ISSUED/REVIEWED nomination state in that transaction; later bootstrap.admit owns nomination consumption. No ACTIVE owner CapabilityGrant, tenant-content read, bot effect or StepUpProof is issued by preparation. Ordinary session path also creates staged project only under project.create capability; owner activation later requires first ACTIVE factor, fresh proof and independent review/approval. No owner-decision wait remains.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
