@@ -120,3 +120,173 @@ O-05 сохраняет базовый доступ, защиту и tickets п�
 - Принятому минимуму tickets соответствует предложенный workflow без вложений. Scope самостоятельного закрытия, внутренняя заметка, внешние оповещения и разграничение назначения/апелляции требуют согласования. Рекомендация — закрытие командой с видимым итогом, повторное открытие при допустимом новом сообщении и приоритет отдельного проверяющего, если он доступен и это разрешено политикой.
 - Q-17/новый freemium choice — согласовать обязательный базовый каталог, разрешённые расширения, лимиты, порядок снижения и роль change-plan с Stream 1 и владельцем. Платежи, цена и провайдер остаются отдельным решением. X-12 использует только синтетические параметры для проверки UX-состояний.
 - Stream 3/4 должны согласовать дочерние операции CR-11, точные поля/errors/events, JIT case API/права, атомарную границу Support/Moderation и поведение при части операции, квоты/очередность, locale preference IDs. Без точной схемы примеры являются семантическими векторами; проверки handler, runtime и live Telegram имеют статус NOT_RUN.
+
+## Канонические wire-примеры W3
+
+Следующие примеры заменяют локальные имена полей прежнего walkthrough на wire-конверт опубликованного Core. Семантический этап review/resolution остаётся предметом согласования с новым срезом.
+
+### CR-11.ticket.create.v1
+
+Запрос
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "category": "SUPPORT",
+    "message": "demo_message",
+    "related_id": "demo_related_id"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+Результат
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "OPEN"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.assign.v1
+
+Запрос
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id",
+    "assignee_selector": "demo_assignee_selector"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+Результат
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "OPEN"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.reply.v1
+
+Запрос
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id",
+    "message": "demo_message"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+Результат
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "OPEN"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.close.v1
+
+Запрос
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id",
+    "resolution": "demo_resolution"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+Результат
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "OPEN"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
+
+### CR-11.ticket.reopen.v1
+
+Запрос
+
+```json
+{
+  "request_id": "demo_request_id",
+  "scope": {
+    "tenant_id": "demo_tenant_id"
+  },
+  "input": {
+    "ticket_id": "demo_ticket_id",
+    "reason": "demo_reason"
+  },
+  "idempotency_key": "demo_idempotency_key",
+  "expected_version": 1
+}
+```
+
+Результат
+
+```json
+{
+  "request_id": "demo_request_id",
+  "result": {
+    "ticket_id": "demo_ticket_id",
+    "version": 1,
+    "state": "OPEN"
+  },
+  "correlation_id": "demo_correlation_id"
+}
+```
