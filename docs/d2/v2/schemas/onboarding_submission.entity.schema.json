@@ -81,6 +81,16 @@
     "initial_space_policy_revision": {
       "type": "integer",
       "minimum": 0
+    },
+    "last_written_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "draft_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
     }
   },
   "required": [
@@ -96,7 +106,9 @@
     "submitted_at",
     "state",
     "initial_space_policy_id",
-    "initial_space_policy_revision"
+    "initial_space_policy_revision",
+    "last_written_at",
+    "draft_expires_at"
   ],
   "additionalProperties": false
 }

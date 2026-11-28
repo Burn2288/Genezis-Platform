@@ -1,0 +1,144 @@
+"""Build and validate complete documentary state records. No product execution.
+Usage: python check_full_state_records.py path/to/docs/d2/v2
+Only local schema files beneath the supplied root are resolved. Unavailable
+external-editor schemas are reported BLOCKED rather than treated as passing.
+"""
+from pathlib import Path
+from urllib.parse import urljoin,urlparse,unquote
+import sys,json,csv,copy,re
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
+from jsonschema import Draft202012Validator,FormatChecker
+root=Path(sys.argv[1]).resolve();schema_root=root/'schemas';loaded={}
+def get(uri):
+ clean=uri.split('#',1)[0];u=urlparse(clean)
+ if u.scheme not in ('','file'):raise FileNotFoundError('nonlocal schema forbidden: '+uri)
+ path=Path(unquote(u.path)) if u.scheme else schema_root/clean
+ path=path.resolve()
+ if not path.is_relative_to(root):raise FileNotFoundError('schema outside local root: '+uri)
+ if not path.is_file():raise FileNotFoundError('external editor schema unavailable: '+str(path.relative_to(root)))
+ if path not in loaded:loaded[path]=json.loads(path.read_text())
+ return loaded[path],path.as_uri()
+def retrieve(uri):return Resource.from_contents(get(uri)[0],default_specification=DRAFT202012)
+registry=Registry(retrieve=retrieve)
+for path in schema_root.glob('*.json'):
+ s=json.loads(path.read_text());resource=Resource.from_contents(s,default_specification=DRAFT202012);registry=registry.with_resource(path.as_uri(),resource)
+ if '$id' in s:registry=registry.with_resource(urljoin(path.as_uri(),s['$id']),resource)
+def deref(s,base):
+ if '$ref' not in s:return s,base
+ uri=urljoin(base,s['$ref']);doc,newbase=get(uri);fragment=uri.partition('#')[2]
+ for part in fragment.lstrip('/').split('/') if fragment else []:doc=doc[int(part)] if isinstance(doc,list) else doc[part.replace('~1','/').replace('~0','~')]
+ return deref(doc,newbase)
+def value(s,base,name='',depth=0):
+ if depth>16:raise ValueError('bounded fixture generation depth reached')
+ s,base=deref(s,base)
+ if 'const'in s:return s['const']
+ if 'enum'in s:return s['enum'][0]
+ if 'oneOf'in s and 'properties' not in s:return value(s['oneOf'][0],base,name,depth+1)
+ if 'anyOf'in s:
+  branch=next((x for x in s['anyOf'] if x.get('type')=='null'),s['anyOf'][0]);return value(branch,base,name,depth+1)
+ t=s.get('type','object' if 'properties'in s else 'string')
+ if isinstance(t,list):t='null' if 'null'in t else t[0]
+ if t=='null':return None
+ if t=='boolean':return False
+ if t in ('integer','number'):return max(s.get('minimum',0),1)
+ if t=='object':
+  record={k:value(s.get('properties',{}).get(k,{}),base,k,depth+1) for k in s.get('required',[])}
+  if 'oneOf'in s:
+   for k,prop in s['oneOf'][0].get('properties',{}).items():record[k]=value(prop,base,k,depth+1)
+  return record
+ if t=='array':
+  arr=[value(s.get('items',{}),base,name,depth+1) for _ in range(s.get('minItems',0))]
+  if s.get('uniqueItems'):
+   for i,x in enumerate(arr):
+    if isinstance(x,str):arr[i]=x+str(i)
+  return arr
+ if s.get('format')=='date-time':return '2026-11-28T20:00:00Z'
+ pattern=s.get('pattern','')
+ if '64' in pattern and ('a-f' in pattern or '0-9a-f' in pattern):return 'a'*64
+ if 'digest'in name:return 'a'*64
+ if name in ('normalized_key','normalized_handle','handle'):return 'alpha'
+ if name=='locale':return 'en'
+ if '^[0-9]'in pattern:return '1'
+ return 'x'*max(1,s.get('minLength',1))
+def specialize(record,schema,entity,state):
+ props=schema.get('properties',{})
+ if 'state'in props and state!='CURRENT':record['state']=state
+ if entity=='mutation_receipt':record['committed_at']='2026-11-28T20:00:00Z'
+ if 'scope_kind'in props:record.update(scope_kind='TENANT',tenant_id='t1',global_owner_id=None)
+ if entity=='step_up_proof':
+  record['binding_kind']='LOCAL_MUTATION' if state=='BOUND' else 'UNBOUND'
+  record['mutation_receipt_id']='receipt1' if state=='BOUND' else None;record['operation_id']=None
+  if 'bound_at'in props:record['bound_at']='2026-11-28T20:00:00Z' if state=='BOUND' else None
+ if entity=='factor_enrollment':
+  record.update(permit_id='permit1',recovery_authorization_id=None,authorizing_proof_id=None)
+  if state=='VERIFIED':record['factor_id']='factor1'
+ if entity=='admission_space_grant':record.update(outcome_code='GRANTED',access_grant_id='grant1',denial_reason=None)
+ if entity=='consumer_application':
+  record.update(consumer_id='runner_v1',event_id='event1',event_digest='a'*64)
+  if state=='APPLIED':record.update(domain_commit_id='commit1',applied_at='2026-11-28T20:00:00Z')
+  else:record.update(domain_commit_id=None,applied_at=None)
+ if entity=='moderation_window':
+  record.update(count=128 if state=='OVERFLOW' else 6,threshold_active=state!='OVERFLOW',episode_version=1,episode_id='episode1',last_ingress_sequence=128,watermark_at='2026-11-28T20:00:00Z',paused_until='2026-11-28T20:00:10Z' if state=='OVERFLOW' else None)
+ if entity=='detector_policy':record.update(window_ms=10000,threshold=5,clock='OBSERVED_RECEIVE_TIME',max_items=128,active_key_limit=10000,notice_type='FLOOD',limits_version=2)
+ if entity=='onboarding_reminder':
+  record.update(next_due_at='2026-11-28T21:00:00Z',deadline='2026-11-29T20:00:00Z',last_admitted_at='2026-11-28T20:00:00Z' if state=='ADMITTED' else None,operation_id='op1' if state=='ADMITTED' else None)
+ if entity=='protection_mode':
+  record.update(starts_at='2026-11-28T20:00:00Z',activated_at='2026-11-28T20:00:00Z',expires_at='2026-11-28T20:15:00Z',stopped_at='2026-11-28T20:01:00Z' if state=='STOPPED' else None,coverage='OBSERVED_ONLY',reason_code='MANUAL_RAID')
+ if entity=='profile':
+  if 'visibility'in props:record['visibility']={'audience':'PRIVATE','context_ids':[]}
+  if state=='PUBLISHED':record['visibility']={'audience':'EXPLICIT_CONTEXT','context_ids':['ctx1']}
+ if entity=='evaluation_reservation':
+  record.update(compute_upper_bound=10000,compute_refunded=0,completion_proven=False,actual_compute_units=None)
+  if state=='RESERVED':record.update(compute_debited=10000,committed_plan_id=None,action_units=0,event_units=0)
+  elif state=='COMMITTED':record.update(actual_compute_units=4000,completion_proven=True,compute_refunded=6000,compute_debited=4000,committed_plan_id='plan1',action_units=1,event_units=1)
+  elif state in ('STOPPED','NO_MATCH'):record.update(compute_debited=10000,committed_plan_id=None,action_units=0,event_units=0)
+ return {k:v for k,v in record.items() if k in props}
+transitions=list(csv.DictReader((root/'STATE_TRANSITIONS.csv').open()));inventory=list(csv.DictReader((root/'AUTOMATA_INVENTORY.csv').open()));machine_entities={}
+for row in inventory:
+ if row['kind']=='ENTITY' and row['machine']!='NO_SEPARATE_MACHINE':machine_entities.setdefault(row['machine'],[]).append(row['record_or_operation'])
+machine_entities['FormDraft']=['form_version']
+machine_entities['TenantSettings']=['tenant']
+vectors_path=root/'evidence/streams/stream-3/R1_PUBLIC_VECTORS.json'
+public_vectors={v['operation_id']:v for v in json.loads(vectors_path.read_text())['vectors']} if vectors_path.exists() else {}
+ops={o['id']:o for o in json.loads((root/'COMMAND_CATALOG.json').read_text())['operations']};events={e['event_id']:e for e in json.loads((root/'EVENT_CATALOG.json').read_text())['events']}
+cases=[]
+for t in transitions:
+ entities=machine_entities.get(t['machine'],[])
+ if not entities:
+  cases.append({'transition_id':t['transition_id'],'status':'BLOCKED','reason':'no exact stored record binding','machine':t['machine']});continue
+ targets=t['from_state'].split('|') if t['to_state']=='SAME' else t['to_state'].split('|')
+ for entity in entities:
+  for target in targets:
+   try:
+    path=schema_root/(entity+'.entity.schema.json');schema,base=get(path.as_uri());schema=copy.deepcopy(schema);schema['$id']=path.as_uri();fixture=value(schema,base)
+    fixture=specialize(fixture,schema,entity,target)
+    errors=[{'path':list(e.path),'message':e.message} for e in Draft202012Validator(schema,registry=registry,format_checker=FormatChecker()).iter_errors(fixture)]
+    case={'transition_id':t['transition_id'],'entity':entity,'target_state':target,'status':'FAIL' if errors else 'PASS','schema':str(path.relative_to(root)),'fixture':fixture,'errors':errors,'guard_review':t['guard'],'atomic_review':t['atomic_changes'],'event_schema':'EVENT_CATALOG.json '+t['event_id'],'event_defined':t['event_id'] in events}
+    op=ops.get(t['action']);case['operation_link']=({'operation_id':op['id'],'request_schema':op['request_schema'],'result_schema':op['result_schema'],'error_schema':op['error_schema']} if op else {'internal_procedure':t['action'],'typed_owner_protocol':'INTERNAL_PROTOCOLS.json; transition exact guards/atomic set'})
+    if op:
+     case['linked_public_schema_checks']={}
+     for phase in ['request','result','error']:
+      phase_ref=op[phase+'_schema'];uri=(root/phase_ref.split('#')[0]).as_uri()+('#'+phase_ref.split('#',1)[1] if '#' in phase_ref else '')
+      doc,phase_base=get(uri);frag=uri.partition('#')[2]
+      for part in frag.lstrip('/').split('/') if frag else []:doc=doc[int(part)] if isinstance(doc,list) else doc[part.replace('~1','/').replace('~0','~')]
+      inst=public_vectors.get(op['id'],{}).get('examples',{}).get(phase,{}).get('positive')
+      if inst is None:case['linked_public_schema_checks'][phase]={'status':'BLOCKED','reason':'no exact public fixture'}
+      else:
+       errs=[err.message for err in Draft202012Validator(doc,registry=registry,format_checker=FormatChecker()).iter_errors(inst)]
+       case['linked_public_schema_checks'][phase]={'status':'FAIL' if errs else 'PASS','schema':phase_ref,'fixture':inst,'errors':errs}
+     if any(z['status']=='FAIL' for z in case['linked_public_schema_checks'].values()):case['status']='FAIL'
+     elif any(z['status']=='BLOCKED' for z in case['linked_public_schema_checks'].values()):case['status']='BLOCKED'
+     case['result_state_mapping']='binding.transfer result describes targetSTAGED while this source recordDISABLED; factor.enroll result describes factorACTIVE while enrollmentVERIFIED is status projection; otherwise exact family result/projection with ownaggregate revision'
+    cases.append(case)
+   except Exception as exc:cases.append({'transition_id':t['transition_id'],'entity':entity,'target_state':target,'status':'BLOCKED','reason':str(exc)})
+# Independent entity baseline coverage even for immutable/non-machine records.
+entity_cases=[]
+for path in sorted(schema_root.glob('*.entity.schema.json')):
+ entity=path.name.removesuffix('.entity.schema.json')
+ try:
+  schema,base=get(path.as_uri());schema=copy.deepcopy(schema);schema['$id']=path.as_uri();sample=value(schema,base);state=sample.get('state','CURRENT');sample=specialize(sample,schema,entity,state);errors=[e.message for e in Draft202012Validator(schema,registry=registry,format_checker=FormatChecker()).iter_errors(sample)];entity_cases.append({'entity':entity,'status':'FAIL' if errors else 'PASS','fixture':sample,'errors':errors})
+ except Exception as exc:entity_cases.append({'entity':entity,'status':'BLOCKED','reason':str(exc)})
+output={'scope':'COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME','resolver':'local referencing.Registry; network forbidden','format_checker':'jsonschema.FormatChecker','transition_count':len(transitions),'transition_cases':cases,'entity_cases':entity_cases,'summary':{'transition_PASS':sum(x['status']=='PASS' for x in cases),'transition_FAIL':sum(x['status']=='FAIL' for x in cases),'transition_BLOCKED':sum(x['status']=='BLOCKED' for x in cases),'entity_PASS':sum(x['status']=='PASS' for x in entity_cases),'entity_FAIL':sum(x['status']=='FAIL' for x in entity_cases),'entity_BLOCKED':sum(x['status']=='BLOCKED' for x in entity_cases)}}
+(root/'evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json').write_text(json.dumps(output,indent=2)+'\n');print(output['summary'])
+raise SystemExit(1 if any(x['status']!='PASS' for x in cases+entity_cases) else 0)

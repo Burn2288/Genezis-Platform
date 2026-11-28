@@ -118,6 +118,16 @@
             "initial_space_policy_revision": {
               "type": "integer",
               "minimum": 1
+            },
+            "last_activity_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
             }
           },
           "required": [
@@ -127,7 +137,9 @@
             "state",
             "next_action",
             "initial_space_policy_id",
-            "initial_space_policy_revision"
+            "initial_space_policy_revision",
+            "last_activity_at",
+            "expires_at"
           ],
           "additionalProperties": false
         },
@@ -188,7 +200,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

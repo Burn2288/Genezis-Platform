@@ -1,0 +1,1250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "IP-moderation-fact.write.v1.schema.json",
+  "$comment": "Manifest2 trusted-only owner port, not HTTP command. Equality/source-authority/state/epoch/transaction guards normative in INTERNAL_PROTOCOLS; scalar form does not confer authority.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-moderation-fact.write.v1"
+        },
+        "caller_id": {
+          "enum": [
+            "IP-moderation.flood.observe.v1"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trusted_context": {
+          "type": "object",
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/AuthorityScope"
+            },
+            "module_id": {
+              "enum": [
+                "MOD-01",
+                "MOD-02",
+                "MOD-03",
+                "MOD-04",
+                "MOD-05",
+                "MOD-06",
+                "MOD-07",
+                "MOD-08",
+                "MOD-09",
+                "MOD-10"
+              ]
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "authorization_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "commit_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "trusted_ingress_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "actor_id",
+            "scope",
+            "module_id",
+            "audience",
+            "session_epoch",
+            "binding_epoch",
+            "privacy_epoch",
+            "authorization_revision",
+            "commit_at",
+            "correlation_id",
+            "trusted_ingress_id"
+          ],
+          "additionalProperties": false
+        },
+        "old_target": {
+          "anyOf": [
+            {
+              "$ref": "moderation_fact.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_records": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+            },
+            "version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+            },
+            "created_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/created_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+            },
+            "updated_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/updated_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+            },
+            "tenant_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/tenant_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: trusted normalizer verified tenant_id from active binding and membership context"
+            },
+            "resource_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/resource_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: trusted normalizer verified resource_id from active binding and membership context"
+            },
+            "community_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/community_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: trusted normalizer verified community_id from active binding and membership context"
+            },
+            "subject_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/subject_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: trusted normalizer verified subject_id from active binding and membership context"
+            },
+            "detector_policy_version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/detector_policy_version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: validated moderation_fact transition input.detector_policy_version resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+            },
+            "source_event_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/source_event_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: processed message_dedup.source_event_id"
+            },
+            "schema_version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/schema_version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: constant1"
+            },
+            "observed_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/observed_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: message_dedup.first_received_at"
+            },
+            "watermark_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/watermark_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: moderation_window.watermark_at"
+            },
+            "window_start_exclusive": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/window_start_exclusive"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: watermark_at-10000ms"
+            },
+            "count": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/count"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: committed moderation_window.count"
+            },
+            "threshold": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/threshold"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: detector_policy.threshold"
+            },
+            "window_ms": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/window_ms"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: detector_policy.window_ms"
+            },
+            "kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: BELOW_THRESHOLD or FLOOD_THRESHOLD_EXCEEDED or LATE_IGNORED OVERFLOW EXEMPT from exact F branch"
+            },
+            "notification_eligible": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/notification_eligible"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: atomic daily NoticeSuppression claim success"
+            },
+            "episode_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/episode_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: moderation_window.episode_id"
+            },
+            "causal_root_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/causal_root_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified independent ingress causal_root.id"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "resource_id",
+            "community_id",
+            "subject_id",
+            "detector_policy_version",
+            "source_event_id",
+            "schema_version",
+            "observed_at",
+            "watermark_at",
+            "window_start_exclusive",
+            "count",
+            "threshold",
+            "window_ms",
+            "kind",
+            "notification_eligible",
+            "episode_id",
+            "causal_root_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "procedure_id",
+        "caller_id",
+        "target_id",
+        "expected_version",
+        "idempotency_key",
+        "trusted_context",
+        "old_target",
+        "source_records"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-moderation-fact.write.v1"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "committed_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "write_set": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/id"
+            },
+            "version": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/version"
+            },
+            "created_at": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/created_at"
+            },
+            "updated_at": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/updated_at"
+            },
+            "tenant_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/tenant_id"
+            },
+            "resource_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/resource_id"
+            },
+            "community_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/community_id"
+            },
+            "subject_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/subject_id"
+            },
+            "detector_policy_version": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/detector_policy_version"
+            },
+            "source_event_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/source_event_id"
+            },
+            "schema_version": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/schema_version"
+            },
+            "observed_at": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/observed_at"
+            },
+            "watermark_at": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/watermark_at"
+            },
+            "window_start_exclusive": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/window_start_exclusive"
+            },
+            "count": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/count"
+            },
+            "threshold": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/threshold"
+            },
+            "window_ms": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/window_ms"
+            },
+            "kind": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/kind"
+            },
+            "notification_eligible": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/notification_eligible"
+            },
+            "episode_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/episode_id"
+            },
+            "causal_root_id": {
+              "$ref": "moderation_fact.entity.schema.json#/properties/causal_root_id"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "resource_id",
+            "community_id",
+            "subject_id",
+            "detector_policy_version",
+            "source_event_id",
+            "schema_version",
+            "observed_at",
+            "watermark_at",
+            "window_start_exclusive",
+            "count",
+            "threshold",
+            "window_ms",
+            "kind",
+            "notification_eligible",
+            "episode_id",
+            "causal_root_id"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "$ref": "moderation_fact.entity.schema.json"
+            }
+          ]
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "external_effect_count": {
+          "const": 0
+        }
+      },
+      "required": [
+        "procedure_id",
+        "target_id",
+        "committed_version",
+        "write_set",
+        "committed_at",
+        "correlation_id",
+        "external_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

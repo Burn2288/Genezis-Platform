@@ -147,7 +147,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

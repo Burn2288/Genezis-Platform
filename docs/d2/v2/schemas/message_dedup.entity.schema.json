@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "message_dedup.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "binding_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chat_id": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "message_id": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "provider_message_key": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "fingerprint": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "source_event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "fact_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "first_received_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "ingress_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "resource_id",
+    "binding_epoch",
+    "chat_id",
+    "message_id",
+    "provider_message_key",
+    "fingerprint",
+    "source_event_id",
+    "fact_id",
+    "first_received_at",
+    "ingress_sequence",
+    "expires_at"
+  ],
+  "additionalProperties": false
+}

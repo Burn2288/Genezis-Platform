@@ -109,7 +109,7 @@
     {
       "transition_id": "ST-077",
       "record_kind": "ENROLLMENT",
-      "state": "ISSUED",
+      "state": "PENDING",
       "valid": true,
       "errors": []
     },

@@ -98,6 +98,13 @@
           "sql_type": "bigint",
           "nullable": false,
           "assignment": "published immutable initial_space_policy.version"
+        },
+        {
+          "field": "description",
+          "schema_pointer": "schemas/community.entity.schema.json#/properties/description",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "validated protected settings.update owner Community display text max2000 scalars"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -537,7 +544,7 @@
           "schema_pointer": "schemas/tenant_subject.entity.schema.json#/properties/subject_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
@@ -1382,7 +1389,7 @@
           "schema_pointer": "schemas/membership_observation.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
@@ -1603,7 +1610,7 @@
           "schema_pointer": "schemas/inbox.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
@@ -1968,7 +1975,7 @@
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "reason_code",
@@ -3772,7 +3779,7 @@
           "schema_pointer": "schemas/read_projection.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
@@ -4138,14 +4145,21 @@
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/policy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "ownership_epoch",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/ownership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+        },
+        {
+          "field": "default_locale",
+          "schema_pointer": "schemas/tenant.entity.schema.json#/properties/default_locale",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "validated settings.update TENANT_PRESENTATION locale RU/EN, create defaultRU"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -5034,9 +5048,9 @@
       "retry": "TX-R1-01 unique identity and committed progress reused; possible external send remains UNKNOWN",
       "restore": "TX-R1-01 current revocation/privacy/lease generation before reads or effect; GC waits dependent terminal states and replay horizon",
       "state_transitions": [
-        "ISSUED->VERIFIED",
-        "ISSUED->EXPIRED",
-        "ISSUED->REVOKED"
+        "PENDING->VERIFIED",
+        "PENDING->EXPIRED",
+        "PENDING->REVOKED"
       ],
       "acceptance_ids": [
         "D2-A01",
@@ -5549,7 +5563,7 @@
           "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "COMMITTED for successful plan; NO_MATCH or STOPPED for terminal no-plan debit; CLOSED after lifecycle closure"
+          "assignment": "RESERVED at durable E1, COMMITTED at E2/R any outcome, CLOSED at retained terminal lifecycle closure"
         },
         {
           "field": "lease_owner",
@@ -5599,10 +5613,52 @@
           "sql_type": "bigint",
           "nullable": false,
           "assignment": "min(bounded measured compute_units,locked root remaining compute capacity)"
+        },
+        {
+          "field": "compute_upper_bound",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_upper_bound",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "fixed validated profile maximum compute units before any work"
+        },
+        {
+          "field": "actual_compute_units",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/actual_compute_units",
+          "sql_type": "bigint",
+          "nullable": true,
+          "assignment": "bounded evaluator measured units only after proven completion elseNULL"
+        },
+        {
+          "field": "compute_refunded",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/compute_refunded",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "upperbound minus proven actual only otherwise0"
+        },
+        {
+          "field": "completion_proven",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/completion_proven",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "true only exact fenced completion evidence persisted; ambiguousfalse"
+        },
+        {
+          "field": "tenant_window_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/tenant_window_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked E1 original tenant_window.id"
+        },
+        {
+          "field": "resource_window_id",
+          "schema_pointer": "schemas/evaluation_reservation.entity.schema.json#/properties/resource_window_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked E1 original resource_window.id"
         }
       ],
-      "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
-      "transaction": "root row lock/CAS plus unique evaluation reservation and terminal evaluation receipt; debit min(measured bounded compute,remaining root compute) exactly once even NO_MATCH/STOPPED; reserve actions/events and plan/outbox only on full success",
+      "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Root lock BEFORE remainingcheck+reservation+countercommit beforecompute; insuffbudget evaluationSTOPPED reservation_idNULL/no row/zerocharge/nocompute.",
+      "transaction": "E1 locks tenantAutomationWindow\u2192resourceAutomationWindow\u2192root\u2192evaluation/reservation;uppercomputehold commit beforework. E2/R sameorder settles original persistedwindows then complete action/eventplan or zeroactions with EvaluationCommit outcome. Canonical reservation COMMITTED for all terminalaccounting.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -5613,7 +5669,8 @@
       "retry": "TX-R1-03 unique identity and committed progress reused; possible external send remains UNKNOWN",
       "restore": "TX-R1-03 current revocation/privacy/lease generation before reads or effect; GC waits dependent terminal states and replay horizon",
       "state_transitions": [
-        "evaluation_reservation canonical state machine"
+        "RESERVED->COMMITTED",
+        "COMMITTED->CLOSED"
       ],
       "acceptance_ids": [
         "D2-A01",
@@ -6335,6 +6392,69 @@
           "sql_type": "bigint",
           "nullable": false,
           "assignment": "1 on create; previous+1 on pause/resume/cancel/expiry"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified preview target Resource.id"
+        },
+        {
+          "field": "preview_digest",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/preview_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "SHA256 exact verified signed preview claims"
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "verified preview current BotBinding.binding_epoch"
+        },
+        {
+          "field": "eligibility_watermark",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/eligibility_watermark",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "verified preview current eligibility snapshot revision"
+        },
+        {
+          "field": "observed_as_of",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/observed_as_of",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "verified preview observation cutoff UTC"
+        },
+        {
+          "field": "instruction",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/instruction",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "assignment": "validated closed localized instruction{ru,en}"
+        },
+        {
+          "field": "enforcement_authorized",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/enforcement_authorized",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "false at commit;true only protected AUTHORIZE_ENFORCEMENT receipt"
+        },
+        {
+          "field": "enforcement_receipt_id",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/enforcement_receipt_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "committed protected local mutation receipt.id orNULL"
+        },
+        {
+          "field": "enforcement_authorized_at",
+          "schema_pointer": "schemas/migration_plan.entity.schema.json#/properties/enforcement_authorized_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "server authorized commit UTC orNULL"
         }
       ],
       "guard": "TX-R1-05 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
@@ -6571,6 +6691,20 @@
           "sql_type": "text",
           "nullable": false,
           "assignment": "PENDING WAITING_EXTERNAL COMPLETED FAILED by canonical member transition"
+        },
+        {
+          "field": "job_kind",
+          "schema_pointer": "schemas/migration_progress.entity.schema.json#/properties/job_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "NOTICE orENFORCEMENT selected by authorized plan phase"
+        },
+        {
+          "field": "due_at",
+          "schema_pointer": "schemas/migration_progress.entity.schema.json#/properties/due_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "persisted notice schedule or grace_until forenforcement"
         }
       ],
       "guard": "TX-R1-05 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
@@ -6689,6 +6823,13 @@
           "sql_type": "varchar(128)",
           "nullable": false,
           "assignment": "atomic cohort-progress transaction receipt.id"
+        },
+        {
+          "field": "job_kind",
+          "schema_pointer": "schemas/migration_checkpoint.entity.schema.json#/properties/job_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "exact worker phase NOTICE orENFORCEMENT"
         }
       ],
       "guard": "TX-R1-05 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
@@ -6785,14 +6926,14 @@
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "credential_epoch",
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/credential_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "state",
@@ -6876,7 +7017,7 @@
           "schema_pointer": "schemas/internal_identity.entity.schema.json#/properties/identity_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -6967,7 +7108,7 @@
           "schema_pointer": "schemas/session.entity.schema.json#/properties/session_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "expires_at",
@@ -6996,6 +7137,20 @@
           "sql_type": "varchar(128)",
           "nullable": true,
           "assignment": "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+        },
+        {
+          "field": "purpose",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/purpose",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
+        },
+        {
+          "field": "bootstrap_nomination_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/bootstrap_nomination_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "verified persisted bootstrap_nomination.id orNULL"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -7373,21 +7528,21 @@
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/membership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative step_up_proof.membership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative step_up_proof.membership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "session_epoch",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/session_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative step_up_proof.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative step_up_proof.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/step_up_proof.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative step_up_proof.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative step_up_proof.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "target_command",
@@ -7689,6 +7844,20 @@
           "sql_type": "bigint",
           "nullable": false,
           "assignment": "locked community.initial_space_policy_revision at attempt creation"
+        },
+        {
+          "field": "last_written_at",
+          "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/last_written_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server UTC successful draft mutation commit"
+        },
+        {
+          "field": "draft_expires_at",
+          "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/draft_expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "last_written_at+604800seconds"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -8332,7 +8501,7 @@
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "deletion_requested_at",
@@ -8941,7 +9110,7 @@
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/source_ownership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
         },
         {
           "field": "intent_id",
@@ -9574,6 +9743,1700 @@
       "request_schema": "schemas/IP-notification-suppression.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-notification-suppression.write.v1.schema.json#/$defs/result",
       "error_schema": "schemas/IP-notification-suppression.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-presentation-preferences.write.v1",
+      "entity": "presentation_preferences",
+      "owner_module": "MOD-02",
+      "callers": [
+        "internal.presentation_preferences.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "verified session tenant for TENANT elseNULL"
+        },
+        {
+          "field": "global_owner_id",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/global_owner_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "verified session global owner for GLOBAL_OWNER elseNULL"
+        },
+        {
+          "field": "scope_kind",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/scope_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified session tagged scope"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "authenticated subject self only"
+        },
+        {
+          "field": "locale",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/locale",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "validated preferences.update input locale RU or EN"
+        },
+        {
+          "field": "reduced_motion",
+          "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/reduced_motion",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "validated preferences.update boolean reduced_motion"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-presentation-preferences.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-presentation-preferences.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-presentation-preferences.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-onboarding-reminder.write.v1",
+      "entity": "onboarding_reminder",
+      "owner_module": "MOD-04",
+      "callers": [
+        "internal.onboarding_reminder.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified membership tenant"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "unfinished episode target Resource.id"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "membership.subject_id"
+        },
+        {
+          "field": "membership_id",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/membership_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "current membership.id"
+        },
+        {
+          "field": "entry_generation",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/entry_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "membership.entry_generation"
+        },
+        {
+          "field": "policy_revision",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/policy_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "frozen episode entry policy revision"
+        },
+        {
+          "field": "next_due_at",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/next_due_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "first_received_at+3600seconds initially;then last_admitted_at+86400seconds,one UTCdate admission"
+        },
+        {
+          "field": "deadline",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/deadline",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(episode expiry,policy cutoff,next_due_at+86400seconds)"
+        },
+        {
+          "field": "last_admitted_at",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/last_admitted_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "server UTC atomic reminder Operation admission orNULL"
+        },
+        {
+          "field": "operation_id",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/operation_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "dedup-resolved reminder Operation.id orNULL"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/onboarding_reminder.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "SCHEDULED ADMITTED CANCELLED EXPIRED exact lifecycle"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-onboarding-reminder.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-onboarding-reminder.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-onboarding-reminder.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-protection-mode.write.v1",
+      "entity": "protection_mode",
+      "owner_module": "MOD-05",
+      "callers": [
+        "internal.protection_mode.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified staff context tenant"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "authorized selected Resource.id"
+        },
+        {
+          "field": "policy_revision",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/policy_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "current published protection policy revision"
+        },
+        {
+          "field": "activated_by",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/activated_by",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified scoped staff subject"
+        },
+        {
+          "field": "starts_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/starts_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "activation commit UTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "starts_at+validated input duration_seconds in60..3600 default900"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-protection-mode.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-protection-mode.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-protection-mode.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-bootstrap-nomination.write.v1",
+      "entity": "bootstrap_nomination",
+      "owner_module": "MOD-02",
+      "callers": [
+        "internal.bootstrap_nomination.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified provider identity subject"
+        },
+        {
+          "field": "audience",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/audience",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified configured bootstrap audience"
+        },
+        {
+          "field": "prospective_project_id",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/prospective_project_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "signed nomination assigned project id"
+        },
+        {
+          "field": "issuer_id",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/issuer_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified nomination issuer"
+        },
+        {
+          "field": "issuer_key_version",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/issuer_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "trusted configured issuer key revision"
+        },
+        {
+          "field": "nomination_digest",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/nomination_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "SHA256 canonical verified signed nomination claims"
+        },
+        {
+          "field": "reviewer_id",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/reviewer_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "independent verified control review actor"
+        },
+        {
+          "field": "issued_at",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/issued_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "signed verified nomination issue UTC"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "signed verified nomination expiry UTC"
+        },
+        {
+          "field": "revoked_at",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/revoked_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "trusted revocation UTC orNULL"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "NOMINATED after verification PROJECT_STAGED at create REVOKED orEXPIRED"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-bootstrap-nomination.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-bootstrap-nomination.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-bootstrap-nomination.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-detector-policy.write.v1",
+      "entity": "detector_policy",
+      "owner_module": "MOD-05",
+      "callers": [
+        "internal.detector_policy.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified resource_id from active binding and membership context"
+        },
+        {
+          "field": "window_ms",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/window_ms",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant10000 selected AF2"
+        },
+        {
+          "field": "threshold",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/threshold",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant5"
+        },
+        {
+          "field": "clock",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/clock",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "OBSERVED_RECEIVE_TIME"
+        },
+        {
+          "field": "max_items",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/max_items",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant128"
+        },
+        {
+          "field": "active_key_limit",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/active_key_limit",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant10000"
+        },
+        {
+          "field": "notice_type",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/notice_type",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "FLOOD"
+        },
+        {
+          "field": "exceptions",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/exceptions",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "assignment": "validated scoped owner exception IDs"
+        },
+        {
+          "field": "limits_version",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/limits_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant2"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-detector-policy.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-detector-policy.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-detector-policy.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-moderation-window.write.v1",
+      "entity": "moderation_window",
+      "owner_module": "MOD-05",
+      "callers": [
+        "IP-moderation.flood.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified resource_id from active binding and membership context"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified subject_id from active binding and membership context"
+        },
+        {
+          "field": "detector_policy_version",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/detector_policy_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "current immutable detector_policy.version"
+        },
+        {
+          "field": "watermark_at",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/watermark_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "current dedup.first_received_at after sequence check"
+        },
+        {
+          "field": "last_ingress_sequence",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/last_ingress_sequence",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "processed message_dedup.ingress_sequence"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        },
+        {
+          "field": "paused_until",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/paused_until",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "overflow admission receive UTC+10s elseNULL"
+        },
+        {
+          "field": "count",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/count",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "count locked WindowItems in(T-10s,T] after eviction and insert"
+        },
+        {
+          "field": "threshold_active",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/threshold_active",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "count>5 after ordered admission"
+        },
+        {
+          "field": "episode_version",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/episode_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "prior+1 only crossing<=5 to>5"
+        },
+        {
+          "field": "episode_id",
+          "schema_pointer": "schemas/moderation_window.entity.schema.json#/properties/episode_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "new opaque episode only threshold crossing otherwise current episode"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-moderation-window.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-moderation-window.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-moderation-window.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-window-item.write.v1",
+      "entity": "window_item",
+      "owner_module": "MOD-05",
+      "callers": [
+        "IP-moderation.flood.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "window_id",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/window_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked moderation_window.id"
+        },
+        {
+          "field": "provider_message_key",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/provider_message_key",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "message_dedup.provider_message_key"
+        },
+        {
+          "field": "first_received_at",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/first_received_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "message_dedup.first_received_at"
+        },
+        {
+          "field": "ingress_sequence",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/ingress_sequence",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "message_dedup.ingress_sequence"
+        },
+        {
+          "field": "source_event_id",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/source_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "message_dedup.source_event_id"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/window_item.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "first_received_at+10seconds"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-window-item.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-window-item.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-window-item.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-message-dedup.write.v1",
+      "entity": "message_dedup",
+      "owner_module": "MOD-05",
+      "callers": [
+        "IP-moderation.flood.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified resource_id from active binding and membership context"
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "verified ingress current BotBinding.binding_epoch"
+        },
+        {
+          "field": "chat_id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/chat_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified Telegram message.chat.id lossless decimal"
+        },
+        {
+          "field": "message_id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/message_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "verified NEW_MESSAGE.message_id lossless decimal"
+        },
+        {
+          "field": "provider_message_key",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/provider_message_key",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "canonical bindingepoch/chatid/messageid"
+        },
+        {
+          "field": "fingerprint",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/fingerprint",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "SHA256 original normalized message identity/content excluding updateid"
+        },
+        {
+          "field": "source_event_id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/source_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified input event.id"
+        },
+        {
+          "field": "fact_id",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/fact_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "committed moderation_fact.id when processed elseNULL"
+        },
+        {
+          "field": "first_received_at",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/first_received_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC at first verified ingress immutable redelivery"
+        },
+        {
+          "field": "ingress_sequence",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/ingress_sequence",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "resource cursor next sequence allocated atomically"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/message_dedup.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "first_received_at+7days"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-message-dedup.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-message-dedup.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-message-dedup.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-notice-suppression.write.v1",
+      "entity": "notice_suppression",
+      "owner_module": "MOD-05",
+      "callers": [
+        "IP-moderation.flood.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "community_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/community_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified community_id from active binding and membership context"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified subject_id from active binding and membership context"
+        },
+        {
+          "field": "notice_type",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/notice_type",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "FLOOD"
+        },
+        {
+          "field": "utc_date",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/utc_date",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "UTC date of fact watermark"
+        },
+        {
+          "field": "claimed_fact_id",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/claimed_fact_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "first eligible moderation_fact.id under unique daily claim"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "UTC date start+7days"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-notice-suppression.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-notice-suppression.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-notice-suppression.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-moderation-fact.write.v1",
+      "entity": "moderation_fact",
+      "owner_module": "MOD-05",
+      "callers": [
+        "IP-moderation.flood.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified resource_id from active binding and membership context"
+        },
+        {
+          "field": "community_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/community_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified community_id from active binding and membership context"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/subject_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified subject_id from active binding and membership context"
+        },
+        {
+          "field": "detector_policy_version",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/detector_policy_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "validated moderation_fact transition input.detector_policy_version resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+        },
+        {
+          "field": "source_event_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/source_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "processed message_dedup.source_event_id"
+        },
+        {
+          "field": "schema_version",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/schema_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "constant1"
+        },
+        {
+          "field": "observed_at",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/observed_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "message_dedup.first_received_at"
+        },
+        {
+          "field": "watermark_at",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/watermark_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "moderation_window.watermark_at"
+        },
+        {
+          "field": "window_start_exclusive",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/window_start_exclusive",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "watermark_at-10000ms"
+        },
+        {
+          "field": "count",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/count",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "committed moderation_window.count"
+        },
+        {
+          "field": "threshold",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/threshold",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "detector_policy.threshold"
+        },
+        {
+          "field": "window_ms",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/window_ms",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "detector_policy.window_ms"
+        },
+        {
+          "field": "kind",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "BELOW_THRESHOLD or FLOOD_THRESHOLD_EXCEEDED or LATE_IGNORED OVERFLOW EXEMPT from exact F branch"
+        },
+        {
+          "field": "notification_eligible",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/notification_eligible",
+          "sql_type": "boolean",
+          "nullable": false,
+          "assignment": "atomic daily NoticeSuppression claim success"
+        },
+        {
+          "field": "episode_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/episode_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "moderation_window.episode_id"
+        },
+        {
+          "field": "causal_root_id",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/causal_root_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "verified independent ingress causal_root.id"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-moderation-fact.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-moderation-fact.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-moderation-fact.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-detector-cursor.write.v1",
+      "entity": "detector_cursor",
+      "owner_module": "MOD-05",
+      "callers": [
+        "IP-moderation.flood.observe.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/resource_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified resource_id from active binding and membership context"
+        },
+        {
+          "field": "next_ingress_sequence",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/next_ingress_sequence",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "prior+1 under resource ingress lock"
+        },
+        {
+          "field": "last_processed_sequence",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/last_processed_sequence",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "exact processed head sequence only after fact commit"
+        },
+        {
+          "field": "watermark_at",
+          "schema_pointer": "schemas/detector_cursor.entity.schema.json#/properties/watermark_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "max previous DBreceivewatermark and current acceptedreceiveUTC"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-detector-cursor.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-detector-cursor.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-detector-cursor.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-evaluation-commit.write.v1",
+      "entity": "evaluation_commit",
+      "owner_module": "MOD-06",
+      "callers": [
+        "internal.evaluation_commit.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "evaluation_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/evaluation_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked rule_evaluation.id"
+        },
+        {
+          "field": "reservation_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/reservation_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "locked evaluation_reservation.id"
+        },
+        {
+          "field": "status",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/status",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "MATCH NO_MATCH STOPPED exact terminal evaluator branch"
+        },
+        {
+          "field": "actual_units",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/actual_units",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "provenactualunits or fullreservedupper on ambiguouscrash"
+        },
+        {
+          "field": "committed_intents",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/committed_intents",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "wholeplan actioncount onlyMATCH else0"
+        },
+        {
+          "field": "plan_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/plan_id",
+          "sql_type": "varchar(128)",
+          "nullable": true,
+          "assignment": "evaluation_plan.id onlyMATCH elseNULL"
+        },
+        {
+          "field": "completed_event_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/completed_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "same tx registered terminal event.id"
+        },
+        {
+          "field": "audit_event_id",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/audit_event_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "same tx redacted audit_event.id"
+        },
+        {
+          "field": "committed_at",
+          "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/committed_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server terminal commitUTC"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-evaluation-commit.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-evaluation-commit.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-evaluation-commit.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-automation-window.write.v1",
+      "entity": "automation_window",
+      "owner_module": "MOD-06",
+      "callers": [
+        "internal.automation_window.transition.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC creation instant, immutable on update"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "authoritative server UTC successful commit instant"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted normalizer verified tenant_id from active binding and membership context"
+        },
+        {
+          "field": "scope_kind",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/scope_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "TENANT orRESOURCE exact accounting ledger scope"
+        },
+        {
+          "field": "scope_id",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/scope_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "trusted tenant.id or resource.id"
+        },
+        {
+          "field": "minute_start",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/minute_start",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "UTC floor of admission clock to minute"
+        },
+        {
+          "field": "units_reserved",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/units_reserved",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "old+upperhold at E1 then subtract settledhold at E2/R"
+        },
+        {
+          "field": "units_charged",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/units_charged",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "old+provenactual or fullambiguous upper at E2/R"
+        },
+        {
+          "field": "intents_reserved",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/intents_reserved",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "whole MATCH plan admission reservation under same lock"
+        },
+        {
+          "field": "intents_committed",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/intents_committed",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "old+whole committed plan count at E2"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/automation_window.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "minute_start+60s+7days"
+        }
+      ],
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "canonical inventory binding"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-automation-window.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-automation-window.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-automation-window.write.v1.schema.json#/$defs/error"
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",

@@ -58,11 +58,12 @@
       "pattern": "Z$"
     },
     "state": {
+      "type": "string",
       "enum": [
-        "INVITED",
         "ACCEPTED",
-        "REVOKED",
-        "EXPIRED"
+        "EXPIRED",
+        "INVITED",
+        "REVOKED"
       ]
     }
   },

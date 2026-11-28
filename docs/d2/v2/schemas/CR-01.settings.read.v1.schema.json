@@ -35,7 +35,13 @@
         },
         "input": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "community_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
           "required": [],
           "additionalProperties": false
         },
@@ -77,12 +83,44 @@
             "version": {
               "type": "integer",
               "minimum": 1
+            },
+            "community": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "community_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "required": [
+                    "community_id",
+                    "version",
+                    "description"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
             "locale",
             "timezone",
-            "version"
+            "version",
+            "community"
           ],
           "additionalProperties": false
         },
@@ -143,7 +181,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

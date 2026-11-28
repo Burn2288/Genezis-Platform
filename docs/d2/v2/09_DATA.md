@@ -16,9 +16,10 @@ CREATE TABLE tenant (
  updated_at timestamptz NOT NULL,
  name text NOT NULL,
  state text NOT NULL,
- policy_epoch bigint NOT NULL CHECK(policy_epoch>0),
+ policy_epoch bigint NOT NULL,
  owner_subject_id varchar(128) NOT NULL CHECK(owner_subject_id IS NULL OR length(owner_subject_id) BETWEEN 1 AND 128),
- ownership_epoch bigint NOT NULL CHECK(ownership_epoch>0)
+ ownership_epoch bigint NOT NULL,
+ default_locale text NOT NULL
 );
 
 CREATE TABLE community (
@@ -31,9 +32,10 @@ CREATE TABLE community (
  state text NOT NULL,
  primary_resource_id varchar(128) NOT NULL CHECK(primary_resource_id IS NULL OR length(primary_resource_id) BETWEEN 1 AND 128),
  entry_policy_id varchar(128) NOT NULL CHECK(entry_policy_id IS NULL OR length(entry_policy_id) BETWEEN 1 AND 128),
- entry_policy_revision bigint NOT NULL CHECK(entry_policy_revision>0),
+ entry_policy_revision bigint NOT NULL,
  initial_space_policy_id varchar(128) NOT NULL CHECK(initial_space_policy_id IS NULL OR length(initial_space_policy_id) BETWEEN 1 AND 128),
- initial_space_policy_revision bigint NOT NULL CHECK(initial_space_policy_revision>0)
+ initial_space_policy_revision bigint NOT NULL,
+ description text NOT NULL
 );
 
 CREATE TABLE resource (
@@ -57,8 +59,8 @@ CREATE TABLE bot_binding (
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  provider_bot_id text NOT NULL,
  secret_ref text NOT NULL,
- binding_epoch bigint NOT NULL CHECK(binding_epoch>0),
- credential_epoch bigint NOT NULL CHECK(credential_epoch>0),
+ binding_epoch bigint NOT NULL,
+ credential_epoch bigint NOT NULL,
  state text NOT NULL
 );
 
@@ -80,7 +82,7 @@ CREATE TABLE internal_identity (
  created_at timestamptz NOT NULL,
  updated_at timestamptz NOT NULL,
  state text NOT NULL,
- identity_epoch bigint NOT NULL CHECK(identity_epoch>0)
+ identity_epoch bigint NOT NULL
 );
 
 CREATE TABLE provider_binding (
@@ -103,7 +105,7 @@ CREATE TABLE tenant_subject (
  updated_at timestamptz NOT NULL,
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  identity_id varchar(128) NOT NULL CHECK(identity_id IS NULL OR length(identity_id) BETWEEN 1 AND 128),
- subject_epoch bigint NOT NULL CHECK(subject_epoch>0),
+ subject_epoch bigint NOT NULL,
  state text NOT NULL
 );
 
@@ -115,11 +117,13 @@ CREATE TABLE session (
  tenant_id varchar(128) CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
  audience text NOT NULL,
- session_epoch bigint NOT NULL CHECK(session_epoch>0),
+ session_epoch bigint NOT NULL,
  expires_at timestamptz NOT NULL,
  state text NOT NULL,
  scope_kind text NOT NULL,
- global_owner_id varchar(128) CHECK(global_owner_id IS NULL OR length(global_owner_id) BETWEEN 1 AND 128)
+ global_owner_id varchar(128) CHECK(global_owner_id IS NULL OR length(global_owner_id) BETWEEN 1 AND 128),
+ purpose text NOT NULL,
+ bootstrap_nomination_id varchar(128) CHECK(bootstrap_nomination_id IS NULL OR length(bootstrap_nomination_id) BETWEEN 1 AND 128)
 );
 
 CREATE TABLE capability_grant (
@@ -181,9 +185,9 @@ CREATE TABLE step_up_proof (
  expires_at timestamptz NOT NULL,
  state text NOT NULL,
  actor_id varchar(128) NOT NULL CHECK(actor_id IS NULL OR length(actor_id) BETWEEN 1 AND 128),
- membership_epoch bigint NOT NULL CHECK(membership_epoch>0),
- session_epoch bigint NOT NULL CHECK(session_epoch>0),
- binding_epoch bigint NOT NULL CHECK(binding_epoch>0),
+ membership_epoch bigint NOT NULL,
+ session_epoch bigint NOT NULL,
+ binding_epoch bigint NOT NULL,
  target_command text NOT NULL,
  target_scope jsonb NOT NULL,
  target_version bigint NOT NULL,
@@ -271,7 +275,9 @@ CREATE TABLE onboarding_submission (
  submitted_at timestamptz,
  state text NOT NULL,
  initial_space_policy_id varchar(128) NOT NULL CHECK(initial_space_policy_id IS NULL OR length(initial_space_policy_id) BETWEEN 1 AND 128),
- initial_space_policy_revision bigint NOT NULL CHECK(initial_space_policy_revision>0)
+ initial_space_policy_revision bigint NOT NULL,
+ last_written_at timestamptz NOT NULL,
+ draft_expires_at timestamptz NOT NULL
 );
 
 CREATE TABLE attribution_touch (
@@ -322,7 +328,7 @@ CREATE TABLE membership_observation (
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
  subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
- binding_epoch bigint NOT NULL CHECK(binding_epoch>0),
+ binding_epoch bigint NOT NULL,
  provider_event_id text,
  observed_at timestamptz NOT NULL,
  coverage text NOT NULL,
@@ -392,7 +398,7 @@ CREATE TABLE profile (
  visibility jsonb NOT NULL,
  notice_version text NOT NULL,
  state text NOT NULL,
- privacy_epoch bigint NOT NULL CHECK(privacy_epoch>0),
+ privacy_epoch bigint NOT NULL,
  deletion_requested_at timestamptz,
  deletion_completed_at timestamptz,
  published_fields jsonb NOT NULL
@@ -421,7 +427,7 @@ CREATE TABLE inbox (
  tenant_id varchar(128) CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  binding_id varchar(128) NOT NULL CHECK(binding_id IS NULL OR length(binding_id) BETWEEN 1 AND 128),
  provider_event_id text NOT NULL,
- binding_epoch bigint NOT NULL CHECK(binding_epoch>0),
+ binding_epoch bigint NOT NULL,
  payload jsonb,
  state text NOT NULL
 );
@@ -453,7 +459,7 @@ CREATE TABLE operation (
  intent_id varchar(128) NOT NULL CHECK(intent_id IS NULL OR length(intent_id) BETWEEN 1 AND 128),
  command_id text NOT NULL,
  decision_version bigint NOT NULL,
- binding_epoch bigint NOT NULL CHECK(binding_epoch>0),
+ binding_epoch bigint NOT NULL,
  proof_id varchar(128) CHECK(proof_id IS NULL OR length(proof_id) BETWEEN 1 AND 128),
  cause_root_id varchar(128) CHECK(cause_root_id IS NULL OR length(cause_root_id) BETWEEN 1 AND 128),
  deadline timestamptz,
@@ -598,7 +604,7 @@ CREATE TABLE plan (
  updated_at timestamptz NOT NULL,
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  plan_code text NOT NULL,
- policy_revision bigint NOT NULL CHECK(policy_revision>0),
+ policy_revision bigint NOT NULL,
  effective_at timestamptz NOT NULL,
  state text NOT NULL
 );
@@ -683,7 +689,7 @@ CREATE TABLE read_projection (
  projection_kind text NOT NULL,
  source_id varchar(128) NOT NULL CHECK(source_id IS NULL OR length(source_id) BETWEEN 1 AND 128),
  source_version bigint NOT NULL,
- privacy_epoch bigint NOT NULL CHECK(privacy_epoch>0),
+ privacy_epoch bigint NOT NULL,
  data jsonb NOT NULL,
  state text NOT NULL
 );
@@ -718,7 +724,7 @@ CREATE TABLE owner_transfer (
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  source_owner_id varchar(128) NOT NULL CHECK(source_owner_id IS NULL OR length(source_owner_id) BETWEEN 1 AND 128),
  target_subject_id varchar(128) NOT NULL CHECK(target_subject_id IS NULL OR length(target_subject_id) BETWEEN 1 AND 128),
- source_ownership_epoch bigint NOT NULL CHECK(source_ownership_epoch>0),
+ source_ownership_epoch bigint NOT NULL,
  intent_id varchar(128) NOT NULL CHECK(intent_id IS NULL OR length(intent_id) BETWEEN 1 AND 128),
  approval_id varchar(128) NOT NULL CHECK(approval_id IS NULL OR length(approval_id) BETWEEN 1 AND 128),
  expires_at timestamptz NOT NULL,
@@ -826,13 +832,13 @@ CREATE TABLE privacy_store_ack (
  subsystem text NOT NULL,
  store_id varchar(128) NOT NULL CHECK(store_id IS NULL OR length(store_id) BETWEEN 1 AND 128),
  store_generation bigint NOT NULL,
- applied_revision bigint NOT NULL CHECK(applied_revision>0),
+ applied_revision bigint NOT NULL,
  acknowledged_at timestamptz NOT NULL,
- required_revision bigint NOT NULL CHECK(required_revision>0),
+ required_revision bigint NOT NULL,
  manifest_digest text NOT NULL,
  projection_kind text,
- watermark_revision bigint NOT NULL CHECK(watermark_revision>0),
- target_revision bigint NOT NULL CHECK(target_revision>0),
+ watermark_revision bigint NOT NULL,
+ target_revision bigint NOT NULL,
  scope_kind text NOT NULL,
  global_owner_id varchar(128) CHECK(global_owner_id IS NULL OR length(global_owner_id) BETWEEN 1 AND 128)
 );
@@ -943,7 +949,13 @@ CREATE TABLE evaluation_reservation (
  committed_plan_id varchar(128) CHECK(committed_plan_id IS NULL OR length(committed_plan_id) BETWEEN 1 AND 128),
  expires_at timestamptz NOT NULL,
  event_units bigint NOT NULL,
- compute_debited bigint NOT NULL
+ compute_debited bigint NOT NULL,
+ compute_upper_bound bigint NOT NULL,
+ actual_compute_units bigint,
+ compute_refunded bigint NOT NULL,
+ completion_proven boolean NOT NULL,
+ tenant_window_id varchar(128) NOT NULL,
+ resource_window_id varchar(128) NOT NULL
 );
 
 CREATE TABLE evaluation_plan (
@@ -990,7 +1002,7 @@ CREATE TABLE initial_space_item (
  updated_at timestamptz NOT NULL,
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  policy_id varchar(128) NOT NULL CHECK(policy_id IS NULL OR length(policy_id) BETWEEN 1 AND 128),
- policy_revision bigint NOT NULL CHECK(policy_revision>0),
+ policy_revision bigint NOT NULL,
  resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
  ordinal bigint NOT NULL
 );
@@ -1003,13 +1015,13 @@ CREATE TABLE admission_space_grant (
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  submission_id varchar(128) NOT NULL CHECK(submission_id IS NULL OR length(submission_id) BETWEEN 1 AND 128),
  policy_id varchar(128) NOT NULL CHECK(policy_id IS NULL OR length(policy_id) BETWEEN 1 AND 128),
- policy_revision bigint NOT NULL CHECK(policy_revision>0),
+ policy_revision bigint NOT NULL,
  resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
  access_grant_id varchar(128) CHECK(access_grant_id IS NULL OR length(access_grant_id) BETWEEN 1 AND 128),
- state text NOT NULL
-,
+ state text NOT NULL,
  outcome_code text NOT NULL,
- denial_reason text);
+ denial_reason text
+);
 
 CREATE TABLE migration_plan (
  id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
@@ -1019,7 +1031,7 @@ CREATE TABLE migration_plan (
  tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
  community_id varchar(128) NOT NULL CHECK(community_id IS NULL OR length(community_id) BETWEEN 1 AND 128),
  entry_policy_id varchar(128) NOT NULL CHECK(entry_policy_id IS NULL OR length(entry_policy_id) BETWEEN 1 AND 128),
- entry_policy_revision bigint NOT NULL CHECK(entry_policy_revision>0),
+ entry_policy_revision bigint NOT NULL,
  cohort_snapshot_id varchar(128) NOT NULL CHECK(cohort_snapshot_id IS NULL OR length(cohort_snapshot_id) BETWEEN 1 AND 128),
  coverage_kind text NOT NULL,
  known_count bigint NOT NULL,
@@ -1031,7 +1043,16 @@ CREATE TABLE migration_plan (
  lease_until timestamptz,
  fencing_token bigint NOT NULL,
  expires_at timestamptz NOT NULL,
- migration_epoch bigint NOT NULL CHECK(migration_epoch>0)
+ migration_epoch bigint NOT NULL,
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ preview_digest text NOT NULL,
+ binding_epoch bigint NOT NULL,
+ eligibility_watermark bigint NOT NULL,
+ observed_as_of timestamptz NOT NULL,
+ instruction jsonb NOT NULL,
+ enforcement_authorized boolean NOT NULL,
+ enforcement_receipt_id varchar(128) CHECK(enforcement_receipt_id IS NULL OR length(enforcement_receipt_id) BETWEEN 1 AND 128),
+ enforcement_authorized_at timestamptz
 );
 
 CREATE TABLE migration_cohort (
@@ -1045,7 +1066,7 @@ CREATE TABLE migration_cohort (
  source_observation_id varchar(128) CHECK(source_observation_id IS NULL OR length(source_observation_id) BETWEEN 1 AND 128),
  snapshot_ordinal bigint NOT NULL,
  state text NOT NULL,
- entry_generation bigint NOT NULL CHECK(entry_generation>0)
+ entry_generation bigint NOT NULL
 );
 
 CREATE TABLE migration_progress (
@@ -1059,7 +1080,9 @@ CREATE TABLE migration_progress (
  operation_id varchar(128) CHECK(operation_id IS NULL OR length(operation_id) BETWEEN 1 AND 128),
  result_code text,
  completed_at timestamptz,
- state text NOT NULL
+ state text NOT NULL,
+ job_kind text NOT NULL,
+ due_at timestamptz NOT NULL
 );
 
 CREATE TABLE migration_checkpoint (
@@ -1073,7 +1096,8 @@ CREATE TABLE migration_checkpoint (
  completed_count bigint NOT NULL,
  pending_count bigint NOT NULL,
  failed_count bigint NOT NULL,
- commit_id varchar(128) NOT NULL CHECK(commit_id IS NULL OR length(commit_id) BETWEEN 1 AND 128)
+ commit_id varchar(128) NOT NULL CHECK(commit_id IS NULL OR length(commit_id) BETWEEN 1 AND 128),
+ job_kind text NOT NULL
 );
 
 CREATE TABLE flood_observation (
@@ -1120,21 +1144,237 @@ CREATE TABLE notification_suppression (
  next_eligible_at timestamptz NOT NULL,
  operation_id varchar(128) NOT NULL CHECK(operation_id IS NULL OR length(operation_id) BETWEEN 1 AND 128)
 );
+
+CREATE TABLE presentation_preferences (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ global_owner_id varchar(128) CHECK(global_owner_id IS NULL OR length(global_owner_id) BETWEEN 1 AND 128),
+ scope_kind text NOT NULL,
+ subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ locale text NOT NULL,
+ reduced_motion boolean NOT NULL
+);
+
+CREATE TABLE onboarding_reminder (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ membership_id varchar(128) NOT NULL CHECK(membership_id IS NULL OR length(membership_id) BETWEEN 1 AND 128),
+ entry_generation bigint NOT NULL,
+ policy_revision bigint NOT NULL,
+ next_due_at timestamptz NOT NULL,
+ deadline timestamptz NOT NULL,
+ last_admitted_at timestamptz,
+ operation_id varchar(128) CHECK(operation_id IS NULL OR length(operation_id) BETWEEN 1 AND 128),
+ state text NOT NULL
+);
+
+CREATE TABLE protection_mode (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ policy_revision bigint NOT NULL,
+ activated_by varchar(128) NOT NULL CHECK(activated_by IS NULL OR length(activated_by) BETWEEN 1 AND 128),
+ starts_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL,
+ state text NOT NULL
+);
+
+CREATE TABLE bootstrap_nomination (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ audience text NOT NULL,
+ prospective_project_id varchar(128) NOT NULL CHECK(prospective_project_id IS NULL OR length(prospective_project_id) BETWEEN 1 AND 128),
+ issuer_id varchar(128) NOT NULL CHECK(issuer_id IS NULL OR length(issuer_id) BETWEEN 1 AND 128),
+ issuer_key_version bigint NOT NULL,
+ nomination_digest text NOT NULL,
+ reviewer_id varchar(128) NOT NULL CHECK(reviewer_id IS NULL OR length(reviewer_id) BETWEEN 1 AND 128),
+ issued_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL,
+ revoked_at timestamptz,
+ state text NOT NULL
+);
+
+CREATE TABLE detector_policy (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ window_ms bigint NOT NULL,
+ threshold bigint NOT NULL,
+ clock text NOT NULL,
+ max_items bigint NOT NULL,
+ active_key_limit bigint NOT NULL,
+ notice_type text NOT NULL,
+ exceptions jsonb NOT NULL,
+ limits_version bigint NOT NULL,
+ state text NOT NULL
+);
+
+CREATE TABLE moderation_window (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ detector_policy_version bigint NOT NULL,
+ watermark_at timestamptz NOT NULL,
+ last_ingress_sequence bigint NOT NULL,
+ state text NOT NULL,
+ paused_until timestamptz,
+ count bigint NOT NULL,
+ threshold_active boolean NOT NULL,
+ episode_version bigint NOT NULL,
+ episode_id varchar(128) CHECK(episode_id IS NULL OR length(episode_id) BETWEEN 1 AND 128)
+);
+
+CREATE TABLE window_item (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ window_id varchar(128) NOT NULL CHECK(window_id IS NULL OR length(window_id) BETWEEN 1 AND 128),
+ provider_message_key text NOT NULL,
+ first_received_at timestamptz NOT NULL,
+ ingress_sequence bigint NOT NULL,
+ source_event_id varchar(128) NOT NULL CHECK(source_event_id IS NULL OR length(source_event_id) BETWEEN 1 AND 128),
+ expires_at timestamptz NOT NULL
+);
+
+CREATE TABLE message_dedup (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ binding_epoch bigint NOT NULL,
+ chat_id text NOT NULL,
+ message_id text NOT NULL,
+ provider_message_key text NOT NULL,
+ fingerprint text NOT NULL,
+ source_event_id varchar(128) NOT NULL CHECK(source_event_id IS NULL OR length(source_event_id) BETWEEN 1 AND 128),
+ fact_id varchar(128) CHECK(fact_id IS NULL OR length(fact_id) BETWEEN 1 AND 128),
+ first_received_at timestamptz NOT NULL,
+ ingress_sequence bigint NOT NULL,
+ expires_at timestamptz NOT NULL
+);
+
+CREATE TABLE notice_suppression (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ community_id varchar(128) NOT NULL CHECK(community_id IS NULL OR length(community_id) BETWEEN 1 AND 128),
+ subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ notice_type text NOT NULL,
+ utc_date text NOT NULL,
+ claimed_fact_id varchar(128) NOT NULL CHECK(claimed_fact_id IS NULL OR length(claimed_fact_id) BETWEEN 1 AND 128),
+ expires_at timestamptz NOT NULL
+);
+
+CREATE TABLE moderation_fact (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ community_id varchar(128) NOT NULL CHECK(community_id IS NULL OR length(community_id) BETWEEN 1 AND 128),
+ subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ detector_policy_version bigint NOT NULL,
+ source_event_id varchar(128) NOT NULL CHECK(source_event_id IS NULL OR length(source_event_id) BETWEEN 1 AND 128),
+ schema_version bigint NOT NULL,
+ observed_at timestamptz NOT NULL,
+ watermark_at timestamptz NOT NULL,
+ window_start_exclusive timestamptz NOT NULL,
+ count bigint NOT NULL,
+ threshold bigint NOT NULL,
+ window_ms bigint NOT NULL,
+ kind text NOT NULL,
+ notification_eligible boolean NOT NULL,
+ episode_id varchar(128) CHECK(episode_id IS NULL OR length(episode_id) BETWEEN 1 AND 128),
+ causal_root_id varchar(128) NOT NULL CHECK(causal_root_id IS NULL OR length(causal_root_id) BETWEEN 1 AND 128)
+);
+
+CREATE TABLE detector_cursor (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
+ next_ingress_sequence bigint NOT NULL,
+ last_processed_sequence bigint NOT NULL,
+ watermark_at timestamptz NOT NULL
+);
+
+CREATE TABLE evaluation_commit (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ evaluation_id varchar(128) NOT NULL CHECK(evaluation_id IS NULL OR length(evaluation_id) BETWEEN 1 AND 128),
+ reservation_id varchar(128) NOT NULL CHECK(reservation_id IS NULL OR length(reservation_id) BETWEEN 1 AND 128),
+ status text NOT NULL,
+ actual_units bigint NOT NULL,
+ committed_intents bigint NOT NULL,
+ plan_id varchar(128) CHECK(plan_id IS NULL OR length(plan_id) BETWEEN 1 AND 128),
+ completed_event_id varchar(128) NOT NULL CHECK(completed_event_id IS NULL OR length(completed_event_id) BETWEEN 1 AND 128),
+ audit_event_id varchar(128) NOT NULL CHECK(audit_event_id IS NULL OR length(audit_event_id) BETWEEN 1 AND 128),
+ committed_at timestamptz NOT NULL
+);
+
+CREATE TABLE automation_window (
+ id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+ scope_kind text NOT NULL,
+ scope_id varchar(128) NOT NULL CHECK(scope_id IS NULL OR length(scope_id) BETWEEN 1 AND 128),
+ minute_start timestamptz NOT NULL,
+ units_reserved bigint NOT NULL,
+ units_charged bigint NOT NULL,
+ intents_reserved bigint NOT NULL,
+ intents_committed bigint NOT NULL,
+ expires_at timestamptz NOT NULL
+);
 ```
 
 ### Keys, scope and canonical lifecycle
 
 
 
-Canonical FactorEnrollment is ISSUED/VERIFIED/EXPIRED/REVOKED. Permit and RecoveryAuthorization are ISSUED/CONSUMED/EXPIRED/REVOKED. StepUpProof is ACTIVE/BOUND/EXPIRED/REVOKED, never INVALID. BotBinding is STAGED/ACTIVE/DEGRADED/DISABLED. MigrationPlan is DRAFT/RUNNING/PAUSED/COMPLETED/CANCELLED/EXPIRED. Persisted states and public status share these values; no implicit alias conversion. Expiry/revocation of BOUND retains its historical binding fields and cannot reissue authority.
+Canonical FactorEnrollment is PENDING/VERIFIED/EXPIRED/REVOKED. Permit and RecoveryAuthorization are ISSUED/CONSUMED/EXPIRED/REVOKED. StepUpProof is ACTIVE/BOUND/EXPIRED/REVOKED, never INVALID. BotBinding is STAGED/ACTIVE/DEGRADED/DISABLED. MigrationPlan is DRAFT/RUNNING/PAUSED/COMPLETED/CANCELLED/EXPIRED. Persisted states and public status share these values; no implicit alias conversion. Expiry/revocation of BOUND retains its historical binding fields and cannot reissue authority.
 
 Privacy scope is the tagged pair scope_kind and references: TENANT requires nonnull tenant_id and null global_owner_id; GLOBAL_OWNER requires null tenant_id and nonnull global_owner_id. global_owner_id is a protected Identity owner reference, serialized through shared Scope.owner_subject_id only after Identity authorization. The tagged-scope CHECK below applies to watermark and ACK. ACK uniqueness includes scope_kind, COALESCE(tenant_id,''), COALESCE(global_owner_id,''), watermark ID/revision, target kind/id/revision, subsystem/store/generation/projection. Foreign comparison uses exact tagged scope, never a fabricated tenant sentinel. Manifest and ACK subsystem share SOURCE/PROJECTION/JOBS/CACHE/RESTORE. A global profile deletion has GLOBAL_OWNER scope throughout seal/ACK/event/read gate. RESTORE is a required manifest member for each reopened backup-derived store generation, not an informal barrier.
 
 ### TX-R1-01 enrollment and bootstrap
 
-A verified session with no factor requests bootstrap admission. The independent reviewer and nomination/control evidence are verified before bootstrap_permit ISSUED is persisted with exact subject/audience/project and expiry. Reviewer must differ from claimant. Admission creates no admin grant and activates no bot. Enrollment begin locks the applicable ISSUED permit (FIRST_FACTOR), BOUND fresh proof (ADDITIONAL), or ISSUED recovery_authorization (RECOVERY). It validates scope/expiry/subject/audience and inserts FactorEnrollment ISSUED plus its distinct challenge, then CAS-consumes the permit/authorization with enrollment_id in the same transaction. A duplicate begin returns the same visible enrollment, not another permit use.
+A verified session with no factor requests bootstrap admission. The independent reviewer and nomination/control evidence are verified before bootstrap_permit ISSUED is persisted with exact subject/audience/project and expiry. Reviewer must differ from claimant. Admission creates no admin grant and activates no bot. Enrollment begin locks the applicable ISSUED permit (FIRST_FACTOR), BOUND fresh proof (ADDITIONAL), or ISSUED recovery_authorization (RECOVERY). It validates scope/expiry/subject/audience and inserts FactorEnrollment PENDING plus its distinct challenge, then CAS-consumes the permit/authorization with enrollment_id in the same transaction. A duplicate begin returns the same visible enrollment, not another permit use.
 
-Trusted factor adapter completion validates challenge and enrollment, CASes ISSUED→VERIFIED, creates ACTIVE factor_registration and audit/idempotency receipt atomically. No factor credential material enters these rows; credential_ref is custody-only. A verified first factor can establish a normal proof, which can satisfy subsequent protected owner activation alongside independent approval. Expired/revoked permit cannot start enrollment. Two-reviewer recovery checks distinct reviewer IDs and current case decision before authorization issue; consumption only permits reenrollment. Losing all factors never grants action authority. Completion crash before commit leaves ISSUED and no factor; after commit retry returns VERIFIED plus the same factor. GC retains permit/enrollment/recovery evidence through security audit retention and all dependent proof lifetimes, then purges opaque custody refs according to approved retention.
+Trusted factor adapter completion validates challenge and enrollment, CASes PENDING→VERIFIED, creates ACTIVE factor_registration and audit/idempotency receipt atomically. No factor credential material enters these rows; credential_ref is custody-only. A verified first factor can establish a normal proof, which can satisfy subsequent protected owner activation alongside independent approval. Expired/revoked permit cannot start enrollment. Two-reviewer recovery checks distinct reviewer IDs and current case decision before authorization issue; consumption only permits reenrollment. Losing all factors never grants action authority. Completion crash before commit leaves PENDING and no factor; after commit retry returns VERIFIED plus the same factor. GC retains permit/enrollment/recovery evidence through security audit retention and all dependent proof lifetimes, then purges opaque custody refs according to approved retention.
 
 ### TX-R1-02 local mutation and proof binding
 
@@ -1144,9 +1384,7 @@ Rule publication without external effect creates mutation_receipt and commits po
 
 consumer_application is the exact domain application marker. Admission dedups (tenant,consumer,event); mismatched event_digest is quarantined. A worker leases PENDING, increments fencing token and writes APPLYING. In the same SQL transaction as all domain mutations, emitted events and outbox, it changes application to APPLIED with domain_commit_id and applied_at. A crash before commit leaves no domain effect and recoverable lease; after commit the marker proves the full transaction. Each consumer has its own row, so partial fan-out retries only unapplied consumers. Retention extends until replay horizon and all effects close; deleting the marker earlier is forbidden.
 
-Evaluation identity is unique (tenant,rule_version,event,mode), with PREVIEW distinct from EXECUTE. Chosen protocol is bounded compute first, then atomic whole-plan reservation. A lease on rule_evaluation owns computation; cost_units is metered against a fixed bounded profile before publication of any plan. Each evaluation obtains one evaluation_reservation whose compute_units records consumed bounded computation and action_units records complete plan count. Root reserved_compute_units plus requested units must not exceed max_compute_units; intents_reserved plus action_units must not exceed intent_limit. Both counters and reservation COMMITTED, evaluation_plan COMMITTED, effect_plan_item records and Operation/outbox references commit atomically with rule_evaluation commit_id. PREVIEW records no runtime reservation, root charge, plan or outbox; its local meter enforces identical per-attempt bounds. A duplicate reservation keyed evaluation_id reuses its prior allocation and never charges twice.
-
-No network or external effect occurs during compute. Expired lease before commit discards volatile plan; recovery re-leases and recomputes with the same dedup identity. Committed reservation is never released merely because its worker crashed. A plan item ordinal maps one-to-one to its Operation/outbox, so partial dispatch resumes individual items without re-planning. Root counters include all committed descendants under the same root. Closed roots forbid new allocations; reconciliation can record outcomes. Before root GC, every evaluation/reservation/plan/application and external outcome must be terminal beyond the replay horizon. Restore preserves root counters/reservations/plan items together and fences old worker generations; incomplete restore keeps dispatch closed.
+Evaluation identity is unique (tenant,rule_version,event,mode), with PREVIEW separate. The selected executable protocol is CE-R1-EVAL-01 durable upper-bound compute reservation before work, defined below. Consumer application, reservation, plan/item and outbox records retain atomic identities. GC waits terminal records and replay horizon; restore preserves their counters/fences before reopening.
 
 ### TX-R1-04 initial spaces
 
@@ -1167,15 +1405,9 @@ Community initial-space references point to same-tenant immutable policy revisio
 Pre-tenant bootstrap session is GLOBAL_OWNER, tenant_id NULL, protected global_owner_id set to the verified Identity; ordinary tenant sessions require tenant_id and no global_owner_id. It is accepted only from configured trusted provider assertion verification and is not a substitute BYOB audience. Permit admission stores canonical signed nomination/control-review claim digests and issuer trust-anchor version after independent verification, retaining restart-safe provenance without credential material. Unique nomination_id prevents a second permit from the same evidence. Revocation or trust-anchor invalidation blocks unconsumed permit/enrollment and requires new verified admission.
 
 
-### TX-R1-06 stateful flood detector
+### TX-R1-06 AF-RECEIVE-SLIDING-2
 
-
-
-Concrete selected storage interface, under chief delegated design authority: window is a fixed half-open UTC bucket [floor(observed_at/10s)*10s, start+10s). Trusted server receive time is observed_at for detector ordering; provider timestamps remain independent evidence and cannot rewrite closed windows. Threshold is more than5 distinct admitted observations in a10s bucket for one subject/resource. Detector inserts flood_observation once then locks/upserts flood_window and increments observed_count in the same transaction. Distinct identical texts count independently; duplicate event_id does not increment. At first crossing count6, insert one registered threshold fact tied to threshold_event_id and the detector consumer application; subsequent events update count without re-emitting the same bucket threshold. Root/evaluator authorization produces review intent, never a direct hidden sanction. Window boundaries at exact end belong to next bucket. Restart uses persisted bucket/count/event keys; no memory-only reset. Retain observations until their bucket expires plus inbox replay horizon so old duplicates cannot re-increment. Closed/expired-window replay is quarantined or ignored with safe reason; no backdated sanction.
-
-Notification admission locks notification_suppression and checks server now>=next_eligible_at. On success write last_admitted_at, next_eligible_at=now+86400s and the single Operation/outbox in one transaction. Failure/UNKNOWN delivery retains suppression because sending may have occurred; a proven-unsent cancellation can be reconsidered only by explicit policy. Scope subject/Community/kind prevents other communities sharing a quota. Restore applies deletion/revocation before rebuilding counters or sending; cap per-window observations and reject overflow to review/quarantine instead of unbounded allocation. State retention for these bounded records is selected as replay horizon plus window/cooldown; no raw message content is stored. Full S4 cross-review must verify the same bucket clock and predicate input before final integration.
-
-FloodWindow.threshold_event_id is NULL before count5→6. Crossing atomically allocates the fact ID, inserts its registered event and stores the pointer. Missing fact pointer before crossing is normal; the detector transaction inserts it atomically with the crossing. Each producer fact carries bucket start/end/count/threshold and references detector subject/resource without raw text.
+Fixed-bucket flood_observation/flood_window/notification_suppression rows are historical compatibility records only and receive no current detector writes. Current canonical records are detector_policy,moderation_window,window_item,message_dedup,moderation_fact,notice_suppression and detector_cursor, defined below. No alias maps an old fixed-bucket count into sliding counts.
 
 For local-vs-external proof binding the selected branch is determined by the actual command effect plan, never a client discriminator. UNBOUND is permitted only before first consumption. A local mutation receipt uses subject/tenant scope and retains current visibility checks; EXTERNAL_OPERATION bindings remain retained when effect outcome is UNKNOWN.
 
@@ -1323,8 +1555,8 @@ CREATE UNIQUE INDEX registry_once ON command_registration(command_name,contract_
 CREATE UNIQUE INDEX preferences_once ON community_preferences(tenant_id,community_id,subject_id);
 CREATE UNIQUE INDEX member_once ON community_membership(tenant_id,community_id,subject_id);
 CREATE UNIQUE INDEX migration_member_once ON migration_cohort(tenant_id,plan_id,subject_id,entry_generation);
-CREATE UNIQUE INDEX migration_progress_once ON migration_progress(tenant_id,plan_id,cohort_id);
-CREATE UNIQUE INDEX migration_checkpoint_once ON migration_checkpoint(tenant_id,plan_id);
+CREATE UNIQUE INDEX migration_progress_once ON migration_progress(tenant_id,plan_id,cohort_id,job_kind);
+CREATE UNIQUE INDEX migration_checkpoint_once ON migration_checkpoint(tenant_id,plan_id,job_kind);
 CREATE UNIQUE INDEX initial_item_once ON initial_space_item(tenant_id,policy_id,policy_revision,resource_id);
 CREATE UNIQUE INDEX admission_grant_once ON admission_space_grant(tenant_id,submission_id,resource_id);
 CREATE UNIQUE INDEX flood_event_once ON flood_observation(tenant_id,resource_id,event_id);
@@ -1367,7 +1599,6 @@ Versioned configuration references include the selected revision check in the ow
 
 General mutation transaction writes exactly its aggregate CAS, typed immutable event, redacted audit and idempotency receipt; required dependent rows are listed in TX-R1-01…06. Append-only ingress/evidence uses unique source identity and payload digest rather than fabricated mutable state. Read-only queries use scoped consistent snapshots and current visibility; cached projection never authorizes. Retention is selected shared Q-13 schedule: draft7d, attribution90d after exit/replacement, diagnostics14d, tickets/restrictions90d after appeal expiry, backup30d, operation/attempt30d after closure, security audit90d, privacy ledger at least37d and all still-referenced restore horizons. Cleanup24h is an objective, failure preserves denial and progress. Legal/personnel proofs remain operational inputs and cannot be fabricated by this design selection.
 
-Root event budget is a third independent counter: causal_root.max_events/reserved_events plus evaluation_reservation.event_units. Compute-before-reserve calculates full descendant event count; the same root-lock transaction checks reserved_compute_units+compute_units<=max_compute_units, intents_reserved+action_units<=intent_limit and reserved_events+event_units<=max_events before committing all three charges with plan. An action/event budget failure commits no action/event allocation or plan, but measured compute is debited by the terminal receipt protocol below. Replay evaluation identity reuses one reservation and never charges twice.
 
 Admission grant uniqueness is canonical (tenant_id, submission_id, resource_id). A submission freezes exactly one membership episode (membership_id plus entry_generation from the immutable admission attempt) and one initial policy ID/revision. The internal semantic key (membership episode, frozen policy revision, resource) resolves to that unique submission before grant admission. Resuming/retrying an episode reuses its submission; creation of a second submission for the same admission episode/policy is rejected by the owner-port lock and unique episode admission receipt. Form correction creates revisions of the same submission, not another initial-space grant generation. A genuine reentry increments entry_generation and creates a new admission episode; it never revives an old revoked grant. This equivalence is required in the initial-admission transaction and its walkthrough.
 
@@ -1380,12 +1611,114 @@ ALTER TABLE admission_space_grant ADD CONSTRAINT admission_result_xor CHECK
 ```
 
 
-### Terminal compute debit for NO_MATCH and STOPPED
-
-Every EXECUTE evaluation identity (tenant,rule_version,event,mode) has one evaluation_reservation, including NO_MATCH and STOPPED. compute_units stores actual bounded metered work, action_units/event_units are0 when no committed plan, committed_plan_id is NULL. Under root row lock compute_debited=min(compute_units,max(0,max_compute_units-reserved_compute_units)). Increment reserved_compute_units by compute_debited and atomically write evaluation terminal outcome, reservation state NO_MATCH or STOPPED, compute_debited and commit receipt. This debit commits even when action/event quota, recursion, kill switch or compute budget stops planning. Counters never exceed maximum; measured compute may exceed remaining quota only within bounded evaluator stop granularity. No action/event reservation or outbox is produced on these branches.
-
-Successful planning writes reservation COMMITTED with actual compute_debited and full action/event allocations in one transaction. Duplicate same evaluation identity returns its terminal receipt without recomputing/debiting or emitting a plan. Concurrent root CAS loser reloads remaining compute and derives its capped debit once under the unique evaluation reservation; it cannot charge the same identity again. A worker that crashed before any durable terminal receipt may recompute under a fenced lease, but its unique final receipt charges once; hard per-attempt evaluator budget bounds this unavoidable repeated work. Restore retains terminal evaluation/reservation/root debit atomically. GC retains these identities for the replay horizon. PREVIEW applies the same per-attempt input/complexity/compute limits with a local meter only. It creates no durable runtime reservation, root debit, plan, Operation or outbox. Its safe diagnostic result may be recorded independently without charging runtime root counters.
-
 MigrationPlan.expires_at freezes the owner-selected plan expiry at creation; migration_epoch starts1 and increments on pause/resume/cancel/expiry, fenced workers must match it in addition to lease fence. MigrationCohort.entry_generation freezes membership.entry_generation at snapshot. Unique member identity is tenant/plan/subject/entry_generation; a later reentry generation is not silently included. Existing cohort_id progress links identify that frozen episode. Member processing rechecks current generation and records SKIPPED_CHANGED_EPISODE without grant if it differs.
 
 InitialSpacePolicy publication always creates a new opaque policy ID at version1 with immutable ordered item rows. Community pointer CAS selects the new ID/revision1. Previously published policy headers and items remain unchanged and available to frozen submissions. SUPERSEDED is a current-pointer read projection, not an update that destroys the referenced version. Explicit safety revocation, if required by current authority, denies admission with a recorded per-resource reason; it never substitutes new defaults silently. All policy_id/policy_revision references therefore resolve a stable immutable row snapshot without a composite mutable revision history.
+
+
+## Chief mandatory integration closure64422c0 / S5ee2fb37
+
+
+
+### CE-R1-EVAL-01 selected durable upper-bound protocol
+
+This protocol replaces every earlier compute-then-reserve/capped-post-compute clause. EXECUTE admission creates the unique evaluation identity, leases/fences it, and atomically inserts evaluation_reservation state RESERVED with compute_upper_bound from the validated fixed profile. Root reserved_compute_units is charged that upper bound before any evaluator work starts; insufficient remaining budget records STOPPED without running. action_units/event_units remain0 and no plan exists. compute_units is the reserved charge, compute_debited is the final retained charge, compute_refunded starts0, actual_compute_units NULL and completion_proven false.
+
+Worker computes only after durable reservation commit and within its reserved bound. On proven complete computation, under same evaluation fence and root row lock, write actual_compute_units, completion_proven=true and refund exactly compute_upper_bound-actual_compute_units. NO_MATCH retains actual charge and terminal receipt without actions/events. For a complete matched plan, check and reserve whole action/event quotas and commit plan/items/outbox atomically; quota failure records STOPPED but retains proven actual compute charge and releases no unproven amount. compute_debited=compute_upper_bound-compute_refunded. Duplicate evaluation reuses the reservation and terminal receipt, never starts another computation.
+
+If computation may have started and completion cannot be proven after crash/lease loss, set STOPPED with completion_proven=false, actual_compute_units NULL, compute_refunded0 and retain the entire upper-bound charge. Lease expiry never refunds and never reruns that identity. A crash proved before reservation commit leaves no charge; crash after reservation commit conservatively retains charge even if actual CPU use is unknown. Restore preserves root charges/reservations/fences atomically and marks ambiguous work STOPPED before dispatch. PREVIEW has only a local bounded meter, with no runtime root reservation/debit/plan/outbox. Root event counts and intent counts remain separate charged counters, not aliases.
+
+### S5-R1-01 presentation preferences
+
+presentation_preferences is unique by tagged scope and subject. TENANT requires tenant_id and no global_owner_id; GLOBAL_OWNER requires the inverse. locale is selected RU or EN, reduced_motion boolean; missing row read derives RU/false/version1. First CAS expected_version1 inserts version2; subsequent mutations CAS and increment. Requester can change only their verified subject's preferences; reads recheck same subject/scope. Save commits event/audit/receipt, restart reads the authoritative row. A UI device hint cannot overwrite persisted preference without an explicit update. Deletion follows subject-purpose privacy watermark; retention lasts the authorized active preference purpose.
+
+### S5-R1-02 Community description
+
+community.description is bounded localized display text selected by protected owner configuration, written by CR-01.settings.update.v1 configuration coordinator after community capability, expected version and required assurance. Empty text is explicit, maximum2000 Unicode scalars per selected locale. Home description derives only this approved display field in the target Community and its publication visibility; no private form answers or profile content is a fallback. The same CAS updates Community version and scoped projection invalidation, event and receipt.
+
+### S5-R1-03 reminder producer
+
+onboarding_reminder unique key is tenant/resource/subject/membership/entry_generation/policy_revision. Admission freezes current episode and policy after trusted membership observation and route eligibility. next_due_at starts admission time+3600seconds; deadline is minimum of draft expiry, episode expiry and policy reminder cutoff. Due worker leases through owned scheduler, rereads current unfinished episode/rights/policy and deadline. It atomically admits one reminder Operation/outbox under effect_key reminder:{membership}:{generation}:{resource}:{policy_revision}:{UTC_day}, advances last_admitted_at and next_due_at by24h, and commits receipt. No DM permission means no send; use reachable Home instruction and preserve safe reason. UNKNOWN delivery retains suppression. Completion/leave/revoke/expired deadline cancels unsent reminders; no historical replay sends expired reminders. No blocked-message-attempt event is invented.
+
+### S5-R1-05 bounded manual newcomer/raid protection
+
+Selected accepted implementation path is explicit manual resource protection, not an unimplemented automatic burst claim. protection_mode is activated by scoped staff with strong assurance/current policy; starts_at=commit time, expires_at=starts_at+validated_duration_seconds (default900, allowed60..3600), state ACTIVE. Duration is validated60..3600s, default900s; at most one activation/resource/minute. Unique active resource mode prevents overlapping conflicting activations. Trusted newcomer fact comes from current membership episode age under24h and verified join observation; absent join evidence is UNKNOWN and enters review, not automatic sanction. Mode selects manual review/temporary protection policy through normal authorized RuleSpec/effect gates. Worker checks state ACTIVE and server now<expires_at before every intent. Expiry CAS→EXPIRED invalidates unsent mode effects; independent restrictions remain. Repeated activation uses CAS and same intent receipt; restart reads persisted expiry. No automatic raid detection is claimed by this path. Later automatic burst detection requires a separate explicit change.
+
+FactorEnrollment canonical state is PENDING→VERIFIED/EXPIRED/REVOKED. ISSUED remains for bootstrap/recovery permits and Challenge. Draft expiry is last_written_at+604800 seconds; successful draft write updates both timestamps, reads never extend. Other source note is maximum120 Unicode scalars.
+
+Restricted bootstrap session purpose BOOTSTRAP_RESTRICTED stores bootstrap_nomination_id after provider and signed nomination verification. Nomination freezes subject/audience/prospective_project_id/issuerkey/digest/reviewer and expiry. project.create may allocate only that nominated project ID in STAGED state, CAS nomination NOMINATED→PROJECT_STAGED and creates no active owner grant, tenant-content read or external effect. STANDARD session and active owner rights require subsequent independent review, verified first factor/proof and activation. Wrong subject/audience, reused or expired nomination fails closed.
+
+```sql
+CREATE UNIQUE INDEX presentation_pref_scope ON presentation_preferences(scope_kind,COALESCE(tenant_id,''),COALESCE(global_owner_id,''),subject_id);
+CREATE UNIQUE INDEX reminder_episode_once ON onboarding_reminder(tenant_id,resource_id,subject_id,membership_id,entry_generation,policy_revision);
+CREATE UNIQUE INDEX active_protection_once ON protection_mode(tenant_id,resource_id) WHERE state='ACTIVE';
+CREATE UNIQUE INDEX bootstrap_nomination_digest ON bootstrap_nomination(nomination_digest);
+```
+
+```sql
+CREATE UNIQUE INDEX nominated_project_once ON bootstrap_nomination(prospective_project_id);
+ALTER TABLE evaluation_reservation ADD CONSTRAINT compute_charge_bounds CHECK
+ (compute_upper_bound>=0 AND compute_refunded>=0 AND compute_refunded<=compute_upper_bound
+ AND compute_debited=compute_upper_bound-compute_refunded
+ AND ((completion_proven=false AND actual_compute_units IS NULL AND compute_refunded=0)
+ OR (completion_proven=true AND actual_compute_units IS NOT NULL AND actual_compute_units>=0 AND actual_compute_units<=compute_upper_bound AND compute_debited=actual_compute_units)));
+ALTER TABLE presentation_preferences ADD CONSTRAINT preferences_scope_xor CHECK
+ ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL)
+ OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
+ALTER TABLE presentation_preferences ADD CONSTRAINT supported_locale CHECK(locale IN ('RU','EN'));
+```
+
+Refund is a same-transaction comparison against RESERVED state/current evaluation fence; a terminal or already-completed reservation cannot refund again. Bootstrap restricted sessions cannot invoke general tenant data ports even if their nomination target project exists; only nominated staged-create and first-factor chain are available before activation.
+
+### Final precompute admission ordering
+
+Both admission and completion acquire TENANT automation minute window, RESOURCE automation minute window, causal_root, then evaluation/reservation and plan rows in stable ID order. Admission atomically verifies current root state/epochs and remaining compute budget, inserts the unique evaluation identity and RESERVED reservation, debits the upper-bound counter and commits BEFORE any computation. A competing admission reloads the locked counter and cannot oversubscribe. If remaining capacity is insufficient, commit only terminal rule_evaluation STOPPED with reservation_id NULL, plan_id NULL, cost_units0 and a deduplicated zero-charge receipt. No reservation row exists and no compute starts. Replay of this same identity returns STOPPED without retrying computation. Completion uses the same lock order and current fence. This distinction is required by compute charge constraints; zero-budget rejection is not represented as a charged RESERVED row.
+
+### Exact migration authorization persistence
+
+PREVIEW is stateless, signs a bounded digest of resource, selector, schedule, binding_epoch, eligibility_watermark and observed_as_of; it creates no migration/cohort row. COMMIT verifies freshness and exact digest, persists unique preview_digest plus resource_id, instruction{ru,en}, observed_as_of/binding_epoch/eligibility_watermark and immutable cohort snapshot in DRAFT. Reusing the preview token returns the same authorized plan or conflicts if payload differs. ACTIVATE starts NOTICE work only. AUTHORIZE_ENFORCEMENT is a separate protected intent, storing enforcement_authorized true, mutation receipt ID and authorized UTC after fresh proof/independent approval where required. Expired binding/eligibility evidence requires fresh preview/authorization, never silent widening.
+
+migration_progress.job_kind and migration_checkpoint.job_kind are NOTICE or ENFORCEMENT, with separate unique cursor/count records. due_at is notice delivery schedule or grace expiry. Plan lease and row CAS govern job creation; external Operation has its own delivery lease, no second untracked job lease. ENFORCEMENT admission checks explicit authorized receipt, current policy/binding epoch, grace and member episode before committing any Operation. Pause fences both job kinds; possible previous sends retain their own UNKNOWN. Read derives phase/grace/progress from these persisted rows, never only local UI flags.
+
+tenant.default_locale is RU by default and changes only through settings.update TENANT_PRESENTATION CAS; it is distinct from authenticated subject presentation_preferences. Community description settings use COMMUNITY_HOME target branch. Resource manual protection uses PROTECTION branch ACTIVATE/DEACTIVATE and never modifies another resource's mode.
+
+```sql
+CREATE UNIQUE INDEX migration_preview_once ON migration_plan(preview_digest);
+ALTER TABLE migration_progress ADD CONSTRAINT migration_job_kind CHECK(job_kind IN ('NOTICE','ENFORCEMENT'));
+ALTER TABLE migration_checkpoint ADD CONSTRAINT migration_checkpoint_kind CHECK(job_kind IN ('NOTICE','ENFORCEMENT'));
+ALTER TABLE tenant ADD CONSTRAINT tenant_locale CHECK(default_locale IN ('RU','EN'));
+```
+
+## S4 4a3f42e normative AF-RECEIVE-SLIDING-2 integration
+
+Current detector F owns exact records detector_policy, moderation_window, window_item, message_dedup, moderation_fact, notice_suppression and detector_cursor. DetectorPolicy fixes10000ms, threshold5, receive clock,128items/key,10000active keys/resource, exceptions and limits_version2. New message identity is binding_epoch/chat_id/message_id. message_dedup persists first_received_at and a per-resource monotonic ingress_sequence at trusted ingress; edits/service updates never create a counting admission. Conflicting fingerprint quarantines. Original provider timestamp never repositions receive time.
+
+Cursor serializes processing in ingress_sequence order per resource. Lock cursor then subject window. Delayed head blocks later processing; expired head commits LATE_IGNORED and cursor advancement without effect. For T=first_received_at, delete items<=T−10000ms, insert exact new identity once, count remaining (T−10s,T]. Equal times order by ingress sequence. Crossing5→6 increments episode_version, sets threshold_active and emits one FLOOD_THRESHOLD_EXCEEDED fact/review key for(window,episode,REVIEW). Continued counts above5 share episode; falling to<=5 resets threshold_active. Thus3at9.9s+3at10.1s counts6. One transaction commits dedup,window/items CAS,cursor,fact,suppression claim,audit and fact outbox. Restart reuses cursor and fact, not a new event.
+
+Window overflow128 pauses the key10s, writes OVERFLOW and one review fact/pause generation, never unbounded items or automatic restriction. Dedup still records paused arrivals. Pause expiry clears old items and starts a fresh bounded episode while preserving message dedup. Resource key limit10000 rejects new admission before ACK without evicting existing keys. Idle GC after12s only with no pending application and same lock. Message/fact dedup retained7d; control fences/consumer applications/reservations/root/commit/plan admissions retain at least37d after root closure and longer for unresolved descendants/restores. Clock reversal relative to cursor/window watermark yields CLOCK_UNSAFE and no admission.
+
+NoticeSuppression has one key(tenant,Community,subject,FLOOD,UTC_date), claimed_fact_id, expiry UTCdate+7d. Atomically claiming it sets notification_eligible on fact; duplicates never reset it. The onboarding reminder first delay is3600seconds, then its own24h bounded profile and deadline; this is distinct from detector community/day suppression.
+
+```sql
+CREATE UNIQUE INDEX detector_policy_revision ON detector_policy(tenant_id,resource_id,version);
+CREATE UNIQUE INDEX moderation_window_key ON moderation_window(tenant_id,resource_id,subject_id,detector_policy_version);
+CREATE UNIQUE INDEX window_message_once ON window_item(tenant_id,window_id,provider_message_key);
+CREATE UNIQUE INDEX message_identity_once ON message_dedup(tenant_id,resource_id,binding_epoch,chat_id,message_id);
+CREATE UNIQUE INDEX resource_ingress_sequence ON message_dedup(tenant_id,resource_id,ingress_sequence);
+CREATE UNIQUE INDEX detector_cursor_resource ON detector_cursor(tenant_id,resource_id);
+CREATE UNIQUE INDEX moderation_fact_once ON moderation_fact(tenant_id,detector_policy_version,source_event_id,kind);
+CREATE UNIQUE INDEX flood_notice_daily ON notice_suppression(tenant_id,community_id,subject_id,notice_type,utc_date);
+CREATE UNIQUE INDEX evaluation_commit_once ON evaluation_commit(tenant_id,evaluation_id);
+CREATE UNIQUE INDEX evaluation_reservation_commit_once ON evaluation_commit(tenant_id,reservation_id);
+CREATE UNIQUE INDEX automation_minute_once ON automation_window(tenant_id,scope_kind,scope_id,minute_start);
+```
+
+### One current evaluator ledger lock order
+
+The selected current order is: lock TENANT AutomationWindow→RESOURCE AutomationWindow→CausalRoot→RuleEvaluation/Reservation, then plan/item rows in stable IDs. E1 records each reservation's original minute through its creation timestamp UTC floor and the exact persisted automation window rows; a later-minute completion settles those original rows, never new-minute capacity. Resource ceiling100intents/1000000units per UTCminute; tenant1000intents/10000000units. Root compute100000, per-evaluation upper10000, root8intents/32events. E1 checks all compute capacities then commits upper holds before interpreter. Insufficient capacity writes STOPPED evaluation with no reservation/no charge/no computation. E2 verifies same fence/authority, settles actual/refund only on proven completion and reserves complete action/event plan against both windows/root atomically. No-match or whole-plan quota failure settles compute and records zero actions/events/no plan. Ambiguous crash retains all upper holds as charged and commits STOPPED without rerun. Window rollover never refunds old holds.
+
+EvaluationCommit is the durable terminal receipt: unique evaluation/reservation, status MATCH/NO_MATCH/STOPPED, actual_units (full held upper on ambiguous crash), committed_intents, plan_id nullable, completed event/audit IDs and commit time. rule_evaluation.commit_id and reservation commit correlation resolve EvaluationCommit.id, not an unnamed marker. reservation COMMITTED means finalized accounting; evaluation_commit.status carries semantic MATCH/NO_MATCH/STOPPED. Storage compatibility reservation NO_MATCH/STOPPED maps exactly to finalized accounting with matching EvaluationCommit, never a second charge. New writes use COMMITTED final reservation plus semantic status on commit. RuleEvaluation state RESERVED/COMMITTED/STOPPED corresponds to execution admission/terminal success-or-no-match/terminal stop. GC waits all RESERVED holds resolved and plan items terminal or retained external Operation; no missing ledger can authorize automation after restore.
+
+EvaluationReservation persists tenant_window_id/resource_window_id from locked E1 minute rows; E2 and recovery settle those exact references even after minute rollover. Canonical reservation state is RESERVED→COMMITTED→CLOSED. MATCH/NO_MATCH/STOPPED are evaluation/commit outcomes, not reservation states. S4 table terms ABORTED/EXPIRED describe stopped evaluation with finalized charged reservation COMMITTED when hold exists; pre-admission budget rejection creates no reservation. No state name implies refund without proven unused compute.
+
+Reminder exact selected schedule: initial first_received_at+3600seconds; at most one attempt per UTCdate, next repeat eligibility24h after prior admission. deadline=min(episode expiry,policy cutoff,due_at+24h). Initial delay is not hourly repeated delivery.

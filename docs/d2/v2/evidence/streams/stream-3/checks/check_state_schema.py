@@ -1,7 +1,7 @@
 """Document-schema conformance only. Usage: python script.py path/to/docs/d2/v2."""
 from pathlib import Path
 import csv,json
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 import sys
 p=Path(sys.argv[1]).resolve();rs=list(csv.DictReader((p/'STATE_TRANSITIONS.csv').open()));inv=list(csv.DictReader((p/'AUTOMATA_INVENTORY.csv').open()));entity_by_machine={}
 for x in inv:
@@ -31,7 +31,7 @@ for r in rs:
  payload={'aggregate_id':'ag1','previous_state':src,'state':dst,'reason_code':'DOCUMENTARY_VECTOR'}
  if 'scope' in s['properties']['payload']['properties']:payload.update(scope={'kind':'TENANT','tenant_id':'t1'},manifest_digest='a'*64,watermark_id='wm1',watermark_revision=7,target_revision=7,target_kind='SUBMISSION',target_id='s1',ack_ids=['acksource','ackprojection','ackjobs','ackcache','ackrestore'])
  sample={'event_id':'ev1','event_type':r['event_id'],'schema_version':1,'aggregate_id':'ag1','aggregate_version':2,'tenant_id':'t1','resource_id':'r1','correlation_id':'corr1','causation_id':'cause1','occurred_at':'2026-11-28T20:00:00Z','recorded_at':'2026-11-28T20:00:00Z','payload':payload,'scope':{'kind':'TENANT','tenant_id':'t1'}}
- errs=list(Draft202012Validator(s).iter_errors(sample));eventchecks.append({'transition_id':r['transition_id'],'event_id':r['event_id'],'valid':not errs,'errors':[x.message for x in errs]})
+ errs=list(Draft202012Validator(s, format_checker=FormatChecker()).iter_errors(sample));eventchecks.append({'transition_id':r['transition_id'],'event_id':r['event_id'],'valid':not errs,'errors':[x.message for x in errs]})
 
 alias_checks=[]
 for entity in sorted({name for names in entity_by_machine.values() for name in names}):

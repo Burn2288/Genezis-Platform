@@ -667,6 +667,51 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/196/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/197/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/198/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/199/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/200/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/201/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/202/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/203/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/204/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/205/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/206/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/207/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/208/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/209/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/210/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/211/schema/properties/payload"
         }
       ]
     }

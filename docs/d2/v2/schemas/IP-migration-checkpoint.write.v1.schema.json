@@ -615,6 +615,50 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: atomic cohort-progress transaction receipt.id"
+            },
+            "job_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_checkpoint.entity.schema.json#/properties/job_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: exact worker phase NOTICE orENFORCEMENT"
             }
           },
           "required": [
@@ -628,7 +672,8 @@
             "completed_count",
             "pending_count",
             "failed_count",
-            "commit_id"
+            "commit_id",
+            "job_kind"
           ],
           "additionalProperties": false
         }
@@ -695,6 +740,9 @@
             },
             "commit_id": {
               "$ref": "migration_checkpoint.entity.schema.json#/properties/commit_id"
+            },
+            "job_kind": {
+              "$ref": "migration_checkpoint.entity.schema.json#/properties/job_kind"
             }
           },
           "required": [
@@ -708,7 +756,8 @@
             "completed_count",
             "pending_count",
             "failed_count",
-            "commit_id"
+            "commit_id",
+            "job_kind"
           ],
           "additionalProperties": false,
           "allOf": [

@@ -34,11 +34,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "nomination_receipt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
             "provider_assertion_receipt_id",
-            "bootstrap_audience"
+            "bootstrap_audience",
+            "nomination_receipt_id"
           ],
           "additionalProperties": false
         },
@@ -98,6 +104,14 @@
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "purpose": {
+              "const": "BOOTSTRAP_RESTRICTED"
+            },
+            "bootstrap_nomination_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
@@ -106,7 +120,9 @@
             "scope_kind",
             "version",
             "state",
-            "expires_at"
+            "expires_at",
+            "purpose",
+            "bootstrap_nomination_id"
           ],
           "additionalProperties": false
         },
@@ -167,7 +183,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

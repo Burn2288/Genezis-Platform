@@ -34,73 +34,119 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "community_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "resource_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "entry_policy_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "entry_policy_revision": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "subject_selectors": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "PREVIEW"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "subject_selectors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "notice_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "deadline_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
               },
-              "minItems": 0,
-              "maxItems": 100,
-              "uniqueItems": true
+              "required": [
+                "intent",
+                "resource_id",
+                "subject_selectors",
+                "notice_at",
+                "deadline_at"
+              ],
+              "additionalProperties": false
             },
-            "notice_at": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            },
-            "grace_until": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            },
-            "notice_text": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2048
-            },
-            "coverage_kind": {
-              "type": "string",
-              "enum": [
-                "OBSERVED_SUBSET",
-                "DECLARED_COHORT"
-              ]
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "COMMIT"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "subject_selectors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "notice_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "deadline_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "preview_token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "instruction": {
+                  "type": "object",
+                  "properties": {
+                    "ru": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "en": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    }
+                  },
+                  "required": [
+                    "ru",
+                    "en"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "intent",
+                "resource_id",
+                "subject_selectors",
+                "notice_at",
+                "deadline_at",
+                "preview_token",
+                "instruction"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "community_id",
-            "resource_id",
-            "entry_policy_id",
-            "entry_policy_revision",
-            "subject_selectors",
-            "notice_at",
-            "grace_until",
-            "notice_text",
-            "coverage_kind"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -118,11 +164,51 @@
       "required": [
         "request_id",
         "scope",
-        "input",
-        "idempotency_key",
-        "expected_version"
+        "input"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "intent": {
+                    "const": "PREVIEW"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "idempotency_key"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_version"
+                  ]
+                },
+                {
+                  "required": [
+                    "security_references"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "idempotency_key",
+              "expected_version"
+            ]
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",
@@ -133,49 +219,135 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "migration_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "version": {
-              "const": 1
-            },
-            "state": {
-              "const": "DRAFT"
-            },
-            "cohort_snapshot_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "known_count": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "unknown_count": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "PREVIEW"
                 },
-                {
-                  "type": "null"
+                "preview_token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "valid_until": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "eligibility_watermark": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "coverage_state": {
+                  "type": "string",
+                  "enum": [
+                    "PARTIAL",
+                    "UNKNOWN"
+                  ]
+                },
+                "eligible_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "excluded_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "unverified_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "unknown_count": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "binding_epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "entry_policy_revision": {
+                  "type": "integer",
+                  "minimum": 1
                 }
-              ]
+              },
+              "required": [
+                "intent",
+                "preview_token",
+                "valid_until",
+                "eligibility_watermark",
+                "coverage_state",
+                "eligible_count",
+                "excluded_count",
+                "unverified_count",
+                "unknown_count",
+                "binding_epoch",
+                "entry_policy_revision"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "COMMIT"
+                },
+                "migration_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "const": 1
+                },
+                "state": {
+                  "const": "DRAFT"
+                },
+                "cohort_snapshot_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "known_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "unknown_count": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "intent",
+                "migration_id",
+                "version",
+                "state",
+                "cohort_snapshot_id",
+                "known_count",
+                "unknown_count"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "migration_id",
-            "version",
-            "state",
-            "cohort_snapshot_id",
-            "known_count",
-            "unknown_count"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",
@@ -234,7 +406,12 @@
             "RECOVERY_NOT_ELIGIBLE",
             "JIT_CASE_CLOSED",
             "AUDIT_UNAVAILABLE",
-            "NORMALIZATION_VERSION_UNSUPPORTED"
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
           ]
         },
         "correlation_id": {

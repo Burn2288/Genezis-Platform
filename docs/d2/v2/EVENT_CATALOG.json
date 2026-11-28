@@ -10280,7 +10280,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -11962,7 +11962,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "OPEN|ASSIGNED|IN_REVIEW",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -14388,7 +14388,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
-        "state": "ISSUED",
+        "state": "PENDING",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -14506,7 +14506,7 @@
               },
               "state": {
                 "enum": [
-                  "ISSUED"
+                  "PENDING"
                 ]
               },
               "reason_code": {
@@ -14573,7 +14573,7 @@
       "transition_id": "ST-078",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ISSUED",
+        "previous_state": "PENDING",
         "state": "VERIFIED",
         "reason_code": "safe code<=64"
       },
@@ -14687,7 +14687,7 @@
               },
               "previous_state": {
                 "enum": [
-                  "ISSUED"
+                  "PENDING"
                 ]
               },
               "state": {
@@ -18655,7 +18655,7 @@
       "transition_id": "ST-099",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ISSUED",
+        "previous_state": "PENDING",
         "state": "EXPIRED",
         "reason_code": "safe code<=64"
       },
@@ -18769,7 +18769,7 @@
               },
               "previous_state": {
                 "enum": [
-                  "ISSUED"
+                  "PENDING"
                 ]
               },
               "state": {
@@ -18841,7 +18841,7 @@
       "transition_id": "ST-100",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ISSUED",
+        "previous_state": "PENDING",
         "state": "REVOKED",
         "reason_code": "safe code<=64"
       },
@@ -18955,7 +18955,7 @@
               },
               "previous_state": {
                 "enum": [
-                  "ISSUED"
+                  "PENDING"
                 ]
               },
               "state": {
@@ -22569,7 +22569,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "PRIVATE|PUBLISHED",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23129,7 +23129,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "CURRENT",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23315,7 +23315,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "CURRENT",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23501,7 +23501,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "DRAFT",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -23687,7 +23687,7 @@
       "payload": {
         "aggregate_id": "opaque string1..128",
         "previous_state": "IN_PROGRESS",
-        "state": "same concrete source state",
+        "state": "SAME",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -26670,7 +26670,7 @@
       "transition_id": "ST-142",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ABSENT",
+        "previous_state": "RESERVED",
         "state": "COMMITTED",
         "reason_code": "safe code<=64"
       },
@@ -26784,7 +26784,7 @@
               },
               "previous_state": {
                 "enum": [
-                  "ABSENT"
+                  "RESERVED"
                 ]
               },
               "state": {
@@ -36958,8 +36958,8 @@
       "transition_id": "ST-192",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ABSENT",
-        "state": "NO_MATCH",
+        "previous_state": "RESERVED",
+        "state": "COMMITTED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -37072,12 +37072,12 @@
               },
               "previous_state": {
                 "enum": [
-                  "ABSENT"
+                  "RESERVED"
                 ]
               },
               "state": {
                 "enum": [
-                  "NO_MATCH"
+                  "COMMITTED"
                 ]
               },
               "reason_code": {
@@ -37144,8 +37144,8 @@
       "transition_id": "ST-193",
       "payload": {
         "aggregate_id": "opaque string1..128",
-        "previous_state": "ABSENT",
-        "state": "STOPPED",
+        "previous_state": "RESERVED",
+        "state": "COMMITTED",
         "reason_code": "safe code<=64"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
@@ -37258,12 +37258,12 @@
               },
               "previous_state": {
                 "enum": [
-                  "ABSENT"
+                  "RESERVED"
                 ]
               },
               "state": {
                 "enum": [
-                  "STOPPED"
+                  "COMMITTED"
                 ]
               },
               "reason_code": {
@@ -37443,10 +37443,14 @@
                 "maxLength": 128
               },
               "previous_state": {
-                "const": "ABSENT"
+                "enum": [
+                  "ABSENT"
+                ]
               },
               "state": {
-                "const": "INVITED"
+                "enum": [
+                  "INVITED"
+                ]
               },
               "reason_code": {
                 "type": "string",
@@ -37625,10 +37629,14 @@
                 "maxLength": 128
               },
               "previous_state": {
-                "const": "INVITED"
+                "enum": [
+                  "INVITED"
+                ]
               },
               "state": {
-                "const": "ACCEPTED"
+                "enum": [
+                  "ACCEPTED"
+                ]
               },
               "reason_code": {
                 "type": "string",
@@ -37807,10 +37815,14 @@
                 "maxLength": 128
               },
               "previous_state": {
-                "const": "INVITED"
+                "enum": [
+                  "INVITED"
+                ]
               },
               "state": {
-                "const": "REVOKED"
+                "enum": [
+                  "REVOKED"
+                ]
               },
               "reason_code": {
                 "type": "string",
@@ -37989,10 +38001,14 @@
                 "maxLength": 128
               },
               "previous_state": {
-                "const": "INVITED"
+                "enum": [
+                  "INVITED"
+                ]
               },
               "state": {
-                "const": "EXPIRED"
+                "enum": [
+                  "EXPIRED"
+                ]
               },
               "reason_code": {
                 "type": "string",
@@ -38000,6 +38016,2080 @@
                 "maxLength": 64
               }
             }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "EvaluationComputeReserved.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "EvaluationReservation",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-198",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "ABSENT",
+        "state": "RESERVED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:EvaluationComputeReserved.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "EvaluationComputeReserved.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ABSENT"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "RESERVED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "OnboardingReminderScheduled.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "OnboardingReminder",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-199",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "ABSENT",
+        "state": "SCHEDULED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:OnboardingReminderScheduled.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "OnboardingReminderScheduled.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ABSENT"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SCHEDULED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "OnboardingReminderAdmitted.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "OnboardingReminder",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-200",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "SCHEDULED",
+        "state": "ADMITTED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:OnboardingReminderAdmitted.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "OnboardingReminderAdmitted.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "SCHEDULED"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "ADMITTED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "OnboardingReminderCancelled.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "OnboardingReminder",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-201",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "SCHEDULED",
+        "state": "CANCELLED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:OnboardingReminderCancelled.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "OnboardingReminderCancelled.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "SCHEDULED"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "CANCELLED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "OnboardingReminderExpired.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "OnboardingReminder",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-202",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "SCHEDULED",
+        "state": "EXPIRED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:OnboardingReminderExpired.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "OnboardingReminderExpired.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "SCHEDULED"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "EXPIRED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "ProtectionModeActive.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "ProtectionMode",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-203",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "ABSENT",
+        "state": "ACTIVE",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:ProtectionModeActive.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "ProtectionModeActive.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ABSENT"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "ACTIVE"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "ProtectionModeExpired.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "ProtectionMode",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-204",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "ACTIVE",
+        "state": "EXPIRED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:ProtectionModeExpired.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "ProtectionModeExpired.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ACTIVE"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "EXPIRED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "ProtectionModeCancelled.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "ProtectionMode",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-205",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "ACTIVE",
+        "state": "STOPPED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:ProtectionModeCancelled.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "ProtectionModeCancelled.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ACTIVE"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "STOPPED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "EvaluationPrecomputeDenied.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "Evaluation",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-206",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "ABSENT|READY",
+        "state": "STOPPED",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:EvaluationPrecomputeDenied.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "EvaluationPrecomputeDenied.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "ABSENT",
+                  "READY"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "STOPPED"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "MigrationEnforcementAuthorized.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "Migration",
+      "consumers": [
+        "scoped_read_models",
+        "redacted_audit",
+        "reconciliation_if_required"
+      ],
+      "authority": "aggregate owner after committed transition",
+      "transition_id": "ST-207",
+      "payload": {
+        "aggregate_id": "opaque string1..128",
+        "previous_state": "RUNNING",
+        "state": "RUNNING",
+        "reason_code": "safe code<=64"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:MigrationEnforcementAuthorized.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "MigrationEnforcementAuthorized.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aggregate_id",
+              "previous_state",
+              "state",
+              "reason_code"
+            ],
+            "properties": {
+              "aggregate_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "previous_state": {
+                "enum": [
+                  "RUNNING"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "RUNNING"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "owner_subject_id"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  },
+                  "owner_subject_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+    },
+    {
+      "event_id": "ModerationFactRecorded.v1",
+      "kind": "DOMAIN_FACT",
+      "producer": "MOD-05 via MOD-06 UnitOfWork",
+      "consumers": [
+        "RuleEvaluator",
+        "ScopedReadProjection",
+        "RedactedAudit"
+      ],
+      "authority": "immutable trusted detector/protection fact owner; caller counts never authoritative",
+      "payload": {
+        "schema": "closed typed immutable moderation fact; lookup owner fact_id for protected source/subject; no message text",
+        "authority": "F outbox unique source message/membership episode; scope and timestamps server-derived"
+      },
+      "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:genezis:d2:v2:event:ModerationFactRecorded.v1",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "aggregate_id",
+          "aggregate_version",
+          "tenant_id",
+          "resource_id",
+          "correlation_id",
+          "causation_id",
+          "occurred_at",
+          "recorded_at",
+          "payload",
+          "scope"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "const": "ModerationFactRecorded.v1"
+          },
+          "schema_version": {
+            "const": 1
+          },
+          "aggregate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregate_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "kind": {
+                "enum": [
+                  "BELOW_THRESHOLD",
+                  "FLOOD_THRESHOLD_EXCEEDED",
+                  "LATE_IGNORED",
+                  "OVERFLOW",
+                  "EXEMPT",
+                  "NEWCOMER_PROTECTION_REVIEW"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 128
+              },
+              "threshold": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 128
+              },
+              "window_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "watermark_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "notification_eligible": {
+                "type": "boolean"
+              },
+              "episode_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "fact_id",
+              "kind",
+              "count",
+              "threshold",
+              "window_ms",
+              "watermark_at",
+              "notification_eligible",
+              "episode_id"
+            ],
+            "additionalProperties": false
           },
           "scope": {
             "oneOf": [

@@ -659,6 +659,50 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: published immutable initial_space_policy.version"
+            },
+            "description": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "community.entity.schema.json#/properties/description"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: validated protected settings.update owner Community display text max2000 scalars"
             }
           },
           "required": [
@@ -673,7 +717,8 @@
             "name",
             "state",
             "initial_space_policy_id",
-            "initial_space_policy_revision"
+            "initial_space_policy_revision",
+            "description"
           ],
           "additionalProperties": false
         }
@@ -743,6 +788,9 @@
             },
             "initial_space_policy_revision": {
               "$ref": "community.entity.schema.json#/properties/initial_space_policy_revision"
+            },
+            "description": {
+              "$ref": "community.entity.schema.json#/properties/description"
             }
           },
           "required": [
@@ -757,7 +805,8 @@
             "name",
             "state",
             "initial_space_policy_id",
-            "initial_space_policy_revision"
+            "initial_space_policy_revision",
+            "description"
           ],
           "additionalProperties": false,
           "allOf": [

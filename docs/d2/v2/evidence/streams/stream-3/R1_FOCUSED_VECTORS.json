@@ -95,7 +95,7 @@
       "runtime": "NOT_RUN"
     },
     {
-      "case_id": "A01-ENROLLMENT-ISSUED",
+      "case_id": "A01-ENROLLMENT-PENDING",
       "schema": "schemas/factor_enrollment.entity.schema.json",
       "value": {
         "id": "fixture_id",
@@ -111,7 +111,7 @@
         "authorizing_proof_id": null,
         "factor_id": null,
         "expires_at": "2026-11-28T20:00:00Z",
-        "state": "ISSUED"
+        "state": "PENDING"
       },
       "expected_schema_valid": true,
       "explanation": "Persisted enrollment and factor references have exact storage mapping.",
@@ -668,7 +668,13 @@
         "committed_plan_id": null,
         "expires_at": "2026-11-28T20:00:00Z",
         "event_units": 1,
-        "compute_debited": 1
+        "compute_debited": 1,
+        "compute_upper_bound": 1,
+        "actual_compute_units": null,
+        "compute_refunded": 1,
+        "completion_proven": false,
+        "tenant_window_id": "fixture_tenant_window_id",
+        "resource_window_id": "fixture_resource_window_id"
       },
       "expected_schema_valid": true,
       "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
@@ -792,7 +798,19 @@
         "lease_until": null,
         "fencing_token": 1,
         "expires_at": "2026-11-28T20:00:00Z",
-        "migration_epoch": 1
+        "migration_epoch": 1,
+        "resource_id": "fixture_resource_id",
+        "preview_digest": "fixture_preview_digest",
+        "binding_epoch": 1,
+        "eligibility_watermark": 1,
+        "observed_as_of": "2026-11-28T20:00:00Z",
+        "instruction": {
+          "ru": "fixture_ru",
+          "en": "fixture_en"
+        },
+        "enforcement_authorized": false,
+        "enforcement_receipt_id": null,
+        "enforcement_authorized_at": null
       },
       "expected_schema_valid": true,
       "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
@@ -832,7 +850,9 @@
         "operation_id": null,
         "result_code": null,
         "completed_at": null,
-        "state": "ADMITTED"
+        "state": "ADMITTED",
+        "job_kind": "fixture_job_kind",
+        "due_at": "2026-11-28T20:00:00Z"
       },
       "expected_schema_valid": true,
       "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",
@@ -852,7 +872,8 @@
         "completed_count": 1,
         "pending_count": 1,
         "failed_count": 1,
-        "commit_id": "fixture_commit_id"
+        "commit_id": "fixture_commit_id",
+        "job_kind": "fixture_job_kind"
       },
       "expected_schema_valid": true,
       "explanation": "Complete record uses closed authoritative fields; replay/transaction/source guards require separate documentary walkthrough.",

@@ -615,6 +615,94 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: PENDING WAITING_EXTERNAL COMPLETED FAILED by canonical member transition"
+            },
+            "job_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_progress.entity.schema.json#/properties/job_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: NOTICE orENFORCEMENT selected by authorized plan phase"
+            },
+            "due_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "migration_progress.entity.schema.json#/properties/due_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: persisted notice schedule or grace_until forenforcement"
             }
           },
           "required": [
@@ -628,7 +716,9 @@
             "operation_id",
             "result_code",
             "completed_at",
-            "state"
+            "state",
+            "job_kind",
+            "due_at"
           ],
           "additionalProperties": false
         }
@@ -695,6 +785,12 @@
             },
             "state": {
               "$ref": "migration_progress.entity.schema.json#/properties/state"
+            },
+            "job_kind": {
+              "$ref": "migration_progress.entity.schema.json#/properties/job_kind"
+            },
+            "due_at": {
+              "$ref": "migration_progress.entity.schema.json#/properties/due_at"
             }
           },
           "required": [
@@ -708,7 +804,9 @@
             "operation_id",
             "result_code",
             "completed_at",
-            "state"
+            "state",
+            "job_kind",
+            "due_at"
           ],
           "additionalProperties": false,
           "allOf": [

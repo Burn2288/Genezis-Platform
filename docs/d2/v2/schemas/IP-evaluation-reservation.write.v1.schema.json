@@ -570,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: COMMITTED for successful plan; NO_MATCH or STOPPED for terminal no-plan debit; CLOSED after lifecycle closure"
+              "description": "Computed inside trusted owner: RESERVED at durable E1, COMMITTED at E2/R any outcome, CLOSED at retained terminal lifecycle closure"
             },
             "lease_owner": {
               "type": "object",
@@ -879,6 +879,270 @@
               ],
               "additionalProperties": false,
               "description": "Computed inside trusted owner: min(bounded measured compute_units,locked root remaining compute capacity)"
+            },
+            "compute_upper_bound": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_upper_bound"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: fixed validated profile maximum compute units before any work"
+            },
+            "actual_compute_units": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "evaluation_reservation.entity.schema.json#/properties/actual_compute_units"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: bounded evaluator measured units only after proven completion elseNULL"
+            },
+            "compute_refunded": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_refunded"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: upperbound minus proven actual only otherwise0"
+            },
+            "completion_proven": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "evaluation_reservation.entity.schema.json#/properties/completion_proven"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: true only exact fenced completion evidence persisted; ambiguousfalse"
+            },
+            "tenant_window_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "evaluation_reservation.entity.schema.json#/properties/tenant_window_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: locked E1 original tenant_window.id"
+            },
+            "resource_window_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "evaluation_reservation.entity.schema.json#/properties/resource_window_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: locked E1 original resource_window.id"
             }
           },
           "required": [
@@ -898,7 +1162,13 @@
             "committed_plan_id",
             "expires_at",
             "event_units",
-            "compute_debited"
+            "compute_debited",
+            "compute_upper_bound",
+            "actual_compute_units",
+            "compute_refunded",
+            "completion_proven",
+            "tenant_window_id",
+            "resource_window_id"
           ],
           "additionalProperties": false
         }
@@ -983,6 +1253,24 @@
             },
             "compute_debited": {
               "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_debited"
+            },
+            "compute_upper_bound": {
+              "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_upper_bound"
+            },
+            "actual_compute_units": {
+              "$ref": "evaluation_reservation.entity.schema.json#/properties/actual_compute_units"
+            },
+            "compute_refunded": {
+              "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_refunded"
+            },
+            "completion_proven": {
+              "$ref": "evaluation_reservation.entity.schema.json#/properties/completion_proven"
+            },
+            "tenant_window_id": {
+              "$ref": "evaluation_reservation.entity.schema.json#/properties/tenant_window_id"
+            },
+            "resource_window_id": {
+              "$ref": "evaluation_reservation.entity.schema.json#/properties/resource_window_id"
             }
           },
           "required": [
@@ -1002,7 +1290,13 @@
             "committed_plan_id",
             "expires_at",
             "event_units",
-            "compute_debited"
+            "compute_debited",
+            "compute_upper_bound",
+            "actual_compute_units",
+            "compute_refunded",
+            "completion_proven",
+            "tenant_window_id",
+            "resource_window_id"
           ],
           "additionalProperties": false,
           "allOf": [
