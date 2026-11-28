@@ -40,13 +40,13 @@
     },
     {
       "path": "docs/d2/v1/decisions/DESIGN_CANDIDATE.md",
-      "bytes": 13563,
-      "sha256": "21a4c98c1d400d93a243a27c96c28af673a870316b8ab46942508b1fd4167db7"
+      "bytes": 13606,
+      "sha256": "d8d60c70cd9399dcbfb7653775783a1a700fefcbebc62ca7d2372cb53f8125d4"
     },
     {
       "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
-      "bytes": 7164,
-      "sha256": "43c75e784dd3208719504586d75d2211985010d0a2ec123f2ccfadd1e415e9e9"
+      "bytes": 7140,
+      "sha256": "6bcd108100858da46061596f2b2d0cebded5e420b7e36db068aa5ab4849205a4"
     },
     {
       "path": "docs/d2/v1/evidence/streams/stream-1/CLASSIFICATION_RESPONSE.md",
@@ -62,6 +62,11 @@
       "path": "docs/d2/v1/evidence/streams/stream-1/VALIDATION.md",
       "bytes": 772,
       "sha256": "45e37f505f972e83474475bd48d5716f77c0317943f3c523654ecd7f3202eee0"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/W3_FRESH_S3_RESPONSE.md",
+      "bytes": 2898,
+      "sha256": "37e1f6b37440a60b2049e3907739071444e7e3a45bbdde1d37d51d47b886411e"
     },
     {
       "path": "docs/d2/v1/evidence/streams/stream-1/W3_REVIEW.md",
