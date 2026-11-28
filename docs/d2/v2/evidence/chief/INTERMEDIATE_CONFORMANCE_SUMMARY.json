@@ -1,0 +1,235 @@
+{
+  "scope": "INTERMEDIATE_DOCUMENTARY_DIAGNOSTIC_NOT_FINAL",
+  "source_sha": "ee12ffaa7547019f6ed92bc370a7c4076badc13a",
+  "checker_sha256": "6cc9f041e209847f3131b5c13ef1cd4754b1d71a46dea6813c9c337bdeb9af95",
+  "source_verification": "CALLER_ASSERTED_SOURCE_SHA; bytes inventoried, no Git equality implied",
+  "counts": {
+    "calendar_controls": 7,
+    "meta_schemas": 285,
+    "ref_occurrences": 3281,
+    "public_operations": 127,
+    "schema_instance_checks": 4234,
+    "fresh_CAS_version_relations": 60,
+    "field_fixture_cases": 3599,
+    "event_schemas_reviewed": 201,
+    "transitions_reviewed": 197,
+    "full_poststate_instance_checks": 123,
+    "public_transition_result_state_joins": 88,
+    "from_state_checks": 124,
+    "auth_transition_status_joins": 20,
+    "internal_field_joins_reviewed": 887
+  },
+  "failure_kinds": [
+    {
+      "Name": "INSTANCE",
+      "Count": 1197
+    },
+    {
+      "Name": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "Count": 9
+    },
+    {
+      "Name": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "Count": 9
+    }
+  ],
+  "gap_kinds": [
+    {
+      "Name": "ACTION_REACHABILITY_MAPPING_OPEN",
+      "Count": 80
+    },
+    {
+      "Name": "FULL_POSTSTATE_FIXTURE_MISSING",
+      "Count": 83
+    },
+    {
+      "Name": "FULL_POSTSTATE_FIXTURE_NEEDS_REVIEW",
+      "Count": 39
+    },
+    {
+      "Name": "MISSING_INTERNAL_VECTOR",
+      "Count": 75
+    },
+    {
+      "Name": "NO_INTERNAL_FIXTURE_SET",
+      "Count": 1
+    },
+    {
+      "Name": "PUBLIC_TRANSITION_RESULT_STATE_MAPPING_REQUIRED",
+      "Count": 14
+    },
+    {
+      "Name": "TRANSITION_ENTITY_MAPPING",
+      "Count": 79
+    },
+    {
+      "Name": "TRANSITION_STATE_MAPPING",
+      "Count": 1
+    }
+  ],
+  "state_failures": [
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-055",
+      "machine": "Ticket",
+      "action": "CR-11.ticket.reply.v1",
+      "from_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+      "to_state": "SAME",
+      "target": "RESOLVED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-055",
+      "machine": "Ticket",
+      "action": "CR-11.ticket.reply.v1",
+      "from_state": "OPEN|ASSIGNED|IN_REVIEW|RESOLVED",
+      "to_state": "SAME",
+      "target": "RESOLVED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-077",
+      "machine": "FactorEnrollment",
+      "action": "CR-14.assurance.factor.enrollment.begin.v1",
+      "from_state": "ABSENT",
+      "to_state": "ISSUED",
+      "target": "ISSUED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-078",
+      "machine": "FactorEnrollment",
+      "action": "CR-14.assurance.factor.enroll.v1",
+      "from_state": "ISSUED",
+      "to_state": "VERIFIED",
+      "target": "VERIFIED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-078",
+      "machine": "FactorEnrollment",
+      "action": "CR-14.assurance.factor.enroll.v1",
+      "from_state": "ISSUED",
+      "to_state": "VERIFIED",
+      "target": "VERIFIED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-110",
+      "machine": "BotBinding",
+      "action": "CR-01.binding.transfer.v1",
+      "from_state": "ACTIVE|DEGRADED",
+      "to_state": "DISABLED",
+      "target": "DISABLED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-110",
+      "machine": "BotBinding",
+      "action": "CR-01.binding.transfer.v1",
+      "from_state": "ACTIVE|DEGRADED",
+      "to_state": "DISABLED",
+      "target": "DISABLED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-116",
+      "machine": "RuleVersion",
+      "action": "CR-09.rule.rollback.v1",
+      "from_state": "ACTIVE|DISABLED",
+      "to_state": "ACTIVE",
+      "target": "ACTIVE"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-116",
+      "machine": "RuleVersion",
+      "action": "CR-09.rule.rollback.v1",
+      "from_state": "ACTIVE|DISABLED",
+      "to_state": "ACTIVE",
+      "target": "ACTIVE"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-117",
+      "machine": "CapabilityGrant",
+      "action": "CR-12.capability.invite.v1",
+      "from_state": "ABSENT",
+      "to_state": "INVITED",
+      "target": "INVITED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-117",
+      "machine": "CapabilityGrant",
+      "action": "CR-12.capability.invite.v1",
+      "from_state": "ABSENT",
+      "to_state": "INVITED",
+      "target": "INVITED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-129",
+      "machine": "BrowserFlow",
+      "action": "CR-14.assurance.browser.complete.v1",
+      "from_state": "PENDING",
+      "to_state": "CONSUMED",
+      "target": "CONSUMED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-129",
+      "machine": "BrowserFlow",
+      "action": "CR-14.assurance.browser.complete.v1",
+      "from_state": "PENDING",
+      "to_state": "CONSUMED",
+      "target": "CONSUMED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-183",
+      "machine": "Session",
+      "action": "CR-02.bootstrap.session.establish.v1",
+      "from_state": "ABSENT",
+      "to_state": "BOOTSTRAP",
+      "target": "BOOTSTRAP"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-194",
+      "machine": "TeamInvitation",
+      "action": "CR-12.capability.invite.v1",
+      "from_state": "ABSENT",
+      "to_state": "INVITED",
+      "target": "INVITED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-194",
+      "machine": "TeamInvitation",
+      "action": "CR-12.capability.invite.v1",
+      "from_state": "ABSENT",
+      "to_state": "INVITED",
+      "target": "INVITED"
+    },
+    {
+      "kind": "PUBLIC_RESULT_POST_STATE_REJECTED",
+      "transition_id": "ST-195",
+      "machine": "TeamInvitation",
+      "action": "CR-12.capability.accept.v1",
+      "from_state": "INVITED",
+      "to_state": "ACCEPTED",
+      "target": "ACCEPTED"
+    },
+    {
+      "kind": "PUBLIC_METADATA_POST_STATE_REJECTED",
+      "transition_id": "ST-195",
+      "machine": "TeamInvitation",
+      "action": "CR-12.capability.accept.v1",
+      "from_state": "INVITED",
+      "to_state": "ACCEPTED",
+      "target": "ACCEPTED"
+    }
+  ],
+  "limitation": "Mostly stale or missing fixture/binding sets against new S3 schemas; no product execution or independent PASS. Final checks must use updated fixtures, without weakening schema guards."
+}
