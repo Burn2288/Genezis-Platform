@@ -1,0 +1,30 @@
+{
+  "scope": "READ_ONLY_DOCUMENT_COMPOSER_REVIEW",
+  "reviewed_at_utc": "2026-11-28T20:33:21.477486+00:00",
+  "reviewer": "/root",
+  "script": "docs/d2/v2/evidence/stream-5/checks/compose_document_sources.py",
+  "script_sha256": "a73e75b22cc997230f6651de8e93929c25a06516ccb012d9a1e6046bd97cd590",
+  "positive": {
+    "sources": {
+      "S3": "07595d0ec7151a2a3a88334879e193da2c9c6ed4",
+      "S4": "65ccb76a928738f31558a12181cdd0e767d96e43"
+    },
+    "explicit_override": {
+      "schemas/rules.schema.json": "S4"
+    },
+    "output_files": 366,
+    "every_source_blob_equal": true,
+    "every_written_sha256_rechecked": true,
+    "source_manifest_sha256": "1c6b60886d815cdb1c58735454a88dd42ecff578329c0ec6750e960af47fe848"
+  },
+  "negative": {
+    "case": "Different S3/S4 rules.schema bytes without explicit override",
+    "observed_exit_code": 2,
+    "output_directory_created": false,
+    "expected": "Reject before writes, no order-based silent override"
+  },
+  "content_review": "Script only reads pinned Git blobs and writes ordinary documentation into a new/empty directory. No shell command interpolation, networking, product code imports or source script execution. Manifest records exact mixed provenance; no single integrated commit is claimed.",
+  "runtime_live": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED"
+}
