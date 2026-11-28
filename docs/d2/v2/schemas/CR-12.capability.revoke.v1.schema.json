@@ -34,23 +34,54 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "capability_grant_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "target_kind": {
+                  "const": "CAPABILITY"
+                },
+                "capability_grant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "target_kind",
+                "capability_grant_id",
+                "reason"
+              ],
+              "additionalProperties": false
             },
-            "reason": {
-              "type": "string",
-              "maxLength": 2048
+            {
+              "type": "object",
+              "properties": {
+                "target_kind": {
+                  "const": "INVITATION"
+                },
+                "invitation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "target_kind",
+                "invitation_id",
+                "reason"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "capability_grant_id",
-            "reason"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -97,12 +128,19 @@
             "state": {
               "type": "string",
               "const": "REVOKED"
+            },
+            "target_kind": {
+              "enum": [
+                "CAPABILITY",
+                "INVITATION"
+              ]
             }
           },
           "required": [
             "id",
             "version",
-            "state"
+            "state",
+            "target_kind"
           ],
           "additionalProperties": false
         },

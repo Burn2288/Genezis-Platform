@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-02.session.establish.v1"
+            "COORD-tenant-subject.v1"
           ]
         },
         "target_id": {

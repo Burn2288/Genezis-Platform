@@ -11,7 +11,12 @@
         },
         "caller_id": {
           "enum": [
-            "internal.access_request.transition.v1"
+            "CR-06.access.request.v1",
+            "CR-07.request.decide.v1",
+            "CR-07.request.override.v1",
+            "CR-13.export.request.v1",
+            "CR-14.assurance.jit.request.v1",
+            "COORD-access-request.v1"
           ]
         },
         "target_id": {

@@ -11,16 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-13.submission.correct.v1",
-            "CR-15.profile.publish.v1",
-            "CR-01.binding.disconnect.v1",
-            "CR-13.submission.delete.v1",
-            "CR-12.owner.transfer.accept.v1",
-            "CR-12.capability.revoke.v1",
-            "CR-16.handle.release.v1",
-            "CR-15.profile.delete.v1",
-            "CR-15.profile.update.v1",
-            "CR-15.profile.unpublish.v1"
+            "COORD-privacy-watermark.v1"
           ]
         },
         "target_id": {

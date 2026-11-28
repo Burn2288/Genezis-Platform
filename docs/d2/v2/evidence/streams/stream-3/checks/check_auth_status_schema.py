@@ -3,7 +3,7 @@ from pathlib import Path
 import csv,json
 from jsonschema import Draft202012Validator, FormatChecker
 import sys
-p=Path(sys.argv[1]).resolve();rows=list(csv.DictReader((p/'STATE_TRANSITIONS.csv').open()));schema=json.load((p/'schemas/CR-14.assurance.read.v1.schema.json').open())['$defs']['result'];kinds={'Challenge':'CHALLENGE','StepUpProof':'PROOF','Approval':'APPROVAL','JIT':'JIT','Recovery':'RECOVERY','FactorEnrollment':'ENROLLMENT','BrowserFlow':'BROWSER','BootstrapPermit':'BOOTSTRAP_PERMIT','RecoveryAuthorization':'RECOVERY_AUTHORIZATION'};cases=[]
+p=Path(sys.argv[1]).resolve();rows=[r for r in csv.DictReader((p/'STATE_TRANSITIONS.csv').open()) if r.get('transition_kind','ACTIVE')!='ALIAS'];schema=json.load((p/'schemas/CR-14.assurance.read.v1.schema.json').open())['$defs']['result'];kinds={'Challenge':'CHALLENGE','StepUpProof':'PROOF','Approval':'APPROVAL','JIT':'JIT','Recovery':'RECOVERY','FactorEnrollment':'ENROLLMENT','BrowserFlow':'BROWSER','BootstrapPermit':'BOOTSTRAP_PERMIT','RecoveryAuthorization':'RECOVERY_AUTHORIZATION'};cases=[]
 for r in rows:
  if r['machine'] not in kinds:continue
  for state in r['to_state'].split('|'):

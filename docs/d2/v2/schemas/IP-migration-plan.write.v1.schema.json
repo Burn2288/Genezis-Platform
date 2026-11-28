@@ -11,7 +11,14 @@
         },
         "caller_id": {
           "enum": [
-            "internal.migration_plan.transition.v1"
+            "CR-06.migration.plan.v1",
+            "CR-06.migration.start.v1",
+            "CR-06.migration.pause.v1",
+            "CR-06.migration.resume.v1",
+            "CR-06.migration.cancel.v1",
+            "CR-06.migration.finish.v1",
+            "CR-06.migration.read.v1",
+            "COORD-migration-plan.v1"
           ]
         },
         "target_id": {

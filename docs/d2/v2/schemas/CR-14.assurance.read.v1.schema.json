@@ -92,6 +92,53 @@
                 "BOOTSTRAP_PERMIT",
                 "RECOVERY_AUTHORIZATION"
               ]
+            },
+            "binding": {
+              "anyOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "LOCAL_MUTATION"
+                        },
+                        "mutation_receipt_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "mutation_receipt_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "EXTERNAL_OPERATION"
+                        },
+                        "operation_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "operation_id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -291,6 +338,196 @@
                       "EXPIRED",
                       "REVOKED"
                     ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "PROOF"
+                  }
+                },
+                "required": [
+                  "record_kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "binding"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "state": {
+                          "const": "ACTIVE"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "binding": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "state": {
+                          "const": "BOUND"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "binding": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "const": "LOCAL_MUTATION"
+                                },
+                                "mutation_receipt_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "mutation_receipt_id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "const": "EXTERNAL_OPERATION"
+                                },
+                                "operation_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "operation_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "else": {
+                "properties": {
+                  "binding": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "PROOF"
+                  }
+                },
+                "required": [
+                  "record_kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "binding"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "state": {
+                          "const": "ACTIVE"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "binding": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "state": {
+                          "const": "BOUND"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "binding": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "const": "LOCAL_MUTATION"
+                                },
+                                "mutation_receipt_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "mutation_receipt_id"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "const": "EXTERNAL_OPERATION"
+                                },
+                                "operation_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "operation_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "else": {
+                "properties": {
+                  "binding": {
+                    "type": "null"
                   }
                 }
               }

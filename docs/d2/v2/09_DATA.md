@@ -1362,6 +1362,22 @@ CREATE TABLE automation_window (
 );
 ```
 
+```sql
+CREATE TABLE reminder_suppression (
+ id varchar(128) NOT NULL PRIMARY KEY,
+ version bigint NOT NULL,
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ community_id varchar(128) NOT NULL,
+ subject_id varchar(128) NOT NULL,
+ last_accepted_at timestamptz,
+ next_eligible_at timestamptz NOT NULL,
+ operation_id varchar(128)
+);
+CREATE UNIQUE INDEX reminder_shared_subject ON reminder_suppression(tenant_id,community_id,subject_id);
+```
+
 ### Keys, scope and canonical lifecycle
 
 
@@ -1572,7 +1588,12 @@ CREATE UNIQUE INDEX privacy_ack_exact ON privacy_store_ack(scope_kind,COALESCE(t
 ALTER TABLE privacy_watermark ADD CONSTRAINT privacy_watermark_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
 ALTER TABLE privacy_store_ack ADD CONSTRAINT privacy_store_ack_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
 ALTER TABLE session ADD CONSTRAINT session_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
-ALTER TABLE step_up_proof ADD CONSTRAINT proof_binding_xor CHECK ((state='ACTIVE' AND binding_kind='UNBOUND' AND operation_id IS NULL AND mutation_receipt_id IS NULL) OR (state='BOUND' AND ((binding_kind='LOCAL_MUTATION' AND mutation_receipt_id IS NOT NULL AND operation_id IS NULL) OR (binding_kind='EXTERNAL_OPERATION' AND operation_id IS NOT NULL AND mutation_receipt_id IS NULL))) OR state IN ('EXPIRED','REVOKED'));
+ALTER TABLE step_up_proof ADD CONSTRAINT proof_binding_xor CHECK
+ ((binding_kind='UNBOUND' AND operation_id IS NULL AND mutation_receipt_id IS NULL)
+ OR (binding_kind='LOCAL_MUTATION' AND mutation_receipt_id IS NOT NULL AND operation_id IS NULL)
+ OR (binding_kind='EXTERNAL_OPERATION' AND operation_id IS NOT NULL AND mutation_receipt_id IS NULL));
+ALTER TABLE step_up_proof ADD CONSTRAINT proof_state_binding CHECK
+ ((state='ACTIVE' AND binding_kind='UNBOUND') OR (state='BOUND' AND binding_kind IN ('LOCAL_MUTATION','EXTERNAL_OPERATION')) OR state IN ('EXPIRED','REVOKED'));
 ```
 
 All deferred references validate before commit. Polymorphic target_kind/target_id and generic audit aggregate references resolve through the registered typed owner port inside the same transaction, never arbitrary table names. Same-tenant composite FKs apply where both records have tenant scope; global references additionally verify tagged global owner through Identity authority. Supporting positive epoch/revision and bounded ID checks are in current CREATE definitions. Lease fencing starts at1; unused counters may be0.
@@ -1722,3 +1743,24 @@ EvaluationCommit is the durable terminal receipt: unique evaluation/reservation,
 EvaluationReservation persists tenant_window_id/resource_window_id from locked E1 minute rows; E2 and recovery settle those exact references even after minute rollover. Canonical reservation state is RESERVED→COMMITTED→CLOSED. MATCH/NO_MATCH/STOPPED are evaluation/commit outcomes, not reservation states. S4 table terms ABORTED/EXPIRED describe stopped evaluation with finalized charged reservation COMMITTED when hold exists; pre-admission budget rejection creates no reservation. No state name implies refund without proven unused compute.
 
 Reminder exact selected schedule: initial first_received_at+3600seconds; at most one attempt per UTCdate, next repeat eligibility24h after prior admission. deadline=min(episode expiry,policy cutoff,due_at+24h). Initial delay is not hourly repeated delivery.
+
+
+### CE-R1-11 shared configuration CAS
+
+Both initial_spaces.publish and resource.update CONFIGURE require expected_policy_revision in addition to their normal expected_version. Under one Community row lock perform exactly one shared configuration comparison: expected_policy_revision must equal Community.version. The field name is a wire alias for expected_configuration_version. Read and replace the current policy pointer only under that lock. Never compare this token to immutable policy header version or community.initial_space_policy_revision. The shared configuration CAS token is Community.version returned with the settings/resource read; expected_policy_revision denotes this monotonic configuration revision, not the immutable policy header constant1. A resource screen v6/P3 cannot overwrite P4: B's publication increments Community.version and stale A receives VERSION_CONFLICT even if Resource.version stays6. Both writers create immutable new policy/items, swap Community pointer and bump Community.version in the same transaction. Other resource-only branches cannot write initial-space fields.
+
+### CE-R1-13 rolling reminder suppression
+
+Reminder scheduler locks reminder_suppression(tenant,Community,subject) BEFORE any episode/resource reminder admission. This shared row spans resource changes, reentry episodes and policy versions. Eligibility is server now>=next_eligible_at. Successful Operation/outbox admission atomically records last_accepted_at=now,next_eligible_at=now+86400seconds,operation_id plus episode row progress. A daily effect key is secondary only. At23:59 admission,00:01 nextday is denied until24h elapsed. UNKNOWN external outcome preserves the accepted suppression and cannot create a new reminder through another resource/episode/policy. Missing row initializes nexteligible at first due time under unique create/CAS; conflicting parallel admission has one winner. Completion/leave invalidates episode work but does not erase the shared rolling barrier. GC waits24h plus replay/restore horizon and all dependent UNKNOWN closure; restore applies current suppression before scheduling.
+
+Terminal StepUpProof EXPIRED/REVOKED retains exactly its previous binding arm: UNBOUND with neither reference, LOCAL_MUTATION with receipt only, or EXTERNAL_OPERATION with Operation only. Terminal expiry/revocation never erases or switches the historical binding and never permits two references.
+
+CE-R1-12 reachability: each INTERNAL_PROTOCOLS entry now defines a typed COORD-* owner port with request/result schema, exact public root commands when applicable, trusted adapter/scheduler source otherwise, calls_writer link and allowed actions from real ST rows. Immutable facts have explicit append/unique-source N/A; parent-transaction value CAS records have explicit no-independent-machine rationale. A coordinator ID is an internal typed port declaration, not an invented public command.
+
+scheduler.reminder.due.v1 is a trusted internal port, invoked when persisted next_due_at is due. Its typed input is due_episode_id plus expected_version; now/actor/scope are server-derived. One UnitOfWork locks episode then shared subject/Community suppression, checks deadline/current membership-generation/policy/route/rolling24h, then writes both reminder and suppression plus deduplicated Operation/outbox/event/audit/receipt. NOT_DUE/SUPPRESSED creates no new Operation. On UNKNOWN prior send, rolling barrier persists. Public onboarding start/source submit can initialize the due episode but cannot replace the scheduler's due-admission checks. The full port input/output/error/retry contract is embedded in both coordinator entries in INTERNAL_PROTOCOLS.
+
+### FIRST_OWNER activation coordinator
+
+CR-01.binding.activate.v1 with intent FIRST_OWNER routes to COORD-first-owner.activate.v1. This branch takes exact typed project_id/bootstrap_permit_id/verified_enrollment_id and server-resolved fresh proof/independent approval. It requires the GLOBAL_OWNER restricted session, nomination, consumed permit, VERIFIED enrollment and ACTIVE factor to identify the same claimant/audience/project, with current revocation epochs. Lock staged tenant, session, proof/approval and identity references in stable order; compare expected tenant version.
+
+One UnitOfWork changes tenant STAGED→ACTIVE and sets verified owner_subject_id, creates exactly one first-owner CapabilityGrant ACTIVE/version1 tied to the current ownership epoch, promotes the same session from restricted bootstrap to ACTIVE/STANDARD with tenant scope/current epoch, and commits local mutation receipt, proof LOCAL_MUTATION binding, event/audit and idempotency response. A unique existing owner assignment check rejects another activation; no invitation or grant is inferred from client subject IDs. Failure rolls back every local write; replay reauthorizes the same receipt without duplicate grant/proof consumption. This branch does not activate a BotBinding or create an external Operation. The ordinary BINDING branch remains a separate TENANT-authorized operation after owner activation.

@@ -29,6 +29,7 @@
     "state": {
       "type": "string",
       "enum": [
+        "ACTIVE",
         "STAGED"
       ]
     },

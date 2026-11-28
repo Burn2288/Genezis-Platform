@@ -1,18 +1,18 @@
-# S3 D2-CORRECTION-R1 package closure
+# Current S3 correction package closure
 
-Source audit ea3167e7b4751532341fb3df81c72e1861ae2130; reviewed subject3564b6bc4273e6098aec05bdac487e7b91ca189b. Current selected design follows OWNER_DELEGATION and chief working confirmation. This is a substantial S3 specification delivery, not an independent PASS or implementation level.
+Audit ea3167e7b4751532341fb3df81c72e1861ae2130; subject3564b6bc4273e6098aec05bdac487e7b91ca189b. Current closure supersedes earlier branch snapshots, which remain in Git history. It uses current S4 normative source65ccb76a928738f31558a12181cdd0e767d96e43 and chief1314c17 review. No independent PASS or implementation level is assigned.
 
-| Package | Delivered own scope | Validation / residual dependency |
-| --- | --- | --- |
-| D2R1-S3-01 | Discriminated AuthorityScope and ScopeSelector; RESTORE in manifest/ACK; null-safe global-owner SQL scope and exact quorum | Current schemas and privacy vectors; external S4 security confirmation pending |
-| D2R1-S3-02 | consumer_application, evaluation/reservation/plan/items with physical dedup, leases, fences, root compute/event/action counters and GC/restore | 09 TX-R1-03/10; independent walkthrough closed own findings; S4 evaluator/detector schema integration pending |
-| D2R1-S3-03 | Immutable initial-space policy/items, frozen submission, deterministic per-resource grant/denial and canonical dedup/readback | New APIs, writer and storage; save/restart/admission trace and denial XOR |
-| D2R1-S3-04 | Migration plan/cohort/progress/checkpoint with expiry/epoch and DRAFT lifecycle, read/cancel/finish | Typed APIs plus full stored transition/event mapping; external S2 current UI consumption pending |
-| D2R1-S3-05 | Full automata inventory and destination/status checks, no logical aliases persisted, proof expiry/revoke/enrollment VERIFIED/binding DISABLED | STATE_SCHEMA_VALIDATION/AUTH_STATUS_SCHEMA_VALIDATION; whole-record checks requiring RuleSpec remain blocked explicitly |
-| D2R1-S3-06 | Manifest2 transport and127 operations,75 owner typed internal procedures, public/internal call chains, pre-tenant session/bootstrap permit/recovery and local proof receipt | R1_PUBLIC_VALIDATION: sole missing canonical dependency rules.schema.json owned by S4; no substitute generated |
+| Package | Current delivered specification |
+| --- | --- |
+| S3-01 privacy | Tenant/global-owner authority and wire scopes, exact watermark/ACK manifest quorum including RESTORE and generation, closed schemas/SQL/ports/read gates |
+| S3-02 durable execution | Consumer application, evaluation dedup, precompute upper hold, exact refund/conservative crash charge, separate action/event budgets, durable plan/items/windows/GC/restore |
+| S3-03 initial spaces | Immutable policy and frozen onboarding, per-resource grant/denial, both publishers share Community configuration CAS, readback and stale-write conflict |
+| S3-04 migration | DRAFT lifecycle/cohort/notice/enforcement progress, typed PREVIEW/COMMIT and ACTIVATE/AUTHORIZE_ENFORCEMENT, purpose/version-bound preview, pause/cancel/finish/fencing/UNKNOWN |
+| S3-05 automata | Complete full-record post-state checks, explicit result-target relationships, entity/status/event/public result projections and exact version ownership |
+| S3-06 reachability | All89 IP writers have typed coordinators with public roots or declared adapter/scheduler producers, exact actions/ST IDs or precise immutable/value-CAS N/A. WebAuthn browser options/raw-response path reaches trusted verification through Registry contracts. |
 
-Current status DELIVERED_S3_CORRECTION_PENDING_CROSS_INTEGRATION. D2 as a whole cannot be READY while S4 RuleSpec and external security/type review are undelivered. Branch polling at publication observed docs/d2-r1-stream-4 still at audit commit ea3167e. This is an exact source availability fact, not an inference about another process.
+Current surface127 public operations;89 entities/1098 authoritative fields. Current schemas include the actual S4 RuleSpec and have no pending external schema substitute. Counts and actual outcomes are in current validation JSON, not inferred from older reports. Original property-only state checks are labelled narrower than full entity checks.
 
-Processes used existing /root/d2_contracts, /root/d2_data, /root/d2_states and /root/d2_telegram (reviewer). No grandchildren or fabricated process count. Final parent handoff confirms all assigned turns completed. Reviewer walkthrough evidence is INDEPENDENT_WALKTHROUGH.md. S4/S5 cross-review and final integration are separate pending roles; internal review is not renamed an independent audit.
+Processes /root/d2_contracts, /root/d2_data, /root/d2_states and /root/d2_telegram are existing assigned processes; final parent handoff confirms completion of current turns. No fabricated agent count. Internal reviewer evidence is INDEPENDENT_WALKTHROUGH.md; S4/S5 security/type review on the new combined SHA remains the integration gate. The source S4 wording delta and exact UI/API changes are named in S4_AUTH_READBACK_DELTA.md and the current contract report.
 
-Publication payload contains schemas, DDL as text, pseudocode and synthetic examples only. Real issuer keys, reviewer names, credentials, live Telegram identifiers and provider inventory are typed deployment inputs with startup gates. No original private archive is published. v1 and audit history are unchanged.
+Publication is checked specification, DDL text, pseudocode and synthetic fixtures. Real keys, people, credentials and deployment facts remain typed externally verified inputs. Runtime/live/deployment/main merge have not been performed. Overall D2 READY requires actual final integration and external reviewer confirmation.

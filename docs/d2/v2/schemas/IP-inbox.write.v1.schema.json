@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.telegram.ingress.receive.v1"
+            "COORD-inbox.v1",
+            "adapter.telegram.ingress.admit.v1"
           ]
         },
         "target_id": {

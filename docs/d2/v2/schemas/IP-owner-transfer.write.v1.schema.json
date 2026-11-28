@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.owner_transfer.transition.v1"
+            "CR-12.owner.transfer.v1",
+            "CR-12.owner.transfer.accept.v1",
+            "COORD-owner-transfer.v1"
           ]
         },
         "target_id": {

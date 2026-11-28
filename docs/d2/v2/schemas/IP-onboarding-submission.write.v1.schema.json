@@ -11,7 +11,13 @@
         },
         "caller_id": {
           "enum": [
-            "internal.onboarding_submission.transition.v1"
+            "CR-04.onboarding.start.v1",
+            "CR-04.onboarding.resume.v1",
+            "CR-05.source.submit.v1",
+            "CR-13.submission.correct.v1",
+            "CR-13.submission.delete.v1",
+            "CR-04.onboarding.draft.save.v1",
+            "COORD-onboarding-submission.v1"
           ]
         },
         "target_id": {

@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-18.rule.evaluate.v1",
-            "internal.evaluator.root.reserve.v1"
+            "COORD-causal-root.v1"
           ]
         },
         "target_id": {

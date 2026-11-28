@@ -3,7 +3,7 @@ from pathlib import Path
 import csv,json
 from jsonschema import Draft202012Validator, FormatChecker
 import sys
-p=Path(sys.argv[1]).resolve();rs=list(csv.DictReader((p/'STATE_TRANSITIONS.csv').open()));inv=list(csv.DictReader((p/'AUTOMATA_INVENTORY.csv').open()));entity_by_machine={}
+p=Path(sys.argv[1]).resolve();all_rows=list(csv.DictReader((p/'STATE_TRANSITIONS.csv').open()));rs=[r for r in all_rows if r.get('transition_kind','ACTIVE')!='ALIAS'];alias_rows=[r for r in all_rows if r.get('transition_kind')=='ALIAS'];assert all(a['alias_of_transition'] in {r['transition_id'] for r in rs} and not a['event_id'] for a in alias_rows);inv=list(csv.DictReader((p/'AUTOMATA_INVENTORY.csv').open()));entity_by_machine={}
 for x in inv:
  if x['kind']=='ENTITY' and x['machine']!='NO_SEPARATE_MACHINE':entity_by_machine.setdefault(x['machine'],[]).append(x['record_or_operation'])
 entity_by_machine['FormDraft']=['form_version']

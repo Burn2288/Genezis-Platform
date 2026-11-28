@@ -76,12 +76,18 @@
             "rules_text": {
               "type": "string",
               "maxLength": 2048
+            },
+            "form_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
             "community_id",
             "choices",
-            "rules_text"
+            "rules_text",
+            "form_id"
           ],
           "additionalProperties": false
         },

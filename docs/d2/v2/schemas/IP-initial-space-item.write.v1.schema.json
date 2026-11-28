@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.initial_space_item.transition.v1"
+            "CR-01.resource.update.v1",
+            "CR-01.initial_spaces.publish.v1",
+            "COORD-initial-space-item.v1"
           ]
         },
         "target_id": {

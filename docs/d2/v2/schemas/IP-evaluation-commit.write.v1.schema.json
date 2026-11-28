@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.evaluation_commit.transition.v1"
+            "COORD-evaluation-commit.v1",
+            "CR-18.rule.evaluate.v1",
+            "coordinator.evaluation.reserve-settle.v1"
           ]
         },
         "target_id": {

@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.migration_cohort.transition.v1"
+            "CR-06.migration.plan.v1",
+            "COORD-migration-cohort.v1"
           ]
         },
         "target_id": {

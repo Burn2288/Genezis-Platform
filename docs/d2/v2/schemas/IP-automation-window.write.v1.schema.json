@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.automation_window.transition.v1"
+            "COORD-automation-window.v1",
+            "CR-18.rule.evaluate.v1",
+            "coordinator.evaluation.reserve-settle.v1"
           ]
         },
         "target_id": {

@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-14.assurance.browser.start.v1",
-            "CR-14.assurance.browser.complete.v1"
+            "COORD-browser-flow.v1"
           ]
         },
         "target_id": {

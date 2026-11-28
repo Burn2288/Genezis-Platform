@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-13.export.request.v1",
-            "internal.export.worker.v1"
+            "COORD-export-job.v1"
           ]
         },
         "target_id": {

@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.aggregate.transition.commit.v1"
+            "COORD-event-record.v1"
           ]
         },
         "target_id": {

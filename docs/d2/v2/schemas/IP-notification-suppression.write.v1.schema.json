@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.notification_suppression.transition.v1"
+            "COORD-notification-suppression.v1"
           ]
         },
         "target_id": {

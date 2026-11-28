@@ -11,7 +11,11 @@
         },
         "caller_id": {
           "enum": [
-            "internal.capability_grant.transition.v1"
+            "COORD-capability-grant.v1",
+            "COORD-first-owner.activate.v1",
+            "CR-12.capability.accept.v1",
+            "CR-12.capability.invite.v1",
+            "CR-12.capability.revoke.v1"
           ]
         },
         "target_id": {

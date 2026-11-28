@@ -11,6 +11,7 @@
         },
         "caller_id": {
           "enum": [
+            "COORD-notice-suppression.v1",
             "IP-moderation.flood.observe.v1"
           ]
         },

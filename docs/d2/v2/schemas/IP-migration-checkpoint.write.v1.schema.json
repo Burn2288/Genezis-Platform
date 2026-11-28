@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.migration_checkpoint.transition.v1"
+            "CR-06.migration.start.v1",
+            "CR-06.migration.resume.v1",
+            "COORD-migration-checkpoint.v1"
           ]
         },
         "target_id": {

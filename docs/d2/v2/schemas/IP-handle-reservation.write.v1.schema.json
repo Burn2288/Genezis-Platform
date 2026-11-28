@@ -11,7 +11,11 @@
         },
         "caller_id": {
           "enum": [
-            "internal.handle_reservation.transition.v1"
+            "CR-16.handle.availability.v1",
+            "CR-16.handle.claim.v1",
+            "CR-16.handle.release.v1",
+            "CR-16.handle.reissue.review.v1",
+            "COORD-handle-reservation.v1"
           ]
         },
         "target_id": {

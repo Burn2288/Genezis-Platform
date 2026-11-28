@@ -11,7 +11,10 @@
         },
         "caller_id": {
           "enum": [
-            "internal.recovery_case.transition.v1"
+            "CR-14.assurance.recovery.start.v1",
+            "CR-14.assurance.recovery.decide.v1",
+            "CR-14.assurance.recovery.authorization.read.v1",
+            "COORD-recovery-case.v1"
           ]
         },
         "target_id": {

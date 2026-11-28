@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.flood_observation.transition.v1"
+            "COORD-flood-observation.v1"
           ]
         },
         "target_id": {

@@ -273,7 +273,8 @@
             },
             "input": {
               "binding_id": "demo_binding_id",
-              "verification_id": "demo_verification_id"
+              "verification_id": "demo_verification_id",
+              "intent": "BINDING"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -288,7 +289,8 @@
             },
             "input": {
               "binding_id": "demo_binding_id",
-              "verification_id": "demo_verification_id"
+              "verification_id": "demo_verification_id",
+              "intent": "BINDING"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -305,7 +307,8 @@
               "binding_id": "demo_binding_id",
               "version": 2,
               "state": "ACTIVE",
-              "operation_id": "demo_operation_id"
+              "operation_id": "demo_operation_id",
+              "intent": "BINDING"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -315,7 +318,8 @@
               "binding_id": "demo_binding_id",
               "version": 2,
               "state": "__INVALID_STATE__",
-              "operation_id": "demo_operation_id"
+              "operation_id": "demo_operation_id",
+              "intent": "BINDING"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -455,9 +459,10 @@
             "request_id": "fixture_request_id",
             "result": {
               "binding_id": "demo_binding_id",
-              "version": 2,
+              "version": 1,
               "state": "STAGED",
-              "operation_id": "demo_operation_id"
+              "operation_id": "demo_operation_id",
+              "source_version": 2
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -465,9 +470,10 @@
             "request_id": "fixture_request_id",
             "result": {
               "binding_id": "demo_binding_id",
-              "version": 2,
+              "version": 1,
               "state": "__INVALID_STATE__",
-              "operation_id": "demo_operation_id"
+              "operation_id": "demo_operation_id",
+              "source_version": 2
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -1266,7 +1272,8 @@
             "input": {
               "community_id": "demo_community_id",
               "choices": [],
-              "rules_text": "demo_rules_text"
+              "rules_text": "demo_rules_text",
+              "form_id": "form_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -1282,7 +1289,8 @@
             "input": {
               "community_id": "demo_community_id",
               "choices": [],
-              "rules_text": "demo_rules_text"
+              "rules_text": "demo_rules_text",
+              "form_id": "form_demo"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -1915,7 +1923,7 @@
             "request_id": "fixture_request_id",
             "result": {
               "grant_id": "demo_grant_id",
-              "version": 2,
+              "version": 1,
               "state": "GRANTED",
               "operation_id": "demo_operation_id"
             },
@@ -1925,7 +1933,7 @@
             "request_id": "fixture_request_id",
             "result": {
               "grant_id": "demo_grant_id",
-              "version": 2,
+              "version": 1,
               "state": "__INVALID_STATE__",
               "operation_id": "demo_operation_id"
             },
@@ -2128,7 +2136,8 @@
                   }
                 ],
                 "limitsVersion": 2
-              }
+              },
+              "write_mode": "UPDATE"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -2159,7 +2168,8 @@
                   }
                 ],
                 "limitsVersion": 2
-              }
+              },
+              "write_mode": "UPDATE"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -2173,7 +2183,8 @@
               "rule_id": "demo_rule_id",
               "version": 2,
               "state": "DRAFT",
-              "evaluation": "NOT_EVALUATED"
+              "evaluation": "NOT_EVALUATED",
+              "write_mode": "UPDATE"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -2183,7 +2194,8 @@
               "rule_id": "demo_rule_id",
               "version": 2,
               "state": "__INVALID_STATE__",
-              "evaluation": "NOT_EVALUATED"
+              "evaluation": "NOT_EVALUATED",
+              "write_mode": "UPDATE"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3347,8 +3359,9 @@
             "request_id": "fixture_request_id",
             "result": {
               "id": "demo_id",
-              "version": 2,
-              "state": "ACTIVE"
+              "version": 1,
+              "state": "ACTIVE",
+              "invitation_version": 2
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3356,8 +3369,9 @@
             "request_id": "fixture_request_id",
             "result": {
               "id": "demo_id",
-              "version": 2,
-              "state": "__INVALID_STATE__"
+              "version": 1,
+              "state": "__INVALID_STATE__",
+              "invitation_version": 2
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3391,7 +3405,8 @@
             },
             "input": {
               "capability_grant_id": "demo_capability_grant_id",
-              "reason": "demo_reason"
+              "reason": "demo_reason",
+              "target_kind": "CAPABILITY"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -3406,7 +3421,8 @@
             },
             "input": {
               "capability_grant_id": "demo_capability_grant_id",
-              "reason": "demo_reason"
+              "reason": "demo_reason",
+              "target_kind": "CAPABILITY"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -3422,7 +3438,8 @@
             "result": {
               "id": "demo_id",
               "version": 2,
-              "state": "REVOKED"
+              "state": "REVOKED",
+              "target_kind": "CAPABILITY"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3431,7 +3448,8 @@
             "result": {
               "id": "demo_id",
               "version": 2,
-              "state": "__INVALID_STATE__"
+              "state": "__INVALID_STATE__",
+              "target_kind": "CAPABILITY"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3834,7 +3852,14 @@
               "approval_status": "NOT_REQUIRED",
               "next_action": "VERIFY_FACTOR",
               "approval_reference_id": null,
-              "version": 1
+              "version": 1,
+              "public_key_request_options": {
+                "challenge": "fixture_challenge",
+                "rpId": "fixture_rpId",
+                "timeout": 300000,
+                "userVerification": "required",
+                "allowCredentials": []
+              }
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3848,7 +3873,14 @@
               "approval_status": "NOT_REQUIRED",
               "next_action": "VERIFY_FACTOR",
               "approval_reference_id": null,
-              "version": 1
+              "version": 1,
+              "public_key_request_options": {
+                "challenge": "fixture_challenge",
+                "rpId": "fixture_rpId",
+                "timeout": 300000,
+                "userVerification": "required",
+                "allowCredentials": []
+              }
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -3881,8 +3913,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "challenge_id": "demo_challenge_id",
-              "factor_receipt_id": "demo_factor_receipt_id"
+              "challenge_id": "fixture_challenge_id",
+              "factor_receipt_id": "fixture_factor_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -3893,8 +3925,8 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "challenge_id": "demo_challenge_id",
-              "factor_receipt_id": "demo_factor_receipt_id"
+              "challenge_id": "fixture_challenge_id",
+              "factor_receipt_id": "fixture_factor_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5138,7 +5170,8 @@
               "resource_id": "fixture_resource_id",
               "name": "fixture_name",
               "entry_mode": "STRICT",
-              "initial_space_ids": []
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -5156,7 +5189,8 @@
               "resource_id": "fixture_resource_id",
               "name": "fixture_name",
               "entry_mode": "STRICT",
-              "initial_space_ids": []
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -5535,7 +5569,8 @@
             "input": {
               "community_id": "demo_community_id",
               "choices": [],
-              "rules_text": "demo_rules_text"
+              "rules_text": "demo_rules_text",
+              "write_mode": "UPDATE"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5548,7 +5583,8 @@
             "input": {
               "community_id": "demo_community_id",
               "choices": [],
-              "rules_text": "demo_rules_text"
+              "rules_text": "demo_rules_text",
+              "write_mode": "UPDATE"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -5561,7 +5597,8 @@
             "result": {
               "form_id": "demo_form_id",
               "version": 2,
-              "state": "DRAFT"
+              "state": "DRAFT",
+              "write_mode": "UPDATE"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -5570,7 +5607,8 @@
             "result": {
               "form_id": "demo_form_id",
               "version": 2,
-              "state": "__INVALID_STATE__"
+              "state": "__INVALID_STATE__",
+              "write_mode": "UPDATE"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -6272,8 +6310,8 @@
               "kind": "GLOBAL_OWNER"
             },
             "input": {
-              "factor_registration_receipt_id": "demo_factor_registration_receipt_id",
-              "enrollment_id": "demo_enrollment_id"
+              "enrollment_id": "fixture_enrollment_id",
+              "factor_registration_receipt_id": "fixture_factor_registration_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -6283,8 +6321,8 @@
               "kind": "GLOBAL_OWNER"
             },
             "input": {
-              "factor_registration_receipt_id": "demo_factor_registration_receipt_id",
-              "enrollment_id": "demo_enrollment_id"
+              "enrollment_id": "fixture_enrollment_id",
+              "factor_registration_receipt_id": "fixture_factor_registration_receipt_id"
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
@@ -7776,7 +7814,8 @@
               "state": "ACTIVE",
               "expires_at": "2026-11-28T00:00:00Z",
               "version": 1,
-              "record_kind": "PROOF"
+              "record_kind": "PROOF",
+              "binding": null
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -7787,7 +7826,8 @@
               "state": "__INVALID_STATE__",
               "expires_at": "2026-11-28T00:00:00Z",
               "version": 1,
-              "record_kind": "PROOF"
+              "record_kind": "PROOF",
+              "binding": null
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -7928,7 +7968,32 @@
               "version": 1,
               "state": "PENDING",
               "challenge_ref": "demo_challenge_ref",
-              "expires_at": "2026-11-28T00:00:00Z"
+              "expires_at": "2026-11-28T00:00:00Z",
+              "public_key_creation_options": {
+                "challenge": "fixture_challenge",
+                "rp": {
+                  "id": "fixture_id",
+                  "name": "fixture_name"
+                },
+                "user": {
+                  "id": "fixture_id",
+                  "name": "fixture_name",
+                  "displayName": "fixture_displayName"
+                },
+                "pubKeyCredParams": [
+                  {
+                    "type": "public-key",
+                    "alg": -7
+                  }
+                ],
+                "timeout": 300000,
+                "attestation": "none",
+                "authenticatorSelection": {
+                  "residentKey": "required",
+                  "userVerification": "required"
+                },
+                "excludeCredentials": []
+              }
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -7939,7 +8004,32 @@
               "version": 1,
               "state": "__INVALID_STATE__",
               "challenge_ref": "demo_challenge_ref",
-              "expires_at": "2026-11-28T00:00:00Z"
+              "expires_at": "2026-11-28T00:00:00Z",
+              "public_key_creation_options": {
+                "challenge": "fixture_challenge",
+                "rp": {
+                  "id": "fixture_id",
+                  "name": "fixture_name"
+                },
+                "user": {
+                  "id": "fixture_id",
+                  "name": "fixture_name",
+                  "displayName": "fixture_displayName"
+                },
+                "pubKeyCredParams": [
+                  {
+                    "type": "public-key",
+                    "alg": -7
+                  }
+                ],
+                "timeout": 300000,
+                "attestation": "none",
+                "authenticatorSelection": {
+                  "residentKey": "required",
+                  "userVerification": "required"
+                },
+                "excludeCredentials": []
+              }
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -8564,7 +8654,8 @@
             },
             "input": {
               "community_id": "fixture_community_id",
-              "initial_space_ids": []
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,
@@ -8579,7 +8670,8 @@
             },
             "input": {
               "community_id": "fixture_community_id",
-              "initial_space_ids": []
+              "initial_space_ids": [],
+              "expected_policy_revision": 1
             },
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1,

@@ -11,7 +11,13 @@
         },
         "caller_id": {
           "enum": [
-            "internal.access_grant.transition.v1"
+            "CR-07.request.decide.v1",
+            "CR-08.grant.grant.v1",
+            "CR-08.grant.revoke.v1",
+            "CR-08.grant.expire.v1",
+            "CR-08.grant.read.v1",
+            "CR-08.grant.list.v1",
+            "COORD-access-grant.v1"
           ]
         },
         "target_id": {

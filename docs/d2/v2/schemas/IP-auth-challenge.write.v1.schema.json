@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.auth_challenge.transition.v1"
+            "CR-14.assurance.evaluate.v1",
+            "CR-14.assurance.factor.enrollment.begin.v1",
+            "COORD-auth-challenge.v1"
           ]
         },
         "target_id": {

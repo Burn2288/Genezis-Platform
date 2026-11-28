@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.admission_space_grant.transition.v1"
+            "CR-05.source.submit.v1",
+            "CR-07.request.decide.v1",
+            "COORD-admission-space-grant.v1"
           ]
         },
         "target_id": {

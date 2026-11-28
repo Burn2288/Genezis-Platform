@@ -11,8 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "CR-14.assurance.approve.v1",
-            "CR-14.assurance.approval.revoke.v1"
+            "COORD-approval.v1"
           ]
         },
         "target_id": {

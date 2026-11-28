@@ -11,7 +11,7 @@
         },
         "caller_id": {
           "enum": [
-            "internal.flood_window.transition.v1"
+            "COORD-flood-window.v1"
           ]
         },
         "target_id": {

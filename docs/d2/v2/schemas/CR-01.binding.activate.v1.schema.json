@@ -11,47 +11,101 @@
           "maxLength": 128
         },
         "scope": {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "const": "TENANT"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "TENANT"
+                },
+                "tenant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "kind",
+                "tenant_id"
+              ],
+              "additionalProperties": false
             },
-            "tenant_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "resource_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "GLOBAL_OWNER"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "kind",
-            "tenant_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "binding_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "binding_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "verification_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "intent": {
+                  "const": "BINDING"
+                }
+              },
+              "required": [
+                "binding_id",
+                "verification_id",
+                "intent"
+              ],
+              "additionalProperties": false
             },
-            "verification_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "FIRST_OWNER"
+                },
+                "project_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "bootstrap_permit_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "verified_enrollment_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "intent",
+                "project_id",
+                "bootstrap_permit_id",
+                "verified_enrollment_id"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "binding_id",
-            "verification_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -73,7 +127,94 @@
         "idempotency_key",
         "expected_version"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "input": {
+                "properties": {
+                  "intent": {
+                    "const": "FIRST_OWNER"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "GLOBAL_OWNER"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "security_references": {
+                "type": "object",
+                "properties": {
+                  "proof_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "approval_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "proof_id",
+                  "approval_ids"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "security_references"
+            ]
+          },
+          "else": {
+            "properties": {
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "TENANT"
+                  },
+                  "tenant_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tenant_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",
@@ -84,34 +225,104 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "binding_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "binding_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "state": {
+                  "type": "string",
+                  "const": "ACTIVE"
+                },
+                "operation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "intent": {
+                  "const": "BINDING"
+                }
+              },
+              "required": [
+                "binding_id",
+                "version",
+                "state",
+                "operation_id",
+                "intent"
+              ],
+              "additionalProperties": false
             },
-            "version": {
-              "type": "integer",
-              "minimum": 2
-            },
-            "state": {
-              "type": "string",
-              "const": "ACTIVE"
-            },
-            "operation_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "FIRST_OWNER"
+                },
+                "project_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "state": {
+                  "const": "ACTIVE"
+                },
+                "owner_capability_grant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "owner_capability_version": {
+                  "const": 1
+                },
+                "session_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "session_version": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "session_state": {
+                  "const": "ACTIVE"
+                },
+                "mutation_receipt_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "owner_capability_state": {
+                  "const": "ACTIVE"
+                }
+              },
+              "required": [
+                "intent",
+                "project_id",
+                "version",
+                "state",
+                "owner_capability_grant_id",
+                "owner_capability_version",
+                "session_id",
+                "session_version",
+                "session_state",
+                "mutation_receipt_id",
+                "owner_capability_state"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "binding_id",
-            "version",
-            "state",
-            "operation_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

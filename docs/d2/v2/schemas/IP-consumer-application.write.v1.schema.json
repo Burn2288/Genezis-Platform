@@ -11,7 +11,9 @@
         },
         "caller_id": {
           "enum": [
-            "internal.consumer_application.transition.v1"
+            "COORD-consumer-application.v1",
+            "CR-17.registry.dispatch.v1",
+            "worker.consumer.apply.v1"
           ]
         },
         "target_id": {

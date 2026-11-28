@@ -86,19 +86,23 @@
               "maxLength": 128
             },
             "version": {
-              "type": "integer",
-              "minimum": 2
+              "const": 1
             },
             "state": {
               "type": "string",
               "const": "ACTIVE",
               "description": "ACTIVE is the newly created CapabilityGrant state; persisted TeamInvitation is ACCEPTED in the same transaction."
+            },
+            "invitation_version": {
+              "type": "integer",
+              "minimum": 2
             }
           },
           "required": [
             "id",
             "version",
-            "state"
+            "state",
+            "invitation_version"
           ],
           "additionalProperties": false
         },

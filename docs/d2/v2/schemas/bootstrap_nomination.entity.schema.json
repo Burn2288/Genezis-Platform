@@ -78,7 +78,13 @@
     },
     "state": {
       "type": "string",
-      "maxLength": 2048
+      "enum": [
+        "CONSUMED",
+        "EXPIRED",
+        "ISSUED",
+        "REVIEWED",
+        "REVOKED"
+      ]
     }
   },
   "required": [

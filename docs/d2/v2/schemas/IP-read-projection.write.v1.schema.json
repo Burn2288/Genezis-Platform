@@ -11,7 +11,8 @@
         },
         "caller_id": {
           "enum": [
-            "internal.projection.event.apply.v1"
+            "COORD-read-projection.v1",
+            "worker.projection.apply.v1"
           ]
         },
         "target_id": {
