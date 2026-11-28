@@ -15,8 +15,8 @@
     },
     {
       "path": "docs/d2/v1/03_ARCHITECTURE.md",
-      "bytes": 27331,
-      "sha256": "6a5dcba43d2682a855e25fc48c8932003ba8b4425d6914236783c3c7b11db372"
+      "bytes": 28258,
+      "sha256": "459e40b88daf0e643b50a4bfa85c66c06d1cfb5165450df8079ed8d10b86128a"
     },
     {
       "path": "docs/d2/v1/04_GLOSSARY.md",
@@ -40,8 +40,8 @@
     },
     {
       "path": "docs/d2/v1/decisions/DESIGN_CANDIDATE.md",
-      "bytes": 12888,
-      "sha256": "a2a9e551471126332e5bd5b3c14f21ddba46b8d032759440b1f7641d70898cd0"
+      "bytes": 13563,
+      "sha256": "21a4c98c1d400d93a243a27c96c28af673a870316b8ab46942508b1fd4167db7"
     },
     {
       "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
@@ -57,6 +57,11 @@
       "path": "docs/d2/v1/evidence/streams/stream-1/VALIDATION.md",
       "bytes": 772,
       "sha256": "45e37f505f972e83474475bd48d5716f77c0317943f3c523654ecd7f3202eee0"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/W3_REVIEW.md",
+      "bytes": 4044,
+      "sha256": "5cfd8286ff1daca0bc8643c2b95de41b285c4421629164a4b2889d8c3a1d9dd4"
     }
   ]
 }
