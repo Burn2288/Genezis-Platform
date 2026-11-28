@@ -1,0 +1,101 @@
+{
+  "status": "CHECKED_INTERMEDIATE_SOURCE_PINNED_IN_PROGRESS",
+  "source": "c55cb121874dada67395185891c8d0127f53704d",
+  "destination": "docs/d2-r1-stream-5",
+  "content_review": "Personally reviewed owner instructions; literal matrix bindings; document-only generator and finite validator changes; synthetic source-derived branch contexts preserving tested values; exact old diagnostics/closure ledger. Public normative source metadata and synthetic fixture data only. No real credentials/PII/private archive/runtimeproduct payload. Finite signature scan0 findings supplements actual content review, not universal proof.",
+  "process": "S5 personally; zero children assigned/resumed in this qualification",
+  "limits": "Full105semantic+cleanroom+finalOPintegratedcut still pending. This is not final qualification/independentPASS/runtime.",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 4587,
+      "sha256": "0f1b61b3f00072c0cd963d313a764bda62f074e656f5a139e5691e64b8a9c8c6"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "bytes": 6474,
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
+    },
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 2895,
+      "sha256": "cde8e9d78ef3a89fd16225ac4d8a41d37f6a28b23d4a22b84102c1cb456d1c71"
+    },
+    {
+      "path": "docs/d2/v2/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 6162929,
+      "sha256": "a191e6cb480c8ab9eb704b13f7d196ed37257f88568c6020f6fa47da296b3327"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CONFORMANCE_c55cb12.json",
+      "bytes": 499625,
+      "sha256": "7442ff2a983066f5ff43e4493f600b21777ac795019f5ac9e1a1e6a6c4744cdb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_GENERATION_c55cb12.json",
+      "bytes": 728,
+      "sha256": "f1f955686f47d1e23854b7ad94efe436a83610c7448ee71cf1331fba8b59de94"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_M1_CONTEXT_DISPOSITIONS_c55cb12.json",
+      "bytes": 113457,
+      "sha256": "151d643df3a18899b5a1ef3565e70f8f8289d2079cdf0399321473d33a1dcf17"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_OPERATIONAL_RESULT_c55cb12.json",
+      "bytes": 119806,
+      "sha256": "9d23735c15802a46809a239cd35b4e6d27a08ddaa8ec9b884b31ac8f7a2cb407"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_OPERATIONAL_SCOPE_c55cb12.json",
+      "bytes": 38848,
+      "sha256": "c53e69a86aeba042f576d2de382f82dbcb8b28e1073e5b315a3537d1d0c58483"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_c55cb12.json",
+      "bytes": 386475,
+      "sha256": "eb8e9990391e35aa4c4cfcab064d2c95ab1266bd8b68a139611c843b60e04c78"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_STATUS.md",
+      "bytes": 2061,
+      "sha256": "5f196c92f988466a0375d7a4dda4d16ccc0c3a37365a9db6a639a2786e174a54"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/field_positive_contexts.py",
+      "bytes": 6457,
+      "sha256": "93b6fb92c32cf732129467e5e3f4f3f852379b023759b0038c98cba6bd3cce06"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/generate_field_controls.py",
+      "bytes": 15735,
+      "sha256": "57338de70f66605ab09c0cca8b6c01267d19ac23c3df08593af1cdf9de2c8d2e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/m1_product_validation.py",
+      "bytes": 22928,
+      "sha256": "af33d3a7664c68aed4f4f6167d541d8683d7c050067b2c81b7f92d53a6cd0811"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/sync_qualification_fields.py",
+      "bytes": 3255,
+      "sha256": "9eb14cea6d0cf01c16e702006cfad00b5430786cc42ec874f212d400caf53199"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_FIELD_VECTORS.json",
+      "bytes": 8074345,
+      "sha256": "33927587efaef56ffc042317ba32ce925ade3755311cb845d92009e5bdf403bf"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_INTERNAL_VECTORS.json",
+      "bytes": 1070510,
+      "sha256": "aa00ed36202bd6520c8267db8d33557b62764c63395bfed8388164461fcc0566"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_OPERATIONAL_INSTANCES.json",
+      "bytes": 1833566,
+      "sha256": "e76bc539de545fce00658d92460e6060ac1562495675c097f6173edfa3531c8b"
+    }
+  ],
+  "self_excluded": true
+}

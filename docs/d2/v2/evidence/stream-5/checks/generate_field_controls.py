@@ -1,6 +1,7 @@
 """Generate synthetic schema boundary controls only; unresolved refs remain gaps."""
 import argparse,copy,csv,datetime,hashlib,json,re
 from pathlib import Path
+from field_positive_contexts import select_context
 from jsonschema import Draft202012Validator,FormatChecker
 from referencing import Registry,Resource
 from referencing.jsonschema import DRAFT202012
@@ -76,6 +77,7 @@ for key in keys:
  if key not in ids:generation_gaps.append({'kind':'FIELD_ID_MAPPING_MISSING','entity':key[0],'field':key[1]})
 
 owner_base_path=root/'evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json'
+published_records=json.loads(owner_base_path.read_text()).get('entity_cases',[])+json.loads(owner_base_path.read_text()).get('transition_cases',[]) if owner_base_path.exists() else []
 owner_bases={r['entity']:r['fixture'] for r in json.loads(owner_base_path.read_text()).get('entity_cases',[]) if 'fixture' in r} if owner_base_path.exists() else {}
 
 for row in rows:
@@ -122,6 +124,13 @@ for row in rows:
   else:obj[field]=value
   try:
    errors=list(Draft202012Validator(tested_schema,registry=registry,format_checker=checker).iter_errors(obj))
+   context_note=None
+   if expected and errors and full:
+    for candidate, note in select_context(entity,field,value,base,published_records):
+     assert candidate[field] == value
+     candidate_errors=list(Draft202012Validator(tested_schema,registry=registry,format_checker=checker).iter_errors(candidate))
+     if not candidate_errors:
+      obj=candidate;errors=[];context_note=note;break
    # Cross-field requirements can legitimately reject a property-valid boundary.
    actual=not errors
    full_errors=errors
@@ -131,7 +140,7 @@ for row in rows:
     projected={'type':'object','properties':{field:fs},'required':[field] if field in schema['required'] else []}
     errors=list(Draft202012Validator(projected,registry=registry,format_checker=checker).iter_errors({field:value} if name!='required_missing' else {}))
     actual=not errors
-   record['tests'].append({'mutation':name,'replacement':value,'expectedSchemaValid':expected,'observedSchemaValid':actual,'fieldConstraintExpectedValid':expected,'wholeEntityObservedValid':not full_errors,'supplementaryPropertyOnly':scope!='FULL_ENTITY','validationScope':scope,'fullContextErrors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in full_errors] if scope.endswith('COUNTEREXAMPLE') else [],'crossFieldConstraintAffectsExpectation':actual!=expected,'errors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in errors]})
+   record['tests'].append({'fullInstance':obj if context_note else None,'contextSelection':context_note,'expectedValidators':['const'] if not expected and 'const' in resolved_fs and name=='enum_non_member_type' else None,'mutation':name,'replacement':value,'expectedSchemaValid':expected,'observedSchemaValid':actual,'fieldConstraintExpectedValid':expected,'wholeEntityObservedValid':not full_errors,'supplementaryPropertyOnly':scope!='FULL_ENTITY','validationScope':scope,'fullContextErrors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in full_errors] if scope.endswith('COUNTEREXAMPLE') else [],'crossFieldConstraintAffectsExpectation':actual!=expected,'errors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in errors]})
   except Exception as e:record['tests'].append({'mutation':name,'status':'BLOCKED_REF','gap':str(e)})
  record['semanticGaps']=['Schema evidence does not execute authority, CAS, unique constraints, state transition, replay or transaction.']
  vectors.append(record)

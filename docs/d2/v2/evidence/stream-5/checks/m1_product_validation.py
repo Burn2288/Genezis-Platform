@@ -99,6 +99,9 @@ def run(args):
     value=copy.deepcopy(base);mutation=test['mutation'];expected=test['expectedSchemaValid']
     if mutation=='required_missing':value.pop(field,None)
     else:value[field]=test['replacement']
+    if test.get('fullInstance') is not None:
+     value=copy.deepcopy(test['fullInstance'])
+     if mutation!='required_missing' and value.get(field)!=test['replacement']:failures.append({'kind':'TESTED_FIELD_VALUE_CHANGED','field_id':control['id'],'mutation':mutation})
     scope=test.get('validationScope','FULL_ENTITY');override=None
     if scope!='FULL_ENTITY':
      if expected:issue('FULL_POSITIVE_CONTEXT_REJECTED',field_id=control['id'],mutation=mutation,scope='SUPPLEMENTARY_PROPERTY_ONLY',full_context_errors=test.get('fullContextErrors',[]))
@@ -107,6 +110,7 @@ def run(args):
     errors=check_value(control['id']+':'+mutation,ref,value,expected,override);counts['field_cases']+=1
     if not expected:
      expected_keywords={'required_missing':{'required'},'type_mismatch':{'type'},'enum_unknown':{'enum'},'enum_non_member_type':{'enum','anyOf','oneOf','required','additionalProperties'},'minimum_minus_one':{'minimum'},'maximum_plus_one':{'maximum'},'min_length_minus_one':{'minLength'},'max_length_plus_one':{'maxLength'},'invalid_calendar':{'format'},'non_utc_offset':{'pattern'}}.get(mutation)
+     if test.get('expectedValidators'):expected_keywords=set(test['expectedValidators'])
      matching=[e for e in flat(errors)if (not expected_keywords or e.validator in expected_keywords)and((e.validator=='required'and field in e.validator_value and field not in value)or list(e.absolute_path)[:1]==[field])]
      if base_errors or not matching:issue('NAMED_NEGATIVE_NOT_PROVEN',field_id=control['id'],mutation=mutation,expected_keywords=sorted(expected_keywords or []),base_valid=not base_errors)
      else:counts['field_negative_intended_violations_verified']+=1
