@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "privacy-checkpoint.schema.json",
+  "description": "Uses canonical persisted watermark and privacy_store_ack records. Completion requires owner-verified scope/revision/consumer-generation manifest quorum; integer shape alone never proves application.",
+  "$defs": {
+    "manifest": {
+      "$ref": "privacy_watermark.entity.schema.json"
+    },
+    "checkpoint": {
+      "$ref": "privacy_store_ack.entity.schema.json"
+    },
+    "completion_request": {
+      "type": "object",
+      "properties": {
+        "watermark": {
+          "$ref": "privacy_watermark.entity.schema.json"
+        },
+        "checkpoints": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "privacy_store_ack.entity.schema.json"
+          }
+        },
+        "current_store_registry_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "current_store_generations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "subsystem": {
+                "enum": [
+                  "SOURCE",
+                  "PROJECTION",
+                  "JOBS",
+                  "CACHE"
+                ]
+              },
+              "store_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "store_generation": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "projection_kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "subsystem",
+              "store_id",
+              "store_generation",
+              "projection_kind"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "watermark",
+        "checkpoints",
+        "current_store_registry_revision",
+        "current_store_generations"
+      ],
+      "additionalProperties": false
+    },
+    "completion_result": {
+      "type": "object",
+      "properties": {
+        "watermark_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "watermark_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "source_applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "projections_applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jobs_applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkpoint_ids": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "missing_consumer_ids": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "watermark_id",
+        "watermark_revision",
+        "target_revision",
+        "manifest_digest",
+        "confirmed",
+        "source_applied",
+        "projections_applied",
+        "jobs_applied",
+        "cache_applied",
+        "checkpoint_ids",
+        "missing_consumer_ids"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "confirmed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checkpoint_ids": {
+                "minItems": 1
+              },
+              "missing_consumer_ids": {
+                "maxItems": 0
+              },
+              "source_applied": {
+                "minimum": 1
+              },
+              "projections_applied": {
+                "minimum": 1
+              },
+              "jobs_applied": {
+                "minimum": 1
+              },
+              "cache_applied": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

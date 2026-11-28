@@ -355,6 +355,94 @@
               ],
               "additionalProperties": false,
               "description": "Trusted owner-only derived source for privacy_watermark.effective_at. Exact computation: server UTC at admission commit. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "required_consumers": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_watermark.entity.schema.json#/properties/required_consumers"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_watermark.required_consumers. Exact computation: sealed exact registered consumer/store/generation/target projection set at admission. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "manifest_digest": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_watermark.entity.schema.json#/properties/manifest_digest"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_watermark.manifest_digest. Exact computation: SHA256 canonical required_consumers immutable manifest. Server resolves/validates referenced authority; this object is never client payload."
             }
           },
           "required": [
@@ -362,9 +450,25 @@
             "target_id",
             "action",
             "target_version",
-            "effective_at"
+            "effective_at",
+            "required_consumers",
+            "manifest_digest"
           ],
           "additionalProperties": false
+        },
+        "caller_id": {
+          "enum": [
+            "CR-13.submission.correct.v1",
+            "CR-15.profile.update.v1",
+            "CR-15.profile.publish.v1",
+            "CR-15.profile.unpublish.v1",
+            "CR-13.submission.delete.v1",
+            "CR-15.profile.delete.v1",
+            "CR-16.handle.release.v1",
+            "CR-12.capability.revoke.v1",
+            "CR-12.owner.transfer.accept.v1",
+            "CR-01.binding.disconnect.v1"
+          ]
         }
       },
       "required": [
@@ -374,9 +478,252 @@
         "idempotency_key",
         "trusted_context",
         "old_target",
-        "source_records"
+        "source_records",
+        "caller_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-13.submission.correct.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "CORRECT"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-15.profile.update.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "CORRECT"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-15.profile.publish.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "WITHDRAW"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-15.profile.unpublish.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "WITHDRAW"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-13.submission.delete.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "DELETE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-15.profile.delete.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "DELETE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-16.handle.release.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "REVOKE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-12.capability.revoke.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "REVOKE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-12.owner.transfer.accept.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "REVOKE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caller_id": {
+                "const": "CR-01.binding.disconnect.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_records": {
+                "properties": {
+                  "action": {
+                    "properties": {
+                      "source_value": {
+                        "const": "REVOKE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",
@@ -410,6 +757,12 @@
             },
             "effective_at": {
               "$ref": "privacy_watermark.entity.schema.json#/properties/effective_at"
+            },
+            "required_consumers": {
+              "$ref": "privacy_watermark.entity.schema.json#/properties/required_consumers"
+            },
+            "manifest_digest": {
+              "$ref": "privacy_watermark.entity.schema.json#/properties/manifest_digest"
             }
           },
           "required": [
@@ -417,7 +770,9 @@
             "target_id",
             "action",
             "target_version",
-            "effective_at"
+            "effective_at",
+            "required_consumers",
+            "manifest_digest"
           ],
           "additionalProperties": false
         },

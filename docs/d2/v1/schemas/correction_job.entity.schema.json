@@ -47,16 +47,20 @@
       "maxLength": 128
     },
     "source_applied": {
-      "type": "boolean"
+      "type": "integer",
+      "minimum": 0
     },
     "projections_applied": {
-      "type": "boolean"
+      "type": "integer",
+      "minimum": 0
     },
     "jobs_applied": {
-      "type": "boolean"
+      "type": "integer",
+      "minimum": 0
     },
     "cache_applied": {
-      "type": "boolean"
+      "type": "integer",
+      "minimum": 0
     },
     "state": {
       "type": "string",

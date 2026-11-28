@@ -1,0 +1,1102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "IP-privacy-store-ack.write.v1.schema.json",
+  "description": "Internal owner port only. Per-field computations/guards defined in INTERNAL_PROTOCOLS; typed closed snapshots do not confer authority.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-privacy-store-ack.write.v1"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trusted_context": {
+          "type": "object",
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "tenant_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "module_id": {
+              "enum": [
+                "MOD-01",
+                "MOD-02",
+                "MOD-03",
+                "MOD-04",
+                "MOD-05",
+                "MOD-06",
+                "MOD-07",
+                "MOD-08",
+                "MOD-09",
+                "MOD-10"
+              ]
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "authorization_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "commit_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "trusted_ingress_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "actor_id",
+            "tenant_id",
+            "module_id",
+            "audience",
+            "session_epoch",
+            "binding_epoch",
+            "privacy_epoch",
+            "authorization_revision",
+            "commit_at",
+            "correlation_id",
+            "trusted_ingress_id"
+          ],
+          "additionalProperties": false
+        },
+        "old_target": {
+          "anyOf": [
+            {
+              "$ref": "privacy_store_ack.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_records": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.id. Exact computation: server opaque checkpoint id. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.version. Exact computation: CAS previous+1 or1. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "created_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/created_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.created_at. Exact computation: server UTC immutable creation. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "updated_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/updated_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.updated_at. Exact computation: server UTC commit. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "tenant_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/tenant_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.tenant_id. Exact computation: resolved watermark tenant. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "watermark_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/watermark_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.watermark_id. Exact computation: resolved immutable watermark.id. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "target_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/target_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.target_kind. Exact computation: watermark.target_kind. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "target_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/target_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.target_id. Exact computation: watermark.target_id. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "subsystem": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/subsystem"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.subsystem. Exact computation: authenticated required manifest consumer subsystem. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "store_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/store_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.store_id. Exact computation: authenticated required consumer store id. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "store_generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/store_generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.store_generation. Exact computation: sealed manifest generation equal current store generation. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "applied_revision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/applied_revision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.applied_revision. Exact computation: trusted durable checkpoint applied revision. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "acknowledged_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/acknowledged_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.acknowledged_at. Exact computation: server UTC verified read-back time. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "required_revision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/required_revision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.required_revision. Exact computation: watermark.target_version. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "manifest_digest": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/manifest_digest"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.manifest_digest. Exact computation: watermark.manifest_digest. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "projection_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/projection_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.projection_kind. Exact computation: exact sealed manifest consumer projection_kind including NULL. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "watermark_revision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/watermark_revision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.watermark_revision. Exact computation: sealed watermark.version. Server resolves/validates referenced authority; this object is never client payload."
+            },
+            "target_revision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "privacy_store_ack.entity.schema.json#/properties/target_revision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner-only derived source for privacy_store_ack.target_revision. Exact computation: watermark.target_version. Server resolves/validates referenced authority; this object is never client payload."
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "watermark_id",
+            "target_kind",
+            "target_id",
+            "subsystem",
+            "store_id",
+            "store_generation",
+            "applied_revision",
+            "acknowledged_at",
+            "required_revision",
+            "manifest_digest",
+            "projection_kind",
+            "watermark_revision",
+            "target_revision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "procedure_id",
+        "target_id",
+        "expected_version",
+        "idempotency_key",
+        "trusted_context",
+        "old_target",
+        "source_records"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-privacy-store-ack.write.v1"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "committed_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "write_set": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/id"
+            },
+            "version": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/version"
+            },
+            "created_at": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/created_at"
+            },
+            "updated_at": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/updated_at"
+            },
+            "tenant_id": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/tenant_id"
+            },
+            "watermark_id": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/watermark_id"
+            },
+            "target_kind": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/target_kind"
+            },
+            "target_id": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/target_id"
+            },
+            "subsystem": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/subsystem"
+            },
+            "store_id": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/store_id"
+            },
+            "store_generation": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/store_generation"
+            },
+            "applied_revision": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/applied_revision"
+            },
+            "acknowledged_at": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/acknowledged_at"
+            },
+            "required_revision": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/required_revision"
+            },
+            "manifest_digest": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/manifest_digest"
+            },
+            "projection_kind": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/projection_kind"
+            },
+            "watermark_revision": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/watermark_revision"
+            },
+            "target_revision": {
+              "$ref": "privacy_store_ack.entity.schema.json#/properties/target_revision"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "watermark_id",
+            "target_kind",
+            "target_id",
+            "subsystem",
+            "store_id",
+            "store_generation",
+            "applied_revision",
+            "acknowledged_at",
+            "required_revision",
+            "manifest_digest",
+            "projection_kind",
+            "watermark_revision",
+            "target_revision"
+          ],
+          "additionalProperties": false
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "external_effect_count": {
+          "const": 0
+        }
+      },
+      "required": [
+        "procedure_id",
+        "target_id",
+        "committed_version",
+        "write_set",
+        "committed_at",
+        "correlation_id",
+        "external_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "$comment": "Old target must match resolved target ID/version/tenant. Each source_value is computed from assignment and locked source authority inside owner unit-of-work; never trusted by assertion alone."
+}

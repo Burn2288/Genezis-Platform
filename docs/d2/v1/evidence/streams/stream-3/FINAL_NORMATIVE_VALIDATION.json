@@ -1,6 +1,6 @@
 {
   "counts": {
-    "schema_meta": 214,
+    "schema_meta": 218,
     "positive_request": 119,
     "positive_result": 119,
     "positive_error": 119,
@@ -8,7 +8,7 @@
     "negative_result": 119,
     "negative_error": 119
   },
-  "local_refs_resolved": 1358,
+  "local_refs_resolved": 1430,
   "operation_count": 119,
   "semantic_runtime": "NOT_RUN",
   "method": "jsonschema2020-12 per-def local RefResolver; format checker; full local JSON pointer walk; no business handlers"

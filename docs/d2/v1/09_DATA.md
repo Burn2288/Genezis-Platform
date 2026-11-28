@@ -241,7 +241,7 @@ CREATE TABLE onboarding_submission (
   tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
   membership_id varchar(128) NOT NULL CHECK (membership_id IS NULL OR length(membership_id) BETWEEN 1 AND 128),
   form_version_id varchar(128) NOT NULL CHECK (form_version_id IS NULL OR length(form_version_id) BETWEEN 1 AND 128),
-  rules_version text NOT NULL,
+  rules_version bigint NOT NULL CHECK(rules_version>0),
   answers jsonb,
   submitted_at timestamptz,
   state text NOT NULL
@@ -783,10 +783,10 @@ CREATE TABLE correction_job (
   target_kind text NOT NULL,
   target_id varchar(128) NOT NULL CHECK (target_id IS NULL OR length(target_id) BETWEEN 1 AND 128),
   watermark_id varchar(128) NOT NULL CHECK (watermark_id IS NULL OR length(watermark_id) BETWEEN 1 AND 128),
-  source_applied boolean NOT NULL,
-  projections_applied boolean NOT NULL,
-  jobs_applied boolean NOT NULL,
-  cache_applied boolean NOT NULL,
+  source_applied bigint NOT NULL,
+  projections_applied bigint NOT NULL,
+  jobs_applied bigint NOT NULL,
+  cache_applied bigint NOT NULL,
   state text NOT NULL
 );
 ALTER TABLE tenant ADD COLUMN owner_subject_id varchar(128) NOT NULL CHECK (length(owner_subject_id) BETWEEN 1 AND 128);
@@ -802,7 +802,7 @@ TX-13 Preferences atomically validates active definitions, CAS updates the prefe
 
 TX-14 Owner transfer stages an immutable target and source owner epoch after fresh assurance and independent approval. Acceptance checks addressed recipient, fresh acceptance-intent proof, approval expiry, source ownership epoch and tenant. One transaction CASes PENDING_ACCEPTANCE to COMPLETED, sets tenant.owner_subject_id, increments ownership_epoch, invalidates grants derived from former ownership and pending dependent invitations, and writes audit/event/idempotency. Independent grants retain their own authority. Expired/cancelled transfer cannot be accepted; repeat returns the permitted same result. Binding transfer and external Telegram state remain independent. tenant owner reference is nullable only during legacy migration before validation, never in active validated schema.
 
-TX-15 Correction completion updates correction_job and privacy_watermark after each required store reports its applied version. CONFIRMED requires source_applied, projections_applied, jobs_applied and cache_applied all true, verified from authoritative acknowledgments. A correction read exposes these flags and safe target metadata, never removed answer content. Failed or unavailable components preserve pending state and closed affected reads. Restore applies marker before delivery. These booleans are progress observations, not permission grants.
+TX-15 Correction completion updates correction_job and privacy_watermark after each required store reports its applied version. CONFIRMED requires source_applied, projections_applied, jobs_applied and cache_applied all at least the required watermark revision, verified from durable exact-scope acknowledgments. A correction read exposes these flags and safe target metadata, never removed answer content. Failed or unavailable components preserve pending state and closed affected reads. Restore applies marker before delivery. These booleans are progress observations, not permission grants.
 
 Ticket resolve/review adds a versioned safe resolution record to its owned audit/event stream and changes ticket state in TX-06. Notification intent enters outbox only after durable resolution. An appeal review does not silently change restrictions. Lists of grants/operations and form versions are scoped snapshot reads over existing records; they require no additional authority tables.
 
@@ -940,3 +940,42 @@ CREATE TABLE entry_policy (
 ```
 
 Entry-policy initialization is part of the protected owner Community/resource configuration transaction, with no new unguarded public operation. A changed entry policy creates a new revision after assurance/capability checks, keeps submissions pinned to their recorded revision, and CAS-updates Community.entry_policy_revision. STRICT publication requires verified route prerequisites. Existing attempts retain frozen form and rules versions according to active compatibility policy; migration cannot silently relabel old answers.
+
+### FP-01 durable privacy acknowledgment
+
+```sql
+CREATE TABLE privacy_store_ack (
+ id varchar(128) PRIMARY KEY, version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL, watermark_id varchar(128) NOT NULL,
+ target_kind text NOT NULL, target_id varchar(128) NOT NULL,
+ subsystem text NOT NULL CHECK(subsystem IN ('SOURCE','PROJECTION','JOBS','CACHE','RESTORE')),
+ store_id varchar(128) NOT NULL, store_generation bigint NOT NULL CHECK(store_generation>0),
+ applied_revision bigint NOT NULL CHECK(applied_revision>0), acknowledged_at timestamptz NOT NULL
+);
+```
+
+internal.privacy.store.ack.v1 accepts only an authenticated subsystem writer and a checkpoint read back from its durable commit. Resolve watermark tenant/target; verify exact subsystem/store identity and current registered store generation. CAS upsert maximum applied_revision under the unique key; identical/lower acknowledgment is an idempotent no-op. A generation change requires new replay/checkpoint and cannot inherit old completion. Aggregate job *_applied fields are minima across the required registered stores of that category; missing store/unknown membership/generation mismatch yields incomplete, never zero-store success. RESTORE checkpoints are required before reopened backup-derived stores serve reads or jobs. Completion requires every required checkpoint >= target_version. Store ACK admission and its event/audit are atomic. Replayed ACK cannot change target/scope. A forged ACK, hidden watermark or wrong store returns NOT_FOUND/INVALID_STATE without advancing progress. No secret/deleted content is included.
+
+### FP-02 watermark producer closure
+
+Correction, delete, unpublish, publication audience narrowing, field update narrowing, handle release, capability revoke, owner acceptance and binding disconnect each use the explicit caller-to-owner-transaction map in IP-privacy-watermark.write.v1. In each case source revision/epoch, watermark target revision and dependent read/job invalidation commit together; no caller can request arbitrary watermark action through its payload. Narrowing never waits for asynchronous purge to deny delivery. Unknown authority or incomplete durable ACK keeps all affected read/cache/job/restore consumers closed.
+
+```sql
+ALTER TABLE privacy_watermark ADD COLUMN required_consumers jsonb NOT NULL;
+ALTER TABLE privacy_watermark ADD COLUMN manifest_digest text NOT NULL;
+ALTER TABLE privacy_store_ack ADD COLUMN required_revision bigint NOT NULL CHECK(required_revision>0);
+ALTER TABLE privacy_store_ack ADD COLUMN manifest_digest text NOT NULL;
+```
+
+required_consumers is a closed nonempty array of {subsystem,store_id,store_generation,projection_kind nullable}, sealed with target kind/id/revision at admission. manifest_digest is SHA256 of its canonical representation. Completion retains exact privacy_store_ack IDs for every manifest member in the typed completion event, with matched watermark, digest, required_revision and store generation. Integer minima are derived progress only and cannot authorize CONFIRMED. Newly rebuilt consumer generation invalidates old quorum and requires a new manifest revision/checkpoint. Consumer registration cannot silently shrink an active manifest.
+
+```sql
+ALTER TABLE privacy_store_ack ADD COLUMN projection_kind text;
+ALTER TABLE privacy_store_ack ADD COLUMN watermark_revision bigint NOT NULL CHECK(watermark_revision>0);
+ALTER TABLE privacy_store_ack ADD COLUMN target_revision bigint NOT NULL CHECK(target_revision>0);
+CREATE UNIQUE INDEX privacy_ack_exact_consumer ON privacy_store_ack
+(tenant_id,watermark_id,watermark_revision,target_kind,target_id,target_revision,subsystem,store_id,store_generation,COALESCE(projection_kind,''));
+```
+
+The earlier candidate UNIQUE identity is replaced by privacy_ack_exact_consumer. Empty projection_kind is forbidden; NULL means no projection, so the null-safe index preserves exact member identity. Two projection kinds sharing a store/generation require separate checkpoint records. manifest_digest is SHA256 of canonical {watermark_id,watermark_revision,tenant_id,target_kind,target_id,target_revision,required_consumers} with deterministic ordered consumer entries. Each ACK repeats exact watermark_revision and target_revision; required_revision equals target_revision. Quorum rejects any mismatch before comparing applied_revision.

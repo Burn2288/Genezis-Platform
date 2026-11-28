@@ -1620,9 +1620,23 @@
           "sql_type": "timestamptz",
           "nullable": false,
           "assignment": "server UTC at admission commit"
+        },
+        {
+          "field": "required_consumers",
+          "schema_pointer": "schemas/privacy_watermark.entity.schema.json#/properties/required_consumers",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "assignment": "sealed exact registered consumer/store/generation/target projection set at admission"
+        },
+        {
+          "field": "manifest_digest",
+          "schema_pointer": "schemas/privacy_watermark.entity.schema.json#/properties/manifest_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "SHA256 canonical required_consumers immutable manifest"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Caller determines allowed action from fixed owner transaction mapping; client action text does not select authority. Seal nonempty exact required consumer manifest at admission; later store generation changes create a new manifest revision and invalidate completion.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -1652,15 +1666,28 @@
       "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
       "owner_module": "MOD-02",
       "callers": [
+        "CR-13.submission.correct.v1",
+        "CR-15.profile.publish.v1",
+        "CR-01.binding.disconnect.v1",
         "CR-13.submission.delete.v1",
+        "CR-12.owner.transfer.accept.v1",
+        "CR-12.capability.revoke.v1",
+        "CR-16.handle.release.v1",
         "CR-15.profile.delete.v1",
+        "CR-15.profile.update.v1",
         "CR-15.profile.unpublish.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-privacy-watermark.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-privacy-watermark.write.v1.schema.json#/$defs/result",
       "error_schema": "schemas/IP-privacy-watermark.write.v1.schema.json#/$defs/error",
-      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema."
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema.",
+      "owner_transactions": {
+        "CORRECT": "submission.correct TX-11 source new revision + watermark + old projections/jobs invalidation",
+        "DELETE": "submission/profile delete TX-11/TX-07 immediate deny + watermark + cleanup job",
+        "WITHDRAW": "profile update/publish audience narrowing or unpublish TX-07 privacy epoch + watermark + projection invalidation; handle.release TX-08 reservation generation + lookup revoke + watermark",
+        "REVOKE": "capability.revoke TX-02 or owner.transfer.accept TX-14 or binding.disconnect TX-01 increments authority epoch + dependent invalidation + watermark in same commit"
+      }
     },
     {
       "protocol_id": "IP-retention-policy.write.v1",
@@ -2467,33 +2494,33 @@
         {
           "field": "source_applied",
           "schema_pointer": "schemas/correction_job.entity.schema.json#/properties/source_applied",
-          "sql_type": "boolean",
+          "sql_type": "bigint",
           "nullable": false,
           "assignment": "source store acknowledged applied watermark version"
         },
         {
           "field": "projections_applied",
           "schema_pointer": "schemas/correction_job.entity.schema.json#/properties/projections_applied",
-          "sql_type": "boolean",
+          "sql_type": "bigint",
           "nullable": false,
           "assignment": "minimum required projection acknowledgment version"
         },
         {
           "field": "jobs_applied",
           "schema_pointer": "schemas/correction_job.entity.schema.json#/properties/jobs_applied",
-          "sql_type": "boolean",
+          "sql_type": "bigint",
           "nullable": false,
           "assignment": "job invalidation acknowledgment watermark version"
         },
         {
           "field": "cache_applied",
           "schema_pointer": "schemas/correction_job.entity.schema.json#/properties/cache_applied",
-          "sql_type": "boolean",
+          "sql_type": "bigint",
           "nullable": false,
           "assignment": "cache invalidation acknowledgment watermark version"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Sources in DELETION_PENDING/DELETED are valid cleanup targets. Duplicate subsystem acknowledgment returns the existing maximum; lower acknowledgment never overwrites a higher applied watermark.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Sources in DELETION_PENDING/DELETED are valid cleanup targets. Duplicate subsystem acknowledgment returns the existing maximum; lower acknowledgment never overwrites a higher applied watermark. Every applied value is minimum durable acknowledgment revision across all required stores in that category, tied to watermark_id, tenant, target kind/id and store generation. Unknown/missing store acknowledgment leaves value below required revision and denies completion/read/job/restore.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -2753,6 +2780,270 @@
       "request_schema": "schemas/IP-profile-deletion-job.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-profile-deletion-job.write.v1.schema.json#/$defs/result",
       "error_schema": "schemas/IP-profile-deletion-job.write.v1.schema.json#/$defs/error",
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema."
+    },
+    {
+      "protocol_id": "IP-entry-policy.write.v1",
+      "entity": "entry_policy",
+      "owner_module": "MOD-04",
+      "callers": [
+        "internal.community.configure.v1"
+      ],
+      "coordinator_call_chain": "project.create or binding.stage configuration coordinator; protected form/rules configuration publish invokes versioned entry-policy publish port",
+      "inputs": {
+        "trusted_context": "verified tenant/actor/current authority and route evidence",
+        "expected_version": "positive policy revision or create sentinel1"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/id",
+          "assignment": "server generated opaque id"
+        },
+        {
+          "field": "version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/version",
+          "assignment": "1 at create otherwise locked previous version+1"
+        },
+        {
+          "field": "created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/created_at",
+          "assignment": "server UTC at creation immutable thereafter"
+        },
+        {
+          "field": "updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/updated_at",
+          "assignment": "server UTC at commit"
+        },
+        {
+          "field": "tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/tenant_id",
+          "assignment": "verified configuration context tenant.id"
+        },
+        {
+          "field": "community_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/community_id",
+          "assignment": "locked same-tenant community.id"
+        },
+        {
+          "field": "mode",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/mode",
+          "assignment": "validated owner policy STRICT/FLEXIBLE"
+        },
+        {
+          "field": "rules_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/rules_version",
+          "assignment": "locked published rules revision.version"
+        },
+        {
+          "field": "state",
+          "sql_type": "text",
+          "nullable": false,
+          "schema_pointer": "schemas/entry_policy.entity.schema.json#/properties/state",
+          "assignment": "DRAFT before publish validation then PUBLISHED; replaced revision RETIRED"
+        }
+      ],
+      "guard": "Owner config capability and fresh required assurance; community same tenant; STRICT requires verified active guard/request route; rules_version resolves published compatible revision. Mode only STRICT/FLEXIBLE.",
+      "transaction": "Allocate opaque id, set UTC created_at/updated_at, version1 or CAS increment; tenant_id from trusted context, community_id from locked Community.id, mode from validated owner policy, rules_version from published rule revision, state DRAFT then PUBLISHED only after route checks. Atomically update Community entry_policy_id/revision and event/audit/dedup. Prior published revision RETIRED after replacement commit, frozen submissions retain original reference.",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "STEP_UP_REQUIRED",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "retry": "same semantic key returns visible receipt; changed input IDEMPOTENCY_CONFLICT; stale revision requires fresh intent",
+      "restore": "current binding/privacy/policy epochs checked before reopen, retain historical revision interpretation",
+      "state_transitions": [
+        "DRAFT->PUBLISHED->RETIRED"
+      ],
+      "acceptance_ids": [
+        "A-01",
+        "A-12",
+        "A-22"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-entry-policy.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-entry-policy.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-entry-policy.write.v1.schema.json#/$defs/error",
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema."
+    },
+    {
+      "protocol_id": "IP-privacy-store-ack.write.v1",
+      "entity": "privacy_store_ack",
+      "owner_module": "MOD-02",
+      "callers": [
+        "internal.privacy.store.ack.v1"
+      ],
+      "inputs": {
+        "trusted_context": "authenticated store writer identity",
+        "expected_version": "current checkpoint revision or create sentinel1"
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "server opaque checkpoint id"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "CAS previous+1 or1"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server UTC immutable creation"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server UTC commit"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/tenant_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "resolved watermark tenant"
+        },
+        {
+          "field": "watermark_id",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/watermark_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "resolved immutable watermark.id"
+        },
+        {
+          "field": "target_kind",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/target_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "watermark.target_kind"
+        },
+        {
+          "field": "target_id",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/target_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "watermark.target_id"
+        },
+        {
+          "field": "subsystem",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/subsystem",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "authenticated required manifest consumer subsystem"
+        },
+        {
+          "field": "store_id",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/store_id",
+          "sql_type": "varchar(128)",
+          "nullable": false,
+          "assignment": "authenticated required consumer store id"
+        },
+        {
+          "field": "store_generation",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/store_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "sealed manifest generation equal current store generation"
+        },
+        {
+          "field": "applied_revision",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/applied_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "trusted durable checkpoint applied revision"
+        },
+        {
+          "field": "acknowledged_at",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/acknowledged_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "server UTC verified read-back time"
+        },
+        {
+          "field": "required_revision",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/required_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "watermark.target_version"
+        },
+        {
+          "field": "manifest_digest",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/manifest_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "watermark.manifest_digest"
+        },
+        {
+          "field": "projection_kind",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/projection_kind",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "exact sealed manifest consumer projection_kind including NULL"
+        },
+        {
+          "field": "watermark_revision",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/watermark_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "sealed watermark.version"
+        },
+        {
+          "field": "target_revision",
+          "schema_pointer": "schemas/privacy_store_ack.entity.schema.json#/properties/target_revision",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "watermark.target_version"
+        }
+      ],
+      "guard": "watermark target tenant/id/kind and required_revision exact; manifest_digest matches sealed watermark manifest; store/subsystem/generation is required member; trusted durable read-back confirms applied_revision Quorum keys include projection_kind with NULL equal only NULL, exact watermark_revision and target_revision. manifest_digest hashes watermark id/version, tenant, target kind/id/version and full ordered required consumer list.",
+      "transaction": "CAS upsert unique checkpoint maximum applied_revision plus audit/event. Persist checkpoint id references used in completion receipt. Compute all-required-consumer quorum against sealed manifest, never bare minima or empty-set success.",
+      "errors": [
+        "NOT_FOUND",
+        "INVALID_STATE",
+        "VERSION_CONFLICT",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "retry": "identical/lower ack no-op; changed scope or manifest rejected",
+      "restore": "new/rebuilt store generation needs own checkpoint; missing required ACK keeps read/job/restore closed",
+      "state_transitions": [
+        "ACK_UPSERT_MONOTONIC"
+      ],
+      "acceptance_ids": [
+        "A-30",
+        "A-57"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-privacy-store-ack.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-privacy-store-ack.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-privacy-store-ack.write.v1.schema.json#/$defs/error",
       "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema."
     }
   ],

@@ -1,11 +1,11 @@
 {
   "counts": {
-    "schema_meta": 34,
-    "positive_request": 34,
-    "positive_result": 34,
-    "negative_request": 34,
-    "negative_result": 34,
-    "typed_fields": 134
+    "schema_meta": 36,
+    "positive_request": 36,
+    "positive_result": 36,
+    "negative_request": 36,
+    "negative_result": 36,
+    "typed_fields": 163
   },
   "vectors": [
     {
@@ -2712,7 +2712,7 @@
             "observed_at": "2026-11-28T18:00:00Z"
           },
           "action": {
-            "source_value": "fixture_source_value",
+            "source_value": "CORRECT",
             "authority_record_id": null,
             "authority_record_version": null,
             "observed_at": "2026-11-28T18:00:00Z"
@@ -2728,8 +2728,28 @@
             "authority_record_id": null,
             "authority_record_version": null,
             "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "required_consumers": {
+            "source_value": [
+              {
+                "subsystem": "SOURCE",
+                "store_id": "fixture_store_id",
+                "store_generation": 1,
+                "projection_kind": null
+              }
+            ],
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "manifest_digest": {
+            "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
           }
-        }
+        },
+        "caller_id": "CR-13.submission.correct.v1"
       },
       "result": {
         "procedure_id": "IP-privacy-watermark.write.v1",
@@ -2738,9 +2758,18 @@
         "write_set": {
           "target_kind": "fixture_source_value",
           "target_id": "fixture_source_value",
-          "action": "fixture_source_value",
+          "action": "CORRECT",
           "target_version": 1,
-          "effective_at": "2026-11-28T18:00:00Z"
+          "effective_at": "2026-11-28T18:00:00Z",
+          "required_consumers": [
+            {
+              "subsystem": "SOURCE",
+              "store_id": "fixture_store_id",
+              "store_generation": 1,
+              "projection_kind": null
+            }
+          ],
+          "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         "committed_at": "2026-11-28T18:00:00Z",
         "correlation_id": "fixture_correlation_id",
@@ -2783,7 +2812,7 @@
               "observed_at": "2026-11-28T18:00:00Z"
             },
             "action": {
-              "source_value": "fixture_source_value",
+              "source_value": "CORRECT",
               "authority_record_id": null,
               "authority_record_version": null,
               "observed_at": "2026-11-28T18:00:00Z"
@@ -2800,10 +2829,30 @@
               "authority_record_version": null,
               "observed_at": "2026-11-28T18:00:00Z"
             },
+            "required_consumers": {
+              "source_value": [
+                {
+                  "subsystem": "SOURCE",
+                  "store_id": "fixture_store_id",
+                  "store_generation": 1,
+                  "projection_kind": null
+                }
+              ],
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "manifest_digest": {
+              "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
             "__unregistered_field__": {
               "source_value": "forged"
             }
-          }
+          },
+          "caller_id": "CR-13.submission.correct.v1"
         },
         "expected": "SCHEMA_INVALID"
       },
@@ -2815,9 +2864,18 @@
           "write_set": {
             "target_kind": "fixture_source_value",
             "target_id": "fixture_source_value",
-            "action": "fixture_source_value",
+            "action": "CORRECT",
             "target_version": 1,
             "effective_at": "2026-11-28T18:00:00Z",
+            "required_consumers": [
+              {
+                "subsystem": "SOURCE",
+                "store_id": "fixture_store_id",
+                "store_generation": 1,
+                "projection_kind": null
+              }
+            ],
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "__unregistered_field__": "forged"
           },
           "committed_at": "2026-11-28T18:00:00Z",
@@ -4328,25 +4386,25 @@
             "observed_at": "2026-11-28T18:00:00Z"
           },
           "source_applied": {
-            "source_value": false,
+            "source_value": 1,
             "authority_record_id": null,
             "authority_record_version": null,
             "observed_at": "2026-11-28T18:00:00Z"
           },
           "projections_applied": {
-            "source_value": false,
+            "source_value": 1,
             "authority_record_id": null,
             "authority_record_version": null,
             "observed_at": "2026-11-28T18:00:00Z"
           },
           "jobs_applied": {
-            "source_value": false,
+            "source_value": 1,
             "authority_record_id": null,
             "authority_record_version": null,
             "observed_at": "2026-11-28T18:00:00Z"
           },
           "cache_applied": {
-            "source_value": false,
+            "source_value": 1,
             "authority_record_id": null,
             "authority_record_version": null,
             "observed_at": "2026-11-28T18:00:00Z"
@@ -4362,10 +4420,10 @@
           "target_kind": "fixture_source_value",
           "target_id": "fixture_source_value",
           "watermark_id": "fixture_source_value",
-          "source_applied": false,
-          "projections_applied": false,
-          "jobs_applied": false,
-          "cache_applied": false
+          "source_applied": 1,
+          "projections_applied": 1,
+          "jobs_applied": 1,
+          "cache_applied": 1
         },
         "committed_at": "2026-11-28T18:00:00Z",
         "correlation_id": "fixture_correlation_id",
@@ -4420,25 +4478,25 @@
               "observed_at": "2026-11-28T18:00:00Z"
             },
             "source_applied": {
-              "source_value": false,
+              "source_value": 1,
               "authority_record_id": null,
               "authority_record_version": null,
               "observed_at": "2026-11-28T18:00:00Z"
             },
             "projections_applied": {
-              "source_value": false,
+              "source_value": 1,
               "authority_record_id": null,
               "authority_record_version": null,
               "observed_at": "2026-11-28T18:00:00Z"
             },
             "jobs_applied": {
-              "source_value": false,
+              "source_value": 1,
               "authority_record_id": null,
               "authority_record_version": null,
               "observed_at": "2026-11-28T18:00:00Z"
             },
             "cache_applied": {
-              "source_value": false,
+              "source_value": 1,
               "authority_record_id": null,
               "authority_record_version": null,
               "observed_at": "2026-11-28T18:00:00Z"
@@ -4460,10 +4518,10 @@
             "target_kind": "fixture_source_value",
             "target_id": "fixture_source_value",
             "watermark_id": "fixture_source_value",
-            "source_applied": false,
-            "projections_applied": false,
-            "jobs_applied": false,
-            "cache_applied": false,
+            "source_applied": 1,
+            "projections_applied": 1,
+            "jobs_applied": 1,
+            "cache_applied": 1,
             "__unregistered_field__": "forged"
           },
           "committed_at": "2026-11-28T18:00:00Z",
@@ -4861,6 +4919,546 @@
             "jobs_applied": 1,
             "cache_applied": 1,
             "deadline": "2026-11-28T18:00:00Z",
+            "__unregistered_field__": "forged"
+          },
+          "committed_at": "2026-11-28T18:00:00Z",
+          "correlation_id": "fixture_correlation_id",
+          "external_effect_count": 0
+        },
+        "expected": "SCHEMA_INVALID"
+      }
+    },
+    {
+      "procedure_id": "IP-entry-policy.write.v1",
+      "kind": "SCHEMA_ONLY_DOCUMENT_FIXTURE",
+      "request": {
+        "procedure_id": "IP-entry-policy.write.v1",
+        "target_id": "fixture_target_id",
+        "expected_version": 1,
+        "idempotency_key": "fixture_idempotency_key",
+        "trusted_context": {
+          "actor_id": "fixture_actor_id",
+          "tenant_id": null,
+          "module_id": "MOD-04",
+          "audience": "fixture_audience",
+          "session_epoch": 1,
+          "binding_epoch": null,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T18:00:00Z",
+          "correlation_id": "fixture_correlation_id",
+          "trusted_ingress_id": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T18:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T18:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "tenant_id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "community_id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "mode": {
+            "source_value": "STRICT",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "rules_version": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "state": {
+            "source_value": "DRAFT",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          }
+        }
+      },
+      "result": {
+        "procedure_id": "IP-entry-policy.write.v1",
+        "target_id": "fixture_target_id",
+        "committed_version": 1,
+        "write_set": {
+          "id": "fixture_source_value",
+          "version": 1,
+          "created_at": "2026-11-28T18:00:00Z",
+          "updated_at": "2026-11-28T18:00:00Z",
+          "tenant_id": "fixture_source_value",
+          "community_id": "fixture_source_value",
+          "mode": "STRICT",
+          "rules_version": 1,
+          "state": "DRAFT"
+        },
+        "committed_at": "2026-11-28T18:00:00Z",
+        "correlation_id": "fixture_correlation_id",
+        "external_effect_count": 0
+      },
+      "negative_request_extra_source_field": "INVALID_REQUEST by additionalProperties=false",
+      "negative_result_extra_write_field": "schema reject by additionalProperties=false",
+      "semantic_runtime": "NOT_RUN",
+      "negative_request": {
+        "value": {
+          "procedure_id": "IP-entry-policy.write.v1",
+          "target_id": "fixture_target_id",
+          "expected_version": 1,
+          "idempotency_key": "fixture_idempotency_key",
+          "trusted_context": {
+            "actor_id": "fixture_actor_id",
+            "tenant_id": null,
+            "module_id": "MOD-04",
+            "audience": "fixture_audience",
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T18:00:00Z",
+            "correlation_id": "fixture_correlation_id",
+            "trusted_ingress_id": null
+          },
+          "old_target": null,
+          "source_records": {
+            "id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T18:00:00Z",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T18:00:00Z",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "tenant_id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "community_id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "mode": {
+              "source_value": "STRICT",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "rules_version": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "state": {
+              "source_value": "DRAFT",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "__unregistered_field__": {
+              "source_value": "forged"
+            }
+          }
+        },
+        "expected": "SCHEMA_INVALID"
+      },
+      "negative_result": {
+        "value": {
+          "procedure_id": "IP-entry-policy.write.v1",
+          "target_id": "fixture_target_id",
+          "committed_version": 1,
+          "write_set": {
+            "id": "fixture_source_value",
+            "version": 1,
+            "created_at": "2026-11-28T18:00:00Z",
+            "updated_at": "2026-11-28T18:00:00Z",
+            "tenant_id": "fixture_source_value",
+            "community_id": "fixture_source_value",
+            "mode": "STRICT",
+            "rules_version": 1,
+            "state": "DRAFT",
+            "__unregistered_field__": "forged"
+          },
+          "committed_at": "2026-11-28T18:00:00Z",
+          "correlation_id": "fixture_correlation_id",
+          "external_effect_count": 0
+        },
+        "expected": "SCHEMA_INVALID"
+      }
+    },
+    {
+      "procedure_id": "IP-privacy-store-ack.write.v1",
+      "kind": "SCHEMA_ONLY_DOCUMENT_FIXTURE",
+      "request": {
+        "procedure_id": "IP-privacy-store-ack.write.v1",
+        "target_id": "fixture_target_id",
+        "expected_version": 1,
+        "idempotency_key": "fixture_idempotency_key",
+        "trusted_context": {
+          "actor_id": "fixture_actor_id",
+          "tenant_id": null,
+          "module_id": "MOD-02",
+          "audience": "fixture_audience",
+          "session_epoch": 1,
+          "binding_epoch": null,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T18:00:00Z",
+          "correlation_id": "fixture_correlation_id",
+          "trusted_ingress_id": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T18:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T18:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "tenant_id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "watermark_id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "target_kind": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "target_id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "subsystem": {
+            "source_value": "SOURCE",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "store_id": {
+            "source_value": "fixture_source_value",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "store_generation": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "applied_revision": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "acknowledged_at": {
+            "source_value": "2026-11-28T18:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "required_revision": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "manifest_digest": {
+            "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "projection_kind": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "watermark_revision": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          },
+          "target_revision": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T18:00:00Z"
+          }
+        }
+      },
+      "result": {
+        "procedure_id": "IP-privacy-store-ack.write.v1",
+        "target_id": "fixture_target_id",
+        "committed_version": 1,
+        "write_set": {
+          "id": "fixture_source_value",
+          "version": 1,
+          "created_at": "2026-11-28T18:00:00Z",
+          "updated_at": "2026-11-28T18:00:00Z",
+          "tenant_id": "fixture_source_value",
+          "watermark_id": "fixture_source_value",
+          "target_kind": "fixture_source_value",
+          "target_id": "fixture_source_value",
+          "subsystem": "SOURCE",
+          "store_id": "fixture_source_value",
+          "store_generation": 1,
+          "applied_revision": 1,
+          "acknowledged_at": "2026-11-28T18:00:00Z",
+          "required_revision": 1,
+          "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "projection_kind": null,
+          "watermark_revision": 1,
+          "target_revision": 1
+        },
+        "committed_at": "2026-11-28T18:00:00Z",
+        "correlation_id": "fixture_correlation_id",
+        "external_effect_count": 0
+      },
+      "negative_request_extra_source_field": "INVALID_REQUEST by additionalProperties=false",
+      "negative_result_extra_write_field": "schema reject by additionalProperties=false",
+      "semantic_runtime": "NOT_RUN",
+      "negative_request": {
+        "value": {
+          "procedure_id": "IP-privacy-store-ack.write.v1",
+          "target_id": "fixture_target_id",
+          "expected_version": 1,
+          "idempotency_key": "fixture_idempotency_key",
+          "trusted_context": {
+            "actor_id": "fixture_actor_id",
+            "tenant_id": null,
+            "module_id": "MOD-02",
+            "audience": "fixture_audience",
+            "session_epoch": 1,
+            "binding_epoch": null,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T18:00:00Z",
+            "correlation_id": "fixture_correlation_id",
+            "trusted_ingress_id": null
+          },
+          "old_target": null,
+          "source_records": {
+            "id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T18:00:00Z",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T18:00:00Z",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "tenant_id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "watermark_id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "target_kind": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "target_id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "subsystem": {
+              "source_value": "SOURCE",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "store_id": {
+              "source_value": "fixture_source_value",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "store_generation": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "applied_revision": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "acknowledged_at": {
+              "source_value": "2026-11-28T18:00:00Z",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "required_revision": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "manifest_digest": {
+              "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "projection_kind": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "watermark_revision": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "target_revision": {
+              "source_value": 1,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T18:00:00Z"
+            },
+            "__unregistered_field__": {
+              "source_value": "forged"
+            }
+          }
+        },
+        "expected": "SCHEMA_INVALID"
+      },
+      "negative_result": {
+        "value": {
+          "procedure_id": "IP-privacy-store-ack.write.v1",
+          "target_id": "fixture_target_id",
+          "committed_version": 1,
+          "write_set": {
+            "id": "fixture_source_value",
+            "version": 1,
+            "created_at": "2026-11-28T18:00:00Z",
+            "updated_at": "2026-11-28T18:00:00Z",
+            "tenant_id": "fixture_source_value",
+            "watermark_id": "fixture_source_value",
+            "target_kind": "fixture_source_value",
+            "target_id": "fixture_source_value",
+            "subsystem": "SOURCE",
+            "store_id": "fixture_source_value",
+            "store_generation": 1,
+            "applied_revision": 1,
+            "acknowledged_at": "2026-11-28T18:00:00Z",
+            "required_revision": 1,
+            "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_kind": null,
+            "watermark_revision": 1,
+            "target_revision": 1,
             "__unregistered_field__": "forged"
           },
           "committed_at": "2026-11-28T18:00:00Z",

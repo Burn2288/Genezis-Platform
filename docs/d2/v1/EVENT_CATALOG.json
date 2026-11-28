@@ -1945,7 +1945,15 @@
         "aggregate_id": "opaque string 1..128",
         "previous_state": "DELETION_PENDING",
         "state": "DELETED",
-        "reason_code": "bounded safe code <=64"
+        "reason_code": "bounded safe code <=64",
+        "manifest_digest": "sealed required_consumers manifest SHA256",
+        "watermark_id": "exact authoritative watermark",
+        "watermark_revision": "positive current watermark revision",
+        "target_revision": "positive exact target revision",
+        "tenant_id": "exact tenant scope or null only for protected global-owner profile",
+        "target_kind": "exact target kind",
+        "target_id": "exact target aggregate",
+        "ack_ids": "durable ACK IDs covering each sealed required consumer exactly; no empty/minima-only evidence"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
       "schema": {
@@ -2046,7 +2054,15 @@
               "aggregate_id",
               "previous_state",
               "state",
-              "reason_code"
+              "reason_code",
+              "manifest_digest",
+              "watermark_id",
+              "watermark_revision",
+              "target_revision",
+              "tenant_id",
+              "target_kind",
+              "target_id",
+              "ack_ids"
             ],
             "properties": {
               "aggregate_id": {
@@ -2068,12 +2084,58 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "manifest_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "watermark_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "watermark_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tenant_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "target_kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ack_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
               }
             }
           }
         }
       },
-      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy",
+      "completion_semantic_guard": "Resolve every ack_id against privacy_store_ack: exact scope,target,watermark,target_revision,manifest_digest,consumer/store/projection_kind/generation; each sealed required_consumer covered with applied_revision>=required; current generation; no missing members. Progress minima alone insufficient."
     },
     {
       "event_id": "AccessRequested.v1",
@@ -4849,7 +4911,15 @@
         "aggregate_id": "opaque string 1..128",
         "previous_state": "DELETION_PENDING",
         "state": "DELETED",
-        "reason_code": "bounded safe code <=64"
+        "reason_code": "bounded safe code <=64",
+        "manifest_digest": "sealed required_consumers manifest SHA256",
+        "watermark_id": "exact authoritative watermark",
+        "watermark_revision": "positive current watermark revision",
+        "target_revision": "positive exact target revision",
+        "tenant_id": "exact tenant scope or null only for protected global-owner profile",
+        "target_kind": "exact target kind",
+        "target_id": "exact target aggregate",
+        "ack_ids": "durable ACK IDs covering each sealed required consumer exactly; no empty/minima-only evidence"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
       "schema": {
@@ -4950,7 +5020,15 @@
               "aggregate_id",
               "previous_state",
               "state",
-              "reason_code"
+              "reason_code",
+              "manifest_digest",
+              "watermark_id",
+              "watermark_revision",
+              "target_revision",
+              "tenant_id",
+              "target_kind",
+              "target_id",
+              "ack_ids"
             ],
             "properties": {
               "aggregate_id": {
@@ -4972,12 +5050,58 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "manifest_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "watermark_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "watermark_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tenant_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "target_kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ack_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
               }
             }
           }
         }
       },
-      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy",
+      "completion_semantic_guard": "Resolve every ack_id against privacy_store_ack: exact scope,target,watermark,target_revision,manifest_digest,consumer/store/projection_kind/generation; each sealed required_consumer covered with applied_revision>=required; current generation; no missing members. Progress minima alone insufficient."
     },
     {
       "event_id": "HandleClaimed.v1",
@@ -13938,7 +14062,15 @@
         "aggregate_id": "opaque string 1..128",
         "previous_state": "RUNNING",
         "state": "COMPLETED",
-        "reason_code": "bounded safe code <=64"
+        "reason_code": "bounded safe code <=64",
+        "manifest_digest": "sealed required_consumers manifest SHA256",
+        "watermark_id": "exact authoritative watermark",
+        "watermark_revision": "positive current watermark revision",
+        "target_revision": "positive exact target revision",
+        "tenant_id": "exact tenant scope or null only for protected global-owner profile",
+        "target_kind": "exact target kind",
+        "target_id": "exact target aggregate",
+        "ack_ids": "durable ACK IDs covering each sealed required consumer exactly; no empty/minima-only evidence"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
       "schema": {
@@ -14039,7 +14171,15 @@
               "aggregate_id",
               "previous_state",
               "state",
-              "reason_code"
+              "reason_code",
+              "manifest_digest",
+              "watermark_id",
+              "watermark_revision",
+              "target_revision",
+              "tenant_id",
+              "target_kind",
+              "target_id",
+              "ack_ids"
             ],
             "properties": {
               "aggregate_id": {
@@ -14061,12 +14201,58 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "manifest_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "watermark_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "watermark_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tenant_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "target_kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ack_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
               }
             }
           }
         }
       },
-      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy",
+      "completion_semantic_guard": "Resolve every ack_id against privacy_store_ack: exact scope,target,watermark,target_revision,manifest_digest,consumer/store/projection_kind/generation; each sealed required_consumer covered with applied_revision>=required; current generation; no missing members. Progress minima alone insufficient."
     },
     {
       "event_id": "ProfileDeletionJobQueued.v1",
@@ -14374,7 +14560,15 @@
         "aggregate_id": "opaque string 1..128",
         "previous_state": "RUNNING",
         "state": "COMPLETED",
-        "reason_code": "bounded safe code <=64"
+        "reason_code": "bounded safe code <=64",
+        "manifest_digest": "sealed required_consumers manifest SHA256",
+        "watermark_id": "exact authoritative watermark",
+        "watermark_revision": "positive current watermark revision",
+        "target_revision": "positive exact target revision",
+        "tenant_id": "exact tenant scope or null only for protected global-owner profile",
+        "target_kind": "exact target kind",
+        "target_id": "exact target aggregate",
+        "ack_ids": "durable ACK IDs covering each sealed required consumer exactly; no empty/minima-only evidence"
       },
       "sensitive_payload": "never includes tokens, factors, raw form answers, conversations or profile fields",
       "schema": {
@@ -14475,7 +14669,15 @@
               "aggregate_id",
               "previous_state",
               "state",
-              "reason_code"
+              "reason_code",
+              "manifest_digest",
+              "watermark_id",
+              "watermark_revision",
+              "target_revision",
+              "tenant_id",
+              "target_kind",
+              "target_id",
+              "ack_ids"
             ],
             "properties": {
               "aggregate_id": {
@@ -14497,12 +14699,58 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "manifest_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "watermark_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "watermark_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "target_revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tenant_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "target_kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ack_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
               }
             }
           }
         }
       },
-      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy"
+      "schema_authority": "Inline schema in EVENT_CATALOG.json is canonical; no separately generated copy",
+      "completion_semantic_guard": "Resolve every ack_id against privacy_store_ack: exact scope,target,watermark,target_revision,manifest_digest,consumer/store/projection_kind/generation; each sealed required_consumer covered with applied_revision>=required; current generation; no missing members. Progress minima alone insufficient."
     },
     {
       "event_id": "ExportReady.v1",
