@@ -1,0 +1,81 @@
+{
+  "scenarioId": "X-07",
+  "title": "Form correction deletion and attribution",
+  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Form correction deletion and attribution",
+  "request": {
+    "operationId": "CR-13.correctSubmission.v1",
+    "requestId": "request_X-07",
+    "idempotencyKey": "idem_X-07",
+    "expectedVersion": 1,
+    "tenantSelector": "tenant_demo",
+    "resourceSelector": "resource_demo",
+    "payload": {
+      "submissionId": "submission_demo",
+      "formVersion": 2,
+      "choiceId": "choice_unknown"
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "subject owns submission",
+    "data policy permits correction",
+    "expected v1 current"
+  ],
+  "before": "form v2 answer choice_campaign; observed link evidence separate",
+  "transaction": "atomic answer revision v2 + projection invalidation + audit without answer + event",
+  "event": {
+    "eventId": "event_X-07",
+    "type": "SubmissionCorrected",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-07",
+    "causationId": "request_X-07",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "requestId": "request_X-07",
+    "status": "ACCEPTED",
+    "aggregateVersion": 2,
+    "operationState": "NOT_REQUIRED",
+    "eventType": "SubmissionCorrected",
+    "correlationId": "corr_X-07"
+  },
+  "afterAndReadModel": "first/last observed touch unchanged; self-report corrected; deletion updates watermark; denominator known submissions in selected form version, unknown included as explicit category",
+  "semanticNegative": {
+    "mutation": "submission expectedVersion 1 while authoritative submission version 2",
+    "expectedError": {
+      "requestId": "request_X-07",
+      "code": "SUBMISSION_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-07"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverSubmission.submission_demo.version": 2
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "scenarioId": "X-05",
+  "title": "Additional private resource",
+  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Additional private resource",
+  "request": {
+    "operationId": "CR-06.requestAccess.v1",
+    "requestId": "request_X-05",
+    "idempotencyKey": "idem_X-05",
+    "expectedVersion": 1,
+    "tenantSelector": "tenant_demo",
+    "resourceSelector": "resource_demo",
+    "payload": {
+      "targetResourceSelector": "resource_private"
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "current local membership",
+    "eligibility target resource",
+    "current request capability"
+  ],
+  "before": "base AccessGrant active; private target absent",
+  "transaction": "atomic AccessRequest PENDING v2 + audit + event",
+  "event": {
+    "eventId": "event_X-05",
+    "type": "AccessRequested",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-05",
+    "causationId": "request_X-05",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "requestId": "request_X-05",
+    "status": "ACCEPTED",
+    "aggregateVersion": 2,
+    "operationState": "NOT_REQUIRED",
+    "eventType": "AccessRequested",
+    "correlationId": "corr_X-05"
+  },
+  "afterAndReadModel": "decline preserves base grant; approve queues target effect; expiry/revoke close local access and reconcile external membership",
+  "semanticNegative": {
+    "mutation": "eligibility for target private resource false",
+    "expectedError": {
+      "requestId": "request_X-05",
+      "code": "NOT_ELIGIBLE",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-05"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverEligibility.resource_private.allowed": false
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ]
+}

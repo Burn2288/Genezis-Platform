@@ -1,0 +1,81 @@
+{
+  "scenarioId": "X-04",
+  "title": "Known user in another audience",
+  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Known user in another audience",
+  "request": {
+    "operationId": "CR-02.establishSession.v1",
+    "requestId": "request_X-04",
+    "idempotencyKey": "idem_X-04",
+    "expectedVersion": 1,
+    "tenantSelector": "tenant_demo",
+    "resourceSelector": "resource_demo",
+    "payload": {
+      "verifiedIngressReference": "ingress_bot_b",
+      "expectedAudienceSelector": "bot_b"
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "verify new audience B server-side",
+    "reuse disabled until Q-12 approved",
+    "no cross-tenant lookup"
+  ],
+  "before": "identity known in A; no subject in B",
+  "transaction": "atomic scoped session B + local subject B + audit; no membership A read",
+  "event": {
+    "eventId": "event_X-04",
+    "type": "SessionEstablished",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-04",
+    "causationId": "request_X-04",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "requestId": "request_X-04",
+    "status": "ACCEPTED",
+    "aggregateVersion": 2,
+    "operationState": "NOT_REQUIRED",
+    "eventType": "SessionEstablished",
+    "correlationId": "corr_X-04"
+  },
+  "afterAndReadModel": "B onboarding starts with its own form; no A membership or answer returned",
+  "semanticNegative": {
+    "mutation": "proof audience A submitted to audience B",
+    "expectedError": {
+      "requestId": "request_X-04",
+      "code": "AUDIENCE_MISMATCH",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-04"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverVerifiedIngress.audience": "bot_a",
+      "serverBinding.expectedAudience": "bot_b"
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ]
+}

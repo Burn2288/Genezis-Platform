@@ -1,0 +1,6 @@
+process_id,scope,status,artifact,completion_basis
+/root/d2_acceptance,D2-S5 acceptance,CANDIDATE_COMPLETE,15_ACCEPTANCE.md,child final report
+/root/d2_levels,D2-S5 levels,CANDIDATE_COMPLETE,IMPLEMENTATION_LEVEL_MATRIX.csv,child final report
+/root/d2_trace,D2-S5 trace,CANDIDATE_COMPLETE,REQUIREMENTS_TRACEABILITY.csv,child final report
+/root/d2_examples,D2-S5 examples,CANDIDATE_COMPLETE,examples/,child final report
+/root,D2-S5 evidence and publication,INITIAL_SLICE_COMPLETE,evidence/stream-5/,Git commit and remote ref

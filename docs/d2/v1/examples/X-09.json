@@ -1,0 +1,88 @@
+{
+  "scenarioId": "X-09",
+  "title": "Rule causal cycle and quotas",
+  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Rule causal cycle and quotas",
+  "request": {
+    "operationId": "CR-18.evaluateRule.v1",
+    "requestId": "request_X-09",
+    "idempotencyKey": "idem_X-09",
+    "expectedVersion": 1,
+    "tenantSelector": "tenant_demo",
+    "resourceSelector": "resource_demo",
+    "payload": {
+      "ruleId": "rule_demo",
+      "ruleVersion": 1,
+      "causalRootId": "root_demo",
+      "mode": "RUNTIME",
+      "inputEventId": "event_demo"
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "allowed schema and bounded operators",
+    "scoped rule and data",
+    "root provenance verified"
+  ],
+  "before": "root budget 10 units PROPOSED; no published plan",
+  "transaction": "atomic quota reserve + complete plan + allowlisted intents only after evaluation success; STOPPED discards plan",
+  "event": {
+    "eventId": "event_X-09",
+    "type": "RuleEvaluationStopped",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-09",
+    "causationId": "request_X-09",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "requestId": "request_X-09",
+    "status": "ACCEPTED",
+    "aggregateVersion": 2,
+    "operationState": "NOT_REQUIRED",
+    "eventType": "RuleEvaluationStopped",
+    "correlationId": "corr_X-09"
+  },
+  "afterAndReadModel": "A→B→A with new IDs blocked on rule/version path; concurrent quota CAS permits bounded allocation; kill switch blocks queued effects; own Telegram echo retains root or ambiguous echo stops",
+  "semanticNegative": {
+    "mutation": "causal path already contains same rule ID/version",
+    "expectedError": {
+      "requestId": "request_X-09",
+      "code": "RULE_RECURSION_BLOCKED",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-09"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverCause.path": [
+        {
+          "ruleId": "rule_demo",
+          "ruleVersion": 1
+        }
+      ]
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ]
+}

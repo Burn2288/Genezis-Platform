@@ -1,0 +1,84 @@
+{
+  "scenarioId": "X-12",
+  "title": "Entitlements locale and presentation",
+  "specStatus": "PROPOSED_CANDIDATE_PENDING_CANONICAL_DTO_ALIGNMENT",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Entitlements locale and presentation",
+  "request": {
+    "operationId": "CR-03.getCommunityHome.v1",
+    "requestId": "request_X-12",
+    "idempotencyKey": "idem_X-12",
+    "expectedVersion": 1,
+    "tenantSelector": "tenant_demo",
+    "resourceSelector": "resource_demo",
+    "payload": {
+      "locale": "en",
+      "presentation": "ADVANCED",
+      "entitlementVersion": 3
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "scoped session",
+    "entitlements current",
+    "read capability independent of paid status"
+  ],
+  "before": "plan downgraded v3; saved rule complex; user data retained",
+  "transaction": "read-only projection; no authorization mutation; optional locale preference separate explicit transaction",
+  "event": {
+    "eventId": "event_X-12",
+    "type": "CommunityHomeRead",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-12",
+    "causationId": "request_X-12",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "requestId": "request_X-12",
+    "status": "ACCEPTED",
+    "aggregateVersion": 2,
+    "operationState": "NOT_REQUIRED",
+    "eventType": "CommunityHomeRead",
+    "correlationId": "corr_X-12"
+  },
+  "afterAndReadModel": "quota blocks new excess action without erasing data; locale changes labels only; SIMPLE summary preserves advanced rule; plan upgrade does not grant role",
+  "semanticNegative": {
+    "mutation": "attempt new action after quota exhausted; read Home remains permitted",
+    "expectedError": {
+      "requestId": "request_X-12",
+      "code": "ENTITLEMENT_LIMIT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-12"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "surface": "subsequent protected read/action named in scenario, not original request",
+    "exactFixturePatch": {
+      "subsequentAction.operationId": "CR-09.publishPolicy.v1",
+      "serverEntitlement.ruleQuota": 1,
+      "serverEntitlement.activeRuleCount": 1
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ]
+}

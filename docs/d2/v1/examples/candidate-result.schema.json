@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:stream5:result-fixture:v1",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "status": {
+      "const": "ACCEPTED"
+    },
+    "aggregateVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "operationState": {
+      "enum": [
+        "NOT_REQUIRED",
+        "QUEUED",
+        "UNKNOWN",
+        "CONFIRMED",
+        "FAILED"
+      ]
+    },
+    "eventType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "requestId",
+    "status",
+    "aggregateVersion",
+    "operationState",
+    "eventType",
+    "correlationId"
+  ],
+  "additionalProperties": false
+}
