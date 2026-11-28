@@ -1,0 +1,13 @@
+area_id,weight,auditor_baseline_stage,current_independent_stage,candidate_evidence,gap
+DOC-01,7,0.5,NOT_REASSESSED,Полный atomic feature catalog; актуальная каноническая версия; разрешение материальных решений,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-02,8,0.5,NOT_REASSESSED,Точные module ports; deployment/build topology; concrete target interfaces; Core strategy,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-03,12,0.5,NOT_REASSESSED,Полные поля/типы/constraints/keys/indexes; DDL candidate; migrations,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-04,14,0.5,NOT_REASSESSED,Все конечные operations/queries/events; typed schemas/errors/versions/examples,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-05,8,0.5,NOT_REASSESSED,Исчерпывающие transition tables/guards/timers; конкретные алгоритмы,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-06,10,0.5,NOT_REASSESSED,Транзакционные наборы; CAS/lease/fencing; expiry/GC; outbox/inbox storage semantics,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-07,10,0.5,NOT_REASSESSED,Точная action/capability/assurance матрица; protocol/enrollment/recovery; полные DTO,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-08,8,0.5,NOT_REASSESSED,Полный ingress/egress mapping; error/retry/rights cases; versioned fixture specification,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-09,8,0.5,NOT_REASSESSED,Полный screen/field/action/read-model catalog; validators; RU/EN/accessibility states,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-10,5,0.5,NOT_REASSESSED,Формальная грамматика/operators/actions; cost model; causal persistence; preset parameters,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-11,6,0.25,NOT_REASSESSED,Воспроизводимая целевая сборка; configuration; release/restore runbooks; capacity profile,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count
+DOC-12,4,0.5,NOT_REASSESSED,Матрица всех функций по трём уровням; exact test vectors; resolved NFR decisions,Unpublished S4; cross-schema candidate unaccepted; no percentage increase inferred from file count

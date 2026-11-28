@@ -1,0 +1,133 @@
+{
+  "scenarioId": "X-02",
+  "title": "Assign Admin and owner transfer",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Assign Admin and owner transfer",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "recipient_selector": "demo_recipient_selector",
+      "capability": "team.admin",
+      "resource_id": "demo_resource_id"
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "fresh proof actor/audience/intent bound",
+    "independent approval valid",
+    "delegation capability current"
+  ],
+  "before": "CapabilityGrant absent; target invitation accepted",
+  "transaction": "atomic grant v2 + delegation chain + audit + event",
+  "event": {
+    "eventId": "event_X-02",
+    "type": "CapabilityGrantChanged",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-02",
+    "causationId": "request_X-02",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "request_id": "demo_request_id",
+    "result": {
+      "id": "demo_id",
+      "version": 1,
+      "state": "demo_state"
+    },
+    "correlation_id": "demo_correlation_id"
+  },
+  "afterAndReadModel": "Admin assigned locally; transfer is separate approval-bound transaction; revoke invalidates dependent grants",
+  "semanticNegative": {
+    "mutation": "independent approval absent",
+    "expectedError": {
+      "requestId": "request_X-02",
+      "code": "APPROVAL_REQUIRED",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-02"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverApproval.approval_independent.state": "REVOKED"
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "recipient_selector": "demo_recipient_selector",
+        "capability": "team.admin",
+        "resource_id": "demo_resource_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "expectedError": {
+      "requestId": "request_X-02",
+      "code": "APPROVAL_REQUIRED",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-02"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-12.capability.invite.v1",
+  "canonicalSchemas": {
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "request": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-12.capability.invite.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "Capability grant/invitation CAS + revocation graph + audit + idempotency",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "recipient_selector": "demo_recipient_selector",
+        "capability": "demo_capability",
+        "resource_id": "demo_resource_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "precondition": "actor lacks capability.delegate",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  },
+  "phase": "invite Admin; acceptance/approval/owner transfer are additional steps, not this invite response"
+}

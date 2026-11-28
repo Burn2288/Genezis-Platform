@@ -1,0 +1,25 @@
+gate_id,area,status,evidence,gap
+D2-01,Источники и история,DOCUMENTED_PENDING_AUDIT,Source register; intake checks; provenance,"See owner packet, source ledger, integrated candidate; no independent PASS"
+D2-02,Полный принятый scope,PARTIAL_BLOCKED,Feature catalog; normative manifest; supersession,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-03,Решения и candidate,DOCUMENTED_PENDING_AUDIT,Decision register; owner packet; candidate dependencies,"See owner packet, source ledger, integrated candidate; no independent PASS"
+D2-04,Наследуемый Core,DOCUMENTED_PENDING_AUDIT,Core evidence/strategy ADR,"See owner packet, source ledger, integrated candidate; no independent PASS"
+D2-05,Модули и ownership,PARTIAL_BLOCKED,Architecture; Registry; ports,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-06,Данные и хранение,PARTIAL_BLOCKED,Data dictionary; schemas; DDL; migrations,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-07,Полные команды и чтения,PARTIAL_BLOCKED,Command/query catalog; API schema; UX map,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-08,События и совместимость,PARTIAL_BLOCKED,Events catalog; schemas; version policy,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-09,Сильная auth и OP,PARTIAL_BLOCKED,Auth pack; action assurance matrix; vectors,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-10,Права и tenant isolation,PARTIAL_BLOCKED,Capability matrix; negative vectors,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-11,Полные автоматы,PARTIAL_BLOCKED,State transitions; algorithms; UX map,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-12,Конкуренция и эффекты,PARTIAL_BLOCKED,Storage/operation protocols; X traces,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-13,Telegram BYOB и реальные границы,PARTIAL_BLOCKED,Telegram map; official references; adapters spec,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-14,Формальная RuleSpec,PARTIAL_BLOCKED,RuleSpec schema; evaluator spec; vectors,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-15,Privacy Profile Handle,PARTIAL_BLOCKED,Privacy register; lifecycle; data constraints,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-16,Mini App целиком,PARTIAL_BLOCKED,Screen/action catalog; UI contract mappings,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-17,Onboarding доступы атрибуция,PARTIAL_BLOCKED,Onboarding/access packs; attribution schema; X traces,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-18,Поперечные функции,PARTIAL_BLOCKED,Feature coverage; support/entitlement/locale contracts,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-19,Сборка и эксплуатация,PARTIAL_BLOCKED,Build/runbook/NFR pack; decisions,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-20,Три конечных уровня,PARTIAL_BLOCKED,Implementation level matrix; future task template,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-21,Сквозные разборы,PARTIAL_BLOCKED,Cross-contract traces; valid/invalid examples,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-22,Достаточность трассировки,PARTIAL_BLOCKED,Traceability graph; sufficiency review,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-23,Валидация и общий итог,PARTIAL_BLOCKED,Validation; closure; process evidence; manifest,Incomplete integrated Stream 4 and final cross-contract sufficiency review
+D2-24,Граница приёмки и остановка,DOCUMENTED_PENDING_AUDIT,AUDITOR_HANDOFF; owner packet; progress ledger; scope declarations,"See owner packet, source ledger, integrated candidate; no independent PASS"

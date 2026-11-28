@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tenant.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "state": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "policy_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "owner_subject_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "ownership_epoch": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "name",
+    "state",
+    "policy_epoch",
+    "owner_subject_id",
+    "ownership_epoch"
+  ],
+  "additionalProperties": false
+}

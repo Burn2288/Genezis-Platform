@@ -1,0 +1,13 @@
+# Проверка первоначальной поставки Stream 5
+
+Timestamp UTC — 2026-11-28T16:24:39+00:00. База f0d28357a1d5912b86778ead93d6ebbc6d172101.
+
+Проверены 158 уникальных строк трассировки, 78 строк уровней реализации, 12 X-fixtures и JSON syntax всех схем/сообщений. JSON Schema 2020-12 через jsonschema 4.26.0 с FormatChecker принял 12 request/result/error/event и отклонил 12 вариантов expectedVersion=0. Дополнительная entity-проверка и её границы описаны в EXAMPLE_VALIDATION.md. Относительные ссылки проверены на существование файлов. SHA-256 совпали для 4 payload-записей пакета D2 и 7 записей повторного аудита.
+
+Содержательная проверка в этой поставке исправила restore/Registry family mismatch и прояснила lifecycle операции. Общая conformance к каноническим схемам потока 3, полный field-level граф и актуальные экраны/права ожидают W3. Schema валидирует document fixtures; semantic-negative остаются будущими ожидаемыми результатами.
+
+Исторические docs/d1 и docs/auditor имеют пустой diff. PRODUCT runtime/live не запускался. Процессные статусы основаны на итоговых сообщениях дочерних задач, а публикация подтверждается Git ref. Общие D2-S5-04/05/06 зависят от интеграционного дерева и общей рецензии.
+
+Продолжение W3: проверены 343 уникальных field acceptance IDs и 343 concrete vector groups на S3 9720ae5. Документальный validator зафиксировал 664 valid,1196 rejected,2 blocked; точные pointers и constraints в FIELD_VECTORS. Два переименования quota полей привязаны к источнику W3_DATA_REVIEW и единице action intents. Все 12 supplement schemas синтаксически валидны JSON Schema2020-12; девять исходных новых операций и transfer acceptance требуют S3 adoption. 42 UX request/result пары сверены exact equality с S3 f771; обновлённый S3 требует нового UI sync.
+
+Final pinned pass4e43eee:113 canonical records;112request113result113error113invalid rejected. Expanded539 field vectors1155valid1904rejected2blocked. Feature140/level420 validated. Schema boundaries only; S4 BLOCKED and semantic bindings remain. Prior manifest validation interrupted on outdated343-row expectation; corrected to539 before final publication.

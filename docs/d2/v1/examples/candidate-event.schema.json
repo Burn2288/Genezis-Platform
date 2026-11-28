@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:stream5:event-fixture:v1",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "aggregateVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "producer": {
+      "const": "Core"
+    },
+    "consumer": {
+      "const": "Projection"
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "causationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    }
+  },
+  "required": [
+    "eventId",
+    "type",
+    "version",
+    "aggregateVersion",
+    "producer",
+    "consumer",
+    "correlationId",
+    "causationId",
+    "occurredAt"
+  ],
+  "additionalProperties": false,
+  "$comment": "HISTORICAL_PROVISIONAL_FIXTURE_SCHEMA; canonical request/result/error definitions are pinned S3 schemas. Retained for provenance, not authority."
+}

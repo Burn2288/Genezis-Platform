@@ -1,0 +1,77 @@
+{
+  "base_commit": "f0d28357a1d5912b86778ead93d6ebbc6d172101",
+  "checked_at_utc": "2026-11-28T16:26:06.226725+00:00",
+  "self_excluded": "docs/d2/v1/evidence/streams/stream-1/MANIFEST.json",
+  "files": [
+    {
+      "path": "docs/d2/v1/01_MANIFEST.md",
+      "bytes": 26084,
+      "sha256": "0e0257bee7690b2f8131916f6df1751af64a1bd3be68717d5933103e678e2a48"
+    },
+    {
+      "path": "docs/d2/v1/02_DECISIONS.md",
+      "bytes": 21141,
+      "sha256": "d7ffc319c63b8fc68a20b98f2e0b1029f9add5a1527e9a0892a72d5c8da868ac"
+    },
+    {
+      "path": "docs/d2/v1/03_ARCHITECTURE.md",
+      "bytes": 28258,
+      "sha256": "459e40b88daf0e643b50a4bfa85c66c06d1cfb5165450df8079ed8d10b86128a"
+    },
+    {
+      "path": "docs/d2/v1/04_GLOSSARY.md",
+      "bytes": 15990,
+      "sha256": "ef0509a43c17ed09a269b167bc69cf56d9317876177e22ae1a63aa690c846cb6"
+    },
+    {
+      "path": "docs/d2/v1/FEATURE_CATALOG.csv",
+      "bytes": 48825,
+      "sha256": "952751e309d1d093036e6946577bcaa970dcc24a3e096c79ec3a0bf42293aba1"
+    },
+    {
+      "path": "docs/d2/v1/SOURCE_REGISTER.md",
+      "bytes": 13478,
+      "sha256": "6fab59b9004b3039982bb76d37670a501c1fdaebf274232bd0245c1ae9c04ad6"
+    },
+    {
+      "path": "docs/d2/v1/decisions/CORE_STRATEGY.md",
+      "bytes": 10004,
+      "sha256": "7ac3d89f0348ec99d3a39397b4e40c6de704fe3eac0e14e387942ca1534d19d8"
+    },
+    {
+      "path": "docs/d2/v1/decisions/DESIGN_CANDIDATE.md",
+      "bytes": 13606,
+      "sha256": "d8d60c70cd9399dcbfb7653775783a1a700fefcbebc62ca7d2372cb53f8125d4"
+    },
+    {
+      "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
+      "bytes": 7140,
+      "sha256": "6bcd108100858da46061596f2b2d0cebded5e420b7e36db068aa5ab4849205a4"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/CLASSIFICATION_RESPONSE.md",
+      "bytes": 1629,
+      "sha256": "3bbba960634c63410d56b1afed7e219f420d0f334b4c0a894964e9fa68fc7afb"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/README.md",
+      "bytes": 2021,
+      "sha256": "5eea676e6d543928337abb1c8d33b5cfe0c54d3cf90cda7812b523fdc4a0da99"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/VALIDATION.md",
+      "bytes": 772,
+      "sha256": "45e37f505f972e83474475bd48d5716f77c0317943f3c523654ecd7f3202eee0"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/W3_FRESH_S3_RESPONSE.md",
+      "bytes": 2898,
+      "sha256": "37e1f6b37440a60b2049e3907739071444e7e3a45bbdde1d37d51d47b886411e"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/W3_REVIEW.md",
+      "bytes": 4044,
+      "sha256": "5cfd8286ff1daca0bc8643c2b95de41b285c4421629164a4b2889d8c3a1d9dd4"
+    }
+  ]
+}

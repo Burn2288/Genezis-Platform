@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "binding_resource.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "binding_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "resource_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "rights_snapshot": {
+      "type": "object",
+      "properties": {
+        "is_administrator": {
+          "type": "boolean"
+        },
+        "can_invite_users": {
+          "type": "boolean"
+        },
+        "can_restrict_members": {
+          "type": "boolean"
+        },
+        "can_delete_messages": {
+          "type": "boolean"
+        },
+        "can_post_messages": {
+          "type": "boolean"
+        },
+        "guard_assigned": {
+          "type": "boolean"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "is_administrator",
+        "can_invite_users",
+        "can_restrict_members",
+        "can_delete_messages",
+        "can_post_messages",
+        "guard_assigned",
+        "checked_at"
+      ],
+      "additionalProperties": false
+    },
+    "observed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "binding_id",
+    "resource_id",
+    "rights_snapshot",
+    "observed_at"
+  ],
+  "additionalProperties": false
+}

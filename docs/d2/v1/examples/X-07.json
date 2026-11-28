@@ -1,0 +1,136 @@
+{
+  "scenarioId": "X-07",
+  "title": "Form correction deletion and attribution",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Form correction deletion and attribution",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "submission_id": "demo_submission_id",
+      "answer": {
+        "choice_id": "demo_choice_id"
+      }
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "subject owns submission",
+    "data policy permits correction",
+    "expected v1 current"
+  ],
+  "before": "form v2 answer choice_campaign; observed link evidence separate",
+  "transaction": "atomic answer revision v2 + projection invalidation + audit without answer + event",
+  "event": {
+    "eventId": "event_X-07",
+    "type": "SubmissionCorrected",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-07",
+    "causationId": "request_X-07",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "request_id": "demo_request_id",
+    "result": {
+      "submission_id": "demo_submission_id",
+      "version": 1,
+      "state": "CORRECTED",
+      "correction_id": "demo_correction_id"
+    },
+    "correlation_id": "demo_correlation_id"
+  },
+  "afterAndReadModel": "first/last observed touch unchanged; self-report corrected; deletion updates watermark; denominator known submissions in selected form version, unknown included as explicit category",
+  "semanticNegative": {
+    "mutation": "submission expectedVersion 1 while authoritative submission version 2",
+    "expectedError": {
+      "requestId": "request_X-07",
+      "code": "SUBMISSION_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-07"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverSubmission.submission_demo.version": 2
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "submission_id": "demo_submission_id",
+        "answer": {
+          "choice_id": "demo_choice_id"
+        }
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "expectedError": {
+      "requestId": "request_X-07",
+      "code": "SUBMISSION_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-07"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-13.submission.correct.v1",
+  "canonicalSchemas": {
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "request": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "Submission CAS + privacy watermark + invalidation jobs + audit + idempotency",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "submission_id": "demo_submission_id",
+        "answer": {
+          "choice_id": "demo_choice_id"
+        }
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "precondition": "actor lacks submission.self_or_privacy_agent",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  }
+}

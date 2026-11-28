@@ -1,0 +1,806 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:stream5:request-fixture:v1",
+  "title": "Stream 5 documentary candidate request fixture",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-01.stageBinding.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "resourceSelector": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "custodyReference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "ownershipEvidenceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "resourceSelector",
+            "custodyReference",
+            "ownershipEvidenceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-12.assignAdmin.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "targetSubjectId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "approvalId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "proofId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "targetSubjectId",
+            "approvalId",
+            "proofId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-04.startOnboarding.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "formVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rulesVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "formVersion",
+            "rulesVersion"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-02.establishSession.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "verifiedIngressReference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expectedAudienceSelector": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "verifiedIngressReference",
+            "expectedAudienceSelector"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-06.requestAccess.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "targetResourceSelector": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "targetResourceSelector"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-07.decideRequest.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision": {
+              "enum": [
+                "APPROVE",
+                "DECLINE"
+              ]
+            },
+            "reasonCode": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "requestId",
+            "decision",
+            "reasonCode"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-13.correctSubmission.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "submissionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "formVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "choiceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "submissionId",
+            "formVersion",
+            "choiceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-16.claimHandle.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "normalizedHandle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "normalizationVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "normalizedHandle",
+            "normalizationVersion"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-18.evaluateRule.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "ruleId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "ruleVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "causalRootId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "mode": {
+              "enum": [
+                "PREVIEW",
+                "RUNTIME"
+              ]
+            },
+            "inputEventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "ruleId",
+            "ruleVersion",
+            "causalRootId",
+            "mode",
+            "inputEventId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-11.createAppeal.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "restrictionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "restrictionId",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "INTERNAL.restoreReconcile.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "restoreId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "deletionWatermark": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revocationWatermark": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bindingEpoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ruleWatermark": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "restoreId",
+            "deletionWatermark",
+            "revocationWatermark",
+            "bindingEpoch",
+            "ruleWatermark"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "const": "CR-03.getCommunityHome.v1"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenantSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resourceSelector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "enum": [
+                "ru",
+                "en"
+              ]
+            },
+            "presentation": {
+              "enum": [
+                "SIMPLE",
+                "ADVANCED"
+              ]
+            },
+            "entitlementVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "locale",
+            "presentation",
+            "entitlementVersion"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operationId",
+        "requestId",
+        "idempotencyKey",
+        "expectedVersion",
+        "tenantSelector",
+        "resourceSelector",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$comment": "HISTORICAL_PROVISIONAL_FIXTURE_SCHEMA; canonical request/result/error definitions are pinned S3 schemas. Retained for provenance, not authority."
+}

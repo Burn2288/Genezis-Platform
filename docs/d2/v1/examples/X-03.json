@@ -1,0 +1,130 @@
+{
+  "scenarioId": "X-03",
+  "title": "First entry and onboarding",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "First entry and onboarding",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "community_id": "demo_community_id"
+    },
+    "idempotency_key": "demo_idempotency_key",
+    "expected_version": 1
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "verified session correct audience",
+    "local subject only",
+    "form policy active"
+  ],
+  "before": "no submission; no local admission; observation UNKNOWN",
+  "transaction": "atomic submission IN_PROGRESS v2 + form/rules snapshot + audit",
+  "event": {
+    "eventId": "event_X-03",
+    "type": "OnboardingStarted",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-03",
+    "causationId": "request_X-03",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "request_id": "demo_request_id",
+    "result": {
+      "submission_id": "demo_submission_id",
+      "form_version": 1,
+      "version": 1,
+      "state": "IN_PROGRESS",
+      "next_action": "COMPLETE"
+    },
+    "correlation_id": "demo_correlation_id"
+  },
+  "afterAndReadModel": "form answer saved separately; approved AccessGrant still waits for Telegram PRESENT; Home shows pending until observation",
+  "semanticNegative": {
+    "mutation": "submitted formVersion is no longer accepted by policy",
+    "expectedError": {
+      "requestId": "request_X-03",
+      "code": "FORM_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-03"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "exactFixturePatch": {
+      "serverPolicy.acceptedFormVersions": [
+        3
+      ]
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "community_id": "demo_community_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "expectedError": {
+      "requestId": "request_X-03",
+      "code": "FORM_VERSION_CONFLICT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-03"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-04.onboarding.start.v1",
+  "canonicalSchemas": {
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "request": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "Submission + membership episode + audit + idempotency",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "community_id": "demo_community_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
+    },
+    "precondition": "actor lacks onboarding.self",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  }
+}

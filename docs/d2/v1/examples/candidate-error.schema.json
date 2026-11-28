@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:stream5:error-fixture:v1",
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "safeMessage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "requestId",
+    "code",
+    "retryable",
+    "safeMessage",
+    "correlationId"
+  ],
+  "additionalProperties": false,
+  "$comment": "HISTORICAL_PROVISIONAL_FIXTURE_SCHEMA; canonical request/result/error definitions are pinned S3 schemas. Retained for provenance, not authority."
+}

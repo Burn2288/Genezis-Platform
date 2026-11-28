@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bot_binding.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider_bot_id": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "secret_ref": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "binding_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "credential_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "provider_bot_id",
+    "secret_ref",
+    "binding_epoch",
+    "credential_epoch",
+    "state"
+  ],
+  "additionalProperties": false
+}

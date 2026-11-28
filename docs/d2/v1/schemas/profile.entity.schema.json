@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "owner_identity_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "fields": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "display_name": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "bio": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "visibility": {
+      "type": "object",
+      "properties": {
+        "audience": {
+          "type": "string",
+          "enum": [
+            "PRIVATE",
+            "PUBLIC",
+            "TENANT_MEMBERS"
+          ]
+        },
+        "field_names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "display_name",
+              "bio"
+            ]
+          },
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "audience",
+        "field_names"
+      ],
+      "additionalProperties": false
+    },
+    "notice_version": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "state": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "owner_identity_id",
+    "fields",
+    "visibility",
+    "notice_version",
+    "state"
+  ],
+  "additionalProperties": false
+}

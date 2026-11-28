@@ -1,0 +1,133 @@
+{
+  "scenarioId": "X-12",
+  "title": "Entitlements locale and presentation",
+  "specStatus": "CANONICAL_S3_SURFACE_WITH_SEMANTIC_GAPS_LISTED",
+  "runtimeStatus": "NOT_RUN",
+  "timestampUtc": "2026-11-28T16:00:00Z",
+  "timestampMeaning": "synthetic scenario clock, not execution time",
+  "uiAction": "Entitlements locale and presentation",
+  "request": {
+    "request_id": "demo_request_id",
+    "scope": {
+      "tenant_id": "demo_tenant_id"
+    },
+    "input": {
+      "community_id": "demo_community_id"
+    }
+  },
+  "trustedContext": {
+    "actorId": "subject_demo",
+    "tenantId": "tenant_demo",
+    "resourceId": "resource_demo",
+    "audience": "bot_demo",
+    "sessionEpoch": 1,
+    "bindingEpoch": 1
+  },
+  "authorization": [
+    "scoped session",
+    "entitlements current",
+    "read capability independent of paid status"
+  ],
+  "before": "plan downgraded v3; saved rule complex; user data retained",
+  "transaction": "read-only projection; no authorization mutation; optional locale preference separate explicit transaction",
+  "event": {
+    "eventId": "event_X-12",
+    "type": "CommunityHomeRead",
+    "version": 1,
+    "aggregateVersion": 2,
+    "producer": "Core",
+    "consumer": "Projection",
+    "correlationId": "corr_X-12",
+    "causationId": "request_X-12",
+    "occurredAt": "2026-11-28T16:00:00Z"
+  },
+  "expectedResult": {
+    "request_id": "demo_request_id",
+    "result": {
+      "community_id": "demo_community_id",
+      "name": "demo_name",
+      "description": "demo_description",
+      "rules_version": 1,
+      "onboarding": {
+        "state": "NOT_STARTED",
+        "submission_id": null
+      },
+      "grant": {
+        "state": "NONE",
+        "version": null
+      },
+      "observation": "PRESENT",
+      "observed_at": "2026-11-28T00:00:00Z",
+      "actions": []
+    },
+    "correlation_id": "demo_correlation_id"
+  },
+  "afterAndReadModel": "quota blocks new excess action without erasing data; locale changes labels only; SIMPLE summary preserves advanced rule; plan upgrade does not grant role",
+  "semanticNegative": {
+    "mutation": "attempt new action after quota exhausted; read Home remains permitted",
+    "expectedError": {
+      "requestId": "request_X-12",
+      "code": "ENTITLEMENT_LIMIT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-12"
+    },
+    "schemaExpected": "VALID",
+    "runtimeExpected": "DENY_WITHOUT_NEW_EFFECT",
+    "surface": "subsequent protected read/action named in scenario, not original request",
+    "exactFixturePatch": {
+      "subsequentAction.operationId": "CR-09.publishPolicy.v1",
+      "serverEntitlement.ruleQuota": 1,
+      "serverEntitlement.activeRuleCount": 1
+    }
+  },
+  "schemaNegative": {
+    "mutation": "request.expectedVersion = 0",
+    "schemaExpected": "INVALID",
+    "reason": "positive version minimum 1"
+  },
+  "candidateDependencies": [
+    "operation child ID and DTO owner Stream 3 confirmation",
+    "Q/P-R1 material decisions remain OPEN; limits in fixtures are synthetic PROPOSED values"
+  ],
+  "provisionalHistory": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {}
+    },
+    "expectedError": {
+      "requestId": "request_X-12",
+      "code": "ENTITLEMENT_LIMIT",
+      "retryable": false,
+      "safeMessage": "Synthetic expected refusal",
+      "correlationId": "corr_X-12"
+    },
+    "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
+  },
+  "operationId": "CR-03.home.read.v1",
+  "canonicalSchemas": {
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
+    "request": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+    "result": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+    "error": "schemas/CR-03.home.read.v1.schema.json#/$defs/error"
+  },
+  "canonicalTransaction": "consistent read model",
+  "canonicalSemanticNegative": {
+    "request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "community_id": "demo_community_id"
+      }
+    },
+    "precondition": "actor lacks home.read",
+    "expected_error": "FORBIDDEN",
+    "expected_effect_count": 0,
+    "runtime_status": "NOT_RUN"
+  }
+}
