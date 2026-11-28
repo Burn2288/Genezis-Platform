@@ -1,0 +1,29 @@
+{
+  "scope": "DOCUMENTARY_PROVENANCE_ONLY",
+  "audit_commit": "ea3167e7b4751532341fb3df81c72e1861ae2130",
+  "subject_commit": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "audit_manifest_payloads": 22,
+  "audit_total_files": 23,
+  "subject_manifest_payloads": 387,
+  "subject_d2_files": 388,
+  "subject_files_preserved": 557,
+  "subject_changed_or_missing": 0,
+  "inputs": [
+    {
+      "name": "GENEZIS_Developer_Documentation_Handoff_2026-11-20.zip",
+      "bytes": 640819,
+      "sha256": "e3eefd0db284555846a8c1e907ca26e5d5dcbfc5530d1cfdb9dba6d1b39f644b",
+      "archive_files": 211,
+      "extracted_payloads_matched": 211,
+      "extracted_missing": [],
+      "extracted_different": [],
+      "scope": "Byte comparison only; not a new full semantic reading of the archive."
+    },
+    {
+      "name": "PROJECT_INTENT_AND_PROGRESS_RU.md",
+      "bytes": 22608,
+      "sha256": "f96b1101be4a23b88bf1c2b8fa17f211fbf8d9c68ae365a1489f6c6413d295f2"
+    }
+  ],
+  "errors": []
+}
