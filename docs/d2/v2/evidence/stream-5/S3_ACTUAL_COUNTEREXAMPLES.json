@@ -270,6 +270,31 @@
       "actual_ddl": "CREATE UNIQUE INDEX consumer_once ON consumer_application(tenant_id,consumer_id,event_id);",
       "schema_scope": "GLOBAL_OWNER requires tenant_id=null and global_owner_id nonnull",
       "reason": "PostgreSQL ordinary UNIQUE treats null values as distinct; two IDs for the same global owner/consumer/event are not excluded by this declared key. Scope/owner discriminator is also absent. This is textual DDL analysis, no database execution."
+    },
+    {
+      "id": "S5-S3-08",
+      "state": "ACTUAL_SCOPED_REPLAY_UNIQUENESS_PROTOCOL_GAP",
+      "source_ref": "09_DATA.md CREATE TABLE idempotency_record and tenant_key;INTERNAL_PROTOCOLS IP-idempotency-record.write.v1",
+      "observed_id_source": "CSPRNG opaque id allocated once at aggregate creation",
+      "observed_unique_keys": [
+        "PRIMARY KEY(id)",
+        "UNIQUE(tenant_id,id)"
+      ],
+      "missing_replay_identity": [
+        "scope",
+        "actor_id",
+        "command_id",
+        "target_key",
+        "client_key"
+      ],
+      "scope": "Textual DDL and protocol review only; no database or handler executed"
+    },
+    {
+      "id": "S5-S3-09",
+      "state": "ACTUAL_SHARED_COMMAND_ID_SOURCE_MAPPING_GAP",
+      "source_ref": "INTERNAL_PROTOCOLS.json IP-idempotency-record.write.v1 writes.command_id.assignment",
+      "observed_assignment_path": "CR-17.registry.dispatch.v1#/$defs/request/properties/input/properties/command_id",
+      "required_authority": "Validated child catalog operation ID and contract version from trusted admission context; direct child requests do not contain command_id"
     }
   ],
   "runtime_live": "NOT_RUN",
