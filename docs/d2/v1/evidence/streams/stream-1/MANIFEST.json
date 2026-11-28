@@ -20,13 +20,13 @@
     },
     {
       "path": "docs/d2/v1/04_GLOSSARY.md",
-      "bytes": 15721,
-      "sha256": "8e5525e96f2e350102045c3bf73b36ce69810e1ad8e5b1844d49f607da2e79cb"
+      "bytes": 15990,
+      "sha256": "ef0509a43c17ed09a269b167bc69cf56d9317876177e22ae1a63aa690c846cb6"
     },
     {
       "path": "docs/d2/v1/FEATURE_CATALOG.csv",
-      "bytes": 48800,
-      "sha256": "fdb049b95036cdeaf37eff91cd0d70638505295daa07704cf5b4877cde094b05"
+      "bytes": 48825,
+      "sha256": "952751e309d1d093036e6946577bcaa970dcc24a3e096c79ec3a0bf42293aba1"
     },
     {
       "path": "docs/d2/v1/SOURCE_REGISTER.md",
@@ -45,8 +45,13 @@
     },
     {
       "path": "docs/d2/v1/decisions/OWNER_DECISION_PACKET.md",
-      "bytes": 5469,
-      "sha256": "fa90484686e93dd7e31bbc1c965c397ac38ec6a2c3299b3d65715aea4a1970e1"
+      "bytes": 7164,
+      "sha256": "43c75e784dd3208719504586d75d2211985010d0a2ec123f2ccfadd1e415e9e9"
+    },
+    {
+      "path": "docs/d2/v1/evidence/streams/stream-1/CLASSIFICATION_RESPONSE.md",
+      "bytes": 1629,
+      "sha256": "3bbba960634c63410d56b1afed7e219f420d0f334b4c0a894964e9fa68fc7afb"
     },
     {
       "path": "docs/d2/v1/evidence/streams/stream-1/README.md",
