@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evaluation_reservation.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "root_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "evaluation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "compute_units": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "action_units": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "CLOSED",
+        "COMMITTED",
+        "NO_MATCH",
+        "STOPPED"
+      ]
+    },
+    "lease_owner": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lease_until": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fencing_token": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "committed_plan_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "event_units": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "compute_debited": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "root_id",
+    "evaluation_id",
+    "compute_units",
+    "action_units",
+    "state",
+    "lease_owner",
+    "lease_until",
+    "fencing_token",
+    "committed_plan_id",
+    "expires_at",
+    "event_units",
+    "compute_debited"
+  ],
+  "additionalProperties": false
+}

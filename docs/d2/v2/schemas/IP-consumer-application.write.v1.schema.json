@@ -1,0 +1,1005 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "IP-consumer-application.write.v1.schema.json",
+  "$comment": "Manifest2 trusted-only owner port, not HTTP command. Equality/source-authority/state/epoch/transaction guards normative in INTERNAL_PROTOCOLS; scalar form does not confer authority.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-consumer-application.write.v1"
+        },
+        "caller_id": {
+          "enum": [
+            "internal.consumer_application.transition.v1"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trusted_context": {
+          "type": "object",
+          "properties": {
+            "actor_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/AuthorityScope"
+            },
+            "module_id": {
+              "enum": [
+                "MOD-01",
+                "MOD-02",
+                "MOD-03",
+                "MOD-04",
+                "MOD-05",
+                "MOD-06",
+                "MOD-07",
+                "MOD-08",
+                "MOD-09",
+                "MOD-10"
+              ]
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "session_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "binding_epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "authorization_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "commit_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "trusted_ingress_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "actor_id",
+            "scope",
+            "module_id",
+            "audience",
+            "session_epoch",
+            "binding_epoch",
+            "privacy_epoch",
+            "authorization_revision",
+            "commit_at",
+            "correlation_id",
+            "trusted_ingress_id"
+          ],
+          "additionalProperties": false
+        },
+        "old_target": {
+          "anyOf": [
+            {
+              "$ref": "consumer_application.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_records": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+            },
+            "version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+            },
+            "created_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/created_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: server UTC immutable create"
+            },
+            "updated_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/updated_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: server UTC commit"
+            },
+            "tenant_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/tenant_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified source event tenant or NULL for global"
+            },
+            "consumer_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/consumer_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: static registered consumer descriptor.id"
+            },
+            "event_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/event_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified event_record.id"
+            },
+            "event_digest": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/event_digest"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: SHA256 canonical validated event bytes"
+            },
+            "state": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/state"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: PENDING at admission APPLYING after lease APPLIED same domain commit"
+            },
+            "applied_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/applied_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: domain commit UTC"
+            },
+            "domain_commit_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/domain_commit_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: new atomic domain transaction receipt.id"
+            },
+            "lease_owner": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/lease_owner"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: authenticated worker instance id"
+            },
+            "lease_until": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/lease_until"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: server now+configured lease duration"
+            },
+            "fencing_token": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/fencing_token"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: locked prior token+1"
+            },
+            "scope_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/scope_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified source event tagged scope"
+            },
+            "global_owner_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "consumer_application.entity.schema.json#/properties/global_owner_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Computed inside trusted owner: verified event protected global owner or NULL"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "consumer_id",
+            "event_id",
+            "event_digest",
+            "state",
+            "applied_at",
+            "domain_commit_id",
+            "lease_owner",
+            "lease_until",
+            "fencing_token",
+            "scope_kind",
+            "global_owner_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "procedure_id",
+        "caller_id",
+        "target_id",
+        "expected_version",
+        "idempotency_key",
+        "trusted_context",
+        "old_target",
+        "source_records"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "procedure_id": {
+          "const": "IP-consumer-application.write.v1"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "committed_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "write_set": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "consumer_application.entity.schema.json#/properties/id"
+            },
+            "version": {
+              "$ref": "consumer_application.entity.schema.json#/properties/version"
+            },
+            "created_at": {
+              "$ref": "consumer_application.entity.schema.json#/properties/created_at"
+            },
+            "updated_at": {
+              "$ref": "consumer_application.entity.schema.json#/properties/updated_at"
+            },
+            "tenant_id": {
+              "$ref": "consumer_application.entity.schema.json#/properties/tenant_id"
+            },
+            "consumer_id": {
+              "$ref": "consumer_application.entity.schema.json#/properties/consumer_id"
+            },
+            "event_id": {
+              "$ref": "consumer_application.entity.schema.json#/properties/event_id"
+            },
+            "event_digest": {
+              "$ref": "consumer_application.entity.schema.json#/properties/event_digest"
+            },
+            "state": {
+              "$ref": "consumer_application.entity.schema.json#/properties/state"
+            },
+            "applied_at": {
+              "$ref": "consumer_application.entity.schema.json#/properties/applied_at"
+            },
+            "domain_commit_id": {
+              "$ref": "consumer_application.entity.schema.json#/properties/domain_commit_id"
+            },
+            "lease_owner": {
+              "$ref": "consumer_application.entity.schema.json#/properties/lease_owner"
+            },
+            "lease_until": {
+              "$ref": "consumer_application.entity.schema.json#/properties/lease_until"
+            },
+            "fencing_token": {
+              "$ref": "consumer_application.entity.schema.json#/properties/fencing_token"
+            },
+            "scope_kind": {
+              "$ref": "consumer_application.entity.schema.json#/properties/scope_kind"
+            },
+            "global_owner_id": {
+              "$ref": "consumer_application.entity.schema.json#/properties/global_owner_id"
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "created_at",
+            "updated_at",
+            "tenant_id",
+            "consumer_id",
+            "event_id",
+            "event_digest",
+            "state",
+            "applied_at",
+            "domain_commit_id",
+            "lease_owner",
+            "lease_until",
+            "fencing_token",
+            "scope_kind",
+            "global_owner_id"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "$ref": "consumer_application.entity.schema.json"
+            }
+          ]
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "external_effect_count": {
+          "const": 0
+        }
+      },
+      "required": [
+        "procedure_id",
+        "target_id",
+        "committed_version",
+        "write_set",
+        "committed_at",
+        "correlation_id",
+        "external_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

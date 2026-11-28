@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "form_version.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "community_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "form_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rules_text": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "choice_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "kind": {
+                "enum": [
+                  "KNOWN",
+                  "OTHER",
+                  "UNKNOWN"
+                ]
+              }
+            },
+            "required": [
+              "choice_id",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 50,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "form_version",
+        "rules_text",
+        "choices"
+      ],
+      "additionalProperties": false
+    },
+    "notice_version": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "PUBLISHED"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "community_id",
+    "schema",
+    "notice_version",
+    "state"
+  ],
+  "additionalProperties": false
+}

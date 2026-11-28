@@ -1,0 +1,299 @@
+{
+  "scope": "DOCUMENT_SCHEMA_ONLY_NOT_RUNTIME",
+  "positive_status_cases": [
+    {
+      "transition_id": "ST-026",
+      "record_kind": "CHALLENGE",
+      "state": "ISSUED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-027",
+      "record_kind": "CHALLENGE",
+      "state": "VERIFIED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-028",
+      "record_kind": "PROOF",
+      "state": "BOUND",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-029",
+      "record_kind": "PROOF",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-059",
+      "record_kind": "JIT",
+      "state": "ACTIVE",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-060",
+      "record_kind": "JIT",
+      "state": "CLOSED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-070",
+      "record_kind": "APPROVAL",
+      "state": "APPROVED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-070",
+      "record_kind": "APPROVAL",
+      "state": "DECLINED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-071",
+      "record_kind": "APPROVAL",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-072",
+      "record_kind": "JIT",
+      "state": "PENDING",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-073",
+      "record_kind": "JIT",
+      "state": "REJECTED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-074",
+      "record_kind": "JIT",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-075",
+      "record_kind": "RECOVERY",
+      "state": "PENDING_REVIEW",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-076",
+      "record_kind": "RECOVERY",
+      "state": "APPROVED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-076",
+      "record_kind": "RECOVERY",
+      "state": "REJECTED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-077",
+      "record_kind": "ENROLLMENT",
+      "state": "ISSUED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-078",
+      "record_kind": "ENROLLMENT",
+      "state": "VERIFIED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-098",
+      "record_kind": "PROOF",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-099",
+      "record_kind": "ENROLLMENT",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-100",
+      "record_kind": "ENROLLMENT",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-101",
+      "record_kind": "BOOTSTRAP_PERMIT",
+      "state": "ISSUED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-102",
+      "record_kind": "BOOTSTRAP_PERMIT",
+      "state": "CONSUMED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-103",
+      "record_kind": "BOOTSTRAP_PERMIT",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-104",
+      "record_kind": "BOOTSTRAP_PERMIT",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-105",
+      "record_kind": "RECOVERY_AUTHORIZATION",
+      "state": "ISSUED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-106",
+      "record_kind": "RECOVERY_AUTHORIZATION",
+      "state": "CONSUMED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-107",
+      "record_kind": "RECOVERY_AUTHORIZATION",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-108",
+      "record_kind": "RECOVERY_AUTHORIZATION",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-119",
+      "record_kind": "PROOF",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-128",
+      "record_kind": "BROWSER",
+      "state": "PENDING",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-129",
+      "record_kind": "BROWSER",
+      "state": "CONSUMED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-184",
+      "record_kind": "CHALLENGE",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-185",
+      "record_kind": "CHALLENGE",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-186",
+      "record_kind": "APPROVAL",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-187",
+      "record_kind": "JIT",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-188",
+      "record_kind": "BROWSER",
+      "state": "EXPIRED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-189",
+      "record_kind": "BROWSER",
+      "state": "REVOKED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-190",
+      "record_kind": "RECOVERY",
+      "state": "CLOSED",
+      "valid": true,
+      "errors": []
+    }
+  ],
+  "negative_controls": [
+    {
+      "machine": "StepUpProof",
+      "state": "INVALID",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "machine": "FactorEnrollment",
+      "state": "COMPLETED",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "machine": "BrowserFlow",
+      "state": "ISSUED",
+      "expected_valid": false,
+      "actual_valid": false
+    },
+    {
+      "machine": "Approval",
+      "state": "REJECTED",
+      "expected_valid": false,
+      "actual_valid": false
+    }
+  ],
+  "positive_failures": [],
+  "negative_failures": []
+}

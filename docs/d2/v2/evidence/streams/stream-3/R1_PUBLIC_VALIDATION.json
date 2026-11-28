@@ -1,0 +1,33 @@
+{
+  "scope": "manifest2 public request/result/error + schema metavalidation/localrefs, no business handlers",
+  "counts": {
+    "meta": 282,
+    "positive_request": 126,
+    "positive_result": 127,
+    "positive_error": 127,
+    "negative_request": 126,
+    "negative_result": 127,
+    "negative_error": 127
+  },
+  "operation_count": 127,
+  "resolved_local_refs": 3276,
+  "missing_refs": [
+    [
+      "CR-09.rule.draft.save.v1.schema.json",
+      "rules.schema.json"
+    ],
+    [
+      "rule_version.entity.schema.json",
+      "rules.schema.json"
+    ]
+  ],
+  "blocked_examples": [
+    [
+      "CR-09.rule.draft.save.v1",
+      "request",
+      "S4 rules.schema.json not delivered"
+    ]
+  ],
+  "errors": [],
+  "runtime": "NOT_RUN"
+}

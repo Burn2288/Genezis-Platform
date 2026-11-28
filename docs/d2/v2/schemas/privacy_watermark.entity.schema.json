@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "privacy_watermark.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_kind": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "action": {
+      "enum": [
+        "CORRECT",
+        "DELETE",
+        "WITHDRAW",
+        "REVOKE"
+      ]
+    },
+    "target_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "effective_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "APPLIED",
+        "SEALED"
+      ]
+    },
+    "required_consumers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subsystem": {
+            "enum": [
+              "SOURCE",
+              "PROJECTION",
+              "JOBS",
+              "CACHE",
+              "RESTORE"
+            ]
+          },
+          "store_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "store_generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "projection_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "subsystem",
+          "store_id",
+          "store_generation",
+          "projection_kind"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope_kind": {
+      "enum": [
+        "TENANT",
+        "GLOBAL_OWNER"
+      ]
+    },
+    "global_owner_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "target_kind",
+    "target_id",
+    "action",
+    "target_version",
+    "effective_at",
+    "state",
+    "required_consumers",
+    "manifest_digest",
+    "scope_kind",
+    "global_owner_id"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope_kind": {
+            "const": "TENANT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "global_owner_id": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "tenant_id": {
+            "type": "null"
+          },
+          "global_owner_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  ]
+}
