@@ -125,5 +125,180 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "request": {
+        "request_id": "request_X-05",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "resource_id": "demo_resource_id",
+          "kind": "JOIN"
+        },
+        "idempotency_key": "idem_X-05",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-05.positive",
+      "prestate": {
+        "base_grant": {
+          "id": "grant_base",
+          "state": "GRANTED",
+          "version": 1
+        },
+        "target_resource": {
+          "id": "demo_resource_id",
+          "kind": "PRIVATE_CHAT"
+        },
+        "eligibility": {
+          "allowed": true
+        },
+        "target_request": null
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "access_request",
+            "key": "request_X05",
+            "set": {
+              "resource_id": "demo_resource_id",
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
+      }
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "request": {
+        "request_id": "request_X-05",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "resource_id": "demo_resource_id",
+          "kind": "JOIN"
+        },
+        "idempotency_key": "idem_X-05",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-05.negative",
+      "prestate": {
+        "base_grant": {
+          "id": "grant_base",
+          "state": "GRANTED",
+          "version": 1
+        },
+        "target_resource": {
+          "id": "demo_resource_id",
+          "kind": "PRIVATE_CHAT"
+        },
+        "eligibility": {
+          "allowed": true
+        },
+        "target_request": null
+      },
+      "prestate_patch": {
+        "eligibility.allowed": false
+      },
+      "expected": {
+        "error_code": "FORBIDDEN",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
+      }
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "request": {
+        "request_id": "request_X-05",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "resource_id": "demo_resource_id",
+          "kind": "JOIN"
+        },
+        "idempotency_key": "idem_X-05",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-05.concurrent",
+      "prestate": {
+        "base_grant": {
+          "id": "grant_base",
+          "state": "GRANTED",
+          "version": 1
+        },
+        "target_resource": {
+          "id": "demo_resource_id",
+          "kind": "PRIVATE_CHAT"
+        },
+        "eligibility": {
+          "allowed": true
+        },
+        "target_request": null
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "target_request": {
+              "id": "request_X05",
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "RETURN_EXISTING_REQUEST",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

@@ -130,5 +130,181 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "request": {
+        "request_id": "request_X-04",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "launch_context": "demo_launch_context",
+          "bot_id": "demo_bot_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-04",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-04.positive",
+      "prestate": {
+        "binding": {
+          "bot_id": "demo_bot_id",
+          "tenant_id": "demo_tenant_id",
+          "epoch": 1
+        },
+        "verified_assertion": {
+          "audience": "demo_bot_id",
+          "subject": "telegram_demo"
+        },
+        "tenant_subject": null,
+        "reuse_policy": "DISABLED_PENDING_Q12"
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "session",
+            "key": "session_X04",
+            "set": {
+              "tenant_id": "demo_tenant_id",
+              "subject_id": "local_subject_X04",
+              "audience": "demo_bot_id",
+              "state": "ACTIVE"
+            }
+          },
+          {
+            "table": "tenant_subject",
+            "key": "local_subject_X04",
+            "set": {
+              "tenant_id": "demo_tenant_id"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
+      }
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "request": {
+        "request_id": "request_X-04",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "launch_context": "demo_launch_context",
+          "bot_id": "demo_bot_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-04",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-04.negative",
+      "prestate": {
+        "binding": {
+          "bot_id": "demo_bot_id",
+          "tenant_id": "demo_tenant_id",
+          "epoch": 1
+        },
+        "verified_assertion": {
+          "audience": "demo_bot_id",
+          "subject": "telegram_demo"
+        },
+        "tenant_subject": null,
+        "reuse_policy": "DISABLED_PENDING_Q12"
+      },
+      "prestate_patch": {
+        "verified_assertion.audience": "other_bot"
+      },
+      "expected": {
+        "error_code": "INVALID_CONTEXT",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
+      }
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "request": {
+        "request_id": "request_X-04",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "launch_context": "demo_launch_context",
+          "bot_id": "demo_bot_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-04",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-04.concurrent",
+      "prestate": {
+        "binding": {
+          "bot_id": "demo_bot_id",
+          "tenant_id": "demo_tenant_id",
+          "epoch": 1
+        },
+        "verified_assertion": {
+          "audience": "demo_bot_id",
+          "subject": "telegram_demo"
+        },
+        "tenant_subject": null,
+        "reuse_policy": "DISABLED_PENDING_Q12"
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "binding.epoch": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "INVALID_CONTEXT",
+        "second_write_set": [],
+        "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

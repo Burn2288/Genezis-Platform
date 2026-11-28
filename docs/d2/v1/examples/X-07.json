@@ -132,5 +132,193 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "request": {
+        "request_id": "request_X-07",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "submission_id": "demo_submission_id",
+          "answer": {
+            "choice_id": "demo_choice_id"
+          }
+        },
+        "idempotency_key": "idem_X-07",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-07.positive",
+      "prestate": {
+        "submission": {
+          "id": "demo_submission_id",
+          "version": 1,
+          "form_version": 2,
+          "choice_id": "old_choice"
+        },
+        "observed_touch": {
+          "invite_id": "invite_demo",
+          "first_seen": "2026-11-28T16:00:00Z"
+        },
+        "privacy_watermark": 1
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "onboarding_submission",
+            "key": "demo_submission_id",
+            "set": {
+              "version": 2,
+              "answer": {
+                "choice_id": "demo_choice_id"
+              },
+              "form_version": 2
+            }
+          },
+          {
+            "table": "privacy_watermark",
+            "key": "submission:demo_submission_id",
+            "set": {
+              "version": 2
+            }
+          },
+          {
+            "table": "read_projection",
+            "key": "answer_X07",
+            "set": {
+              "state": "INVALIDATED"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
+      }
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "request": {
+        "request_id": "request_X-07",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "submission_id": "demo_submission_id",
+          "answer": {
+            "choice_id": "demo_choice_id"
+          }
+        },
+        "idempotency_key": "idem_X-07",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-07.negative",
+      "prestate": {
+        "submission": {
+          "id": "demo_submission_id",
+          "version": 1,
+          "form_version": 2,
+          "choice_id": "old_choice"
+        },
+        "observed_touch": {
+          "invite_id": "invite_demo",
+          "first_seen": "2026-11-28T16:00:00Z"
+        },
+        "privacy_watermark": 1
+      },
+      "prestate_patch": {
+        "submission.version": 2
+      },
+      "expected": {
+        "error_code": "VERSION_CONFLICT",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
+      }
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "request": {
+        "request_id": "request_X-07",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "submission_id": "demo_submission_id",
+          "answer": {
+            "choice_id": "demo_choice_id"
+          }
+        },
+        "idempotency_key": "idem_X-07",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-07.concurrent",
+      "prestate": {
+        "submission": {
+          "id": "demo_submission_id",
+          "version": 1,
+          "form_version": 2,
+          "choice_id": "old_choice"
+        },
+        "observed_touch": {
+          "invite_id": "invite_demo",
+          "first_seen": "2026-11-28T16:00:00Z"
+        },
+        "privacy_watermark": 1
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "privacy_watermark": 3,
+            "submission.state": "DELETED"
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "INVALID_STATE",
+        "second_write_set": [],
+        "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

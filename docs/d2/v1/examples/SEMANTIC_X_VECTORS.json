@@ -1,0 +1,2149 @@
+{
+  "base_commit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "runtime_status": "NOT_RUN",
+  "vectors": [
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "request": {
+        "request_id": "request_X-01",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "bot_id": "demo_bot_id",
+          "secret_receipt_id": "demo_secret_receipt_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-01",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-01.positive",
+      "prestate": {
+        "bot_binding": {
+          "id": "binding_X01",
+          "state": "STAGED",
+          "version": 1,
+          "credential_epoch": 1
+        },
+        "ownership_evidence": {
+          "id": "evidence_X01",
+          "actor_id": "owner_demo",
+          "resource_id": "demo_resource_id",
+          "verified": true
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "bot_binding",
+            "key": "binding_X01",
+            "set": {
+              "version": 2,
+              "state": "STAGED",
+              "secret_receipt_id": "demo_secret_receipt_id"
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "verify_X01",
+            "set": {
+              "effect": "VERIFY_RIGHTS",
+              "binding_epoch": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
+      }
+    },
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "request": {
+        "request_id": "request_X-01",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "bot_id": "demo_bot_id",
+          "secret_receipt_id": "demo_secret_receipt_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-01",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-01.negative",
+      "prestate": {
+        "bot_binding": {
+          "id": "binding_X01",
+          "state": "STAGED",
+          "version": 1,
+          "credential_epoch": 1
+        },
+        "ownership_evidence": {
+          "id": "evidence_X01",
+          "actor_id": "owner_demo",
+          "resource_id": "demo_resource_id",
+          "verified": true
+        }
+      },
+      "prestate_patch": {
+        "ownership_evidence.verified": false
+      },
+      "expected": {
+        "error_code": "FORBIDDEN",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
+      }
+    },
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "request": {
+        "request_id": "request_X-01",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "bot_id": "demo_bot_id",
+          "secret_receipt_id": "demo_secret_receipt_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-01",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-01.concurrent",
+      "prestate": {
+        "bot_binding": {
+          "id": "binding_X01",
+          "state": "STAGED",
+          "version": 1,
+          "credential_epoch": 1
+        },
+        "ownership_evidence": {
+          "id": "evidence_X01",
+          "actor_id": "owner_demo",
+          "resource_id": "demo_resource_id",
+          "verified": true
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "bot_binding.version": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "VERSION_CONFLICT",
+        "second_write_set": [],
+        "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
+      }
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "request": {
+        "request_id": "request_X-02",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "recipient_selector": "demo_recipient_selector",
+          "approval_id": "demo_approval_id",
+          "proof_id": "demo_proof_id"
+        },
+        "expected_version": 1,
+        "idempotency_key": "idem_X-02"
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-02.positive",
+      "prestate": {
+        "tenant": {
+          "id": "demo_tenant_id",
+          "version": 1,
+          "owner_id": "owner_demo"
+        },
+        "proof": {
+          "id": "demo_proof_id",
+          "actor": "owner_demo",
+          "intent": "transfer_X02",
+          "state": "ACTIVE"
+        },
+        "approval": {
+          "id": "demo_approval_id",
+          "approver_id": "approver_other",
+          "intent": "transfer_X02",
+          "state": "APPROVED"
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "owner_transfer",
+            "key": "transfer_X02",
+            "set": {
+              "state": "PENDING_ACCEPTANCE",
+              "source_owner_id": "owner_demo",
+              "target_selector": "demo_recipient_selector",
+              "version": 1
+            }
+          },
+          {
+            "table": "step_up_proof",
+            "key": "demo_proof_id",
+            "set": {
+              "intent_id": "transfer_X02"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
+      }
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "request": {
+        "request_id": "request_X-02",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "recipient_selector": "demo_recipient_selector",
+          "approval_id": "demo_approval_id",
+          "proof_id": "demo_proof_id"
+        },
+        "expected_version": 1,
+        "idempotency_key": "idem_X-02"
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-02.negative",
+      "prestate": {
+        "tenant": {
+          "id": "demo_tenant_id",
+          "version": 1,
+          "owner_id": "owner_demo"
+        },
+        "proof": {
+          "id": "demo_proof_id",
+          "actor": "owner_demo",
+          "intent": "transfer_X02",
+          "state": "ACTIVE"
+        },
+        "approval": {
+          "id": "demo_approval_id",
+          "approver_id": "approver_other",
+          "intent": "transfer_X02",
+          "state": "APPROVED"
+        }
+      },
+      "prestate_patch": {
+        "approval.approver_id": "owner_demo"
+      },
+      "expected": {
+        "error_code": "APPROVAL_REQUIRED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
+      }
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "request": {
+        "request_id": "request_X-02",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "recipient_selector": "demo_recipient_selector",
+          "approval_id": "demo_approval_id",
+          "proof_id": "demo_proof_id"
+        },
+        "expected_version": 1,
+        "idempotency_key": "idem_X-02"
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-02.concurrent",
+      "prestate": {
+        "tenant": {
+          "id": "demo_tenant_id",
+          "version": 1,
+          "owner_id": "owner_demo"
+        },
+        "proof": {
+          "id": "demo_proof_id",
+          "actor": "owner_demo",
+          "intent": "transfer_X02",
+          "state": "ACTIVE"
+        },
+        "approval": {
+          "id": "demo_approval_id",
+          "approver_id": "approver_other",
+          "intent": "transfer_X02",
+          "state": "APPROVED"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "tenant.version": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "VERSION_CONFLICT",
+        "second_write_set": [],
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
+      }
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.positive",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "onboarding_submission",
+            "key": "submission_X03",
+            "set": {
+              "state": "IN_PROGRESS",
+              "form_version": 2,
+              "rules_version": 3,
+              "version": 1
+            }
+          },
+          {
+            "table": "community_membership",
+            "key": "membership_X03",
+            "set": {
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      }
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.negative",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "prestate_patch": {
+        "community.form_version": 0
+      },
+      "expected": {
+        "error_code": "INVALID_STATE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      }
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.concurrent",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "submission": {
+              "id": "submission_X03",
+              "state": "IN_PROGRESS",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "IDEMPOTENT_RESUME",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      }
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "request": {
+        "request_id": "request_X-04",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "launch_context": "demo_launch_context",
+          "bot_id": "demo_bot_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-04",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-04.positive",
+      "prestate": {
+        "binding": {
+          "bot_id": "demo_bot_id",
+          "tenant_id": "demo_tenant_id",
+          "epoch": 1
+        },
+        "verified_assertion": {
+          "audience": "demo_bot_id",
+          "subject": "telegram_demo"
+        },
+        "tenant_subject": null,
+        "reuse_policy": "DISABLED_PENDING_Q12"
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "session",
+            "key": "session_X04",
+            "set": {
+              "tenant_id": "demo_tenant_id",
+              "subject_id": "local_subject_X04",
+              "audience": "demo_bot_id",
+              "state": "ACTIVE"
+            }
+          },
+          {
+            "table": "tenant_subject",
+            "key": "local_subject_X04",
+            "set": {
+              "tenant_id": "demo_tenant_id"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
+      }
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "request": {
+        "request_id": "request_X-04",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "launch_context": "demo_launch_context",
+          "bot_id": "demo_bot_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-04",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-04.negative",
+      "prestate": {
+        "binding": {
+          "bot_id": "demo_bot_id",
+          "tenant_id": "demo_tenant_id",
+          "epoch": 1
+        },
+        "verified_assertion": {
+          "audience": "demo_bot_id",
+          "subject": "telegram_demo"
+        },
+        "tenant_subject": null,
+        "reuse_policy": "DISABLED_PENDING_Q12"
+      },
+      "prestate_patch": {
+        "verified_assertion.audience": "other_bot"
+      },
+      "expected": {
+        "error_code": "INVALID_CONTEXT",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
+      }
+    },
+    {
+      "operation_id": "CR-02.session.establish.v1",
+      "request": {
+        "request_id": "request_X-04",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "launch_context": "demo_launch_context",
+          "bot_id": "demo_bot_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-04",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-02.session.establish.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-04.concurrent",
+      "prestate": {
+        "binding": {
+          "bot_id": "demo_bot_id",
+          "tenant_id": "demo_tenant_id",
+          "epoch": 1
+        },
+        "verified_assertion": {
+          "audience": "demo_bot_id",
+          "subject": "telegram_demo"
+        },
+        "tenant_subject": null,
+        "reuse_policy": "DISABLED_PENDING_Q12"
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "binding.epoch": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "INVALID_CONTEXT",
+        "second_write_set": [],
+        "recovery_and_ui": "Require new verified audience after epoch change; no membership or answers from prior tenant enter response"
+      }
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "request": {
+        "request_id": "request_X-05",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "resource_id": "demo_resource_id",
+          "kind": "JOIN"
+        },
+        "idempotency_key": "idem_X-05",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-05.positive",
+      "prestate": {
+        "base_grant": {
+          "id": "grant_base",
+          "state": "GRANTED",
+          "version": 1
+        },
+        "target_resource": {
+          "id": "demo_resource_id",
+          "kind": "PRIVATE_CHAT"
+        },
+        "eligibility": {
+          "allowed": true
+        },
+        "target_request": null
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "access_request",
+            "key": "request_X05",
+            "set": {
+              "resource_id": "demo_resource_id",
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
+      }
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "request": {
+        "request_id": "request_X-05",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "resource_id": "demo_resource_id",
+          "kind": "JOIN"
+        },
+        "idempotency_key": "idem_X-05",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-05.negative",
+      "prestate": {
+        "base_grant": {
+          "id": "grant_base",
+          "state": "GRANTED",
+          "version": 1
+        },
+        "target_resource": {
+          "id": "demo_resource_id",
+          "kind": "PRIVATE_CHAT"
+        },
+        "eligibility": {
+          "allowed": true
+        },
+        "target_request": null
+      },
+      "prestate_patch": {
+        "eligibility.allowed": false
+      },
+      "expected": {
+        "error_code": "FORBIDDEN",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
+      }
+    },
+    {
+      "operation_id": "CR-06.access.request.v1",
+      "request": {
+        "request_id": "request_X-05",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "resource_id": "demo_resource_id",
+          "kind": "JOIN"
+        },
+        "idempotency_key": "idem_X-05",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-06.access.request.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-05.concurrent",
+      "prestate": {
+        "base_grant": {
+          "id": "grant_base",
+          "state": "GRANTED",
+          "version": 1
+        },
+        "target_resource": {
+          "id": "demo_resource_id",
+          "kind": "PRIVATE_CHAT"
+        },
+        "eligibility": {
+          "allowed": true
+        },
+        "target_request": null
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "target_request": {
+              "id": "request_X05",
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "RETURN_EXISTING_REQUEST",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Decline or target expiry preserves base grant. Local revoke immediately denies target UI while external removal remains reconciling"
+      }
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "request": {
+        "request_id": "request_X-06",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "request_id": "demo_request_id",
+          "decision": "APPROVE",
+          "reason": "demo_reason"
+        },
+        "idempotency_key": "idem_X-06",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-06.positive",
+      "prestate": {
+        "access_request": {
+          "id": "demo_request_id",
+          "state": "PENDING",
+          "version": 1
+        },
+        "actor_grant": {
+          "state": "ACTIVE",
+          "version": 1
+        },
+        "operation": null
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "access_request",
+            "key": "demo_request_id",
+            "set": {
+              "state": "APPROVED",
+              "version": 2
+            }
+          },
+          {
+            "table": "access_grant",
+            "key": "grant_X06",
+            "set": {
+              "state": "GRANTED",
+              "version": 1
+            }
+          },
+          {
+            "table": "operation",
+            "key": "operation_X06",
+            "set": {
+              "state": "QUEUED",
+              "version": 1
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "outbox_X06",
+            "set": {
+              "operation_id": "operation_X06"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back"
+      }
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "request": {
+        "request_id": "request_X-06",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "request_id": "demo_request_id",
+          "decision": "APPROVE",
+          "reason": "demo_reason"
+        },
+        "idempotency_key": "idem_X-06",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-06.negative",
+      "prestate": {
+        "access_request": {
+          "id": "demo_request_id",
+          "state": "PENDING",
+          "version": 1
+        },
+        "actor_grant": {
+          "state": "ACTIVE",
+          "version": 1
+        },
+        "operation": null
+      },
+      "prestate_patch": {
+        "actor_grant.state": "REVOKED"
+      },
+      "expected": {
+        "error_code": "FORBIDDEN",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back"
+      }
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "request": {
+        "request_id": "request_X-06",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "request_id": "demo_request_id",
+          "decision": "APPROVE",
+          "reason": "demo_reason"
+        },
+        "idempotency_key": "idem_X-06",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-06.concurrent",
+      "prestate": {
+        "access_request": {
+          "id": "demo_request_id",
+          "state": "PENDING",
+          "version": 1
+        },
+        "actor_grant": {
+          "state": "ACTIVE",
+          "version": 1
+        },
+        "operation": null
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "access_request.version": 2,
+            "access_request.state": "DECLINED"
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "VERSION_CONFLICT",
+        "second_write_set": [],
+        "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back"
+      }
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "request": {
+        "request_id": "request_X-07",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "submission_id": "demo_submission_id",
+          "answer": {
+            "choice_id": "demo_choice_id"
+          }
+        },
+        "idempotency_key": "idem_X-07",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-07.positive",
+      "prestate": {
+        "submission": {
+          "id": "demo_submission_id",
+          "version": 1,
+          "form_version": 2,
+          "choice_id": "old_choice"
+        },
+        "observed_touch": {
+          "invite_id": "invite_demo",
+          "first_seen": "2026-11-28T16:00:00Z"
+        },
+        "privacy_watermark": 1
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "onboarding_submission",
+            "key": "demo_submission_id",
+            "set": {
+              "version": 2,
+              "answer": {
+                "choice_id": "demo_choice_id"
+              },
+              "form_version": 2
+            }
+          },
+          {
+            "table": "privacy_watermark",
+            "key": "submission:demo_submission_id",
+            "set": {
+              "version": 2
+            }
+          },
+          {
+            "table": "read_projection",
+            "key": "answer_X07",
+            "set": {
+              "state": "INVALIDATED"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
+      }
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "request": {
+        "request_id": "request_X-07",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "submission_id": "demo_submission_id",
+          "answer": {
+            "choice_id": "demo_choice_id"
+          }
+        },
+        "idempotency_key": "idem_X-07",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-07.negative",
+      "prestate": {
+        "submission": {
+          "id": "demo_submission_id",
+          "version": 1,
+          "form_version": 2,
+          "choice_id": "old_choice"
+        },
+        "observed_touch": {
+          "invite_id": "invite_demo",
+          "first_seen": "2026-11-28T16:00:00Z"
+        },
+        "privacy_watermark": 1
+      },
+      "prestate_patch": {
+        "submission.version": 2
+      },
+      "expected": {
+        "error_code": "VERSION_CONFLICT",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
+      }
+    },
+    {
+      "operation_id": "CR-13.submission.correct.v1",
+      "request": {
+        "request_id": "request_X-07",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "submission_id": "demo_submission_id",
+          "answer": {
+            "choice_id": "demo_choice_id"
+          }
+        },
+        "idempotency_key": "idem_X-07",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-07.concurrent",
+      "prestate": {
+        "submission": {
+          "id": "demo_submission_id",
+          "version": 1,
+          "form_version": 2,
+          "choice_id": "old_choice"
+        },
+        "observed_touch": {
+          "invite_id": "invite_demo",
+          "first_seen": "2026-11-28T16:00:00Z"
+        },
+        "privacy_watermark": 1
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "privacy_watermark": 3,
+            "submission.state": "DELETED"
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "INVALID_STATE",
+        "second_write_set": [],
+        "recovery_and_ui": "Observed touch never overwritten by self-report; deletion suppresses projections/jobs; statistics use eligible submissions denominator and explicit unknown bucket"
+      }
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "request": {
+        "request_id": "request_X-08",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "handle": "demo_handle"
+        },
+        "idempotency_key": "idem_X-08",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-08.positive",
+      "prestate": {
+        "profile": {
+          "id": "profile_X08",
+          "state": "PRIVATE",
+          "owner_identity_id": "owner_demo",
+          "version": 1
+        },
+        "registry": {
+          "normalized_key": "demo_handle",
+          "reservation": null,
+          "generation": 1
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "handle_reservation",
+            "key": "demo_handle",
+            "set": {
+              "owner_identity_id": "owner_demo",
+              "state": "RESERVED",
+              "generation": 1,
+              "version": 1
+            }
+          },
+          {
+            "table": "profile",
+            "key": "profile_X08",
+            "set": {
+              "handle": "demo_handle",
+              "version": 2
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links"
+      }
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "request": {
+        "request_id": "request_X-08",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "handle": "demo_handle"
+        },
+        "idempotency_key": "idem_X-08",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-08.negative",
+      "prestate": {
+        "profile": {
+          "id": "profile_X08",
+          "state": "PRIVATE",
+          "owner_identity_id": "owner_demo",
+          "version": 1
+        },
+        "registry": {
+          "normalized_key": "demo_handle",
+          "reservation": null,
+          "generation": 1
+        }
+      },
+      "prestate_patch": {
+        "registry.reservation": {
+          "owner_identity_id": "owner_other",
+          "state": "RESERVED"
+        }
+      },
+      "expected": {
+        "error_code": "HANDLE_UNAVAILABLE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links"
+      }
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "request": {
+        "request_id": "request_X-08",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "handle": "demo_handle"
+        },
+        "idempotency_key": "idem_X-08",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-08.concurrent",
+      "prestate": {
+        "profile": {
+          "id": "profile_X08",
+          "state": "PRIVATE",
+          "owner_identity_id": "owner_demo",
+          "version": 1
+        },
+        "registry": {
+          "normalized_key": "demo_handle",
+          "reservation": null,
+          "generation": 1
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "registry.reservation": {
+              "owner_identity_id": "owner_other",
+              "state": "RESERVED"
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "HANDLE_UNAVAILABLE",
+        "second_write_set": [],
+        "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links"
+      }
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "request": {
+        "request_id": "request_X-09",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "event_id": "demo_event_id",
+          "causal_root_id": "demo_causal_root_id",
+          "mode": "EXECUTE"
+        },
+        "idempotency_key": "idem_X-09",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-09.positive",
+      "prestate": {
+        "rule": {
+          "id": "demo_rule_id",
+          "version": 1,
+          "state": "PUBLISHED"
+        },
+        "causal_root": {
+          "id": "demo_causal_root_id",
+          "intent_limit": 2,
+          "intents_reserved": 0,
+          "path": []
+        },
+        "evaluation": null
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "causal_root",
+            "key": "demo_causal_root_id",
+            "set": {
+              "intents_reserved": 1
+            }
+          },
+          {
+            "table": "rule_evaluation",
+            "key": "evaluation_X09",
+            "set": {
+              "state": "PLANNED",
+              "rule_version": 1
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "rule_intent_X09",
+            "set": {
+              "operation_id": "operation_rule_X09"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
+      }
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "request": {
+        "request_id": "request_X-09",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "event_id": "demo_event_id",
+          "causal_root_id": "demo_causal_root_id",
+          "mode": "EXECUTE"
+        },
+        "idempotency_key": "idem_X-09",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-09.negative",
+      "prestate": {
+        "rule": {
+          "id": "demo_rule_id",
+          "version": 1,
+          "state": "PUBLISHED"
+        },
+        "causal_root": {
+          "id": "demo_causal_root_id",
+          "intent_limit": 2,
+          "intents_reserved": 0,
+          "path": []
+        },
+        "evaluation": null
+      },
+      "prestate_patch": {
+        "causal_root.path": [
+          {
+            "rule_id": "demo_rule_id",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "error_code": "RULE_RECURSION_BLOCKED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
+      }
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "request": {
+        "request_id": "request_X-09",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "event_id": "demo_event_id",
+          "causal_root_id": "demo_causal_root_id",
+          "mode": "EXECUTE"
+        },
+        "idempotency_key": "idem_X-09",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-09.concurrent",
+      "prestate": {
+        "rule": {
+          "id": "demo_rule_id",
+          "version": 1,
+          "state": "PUBLISHED"
+        },
+        "causal_root": {
+          "id": "demo_causal_root_id",
+          "intent_limit": 2,
+          "intents_reserved": 0,
+          "path": []
+        },
+        "evaluation": null
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "causal_root.intents_reserved": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "BUDGET_EXCEEDED",
+        "second_write_set": [],
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
+      }
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "request": {
+        "request_id": "request_X-10",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "kind": "APPEAL",
+          "body": "Synthetic appeal",
+          "restriction_id": "restriction_demo"
+        },
+        "idempotency_key": "idem_X-10",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-10.positive",
+      "prestate": {
+        "restriction": {
+          "id": "restriction_demo",
+          "subject_id": "owner_demo",
+          "state": "IN_FORCE"
+        },
+        "ticket": null,
+        "op_jit": {
+          "state": "EXPIRED",
+          "case_id": "case_other"
+        },
+        "audit_sink": {
+          "available": true
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "ticket",
+            "key": "ticket_X10",
+            "set": {
+              "kind": "APPEAL",
+              "state": "OPEN",
+              "version": 1,
+              "restriction_id": "restriction_demo"
+            }
+          },
+          {
+            "table": "ticket_message",
+            "key": "message_X10",
+            "set": {
+              "ticket_id": "ticket_X10",
+              "body": "Synthetic appeal"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
+      }
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "request": {
+        "request_id": "request_X-10",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "kind": "APPEAL",
+          "body": "Synthetic appeal",
+          "restriction_id": "restriction_demo"
+        },
+        "idempotency_key": "idem_X-10",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-10.negative",
+      "prestate": {
+        "restriction": {
+          "id": "restriction_demo",
+          "subject_id": "owner_demo",
+          "state": "IN_FORCE"
+        },
+        "ticket": null,
+        "op_jit": {
+          "state": "EXPIRED",
+          "case_id": "case_other"
+        },
+        "audit_sink": {
+          "available": true
+        }
+      },
+      "prestate_patch": {
+        "restriction.subject_id": "other_subject"
+      },
+      "expected": {
+        "error_code": "NOT_FOUND",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
+      }
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "request": {
+        "request_id": "request_X-10",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "kind": "APPEAL",
+          "body": "Synthetic appeal",
+          "restriction_id": "restriction_demo"
+        },
+        "idempotency_key": "idem_X-10",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-10.concurrent",
+      "prestate": {
+        "restriction": {
+          "id": "restriction_demo",
+          "subject_id": "owner_demo",
+          "state": "IN_FORCE"
+        },
+        "ticket": null,
+        "op_jit": {
+          "state": "EXPIRED",
+          "case_id": "case_other"
+        },
+        "audit_sink": {
+          "available": true
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "ticket": {
+              "id": "ticket_X10",
+              "state": "OPEN",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "IDEMPOTENT_RESULT",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
+      }
+    },
+    {
+      "operation_id": "INTERNAL.restoreReconcile.v1",
+      "request": {
+        "procedure_id": "INTERNAL.restoreReconcile.v1",
+        "restore_id": "restore_demo",
+        "target_watermarks": {
+          "privacy": 7,
+          "grant": 9,
+          "binding": 4,
+          "rule": 5
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": null,
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-11.positive",
+      "prestate": {
+        "restore": {
+          "id": "restore_demo",
+          "state": "ISOLATED"
+        },
+        "snapshot": {
+          "privacy_watermark": 1,
+          "grant_epoch": 1,
+          "binding_epoch": 1,
+          "rule_epoch": 1
+        },
+        "authoritative_ledger": {
+          "available": true,
+          "privacy_watermark": 7,
+          "grant_epoch": 9,
+          "binding_epoch": 4,
+          "rule_epoch": 5
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "restore_checkpoint",
+            "key": "restore_demo",
+            "set": {
+              "privacy_watermark": 7,
+              "grant_epoch": 9,
+              "binding_epoch": 4,
+              "rule_epoch": 5,
+              "state": "RECONCILED"
+            }
+          },
+          {
+            "table": "read_projection",
+            "key": "deleted_profile",
+            "set": {
+              "state": "SUPPRESSED"
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "stale_job",
+            "set": {
+              "state": "CANCELLED"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
+      }
+    },
+    {
+      "operation_id": "INTERNAL.restoreReconcile.v1",
+      "request": {
+        "procedure_id": "INTERNAL.restoreReconcile.v1",
+        "restore_id": "restore_demo",
+        "target_watermarks": {
+          "privacy": 7,
+          "grant": 9,
+          "binding": 4,
+          "rule": 5
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": null,
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-11.negative",
+      "prestate": {
+        "restore": {
+          "id": "restore_demo",
+          "state": "ISOLATED"
+        },
+        "snapshot": {
+          "privacy_watermark": 1,
+          "grant_epoch": 1,
+          "binding_epoch": 1,
+          "rule_epoch": 1
+        },
+        "authoritative_ledger": {
+          "available": true,
+          "privacy_watermark": 7,
+          "grant_epoch": 9,
+          "binding_epoch": 4,
+          "rule_epoch": 5
+        }
+      },
+      "prestate_patch": {
+        "authoritative_ledger.available": false
+      },
+      "expected": {
+        "error_code": "TEMPORARILY_UNAVAILABLE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
+      }
+    },
+    {
+      "operation_id": "INTERNAL.restoreReconcile.v1",
+      "request": {
+        "procedure_id": "INTERNAL.restoreReconcile.v1",
+        "restore_id": "restore_demo",
+        "target_watermarks": {
+          "privacy": 7,
+          "grant": 9,
+          "binding": 4,
+          "rule": 5
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": null,
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-11.concurrent",
+      "prestate": {
+        "restore": {
+          "id": "restore_demo",
+          "state": "ISOLATED"
+        },
+        "snapshot": {
+          "privacy_watermark": 1,
+          "grant_epoch": 1,
+          "binding_epoch": 1,
+          "rule_epoch": 1
+        },
+        "authoritative_ledger": {
+          "available": true,
+          "privacy_watermark": 7,
+          "grant_epoch": 9,
+          "binding_epoch": 4,
+          "rule_epoch": 5
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "authoritative_ledger.privacy_watermark": 8
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "REPEAT_RECONCILIATION_BARRIER",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
+      }
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.positive",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "expected": {
+        "local_outcome": "READ_CURRENT",
+        "transaction_write_set": [],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      }
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.negative",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "prestate_patch": {
+        "session.state": "REVOKED"
+      },
+      "expected": {
+        "error_code": "UNAUTHENTICATED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      }
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.concurrent",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "entitlement.version": 4,
+            "entitlement.rule_limit": 3
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "READ_CURRENT_PROJECTION",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      }
+    }
+  ],
+  "result_authority": "Explicit expected states/write sets in these vectors, not generic catalog result state placeholders",
+  "open_findings": [
+    "Catalog result states require normative transition review; schema-valid state strings do not establish correct semantic transition",
+    "S4 norms/rules delivery pending; assumptions explicit"
+  ]
+}

@@ -104,5 +104,198 @@
       "correlationId": "corr_X-11"
     },
     "status": "SUPERSEDED_FIXTURE_SURFACE_ONLY"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "INTERNAL.restoreReconcile.v1",
+      "request": {
+        "procedure_id": "INTERNAL.restoreReconcile.v1",
+        "restore_id": "restore_demo",
+        "target_watermarks": {
+          "privacy": 7,
+          "grant": 9,
+          "binding": 4,
+          "rule": 5
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": null,
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-11.positive",
+      "prestate": {
+        "restore": {
+          "id": "restore_demo",
+          "state": "ISOLATED"
+        },
+        "snapshot": {
+          "privacy_watermark": 1,
+          "grant_epoch": 1,
+          "binding_epoch": 1,
+          "rule_epoch": 1
+        },
+        "authoritative_ledger": {
+          "available": true,
+          "privacy_watermark": 7,
+          "grant_epoch": 9,
+          "binding_epoch": 4,
+          "rule_epoch": 5
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "restore_checkpoint",
+            "key": "restore_demo",
+            "set": {
+              "privacy_watermark": 7,
+              "grant_epoch": 9,
+              "binding_epoch": 4,
+              "rule_epoch": 5,
+              "state": "RECONCILED"
+            }
+          },
+          {
+            "table": "read_projection",
+            "key": "deleted_profile",
+            "set": {
+              "state": "SUPPRESSED"
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "stale_job",
+            "set": {
+              "state": "CANCELLED"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
+      }
+    },
+    {
+      "operation_id": "INTERNAL.restoreReconcile.v1",
+      "request": {
+        "procedure_id": "INTERNAL.restoreReconcile.v1",
+        "restore_id": "restore_demo",
+        "target_watermarks": {
+          "privacy": 7,
+          "grant": 9,
+          "binding": 4,
+          "rule": 5
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": null,
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-11.negative",
+      "prestate": {
+        "restore": {
+          "id": "restore_demo",
+          "state": "ISOLATED"
+        },
+        "snapshot": {
+          "privacy_watermark": 1,
+          "grant_epoch": 1,
+          "binding_epoch": 1,
+          "rule_epoch": 1
+        },
+        "authoritative_ledger": {
+          "available": true,
+          "privacy_watermark": 7,
+          "grant_epoch": 9,
+          "binding_epoch": 4,
+          "rule_epoch": 5
+        }
+      },
+      "prestate_patch": {
+        "authoritative_ledger.available": false
+      },
+      "expected": {
+        "error_code": "TEMPORARILY_UNAVAILABLE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
+      }
+    },
+    {
+      "operation_id": "INTERNAL.restoreReconcile.v1",
+      "request": {
+        "procedure_id": "INTERNAL.restoreReconcile.v1",
+        "restore_id": "restore_demo",
+        "target_watermarks": {
+          "privacy": 7,
+          "grant": 9,
+          "binding": 4,
+          "rule": 5
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": null,
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-11.concurrent",
+      "prestate": {
+        "restore": {
+          "id": "restore_demo",
+          "state": "ISOLATED"
+        },
+        "snapshot": {
+          "privacy_watermark": 1,
+          "grant_epoch": 1,
+          "binding_epoch": 1,
+          "rule_epoch": 1
+        },
+        "authoritative_ledger": {
+          "available": true,
+          "privacy_watermark": 7,
+          "grant_epoch": 9,
+          "binding_epoch": 4,
+          "rule_epoch": 5
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "authoritative_ledger.privacy_watermark": 8
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "REPEAT_RECONCILIATION_BARRIER",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Do not open readers/workers before latest authoritative watermarks applied; tombstones never relink deleted identity; ambiguous earlier effects preserve UNKNOWN"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

@@ -122,5 +122,182 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "request": {
+        "request_id": "request_X-08",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "handle": "demo_handle"
+        },
+        "idempotency_key": "idem_X-08",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-08.positive",
+      "prestate": {
+        "profile": {
+          "id": "profile_X08",
+          "state": "PRIVATE",
+          "owner_identity_id": "owner_demo",
+          "version": 1
+        },
+        "registry": {
+          "normalized_key": "demo_handle",
+          "reservation": null,
+          "generation": 1
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "handle_reservation",
+            "key": "demo_handle",
+            "set": {
+              "owner_identity_id": "owner_demo",
+              "state": "RESERVED",
+              "generation": 1,
+              "version": 1
+            }
+          },
+          {
+            "table": "profile",
+            "key": "profile_X08",
+            "set": {
+              "handle": "demo_handle",
+              "version": 2
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links"
+      }
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "request": {
+        "request_id": "request_X-08",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "handle": "demo_handle"
+        },
+        "idempotency_key": "idem_X-08",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-08.negative",
+      "prestate": {
+        "profile": {
+          "id": "profile_X08",
+          "state": "PRIVATE",
+          "owner_identity_id": "owner_demo",
+          "version": 1
+        },
+        "registry": {
+          "normalized_key": "demo_handle",
+          "reservation": null,
+          "generation": 1
+        }
+      },
+      "prestate_patch": {
+        "registry.reservation": {
+          "owner_identity_id": "owner_other",
+          "state": "RESERVED"
+        }
+      },
+      "expected": {
+        "error_code": "HANDLE_UNAVAILABLE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links"
+      }
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "request": {
+        "request_id": "request_X-08",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "handle": "demo_handle"
+        },
+        "idempotency_key": "idem_X-08",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-08.concurrent",
+      "prestate": {
+        "profile": {
+          "id": "profile_X08",
+          "state": "PRIVATE",
+          "owner_identity_id": "owner_demo",
+          "version": 1
+        },
+        "registry": {
+          "normalized_key": "demo_handle",
+          "reservation": null,
+          "generation": 1
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "registry.reservation": {
+              "owner_identity_id": "owner_other",
+              "state": "RESERVED"
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "HANDLE_UNAVAILABLE",
+        "second_write_set": [],
+        "recovery_and_ui": "Unique key admits one owner; unpublish preserves reservation; release starts cooldown/review; delete watermark blocks replay and reissue uses new generation without old identity links"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

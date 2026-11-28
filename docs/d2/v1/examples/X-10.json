@@ -133,5 +133,195 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "request": {
+        "request_id": "request_X-10",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "kind": "APPEAL",
+          "body": "Synthetic appeal",
+          "restriction_id": "restriction_demo"
+        },
+        "idempotency_key": "idem_X-10",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-10.positive",
+      "prestate": {
+        "restriction": {
+          "id": "restriction_demo",
+          "subject_id": "owner_demo",
+          "state": "IN_FORCE"
+        },
+        "ticket": null,
+        "op_jit": {
+          "state": "EXPIRED",
+          "case_id": "case_other"
+        },
+        "audit_sink": {
+          "available": true
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "ticket",
+            "key": "ticket_X10",
+            "set": {
+              "kind": "APPEAL",
+              "state": "OPEN",
+              "version": 1,
+              "restriction_id": "restriction_demo"
+            }
+          },
+          {
+            "table": "ticket_message",
+            "key": "message_X10",
+            "set": {
+              "ticket_id": "ticket_X10",
+              "body": "Synthetic appeal"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
+      }
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "request": {
+        "request_id": "request_X-10",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "kind": "APPEAL",
+          "body": "Synthetic appeal",
+          "restriction_id": "restriction_demo"
+        },
+        "idempotency_key": "idem_X-10",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-10.negative",
+      "prestate": {
+        "restriction": {
+          "id": "restriction_demo",
+          "subject_id": "owner_demo",
+          "state": "IN_FORCE"
+        },
+        "ticket": null,
+        "op_jit": {
+          "state": "EXPIRED",
+          "case_id": "case_other"
+        },
+        "audit_sink": {
+          "available": true
+        }
+      },
+      "prestate_patch": {
+        "restriction.subject_id": "other_subject"
+      },
+      "expected": {
+        "error_code": "NOT_FOUND",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
+      }
+    },
+    {
+      "operation_id": "CR-11.ticket.create.v1",
+      "request": {
+        "request_id": "request_X-10",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id",
+          "kind": "APPEAL",
+          "body": "Synthetic appeal",
+          "restriction_id": "restriction_demo"
+        },
+        "idempotency_key": "idem_X-10",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-10.concurrent",
+      "prestate": {
+        "restriction": {
+          "id": "restriction_demo",
+          "subject_id": "owner_demo",
+          "state": "IN_FORCE"
+        },
+        "ticket": null,
+        "op_jit": {
+          "state": "EXPIRED",
+          "case_id": "case_other"
+        },
+        "audit_sink": {
+          "available": true
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "ticket": {
+              "id": "ticket_X10",
+              "state": "OPEN",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "IDEMPOTENT_RESULT",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Assigned reviewer sees scoped minimal evidence. OP diagnostic read separately denies JIT_REQUIRED or temporary failure on unavailable audit; closing case revokes JIT; appeal does not remove sanction"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

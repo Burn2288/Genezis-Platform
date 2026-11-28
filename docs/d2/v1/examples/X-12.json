@@ -129,5 +129,170 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.positive",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "expected": {
+        "local_outcome": "READ_CURRENT",
+        "transaction_write_set": [],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "none in this local step",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      }
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.negative",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "prestate_patch": {
+        "session.state": "REVOKED"
+      },
+      "expected": {
+        "error_code": "UNAUTHENTICATED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      }
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "request": {
+        "request_id": "request_X-12",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        }
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-12.concurrent",
+      "prestate": {
+        "entitlement": {
+          "version": 3,
+          "plan": "FREE",
+          "rule_limit": 1,
+          "active_rule_count": 2
+        },
+        "preferences": {
+          "locale": "en",
+          "presentation": "ADVANCED",
+          "version": 1
+        },
+        "data": {
+          "complex_rule_version": 5
+        },
+        "session": {
+          "state": "ACTIVE"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "entitlement.version": 4,
+            "entitlement.rule_limit": 3
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "READ_CURRENT_PROJECTION",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Read latest entitlements, retain saved data. New excess action denied ENTITLEMENT_LIMIT separately; locale labels do not change rights, SIMPLE shows complex rule summary unchanged"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

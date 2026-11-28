@@ -140,5 +140,200 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "request": {
+        "request_id": "request_X-09",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "event_id": "demo_event_id",
+          "causal_root_id": "demo_causal_root_id",
+          "mode": "EXECUTE"
+        },
+        "idempotency_key": "idem_X-09",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-09.positive",
+      "prestate": {
+        "rule": {
+          "id": "demo_rule_id",
+          "version": 1,
+          "state": "PUBLISHED"
+        },
+        "causal_root": {
+          "id": "demo_causal_root_id",
+          "intent_limit": 2,
+          "intents_reserved": 0,
+          "path": []
+        },
+        "evaluation": null
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "causal_root",
+            "key": "demo_causal_root_id",
+            "set": {
+              "intents_reserved": 1
+            }
+          },
+          {
+            "table": "rule_evaluation",
+            "key": "evaluation_X09",
+            "set": {
+              "state": "PLANNED",
+              "rule_version": 1
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "rule_intent_X09",
+            "set": {
+              "operation_id": "operation_rule_X09"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
+      }
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "request": {
+        "request_id": "request_X-09",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "event_id": "demo_event_id",
+          "causal_root_id": "demo_causal_root_id",
+          "mode": "EXECUTE"
+        },
+        "idempotency_key": "idem_X-09",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-09.negative",
+      "prestate": {
+        "rule": {
+          "id": "demo_rule_id",
+          "version": 1,
+          "state": "PUBLISHED"
+        },
+        "causal_root": {
+          "id": "demo_causal_root_id",
+          "intent_limit": 2,
+          "intents_reserved": 0,
+          "path": []
+        },
+        "evaluation": null
+      },
+      "prestate_patch": {
+        "causal_root.path": [
+          {
+            "rule_id": "demo_rule_id",
+            "version": 1
+          }
+        ]
+      },
+      "expected": {
+        "error_code": "RULE_RECURSION_BLOCKED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
+      }
+    },
+    {
+      "operation_id": "CR-18.rule.evaluate.v1",
+      "request": {
+        "request_id": "request_X-09",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "rule_id": "demo_rule_id",
+          "rule_version": 1,
+          "event_id": "demo_event_id",
+          "causal_root_id": "demo_causal_root_id",
+          "mode": "EXECUTE"
+        },
+        "idempotency_key": "idem_X-09",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-09.concurrent",
+      "prestate": {
+        "rule": {
+          "id": "demo_rule_id",
+          "version": 1,
+          "state": "PUBLISHED"
+        },
+        "causal_root": {
+          "id": "demo_causal_root_id",
+          "intent_limit": 2,
+          "intents_reserved": 0,
+          "path": []
+        },
+        "evaluation": null
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "causal_root.intents_reserved": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "BUDGET_EXCEEDED",
+        "second_write_set": [],
+        "recovery_and_ui": "STOPPED discards current plan; atomic reservation protects parallel branches; kill switch blocks unsent plans; own Telegram update inherits root or stops on ambiguous provenance"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

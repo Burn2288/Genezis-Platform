@@ -129,5 +129,184 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "request": {
+        "request_id": "request_X-01",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "bot_id": "demo_bot_id",
+          "secret_receipt_id": "demo_secret_receipt_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-01",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-01.positive",
+      "prestate": {
+        "bot_binding": {
+          "id": "binding_X01",
+          "state": "STAGED",
+          "version": 1,
+          "credential_epoch": 1
+        },
+        "ownership_evidence": {
+          "id": "evidence_X01",
+          "actor_id": "owner_demo",
+          "resource_id": "demo_resource_id",
+          "verified": true
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "bot_binding",
+            "key": "binding_X01",
+            "set": {
+              "version": 2,
+              "state": "STAGED",
+              "secret_receipt_id": "demo_secret_receipt_id"
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "verify_X01",
+            "set": {
+              "effect": "VERIFY_RIGHTS",
+              "binding_epoch": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
+      }
+    },
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "request": {
+        "request_id": "request_X-01",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "bot_id": "demo_bot_id",
+          "secret_receipt_id": "demo_secret_receipt_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-01",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-01.negative",
+      "prestate": {
+        "bot_binding": {
+          "id": "binding_X01",
+          "state": "STAGED",
+          "version": 1,
+          "credential_epoch": 1
+        },
+        "ownership_evidence": {
+          "id": "evidence_X01",
+          "actor_id": "owner_demo",
+          "resource_id": "demo_resource_id",
+          "verified": true
+        }
+      },
+      "prestate_patch": {
+        "ownership_evidence.verified": false
+      },
+      "expected": {
+        "error_code": "FORBIDDEN",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
+      }
+    },
+    {
+      "operation_id": "CR-01.binding.stage.v1",
+      "request": {
+        "request_id": "request_X-01",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "bot_id": "demo_bot_id",
+          "secret_receipt_id": "demo_secret_receipt_id",
+          "resource_id": "demo_resource_id"
+        },
+        "idempotency_key": "idem_X-01",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-01.concurrent",
+      "prestate": {
+        "bot_binding": {
+          "id": "binding_X01",
+          "state": "STAGED",
+          "version": 1,
+          "credential_epoch": 1
+        },
+        "ownership_evidence": {
+          "id": "evidence_X01",
+          "actor_id": "owner_demo",
+          "resource_id": "demo_resource_id",
+          "verified": true
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "bot_binding.version": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "VERSION_CONFLICT",
+        "second_write_set": [],
+        "recovery_and_ui": "Binding remains staged until independently verified rights; loss of rights closes effects, recovery rechecks epoch and ownership"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

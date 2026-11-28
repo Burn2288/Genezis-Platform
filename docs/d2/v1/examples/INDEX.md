@@ -24,3 +24,5 @@ S5-03 initial candidate remains subject to cross-review against Stream 3 canonic
 W3 canonical alignment uses Stream 3 f771fb40b98c79b986659e4ef2fff26c29bc6081. [All 94 operation conformance fixtures](CANONICAL_CONFORMANCE.json) use pinned canonical schema refs. [Exact remaining gaps](../evidence/stream-5/EXAMPLE_GAPS.csv). Eleven primary X DTOs are canonical; X-11 remains internal restore. Preliminary candidate schemas are retained as labelled history.
 
 Final canonical revision 4e43eeeabc664fecfcaf3f8424825004a45682a7 supersedes earlier S3 conformance counts. All 113 operations indexed in CANONICAL_CONFORMANCE.json. Field vectors cover 343 original fields with mapped action-intent names and exact current constraints. Remaining unresolved rules schema and semantic gaps are explicit in evidence.
+
+Continuation semanticVectors in each X JSON use checkpoint base9e73ab718a0baf8576f64db90a4c05e3d8ce2a57. Each includes positive, negative and concurrent prestate/request/write-set/outcome/recovery/UI. [Verification](../evidence/stream-5/CONTINUATION_SEMANTIC_VALIDATION.md).

@@ -129,5 +129,193 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "request": {
+        "request_id": "request_X-06",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "request_id": "demo_request_id",
+          "decision": "APPROVE",
+          "reason": "demo_reason"
+        },
+        "idempotency_key": "idem_X-06",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-06.positive",
+      "prestate": {
+        "access_request": {
+          "id": "demo_request_id",
+          "state": "PENDING",
+          "version": 1
+        },
+        "actor_grant": {
+          "state": "ACTIVE",
+          "version": 1
+        },
+        "operation": null
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "access_request",
+            "key": "demo_request_id",
+            "set": {
+              "state": "APPROVED",
+              "version": 2
+            }
+          },
+          {
+            "table": "access_grant",
+            "key": "grant_X06",
+            "set": {
+              "state": "GRANTED",
+              "version": 1
+            }
+          },
+          {
+            "table": "operation",
+            "key": "operation_X06",
+            "set": {
+              "state": "QUEUED",
+              "version": 1
+            }
+          },
+          {
+            "table": "outbox",
+            "key": "outbox_X06",
+            "set": {
+              "operation_id": "operation_X06"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back"
+      }
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "request": {
+        "request_id": "request_X-06",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "request_id": "demo_request_id",
+          "decision": "APPROVE",
+          "reason": "demo_reason"
+        },
+        "idempotency_key": "idem_X-06",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-06.negative",
+      "prestate": {
+        "access_request": {
+          "id": "demo_request_id",
+          "state": "PENDING",
+          "version": 1
+        },
+        "actor_grant": {
+          "state": "ACTIVE",
+          "version": 1
+        },
+        "operation": null
+      },
+      "prestate_patch": {
+        "actor_grant.state": "REVOKED"
+      },
+      "expected": {
+        "error_code": "FORBIDDEN",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back"
+      }
+    },
+    {
+      "operation_id": "CR-07.request.decide.v1",
+      "request": {
+        "request_id": "request_X-06",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "request_id": "demo_request_id",
+          "decision": "APPROVE",
+          "reason": "demo_reason"
+        },
+        "idempotency_key": "idem_X-06",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-07.request.decide.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-06.concurrent",
+      "prestate": {
+        "access_request": {
+          "id": "demo_request_id",
+          "state": "PENDING",
+          "version": 1
+        },
+        "actor_grant": {
+          "state": "ACTIVE",
+          "version": 1
+        },
+        "operation": null
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "access_request.version": 2,
+            "access_request.state": "DECLINED"
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "VERSION_CONFLICT",
+        "second_write_set": [],
+        "recovery_and_ui": "Same key/payload returns result only after visibility check; changed payload IDEMPOTENCY_CONFLICT; pre-send revoke cancels, possible prior send UNKNOWN until read-back"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

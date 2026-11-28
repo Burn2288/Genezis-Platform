@@ -126,5 +126,183 @@
     "expected_error": "FORBIDDEN",
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
-  }
+  },
+  "semanticVectors": [
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.positive",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "onboarding_submission",
+            "key": "submission_X03",
+            "set": {
+              "state": "IN_PROGRESS",
+              "form_version": 2,
+              "rules_version": 3,
+              "version": 1
+            }
+          },
+          {
+            "table": "community_membership",
+            "key": "membership_X03",
+            "set": {
+              "state": "PENDING",
+              "version": 1
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      }
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.negative",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "prestate_patch": {
+        "community.form_version": 0
+      },
+      "expected": {
+        "error_code": "INVALID_STATE",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      }
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "request": {
+        "request_id": "request_X-03",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "community_id": "demo_community_id"
+        },
+        "idempotency_key": "idem_X-03",
+        "expected_version": 1
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-03.concurrent",
+      "prestate": {
+        "community": {
+          "id": "demo_community_id",
+          "form_version": 2,
+          "rules_version": 3
+        },
+        "submission": null,
+        "membership": {
+          "state": "PENDING"
+        },
+        "observation": {
+          "state": "UNKNOWN"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "submission": {
+              "id": "submission_X03",
+              "state": "IN_PROGRESS",
+              "version": 1
+            }
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "IDEMPOTENT_RESUME",
+        "second_write_set": "same original scoped record or latest read projection, no duplicate effect",
+        "recovery_and_ui": "Home shows form and pending admission. Submit/decision create their own transactions; only actual Telegram observation confirms membership"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }

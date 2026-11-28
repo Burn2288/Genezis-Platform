@@ -129,5 +129,199 @@
     "expected_effect_count": 0,
     "runtime_status": "NOT_RUN"
   },
-  "phase": "invite Admin; acceptance/approval/owner transfer are additional steps, not this invite response"
+  "phase": "invite Admin; acceptance/approval/owner transfer are additional steps, not this invite response",
+  "semanticVectors": [
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "request": {
+        "request_id": "request_X-02",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "recipient_selector": "demo_recipient_selector",
+          "approval_id": "demo_approval_id",
+          "proof_id": "demo_proof_id"
+        },
+        "expected_version": 1,
+        "idempotency_key": "idem_X-02"
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-02.positive",
+      "prestate": {
+        "tenant": {
+          "id": "demo_tenant_id",
+          "version": 1,
+          "owner_id": "owner_demo"
+        },
+        "proof": {
+          "id": "demo_proof_id",
+          "actor": "owner_demo",
+          "intent": "transfer_X02",
+          "state": "ACTIVE"
+        },
+        "approval": {
+          "id": "demo_approval_id",
+          "approver_id": "approver_other",
+          "intent": "transfer_X02",
+          "state": "APPROVED"
+        }
+      },
+      "expected": {
+        "local_outcome": "COMMIT",
+        "transaction_write_set": [
+          {
+            "table": "owner_transfer",
+            "key": "transfer_X02",
+            "set": {
+              "state": "PENDING_ACCEPTANCE",
+              "source_owner_id": "owner_demo",
+              "target_selector": "demo_recipient_selector",
+              "version": 1
+            }
+          },
+          {
+            "table": "step_up_proof",
+            "key": "demo_proof_id",
+            "set": {
+              "intent_id": "transfer_X02"
+            }
+          }
+        ],
+        "atomic_includes": [
+          "redacted audit record",
+          "idempotency digest/result for mutation"
+        ],
+        "external_effect": "separate Operation after commit; never in local transaction",
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
+      }
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "request": {
+        "request_id": "request_X-02",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "recipient_selector": "demo_recipient_selector",
+          "approval_id": "demo_approval_id",
+          "proof_id": "demo_proof_id"
+        },
+        "expected_version": 1,
+        "idempotency_key": "idem_X-02"
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-02.negative",
+      "prestate": {
+        "tenant": {
+          "id": "demo_tenant_id",
+          "version": 1,
+          "owner_id": "owner_demo"
+        },
+        "proof": {
+          "id": "demo_proof_id",
+          "actor": "owner_demo",
+          "intent": "transfer_X02",
+          "state": "ACTIVE"
+        },
+        "approval": {
+          "id": "demo_approval_id",
+          "approver_id": "approver_other",
+          "intent": "transfer_X02",
+          "state": "APPROVED"
+        }
+      },
+      "prestate_patch": {
+        "approval.approver_id": "owner_demo"
+      },
+      "expected": {
+        "error_code": "APPROVAL_REQUIRED",
+        "transaction_write_set": [],
+        "effect_count": 0,
+        "audit": "redacted denial if audit available; no raw proof/answers",
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
+      }
+    },
+    {
+      "operation_id": "CR-12.owner.transfer.v1",
+      "request": {
+        "request_id": "request_X-02",
+        "scope": {
+          "tenant_id": "demo_tenant_id"
+        },
+        "input": {
+          "recipient_selector": "demo_recipient_selector",
+          "approval_id": "demo_approval_id",
+          "proof_id": "demo_proof_id"
+        },
+        "expected_version": 1,
+        "idempotency_key": "idem_X-02"
+      },
+      "trusted_actor": {
+        "subject_id": "owner_demo",
+        "tenant_id": "demo_tenant_id",
+        "session_epoch": 1,
+        "resource_id": "demo_resource_id"
+      },
+      "requestSchema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "runtime_status": "NOT_RUN",
+      "state_assumption_status": "SPECIFICATION_CANDIDATE_PENDING_S4_PROTOCOL_REVIEW",
+      "vector_id": "X-02.concurrent",
+      "prestate": {
+        "tenant": {
+          "id": "demo_tenant_id",
+          "version": 1,
+          "owner_id": "owner_demo"
+        },
+        "proof": {
+          "id": "demo_proof_id",
+          "actor": "owner_demo",
+          "intent": "transfer_X02",
+          "state": "ACTIVE"
+        },
+        "approval": {
+          "id": "demo_approval_id",
+          "approver_id": "approver_other",
+          "intent": "transfer_X02",
+          "state": "APPROVED"
+        }
+      },
+      "interleaving": [
+        {
+          "barrier": "after_read_before_commit_or_read_projection",
+          "concurrent_commit_patch": {
+            "tenant.version": 2
+          }
+        },
+        {
+          "resume": "re-read authority/CAS or current projection"
+        }
+      ],
+      "expected": {
+        "outcome": "VERSION_CONFLICT",
+        "second_write_set": [],
+        "recovery_and_ui": "Keep current owner until recipient authenticated acceptance; revoked proof requires fresh proof and approval for current intent"
+      }
+    }
+  ],
+  "continuationBaseCommit": "9e73ab718a0baf8576f64db90a4c05e3d8ce2a57",
+  "continuationCheckpointCommit": "076f5ce",
+  "semanticRuntimeStatus": "NOT_RUN"
 }
