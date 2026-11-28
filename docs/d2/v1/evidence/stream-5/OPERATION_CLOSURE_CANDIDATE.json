@@ -5,7 +5,7 @@
     {
       "initial_operation_id": "CR-03.setInterests.v1",
       "proposed_operation_id": "CR-03.interests.update.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "S2-05/SRC-05.INTERESTS",
       "owner": "MOD-04",
       "capability": "interests.self",
@@ -175,12 +175,206 @@
         "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
         "same key/different semantic input => VERSION_CONFLICT; zero extra events"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-03.interests.update.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-03.interests.update.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-03.interests.update.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-03.interests.update.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "interest_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 100,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "community_id",
+                "interest_ids"
+              ],
+              "additionalProperties": false
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "idempotency_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input",
+            "expected_version",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "interest_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "community_id",
+                "interest_ids",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-03.getInterests.v1",
       "proposed_operation_id": "CR-03.interests.read.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "S2-05/SRC-05.INTERESTS",
       "owner": "MOD-04",
       "capability": "interests.self",
@@ -328,12 +522,184 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-03.interests.read.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-03.interests.read.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-03.interests.read.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-03.interests.read.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "community_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "interest_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "community_id",
+                "interest_ids",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-04.listFormVersions.v1",
       "proposed_operation_id": "CR-04.form.versions.list.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "F-04/F-18",
       "owner": "MOD-04",
       "capability": "form.configure",
@@ -529,12 +895,231 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-04.form.versions.list.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-04.form.versions.list.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-04.form.versions.list.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-04.form.versions.list.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "form_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "after_version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Absent starts from first version; present is exclusive lower bound. Positive versions only."
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "form_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "form_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "DRAFT",
+                          "PUBLISHED",
+                          "RETIRED"
+                        ]
+                      },
+                      "published_at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "Z$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "state",
+                      "published_at"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 100
+                },
+                "next_after_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "form_id",
+                "versions",
+                "next_after_version"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-08.getAccessGrant.v1",
       "proposed_operation_id": "CR-08.grant.read.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "U-09/F-17",
       "owner": "MOD-04",
       "capability": "grant.read",
@@ -709,12 +1294,210 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-08.grant.read.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-08.grant.read.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-08.grant.read.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-08.grant.read.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "grant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "grant_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "grant_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "GRANTED",
+                    "REVOKED",
+                    "EXPIRED"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "observation_state": {
+                  "type": "string",
+                  "enum": [
+                    "PRESENT",
+                    "ABSENT",
+                    "UNKNOWN"
+                  ]
+                },
+                "observed_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "grant_id",
+                "resource_id",
+                "state",
+                "version",
+                "observation_state",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-08.listAccessGrants.v1",
       "proposed_operation_id": "CR-08.grant.list.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "U-09/F-17",
       "owner": "MOD-04",
       "capability": "grant.read",
@@ -883,12 +1666,188 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-08.grant.list.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-08.grant.list.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-08.grant.list.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-08.grant.list.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "page": {
+                  "$ref": "common.schema.json#/$defs/Page"
+                }
+              },
+              "required": [
+                "resource_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "grant_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 100
+                },
+                "next_cursor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "grant_ids",
+                "next_cursor"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-10.listOperations.v1",
       "proposed_operation_id": "CR-10.operation.list.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "O-05.DIAGNOSTICS",
       "owner": "MOD-07",
       "capability": "operation.read",
@@ -1057,12 +2016,188 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-10.operation.list.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-10.operation.list.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-10.operation.list.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-10.operation.list.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "page": {
+                  "$ref": "common.schema.json#/$defs/Page"
+                }
+              },
+              "required": [
+                "resource_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "operation_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 100
+                },
+                "next_cursor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "operation_ids",
+                "next_cursor"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-11.reviewAppeal.v1",
       "proposed_operation_id": "CR-11.appeal.review.v1",
-      "status": "SUPERSEDED_BY_CANONICAL_9720AE5",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "O-05.TICKETS/F-12",
       "owner": "MOD-04",
       "capability": "appeal.review",
@@ -1241,18 +2376,211 @@
         "same key/different semantic input => VERSION_CONFLICT; zero extra events"
       ],
       "runtime_status": "NOT_RUN",
-      "canonical_operation_id": "CR-11.ticket.resolve.v1",
+      "canonical_operation_id": "CR-11.appeal.review.v1",
       "canonical_schema_refs": {
-        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
-        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
-        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error"
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-11.appeal.review.v1.schema.json#/$defs/error"
       },
-      "schema_difference": "Use canonical outcome ANSWERED/UPHELD/MODIFY/REVOKE and participant_reason; optional restriction ID/version/moderation_intent become required for MODIFY/REVOKE. Canonical result requires RESOLVED and nullable operation_id; old standalone decision schema retained only as superseded proposal."
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "ticket_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "UPHOLD",
+                    "CHANGE",
+                    "LIFT"
+                  ]
+                },
+                "reason_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "ticket_id",
+                "decision",
+                "reason_code"
+              ],
+              "additionalProperties": false
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "idempotency_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input",
+            "expected_version",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "ticket_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "UPHOLD",
+                    "CHANGE",
+                    "LIFT"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sanction_change_required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "ticket_id",
+                "decision",
+                "version",
+                "sanction_change_required"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-11.resolveTicket.v1",
       "proposed_operation_id": "CR-11.ticket.resolve.v1",
-      "status": "SUPERSEDED_BY_CANONICAL_9720AE5",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "O-05.TICKETS",
       "owner": "MOD-04",
       "capability": "ticket.resolve",
@@ -1418,16 +2746,247 @@
       "runtime_status": "NOT_RUN",
       "canonical_operation_id": "CR-11.ticket.resolve.v1",
       "canonical_schema_refs": {
-        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
-        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
-        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/9720ae525083b09fd1fd00689d11ae1c5ed2f861/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error"
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-11.ticket.resolve.v1.schema.json#/$defs/error"
       },
-      "schema_difference": "Use canonical outcome ANSWERED/UPHELD/MODIFY/REVOKE and participant_reason; optional restriction ID/version/moderation_intent become required for MODIFY/REVOKE. Canonical result requires RESOLVED and nullable operation_id; old standalone decision schema retained only as superseded proposal."
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "ticket_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "participant_reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "ANSWERED",
+                    "UPHELD",
+                    "MODIFY",
+                    "REVOKE"
+                  ]
+                },
+                "restriction_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "restriction_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "moderation_intent_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "ticket_id",
+                "participant_reason",
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "outcome": {
+                        "enum": [
+                          "MODIFY",
+                          "REVOKE"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "restriction_id",
+                      "restriction_version",
+                      "moderation_intent_id"
+                    ]
+                  }
+                }
+              ]
+            },
+            "idempotency_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input",
+            "idempotency_key",
+            "expected_version"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "ticket_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "RESOLVED"
+                  ]
+                },
+                "operation_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "ticket_id",
+                "version",
+                "state",
+                "operation_id"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-12.transferOwner.v1",
       "proposed_operation_id": "CR-12.owner.transfer.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "EX-03/Q-10",
       "owner": "MOD-01",
       "capability": "owner.transfer",
@@ -1596,12 +3155,203 @@
         "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
         "same key/different semantic input => VERSION_CONFLICT; zero extra events"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-12.owner.transfer.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-12.owner.transfer.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "recipient_selector": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "approval_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "proof_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "recipient_selector",
+                "approval_id",
+                "proof_id"
+              ],
+              "additionalProperties": false
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "idempotency_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input",
+            "expected_version",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "transfer_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING_ACCEPTANCE"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "transfer_id",
+                "state",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-13.getCorrectionStatus.v1",
       "proposed_operation_id": "CR-13.correction.read.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "SCOPE-RETENTION",
       "owner": "MOD-04",
       "capability": "submission.self",
@@ -1759,12 +3509,193 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-13.correction.read.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-13.correction.read.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "correction_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "correction_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "correction_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ACCEPTED",
+                    "APPLYING",
+                    "CONFIRMED",
+                    "FAILED"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "remaining_projections": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "maxItems": 100
+                }
+              },
+              "required": [
+                "correction_id",
+                "state",
+                "version",
+                "remaining_projections"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-14.getAssuranceStatus.v1",
       "proposed_operation_id": "CR-14.assurance.read.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "AUTH-01",
       "owner": "MOD-02",
       "capability": "assurance.self",
@@ -1919,12 +3850,190 @@
         "foreign tenant or hidden object => NOT_FOUND; no disclosure",
         "revoked right between pagination reads => safe NOT_FOUND/FORBIDDEN; no cached previous visibility"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-14.assurance.read.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-14.assurance.read.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-14.assurance.read.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "reference_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "reference_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "reference_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "CHALLENGE",
+                    "PROOF_ACTIVE",
+                    "EXPIRED",
+                    "REVOKED",
+                    "CONSUMED"
+                  ]
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "reference_id",
+                "state",
+                "expires_at",
+                "version"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     },
     {
       "initial_operation_id": "CR-12.transferOwner.v1 / recipient acceptance",
       "proposed_operation_id": "CR-12.owner.transfer.accept.v1",
-      "status": "TYPED_CANDIDATE_REQUIRES_S3_ADOPTION",
+      "status": "ADOPTED_CANONICAL_4E43EEE",
       "source": "EX-03/Q-10",
       "owner": "MOD-01",
       "capability": "owner.transfer.accept",
@@ -2090,7 +4199,195 @@
         "mutation stale expected_version => VERSION_CONFLICT; zero committed changes",
         "same key/different semantic input => VERSION_CONFLICT; zero extra events"
       ],
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "canonical_operation_id": "CR-12.owner.transfer.accept.v1",
+      "canonical_schema_refs": {
+        "request_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
+        "result_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
+        "error_schema": "https://github.com/Burn2288/Genezis-Platform/blob/4e43eeeabc664fecfcaf3f8424825004a45682a7/docs/d2/v1/schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/error"
+      },
+      "schema_difference": "Use authoritative canonical schemas; supplement shapes retained as provenance. Actual input/result properties checked at 4e43eee; common error semantics take precedence over historic VERSION_CONFLICT wording for changed idempotency payload.",
+      "canonical_types_inspected": {
+        "request_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "scope": {
+              "$ref": "common.schema.json#/$defs/ScopeSelector"
+            },
+            "input": {
+              "type": "object",
+              "properties": {
+                "transfer_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "proof_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "transfer_id",
+                "proof_id"
+              ],
+              "additionalProperties": false
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "idempotency_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "scope",
+            "input",
+            "expected_version",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "transfer_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "type": "string",
+                  "const": "COMPLETED"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "ownership_epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "transfer_id",
+                "state",
+                "version",
+                "ownership_epoch"
+              ],
+              "additionalProperties": false
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "request_id",
+            "result",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        },
+        "error_schema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHENTICATED",
+                "INVALID_CONTEXT",
+                "NOT_FOUND",
+                "FORBIDDEN",
+                "VERSION_CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "INVALID_STATE",
+                "EXPIRED",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "STEP_UP_REQUIRED",
+                "STEP_UP_EXPIRED",
+                "APPROVAL_REQUIRED",
+                "JIT_REQUIRED",
+                "HANDLE_UNAVAILABLE",
+                "UNSUPPORTED_COMMAND_VERSION",
+                "UNKNOWN_COMMAND",
+                "REGISTRY_CONFLICT",
+                "RULE_INVALID",
+                "BUDGET_EXCEEDED",
+                "RULE_RECURSION_BLOCKED",
+                "RULE_DISABLED",
+                "ENTITLEMENT_LIMIT",
+                "SESSION_EXPIRED",
+                "SUBMISSION_EXPIRED",
+                "ASSIGNEE_NOT_ELIGIBLE"
+              ]
+            },
+            "correlation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "field_errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "REQUIRED",
+                      "TYPE",
+                      "RANGE",
+                      "FORMAT",
+                      "UNKNOWN_FIELD"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "correlation_id",
+            "retryable"
+          ],
+          "additionalProperties": false
+        }
+      }
     }
   ],
   "internal_dispositions": [
@@ -2125,5 +4422,5 @@
       "semantics": "Canonical typed disable operation has rule ID and CAS version; rule mutation authority gate+assurance, audit/idempotency. CR18 evaluates published active version and rechecks before queued dispatch, existing uncertain effect UNKNOWN."
     }
   ],
-  "latest_canonical_reviewed_sha": "9720ae525083b09fd1fd00689d11ae1c5ed2f861"
+  "latest_canonical_reviewed_sha": "4e43eeeabc664fecfcaf3f8424825004a45682a7"
 }

@@ -51,7 +51,8 @@
     "result": {
       "submission_id": "demo_submission_id",
       "version": 1,
-      "state": "CORRECTED"
+      "state": "CORRECTED",
+      "correction_id": "demo_correction_id"
     },
     "correlation_id": "demo_correlation_id"
   },
@@ -106,7 +107,7 @@
   },
   "operationId": "CR-13.submission.correct.v1",
   "canonicalSchemas": {
-    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
     "request": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/request",
     "result": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/result",
     "error": "schemas/CR-13.submission.correct.v1.schema.json#/$defs/error"

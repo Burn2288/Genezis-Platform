@@ -1,0 +1,7 @@
+blocker_id,priority,status,scope,evidence,owner,closure
+FINAL-S4,P1,BLOCKED_EXTERNAL_REPORTED,Auth privacy RuleSpec normative schemas and operations,Chief engineer reports auto-review rejection and pending owner clarification,Stream4 and owner,Authorized publication of exact S4 artifact and independent schema binding without substitute schemas
+FINAL-RULES,P1,BLOCKED_MISSING_REF,rules.schema.json needed by rule draft request and rulespec entity,Canonical S3 4e43eee still references missing file,Stream4,Publish canonical RuleSpec schema then rerun skipped whole-entity and request validators
+FINAL-UX,P2,CHANGES_REQUIRED,CR14 assurance evaluate result and CR13 correction/delete results,UX_FIELD_RECONCILIATION.csv three stale definitions,Stream2,Consume actual result definitions from4e43eee then exact compare
+FINAL-SEMANTICS,P1,OPEN,Feature to field to state to acceptance semantics,FIELD_ACCEPTANCE_MATRIX and OPERATION_GAPS semantic scope statuses,Subject owners and Stream5,Review authoritative origin legal transition uniqueness and CAS vectors beyond schema boundary evidence
+FINAL-X,P2,OPEN,Complete multistep lifecycle traces and entity/event schema semantics,EXAMPLE_GAPS.csv,Stream5 with subject owners,Resolve every remaining explicit per-scenario gap with exact canonical inputs and outcome
+FINAL-DECISIONS,P1,OPEN,Material candidate parameters and final documentation freeze,DESIGN_CANDIDATE d47a107,Owner and integrator,Disposition material decisions and obtain independent documentation acceptance

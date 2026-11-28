@@ -105,7 +105,7 @@
   },
   "operationId": "CR-01.binding.stage.v1",
   "canonicalSchemas": {
-    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
     "request": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request",
     "result": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/result",
     "error": "schemas/CR-01.binding.stage.v1.schema.json#/$defs/error"

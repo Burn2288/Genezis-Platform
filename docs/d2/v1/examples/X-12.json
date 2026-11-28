@@ -11,7 +11,9 @@
     "scope": {
       "tenant_id": "demo_tenant_id"
     },
-    "input": {}
+    "input": {
+      "community_id": "demo_community_id"
+    }
   },
   "trustedContext": {
     "actorId": "subject_demo",
@@ -45,10 +47,18 @@
       "community_id": "demo_community_id",
       "name": "demo_name",
       "description": "demo_description",
-      "membership_state": "VISITOR",
-      "external_state": "PRESENT",
+      "rules_version": 1,
+      "onboarding": {
+        "state": "NOT_STARTED",
+        "submission_id": null
+      },
+      "grant": {
+        "state": "NONE",
+        "version": null
+      },
+      "observation": "PRESENT",
       "observed_at": "2026-11-28T00:00:00Z",
-      "next_action": "START"
+      "actions": []
     },
     "correlation_id": "demo_correlation_id"
   },
@@ -82,17 +92,11 @@
   ],
   "provisionalHistory": {
     "request": {
-      "operationId": "CR-03.getCommunityHome.v1",
-      "requestId": "request_X-12",
-      "idempotencyKey": "idem_X-12",
-      "expectedVersion": 1,
-      "tenantSelector": "tenant_demo",
-      "resourceSelector": "resource_demo",
-      "payload": {
-        "locale": "en",
-        "presentation": "ADVANCED",
-        "entitlementVersion": 3
-      }
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {}
     },
     "expectedError": {
       "requestId": "request_X-12",
@@ -105,7 +109,7 @@
   },
   "operationId": "CR-03.home.read.v1",
   "canonicalSchemas": {
-    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
     "request": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
     "result": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
     "error": "schemas/CR-03.home.read.v1.schema.json#/$defs/error"
@@ -117,7 +121,9 @@
       "scope": {
         "tenant_id": "demo_tenant_id"
       },
-      "input": {}
+      "input": {
+        "community_id": "demo_community_id"
+      }
     },
     "precondition": "actor lacks home.read",
     "expected_error": "FORBIDDEN",

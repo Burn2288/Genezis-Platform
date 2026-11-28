@@ -89,19 +89,19 @@
   ],
   "provisionalHistory": {
     "request": {
-      "operationId": "CR-18.evaluateRule.v1",
-      "requestId": "request_X-09",
-      "idempotencyKey": "idem_X-09",
-      "expectedVersion": 1,
-      "tenantSelector": "tenant_demo",
-      "resourceSelector": "resource_demo",
-      "payload": {
-        "ruleId": "rule_demo",
-        "ruleVersion": 1,
-        "causalRootId": "root_demo",
-        "mode": "RUNTIME",
-        "inputEventId": "event_demo"
-      }
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "rule_id": "demo_rule_id",
+        "rule_version": 1,
+        "event_id": "demo_event_id",
+        "causal_root_id": "demo_causal_root_id",
+        "mode": "EXECUTE"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
     },
     "expectedError": {
       "requestId": "request_X-09",
@@ -114,7 +114,7 @@
   },
   "operationId": "CR-18.rule.evaluate.v1",
   "canonicalSchemas": {
-    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
     "request": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/request",
     "result": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/result",
     "error": "schemas/CR-18.rule.evaluate.v1.schema.json#/$defs/error"

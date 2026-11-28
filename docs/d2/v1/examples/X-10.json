@@ -12,9 +12,10 @@
       "tenant_id": "demo_tenant_id"
     },
     "input": {
-      "category": "APPEAL",
-      "message": "demo_message",
-      "related_id": "demo_related_id"
+      "community_id": "demo_community_id",
+      "kind": "APPEAL",
+      "body": "demo_body",
+      "restriction_id": "restriction_demo"
     },
     "idempotency_key": "demo_idempotency_key",
     "expected_version": 1
@@ -85,16 +86,17 @@
   ],
   "provisionalHistory": {
     "request": {
-      "operationId": "CR-11.createAppeal.v1",
-      "requestId": "request_X-10",
-      "idempotencyKey": "idem_X-10",
-      "expectedVersion": 1,
-      "tenantSelector": "tenant_demo",
-      "resourceSelector": "resource_demo",
-      "payload": {
-        "restrictionId": "restriction_demo",
-        "message": "Synthetic appeal"
-      }
+      "request_id": "demo_request_id",
+      "scope": {
+        "tenant_id": "demo_tenant_id"
+      },
+      "input": {
+        "category": "APPEAL",
+        "message": "demo_message",
+        "related_id": "demo_related_id"
+      },
+      "idempotency_key": "demo_idempotency_key",
+      "expected_version": 1
     },
     "expectedError": {
       "requestId": "request_X-10",
@@ -107,7 +109,7 @@
   },
   "operationId": "CR-11.ticket.create.v1",
   "canonicalSchemas": {
-    "commit": "f771fb40b98c79b986659e4ef2fff26c29bc6081",
+    "commit": "4e43eeeabc664fecfcaf3f8424825004a45682a7",
     "request": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
     "result": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/result",
     "error": "schemas/CR-11.ticket.create.v1.schema.json#/$defs/error"
@@ -120,9 +122,9 @@
         "tenant_id": "demo_tenant_id"
       },
       "input": {
-        "category": "SUPPORT",
-        "message": "demo_message",
-        "related_id": "demo_related_id"
+        "community_id": "demo_community_id",
+        "kind": "HELP",
+        "body": "demo_body"
       },
       "idempotency_key": "demo_idempotency_key",
       "expected_version": 1
