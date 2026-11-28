@@ -150,3 +150,13 @@ COMMAND_CATALOG.aliases определяет 11 документальных UX 
 Поддержка использует состояния OPEN→ASSIGNED→IN_REVIEW→RESOLVED→CLOSED и reopen→OPEN, независимую доставку Telegram. CR-11.ticket.resolve.v1 согласует revision меры с Moderation через owner commit plan в одной локальной транзакции; failure CAS отменяет локальное решение целиком. Конкретный внешний эффект создаёт отдельную Operation и может иметь UNKNOWN.
 
 Кандидат P-R1-02 из Stream 1 закрепляет handle длиной 3–24 ASCII, начало буква, нормализация lowercase; OTHER note ≤120 Unicode scalar values. Schema maxLength считает code points, сервер дополнительно отклоняет unpaired surrogate перед валидацией. Эти ограничения PROPOSED и не заменяют обязательную global uniqueness/atomic claim.
+
+## Supplement S5 · закрытие read/lifecycle поверхности
+
+Источник c82c6305640cd2123e6dd21a116ddd64d3829e0d принят в пределах interests, версии форм, чтения grant/Operation, самостоятельного appeal review, передачи владения, статуса correction и assurance. Канонический каталог содержит 113 child operations. Принятый supplement и отклонённые упрощения перечислены в evidence/streams/stream-3/SUPPLEMENT_REVIEW.md. Изменённый payload при том же scoped ключе всегда IDEMPOTENCY_CONFLICT; VERSION_CONFLICT только CAS нового намерения.
+
+CR-11.appeal.review.v1 хранит решение в IN_REVIEW без меры и без Telegram effect. CR-11.ticket.resolve.v1 остаётся финальным рассмотрением. Если выбран MODIFY/REVOKE, отдельно проверяет право и версию меры, согласует local commit с её владельцем, затем создаёт отдельную Operation. Независимая санкция сохраняется.
+
+CR-12.owner.transfer.v1 создаёт PENDING_ACCEPTANCE с исходной ownership epoch и адресатом; accept требует verified recipient с fresh intent-bound proof, проверяет независимое одобрение и текущего owner, затем атомарно меняет owner/epoch и инвалидирует зависимую цепочку старого владельца. Передача binding CR-01 остаётся другим процессом.
+
+CR-14.assurance.evaluate.v1 при необходимости независимого одобрения выдаёт APPROVAL_REQUIRED с approval_reference_id, approval_status=PENDING, next_action=REQUEST_APPROVAL. Это защищённая ссылка на запись одобрения, не capability и не proof. Последующее approve проверяет независимого approver и привязку intent/epoch.

@@ -493,3 +493,48 @@ read_projection,source_version,bigint,False,MOD-08,server,source version,SCOPED,
 read_projection,privacy_epoch,bigint,False,MOD-08,server,privacy epoch,SCOPED,read_projection,new revision; watermark purge
 read_projection,data,jsonb,False,MOD-08,server,data,RESTRICTED,read_projection,new revision; watermark purge
 read_projection,state,text,False,MOD-08,server,state,SCOPED,read_projection,new revision; watermark purge
+interest_definition,id,varchar(128),False,MOD-04,server,id,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,version,bigint,False,MOD-04,server,version,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,created_at,timestamptz,False,MOD-04,server,created at,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,updated_at,timestamptz,False,MOD-04,server,updated at,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,tenant_id,varchar(128),False,MOD-04,server,tenant id,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,community_id,varchar(128),False,MOD-04,server,community id,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,label,text,False,MOD-04,server,label,SCOPED,interest_definition,new revision; watermark purge
+interest_definition,state,text,False,MOD-04,server,state,SCOPED,interest_definition,new revision; watermark purge
+community_preferences,id,varchar(128),False,MOD-04,server,id,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,version,bigint,False,MOD-04,server,version,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,created_at,timestamptz,False,MOD-04,server,created at,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,updated_at,timestamptz,False,MOD-04,server,updated at,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,tenant_id,varchar(128),False,MOD-04,server,tenant id,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,community_id,varchar(128),False,MOD-04,server,community id,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,subject_id,varchar(128),False,MOD-04,server,subject id,SCOPED,community_preferences,new revision; watermark purge
+community_preferences,interest_ids,jsonb,False,MOD-04,server,interest ids,RESTRICTED,community_preferences,new revision; watermark purge
+owner_transfer,id,varchar(128),False,MOD-02,server,id,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,version,bigint,False,MOD-02,server,version,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,created_at,timestamptz,False,MOD-02,server,created at,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,updated_at,timestamptz,False,MOD-02,server,updated at,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,tenant_id,varchar(128),False,MOD-02,server,tenant id,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,source_owner_id,varchar(128),False,MOD-02,server,source owner id,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,target_subject_id,varchar(128),False,MOD-02,server,target subject id,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,source_ownership_epoch,bigint,False,MOD-02,server,source ownership epoch,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,intent_id,varchar(128),False,MOD-02,server,intent id,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,approval_id,varchar(128),False,MOD-02,server,approval id,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,expires_at,timestamptz,False,MOD-02,server,expires at,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,accepted_at,timestamptz,True,MOD-02,server,accepted at,SCOPED,owner_transfer,new revision; watermark purge
+owner_transfer,state,text,False,MOD-02,server,state,SCOPED,owner_transfer,new revision; watermark purge
+correction_job,id,varchar(128),False,MOD-02,server,id,SCOPED,correction_job,new revision; watermark purge
+correction_job,version,bigint,False,MOD-02,server,version,SCOPED,correction_job,new revision; watermark purge
+correction_job,created_at,timestamptz,False,MOD-02,server,created at,SCOPED,correction_job,new revision; watermark purge
+correction_job,updated_at,timestamptz,False,MOD-02,server,updated at,SCOPED,correction_job,new revision; watermark purge
+correction_job,tenant_id,varchar(128),False,MOD-02,server,tenant id,SCOPED,correction_job,new revision; watermark purge
+correction_job,subject_id,varchar(128),False,MOD-02,server,subject id,SCOPED,correction_job,new revision; watermark purge
+correction_job,target_kind,text,False,MOD-02,server,target kind,SCOPED,correction_job,new revision; watermark purge
+correction_job,target_id,varchar(128),False,MOD-02,server,target id,SCOPED,correction_job,new revision; watermark purge
+correction_job,watermark_id,varchar(128),False,MOD-02,server,watermark id,SCOPED,correction_job,new revision; watermark purge
+correction_job,source_applied,boolean,False,MOD-02,server,source applied,SCOPED,correction_job,new revision; watermark purge
+correction_job,projections_applied,boolean,False,MOD-02,server,projections applied,SCOPED,correction_job,new revision; watermark purge
+correction_job,jobs_applied,boolean,False,MOD-02,server,jobs applied,SCOPED,correction_job,new revision; watermark purge
+correction_job,cache_applied,boolean,False,MOD-02,server,cache applied,SCOPED,correction_job,new revision; watermark purge
+correction_job,state,text,False,MOD-02,server,state,SCOPED,correction_job,new revision; watermark purge
+tenant,owner_subject_id,varchar(128),False,MOD-01,server,owner subject id,SCOPED,tenant,new revision; watermark purge
+tenant,ownership_epoch,bigint,False,MOD-01,server,ownership epoch,SCOPED,tenant,new revision; watermark purge

@@ -271,6 +271,30 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/64/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/65/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/66/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/67/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/68/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/69/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/70/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/71/schema"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/72/schema"
         }
       ]
     }

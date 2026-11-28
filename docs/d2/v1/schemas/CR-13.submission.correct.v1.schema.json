@@ -77,12 +77,18 @@
                 "DELETION_PENDING",
                 "DELETED"
               ]
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
             "submission_id",
             "version",
-            "state"
+            "state",
+            "correction_id"
           ],
           "additionalProperties": false
         },

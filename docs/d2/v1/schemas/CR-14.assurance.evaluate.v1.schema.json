@@ -82,7 +82,8 @@
                 "APPROVED",
                 "DECLINED",
                 "REVOKED",
-                "CLOSED"
+                "CLOSED",
+                "APPROVAL_REQUIRED"
               ]
             },
             "expires_at": {
@@ -117,6 +118,13 @@
                 "RETRY_MUTATION",
                 "DENIED"
               ]
+            },
+            "approval_reference_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 128
             }
           },
           "required": [
@@ -125,7 +133,8 @@
             "expires_at",
             "proof_status",
             "approval_status",
-            "next_action"
+            "next_action",
+            "approval_reference_id"
           ],
           "additionalProperties": false
         },

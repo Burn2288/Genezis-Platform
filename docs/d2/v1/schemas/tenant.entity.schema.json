@@ -33,6 +33,15 @@
     "policy_epoch": {
       "type": "integer",
       "minimum": 1
+    },
+    "owner_subject_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "ownership_epoch": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "required": [
@@ -42,7 +51,9 @@
     "updated_at",
     "name",
     "state",
-    "policy_epoch"
+    "policy_epoch",
+    "owner_subject_id",
+    "ownership_epoch"
   ],
   "additionalProperties": false
 }

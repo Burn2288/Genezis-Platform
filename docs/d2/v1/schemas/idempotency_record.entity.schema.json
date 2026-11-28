@@ -364,6 +364,39 @@
             },
             {
               "$ref": "CR-01.binding.read.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-03.interests.update.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-03.interests.read.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-04.form.versions.list.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-08.grant.read.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-08.grant.list.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-10.operation.list.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-11.appeal.review.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-12.owner.transfer.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-13.correction.read.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-14.assurance.read.v1.schema.json#/$defs/result"
+            },
+            {
+              "$ref": "CR-12.owner.transfer.accept.v1.schema.json#/$defs/result"
             }
           ]
         },

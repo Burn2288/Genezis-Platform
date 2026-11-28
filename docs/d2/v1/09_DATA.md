@@ -730,3 +730,78 @@ ALTER TABLE causal_root ADD CONSTRAINT intent_quota_valid CHECK (intent_limit >=
 ```
 
 Plan and EntitlementGrant ownership is MOD-01. Foreign keys for plan_id/grant_id follow the same composite tenant rule. Community-primary and Resource-community references are DEFERRABLE INITIALLY DEFERRED; reference migrations create the supporting UNIQUE(tenant_id,id) keys before installing them.
+
+
+## Supplement integration, c82c630
+
+```sql
+CREATE TABLE interest_definition (
+  id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
+  version bigint NOT NULL CHECK (version>0),
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  community_id varchar(128) NOT NULL CHECK (community_id IS NULL OR length(community_id) BETWEEN 1 AND 128),
+  label text NOT NULL,
+  state text NOT NULL
+);
+
+CREATE TABLE community_preferences (
+  id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
+  version bigint NOT NULL CHECK (version>0),
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  community_id varchar(128) NOT NULL CHECK (community_id IS NULL OR length(community_id) BETWEEN 1 AND 128),
+  subject_id varchar(128) NOT NULL CHECK (subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+  interest_ids jsonb NOT NULL
+);
+
+CREATE TABLE owner_transfer (
+  id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
+  version bigint NOT NULL CHECK (version>0),
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  source_owner_id varchar(128) NOT NULL CHECK (source_owner_id IS NULL OR length(source_owner_id) BETWEEN 1 AND 128),
+  target_subject_id varchar(128) NOT NULL CHECK (target_subject_id IS NULL OR length(target_subject_id) BETWEEN 1 AND 128),
+  source_ownership_epoch bigint NOT NULL,
+  intent_id varchar(128) NOT NULL CHECK (intent_id IS NULL OR length(intent_id) BETWEEN 1 AND 128),
+  approval_id varchar(128) NOT NULL CHECK (approval_id IS NULL OR length(approval_id) BETWEEN 1 AND 128),
+  expires_at timestamptz NOT NULL,
+  accepted_at timestamptz,
+  state text NOT NULL
+);
+
+CREATE TABLE correction_job (
+  id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id) BETWEEN 1 AND 128),
+  version bigint NOT NULL CHECK (version>0),
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
+  subject_id varchar(128) NOT NULL CHECK (subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+  target_kind text NOT NULL,
+  target_id varchar(128) NOT NULL CHECK (target_id IS NULL OR length(target_id) BETWEEN 1 AND 128),
+  watermark_id varchar(128) NOT NULL CHECK (watermark_id IS NULL OR length(watermark_id) BETWEEN 1 AND 128),
+  source_applied boolean NOT NULL,
+  projections_applied boolean NOT NULL,
+  jobs_applied boolean NOT NULL,
+  cache_applied boolean NOT NULL,
+  state text NOT NULL
+);
+ALTER TABLE tenant ADD COLUMN owner_subject_id varchar(128) NOT NULL CHECK (length(owner_subject_id) BETWEEN 1 AND 128);
+ALTER TABLE tenant ADD COLUMN ownership_epoch bigint NOT NULL CHECK (ownership_epoch>0);
+CREATE UNIQUE INDEX preferences_unique ON community_preferences(tenant_id,community_id,subject_id);
+CREATE UNIQUE INDEX pending_owner_transfer ON owner_transfer(tenant_id) WHERE state='PENDING_ACCEPTANCE';
+CREATE INDEX correction_owner ON correction_job(tenant_id,subject_id,state,id);
+```
+
+All supplement tables inherit expected-version CAS, common UTC fields and composite tenant foreign keys. interest_ids is a unique array of opaque IDs, at most 100 PROPOSED, each resolving an ACTIVE interest_definition in the same Community. Empty preferences read is a derived version-1 empty result. First update with expected_version=1 atomically inserts version 2 under the unique preferences key, so two first writes conflict deterministically. Interests change presentation only and never grant access.
+
+TX-13 Preferences atomically validates active definitions, CAS updates the preference row, writes event/audit and idempotency result. A removed definition remains historically interpretable; subsequent display hides inactive recommendations without reinterpreting the saved ID. Retention follows local membership purpose and privacy watermarks.
+
+TX-14 Owner transfer stages an immutable target and source owner epoch after fresh assurance and independent approval. Acceptance checks addressed recipient, fresh acceptance-intent proof, approval expiry, source ownership epoch and tenant. One transaction CASes PENDING_ACCEPTANCE to COMPLETED, sets tenant.owner_subject_id, increments ownership_epoch, invalidates grants derived from former ownership and pending dependent invitations, and writes audit/event/idempotency. Independent grants retain their own authority. Expired/cancelled transfer cannot be accepted; repeat returns the permitted same result. Binding transfer and external Telegram state remain independent. tenant owner reference is nullable only during legacy migration before validation, never in active validated schema.
+
+TX-15 Correction completion updates correction_job and privacy_watermark after each required store reports its applied version. CONFIRMED requires source_applied, projections_applied, jobs_applied and cache_applied all true, verified from authoritative acknowledgments. A correction read exposes these flags and safe target metadata, never removed answer content. Failed or unavailable components preserve pending state and closed affected reads. Restore applies marker before delivery. These booleans are progress observations, not permission grants.
+
+Ticket resolve/review adds a versioned safe resolution record to its owned audit/event stream and changes ticket state in TX-06. Notification intent enters outbox only after durable resolution. An appeal review does not silently change restrictions. Lists of grants/operations and form versions are scoped snapshot reads over existing records; they require no additional authority tables.

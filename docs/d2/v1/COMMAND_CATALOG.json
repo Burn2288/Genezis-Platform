@@ -4336,7 +4336,8 @@
           "result": {
             "submission_id": "demo_submission_id",
             "version": 1,
-            "state": "CORRECTED"
+            "state": "CORRECTED",
+            "correction_id": "demo_correction_id"
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -4423,7 +4424,8 @@
           "result": {
             "submission_id": "demo_submission_id",
             "version": 1,
-            "state": "CORRECTED"
+            "state": "CORRECTED",
+            "correction_id": "demo_correction_id"
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -4640,7 +4642,7 @@
       "result_schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-14.assurance.evaluate.v1.schema.json#/$defs/error",
       "transaction": "Challenge/proof/approval/JIT CAS + audit + idempotency",
-      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. For CREATE_APPROVAL continuation server returns state APPROVAL_REQUIRED, approval_status PENDING, next_action REQUEST_APPROVAL and approval_reference_id. Actor cannot self-approve. A proof challenge and independent approval are distinct records.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -4678,7 +4680,8 @@
             "expires_at": "2026-11-28T00:00:00Z",
             "proof_status": "NOT_ISSUED",
             "approval_status": "NOT_REQUIRED",
-            "next_action": "VERIFY_FACTOR"
+            "next_action": "VERIFY_FACTOR",
+            "approval_reference_id": null
           },
           "correlation_id": "demo_correlation_id"
         },
@@ -8072,7 +8075,7 @@
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
           },
-          "precondition": "actor lacks ticket.reply",
+          "precondition": "actor lacks ticket.review",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8161,7 +8164,7 @@
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
           },
-          "precondition": "actor lacks ticket.reply",
+          "precondition": "actor lacks ticket.resolve",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8249,7 +8252,7 @@
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
           },
-          "precondition": "actor lacks ticket.reply",
+          "precondition": "actor lacks ticket.escalate",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8335,7 +8338,7 @@
             "idempotency_key": "demo_idempotency_key",
             "expected_version": 1
           },
-          "precondition": "actor lacks ticket.reply",
+          "precondition": "actor lacks ticket.link_evidence",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8493,7 +8496,7 @@
               "ticket_id": "demo_ticket_id"
             }
           },
-          "precondition": "actor lacks ticket.read",
+          "precondition": "actor lacks ticket.assign",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8574,7 +8577,7 @@
               "community_id": "demo_community_id"
             }
           },
-          "precondition": "actor lacks ticket.read",
+          "precondition": "actor lacks support.availability",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8662,7 +8665,1129 @@
               "binding_id": "demo_binding_id"
             }
           },
-          "precondition": "actor lacks ticket.read",
+          "precondition": "actor lacks binding.read",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-03.interests.update.v1",
+      "family": "CR-03",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-03.interests.update.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "interests.self",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-03.interests.update.v1.schema.json#/$defs/error",
+      "transaction": "CommunityPreferences unique tenant/subject/community CAS + audit + idempotency, no AccessGrant or outbox effect.",
+      "semantics": "CAS CommunityPreferences by actor-local subject/community; unique interest IDs; every ID resolves active community interest definition. Interest affects presentation only; no grant changes.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "S2-05/SRC-05.INTERESTS",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id",
+            "interest_ids": []
+          },
+          "expected_version": 1,
+          "idempotency_key": "demo_idempotency_key"
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "community_id": "demo_community_id",
+            "interest_ids": [],
+            "version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "community_id": "demo_community_id",
+              "interest_ids": []
+            },
+            "expected_version": 1,
+            "idempotency_key": "demo_idempotency_key"
+          },
+          "precondition": "actor lacks interests.self",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-03.interests.read.v1",
+      "family": "CR-03",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-03.interests.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "interests.self",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-03.interests.read.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Read own local preferences; missing preference yields empty interest_ids and initial version1 in derived projection; no cross-tenant subject selector.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "S2-05/SRC-05.INTERESTS",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "community_id": "demo_community_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "community_id": "demo_community_id",
+            "interest_ids": [],
+            "version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "community_id": "demo_community_id"
+            }
+          },
+          "precondition": "actor lacks interests.self",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-04.form.versions.list.v1",
+      "family": "CR-04",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-04.form.versions.list.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "form.configure",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-04.form.versions.list.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Snapshot read ordered version ascending strictly after after_version; records never reinterpret historical choice IDs; no response contains submissions.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "F-04/F-18",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "form_id": "demo_form_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "form_id": "demo_form_id",
+            "versions": [],
+            "next_after_version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "form_id": "demo_form_id"
+            }
+          },
+          "precondition": "actor lacks form.configure",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": "Form version ascending after exclusive positive revision, absent starts first, default25/max100",
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-08.grant.read.v1",
+      "family": "CR-08",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-08.grant.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "grant.read",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-08.grant.read.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Read allowed own or delegated scoped grant and separate last observation; unknown and hidden grant both NOT_FOUND.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "U-09/F-17",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "grant_id": "demo_grant_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "grant_id": "demo_grant_id",
+            "resource_id": "demo_resource_id",
+            "state": "GRANTED",
+            "version": 1,
+            "observation_state": "PRESENT",
+            "observed_at": "2026-11-28T00:00:00Z"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "grant_id": "demo_grant_id"
+            }
+          },
+          "precondition": "actor lacks grant.read",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-08.grant.list.v1",
+      "family": "CR-08",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-08.grant.list.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "grant.read",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-08.grant.list.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Server cursor binds tenant actor/resource/filter/snapshot; stable key order grant ID. Never client-select other subject; invalid or expired cursor INVALID_REQUEST.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "U-09/F-17",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "resource_id": "demo_resource_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "grant_ids": [],
+            "next_cursor": "demo_next_cursor"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "resource_id": "demo_resource_id"
+            }
+          },
+          "precondition": "actor lacks grant.read",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": "Shared Page default25/max100/cursor15min; snapshot and filter/actor/scope bound; invalid cursor INVALID_REQUEST",
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-10.operation.list.v1",
+      "family": "CR-10",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-10.operation.list.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-07",
+      "capability": "operation.read",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-10.operation.list.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Scoped stable snapshot ordered operation ID; cursor bound actor/resource; read permissions rechecked each page. No payload, proof or personal answers.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "O-05.DIAGNOSTICS",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "resource_id": "demo_resource_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "operation_ids": [],
+            "next_cursor": "demo_next_cursor"
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "resource_id": "demo_resource_id"
+            }
+          },
+          "precondition": "actor lacks operation.read",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": "Shared Page default25/max100/cursor15min; snapshot and filter/actor/scope bound; invalid cursor INVALID_REQUEST",
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-11.appeal.review.v1",
+      "family": "CR-11",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-11.appeal.review.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "appeal.review",
+      "assurance": "SESSION",
+      "allowed_state": "IN_REVIEW",
+      "request_schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-11.appeal.review.v1.schema.json#/$defs/error",
+      "transaction": "expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload IDEMPOTENCY_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes",
+      "semantics": "Assigned reviewer with current ticket.review in IN_REVIEW stores separate decision UPHOLD/CHANGE/LIFT and reason via CAS, remains IN_REVIEW. No restriction mutation, grant or Telegram intent. CHANGE/LIFT reports sanction_change_required=true. Final authorized ticket.resolve is separate; it rechecks moderation capability, proof and restriction version before any effect.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "O-05.TICKETS/F-12",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "ticket_id": "demo_ticket_id",
+            "decision": "UPHOLD",
+            "reason_code": "demo_reason_code"
+          },
+          "expected_version": 1,
+          "idempotency_key": "demo_idempotency_key"
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "ticket_id": "demo_ticket_id",
+            "decision": "UPHOLD",
+            "version": 1,
+            "sanction_change_required": false
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "ticket_id": "demo_ticket_id",
+              "decision": "UPHOLD",
+              "reason_code": "demo_reason_code"
+            },
+            "expected_version": 1,
+            "idempotency_key": "demo_idempotency_key"
+          },
+          "precondition": "actor lacks appeal.review",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-12.owner.transfer.v1",
+      "family": "CR-12",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-12.owner.transfer.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-01",
+      "capability": "owner.transfer",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-12.owner.transfer.v1.schema.json#/$defs/error",
+      "transaction": "Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance.",
+      "semantics": "Current Owner+fresh assurance+independent required approval stage transfer; recipient remains unprivileged until own verified acceptance with fresh scope/epoch checks. Acceptance requires separate CR12.owner.transfer.accept contract. Owner CAS and invalidation of prior ownership chain atomic upon acceptance; bootstrap Q remains PROPOSED.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "EX-03/Q-10",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "recipient_selector": "demo_recipient_selector",
+            "approval_id": "demo_approval_id",
+            "proof_id": "demo_proof_id"
+          },
+          "expected_version": 1,
+          "idempotency_key": "demo_idempotency_key"
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "transfer_id": "demo_transfer_id",
+            "state": "PENDING_ACCEPTANCE",
+            "version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "recipient_selector": "demo_recipient_selector",
+              "approval_id": "demo_approval_id",
+              "proof_id": "demo_proof_id"
+            },
+            "expected_version": 1,
+            "idempotency_key": "demo_idempotency_key"
+          },
+          "precondition": "actor lacks owner.transfer",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-13.correction.read.v1",
+      "family": "CR-13",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-13.correction.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-04",
+      "capability": "submission.self",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-13.correction.read.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Read own or delegated correction job. No removed answer content; CONFIRMED only after authoritative row, caches/jobs and required projection watermarks applied. Restore must apply marker before data delivery.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "SCOPE-RETENTION",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "correction_id": "demo_correction_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "correction_id": "demo_correction_id",
+            "state": "ACCEPTED",
+            "version": 1,
+            "remaining_projections": []
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "correction_id": "demo_correction_id"
+            }
+          },
+          "precondition": "actor lacks submission.self",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-14.assurance.read.v1",
+      "family": "CR-14",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-14.assurance.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-02",
+      "capability": "assurance.self",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.read.v1.schema.json#/$defs/error",
+      "transaction": "Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect.",
+      "semantics": "Read own challenge/proof metadata only, without factor/proof secret. Authority clock and epoch invalidate display; status never authorizes mutation. Consumed same-intent result visibility rechecked.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "AUTH-01",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "reference_id": "demo_reference_id"
+          }
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "CHALLENGE",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "reference_id": "demo_reference_id"
+            }
+          },
+          "precondition": "actor lacks assurance.self",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "idempotency": "queries have no key; mutations key=(tenant,actor,operation,target,key), compare canonical semantic input excluding request_id; PROPOSED 7-day retention; visibility rechecked on retry; tombstone/privacy epoch overrides stale result",
+      "concurrency": "expected_version CAS; creation uses expected_version=1 as absent-object sentinel; existing object positive current version; losing writer VERSION_CONFLICT no outbox; retry same payload/key returns authorized current outcome",
+      "pagination": null,
+      "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume"
+    },
+    {
+      "id": "CR-12.owner.transfer.accept.v1",
+      "family": "CR-12",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v1/contracts/CR-12.owner.transfer.accept.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated"
+      },
+      "owner": "MOD-01",
+      "capability": "owner.transfer.accept",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "PENDING_ACCEPTANCE",
+      "request_schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-12.owner.transfer.accept.v1.schema.json#/$defs/error",
+      "transaction": "OwnershipTransfer CAS + tenant owner/ownership epoch + revocation of prior ownership-derived chain + pending invitations cancellation + audit + idempotency atomically. Binding transfer separate.",
+      "semantics": "Confirmed addressed recipient session only; fresh proof binds transfer acceptance intent. Recheck source owner current epoch, recipient identity, independent approval and immutable target tenant. CAS transfer PENDING_ACCEPTANCE→COMPLETED; atomically owner reference+ownership epoch increment+prior owner derived capability invalidation+pending invitation cancellation+audit+idempotency. Other independently held grants keep independent authority. On conflict no ownership change. Binding transfer remains separate CR01 operation and Telegram outcome.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "INVALID_CONTEXT",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "INVALID_STATE",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "TEMPORARILY_UNAVAILABLE",
+        "STEP_UP_REQUIRED",
+        "STEP_UP_EXPIRED",
+        "APPROVAL_REQUIRED",
+        "JIT_REQUIRED",
+        "HANDLE_UNAVAILABLE",
+        "UNSUPPORTED_COMMAND_VERSION",
+        "UNKNOWN_COMMAND",
+        "REGISTRY_CONFLICT",
+        "RULE_INVALID",
+        "BUDGET_EXCEEDED",
+        "RULE_RECURSION_BLOCKED",
+        "RULE_DISABLED",
+        "ENTITLEMENT_LIMIT",
+        "SESSION_EXPIRED",
+        "SUBMISSION_EXPIRED",
+        "ASSIGNEE_NOT_ELIGIBLE"
+      ],
+      "source": [
+        "EX-03/Q-10",
+        "S5 supplement c82c6305640cd2123e6dd21a116ddd64d3829e0d"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "tenant_id": "demo_tenant_id"
+          },
+          "input": {
+            "transfer_id": "demo_transfer_id",
+            "proof_id": "demo_proof_id"
+          },
+          "expected_version": 1,
+          "idempotency_key": "demo_idempotency_key"
+        },
+        "valid_result": {
+          "request_id": "demo_request_id",
+          "result": {
+            "transfer_id": "demo_transfer_id",
+            "state": "COMPLETED",
+            "version": 1,
+            "ownership_epoch": 1
+          },
+          "correlation_id": "demo_correlation_id"
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "required request_id/scope/input missing and unknown field"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "tenant_id": "demo_tenant_id"
+            },
+            "input": {
+              "transfer_id": "demo_transfer_id",
+              "proof_id": "demo_proof_id"
+            },
+            "expected_version": 1,
+            "idempotency_key": "demo_idempotency_key"
+          },
+          "precondition": "actor lacks owner.transfer.accept",
           "expected_error": "FORBIDDEN",
           "expected_effect_count": 0,
           "runtime_status": "NOT_RUN"
@@ -8740,6 +9865,72 @@
       "canonical_id": "CR-11.ticket.read.v1",
       "status": "UX_DOCUMENT_ALIAS_ONLY",
       "wire_behavior": "alias is not separately dispatched; UI must call canonical operation with canonical schema"
+    },
+    {
+      "alias": "CR-03.setInterests.v1",
+      "canonical_id": "CR-03.interests.update.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-03.getInterests.v1",
+      "canonical_id": "CR-03.interests.read.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-04.listFormVersions.v1",
+      "canonical_id": "CR-04.form.versions.list.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-08.getAccessGrant.v1",
+      "canonical_id": "CR-08.grant.read.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-08.listAccessGrants.v1",
+      "canonical_id": "CR-08.grant.list.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-10.listOperations.v1",
+      "canonical_id": "CR-10.operation.list.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-11.reviewAppeal.v1",
+      "canonical_id": "CR-11.appeal.review.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-11.resolveTicket.v1",
+      "canonical_id": "CR-11.ticket.resolve.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-12.transferOwner.v1",
+      "canonical_id": "CR-12.owner.transfer.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-13.getCorrectionStatus.v1",
+      "canonical_id": "CR-13.correction.read.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
+    },
+    {
+      "alias": "CR-14.getAssuranceStatus.v1",
+      "canonical_id": "CR-14.assurance.read.v1",
+      "status": "DOCUMENT_ALIAS_ONLY",
+      "wire_behavior": "Use canonical child ID/schema. No server dispatch under legacy alias."
     }
   ]
 }
