@@ -1071,6 +1071,335 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-IDENTITY-UID",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05/G-ID minimalpurpose-boundworkingidentityisindependentofvoluntarypublicprofile/handle.",
+      "actor_assurance": "MOD02verifiedproviderassertion/currentaudience; clientUID/profile/handleisnotidentityprooforcapability.",
+      "reachable_input": "Ordinarysession.establish validateslaunch_context/bot/resource; firstownerrestrictedbootstrapseparate. Usercanuseoperationalmembership/forms/supportwithoutprofile.create.",
+      "exact_producer": "Identityownerinternal.identity.establish allocatesCSPRNGID; ProviderBindingtrustedprovider_subject/audience/verified_at linksidentityonlyaftercryptoverificationandallowedreusepolicy.",
+      "authoritative_storage": "InternalIdentityid/state/identity_epoch/times; ProviderBindingidentity_id/provider=TELEGRAM/audience/provider_subject(RESTRICTED)/verified_at/state. Publicreadsexcludeprovider_subjectandcrossmembershipinventory.",
+      "state_TX_outcome": "ST146ESTABLISHEDandST149VERIFIEDsourcebindings; changingidentityepochrevokessessions/proofs,notpublicprofileconsent. Profile.deleteleavesoperationalidentity/membershipintact.",
+      "read_projection": "Sessionreadreturnslocalsubjectonly; globalownerselectorcomesfromsession,notarbitraryUID. UIDnotpublicdirectorykey.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Verifiednewsubjectobtainsminimalidentity/sessionandcancompleteformwithoutprofileorhandle; opt_infalseprofilecreationdeniedwithoutblockingidentity.",
+        "STANDARD": "ForgedclientUID/unsignedprovidercontext/foreignaudiencecannotlinkexistingidentityorlistothermemberships.",
+        "HIGH_PRODUCTION": "Crossaudiencereverification/revoke/restorekeepspurpose-boundidentityanddoesnotresurrectdeletedprofileoroldidentityepoch."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-internal-identity.write.v1;IP-provider-binding.write.v1",
+        "schemas/internal_identity.entity.schema.json",
+        "schemas/provider_binding.entity.schema.json",
+        "12_AUTH_PRIVACY.md#Authority and wire surface"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-IDENTITY-AUDIENCE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "G-ID newbotaudiencerequiresfreshserververification; allowedoperationalreusecannotdiscloseforeignmembershiporinheritprofilevisibility.",
+      "actor_assurance": "Signedproviderlaunchforactualconfiguredbot; currentBotBinding/sessionepochs. Inputbot_id/resource_idselectorsarenotverification.",
+      "reachable_input": "session.establishfornewaudienceindependentlyvalidatesboundedlaunch_context,auth_date/currentbotbinding; session.refreshpreservesoriginalsubject/audience.",
+      "exact_producer": "ProviderBindingownerstoresverifiedaudienceandlosslesscryptographicallyverifiedprovider_subject; Identityportdecidesallowedexistingidentityreuse,notpublicprofileownertext.",
+      "authoritative_storage": "provider_binding(provider,audience,provider_subject)->identity_id,verified_at/state; Session.audience/subject/sessionepoch; protectedprovideridentifierneverpublished.",
+      "state_TX_outcome": "ST149peraudiencebindingandSessionestablish; oldaudiencetokens/callbackepochnotreusedfornewaudience. NewidentitylinkdoesnotcopytenantCapabilityGrants.",
+      "read_projection": "Sessionreadownsubject/audienceonly; Profilevisibilitycontextisspecificallynotauthenticationaudience.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Sameverifiedprovideruserinnewbotmustpresentnewvalidlaunch; identitymayreuseonlyallowedoperationalpurpose,noforeignmembershipreturned.",
+        "STANDARD": "Changebot_id/resourcewhilekeepingoldsignedcontext:INVALID_CONTEXT/unauthenticated,noSession/ProviderBindinggrant; publicprofileaudiencedoesnothelp.",
+        "HIGH_PRODUCTION": "Rotate/revokebindingorproviderkeyduringestablish/refreshandrestore:currentepochwins,nooldaudienceacceptanceornewscopedrights."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-02.session.establish.v1;CR-02.session.refresh.v1",
+        "INTERNAL_PROTOCOLS.json#IP-provider-binding.write.v1;IP-session.write.v1",
+        "12_AUTH_PRIVACY.md#Authority and wire surface"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-CREATE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 voluntaryprofilewithPRIVATEdefault; operationalUID/membershipdoesnotimplypublicconsent.",
+      "actor_assurance": "AuthenticatedselfGLOBAL_OWNERderivedfromSession; notice_versioncurrentandopt_inliteraltrue. ClientownerUIDnotaccepted.",
+      "reachable_input": "PROFILEcreateexactnotice_version/opt_in; noprofilerequiredforordinaryCoreflows. Currentwirederivesselfprofile,notoldS4selectorsalias.",
+      "exact_producer": "IP-profile.write resolvesIdentityowner,privateemptydefaultsandoneactiveprofileperowner; creationmustserializeuniqueownerunderIdentitylockorDBconstraint,futureregressionexplicit.",
+      "authoritative_storage": "Profileowner_identity_id/fields/visibility/notice_version/state/privacy_epoch/version/times; defaultsPRIVATE,emptyfields/selectedfields. No inventedhandleclaim/publicationatcreate.",
+      "state_TX_outcome": "NewPRIVATEv1+audit/idempotencyatomic; duplicateowncreatecannotallocateanotheractiveprofile. NoCapabilityGrantoreffectfromopt-in.",
+      "read_projection": "profile.readselfonly; otherslookupNOT_FOUNDuntilauthorizedexplicitpublication.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Createopt_intruegivesPRIVATEv1emptyfields; opt_inmissing/falseorforeignownerselectorrejects; noautomaticprofilefromlogin.",
+        "STANDARD": "Twoowncreatekeysrace:oneactiveprofileandconsistentauthorizedreceipt; missingnoticeversionorwithdrawnnoticeacceptancewriteszero.",
+        "HIGH_PRODUCTION": "Restore/replayoldcreatecannotrecreatepublicdataaftercurrentprivacydeletion; workingidentitystillusablewithoutprofile."
+      },
+      "concrete_gaps": [
+        "Physicalprofileactive-owneruniquenesshasnostandaloneindexininspectedDDL; exactIdentityownerlock+absencecheckorDBkeymustbeconfirmedforconcurrentcreate,insteadofassuminggenericCAScoversabsentrows."
+      ],
+      "source_refs": [
+        "schemas/CR-15.profile.create.v1.schema.json",
+        "schemas/profile.entity.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1",
+        "12_AUTH_PRIVACY.md#Profile and handle dictionary"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-READ",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 ownerseesownprofile;thirdpartyonlychosenpublishedfieldsinexplicitauthorizedcontext,nopublicdirectory/UID.",
+      "actor_assurance": "SelfreadGLOBAL_OWNERcurrentactor; lookupviewerSESSIONpluscurrentcontextvisibilityandprivacywatermark,notprofileIDpossession.",
+      "reachable_input": "Ownprofile.readnoinput; thirdpartyprofile.lookup profile_id+generation. ProfilewithoutHandleislegalbutlookupgenerationproducercurrentlyunselected.",
+      "exact_producer": "ProfileownerreadjoinscurrentProfile,selectedpublishedfields,contextmembership/visibilityandcurrentprivacyepoch; Handle-backedpublicfieldmustusecurrentreservation/generation,notoldtextcache.",
+      "authoritative_storage": "Profile.fields/visibility/published_fields/privacy_epoch,HandleReservationwhenhandlechosen; cachedprojectionrevisionboundedbycurrentauthoritativemarkers.",
+      "state_TX_outcome": "Readnoauthoritymutation;unavailablewatermarkorhidden/deleted/wrongcontextNOT_FOUND. DELETION_PENDINGvisibilitydenyimmediate,notwaitforcleanup.",
+      "read_projection": "OwnerProfileFieldsandpublicProfileFieldsarecloseddisplay_name/bio; selectedhandlecannotbeemittedcurrently. No-handlelookuprequiredgenerationlacksnamedsource.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "OwnerPRIVATEreadallowed; thirdpartyhidden/othercontextuniformNOT_FOUND; authorizedpublishedsubsetonly,neverownerUID/membership.",
+        "STANDARD": "Narrow/unpublish/deleteinvalidatesoldcache/queuedprojections; unavailablecurrentwatermarkdeniesread,notcachedsuccess.",
+        "HIGH_PRODUCTION": "Replayoldlinkafterrelease/reissue/restorecannotresolveanotherowner; no-handlepublicationneedsactualreturnedgenerationtoken,notguessed1."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-PROFILE-FIELDS-01 selectedhandlecannotfitlookupProfileFields. Q-SOURCE-PROFILE-LOOKUP-GEN-01 no-handlepublishedprofilehasnoreturnedgenerationproducer."
+      ],
+      "source_refs": [
+        "schemas/CR-15.profile.read.v1.schema.json",
+        "schemas/CR-15.profile.lookup.v1.schema.json",
+        "schemas/common.schema.json#/$defs/ProfileFields",
+        "12_AUTH_PRIVACY.md#CR-15 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-UPDATE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 changechosenfields/audienceunderexpectedversionwithoutimplicitpublicationorpermissionchange.",
+      "actor_assurance": "Authenticatedselfowner; currentProfileCAS/privacybarrier. Changingaudiencerequiresauthorizedcontexts,notclientmembershipclaim.",
+      "reachable_input": "profile.updatefieldsdisplay_name/bio(stringornull); statePRIVATE/PUBLISHEDpreserved. Currentwirehasnovisibilityinput: audiencechangeusesexplicitunpublish->publishwithnewcontexts/twoCAS,notfictitiousupdateproperty.",
+      "exact_producer": "IP-profile.writefieldsfromvalidatedinput; sourcecurrentlyliteralcopywithnoexplicitnull-removalnormalizeralthoughstored/resultProfileFieldsdisallownullvalues.",
+      "authoritative_storage": "Profile.fields/state/version/privacy_epoch; fieldsselectedforpublicationremainexplicit; newfieldsnotautomaticallypublished. Audiencechangeinvalidatespriorprojectionsbeforewiden/narrowrepublication.",
+      "state_TX_outcome": "FieldsupdateCAS+1,samestate;clear-markerbio:nullneedsselectedremovekeyorconsistentnullablecontract. Staleversionpreservesolddata,nonewhiddenpublication.",
+      "read_projection": "Ownreadexactstoredfields; publiclookupstillonlyselectedcurrentaudience/fields; localUNSAVEDdraftnotserverconfirmation.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Updatebio/displaykeepsPRIVATEorPUBLISHED; validbio:nullclearrequestmusthaveconsistentstored/resultnormalization,currentlyQ-PROFILE-FIELDS.",
+        "STANDARD": "Foreignowner/staleversion/unauthorizedcontextdenies; removefieldorunpublishdoesnotremoveoperationalmembership/handleunlessexplicitrelease.",
+        "HIGH_PRODUCTION": "Concurrentedit/unpublish/publish/restorewithlostresponsepreservesCAS/privacyepochandneverresurrectswithdrawnfields; audienceeditexplicitlypassesPRIVATEbarrier."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-PROFILE-FIELDS-01 validnullclearmarkerdoesnotfitliteralcopyintocurrentnonnullableProfileFields; noartificialwirerejectionorignoredclear."
+      ],
+      "source_refs": [
+        "schemas/CR-15.profile.update.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1/writes/fields",
+        "STATE_TRANSITIONS.csv#ST-067",
+        "12_AUTH_PRIVACY.md#CR-15 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-PUBLISH",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 publishonlyselectedexistingfields/authorizedexplicitcontexts; noautomaticPUBLICdirectory.",
+      "actor_assurance": "Authenticatedownerwithcurrentnotice/Profileversion; authorizationsforcontext_idsderivedserver,notrequestlistalone.",
+      "reachable_input": "UpdatePRIVATEfields->publishselectedarray/EXPLICIT_CONTEXT1..32contexts. ForalreadyPUBLISHEDaudienceedit,explicitunpublishthenpublishusescurrentlegalstatesandprivacyinvalidate.",
+      "exact_producer": "Profileownerchecksselectedfieldsactuallyexist,handleifselectedowned/currentreservation,thenpublishesunderCASandwatermark. CurrentclosedProfileFieldsoutputomitshandlevariant.",
+      "authoritative_storage": "Profile.published_fieldssubsetdisplay_name/bio/handle,visibility.context_ids/privacy_epoch/state; HandleReservationsourceforoptionalhandle,notrawclientkeyownership.",
+      "state_TX_outcome": "PublishPRIVATE->PUBLISHEDwithversion+1andprojectioninvalidate. Selectednewcontextnevergrantstenantcapability. Oldreceiptcannotreactivateunpublishedcurrentrecord.",
+      "read_projection": "Returncurrentpublishedsubset; Profile.publish/readprovidesprivacy_epochbutnogenerationforrequiredlookup; no-handleprofilepathmustbeexplicit.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Publishdisplay_nameonlytoauthorizedc1:lookuponlyc1viewersseesit; nohandleclaimrequiredforbasicprofile.",
+        "STANDARD": "Nonexistent/unownedselectedhandleorunauthorizedcontextdenies; selectedhandleprojectioncurrentlyQ-PROFILE-FIELDS,notcosmeticallydropped.",
+        "HIGH_PRODUCTION": "Narrow/unpublish/replayoldpublish/restoreenforcescurrentwatermarkandstableprofilelinktoken; nooldcontextcacheornewownerredirect."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-PROFILE-FIELDS-01 selectedhandleunrepresentableinresult; Q-SOURCE-PROFILE-LOOKUP-GEN-01nohandlelinkgenerationunselected. AlreadyPUBLISHEDrepublishUI mustuseexplicitunpublish/republicationorownerselectednewedge,notassumeunstatedstate."
+      ],
+      "source_refs": [
+        "schemas/CR-15.profile.publish.v1.schema.json",
+        "schemas/common.schema.json#/$defs/ProfileFields",
+        "12_AUTH_PRIVACY.md#CR-15 child operations",
+        "schemas/profile.entity.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-WITHDRAW",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 withdrawpublicprojectionimmediatelywhilekeepingworkingidentity/membershipandhandlereservation.",
+      "actor_assurance": "Authenticatedselfowner,currentProfileversion; publiclink/cachedoesnotauthorizewithdrawalbythirdparty.",
+      "reachable_input": "PROFILEUnpublish->profile.unpublish; explicitdifferentoperationfromhandle.releaseandprofile.delete.",
+      "exact_producer": "ProfileownerCASPUBLISHED->PRIVATEwithprivacy_epoch/invalidation; retainHandleReservationRESERVEDandprivatefieldssource.",
+      "authoritative_storage": "Profile.state/privacy_epoch/visibility/fields,unchangedHandleReservationowner/generationandoperationalIdentity/CapabilityGrants.",
+      "state_TX_outcome": "Localwithdrawalimmediatelydenieslookupandfencesqueuedprojectionwrites; samekeyreturnspermittedhistoricalreceiptwithoutrepublicationoradditionalepoch.",
+      "read_projection": "Ownerstillreadsprivateprofile; thirdpartylookupuniformNOT_FOUND. HandlereservationavailabilitystillUNAVAILABLE,nodirectoryreasonleak.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "UnpublishPUBLISHEDreturnsPRIVATE; publicreadstops,ownfields/activehandleandmembershipremain.",
+        "STANDARD": "Lostresponse/replayoldpublish/foreignwithdrawdeniedororiginalreceiptasappropriate,nevernewpublicprojection.",
+        "HIGH_PRODUCTION": "Raceprojectionworker/cache/restorewithwithdrawalchecksprivacyepochatread/write; nooldcontentorhandle-generationredirect."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-15.profile.unpublish.v1",
+        "12_AUTH_PRIVACY.md#CR-15 child operations",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1",
+        "schemas/handle_reservation.entity.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-DELETE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "O-05 deletionindependentofoperationalUID; globalwatermark+exactconsumerACK+generationquorumdeterminecleanup/reopen.",
+      "actor_assurance": "AuthenticatedselfGLOBAL_OWNER,confirmationDELETE_PROFILEandcurrentversion; noprofiletargetownerfromclient,notenantmembershipprerequisite.",
+      "reachable_input": "profile.delete->immediateDELETION_PENDING/DISABLEDvisibilityalias->ownsafeprogress. Currentreturnedoperation_idhasnocommittedglobalJob/DeliveryOperationlocator/statusmapping.",
+      "exact_producer": "Profile+privacy_watermarkGLOBAL_OWNER+ProfileDeletionJob+handlereleaseintentinoneUOW; SOURCE/PROJECTION/JOBS/CACHE/RESTOREconsumerACKssealedexactly. JobactorIdentityowned,nofakeTenant.",
+      "authoritative_storage": "Profile.deletion_requested/completed,privacy_epoch; globalwatermarktarget/revision/manifestdigest; privacy_store_ackexactscope/storegeneration; globalProfileDeletionJobbooleansadvisory,statecompletionfullquorum.",
+      "state_TX_outcome": "ST093andST172alreadyrequireallsealedexactACKs/currenttargetinclRESTORE; missingmemberstayspending+visibilitydenied. FinishDELETED/fieldpurge; operationalidentity/membershipindependent. Deadline24h,backup30d,min37dfences,longerunresolvedrefs.",
+      "read_projection": "Currentreaddenyimmediate; owncleanupstatusmustbeglobal. CR10operation.readTENANTonlyandDeliveryOperationnonnulltenant/resourcecannotserveindependentglobaljobaswritten.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "DeleteGLOBALOWNERdisablespublicationimmediatelyandcreatesoneexactscopedjob/watermark; noUID/membershipdeleteorrawdatareturned.",
+        "STANDARD": "WrongACKowner/target/revision/digest/storegenerationoromittedRESTOREnevercompletes; duplicateACKnoothergenerationquorum.",
+        "HIGH_PRODUCTION": "Apprestore/retry/handle-reissue/cleanupfailurekeepscurrentprivacydenyuntilfullquorum; safeownjobstatusreachablewithoutphantomtenant—currentlyQ-GLOBAL-STATUSgap."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-GLOBAL-DELETION-STATUS-01 returnedoperation_id/globaljob/statusreadlineagemissing; thisdoesnotreopenalreadyfixedRESTOREquorumschema."
+      ],
+      "source_refs": [
+        "schemas/CR-15.profile.delete.v1.schema.json",
+        "schemas/profile_deletion_job.entity.schema.json",
+        "schemas/CR-10.operation.read.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-093;ST-171;ST-172",
+        "09_DATA.md#Privacy scope"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-AVAILABILITY",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "G-ID preliminaryrate-limitednormalizedavailabilitywithoutowner/reason/profileleakorpromiseofclaim.",
+      "actor_assurance": "Authenticatedselfhandle.self; rate10queries/min/sessionand100/min/tenant,claimlimit5/min/subject; backendprimaryregistrycurrent.",
+      "reachable_input": "Handleinputwirefieldhandle3..24 ASCIIpattern; serverselectednormalizationpolicy1lowercasesASCIIanddeclaresouterASCIItrim. Actualwireexcludeswhitespacebeforetrimunlessboundaryclarified.",
+      "exact_producer": "HandleReservationprimaryglobalnormalizedkeyread; nolookupthroughprofile/publicdirectoryandnoownerUIDinresponse.",
+      "authoritative_storage": "normalized_handle/namespace_version/generation/state/cooldown/review; availabilityAVAILABLE/UNAVAILABLEonlypluscurrentreservation_generationtyped,notreason/owner.",
+      "state_TX_outcome": "Readonlysnapshotnotreservation; concurrentclaimercanwinbetweenavailabilityandclaim. RegistryoutageTEMPORARILY_UNAVAILABLE,neveroptimisticAVAILABLE.",
+      "read_projection": "CurrentS3wireuseshandle/reservation_generation,notoldS4candidate/normalization_versionaliases. Displaygenericunavailability.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Alphaandalphaquerynormalizeconsistentlywithoutownerinfo; AVAILABLEthenconcurrentclaimmaylegitimatelyfail.",
+        "STANDARD": "Reserved/invalidUnicode/rateexhausted/outageuseclosedgenericerrororunavailability,noleakofowner/cooldownreason.",
+        "HIGH_PRODUCTION": "Concurrentquery/claim/release/reissueandcachedoldgenerationcannotpromiseownershiporredirectoldprofilelink."
+      },
+      "concrete_gaps": [
+        "Selectedservertrimvsrawwirepatternboundaryneedsexplicitvalidationorder; do notclaimraw \" Alpha \" ispositivewithoutcanonicalinputmapping. S4tablefieldnames/DTOareolderthanlinkedactualS3schemaandneedfinalalignment."
+      ],
+      "source_refs": [
+        "COMMAND_CATALOG.json#CR-16.handle.availability.v1",
+        "schemas/CR-16.handle.availability.v1.schema.json",
+        "12_AUTH_PRIVACY.md#CR-16 child operations",
+        "09_DATA.md#handle_global"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-CLAIM",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "G-ID atomicglobalnormalizeduniqueclaiminprimaryregion; handleconveysnoauthorityandprofileoptional.",
+      "actor_assurance": "Verifiedselfowner,primaryregistryavailable,currentgeneration/review/cooldowneligibility; noinputownerUID.",
+      "reachable_input": "handle.claiminputhandle; servernormalizationversion1fixed. Profileoptional,producerresolvesownedcurrentProfileorNULL; noexplicitclientprofileIDauthority.",
+      "exact_producer": "IP-handle-reservation.write normalizesASCIIlowercase/reservednames,namespace1; uniquehandle_global onnormalized_handle,allocatespriorgeneration+1withnamespace/rowlock.",
+      "authoritative_storage": "HandleReservationowner_identity_id/profile_idnullable/normalized_handle/namespace_version/generation/version/state; sourceglobalkeyhasoneowner,nopublicmembership.",
+      "state_TX_outcome": "RESERVEDnewclaimv1orreviewedeligiblegenerationCAS; samekeyauthorizedhistoricalreceiptnotrenewedownership. Profilepointerattachmustbesameowner; noimplicitprofilepublish.",
+      "read_projection": "ActualclaimresultavailabilityUNAVAILABLE/reservation_generation/version; sourceS4tableclaimsreservation_id/normalized_handlebutnotactualwire. Reviewerlocatorneedsseparatedeclaredsource.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "RaceAlpha/alphafromtwoowners:oneclaim,othergenericHANDLE_UNAVAILABLE; noextraProfileorCapabilityGrant.",
+        "STANDARD": "Unreviewedcooldown/foreigngeneration/registryoutagedenies; validownclaimcannotbeassertedbyavailabilityorpublichandletext.",
+        "HIGH_PRODUCTION": "Lostreply/replay/release/reissue/restorekeepsoneglobalkeyandmonotonicgeneration,neverconfirmsnewholderownershipusingoldreceipt."
+      },
+      "concrete_gaps": [
+        "S4wiretablevsactualS3claimresultneedsalignment; independentreissue-reviewreservation_idproducer/locatornotreturnedbyclaim/releaseandneedsactualservicecase/readmapping."
+      ],
+      "source_refs": [
+        "schemas/CR-16.handle.claim.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-handle-reservation.write.v1",
+        "09_DATA.md#handle_global",
+        "12_AUTH_PRIVACY.md#CR-16 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-RELEASE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "G-ID releasecurrentreservationandinvalidatepubliclinkwith30dcooldown; nofreeimmediatereassignment.",
+      "actor_assurance": "Selfcurrentowner/generation/version,notpublicusernamepossession; recordreleaseatomicwithprivacyprofilepointerinvalidation.",
+      "reachable_input": "handle.releaseinputhandle+generation; currentwirenoreservation_idselector. ReleaseresultUNAVAILABLE/generation/versionnotoldS4eligible_atDTO.",
+      "exact_producer": "Ownerresolvesnormalizedkey/currentreservationandCASRESERVED->COOLDOWN; cooldown_until=releasecommit+30d,reviewPENDING; preservegenerationuntilnewclaim.",
+      "authoritative_storage": "HandleReservationcooldown_until/review_state/state/owner/profilelink+Profileprivacyepoch; delayedlookup/cachewritescheckgenerationandprivacy.",
+      "state_TX_outcome": "Releaseinvalidatespubliclookup/profilehandleandretainscooldownrecord; keyreplaypreservesoriginaldeadline,nosecondreleaseperiod. Profileunpublishaloneisnotrelease.",
+      "read_projection": "GenericavailabilityremainsUNAVAILABLE; currentownerdeadline/statusneedsselectedsafeprojectionifUImakesexacteligible_atclaim.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "ReleasecurrentownhandleentersCOOLDOWN30dandseverspubliclookup,identity/membershipremain.",
+        "STANDARD": "Foreign/stalegeneration/CAS/duplicatekeycannotclearanotherownerorresetcooldown; noimmediateclaimbynewperson.",
+        "HIGH_PRODUCTION": "Concurrentrelease/reissue/lookup/restorekeepsoldgenerationunresolvableandoriginalcooldowndeadline; cachecannotredirectnewholder."
+      },
+      "concrete_gaps": [
+        "ActualreleaseresultdoesnotprovideS4promisedeligible_at/reservation_id/state; reconcilecurrentUIwithactualDTOorsupplyexactownstatusproducer."
+      ],
+      "source_refs": [
+        "schemas/CR-16.handle.release.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-handle-reservation.write.v1/writes/cooldown_until",
+        "12_AUTH_PRIVACY.md#CR-16 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-REISSUE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "G-ID reviewednewgenerationonlyafterelapsedcooldown; oldlinks/receiptsneverrebindnewowner.",
+      "actor_assurance": "Independentnonownerrestrictedsecurityreviewerwithhandle.reissue.review,strongproof/currentcasepolicy; claimantcannotselfapprove.",
+      "reachable_input": "reissue.reviewinputreservation_id/generation/decision/reason; laterdistincthandle.claimafterbothAPPROVEDandcooldown. Exactreviewerentry/locator/globaltargetscopeawaitsdeclaredservice/OPpath.",
+      "exact_producer": "ReviewownerCASupdatesreview_stateonly,noimmediateclaimandnogenerationincrement; newclaimincrementsstoredgenerationunderprimarykeylock.",
+      "authoritative_storage": "HandleReservationstate/cooldown_until/review_state/generation/owner_identity_id; ProfilelinkimmutableprofileID+selectedgenerationtoken; globalprivacyfences.",
+      "state_TX_outcome": "ReviewAPPROVEDbefore30ddoesnotmakeeligible;30delapsedwithoutAPPROVEDdenies. REJECTEDcannotclaim. Newownergenerationg+1doesnotchangeoldlinktarget.",
+      "read_projection": "Availabilitygeneric; reviewresultapproved/rejectedandgeneration/version,notnewownerreference. Oldclaimreceiptdisclosurerechecksactualgeneration/visibility.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "OwnerArelg1->independentreview->after30dOwnerBclaimg2; oldProfile/g1linkneverresolvesB.",
+        "STANDARD": "Selfreview/stalegen/earlyclaim/unapprovedclaimdenies; reviewapprovalaloneemitsnoclaimorprofilepublication.",
+        "HIGH_PRODUCTION": "Raceindependentreview/release/claim/restoreandaudiencerevokeusescurrentproof/owner/generationandglobalkey; neverredirectoldcache."
+      },
+      "concrete_gaps": [
+        "Exactnonownerreviewerpermissionissuance,handle-reservationIDlocatorandaction-specificGLOBAL_OWNERtargetscopearenotprovedbygenericPDPstrings; upcomingOP/serviceentrymustselectthem. Do notassertallGLOBAL_OWNERforeignreadsareimpossible—profile.lookuphasexplicitvisibilitypolicy. Q-SOURCE-PROFILE-LOOKUP-GEN-01affectslinktokenmeaningfornohandleprofiles."
+      ],
+      "source_refs": [
+        "schemas/CR-16.handle.reissue.review.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-16.handle.reissue.review.v1",
+        "INTERNAL_PROTOCOLS.json#IP-handle-reservation.write.v1",
+        "12_AUTH_PRIVACY.md#CR-16 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }

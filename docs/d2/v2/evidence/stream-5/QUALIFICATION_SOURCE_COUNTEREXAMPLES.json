@@ -771,6 +771,292 @@
         "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result"
       ],
       "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROFILE-FIELDS-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "PROFILE_INPUT_NORMALIZATION_AND_SELECTED_HANDLE_PROJECTION_GAPS",
+      "actual_common_profile_fields": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "actual_update_input_fields": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80
+          },
+          "bio": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "actual_publish_selected_fields": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "display_name",
+            "bio",
+            "handle"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 3,
+        "uniqueItems": true
+      },
+      "witnesses": [
+        {
+          "input": {
+            "fields": {
+              "bio": null
+            }
+          },
+          "input_semantically_permitted_clear_marker": true,
+          "literal_copy_to_stored_fields": {
+            "bio": null
+          },
+          "stored_or_result_ProfileFields_valid": false,
+          "needed": "Explicitclear/removekeynormalizationorconsistentlyselectednullabledatacontract; currentIP-profile.fields sayscopyvalidatedclientdata,notcleartransform."
+        },
+        {
+          "published_fields": [
+            "handle"
+          ],
+          "selected_supported_by_publish_schema": true,
+          "expected_visible_fields": {
+            "handle": "alpha"
+          },
+          "current_lookup_ProfileFields_valid": false,
+          "needed": "ExactauthorizedHandleReservation-backedhandleprojectioninlookup/readDTO; do notsilentlyomitselectedhandleorclaimclosed2-fieldProfileFieldscoversit."
+        }
+      ],
+      "refs": [
+        "schemas/common.schema.json#/$defs/ProfileFields",
+        "schemas/CR-15.profile.update.v1.schema.json#/$defs/request/properties/input/properties/fields",
+        "schemas/CR-15.profile.publish.v1.schema.json#/$defs/request/properties/input/properties/published_fields",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1/writes/fields",
+        "12_AUTH_PRIVACY.md#CR-15 child operations"
+      ],
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROFILE-LOOKUP-GEN-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "UNDECLARED_LOOKUP_TOKEN_FOR_PROFILE_WITHOUT_HANDLE",
+      "witness": "OwnProfilecreate->update display_name->publishdisplay_nameinexplicitcontext,withnoHandleReservation atall. Thisisvalidselectedprofilepath. lookuprequiresprofile_id ANDgeneration>=1, butProfilehasnoregenerationfieldandpublish/reademitprivacy_epoch/versionnotgeneration; theonlyselectedgenerationproducerisHandleReservation. No mapping/defaultforemptyhandlepathisdeclared.",
+      "actual_lookup_input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "profile_id",
+          "generation"
+        ],
+        "additionalProperties": false
+      },
+      "profile_fields": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "owner_identity_id",
+        "fields",
+        "visibility",
+        "notice_version",
+        "state",
+        "privacy_epoch",
+        "deletion_requested_at",
+        "deletion_completed_at",
+        "published_fields"
+      ],
+      "actual_publish_result": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "state": {
+            "type": "string",
+            "const": "PUBLISHED"
+          },
+          "fields": {
+            "$ref": "common.schema.json#/$defs/ProfileFields"
+          },
+          "privacy_epoch": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "profile_id",
+          "version",
+          "state",
+          "fields",
+          "privacy_epoch"
+        ],
+        "additionalProperties": false
+      },
+      "fix_required": "Declareexactprofile-linktokenproducerandmeaningforno-handlepublication (e.g.currentprivacy/publicationepochwithreturnedmapping),distinctfromreviewedhandlegeneration; preserveold-linknonredirect/revocation. Do notguessgeneration1.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-GLOBAL-DELETION-STATUS-01",
+      "source": "c55cb121874dada67395185891c8d0127f53704d",
+      "status": "GLOBAL_CLEANUP_STATUS_LOCATOR_SCOPE_MAPPING_GAP",
+      "witness": "GLOBAL_OWNERprofile.deletecreatesProfileDeletionJobandreturnsoperation_id. ProfileDeletionJobhasnogenericDeliveryOperationlink; Operationrequiresnonnulltenant/resource. TheonlynamedCR10operation.readrequiresTENANTscope. Globalprofiledeletionmustbeindependentofcurrenttenantmembership; nofakeTenant/Resource permitted. Source12promisesownoperationstatusafterdeletionbutdoesnotselecttypedjob-IDalias/statusbranch.",
+      "actual_job_fields": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "subject_id",
+        "profile_id",
+        "watermark_id",
+        "source_applied",
+        "projections_applied",
+        "jobs_applied",
+        "cache_applied",
+        "deadline",
+        "state"
+      ],
+      "actual_operation_required": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "tenant_id",
+        "resource_id",
+        "actor_id",
+        "intent_id",
+        "command_id",
+        "decision_version",
+        "binding_epoch",
+        "proof_id",
+        "cause_root_id",
+        "deadline",
+        "reason_code",
+        "state"
+      ],
+      "actual_operation_tenant_schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "actual_read_scope": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "TENANT"
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind",
+          "tenant_id"
+        ],
+        "additionalProperties": false
+      },
+      "actual_delete_result": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "state": {
+            "type": "string",
+            "const": "DELETION_PENDING"
+          },
+          "fields": {
+            "type": "object",
+            "maxProperties": 0,
+            "additionalProperties": false
+          },
+          "profile_state": {
+            "const": "DISABLED"
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "privacy_epoch": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "profile_id",
+          "version",
+          "state",
+          "fields",
+          "profile_state",
+          "operation_id",
+          "privacy_epoch"
+        ],
+        "additionalProperties": false
+      },
+      "fix_required": "SelectdurablecleanupjoblocatorproducerandGLOBAL_OWNERauthorizedstatusread/DTO (existingdeclaredbranchornewchild),notphantomtenantDeliveryOperation. KeepSOURCE/PROJECTION/JOBS/CACHE/RESTOREexactACKquorumandimmediatevisibilitydenial.",
+      "inference_boundary": "Noallegedprematurecompletion: actualST093/ST172alreadyrequiresealedACKquorumincludingRESTORE. Gapissafereachableownstatus/returnedlocatorlineage.",
+      "refs": [
+        "12_AUTH_PRIVACY.md#CR-15 child operations",
+        "schemas/profile_deletion_job.entity.schema.json",
+        "schemas/operation.entity.schema.json",
+        "schemas/CR-10.operation.read.v1.schema.json#/$defs/request/properties/scope",
+        "schemas/CR-15.profile.delete.v1.schema.json#/$defs/result"
+      ],
+      "runtime": "NOT_RUN"
     }
   ]
 }
