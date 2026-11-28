@@ -1,0 +1,37 @@
+{
+  "status": "INTERMEDIATE_SOURCE_INVENTORY_TRANSFER_NOT_CLOSURE",
+  "s3_source": "07595d0ec7151a2a3a88334879e193da2c9c6ed4",
+  "s4_source": "65ccb76a928738f31558a12181cdd0e767d96e43",
+  "date_utc": "2026-11-28",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PRODUCER_REACHABILITY_88.csv",
+      "bytes": 81685,
+      "sha256": "13e10704342485ba73ce59014d2d6b6c4760fc686f3640f02d1126b25ea6d65e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PRODUCER_REACHABILITY_RESULT.json",
+      "bytes": 681,
+      "sha256": "0b707b6cb138dec5541cf01320cb12b1f83d29da3b6bc9530b04d24f7693a1ef"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/ASSIGNMENT_SOURCE_REVIEW.csv",
+      "bytes": 161635,
+      "sha256": "c6e8fc4321f2e25a552575467c30528c39ee168c3bdd04e61f2a0b82bab621d4"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/ASSIGNMENT_SOURCE_REVIEW_RESULT.json",
+      "bytes": 1383,
+      "sha256": "34162cca6680b0db716e024fb7142aeaa771978fc7dfe922c6995fc1d8b18d71"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/S3_REVIEW_FINDINGS.csv",
+      "bytes": 11126,
+      "sha256": "dd075f02f823b9fc63208141f57dc63a0a66db5604031cf9df68165b27e28f1d"
+    }
+  ],
+  "content_review": "Reviewed actual IP caller names, exact entity/state inventory, public/schema references, verbatim assignment text and finite critical source interpretations. These files distinguish resolved source rules, wrong literal pointers, remaining typed bridge/source review and current defects; no claim that a generic label or resolved reference proves provenance. All88 protocols and193 bounded assignments are documentary inventory, not88/193 defect counts.",
+  "sensitivity_review": "Only public pinned specification content, typed field/protocol names, synthetic scoped examples and editorial findings. No live credential, actual private key, person/operator identity, real deployment domain or private archive payload included. Secret references identify contract types only.",
+  "publication_boundary": "Parent publishes only these frozen5 payloads and this review; field/ops graph is independent active work. No commit/publication by child.",
+  "runtime": "NOT_RUN"
+}
