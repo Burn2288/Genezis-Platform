@@ -1,0 +1,175 @@
+{
+  "source": "cebb159cc75b0bdb80811b357aa56dd73c06d82f",
+  "valid": {
+    "ruleId": "rule_demo",
+    "tenantId": "demo_tenant_id",
+    "resourceId": "demo_resource_id",
+    "version": 1,
+    "enabled": true,
+    "trigger": "MESSAGE",
+    "predicate": {
+      "op": "contains",
+      "field": "event.text",
+      "value": "sale"
+    },
+    "actions": [
+      {
+        "type": "warn"
+      }
+    ],
+    "limitsVersion": 1
+  },
+  "negative": [
+    {
+      "mutation": "unknown_field",
+      "value": {
+        "ruleId": "rule_demo",
+        "tenantId": "demo_tenant_id",
+        "resourceId": "demo_resource_id",
+        "version": 1,
+        "enabled": true,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "contains",
+          "field": "event.text",
+          "value": "sale"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 1,
+        "extra": true
+      },
+      "schemaValid": false,
+      "errors": [
+        {
+          "instancePointer": "/",
+          "schemaPointer": "/additionalProperties"
+        }
+      ]
+    },
+    {
+      "mutation": "nonpositive_version",
+      "value": {
+        "ruleId": "rule_demo",
+        "tenantId": "demo_tenant_id",
+        "resourceId": "demo_resource_id",
+        "version": 0,
+        "enabled": true,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "contains",
+          "field": "event.text",
+          "value": "sale"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 1
+      },
+      "schemaValid": false,
+      "errors": [
+        {
+          "instancePointer": "/version",
+          "schemaPointer": "/properties/version/minimum"
+        }
+      ]
+    },
+    {
+      "mutation": "restrict_missing_dimension_duration",
+      "value": {
+        "ruleId": "rule_demo",
+        "tenantId": "demo_tenant_id",
+        "resourceId": "demo_resource_id",
+        "version": 1,
+        "enabled": true,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "contains",
+          "field": "event.text",
+          "value": "sale"
+        },
+        "actions": [
+          {
+            "type": "restrict"
+          }
+        ],
+        "limitsVersion": 1
+      },
+      "schemaValid": false,
+      "errors": [
+        {
+          "instancePointer": "/actions/0",
+          "schemaPointer": "/properties/actions/items/allOf/0/then/required"
+        },
+        {
+          "instancePointer": "/actions/0",
+          "schemaPointer": "/properties/actions/items/allOf/0/then/required"
+        }
+      ]
+    },
+    {
+      "mutation": "boolean_text_operator",
+      "value": {
+        "ruleId": "rule_demo",
+        "tenantId": "demo_tenant_id",
+        "resourceId": "demo_resource_id",
+        "version": 1,
+        "enabled": true,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "contains",
+          "field": "subject.isNewcomer",
+          "value": "true"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 1
+      },
+      "schemaValid": false,
+      "errors": [
+        {
+          "instancePointer": "/predicate",
+          "schemaPointer": "/properties/predicate/oneOf"
+        }
+      ]
+    },
+    {
+      "mutation": "id_too_long",
+      "value": {
+        "ruleId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "tenantId": "demo_tenant_id",
+        "resourceId": "demo_resource_id",
+        "version": 1,
+        "enabled": true,
+        "trigger": "MESSAGE",
+        "predicate": {
+          "op": "contains",
+          "field": "event.text",
+          "value": "sale"
+        },
+        "actions": [
+          {
+            "type": "warn"
+          }
+        ],
+        "limitsVersion": 1
+      },
+      "schemaValid": false,
+      "errors": [
+        {
+          "instancePointer": "/ruleId",
+          "schemaPointer": "/properties/ruleId/maxLength"
+        }
+      ]
+    }
+  ],
+  "runtime": "NOT_RUN"
+}

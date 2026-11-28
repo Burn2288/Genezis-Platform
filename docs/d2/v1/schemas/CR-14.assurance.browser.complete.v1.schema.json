@@ -25,11 +25,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "state_nonce": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
             "handoff_id",
-            "browser_receipt_id"
+            "browser_receipt_id",
+            "state_nonce"
           ],
           "additionalProperties": false
         },
@@ -41,6 +47,9 @@
         "expected_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -70,23 +79,39 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "ACTIVE",
-                "REVOKED",
-                "VERIFIED"
-              ]
+              "const": "CONFIRMED_ADAPTER_RESPONSE"
             },
             "expires_at": {
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "handoff_version": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "handoff_state": {
+              "const": "CONSUMED"
+            },
+            "challenge_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "factor_receipt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
             }
           },
           "required": [
             "reference_id",
             "state",
-            "expires_at"
+            "expires_at",
+            "handoff_version",
+            "handoff_state",
+            "challenge_id",
+            "factor_receipt_id"
           ],
           "additionalProperties": false
         },
@@ -101,7 +126,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",
@@ -135,7 +161,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

@@ -123,3 +123,11 @@ Feature handlers не получают transport client, runtime secrets, нео
 ## W3 · согласование хранения
 
 MOD-01 разрешает изменение конфигурации и проверяет tenant policy; MOD-03 единолично изменяет BotBinding и выполняет lifecycle под этой политикой. TX-01 координирует binding CAS, epoch, audit, idempotency и outbox одной локальной транзакцией. Секрет и внешний Telegram-эффект за пределами SQL commit. Слово ownership для MOD-01 означает полномочие tenant, а физический authoritative writer BotBinding — MOD-03. [Срез данных Stream 3](https://github.com/Burn2288/Genezis-Platform/blob/f771fb40b98c79b986659e4ef2fff26c29bc6081/docs/d2/v1/09_DATA.md)
+
+## Continuation 01 · операционное и физическое владение
+
+Сверка 113 операций на 9e73ab718a0baf8576f64db90a4c05e3d8ce2a57 уточняет семейную карту. CR-01 binding mutation имеет admission owner MOD-01, запись BotBinding изменяет только MOD-03 через порт в общей транзакции. CR-01.binding.read.v1 принадлежит MOD-03. CR-10.operation.list.v1 — MOD-07 как проекция; остальные operation actions — MOD-06. CR-10.diagnostics.read.v1 координирует MOD-06, а аудит/projection читает через MOD-07. CR-12.owner.transfer.v1 и accept — MOD-01; team/capability — MOD-02.
+
+CR-17.registry.register.v1 и dispatch.v1 имеют координирующего owner MOD-06, как в текущем каталоге. MOD-08 владеет форматом/валидацией descriptor и transport mapping; MOD-06 — зарегистрированным manifest и execution UnitOfWork. Регистрация проходит валидатор MOD-08 и общий authorization MOD-02. Предыдущая семейная строка MOD-08 означает владельца интерфейса, а не второго владельца registration state.
+
+[Покомандный срез](evidence/streams/stream-1/CURRENT_OPERATION_OWNERSHIP.csv) сохраняет 113 точных ID и owner; семейная карта выше служит навигацией.

@@ -384,6 +384,24 @@
         },
         {
           "$ref": "CR-12.owner.transfer.accept.v1.schema.json#/$defs/result"
+        },
+        {
+          "$ref": "CR-14.assurance.factor.enrollment.begin.v1.schema.json#/$defs/result"
+        },
+        {
+          "$ref": "CR-14.assurance.approval.revoke.v1.schema.json#/$defs/result"
+        },
+        {
+          "$ref": "CR-14.assurance.jit.decide.v1.schema.json#/$defs/result"
+        },
+        {
+          "$ref": "CR-14.assurance.jit.revoke.v1.schema.json#/$defs/result"
+        },
+        {
+          "$ref": "CR-14.assurance.recovery.decide.v1.schema.json#/$defs/result"
+        },
+        {
+          "$ref": "CR-16.handle.reissue.review.v1.schema.json#/$defs/result"
         }
       ]
     },

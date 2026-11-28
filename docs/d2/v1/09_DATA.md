@@ -241,7 +241,7 @@ CREATE TABLE onboarding_submission (
   tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
   membership_id varchar(128) NOT NULL CHECK (membership_id IS NULL OR length(membership_id) BETWEEN 1 AND 128),
   form_version_id varchar(128) NOT NULL CHECK (form_version_id IS NULL OR length(form_version_id) BETWEEN 1 AND 128),
-  rules_version text NOT NULL,
+  rules_version bigint NOT NULL CHECK(rules_version>0),
   answers jsonb,
   submitted_at timestamptz,
   state text NOT NULL
@@ -783,10 +783,10 @@ CREATE TABLE correction_job (
   target_kind text NOT NULL,
   target_id varchar(128) NOT NULL CHECK (target_id IS NULL OR length(target_id) BETWEEN 1 AND 128),
   watermark_id varchar(128) NOT NULL CHECK (watermark_id IS NULL OR length(watermark_id) BETWEEN 1 AND 128),
-  source_applied boolean NOT NULL,
-  projections_applied boolean NOT NULL,
-  jobs_applied boolean NOT NULL,
-  cache_applied boolean NOT NULL,
+  source_applied bigint NOT NULL,
+  projections_applied bigint NOT NULL,
+  jobs_applied bigint NOT NULL,
+  cache_applied bigint NOT NULL,
   state text NOT NULL
 );
 ALTER TABLE tenant ADD COLUMN owner_subject_id varchar(128) NOT NULL CHECK (length(owner_subject_id) BETWEEN 1 AND 128);
@@ -802,6 +802,180 @@ TX-13 Preferences atomically validates active definitions, CAS updates the prefe
 
 TX-14 Owner transfer stages an immutable target and source owner epoch after fresh assurance and independent approval. Acceptance checks addressed recipient, fresh acceptance-intent proof, approval expiry, source ownership epoch and tenant. One transaction CASes PENDING_ACCEPTANCE to COMPLETED, sets tenant.owner_subject_id, increments ownership_epoch, invalidates grants derived from former ownership and pending dependent invitations, and writes audit/event/idempotency. Independent grants retain their own authority. Expired/cancelled transfer cannot be accepted; repeat returns the permitted same result. Binding transfer and external Telegram state remain independent. tenant owner reference is nullable only during legacy migration before validation, never in active validated schema.
 
-TX-15 Correction completion updates correction_job and privacy_watermark after each required store reports its applied version. CONFIRMED requires source_applied, projections_applied, jobs_applied and cache_applied all true, verified from authoritative acknowledgments. A correction read exposes these flags and safe target metadata, never removed answer content. Failed or unavailable components preserve pending state and closed affected reads. Restore applies marker before delivery. These booleans are progress observations, not permission grants.
+TX-15 Correction completion checks durable checkpoint IDs against every member of the sealed required-consumer manifest. CONFIRMED requires matching job, watermark and target revisions, scope, projection, namespace and store generation, with every mandatory source/projection/job/cache checkpoint committed. A correction read exposes only safe progress and target metadata. Failed, stale or unavailable checkpoints preserve pending state and closed affected reads. Restore reapplies current markers and re-establishes acknowledgments for its store generation before delivery.
 
 Ticket resolve/review adds a versioned safe resolution record to its owned audit/event stream and changes ticket state in TX-06. Notification intent enters outbox only after durable resolution. An appeal review does not silently change restrictions. Lists of grants/operations and form versions are scoped snapshot reads over existing records; they require no additional authority tables.
+
+
+## Normative closure, S4 cebb159 / S1 937782b
+
+```sql
+ALTER TABLE step_up_proof ADD COLUMN actor_id varchar(128) NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN membership_epoch bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN session_epoch bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN binding_epoch bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN target_command text NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN target_scope jsonb NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN target_version bigint NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN intent_digest text NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN operation_id varchar(128);
+ALTER TABLE step_up_proof ADD COLUMN issued_at timestamptz NOT NULL;
+ALTER TABLE step_up_proof ADD COLUMN revoked_at timestamptz;
+ALTER TABLE profile ADD COLUMN privacy_epoch bigint NOT NULL;
+ALTER TABLE profile ADD COLUMN deletion_requested_at timestamptz;
+ALTER TABLE profile ADD COLUMN deletion_completed_at timestamptz;
+ALTER TABLE profile ADD COLUMN published_fields jsonb NOT NULL;
+CREATE TABLE factor_registration (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  provider_ref text NOT NULL,
+  credential_ref text NOT NULL,
+  assurance text NOT NULL,
+  enrolled_at timestamptz NOT NULL,
+  revoked_at timestamptz,
+  state text NOT NULL
+);
+CREATE TABLE recovery_case (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  case_reference varchar(128) NOT NULL,
+  provider_proof_ref text NOT NULL,
+  reviewer_ids jsonb NOT NULL,
+  decision_reason text,
+  state text NOT NULL
+);
+CREATE TABLE browser_flow (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  session_id varchar(128) NOT NULL,
+  challenge_id varchar(128) NOT NULL,
+  audience text NOT NULL,
+  intent_id varchar(128) NOT NULL,
+  state_digest text NOT NULL,
+  completion_ref text,
+  expires_at timestamptz NOT NULL,
+  state text NOT NULL
+);
+CREATE TABLE profile_deletion_job (
+  id varchar(128) NOT NULL PRIMARY KEY,
+  version bigint NOT NULL,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  subject_id varchar(128) NOT NULL,
+  profile_id varchar(128) NOT NULL,
+  watermark_id varchar(128) NOT NULL,
+  source_applied bigint NOT NULL,
+  projections_applied bigint NOT NULL,
+  jobs_applied bigint NOT NULL,
+  cache_applied bigint NOT NULL,
+  deadline timestamptz NOT NULL,
+  state text NOT NULL
+);
+CREATE UNIQUE INDEX proof_one_operation ON step_up_proof(operation_id) WHERE operation_id IS NOT NULL;
+CREATE UNIQUE INDEX challenge_one_proof ON step_up_proof(challenge_id);
+```
+
+StepUpProof stores explicit session_epoch, membership_epoch and binding_epoch. Its former generic epoch is a legacy compatibility field and cannot replace those checks. actor_id, audience, target_command, target_scope, target_version and intent_digest are authoritative server bindings. Admission atomically binds an ACTIVE proof to exactly one operation_id under row lock/CAS. Another operation cannot consume it; replay of the same intent rechecks visibility. Worker verifies all bindings, current epochs, expiry/revoke, approval/JIT and operation identity. A new proof never permits resend of an UNKNOWN operation.
+
+Profile visibility is exactly {audience: PRIVATE or EXPLICIT_CONTEXT, context_ids: unique opaque IDs, maximum 32}. PRIVATE requires empty contexts; publishing requires EXPLICIT_CONTEXT and 1–32 authorized contexts. PUBLIC/TENANT values are rejected. published_fields is a unique subset of display_name,bio,handle. privacy_epoch increments for withdrawal, delete, audience narrowing or release. Its authoritative value gates every lookup and projection.
+
+Delete admission CASes profile to DELETION_PENDING, sets deletion_requested_at and privacy_epoch, creates profile_deletion_job plus watermark and handle release intent atomically. DELETION_PENDING immediately denies all field/lookup delivery, including queued publication. DISABLED remains the separate administrative deny state. The worker writes applied source/projection/job/cache watermark revisions; only after each reaches the deletion watermark does it set DELETED and deletion_completed_at. Failure retains DELETION_PENDING and closed visibility. Job deadline is PROPOSED 24h. Lifecycle reads expose safe progress, not deleted content.
+
+factor_registration, recovery_case and browser_flow preserve lifecycle evidence without MFA secrets. Factor revoke updates epoch and invalidates dependent proofs/sessions. Recovery approval only permits reenrollment after independent reviewer policy; no restored privileged action. Browser state is stored as digest, single-use and bound to subject/session/challenge/audience/intent. Completion records trusted adapter reference, leaves challenge ISSUED, and only establish consumes it to issue proof.
+
+Unified retention candidate is S1 937782b: draft 7d from activity; attribution 90d after exit or replacement; diagnostics 14d from creation; closed tickets/restrictions 90d after appeal expiry; backup rolling 30d; Operation/attempt 30d after closure; security audit 90d after completion; profile cleanup <=24h after request; deletion/revocation ledger at least backup horizon plus 7d (37d in this candidate), minimal content only. All remain PROPOSED under Q-13 and require purpose/legal review. Earlier generic OPEN language describes approval status; these concrete limits are the unified candidate. S4 cebb159 and S1 P-R1-01 now agree on challenge/proof 300s/120s. Schema expiry remains explicit server UTC. Idempotency retention candidate is 7d. Neither TTL nor retention is represented as owner-approved.
+
+### Final deletion state projection
+
+Stored Profile.state DELETION_PENDING is the ST-033 cleanup phase and denies all publication immediately; cleanup completion alone sets DELETED. S4 DISABLED at admission is mapped to the visibility projection profile_state=DISABLED while the cleanup result state remains DELETION_PENDING. This projection does not replace the stored lifecycle or assert completed deletion. All cache/lookup paths enforce the pending state's authoritative deny before consulting published fields. No automatic transition can restore publication.
+
+## Internal field writers and link derivation
+
+[INTERNAL_PROTOCOLS.json](INTERNAL_PROTOCOLS.json) is the canonical internal procedure catalog for the 91 server writers and 43 server-link derivations from S5 FIELD_SEMANTIC_JOINS. Each of 134 field rows resolves an exact assignment and entity-schema property through a stable IP identifier. These are trusted internal storage procedures behind Registry handlers or ingress/reconciliation workers. They are not new public mutation endpoints. No procedure accepts an authoritative field from an unverified client selector.
+
+| Procedure group | Additional exact ordering and invariant |
+| --- | --- |
+| IP-community/resource/binding-resource.write.v1 | Resolve Community and policy in one tenant; validate Resource type from provider; establish deferred reciprocal Community/primary Resource references; lock both before commit. Rights snapshot is replaced only by a successful fresh trusted bot-rights query. Failed query preserves dated old evidence and marks current readiness unknown. |
+| IP-provider-binding/tenant-subject.write.v1 | Verify cryptographic Telegram assertion with selected bot audience before Identity resolution. Q-12 linking requires separately established proof; absent linking permission creates a local permitted identity, never a heuristic merge. Verified provider key uniqueness is checked before insert. |
+| IP-team-invitation/approval/operator-case.write.v1 | Issuer cannot delegate beyond active parent scope. Invitation acceptance must match addressed verified subject and token digest under lock; consume once. Approval author is session actor and must differ from initiator where independence is required. OP actor must come from separate OP auth context with current case/JIT. |
+| IP-community-membership/form-version/attribution-touch.write.v1 | New membership episode increments generation under one unique tenant/community/subject key. Form schema and notice freeze at attempt creation. Each attribution component retains its own provenance; missing observed invite remains NULL, self-report cannot overwrite provider evidence. |
+| IP-membership-observation/inbox.write.v1 | Dedup exact binding/update identity first. Resolve chat and provider subject through the active binding, then record provider event time separately from receive/commit. Unsupported update version is quarantined. A stale epoch cannot become a new current observation. No event or query response means UNKNOWN, never inferred ABSENT. |
+| IP-operation/idempotency-record.write.v1 | Canonicalize immutable semantic input, then atomically store fingerprint, decision version, intent and outbox with authorized response. Bind required proof to this Operation in the same commit. Deadline is checked before enqueue and effect; NULL deadline is allowed only by explicit contract. |
+| IP-outbox/operation-attempt.write.v1 | Lease acquisition CAS checks due state and expiry, increments fence and writes lease owner/time. Persist attempt_number and started_at before possible provider send. A lost lease worker cannot commit results with old fence. finished_at/class are written only after response evidence; ambiguous send remains UNKNOWN. |
+| IP-causal-root.write.v1 | A trusted independent ingress allocates root limits from fixed evaluator profile. Descendant inherits root. Reserve complete plan action count with conditional update intents_reserved+N<=intent_limit. Parallel conflict retries reservation under same root without resetting quotas. Failed reservation emits no plan. |
+| IP-audit-event/event-record.write.v1 | Producer supplies registered event class from actual committed transition. Aggregate version equals resulting source version. Audit projection allowlists fields and strips secret/body content before append. Consumer replay uses event ID uniqueness and monotonic source revision. |
+| IP-privacy-watermark/correction-job/profile-deletion-job.write.v1 | Admission records monotonic target revision and closes visibility. Store acknowledgment fields advance only from trusted subsystem confirmation and never decrease. CONFIRMED/DELETED requires all required acknowledgments at least target watermark; mere job execution or timeout is insufficient. |
+| IP-export-job/read-projection.write.v1 | Recheck current visibility and privacy epoch after reading source and before publishing artifact/projection. Object locator comes only from protected writer. A watermark race discards the staged artifact or keeps projection stale. Expiry revokes locator access and cleanup never reopens it. |
+| IP-plan/entitlement-grant/quota-counter.write.v1 | Lock current Plan and issuing authority before calculating entitlement. Resource grant must match tenant. Reserve usage before admission; consume reservation on commit, release on proven abort. Downgrade preserves records and rejects new excess admissions; replay never increments usage twice. |
+| IP-command-registration.write.v1 | Parse trusted static descriptor, validate closed schema and digest, reject duplicate (name,version) before activation. Registry construction is all-or-nothing, unknown handler or incompatible version prevents active publication. Runtime client input cannot register a descriptor. |
+| IP-browser-flow.write.v1 | Audience comes from initiating session. Generate random one-use state, store only digest, verify callback session/audience/challenge/intent and trusted adapter reference before consuming state. Completion remains adapter confirmation; establish alone changes challenge and emits proof. |
+| IP-retention-policy/interest-definition/tenant/ticket-message.write.v1 | Retention values require explicit purpose/approval state. Interest labels require owner catalog-config capability. Tenant owner changes only through accepted addressed transfer/bootstrap authority, increasing ownership epoch and invalidating derived rights atomically. Message author is authenticated actor; STAFF_ONLY visibility requires staff capability and cannot be selected by requester. |
+
+Each procedure's field dictionary join carries protocol_id, schema_pointer, transition and acceptance. A field's typed storage representation is defined by the linked entity property. Procedure-specific semantic checks above and in assignments supplement type validation. Conformance cases are documentary; runtime results remain NOT_RUN.
+
+### Entry-policy storage closure
+
+```sql
+CREATE TABLE entry_policy (
+ id varchar(128) PRIMARY KEY,
+ version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ community_id varchar(128) NOT NULL,
+ mode text NOT NULL CHECK(mode IN ('STRICT','FLEXIBLE')),
+ rules_version bigint NOT NULL CHECK(rules_version>0),
+ state text NOT NULL CHECK(state IN ('DRAFT','PUBLISHED','RETIRED')),
+ UNIQUE(tenant_id,id)
+);
+```
+
+Entry-policy initialization is part of the protected owner Community/resource configuration transaction, with no new unguarded public operation. A changed entry policy creates a new revision after assurance/capability checks, keeps submissions pinned to their recorded revision, and CAS-updates Community.entry_policy_revision. STRICT publication requires verified route prerequisites. Existing attempts retain frozen form and rules versions according to active compatibility policy; migration cannot silently relabel old answers.
+
+### FP-01 durable privacy acknowledgment
+
+```sql
+CREATE TABLE privacy_store_ack (
+ id varchar(128) PRIMARY KEY, version bigint NOT NULL CHECK(version>0),
+ created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL,
+ tenant_id varchar(128) NOT NULL, watermark_id varchar(128) NOT NULL,
+ target_kind text NOT NULL, target_id varchar(128) NOT NULL,
+ subsystem text NOT NULL CHECK(subsystem IN ('SOURCE','PROJECTION','JOBS','CACHE','RESTORE')),
+ store_id varchar(128) NOT NULL, store_generation bigint NOT NULL CHECK(store_generation>0),
+ applied_revision bigint NOT NULL CHECK(applied_revision>0), acknowledged_at timestamptz NOT NULL
+);
+```
+
+internal.privacy.store.ack.v1 accepts only an authenticated subsystem writer and a checkpoint read back from its durable commit. Resolve watermark tenant/target; verify exact subsystem/store identity and current registered store generation. CAS upsert maximum applied_revision under the unique key; identical/lower acknowledgment is an idempotent no-op. A generation change requires new replay/checkpoint and cannot inherit old completion. Aggregate job *_applied fields are minima across the required registered stores of that category; missing store/unknown membership/generation mismatch yields incomplete, never zero-store success. RESTORE checkpoints are required before reopened backup-derived stores serve reads or jobs. Completion requires every required checkpoint >= target_version. Store ACK admission and its event/audit are atomic. Replayed ACK cannot change target/scope. A forged ACK, hidden watermark or wrong store returns NOT_FOUND/INVALID_STATE without advancing progress. No secret/deleted content is included.
+
+### FP-02 watermark producer closure
+
+Correction, delete, unpublish, publication audience narrowing, field update narrowing, handle release, capability revoke, owner acceptance and binding disconnect each use the explicit caller-to-owner-transaction map in IP-privacy-watermark.write.v1. In each case source revision/epoch, watermark target revision and dependent read/job invalidation commit together; no caller can request arbitrary watermark action through its payload. Narrowing never waits for asynchronous purge to deny delivery. Unknown authority or incomplete durable ACK keeps all affected read/cache/job/restore consumers closed.
+
+```sql
+ALTER TABLE privacy_watermark ADD COLUMN required_consumers jsonb NOT NULL;
+ALTER TABLE privacy_watermark ADD COLUMN manifest_digest text NOT NULL;
+ALTER TABLE privacy_store_ack ADD COLUMN required_revision bigint NOT NULL CHECK(required_revision>0);
+ALTER TABLE privacy_store_ack ADD COLUMN manifest_digest text NOT NULL;
+```
+
+required_consumers is a closed nonempty array of {subsystem,store_id,store_generation,projection_kind nullable}, sealed with target kind/id/revision at admission. manifest_digest is SHA256 of its canonical representation. Completion retains exact privacy_store_ack IDs for every manifest member in the typed completion event, with matched watermark, digest, required_revision and store generation. Integer minima are derived progress only and cannot authorize CONFIRMED. Newly rebuilt consumer generation invalidates old quorum and requires a new manifest revision/checkpoint. Consumer registration cannot silently shrink an active manifest.
+
+```sql
+ALTER TABLE privacy_store_ack ADD COLUMN projection_kind text;
+ALTER TABLE privacy_store_ack ADD COLUMN watermark_revision bigint NOT NULL CHECK(watermark_revision>0);
+ALTER TABLE privacy_store_ack ADD COLUMN target_revision bigint NOT NULL CHECK(target_revision>0);
+CREATE UNIQUE INDEX privacy_ack_exact_consumer ON privacy_store_ack
+(tenant_id,watermark_id,watermark_revision,target_kind,target_id,target_revision,subsystem,store_id,store_generation,COALESCE(projection_kind,''));
+```
+
+The earlier candidate UNIQUE identity is replaced by privacy_ack_exact_consumer. Empty projection_kind is forbidden; NULL means no projection, so the null-safe index preserves exact member identity. Two projection kinds sharing a store/generation require separate checkpoint records. manifest_digest is SHA256 of canonical {watermark_id,watermark_revision,tenant_id,target_kind,target_id,target_revision,required_consumers} with deterministic ordered consumer entries. Each ACK repeats exact watermark_revision and target_revision; required_revision equals target_revision. Quorum rejects any mismatch before comparing applied_revision.

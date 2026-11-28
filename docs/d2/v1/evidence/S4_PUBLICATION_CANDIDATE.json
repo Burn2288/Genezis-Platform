@@ -1,0 +1,64 @@
+{
+  "candidate": "D2-S4-PUB-02",
+  "status": "DELIVERED_AFTER_DIRECT_OWNER_APPROVAL",
+  "destination": {
+    "repository": "Burn2288/Genezis-Platform",
+    "visibility": "public",
+    "branch": "docs/d2-stream-4-v1"
+  },
+  "local_tree": "ed39a93248649346539110a056ddd02dd4534f8a",
+  "review_basis": "Full content review and pattern searches in source environment, reported by Stream4; not independently inspected by chief engineer",
+  "findings": "No real sensitive values detected by source reviewers; static review is not a guarantee. No replacement values required.",
+  "denied_operation": "github_create_tree",
+  "denial_reason": "HISTORICAL: Publication of nonpublic security/operations architecture to public GitHub without recognized user authorization",
+  "payload_delivered": true,
+  "files": [
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "bytes": 24440,
+      "sha256": "41dbb0af6b4fdf8f587da0e819d40ced54037e73e1aed00c3161705698983b44"
+    },
+    {
+      "path": "13_RULESPEC.md",
+      "bytes": 21851,
+      "sha256": "ed2c671ddba771ae099b4ea62f76d0eeb69badc29c8e2d62d0d101cb0f7900d5"
+    },
+    {
+      "path": "14_OPERATIONS.md",
+      "bytes": 18247,
+      "sha256": "d762a551537e8ee7fd477112b9b9769cbc1279d4d5dd06e787f75bd1cb68b3cf"
+    },
+    {
+      "path": "CAPABILITY_MATRIX.csv",
+      "bytes": 6815,
+      "sha256": "bea2a4e65d2d484bb985b3d921a99339101f151a8e6523e17dfdf103928b7c0a"
+    },
+    {
+      "path": "schemas/rules.schema.json",
+      "bytes": 6296,
+      "sha256": "02236f5aa7be5d0ae4ddff52c18bb9f651d173bc70c8fc8255eb5a49f121faaa"
+    },
+    {
+      "path": "evidence/streams/stream-4/README.md",
+      "bytes": 3138,
+      "sha256": "aea1b83006bb4edf1151a4ce3f99b86ec198658e727241ebcc8db4037b03e58b"
+    },
+    {
+      "path": "evidence/streams/stream-4/W3_REVIEW.md",
+      "bytes": 3035,
+      "sha256": "4f2e3a4b47e6d526227f0c8b590f87ba1763e1dfc97e5d9a25382bf0b77366a9"
+    },
+    {
+      "path": "evidence/streams/stream-4/PUBLICATION_REVIEW.md",
+      "bytes": 1929,
+      "sha256": "a4dcbdff82239f91169131861cd3241c48ad44c6f5e2cc2084cb1581c6855037"
+    },
+    {
+      "path": "evidence/streams/stream-4/MANIFEST.json",
+      "bytes": 1430,
+      "sha256": "0dd0c536a449f5a01c69c60eaa1d6cce73230aebcdbf7189f96ceb2ef78b0c4a"
+    }
+  ],
+  "published_initial_commit": "bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6",
+  "latest_reviewed_commit": "7245d5677bacc933c9837ff53c01a7add626cd59"
+}

@@ -15,8 +15,24 @@
         },
         "input": {
           "type": "object",
-          "properties": {},
-          "required": [],
+          "properties": {
+            "reason_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "confirmation_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "confirmation": {
+              "const": "DELETE_PROFILE"
+            }
+          },
+          "required": [
+            "confirmation"
+          ],
           "additionalProperties": false
         },
         "idempotency_key": {
@@ -27,6 +43,9 @@
         "expected_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -56,26 +75,38 @@
             },
             "version": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 2
             },
             "state": {
               "type": "string",
-              "enum": [
-                "PRIVATE",
-                "PUBLISHED",
-                "DISABLED",
-                "DELETED"
-              ]
+              "const": "DELETION_PENDING"
             },
             "fields": {
-              "$ref": "common.schema.json#/$defs/ProfileFields"
+              "type": "object",
+              "maxProperties": 0,
+              "additionalProperties": false
+            },
+            "profile_state": {
+              "const": "DISABLED"
+            },
+            "operation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
             "profile_id",
             "version",
             "state",
-            "fields"
+            "fields",
+            "profile_state",
+            "operation_id",
+            "privacy_epoch"
           ],
           "additionalProperties": false
         },
@@ -90,7 +121,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",
@@ -124,7 +156,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

@@ -17,7 +17,25 @@
           "type": "object",
           "properties": {
             "fields": {
-              "$ref": "common.schema.json#/$defs/ProfileFields"
+              "type": "object",
+              "minProperties": 1,
+              "properties": {
+                "display_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 80
+                },
+                "bio": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 500
+                }
+              },
+              "additionalProperties": false
             }
           },
           "required": [
@@ -33,6 +51,9 @@
         "expected_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -62,26 +83,29 @@
             },
             "version": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 2
             },
             "state": {
               "type": "string",
               "enum": [
                 "PRIVATE",
-                "PUBLISHED",
-                "DISABLED",
-                "DELETED"
+                "PUBLISHED"
               ]
             },
             "fields": {
               "$ref": "common.schema.json#/$defs/ProfileFields"
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
             "profile_id",
             "version",
             "state",
-            "fields"
+            "fields",
+            "privacy_epoch"
           ],
           "additionalProperties": false
         },
@@ -96,7 +120,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",
@@ -130,7 +155,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

@@ -38,26 +38,13 @@
       "maxLength": 128
     },
     "rules_version": {
-      "type": "string",
-      "maxLength": 2048
+      "type": "integer",
+      "minimum": 1
     },
     "answers": {
       "anyOf": [
         {
-          "type": "object",
-          "properties": {
-            "source": {
-              "$ref": "common.schema.json#/$defs/SourceAnswer"
-            },
-            "rules_accepted": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "source",
-            "rules_accepted"
-          ],
-          "additionalProperties": false
+          "$ref": "common.schema.json#/$defs/StoredSubmissionAnswers"
         },
         {
           "type": "null"

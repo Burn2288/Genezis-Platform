@@ -110,6 +110,31 @@ Creation expected_version=1 означает ожидание отсутстви
 | CR-14.assurance.recovery.start.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
 | CR-14.assurance.browser.start.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
 | CR-14.assurance.browser.complete.v1 | mutation | assurance.self | Factor/challenge/handoff CAS + session epoch + audit + idempotency |
+| CR-11.ticket.start_review.v1 | mutation | ticket.review | Ticket CAS + audit + idempotency + event |
+| CR-11.ticket.resolve.v1 | mutation | ticket.resolve | Ticket decision CAS + moderation owner commit plan + intent + outbox + audit + idempotency atomic |
+| CR-11.ticket.escalate.v1 | mutation | ticket.escalate | Ticket queue CAS + assignment clear + audit + idempotency |
+| CR-11.ticket.link_diagnostic.v1 | mutation | ticket.link_evidence | Ticket link CAS + audit + idempotency |
+| CR-11.ticket.list_messages.v1 | query | ticket.read | Read protected message projection |
+| CR-11.ticket.list_assignees.v1 | query | ticket.assign | Read eligible local staff projection |
+| CR-11.ticket.get_availability.v1 | query | support.availability | Read published support schedule |
+| CR-01.binding.read.v1 | query | binding.read | Read scoped latest rights projection |
+| CR-03.interests.update.v1 | mutation | interests.self | CommunityPreferences unique tenant/subject/community CAS + audit + idempotency, no AccessGrant or outbox effect. |
+| CR-03.interests.read.v1 | query | interests.self | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-04.form.versions.list.v1 | query | form.configure | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-08.grant.read.v1 | query | grant.read | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-08.grant.list.v1 | query | grant.read | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-10.operation.list.v1 | query | operation.read | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-11.appeal.review.v1 | mutation | appeal.review | expected_version CAS; semantic payload hash + actor/tenant/operation/idempotency scope; same key/different payload IDEMPOTENCY_CONFLICT; replay visibility rechecked; no direct Telegram effect; failed tx rolls back all local writes |
+| CR-12.owner.transfer.v1 | mutation | owner.transfer | Stage OwnershipTransfer + independent approval/proof intent binding + audit + idempotency. No owner reference change until acceptance. |
+| CR-13.correction.read.v1 | query | submission.self | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-14.assurance.read.v1 | query | assurance.self | Fresh authorization + current visibility/privacy epoch + consistent scoped read; no domain mutation or external effect. |
+| CR-12.owner.transfer.accept.v1 | mutation | owner.transfer.accept | OwnershipTransfer CAS + tenant owner/ownership epoch + revocation of prior ownership-derived chain + pending invitations cancellation + audit + idempotency atomically. Binding transfer separate. |
+| CR-14.assurance.factor.enrollment.begin.v1 | mutation | factor.enroll | Enrollment pending+challenge+audit+idempotency |
+| CR-14.assurance.approval.revoke.v1 | mutation | approval.revoke | Approval CAS+revocation audit/event+idempotency |
+| CR-14.assurance.jit.decide.v1 | mutation | operator.jit.decide | JIT CAS+immutable approved scope+mandatory audit+idempotency |
+| CR-14.assurance.jit.revoke.v1 | mutation | operator.jit.revoke | JIT CAS+revocation event+audit+idempotency |
+| CR-14.assurance.recovery.decide.v1 | mutation | security.recovery.decide | Recovery CAS+affected credential/session/proof revocation intent+notifications+audit+idempotency |
+| CR-16.handle.reissue.review.v1 | mutation | handle.reissue.review | Reservation review CAS+audit+idempotency |
 
 ## Registry и внутренний путь
 
@@ -153,10 +178,46 @@ COMMAND_CATALOG.aliases определяет 11 документальных UX 
 
 ## Supplement S5 · закрытие read/lifecycle поверхности
 
-Источник c82c6305640cd2123e6dd21a116ddd64d3829e0d принят в пределах interests, версии форм, чтения grant/Operation, самостоятельного appeal review, передачи владения, статуса correction и assurance. Канонический каталог содержит 113 child operations. Принятый supplement и отклонённые упрощения перечислены в evidence/streams/stream-3/SUPPLEMENT_REVIEW.md. Изменённый payload при том же scoped ключе всегда IDEMPOTENCY_CONFLICT; VERSION_CONFLICT только CAS нового намерения.
+Источник c82c6305640cd2123e6dd21a116ddd64d3829e0d принят в пределах interests, версии форм, чтения grant/Operation, самостоятельного appeal review, передачи владения, статуса correction и assurance. В сохранённом supplement-срезе было113 child operations; текущий каталог119. Принятый supplement и отклонённые упрощения перечислены в evidence/streams/stream-3/SUPPLEMENT_REVIEW.md. Изменённый payload при том же scoped ключе всегда IDEMPOTENCY_CONFLICT; VERSION_CONFLICT только CAS нового намерения.
 
 CR-11.appeal.review.v1 хранит решение в IN_REVIEW без меры и без Telegram effect. CR-11.ticket.resolve.v1 остаётся финальным рассмотрением. Если выбран MODIFY/REVOKE, отдельно проверяет право и версию меры, согласует local commit с её владельцем, затем создаёт отдельную Operation. Независимая санкция сохраняется.
 
 CR-12.owner.transfer.v1 создаёт PENDING_ACCEPTANCE с исходной ownership epoch и адресатом; accept требует verified recipient с fresh intent-bound proof, проверяет независимое одобрение и текущего owner, затем атомарно меняет owner/epoch и инвалидирует зависимую цепочку старого владельца. Передача binding CR-01 остаётся другим процессом.
 
 CR-14.assurance.evaluate.v1 при необходимости независимого одобрения выдаёт APPROVAL_REQUIRED с approval_reference_id, approval_status=PENDING, next_action=REQUEST_APPROVAL. Это защищённая ссылка на запись одобрения, не capability и не proof. Последующее approve проверяет независимого approver и привязку intent/epoch.
+
+## Continuation · proof, audience и delete envelope
+
+Каждый request допускает security_references из common.schema.json: proof_id, approval_ids и jit_id — только opaque selectors. Отсутствие security_references остаётся schema-valid, но не удовлетворяет обязательный proof: защищённая команда получает STEP_UP_REQUIRED до commit. Это semantic denial; схема не исполняет authentication policy. PEP/PDP всегда загружает авторитетные записи и проверяет требуемое независимое approval/JIT; отсутствие ссылки не снимает требования. У query OP-контур также требует JIT при защищённом чтении; tenant-сессия не становится OP.
+
+Proof audience выводится из проверенного BotBinding/приложения и сверяется с исходной сессией. Profile publication использует EXPLICIT_CONTEXT и context_ids по C-INTEGRATED-1. Это правила видимости полей и не authentication audience. Неподтверждённый scope/audience даёт INVALID_CONTEXT без информации о чужих объектах.
+
+Поля proof_id/approval_id в старом owner-transfer input сохранены как совместимость. Они должны совпасть с security_references; конфликт INVALID_REQUEST. Security refs не включаются в domain semantic payload для переопределения идемпотентности: после admission привязка proof/approval к тому же intent/Operation неизменна. Другой ключ не получает право повторно использовать proof. Другой proof при повторе старого ключа не обновляет истёкшее намерение.
+
+Submission correction/delete и Profile delete допускают reason_code; delete также допускает confirmation_ref на серверное подтверждение намерения. Required policy определяется сервером, confirmation не заменяет усиленную аутентификацию, полномочие или approval. Profile delete не удаляет operational identity, submission delete немедленно закрывает ответ и создаёт correction watermark. Legacy UX reasonCode/confirmationRef отображаются только в эти canonical поля. Непереданное поле остаётся отсутствующим, null не принимается.
+
+Численные TTL, factor/provider и новая область mandatory assurance остаются зависимостями S4 и owner decision candidate. Эта редакция формализует уже обязательные проверки и не объявляет неизвестные четыре S4 finding закрытыми.
+
+Worker проверяет тот же proof, уже consumed/bound при admission именно этой Operation. Состояние consumed само по себе не запрещает её продолжение; свежесть, отсутствие отзыва, epochs и точная intent binding остаются обязательными. Повторное потребление для другой Operation запрещено. Истечение после возможной отправки сохраняет UNKNOWN, а до отправки прекращает старое намерение.
+
+Authoritative proof state ACTIVE→BOUND, consumed metadata означает одноразовую привязку. Историческое projection имя CONSUMED — alias BOUND. CR-14 status проекции поддерживают BOUND и не создают второго состояния authority.
+
+## CONT-SEM-08 · свежий commit и idempotency receipt
+
+Проверены все 113 операции. Каждая запись COMMAND_CATALOG.postcondition определяет допустимый post-state, класс version и исключение replay. Свежая мутация существующего агрегата возвращает version=expected_version+1. Чтение возвращает snapshot revision, создание нового агрегата — version1; ancillary update другого агрегата имеет собственный CAS. Resume не создаёт фиктивную ревизию, reconciliation возвращает текущий outcome отдельной Operation. Типизированный старый receipt не становится текущим grant или proof. Если текущие privacy/reissue права запрещают раскрытие, payload receipt подавляется и читается разрешённый статус через read-contract.
+
+JSON Schema проверяет допустимые состояния и положительные revision, но не сравнивает независимые request и response. Поэтому result.version=7 при request.expected_version=7 остаётся schema-valid положительным числом и семантически непригоден для fresh update, которому нужен8. Это проверено документальными relational vectors, не исполнением handler. У existing-mutation результата минимальная новая revision2; version1 как свежий результат существующего изменения отклоняется.
+
+После factor enrollment успех означает ACTIVE проверенного фактора, не pending регистрации. Establish выдаёт ACTIVE proof version1 и challenge_version=expected_version+1; approve возвращает только исход approval, revoke только REVOKED. JIT request остаётся PENDING, close CLOSED. Browser complete возвращает CONFIRMED_ADAPTER_RESPONSE и handoff_state=CONSUMED/handoff_version=expected_version+1; proof здесь не выдаётся. Проверка113 прежних IDs сохранена как исторический evidence; шесть новых lifecycle routes добавлены и проверяются отдельно в final normative evidence.
+
+## Final normative integration · C-INTEGRATED-1
+
+Канонический каталог содержит119 child operations. Шесть новых lifecycle операций замыкают PENDING enrollment begin, approval revoke, JIT decide/revoke, recovery decision и handle reissue review. Завершение enrollment использует существующий CR-14.assurance.factor.enroll.v1 с enrollment_id и trusted receipt; enrollment CAS→VERIFIED и выдача ACTIVE factor version1 атомарны. Дополнительный duplicate complete endpoint не создаётся. Сокращённые S4 IDs разрешаются через COMMAND_CATALOG.aliases с явным переводом полей и REJECT→DECLINE только для approval decision.
+
+Profile create требует notice_version и opt_in=true; приватность по умолчанию сохраняется. Update полей разрешает explicit null для очистки выбранного поля. Publish принимает published_fields и visibility{audience:EXPLICIT_CONTEXT,context_ids:1…32}, а не PUBLIC/TENANT_MEMBERS. Каждый context проверяется сервером при публикации и чтении; explicit publication не создаёт глобальное discovery. Delete требует confirmation=DELETE_PROFILE и возвращает state=DELETION_PENDING как состояние cleanup, profile_state=DISABLED как projection alias немедленного запрета видимости; stored lifecycle DELETION_PENDING, privacy_epoch и operation_id. После cleanup stored profile DELETED. Operational identity/membership отдельно.
+
+CR-14.assurance.read.v1 возвращает record_kind и state одного точного автомата: challenge, proof, approval, JIT, recovery, enrollment либо browser flow. Нельзя объявить proof ACTIVE из PENDING JIT или APPROVED recovery. Status read не создаёт полномочия. Expiry/revoke и current actor/audience/intent/operation epochs проверяются на use, независимо от ранее прочитанного состояния.
+
+Единый PROPOSED профиль S1 937782b: challenge300s/proof120s/approval900s/JIT1800s; Handle3–24 ASCII с первой буквой; root depth4/intent_limit8, дополнительные event32/cost100000 limits. Один limitsVersion, preview/runtime используют byte-identical rules.schema.json из опубликованного S4. Backup30d, delivery/replay admission horizon7d; deletion/revocation marker минимум37d и до завершения всех допустимых restores/очередей, если дольше. Конкретные правила GC и исключения представлены в DATA/DELIVERY, числа остаются PROPOSED. Старые7d backup/24h receipt не являются текущим candidate.
+
+Delete integration clarification: persisted Profile DELETION_PENDING is the authoritative immediate visibility deny. response.profile_state DISABLED is a visibility-only projection alias for S4 semantics, never an alternative persisted deletion state. Completed cleanup persists DELETED.

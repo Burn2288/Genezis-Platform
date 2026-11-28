@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "internal-client-source-transform.schema.json",
+  "description": "Internal MOD04 UnitOfWork protocol only, no public command registration; scalar equality guards/transactions in FIELD_CLIENT_TRANSFORMS.md.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "public_request": {
+          "$ref": "CR-05.source.submit.v1.schema.json#/$defs/request"
+        },
+        "trusted_owner_snapshot": {
+          "type": "object",
+          "properties": {
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "subject_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "membership_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "submission_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "submission_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "submission_state": {
+              "const": "IN_PROGRESS"
+            },
+            "frozen_form_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "frozen_form_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "frozen_rules_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "choice_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "choice_kind": {
+              "enum": [
+                "KNOWN",
+                "OTHER",
+                "UNKNOWN"
+              ]
+            },
+            "touch_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "touch_version": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_invite": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "campaign_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "commit_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "tenant_id",
+            "subject_id",
+            "membership_id",
+            "submission_id",
+            "submission_version",
+            "submission_state",
+            "frozen_form_id",
+            "frozen_form_version",
+            "frozen_rules_version",
+            "choice_id",
+            "choice_kind",
+            "touch_id",
+            "touch_version",
+            "observed_invite",
+            "campaign_id",
+            "privacy_epoch",
+            "commit_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "public_request",
+        "trusted_owner_snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_submission_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "committed_submission_version": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "answers": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/StoredSubmissionAnswers"
+            },
+            {
+              "properties": {
+                "rules_accepted": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        },
+        "submitted_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "submission_state": {
+          "const": "SUBMITTED"
+        },
+        "touch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_touch_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "committed_touch_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "self_report": {
+          "$ref": "common.schema.json#/$defs/SourceAnswer"
+        },
+        "observed_invite_preserved": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "campaign_id_preserved": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_action": {
+          "const": "COMMIT_ORIGINAL_INTENT_ONCE"
+        },
+        "external_effect_count": {
+          "const": 0
+        }
+      },
+      "required": [
+        "submission_id",
+        "expected_submission_version",
+        "committed_submission_version",
+        "answers",
+        "submitted_at",
+        "submission_state",
+        "touch_id",
+        "expected_touch_version",
+        "committed_touch_version",
+        "self_report",
+        "observed_invite_preserved",
+        "campaign_id_preserved",
+        "idempotency_action",
+        "external_effect_count"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Error"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "$comment": "trusted_owner_snapshot cannot be supplied by HTTP client"
+}

@@ -49,3 +49,33 @@ FIELD_ACCEPTANCE_MATRIX и FIELD_VECTORS дают для всех 343 назна
 Поставка Stream4 имеет статус BLOCKED по сообщению главного инженера об отклонении auto-review и ожидаемом уточнении владельца. Поток5 не создаёт замену отсутствующим нормативным схемам. FINAL_BLOCKERS содержит текущие условия закрытия. Все документарные проверки ограничены указанными SHA; runtime проверки не выполнялись.
 
 Дополнительно расширена field matrix с343 до всех539 полей последнего dictionary;1155valid1904reject2blocked. Это закрывает прежнее ограничение назначенной выборки на уровне schema constraints. Семантическая authority/state/uniqueness приёмка остаётся отдельной.
+
+## Закреплённый проход dba61c5
+
+Все семь исходных SEM-STATE-01…07 проверены заново. Исправления poststate подтверждены; шесть видимых result revisions равны expected_version+1. Session.revoke не раскрывает version, ST-008 требует серверный CAS и инвалидацию зависимых proofs. POSTSTATE_RECHECK.json хранит конкретные результаты. Остаточное расхождение DISABLED/DISCONNECTED между disconnect DTO и ST-006 фиксируется отдельно, без повторного открытия исходного дефекта STAGED.
+
+SEMANTIC_JOINS.csv содержит предметный маршрут каждой из113 операций: функции и нормы, request/result pointers, authority, транзакцию, ST и переход, UX, A-критерии, точные остаточные дефекты и именованные зависимости S4. Исходные snapshot-findings сохраняются в CURRENT_FINDINGS с новым fixing evidence. Generic semantics не используется как неизвестный остаток.
+
+Свежий UX a15600a524e8e1778a4364a2491405e483b67968 содержит113 action rows;226 request/result definitions совпадают с S3dba. Это новый объём покрытия, не возрождение исправленных трёх issues.
+
+По сообщению главного инженера S4 прошёл source review, владелец разрешил публикацию в основном чате, но локальный auto-review требует прямую команду в чате S4. Публикация ещё отсутствует. Этот процессный статус REPORTED_BY_CHIEF_ENGINEER не означает получения нормативного пакета и не служит разрешением обходить отказ.
+
+## Нормативная интеграция ec62ce7 + bb6fd7e
+
+S4 доставлен в bb6fd7e1859ae65c09a5914e1d195bda63b8f2e6 после прямого подтверждения владельца. Проверены12_AUTH_PRIVACY,13_RULESPEC,14_OPERATIONS,CAPABILITY_MATRIX и rules.schema. Прежняя публикационная блокировка историческая; текущий статус — доставлено, требуется согласование четырёх нормативных W3-разногласий.
+
+Ожидаемый S3 получен в ec62ce753ae19dfacc7a44fcd669fee7b26c2000. Все23 прежних concrete post-state/CAS defects подтверждены исправленными;113 корректных/113 прежних неправильных результатов проверены по schema,52 относительных CAS assertions исполнены на документах. Семантические runtime outcomes NOT_RUN.
+
+Реальная RuleSpec schema позволяет завершить все539 entity field проверки:1158valid1903rejected безblocked. Два ранее пропущенных draft-save request примера теперь проверены и FAIL из-за несовместимой RuleSpec формы. Предложенный корректный пример не заменяет исходник S3; передаётся его редактору.
+
+Поправка к происхождению UX-проверки: ранний вспомогательный скрипт сохранял source S3=9e73 checkpoint, хотя сопровождающий текст называл более новый S3. Точный повтор с S3ec62 выявил226 новых stale embedded definitions. Проверено также последнее опубликованное UX7327188aa02fb7f74eb1912bd5d6a376d201b840:226 расхождений остаются. CURRENT_FINDINGS содержит отдельный CONT-UX-LATEST-DRIFT. Исходные3UX findings действительно закрыты16fe4e/base и не открываются повторно.
+
+Остаток конкретизирован в SEMANTIC_JOINS и EXAMPLE_GAPS: точные capability names, assurance epoch/decision lifecycle и недостающие маршруты, profile audience и delete state, RuleSpec child/wire/mode/root units, idempotency replay horizon. Owner PROPOSED числа и policy choices отделены от необходимости единого точного контракта.
+
+## Согласованный итоговый набор119
+
+S3 45ab28dae4661407bc9e234f85c31c3fdf2977b0; S2 cf07a6bedb49acaf301ff8e101beb5ea234ab0fe; S4 cebb159cc75b0bdb80811b357aa56dd73c06d82f; S1 937782b0df06e389ea281da72bd1f41b184b05b3. Все119 canonical request/result/error и semantic-negative request прошли actual schemas;119schema-invalid отклонены.85public multistep requests/results в12X, одинinternalrestorebarrier. Все601полевых vectors3414checks1293valid2121reject0blocked. RuntimeNOT_RUN.
+
+Exact UX equality238definitions подтверждена на новыхS2/S3. Новая редакционная зависимость226stale закрытаcf07, прежние3UX issues сохраняют подтверждённое закрытие.119операционных joins документированы с точными полями/транзакциями/переходами/UX/A. FOUR S4normative publication blockers и прежний119catalog scope синхронизированы; owner candidate approvals не присвоены.
+
+FIELD_SEMANTIC_JOINS показывает465documentary fieldprotocols и136конкретных пробелов:91serverfieldprocedures43linkderivations2validatedclientwriters. Включённые schema pointers и локальные A-критерии не заменяют отсутствующую процедуру. Конкретные missingprotocols остаются предметом исправления у владельцев данных. Поэтому статус PARTIAL_WITH_136_FIELD_PROTOCOL_GAPS, не окончательныйREADY. Общие ownerchoices Q/P-R1 остаются отдельноPROPOSED/OPEN.

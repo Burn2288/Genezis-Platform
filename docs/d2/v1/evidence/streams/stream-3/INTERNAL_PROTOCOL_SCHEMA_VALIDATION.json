@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "schema_meta": 36,
+    "positive_request": 36,
+    "positive_result": 36,
+    "negative_request": 36,
+    "negative_result": 36,
+    "typed_fields": 163
+  },
+  "method": "Schema2020-12 local-ref complete typed write-set fixtures; generated fixture output equals exact source_values; not handler/derivation execution",
+  "semantic_runtime": "NOT_RUN"
+}

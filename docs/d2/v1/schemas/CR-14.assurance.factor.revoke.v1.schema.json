@@ -20,10 +20,18 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "reason": {
+              "enum": [
+                "LOST",
+                "COMPROMISED",
+                "REPLACED"
+              ]
             }
           },
           "required": [
-            "factor_id"
+            "factor_id",
+            "reason"
           ],
           "additionalProperties": false
         },
@@ -35,6 +43,9 @@
         "expected_version": {
           "type": "integer",
           "minimum": 1
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -64,23 +75,23 @@
             },
             "state": {
               "type": "string",
-              "enum": [
-                "PENDING",
-                "ACTIVE",
-                "REVOKED",
-                "VERIFIED"
-              ]
+              "const": "REVOKED"
             },
             "expires_at": {
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 2
             }
           },
           "required": [
             "reference_id",
             "state",
-            "expires_at"
+            "expires_at",
+            "version"
           ],
           "additionalProperties": false
         },
@@ -95,7 +106,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",
@@ -129,7 +141,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

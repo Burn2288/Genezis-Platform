@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "privacy_store_ack.entity.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "watermark_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "target_kind": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "subsystem": {
+      "enum": [
+        "SOURCE",
+        "PROJECTION",
+        "JOBS",
+        "CACHE"
+      ]
+    },
+    "store_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "store_generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "applied_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "acknowledged_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "required_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "projection_kind": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "watermark_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "target_revision": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "created_at",
+    "updated_at",
+    "tenant_id",
+    "watermark_id",
+    "target_kind",
+    "target_id",
+    "subsystem",
+    "store_id",
+    "store_generation",
+    "applied_revision",
+    "acknowledged_at",
+    "required_revision",
+    "manifest_digest",
+    "projection_kind",
+    "watermark_revision",
+    "target_revision"
+  ],
+  "additionalProperties": false
+}

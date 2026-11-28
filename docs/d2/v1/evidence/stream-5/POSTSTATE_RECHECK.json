@@ -1,0 +1,94 @@
+{
+  "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "checks": [
+    {
+      "operation_id": "CR-01.binding.disconnect.v1",
+      "expected_version": 1,
+      "result": {
+        "binding_id": "demo_binding_id",
+        "version": 2,
+        "state": "DISABLED",
+        "operation_id": "demo_operation_id"
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NEXT_REVISION_MATCHED",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-02.session.revoke.v1",
+      "expected_version": 1,
+      "result": {
+        "session_id": "demo_session_id",
+        "state": "REVOKED",
+        "expires_at": "2026-11-28T00:00:00Z"
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NOT_EXPOSED_IN_RESULT_CHECK_SERVER_REVISION_PROTOCOL",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-08.grant.revoke.v1",
+      "expected_version": 1,
+      "result": {
+        "grant_id": "demo_grant_id",
+        "version": 2,
+        "state": "REVOKED",
+        "operation_id": "demo_operation_id"
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NEXT_REVISION_MATCHED",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-08.grant.expire.v1",
+      "expected_version": 1,
+      "result": {
+        "grant_id": "demo_grant_id",
+        "version": 2,
+        "state": "EXPIRED",
+        "operation_id": "demo_operation_id"
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NEXT_REVISION_MATCHED",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-09.rule.disable.v1",
+      "expected_version": 1,
+      "result": {
+        "rule_id": "demo_rule_id",
+        "version": 2,
+        "state": "DISABLED",
+        "evaluation": "NOT_EVALUATED"
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NEXT_REVISION_MATCHED",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-12.capability.revoke.v1",
+      "expected_version": 1,
+      "result": {
+        "id": "demo_id",
+        "version": 2,
+        "state": "REVOKED"
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NEXT_REVISION_MATCHED",
+      "runtime_status": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-15.profile.delete.v1",
+      "expected_version": 1,
+      "result": {
+        "profile_id": "demo_profile_id",
+        "version": 2,
+        "state": "DELETION_PENDING",
+        "fields": {}
+      },
+      "state_check": "MATCHED",
+      "CAS_check": "NEXT_REVISION_MATCHED",
+      "runtime_status": "NOT_RUN"
+    }
+  ]
+}

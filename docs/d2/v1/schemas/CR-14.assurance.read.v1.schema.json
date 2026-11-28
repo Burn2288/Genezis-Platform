@@ -26,6 +26,9 @@
             "reference_id"
           ],
           "additionalProperties": false
+        },
+        "security_references": {
+          "$ref": "common.schema.json#/$defs/SecurityReferences"
         }
       },
       "required": [
@@ -52,13 +55,20 @@
               "maxLength": 128
             },
             "state": {
-              "type": "string",
               "enum": [
-                "CHALLENGE",
-                "PROOF_ACTIVE",
+                "ACTIVE",
+                "APPROVED",
+                "BOUND",
+                "CLOSED",
+                "CONSUMED",
+                "DECLINED",
                 "EXPIRED",
+                "ISSUED",
+                "PENDING",
+                "PENDING_REVIEW",
+                "REJECTED",
                 "REVOKED",
-                "CONSUMED"
+                "VERIFIED"
               ]
             },
             "expires_at": {
@@ -69,15 +79,179 @@
             "version": {
               "type": "integer",
               "minimum": 1
+            },
+            "record_kind": {
+              "enum": [
+                "CHALLENGE",
+                "PROOF",
+                "APPROVAL",
+                "JIT",
+                "RECOVERY",
+                "ENROLLMENT",
+                "BROWSER"
+              ]
             }
           },
           "required": [
             "reference_id",
             "state",
             "expires_at",
-            "version"
+            "version",
+            "record_kind"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "CHALLENGE"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "ISSUED",
+                      "VERIFIED",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "PROOF"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "ACTIVE",
+                      "BOUND",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "APPROVAL"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "PENDING",
+                      "APPROVED",
+                      "DECLINED",
+                      "REVOKED",
+                      "EXPIRED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "JIT"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "PENDING",
+                      "ACTIVE",
+                      "REJECTED",
+                      "REVOKED",
+                      "CLOSED",
+                      "EXPIRED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "RECOVERY"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "PENDING_REVIEW",
+                      "APPROVED",
+                      "REJECTED",
+                      "CLOSED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "ENROLLMENT"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "PENDING",
+                      "VERIFIED",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "record_kind": {
+                    "const": "BROWSER"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "PENDING",
+                      "CONSUMED",
+                      "EXPIRED",
+                      "REVOKED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         "correlation_id": {
           "type": "string",
@@ -90,7 +264,8 @@
         "result",
         "correlation_id"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
     },
     "error": {
       "type": "object",
@@ -124,7 +299,18 @@
             "ENTITLEMENT_LIMIT",
             "SESSION_EXPIRED",
             "SUBMISSION_EXPIRED",
-            "ASSIGNEE_NOT_ELIGIBLE"
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED"
           ]
         },
         "correlation_id": {

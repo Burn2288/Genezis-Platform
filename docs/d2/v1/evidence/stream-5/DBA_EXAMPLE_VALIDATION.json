@@ -1,0 +1,14 @@
+{
+  "source_commit": "dba61c507fcb90a1a2dfbf006282c409ae62ab68",
+  "conformance_counts": {
+    "request": 112,
+    "result": 113,
+    "error": 113,
+    "semantic_request": 112,
+    "schema_invalid_rejected": 113,
+    "blocked_request": 2
+  },
+  "semantic_vectors": 36,
+  "semantic_request_schema_checks": 33,
+  "runtime": "NOT_RUN"
+}
