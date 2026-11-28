@@ -1,0 +1,87 @@
+{
+  "finding_id": "S5-CURRENT-RESOURCE-WINDOW-SCOPE",
+  "status": "VERIFIED_DOCUMENTARY_REPRESENTABILITY_GAP",
+  "source_commit": "07595d0ec7151a2a3a88334879e193da2c9c6ed4",
+  "source_schema": "docs/d2/v2/schemas/automation_window.entity.schema.json",
+  "source_schema_sha256": "2c6be5a3316ddf2646df098f46e1cbc3ca7cce91859b986e135700fbefd0b74b",
+  "normative_sources": [
+    "S4 65ccb76a928738f31558a12181cdd0e767d96e43 docs/d2/v2/13_RULESPEC.md AutomationWindow requiredfields",
+    "Chief dcf8551281056b6699fb26d283b49965d095c039 decisions/CE-R1-EVAL-01.md tenant/resource minute windows"
+  ],
+  "observation": "AutomationWindow scope_kind should distinguish RESOURCE/TENANT quota lanes within a tenant. Current schema uses AuthorityScope TENANT/GLOBAL_OWNER enum and conditional, while tenant_id remains a required nonnull string. This rejects a complete required RESOURCE quota record and propagates through IP field refs. Do not fix fixtures by changing RESOURCE to GLOBAL_OWNER.",
+  "cases": [
+    {
+      "scope_kind": "TENANT",
+      "expected_normative_schema_valid": true,
+      "instance": {
+        "id": "quota_window_demo",
+        "version": 1,
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z",
+        "tenant_id": "tenant_demo",
+        "scope_kind": "TENANT",
+        "scope_id": "tenant_demo",
+        "minute_start": "2026-11-28T12:00:00Z",
+        "units_reserved": 0,
+        "units_charged": 0,
+        "intents_reserved": 0,
+        "intents_committed": 0,
+        "expires_at": "2026-12-05T12:01:00Z"
+      },
+      "actual_schema_valid": true,
+      "errors": []
+    },
+    {
+      "scope_kind": "RESOURCE",
+      "expected_normative_schema_valid": true,
+      "instance": {
+        "id": "quota_window_demo",
+        "version": 1,
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z",
+        "tenant_id": "tenant_demo",
+        "scope_kind": "RESOURCE",
+        "scope_id": "resource_demo",
+        "minute_start": "2026-11-28T12:00:00Z",
+        "units_reserved": 0,
+        "units_charged": 0,
+        "intents_reserved": 0,
+        "intents_committed": 0,
+        "expires_at": "2026-12-05T12:01:00Z"
+      },
+      "actual_schema_valid": false,
+      "errors": [
+        {
+          "instance": [
+            "scope_kind"
+          ],
+          "schema": [
+            "properties",
+            "scope_kind",
+            "enum"
+          ],
+          "message": "'RESOURCE' is not one of ['TENANT', 'GLOBAL_OWNER']"
+        },
+        {
+          "instance": [
+            "tenant_id"
+          ],
+          "schema": [
+            "allOf",
+            0,
+            "else",
+            "properties",
+            "tenant_id",
+            "type"
+          ],
+          "message": "'tenant_demo' is not of type 'null'"
+        }
+      ]
+    }
+  ],
+  "required_fix": "Separate automation quota scope kind from authority scope; align dictionary/DDL/entity/IP source-result refs and E1 resource+tenant locks; validate both complete window records and cross-lane concurrent reservations.",
+  "runtime_live": "NOT_RUN",
+  "sql_execution": "NOT_RUN",
+  "implementation": "NONE",
+  "independent_acceptance": "NOT_CLAIMED"
+}
