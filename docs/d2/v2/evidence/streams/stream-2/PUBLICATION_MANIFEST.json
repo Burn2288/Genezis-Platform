@@ -17,13 +17,13 @@
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 15920,
-      "sha256": "1c2bb314d3aa74b2459fd1d4ded4aa05de7fdb5a9c90005a488b3008b664c36b"
+      "bytes": 18221,
+      "sha256": "a18acf9c2b3471810aeec2b5211f59cb0a71bce80074beb52df690c03dab41ec"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
-      "bytes": 469359,
-      "sha256": "c873c8058482724890f279ad47a946018c0abd2d93c3ef8a01a3d43b1165ed85"
+      "bytes": 478900,
+      "sha256": "3ceea2e13bc85ffe0ef222a856fef092e9c31b25b302b366926467e79c5b2d11"
     },
     {
       "path": "docs/d2/v2/06_ONBOARDING.md",
@@ -42,8 +42,13 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
-      "bytes": 92908,
-      "sha256": "5216deaca255345af896a1ed2b6e225e2748b28d5a512f97a8b68550dcfa7615"
+      "bytes": 93030,
+      "sha256": "c08d9481458a2e1231a2ebc5fa6c64a2c237ab4717c47192a7ae0355ba764a6d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/STAGE_B_REVERSE_REVIEW.md",
+      "bytes": 2120,
+      "sha256": "1897a7000fbe62dd56673100bbf3e05ee11c4b0bbb835f6bcccaee18ff853a09"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/S3_FULL_REVIEW.md",
