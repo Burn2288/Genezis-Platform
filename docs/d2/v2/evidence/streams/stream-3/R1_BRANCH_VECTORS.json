@@ -287,7 +287,8 @@
           "resource_id": "fixture_resource_id",
           "name": "fixture_name",
           "entry_mode": "STRICT",
-          "initial_space_ids": []
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
         },
         "idempotency_key": "demo_idempotency_key",
         "expected_version": 1,
@@ -314,6 +315,7 @@
           "name": "fixture_name",
           "entry_mode": "STRICT",
           "initial_space_ids": [],
+          "expected_policy_revision": 1,
           "unexpected": true
         },
         "idempotency_key": "demo_idempotency_key",
@@ -327,7 +329,7 @@
     },
     {
       "operation_id": "CR-01.resource.update.v1",
-      "branch": "PROTECTION",
+      "branch": "PROTECTION_START",
       "case": "complete branch",
       "request": {
         "request_id": "demo_request_id",
@@ -336,12 +338,12 @@
           "tenant_id": "fixture_tenant_id"
         },
         "input": {
-          "intent": "PROTECTION",
+          "intent": "PROTECTION_START",
           "resource_id": "fixture_resource_id",
-          "manual_protection": {
-            "intent": "ACTIVATE",
-            "duration_seconds": 900
-          }
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID"
         },
         "idempotency_key": "demo_idempotency_key",
         "expected_version": 1,
@@ -354,7 +356,7 @@
     },
     {
       "operation_id": "CR-01.resource.update.v1",
-      "branch": "PROTECTION",
+      "branch": "PROTECTION_START",
       "case": "closed input",
       "request": {
         "request_id": "demo_request_id",
@@ -363,11 +365,12 @@
           "tenant_id": "fixture_tenant_id"
         },
         "input": {
-          "intent": "PROTECTION",
+          "intent": "PROTECTION_START",
           "resource_id": "fixture_resource_id",
-          "manual_protection": {
-            "intent": "ACTIVATE"
-          },
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID",
           "unexpected": true
         },
         "idempotency_key": "demo_idempotency_key",
@@ -381,7 +384,7 @@
     },
     {
       "operation_id": "CR-01.resource.update.v1",
-      "branch": "PROTECTION",
+      "branch": "PROTECTION_START",
       "case": "activation duration",
       "request": {
         "request_id": "demo_request_id",
@@ -390,12 +393,12 @@
           "tenant_id": "fixture_tenant_id"
         },
         "input": {
-          "intent": "PROTECTION",
+          "intent": "PROTECTION_START",
           "resource_id": "fixture_resource_id",
-          "manual_protection": {
-            "intent": "ACTIVATE",
-            "duration_seconds": 900
-          }
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 900,
+          "reason_code": "MANUAL_RAID"
         },
         "idempotency_key": "demo_idempotency_key",
         "expected_version": 1,
@@ -408,7 +411,7 @@
     },
     {
       "operation_id": "CR-01.resource.update.v1",
-      "branch": "PROTECTION",
+      "branch": "PROTECTION_START",
       "case": "duration bound",
       "request": {
         "request_id": "demo_request_id",
@@ -417,12 +420,12 @@
           "tenant_id": "fixture_tenant_id"
         },
         "input": {
-          "intent": "PROTECTION",
+          "intent": "PROTECTION_START",
           "resource_id": "fixture_resource_id",
-          "manual_protection": {
-            "intent": "ACTIVATE",
-            "duration_seconds": 3601
-          }
+          "expected_mode_generation": 0,
+          "policy_revision": 1,
+          "duration_seconds": 3601,
+          "reason_code": "MANUAL_RAID"
         },
         "idempotency_key": "demo_idempotency_key",
         "expected_version": 1,

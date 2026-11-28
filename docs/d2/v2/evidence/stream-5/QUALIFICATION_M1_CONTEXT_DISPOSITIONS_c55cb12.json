@@ -1,0 +1,2760 @@
+{
+  "status": "PERSONALLY_REVIEWED_FIELD_CONTEXT_CLOSURE_INTERMEDIATE_SOURCE",
+  "source": "c55cb121874dada67395185891c8d0127f53704d",
+  "runtime": "NOT_RUN",
+  "schema_contexts_only_not_cryptographic_authority_or_TX_proof": true,
+  "old57": [
+    {
+      "id": "FIELD-369",
+      "entity": "session",
+      "field": "tenant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-369/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/then/properties/tenant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-369/tests/7",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "ACTIVE",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner",
+        "purpose": "x",
+        "bootstrap_nomination_id": null
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-091",
+      "entity": "step_up_proof",
+      "field": "state",
+      "mutation": "enum_boundary",
+      "tested_value": "BOUND",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-091/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/binding_kind",
+          "schemaPointer": "/allOf/1/then/properties/binding_kind/enum",
+          "validator": "enum",
+          "message": "'UNBOUND' is not one of ['LOCAL_MUTATION', 'EXTERNAL_OPERATION']"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-091/tests/4",
+      "new_context_selection": "source full-state/entity fixture ST-028",
+      "full_instance": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "receipt1",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-451",
+      "entity": "privacy_watermark",
+      "field": "tenant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-451/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/then/properties/tenant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-451/tests/7",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "target_kind": "x",
+        "target_id": "x",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "x",
+            "store_generation": 1,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-548",
+      "entity": "step_up_proof",
+      "field": "operation_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-548/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/operation_id",
+          "schemaPointer": "/allOf/2/then/properties/operation_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-548/tests/3",
+      "new_context_selection": "proof allOf: ACTIVE/UNBOUND or BOUND exact LOCAL_MUTATION/EXTERNAL_OPERATION reference",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "x",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": null,
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-548",
+      "entity": "step_up_proof",
+      "field": "operation_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-548/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/operation_id",
+          "schemaPointer": "/allOf/2/then/properties/operation_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-548/tests/5",
+      "new_context_selection": "proof allOf: ACTIVE/UNBOUND or BOUND exact LOCAL_MUTATION/EXTERNAL_OPERATION reference",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": null,
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-615",
+      "entity": "privacy_store_ack",
+      "field": "tenant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-615/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/then/properties/tenant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-615/tests/7",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "SOURCE",
+        "store_id": "x",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-656",
+      "entity": "factor_enrollment",
+      "field": "permit_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-656/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': None, 'recovery_authorization_id': None, 'authorizing_proof_id': None, 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': None, 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        },
+        {
+          "instancePointer": "/permit_id",
+          "schemaPointer": "/allOf/1/then/properties/permit_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-656/tests/7",
+      "new_context_selection": "source full-state/entity fixture ST-077",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "invited_permit1",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-657",
+      "entity": "factor_enrollment",
+      "field": "recovery_authorization_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-657/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': 'permit1', 'recovery_authorization_id': 'x', 'authorizing_proof_id': None, 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': None, 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-657/tests/3",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": "x",
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "RECOVERY"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-657",
+      "entity": "factor_enrollment",
+      "field": "recovery_authorization_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-657/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': 'permit1', 'recovery_authorization_id': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'authorizing_proof_id': None, 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': None, 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-657/tests/5",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "RECOVERY"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-658",
+      "entity": "factor_enrollment",
+      "field": "authorizing_proof_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-658/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': 'permit1', 'recovery_authorization_id': None, 'authorizing_proof_id': 'x', 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': None, 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-658/tests/3",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": "x",
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "ADDITIONAL"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-658",
+      "entity": "factor_enrollment",
+      "field": "authorizing_proof_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-658/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': 'permit1', 'recovery_authorization_id': None, 'authorizing_proof_id': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': None, 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-658/tests/5",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "ADDITIONAL"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-661",
+      "entity": "factor_enrollment",
+      "field": "state",
+      "mutation": "enum_boundary",
+      "tested_value": "VERIFIED",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-661/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/factor_id",
+          "schemaPointer": "/allOf/0/then/properties/factor_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-661/tests/4",
+      "new_context_selection": "source full-state/entity fixture ST-078",
+      "full_instance": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": "permit1",
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": "factor1",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "VERIFIED",
+        "invited_permit_id": null,
+        "admission_kind": "FIRST_FACTOR"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-678",
+      "entity": "mutation_receipt",
+      "field": "tenant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-678/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/then/properties/tenant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-678/tests/7",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "actor_id": "x",
+        "command_id": "x",
+        "intent_id": "x",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "committed_at": "2026-11-28T20:00:00Z",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-690",
+      "entity": "consumer_application",
+      "field": "tenant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-690/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/then/properties/tenant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-690/tests/7",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "consumer_id": "runner_v1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-713",
+      "entity": "evaluation_reservation",
+      "field": "committed_plan_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-713/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/committed_plan_id",
+          "schemaPointer": "/allOf/1/then/properties/committed_plan_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-713/tests/3",
+      "new_context_selection": "reservation completed-proven E2 branch; RESERVED/ambiguous R have NULL actual/plan",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 1,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": "x",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 0,
+        "compute_refunded": 0,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-713",
+      "entity": "evaluation_reservation",
+      "field": "committed_plan_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-713/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/committed_plan_id",
+          "schemaPointer": "/allOf/1/then/properties/committed_plan_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-713/tests/5",
+      "new_context_selection": "reservation completed-proven E2 branch; RESERVED/ambiguous R have NULL actual/plan",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 1,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 0,
+        "compute_refunded": 0,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-761",
+      "entity": "admission_space_grant",
+      "field": "access_grant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-761/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/access_grant_id",
+          "schemaPointer": "/allOf/0/then/properties/access_grant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-761/tests/7",
+      "new_context_selection": "admission terminal outcome allOf: GRANTED grant reference or DENIED reason, no invented grant",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "submission_id": "x",
+        "policy_id": "x",
+        "policy_revision": 1,
+        "resource_id": "x",
+        "access_grant_id": null,
+        "state": "x",
+        "outcome_code": "DENIED",
+        "denial_reason": "RESOURCE_REMOVED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-813",
+      "entity": "step_up_proof",
+      "field": "binding_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "LOCAL_MUTATION",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-813/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/binding_kind",
+          "schemaPointer": "/allOf/0/then/properties/binding_kind/const",
+          "validator": "const",
+          "message": "'UNBOUND' was expected"
+        },
+        {
+          "instancePointer": "/mutation_receipt_id",
+          "schemaPointer": "/allOf/3/then/properties/mutation_receipt_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "instancePointer": "/bound_at",
+          "schemaPointer": "/allOf/3/then/properties/bound_at/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-813/tests/4",
+      "new_context_selection": "source full-state/entity fixture ST-028",
+      "full_instance": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "receipt1",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-813",
+      "entity": "step_up_proof",
+      "field": "binding_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "EXTERNAL_OPERATION",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-813/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/binding_kind",
+          "schemaPointer": "/allOf/0/then/properties/binding_kind/const",
+          "validator": "const",
+          "message": "'UNBOUND' was expected"
+        },
+        {
+          "instancePointer": "/operation_id",
+          "schemaPointer": "/allOf/4/then/properties/operation_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "instancePointer": "/bound_at",
+          "schemaPointer": "/allOf/4/then/properties/bound_at/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-813/tests/5",
+      "new_context_selection": "source full-state/entity fixture ST-029",
+      "full_instance": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "REVOKED",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "op_bound1",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "EXTERNAL_OPERATION",
+        "mutation_receipt_id": null,
+        "bound_at": "2026-11-28T19:59:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-814",
+      "entity": "step_up_proof",
+      "field": "mutation_receipt_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-814/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/mutation_receipt_id",
+          "schemaPointer": "/allOf/2/then/properties/mutation_receipt_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-814/tests/3",
+      "new_context_selection": "proof allOf: ACTIVE/UNBOUND or BOUND exact LOCAL_MUTATION/EXTERNAL_OPERATION reference",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "x",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-814",
+      "entity": "step_up_proof",
+      "field": "mutation_receipt_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-814/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/mutation_receipt_id",
+          "schemaPointer": "/allOf/2/then/properties/mutation_receipt_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-814/tests/5",
+      "new_context_selection": "proof allOf: ACTIVE/UNBOUND or BOUND exact LOCAL_MUTATION/EXTERNAL_OPERATION reference",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "challenge_id": "x",
+        "intent_id": "x",
+        "audience": "x",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "x",
+          "action_id": "x",
+          "resource_id": null,
+          "target_kind": "ACCESS_GRANT",
+          "target_mode": "EXISTING",
+          "target_id": "x",
+          "target_version": 1,
+          "target_command": "CR-01.project.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "intent_id": "x",
+          "payload_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "session_epoch": 1,
+          "membership_epoch": null,
+          "binding_epoch": null,
+          "deadline_at": "2026-11-28T20:00:00Z"
+        },
+        "assurance": "STRONG_MFA",
+        "epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "BOUND",
+        "actor_id": "x",
+        "membership_epoch": null,
+        "session_epoch": 1,
+        "binding_epoch": null,
+        "target_command": "x",
+        "target_scope": {
+          "kind": "TENANT",
+          "tenant_id": "x"
+        },
+        "target_version": 1,
+        "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": null,
+        "issued_at": "2026-11-28T20:00:00Z",
+        "revoked_at": null,
+        "binding_kind": "LOCAL_MUTATION",
+        "mutation_receipt_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "bound_at": "2026-11-28T20:00:00Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-829",
+      "entity": "privacy_watermark",
+      "field": "scope_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "GLOBAL_OWNER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-829/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/else/properties/tenant_id/type",
+          "validator": "type",
+          "message": "'t1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/else/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-829/tests/4",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "target_kind": "x",
+        "target_id": "x",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "x",
+            "store_generation": 1,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-830",
+      "entity": "privacy_watermark",
+      "field": "global_owner_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-830/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-830/tests/3",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "target_kind": "x",
+        "target_id": "x",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "x",
+            "store_generation": 1,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-830",
+      "entity": "privacy_watermark",
+      "field": "global_owner_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-830/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-830/tests/5",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "target_kind": "x",
+        "target_id": "x",
+        "action": "CORRECT",
+        "target_version": 1,
+        "effective_at": "2026-11-28T20:00:00Z",
+        "state": "APPLIED",
+        "required_consumers": [
+          {
+            "subsystem": "SOURCE",
+            "store_id": "x",
+            "store_generation": 1,
+            "projection_kind": null
+          }
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-831",
+      "entity": "privacy_store_ack",
+      "field": "scope_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "GLOBAL_OWNER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-831/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/else/properties/tenant_id/type",
+          "validator": "type",
+          "message": "'t1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/else/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-831/tests/4",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "SOURCE",
+        "store_id": "x",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-832",
+      "entity": "privacy_store_ack",
+      "field": "global_owner_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-832/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-832/tests/3",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "SOURCE",
+        "store_id": "x",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-832",
+      "entity": "privacy_store_ack",
+      "field": "global_owner_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-832/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-832/tests/5",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "watermark_id": "x",
+        "target_kind": "x",
+        "target_id": "x",
+        "subsystem": "SOURCE",
+        "store_id": "x",
+        "store_generation": 1,
+        "applied_revision": 1,
+        "acknowledged_at": "2026-11-28T20:00:00Z",
+        "required_revision": 1,
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_kind": null,
+        "watermark_revision": 1,
+        "target_revision": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-835",
+      "entity": "session",
+      "field": "scope_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "GLOBAL_OWNER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-835/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/else/properties/tenant_id/type",
+          "validator": "type",
+          "message": "'t1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/else/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-835/tests/4",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "ACTIVE",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner",
+        "purpose": "x",
+        "bootstrap_nomination_id": null
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-836",
+      "entity": "session",
+      "field": "global_owner_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-836/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-836/tests/3",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "ACTIVE",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "x",
+        "purpose": "x",
+        "bootstrap_nomination_id": null
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-836",
+      "entity": "session",
+      "field": "global_owner_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-836/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-836/tests/5",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "ACTIVE",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "purpose": "x",
+        "bootstrap_nomination_id": null
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-877",
+      "entity": "consumer_application",
+      "field": "scope_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "GLOBAL_OWNER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-877/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/else/properties/tenant_id/type",
+          "validator": "type",
+          "message": "'t1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/else/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-877/tests/4",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "consumer_id": "runner_v1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-878",
+      "entity": "consumer_application",
+      "field": "global_owner_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-878/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-878/tests/3",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "consumer_id": "runner_v1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-878",
+      "entity": "consumer_application",
+      "field": "global_owner_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-878/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-878/tests/5",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "consumer_id": "runner_v1",
+        "event_id": "event1",
+        "event_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "APPLIED",
+        "applied_at": "2026-11-28T20:00:00Z",
+        "domain_commit_id": "commit1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-879",
+      "entity": "mutation_receipt",
+      "field": "scope_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "GLOBAL_OWNER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-879/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/else/properties/tenant_id/type",
+          "validator": "type",
+          "message": "'t1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/else/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-879/tests/4",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "actor_id": "x",
+        "command_id": "x",
+        "intent_id": "x",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "committed_at": "2026-11-28T20:00:00Z",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "fixture_global_owner"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-880",
+      "entity": "mutation_receipt",
+      "field": "global_owner_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-880/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-880/tests/3",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "actor_id": "x",
+        "command_id": "x",
+        "intent_id": "x",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "committed_at": "2026-11-28T20:00:00Z",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-880",
+      "entity": "mutation_receipt",
+      "field": "global_owner_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-880/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-880/tests/5",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "actor_id": "x",
+        "command_id": "x",
+        "intent_id": "x",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aggregate_id": "x",
+        "aggregate_version": 1,
+        "committed_at": "2026-11-28T20:00:00Z",
+        "scope_kind": "GLOBAL_OWNER",
+        "global_owner_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-884",
+      "entity": "admission_space_grant",
+      "field": "outcome_code",
+      "mutation": "enum_boundary",
+      "tested_value": "DENIED",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-884/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/access_grant_id",
+          "schemaPointer": "/allOf/0/else/properties/access_grant_id/type",
+          "validator": "type",
+          "message": "'grant1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/denial_reason",
+          "schemaPointer": "/allOf/0/else/properties/denial_reason/enum",
+          "validator": "enum",
+          "message": "None is not one of ['RESOURCE_REMOVED', 'INELIGIBLE', 'UNSUPPORTED_ROUTE']"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-884/tests/4",
+      "new_context_selection": "admission terminal outcome allOf: GRANTED grant reference or DENIED reason, no invented grant",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "submission_id": "x",
+        "policy_id": "x",
+        "policy_revision": 1,
+        "resource_id": "x",
+        "access_grant_id": null,
+        "state": "x",
+        "outcome_code": "DENIED",
+        "denial_reason": "RESOURCE_REMOVED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-885",
+      "entity": "admission_space_grant",
+      "field": "denial_reason",
+      "mutation": "enum_boundary",
+      "tested_value": "RESOURCE_REMOVED",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-885/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/denial_reason",
+          "schemaPointer": "/allOf/0/then/properties/denial_reason/type",
+          "validator": "type",
+          "message": "'RESOURCE_REMOVED' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-885/tests/3",
+      "new_context_selection": "admission terminal outcome allOf: GRANTED grant reference or DENIED reason, no invented grant",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "submission_id": "x",
+        "policy_id": "x",
+        "policy_revision": 1,
+        "resource_id": "x",
+        "access_grant_id": null,
+        "state": "x",
+        "outcome_code": "DENIED",
+        "denial_reason": "RESOURCE_REMOVED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-885",
+      "entity": "admission_space_grant",
+      "field": "denial_reason",
+      "mutation": "enum_boundary",
+      "tested_value": "INELIGIBLE",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-885/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/denial_reason",
+          "schemaPointer": "/allOf/0/then/properties/denial_reason/type",
+          "validator": "type",
+          "message": "'INELIGIBLE' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-885/tests/4",
+      "new_context_selection": "admission terminal outcome allOf: GRANTED grant reference or DENIED reason, no invented grant",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "submission_id": "x",
+        "policy_id": "x",
+        "policy_revision": 1,
+        "resource_id": "x",
+        "access_grant_id": null,
+        "state": "x",
+        "outcome_code": "DENIED",
+        "denial_reason": "INELIGIBLE"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-885",
+      "entity": "admission_space_grant",
+      "field": "denial_reason",
+      "mutation": "enum_boundary",
+      "tested_value": "UNSUPPORTED_ROUTE",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-885/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/denial_reason",
+          "schemaPointer": "/allOf/0/then/properties/denial_reason/type",
+          "validator": "type",
+          "message": "'UNSUPPORTED_ROUTE' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-885/tests/5",
+      "new_context_selection": "admission terminal outcome allOf: GRANTED grant reference or DENIED reason, no invented grant",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "submission_id": "x",
+        "policy_id": "x",
+        "policy_revision": 1,
+        "resource_id": "x",
+        "access_grant_id": null,
+        "state": "x",
+        "outcome_code": "DENIED",
+        "denial_reason": "UNSUPPORTED_ROUTE"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-894",
+      "entity": "presentation_preferences",
+      "field": "tenant_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-894/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/then/properties/tenant_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-894/tests/7",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "global_owner_id": "fixture_global_owner",
+        "scope_kind": "GLOBAL_OWNER",
+        "subject_id": "x",
+        "locale": "en",
+        "reduced_motion": false
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-895",
+      "entity": "presentation_preferences",
+      "field": "global_owner_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-895/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-895/tests/3",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "global_owner_id": "x",
+        "scope_kind": "GLOBAL_OWNER",
+        "subject_id": "x",
+        "locale": "en",
+        "reduced_motion": false
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-895",
+      "entity": "presentation_preferences",
+      "field": "global_owner_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-895/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/then/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-895/tests/5",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "global_owner_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "scope_kind": "GLOBAL_OWNER",
+        "subject_id": "x",
+        "locale": "en",
+        "reduced_motion": false
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-896",
+      "entity": "presentation_preferences",
+      "field": "scope_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "GLOBAL_OWNER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-896/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/tenant_id",
+          "schemaPointer": "/allOf/0/else/properties/tenant_id/type",
+          "validator": "type",
+          "message": "'t1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/global_owner_id",
+          "schemaPointer": "/allOf/0/else/properties/global_owner_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-896/tests/4",
+      "new_context_selection": "entity allOf owner-scope branch: exactly one tenant/global owner",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": null,
+        "global_owner_id": "fixture_global_owner",
+        "scope_kind": "GLOBAL_OWNER",
+        "subject_id": "x",
+        "locale": "en",
+        "reduced_motion": false
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-928",
+      "entity": "evaluation_reservation",
+      "field": "actual_compute_units",
+      "mutation": "minimum_boundary",
+      "tested_value": 0,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-928/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/actual_compute_units",
+          "schemaPointer": "/allOf/1/then/properties/actual_compute_units/type",
+          "validator": "type",
+          "message": "0 is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-928/tests/3",
+      "new_context_selection": "reservation completed-proven E2 branch; RESERVED/ambiguous R have NULL actual/plan",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "root_id": "x",
+        "evaluation_id": "x",
+        "compute_units": 1,
+        "action_units": 0,
+        "state": "COMMITTED",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "committed_plan_id": "fixture_committed_plan",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "event_units": 0,
+        "compute_debited": 10000,
+        "compute_upper_bound": 10000,
+        "actual_compute_units": 0,
+        "compute_refunded": 0,
+        "completion_proven": true,
+        "tenant_window_id": "x",
+        "resource_window_id": "x"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1068",
+      "entity": "evaluation_commit",
+      "field": "reservation_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1068/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/status",
+          "schemaPointer": "/allOf/0/then/properties/status/const",
+          "validator": "const",
+          "message": "'STOPPED' was expected"
+        },
+        {
+          "instancePointer": "/actual_units",
+          "schemaPointer": "/allOf/0/then/properties/actual_units/const",
+          "validator": "const",
+          "message": "0 was expected"
+        },
+        {
+          "instancePointer": "/committed_intents",
+          "schemaPointer": "/allOf/0/then/properties/committed_intents/const",
+          "validator": "const",
+          "message": "0 was expected"
+        },
+        {
+          "instancePointer": "/plan_id",
+          "schemaPointer": "/allOf/0/then/properties/plan_id/type",
+          "validator": "type",
+          "message": "'plan1' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1068/tests/7",
+      "new_context_selection": "reservation-free STOPPED receipt allOf, zero actual/intent cost and no plan",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "evaluation_id": "evaluation1",
+        "reservation_id": null,
+        "status": "STOPPED",
+        "actual_units": 0,
+        "committed_intents": 0,
+        "plan_id": null,
+        "completed_event_id": "evaluation-event1",
+        "audit_event_id": "audit1",
+        "committed_at": "2026-11-28T20:00:01Z"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1108",
+      "entity": "invited_factor_permit",
+      "field": "source_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "OWNER_TRANSFER",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1108/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/team_invitation_id",
+          "schemaPointer": "/allOf/0/else/properties/team_invitation_id/type",
+          "validator": "type",
+          "message": "'invitation1' is not of type 'null'"
+        },
+        {
+          "instancePointer": "/owner_transfer_id",
+          "schemaPointer": "/allOf/0/else/properties/owner_transfer_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1108/tests/4",
+      "new_context_selection": "invited permit allOf: exactly selected invitation or owner-transfer source",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "OWNER_TRANSFER",
+        "team_invitation_id": null,
+        "owner_transfer_id": "fixture_owner_transfer",
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1109",
+      "entity": "invited_factor_permit",
+      "field": "team_invitation_id",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1109/tests/7",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/team_invitation_id",
+          "schemaPointer": "/allOf/0/then/properties/team_invitation_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1109/tests/7",
+      "new_context_selection": "invited permit allOf: exactly selected invitation or owner-transfer source",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "OWNER_TRANSFER",
+        "team_invitation_id": null,
+        "owner_transfer_id": "fixture_owner_transfer",
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1110",
+      "entity": "invited_factor_permit",
+      "field": "owner_transfer_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1110/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/owner_transfer_id",
+          "schemaPointer": "/allOf/0/then/properties/owner_transfer_id/type",
+          "validator": "type",
+          "message": "'x' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1110/tests/3",
+      "new_context_selection": "invited permit allOf: exactly selected invitation or owner-transfer source",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "OWNER_TRANSFER",
+        "team_invitation_id": null,
+        "owner_transfer_id": "x",
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1110",
+      "entity": "invited_factor_permit",
+      "field": "owner_transfer_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1110/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/owner_transfer_id",
+          "schemaPointer": "/allOf/0/then/properties/owner_transfer_id/type",
+          "validator": "type",
+          "message": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is not of type 'null'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1110/tests/5",
+      "new_context_selection": "invited permit allOf: exactly selected invitation or owner-transfer source",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "subject_id": "recipient1",
+        "audience": "bot1",
+        "source_kind": "OWNER_TRANSFER",
+        "team_invitation_id": null,
+        "owner_transfer_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "source_version": 1,
+        "issuer_subject_id": "issuer1",
+        "issuer_epoch": 1,
+        "expires_at": "2026-11-28T20:04:00Z",
+        "enrollment_id": null,
+        "consumed_at": null,
+        "revoked_at": null,
+        "state": "ISSUED"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1119",
+      "entity": "factor_enrollment",
+      "field": "invited_permit_id",
+      "mutation": "min_length_boundary",
+      "tested_value": "x",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1119/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': 'permit1', 'recovery_authorization_id': None, 'authorizing_proof_id': None, 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': 'x', 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1119/tests/3",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "x",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1119",
+      "entity": "factor_enrollment",
+      "field": "invited_permit_id",
+      "mutation": "max_length_boundary",
+      "tested_value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1119/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "",
+          "schemaPointer": "/oneOf",
+          "validator": "oneOf",
+          "message": "{'id': 'x', 'version': 1, 'created_at': '2026-11-28T20:00:00Z', 'updated_at': '2026-11-28T20:00:00Z', 'subject_id': 'x', 'session_id': 'x', 'audience': 'x', 'challenge_id': 'x', 'permit_id': 'permit1', 'recovery_authorization_id': None, 'authorizing_proof_id': None, 'factor_id': None, 'expires_at': '2026-11-28T20:00:00Z', 'state': 'PENDING', 'invited_permit_id': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'admission_kind': 'FIRST_FACTOR'} is not valid under any of the given schemas"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1119/tests/5",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1120",
+      "entity": "factor_enrollment",
+      "field": "admission_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "INVITED_FIRST_FACTOR",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1120/tests/4",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/invited_permit_id",
+          "schemaPointer": "/allOf/2/then/properties/invited_permit_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1120/tests/4",
+      "new_context_selection": "source full-state/entity fixture ST-077",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": "invited_permit1",
+        "admission_kind": "INVITED_FIRST_FACTOR"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1120",
+      "entity": "factor_enrollment",
+      "field": "admission_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "ADDITIONAL",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1120/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/authorizing_proof_id",
+          "schemaPointer": "/allOf/3/then/properties/authorizing_proof_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1120/tests/5",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": null,
+        "authorizing_proof_id": "fixture_admission_reference",
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "ADDITIONAL"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1120",
+      "entity": "factor_enrollment",
+      "field": "admission_kind",
+      "mutation": "enum_boundary",
+      "tested_value": "RECOVERY",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1120/tests/6",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/recovery_authorization_id",
+          "schemaPointer": "/allOf/4/then/properties/recovery_authorization_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1120/tests/6",
+      "new_context_selection": "enrollment oneOf/allOf: selected admission kind with one exclusive authorizer; VERIFIED has factor",
+      "full_instance": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "subject_id": "x",
+        "session_id": "x",
+        "audience": "x",
+        "challenge_id": "x",
+        "permit_id": null,
+        "recovery_authorization_id": "fixture_admission_reference",
+        "authorizing_proof_id": null,
+        "factor_id": null,
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "PENDING",
+        "invited_permit_id": null,
+        "admission_kind": "RECOVERY"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1144",
+      "entity": "custody_intake",
+      "field": "state",
+      "mutation": "enum_boundary",
+      "tested_value": "VERIFIED",
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1144/tests/5",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/receipt_id",
+          "schemaPointer": "/allOf/0/then/properties/receipt_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "instancePointer": "/verified_bot_id",
+          "schemaPointer": "/allOf/0/then/properties/verified_bot_id/type",
+          "validator": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1144/tests/5",
+      "new_context_selection": "source full-state/entity fixture ST-231",
+      "full_instance": {
+        "id": "intake1",
+        "version": 5,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:10Z",
+        "tenant_id": "tenant1",
+        "actor_id": "actor1",
+        "audience": "bot-audience",
+        "resource_id": "resource1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "intent_id": "intent1",
+        "expected_binding_version": 1,
+        "expected_credential_epoch": 1,
+        "idempotency_key": "key1",
+        "payload_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "credential_id": "credential1",
+        "receipt_id": "custody1",
+        "verified_bot_id": "bot1",
+        "lease_owner": null,
+        "lease_until": null,
+        "fencing_token": 1,
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "VERIFIED",
+        "reason_code": null,
+        "proof_id": "proof1",
+        "proof_reservation_state": "COMMITTED",
+        "mutation_receipt_id": "admission1",
+        "control_evidence_id": "x",
+        "control_evidence_revision": 1,
+        "input_identity_version": 1,
+        "validation_attempts": 1,
+        "original_request_id": "request1",
+        "prepare_ref": "prepare1",
+        "verification_attestation": {
+          "attestation_ref": "attestation1",
+          "version": 1,
+          "producer": "MOD03_GETME_VERIFIER",
+          "prepare_ref": "prepare1",
+          "credential_id": "credential1",
+          "credential_version": 1,
+          "payload_id": "credential1-v1",
+          "external_reservation_ref": "ledger1",
+          "local_mutation_receipt_id": "admission1",
+          "verified_bot_id": "bot1",
+          "context": {
+            "tenant_id": "tenant1",
+            "actor_id": "actor1",
+            "audience": "bot-audience",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "control_evidence_id": "synthetic-control_evidence_id",
+            "control_evidence_revision": 1,
+            "service_policy_revision": 1,
+            "service_assertion_ref": "synthetic-service_assertion_ref"
+          },
+          "issued_at": "2026-11-28T20:00:05Z",
+          "expires_at": "2026-11-28T20:01:05Z",
+          "signature": {
+            "issuer_id": "synthetic-issuer_id",
+            "key_id": "synthetic-key_id",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "signed_at": "2026-11-28T20:00:05Z",
+            "valid_until": "2026-11-28T20:01:05Z",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        },
+        "verified_phase_ref": "phase1"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    },
+    {
+      "id": "FIELD-1155",
+      "entity": "sealed_credential",
+      "field": "encrypted_blob",
+      "mutation": "nullable_null",
+      "tested_value": null,
+      "old_fixture_commit": "fb1a21e8b7244640ed48f875e8b9ac675443c81d",
+      "old_test_pointer": "examples/M1_FIELD_VECTORS.json#id=FIELD-1155/tests/3",
+      "old_full_diagnostics": [
+        {
+          "instancePointer": "/state",
+          "schemaPointer": "/allOf/0/then/properties/state/enum",
+          "validator": "enum",
+          "message": "'PENDING_VALIDATION' is not one of ['REVOKED', 'EXPIRED']"
+        }
+      ],
+      "new_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "new_fixture_pointer": "examples/QUALIFICATION_FIELD_VECTORS.json#id=FIELD-1155/tests/3",
+      "new_context_selection": "sealed credential ciphertext erasure allowed only terminal REVOKED/EXPIRED",
+      "full_instance": {
+        "id": "credential1",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "tenant1",
+        "intake_id": "intake1",
+        "binding_id": null,
+        "purpose": "STAGE",
+        "bot_id": null,
+        "encrypted_blob": null,
+        "aead_nonce": "AAAAAAAAAAAAAAAA",
+        "wrapping_key_version": 1,
+        "credential_version": 1,
+        "aad_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "issued_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "revoked_at": null,
+        "state": "REVOKED",
+        "external_reservation_id": "ledger1",
+        "product_key_id": "product-key1",
+        "key_generation": 1,
+        "store_generation": 1,
+        "material_version": 1,
+        "allocation_sequence": 1,
+        "payload_id": "credential1-v1"
+      },
+      "same_field_id_and_value": true,
+      "disposition": "FULL_CONTEXT_POSITIVE_VALID_NOT_AUTHORITY_EXECUTION"
+    }
+  ],
+  "old3namednegatives": [
+    {
+      "id": "FIELD-1197",
+      "entity": "custody_intake",
+      "field": "input_identity_version",
+      "same_payload_and_expected": true,
+      "old_label": "enum_non_member_type",
+      "named_violation": "const",
+      "schema_pointer": "/properties/input_identity_version/const",
+      "diagnostics": [
+        {
+          "instancePointer": "/input_identity_version",
+          "schemaPointer": "/properties/input_identity_version/const",
+          "validator": "const",
+          "message": "1 was expected"
+        }
+      ],
+      "disposition": "SAME_SCHEMA_NEGATIVE_CONST_VIOLATION_PROVEN_AT_TESTED_FIELD_NOT_SEMANTIC_GUARD"
+    },
+    {
+      "id": "FIELD-1236",
+      "entity": "protection_fact",
+      "field": "kind",
+      "same_payload_and_expected": true,
+      "old_label": "enum_non_member_type",
+      "named_violation": "const",
+      "schema_pointer": "/properties/kind/const",
+      "diagnostics": [
+        {
+          "instancePointer": "/kind",
+          "schemaPointer": "/properties/kind/const",
+          "validator": "const",
+          "message": "'NEWCOMER_PROTECTION_REVIEW' was expected"
+        }
+      ],
+      "disposition": "SAME_SCHEMA_NEGATIVE_CONST_VIOLATION_PROVEN_AT_TESTED_FIELD_NOT_SEMANTIC_GUARD"
+    },
+    {
+      "id": "FIELD-1250",
+      "entity": "protection_mode_item",
+      "field": "review_kind",
+      "same_payload_and_expected": true,
+      "old_label": "enum_non_member_type",
+      "named_violation": "const",
+      "schema_pointer": "/properties/review_kind/const",
+      "diagnostics": [
+        {
+          "instancePointer": "/review_kind",
+          "schemaPointer": "/properties/review_kind/const",
+          "validator": "const",
+          "message": "'NEWCOMER_REVIEW' was expected"
+        }
+      ],
+      "disposition": "SAME_SCHEMA_NEGATIVE_CONST_VIOLATION_PROVEN_AT_TESTED_FIELD_NOT_SEMANTIC_GUARD"
+    }
+  ]
+}

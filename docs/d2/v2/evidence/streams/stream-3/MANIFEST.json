@@ -1,14 +1,12 @@
 {
-  "scope": "Current S3 post-B root-authority correction, complete current v2 payload",
-  "created_at": "2026-11-28T21:54:24.287667+00:00",
-  "base_commit": "3bced1b1685152710aaab829ff0eb1aceaf4f396",
-  "root_authority": "5ab1c8abdded9347c9df9afc81d1693b2ea48848",
-  "destination": "Burn2288/Genezis-Platform docs/d2-r1-stream-3",
-  "s4_source": "7a8c8d4daec600afb48b1dab4c146dda4eba5fb6",
-  "s5_source": "72a3b22c875ca9cb9267df55b41933c11cbd9eb6",
-  "publication_review": "Exact12+193 current source dispositions, full current record/schema checks, bounded independent phase review and zero credential-pattern matches. Synthetic evidence; no product/runtime/global PASS.",
-  "remaining_dependencies": "Chief/S4/S5 final common-SHA reverse review, S4 final1265-field/durable continuation inventory mapping, S2 safe readiness/scope mapping, SEC08 common-source review and external runtime inputs",
+  "scope": "Personal S3 M1 checkpoint; selected S4 OP-entry integration still pending",
+  "created_at_utc": "2026-11-28T22:16:20.115497+00:00",
+  "base_commit": "8b10f93e7a70821935ba14e14ba66d98f5b1431d",
+  "owner_directive": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+  "destination": "docs/d2-r1-stream-3",
+  "other_AI_sessions_started_or_resumed": 0,
   "self_excluded": "docs/d2/v2/evidence/streams/stream-3/MANIFEST.json",
+  "publication_boundary": "Checked synthetic documents only; IN_PROGRESS, no independent/global PASS, no runtime/development",
   "files": [
     {
       "path": "docs/d2/v2/08_CONTRACTS.md",
@@ -47,8 +45,8 @@
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
-      "bytes": 1306098,
-      "sha256": "e7a8992722e93563d801b49ddd5012027764efcab14b3bd4a83e368dbeb3a298"
+      "bytes": 1306758,
+      "sha256": "23ed5b376ad9be938a82b5e3cc5a9f67bb089749d0d8f863d3f36c42798cdd7d"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -67,8 +65,8 @@
     },
     {
       "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
-      "bytes": 216018,
-      "sha256": "97b378ca1c70728465b5b8e681f7d489a80261ce02e764630502b496a55b429a"
+      "bytes": 216020,
+      "sha256": "1607b566663cb86bc844996183b4978fa1e584e66b7f6950d19949821ded1901"
     },
     {
       "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
@@ -192,8 +190,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
-      "bytes": 967587,
-      "sha256": "8a72cb4d9b3599f11340845b800a7fa2ecf85f62a30ac6eeaeac8e27abec0f9a"
+      "bytes": 967591,
+      "sha256": "d11faac7b182cd18f484576d3f0ab5735cc508ea4cc55383f82c81786b5787c7"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/INDEPENDENT_WALKTHROUGH.md",
@@ -207,8 +205,58 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/PACKAGE_CLOSURE.md",
-      "bytes": 1752,
-      "sha256": "12a352fdd649fe0269d02dc6769cea14e05a70b7eb7d4eef6a315975078723f0"
+      "bytes": 867,
+      "sha256": "a49e3535fd1b7f9b5b40c9fc12fc1d8649fbfb8b35f71de31f8d9f8ba512b27f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_EVENT_DISPOSITION.json",
+      "bytes": 11562,
+      "sha256": "12e0926b102c052e5fed58059fae9e0d34be9f32bac099ef07bd56ec0be90a2c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_EVENT_GRAPH_CHECKS.json",
+      "bytes": 5193,
+      "sha256": "c59b8cdbc7f39fed1c4af5783d9586e7a9b44cf018ccc52c3b5dfbd612206548"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_INVOCATION_HISTORY.json",
+      "bytes": 355,
+      "sha256": "10a5259cd016c04372d7980794e3f68ad83717b578370e1712e4df972dc4b331"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_M1_CLOSURE.md",
+      "bytes": 2876,
+      "sha256": "34f67e038b728ee9bf741454d44e9f72c526f455167ec84fcf6841619c1537bf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_NAMED_NEGATIVE_CONTROLS.json",
+      "bytes": 29823,
+      "sha256": "9f11a6d7b84629d11629d4eba0ef79420635cec09fd9c758f90493c2f5bbe017"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_PUBLICATION_CHECK.json",
+      "bytes": 645,
+      "sha256": "b303f03a3ad31716a971c741c6e213086f4b8ecff9543d79b6d1a5861784a977"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_R1_8B10_BASELINE.json",
+      "bytes": 1007064,
+      "sha256": "e25cfc6e3a54819dffd43432a230e66f9d41873004fd2c5d866ce477a453e8f9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_R1_CURRENT_VALIDATION.json",
+      "bytes": 1034976,
+      "sha256": "3b1d9fea0eca08c9c5114f4c6d6d84e8d5e049b0f5befb54f976ec3533aeb45a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_REJECTED_HISTORICAL_PAYLOADS.json",
+      "bytes": 17872,
+      "sha256": "689d2e55280c2ea5ff0f368379e31826c363350c3ea92e9c874fb671b5586cc4"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_SOURCE_VECTOR_DISPOSITION.json",
+      "bytes": 68985,
+      "sha256": "74b669a956849e70708e577993773f30ea6c52396c086800fc09e93f3657ae53"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/POSTB_ASSIGNMENTS_CONTRACTS.csv",
@@ -322,18 +370,18 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_BRANCH_VECTORS.json",
-      "bytes": 16283,
-      "sha256": "99b965a31d65698d7fc33cdd32d0c4a5d1507ae7f309e53f2d7145162c4181b8"
+      "bytes": 16578,
+      "sha256": "448ce11bba8fd1e1e328fb75f2b1ba6a18270796f978069c6749d95fede27529"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_FINAL_CHIEF_VECTORS.json",
-      "bytes": 17372,
-      "sha256": "de05bc4a724ccc1cac614590b847d8ce2dfbfcae2f9b8170dfbcb10fcaed124e"
+      "bytes": 17211,
+      "sha256": "64fd83ad32156f5b491211289e490a52c6930859020cb1d543cc4c80823d0ae0"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
-      "bytes": 35308,
-      "sha256": "a20e850e22816bd1dee95a63a62e9415c8fa90d38b5dfe2daab777cd22d967d8"
+      "bytes": 38751,
+      "sha256": "90d520f5a080a3771f6bf1578159f792cc0dd5cbf28e4e9ff7e2835c84e13e4b"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
@@ -429,6 +477,16 @@
       "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_ce16_stage_b.py",
       "bytes": 9269,
       "sha256": "c5f89861613ca9438e77dbe24928cb63946f19e6da003bea0ad057e690dc10d9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_current_event_graph.py",
+      "bytes": 2554,
+      "sha256": "82cbc79b1fbb87c1e3971677a9fc22c89862b802f3ccda8d87b77c4bd0c1fdcb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_current_r1_corpora.py",
+      "bytes": 6620,
+      "sha256": "677673834d5fb1b278b1be6216659801ce52367097ecb4b4554b3e9808e96529"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_custody_continuation.py",
@@ -2134,6 +2192,21 @@
       "path": "docs/d2/v2/schemas/window_item.entity.schema.json",
       "bytes": 1439,
       "sha256": "9402ffda6b6d43017b9799f820766b6e35da1706d4e5288db0a43d1504a05f90"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 4587,
+      "sha256": "0f1b61b3f00072c0cd963d313a764bda62f074e656f5a139e5691e64b8a9c8c6"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "bytes": 6474,
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
+    },
+    {
+      "path": "CURRENT_D2R1_TASK.md",
+      "bytes": 2481,
+      "sha256": "0eb1a0e375739158821aa11a6faca18d2f3b234cf8f4f3485966af5d6709e9d3"
     }
   ]
 }

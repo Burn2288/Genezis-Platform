@@ -192,7 +192,8 @@
         },
         "input": {
           "community_id": "fixture_community_id",
-          "initial_space_ids": []
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
         },
         "idempotency_key": "demo_idempotency_key",
         "expected_version": 1,
@@ -241,7 +242,8 @@
           "resource_id": "fixture_resource_id",
           "name": "fixture_name",
           "entry_mode": "STRICT",
-          "initial_space_ids": []
+          "initial_space_ids": [],
+          "expected_policy_revision": 1
         },
         "idempotency_key": "demo_idempotency_key",
         "expected_version": 1,
@@ -292,8 +294,7 @@
           "record_kind": "PROOF",
           "binding": {
             "kind": "LOCAL_MUTATION",
-            "mutation_receipt_id": "historical_ref",
-            "operation_id": "wrong"
+            "mutation_receipt_id": "historical_ref"
           }
         },
         "correlation_id": "fixture_correlation_id"
@@ -338,8 +339,7 @@
           "record_kind": "PROOF",
           "binding": {
             "kind": "EXTERNAL_OPERATION",
-            "operation_id": "historical_ref",
-            "mutation_receipt_id": "wrong"
+            "operation_id": "historical_ref"
           }
         },
         "correlation_id": "fixture_correlation_id"
@@ -384,8 +384,7 @@
           "record_kind": "PROOF",
           "binding": {
             "kind": "LOCAL_MUTATION",
-            "mutation_receipt_id": "historical_ref",
-            "operation_id": "wrong"
+            "mutation_receipt_id": "historical_ref"
           }
         },
         "correlation_id": "fixture_correlation_id"
@@ -430,8 +429,7 @@
           "record_kind": "PROOF",
           "binding": {
             "kind": "EXTERNAL_OPERATION",
-            "operation_id": "historical_ref",
-            "mutation_receipt_id": "wrong"
+            "operation_id": "historical_ref"
           }
         },
         "correlation_id": "fixture_correlation_id"
@@ -476,8 +474,7 @@
           "record_kind": "PROOF",
           "binding": {
             "kind": "LOCAL_MUTATION",
-            "mutation_receipt_id": "historical_ref",
-            "operation_id": "wrong"
+            "mutation_receipt_id": "historical_ref"
           }
         },
         "correlation_id": "fixture_correlation_id"
@@ -522,8 +519,7 @@
           "record_kind": "PROOF",
           "binding": {
             "kind": "EXTERNAL_OPERATION",
-            "operation_id": "historical_ref",
-            "mutation_receipt_id": "wrong"
+            "operation_id": "historical_ref"
           }
         },
         "correlation_id": "fixture_correlation_id"
