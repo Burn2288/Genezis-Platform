@@ -1,0 +1,45 @@
+{
+  "scope": "FULL_IMMUTABLE_DOCUMENT_SCHEMA_INSTANCE",
+  "signature_verification": "NOT_RUN_SYNTHETIC_SHAPE_ONLY",
+  "state_machine": "N/A_IMMUTABLE_OBSERVATION",
+  "writer": "MOD03_GETME_VERIFIER via custody.verification.record.v1",
+  "instance": {
+    "attestation_ref": "synthetic-attestation_ref",
+    "version": 1,
+    "producer": "MOD03_GETME_VERIFIER",
+    "prepare_ref": "synthetic-prepare_ref",
+    "credential_id": "synthetic-credential_id",
+    "credential_version": 1,
+    "payload_id": "synthetic-payload_id",
+    "external_reservation_ref": "synthetic-external_reservation_ref",
+    "local_mutation_receipt_id": "synthetic-local_mutation_receipt_id",
+    "verified_bot_id": "synthetic-verified_bot_id",
+    "context": {
+      "tenant_id": "synthetic-tenant_id",
+      "actor_id": "synthetic-actor_id",
+      "audience": "synthetic-audience",
+      "session_epoch": 1,
+      "binding_epoch": 1,
+      "privacy_epoch": 1,
+      "authorization_revision": 1,
+      "control_evidence_id": "synthetic-control_evidence_id",
+      "control_evidence_revision": 1,
+      "service_policy_revision": 1,
+      "service_assertion_ref": "synthetic-service_assertion_ref"
+    },
+    "issued_at": "2026-11-28T12:00:00Z",
+    "expires_at": "2026-11-28T12:01:00Z",
+    "signature": {
+      "issuer_id": "synthetic-issuer_id",
+      "key_id": "synthetic-key_id",
+      "key_version": 1,
+      "algorithm": "Ed25519",
+      "signed_at": "2026-11-28T12:00:00Z",
+      "valid_until": "2026-11-28T12:01:00Z",
+      "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  "schema_valid": true,
+  "extra_token_field_rejected": true,
+  "s3_producer_binding": "PENDING_INTEGRATION"
+}

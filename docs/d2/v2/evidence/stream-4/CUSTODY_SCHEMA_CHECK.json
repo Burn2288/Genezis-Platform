@@ -1,52 +1,35 @@
 {
-  "source_sha": "ef8e1648b8f384b1d2b71ccdde9e90635878f66b",
-  "scope": "STAGE_A_DOCUMENT_CHECKS_ONLY",
+  "subject_sha": "3bced1b1685152710aaab829ff0eb1aceaf4f396",
+  "scope": "BOUNDED_REVERSE_SOURCE_AND_FULL_INSTANCE_DOCUMENT_VALIDATION",
   "runtime": "NOT_RUN",
-  "canonical_operations": 129,
-  "s3_checker": {
-    "stage": "A_ONLY",
-    "scope": "changed-schema metadata/local references, inline public examples, descriptors, selected bounds, field/event joins and bounded credential scan; not full fixtures/runtime/PII proof",
-    "counts": {
-      "changed_json": 18,
-      "schema_meta": 13,
-      "local_schema_refs": 209,
-      "public_examples": 12,
-      "valid_descriptors": 2,
-      "descriptor_negative_rejections": 2,
-      "token_negative_rejections": 2,
-      "dictionary_fields": 1204,
-      "dictionary_entities": 94,
-      "new_field_pointers": 86,
-      "new_transitions": 19,
-      "new_ip_schema_refs": 8,
-      "bounded_credential_scan_hits": 0,
-      "public_operations": 129
-    },
-    "errors": [],
-    "full_fixture_stage": "B_NOT_RUN",
-    "s4_integration": "OPEN: see CE_R1_16_STAGE_A.md"
+  "source_denominator": {
+    "api": 129,
+    "product_entities": 97,
+    "fields": 1259,
+    "writers": 97,
+    "schemas": 330
   },
-  "s4_reconciliation": "SELECTED_PROTOCOL_ADOPTED_STAGE_B_PENDING",
-  "s4_record_mapping_fields": "4 exact source schemas",
-  "rule_full_instances_rerun": 14,
-  "release_schema_checks": [
-    {
-      "schema": "ReleaseAuthorization",
-      "positive_shape": "VALID",
-      "unsigned": "REJECTED",
-      "unknown_field": "REJECTED",
-      "unbounded_target": "REJECTED",
-      "signature_execution": "NOT_RUN",
-      "semantic_binding_vectors": "SPECIFIED_NOT_RUN"
-    },
-    {
-      "schema": "InstallationPermit",
-      "positive_shape": "VALID",
-      "unsigned": "REJECTED",
-      "unknown_field": "REJECTED",
-      "unbounded_target": "REJECTED",
-      "signature_execution": "NOT_RUN",
-      "semantic_binding_vectors": "SPECIFIED_NOT_RUN"
-    }
-  ]
+  "independently_checked": {
+    "source_schema_metadata": 330,
+    "schema_only_local_refs": 4243,
+    "state_writers": 5,
+    "historical_invalid_states": 7,
+    "source_reservation_phases": 3,
+    "zero_budget_null_receipt": "VALID_NULL_MATCH_REJECTED",
+    "own_rule_full_positive_negative_instances": 15,
+    "prepare_parent_full_states": 7,
+    "prepare_phase_full_states": 7,
+    "immutable_getme_full_instance": "SCHEMA_VALID_NA_LIFECYCLE",
+    "writer_sha256": "7154f767b270e4da7fb6b6a8b0f6093f956995f4492af8e1ac01330c3f2e1796"
+  },
+  "exhaustive_product_fixtures_rerun": false,
+  "crypto_signatures_sql_provider_execution": "NOT_RUN",
+  "retention": "CHIEF_5AB1_300_60_360_S3_STALE24H_OPEN",
+  "remaining": [
+    "S3_RETENTION_LITERAL_SCHEMA_VECTOR_SYNC",
+    "PREPARE_T1_VERIFIER_PRODUCER_CALLER_SCHEMA_INTEGRATION",
+    "CE17_19_EXACT_NEXT_SHA_REVIEW",
+    "S5_COMMON_SEC08_SOURCE_REVIEW"
+  ],
+  "s1_sec08": "51c3190 trusted verifier predicate DOCUMENTARY_CLOSED only"
 }

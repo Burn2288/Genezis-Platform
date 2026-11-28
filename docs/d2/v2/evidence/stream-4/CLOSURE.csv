@@ -1,7 +1,7 @@
 package_id,artifact,status,reviewer,residual
-D2R1-S4-01,12_AUTH_PRIVACY.md;BYOB_CUSTODY.md,STAGE_A_RECONCILED,S2/S3/S5,Stage B exhaustive fixtures and independent integrated review
-D2R1-S4-02,13_RULESPEC.md;schemas/rules.schema.json,AUTHORED_DOCUMENT_VALIDATED,S2/S3/S5,protection physical mapping P1 and rolling FLOOD writer P2
-D2R1-S4-03,13_RULESPEC.md;RULES_DELTA.md,PARTIAL_CURRENT_REVIEW,S3/S5,precharge writer and zero-reservation receipt P1
-D2R1-S4-04,FINAL_SECURITY_REVIEW.md,TARGETED_STAGE_A_REVIEW_COMPLETED,S3/S5,three P1 plus rolling notice P2; not whole-packet PASS
-D2R1-S4-05,BUILD_RUN_CONFIG.md;RELEASE_TRUST.md,STAGE_A_AND_SEC08_SPECIFIED,S1/S3/S5,independent cleanroom and real trusted inputs NOT_RUN
-D2R1-S4-06,14_OPERATIONS.md;OPERATIONAL_STORAGE.md,RETENTION_AND_RESTORE_RECONCILED,S1/S2/S5,Stage B and actual recovery NOT_RUN
+D2R1-S4-01,12_AUTH_PRIVACY.md;BYOB_CUSTODY.md,STAGE_B_REVERSE_MAPPING_REVIEWED,S2/S3/S5,S3 retention and typed T1 prepare continuation integration
+D2R1-S4-02,13_RULESPEC.md;schemas/rules.schema.json,PREVIOUS_PHYSICAL_AND_ROLLING_FINDINGS_CLOSED,S2/S3/S5,no whole-product acceptance
+D2R1-S4-03,13_RULESPEC.md;RULES_DELTA.md,PRECHARGE_AND_ZERO_BUDGET_FINDINGS_CLOSED,S3/S5,product execution NOT_RUN
+D2R1-S4-04,FINAL_SECURITY_REVIEW.md,TARGETED_STAGE_B_REVERSE_REVIEW_DELIVERED,S3/S5,retention and T1 gap; CE17–19 separate future SHA
+D2R1-S4-05,BUILD_RUN_CONFIG.md;OPERATIONAL_STORAGE.md,PREPARE_CASE_TYPED_ADOPTED,S1/S3/S5,S1 SEC08 verifier predicate closed; S5 common source review pending
+D2R1-S4-06,14_OPERATIONS.md;OPERATIONAL_STORAGE.md,CHIEF_RETENTION_AND_EXTERNAL_RESTORE_PRESERVED,S1/S2/S5,no live recovery or global PASS

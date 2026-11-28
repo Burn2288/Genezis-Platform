@@ -203,3 +203,112 @@ CE-R1-CUSTODY-01 at5ab1c8abdded9347c9df9afc81d1693b2ea48848: intake/candidate va
 [RELEASE_TRUST](RELEASE_TRUST.md) and schemas/release-authorization.schema.json are normative for release authorization and installation permit; no competing signature contract here. All install and migrate invocations additionally require --release-authorization FILE --release-trust FILE. Trusted installed ReleaseSigner registry role must validate signed authorization binding canonical manifest SHA256/source commit/tree/target migration/ordered migration plan/phase0/deployment/channel/trust-registry version/expiry. InstallationIssuer permit binds exact config digest, deployment, manifest digest, authorization digest, migration target/plan/phase0 and source tree with expiry<=1h. --installation-trust may explicitly select same immutable registry file only if both roles/scopes are present; implicit trust reuse forbidden.
 
 InstallationPermitConsumption stores release_manifest_sha256,release_authorization_sha256,migration_target,migration_plan_sha256,phase0_checksum,source_tree alongside config digest/permit authority. Replay compares every field. After consumed exact matching commit, expired permit allows read-only existing receipt only. It never authorises new migration work or resumed installation transactions after expiry; without current valid installation authority the deployment stays RESTORE_LOCKED; this stage defines no expired-permit renewal/resumption path. Missing commit or partial phase0 cannot use expired permit to write. No digest-only artifact verification replaces signed authorization.
+
+## Stage B external PrepareCase adoption
+
+Canonical ports are custody.prepare.admit.v1 and custody.prepare.status.v1 from S3 3bced1b1685152710aaab829ff0eb1aceaf4f396 [source-closed schema](https://github.com/Burn2288/Genezis-Platform/blob/3bced1b1685152710aaab829ff0eb1aceaf4f396/docs/d2/v2/schemas/custody-prepare-port.schema.json). These are trusted MOD03 SERVICE_POLICY ports, not new public Registry commands. PrepareCase below copies exact canonical case fields and stores exact schema-validated source_request/signed_result; no token/preimage. Binding_id, idempotency_key, control evidence and assertion refs retained within source_request immutable canonical JSON. Signed_result is exact current result case/signature/correlation; fields duplicated in columns must equal projection, enforced by repository and schema-check before every write.
+
+```sql
+CREATE TABLE custody_prepare_case (
+ prepare_ref varchar(128) NOT NULL,
+ version bigint NOT NULL CHECK(version>=1),
+ tenant_id varchar(128) NOT NULL,
+ actor_id varchar(128) NOT NULL,
+ audience varchar(128) NOT NULL,
+ purpose varchar(128) NOT NULL CHECK(purpose IN ('STAGE','ROTATE')),
+ intent_id varchar(128) NOT NULL,
+ proof_id varchar(128) NOT NULL,
+ payload_mac char(64) NOT NULL,
+ mac_key_version bigint NOT NULL CHECK(mac_key_version>=1),
+ resource_id varchar(128) NOT NULL,
+ expected_binding_version bigint NOT NULL CHECK(expected_binding_version>=1),
+ expected_credential_epoch bigint NOT NULL CHECK(expected_credential_epoch>=0),
+ session_epoch bigint NOT NULL CHECK(session_epoch>=1),
+ binding_epoch bigint NOT NULL CHECK(binding_epoch>=1),
+ privacy_epoch bigint NOT NULL CHECK(privacy_epoch>=1),
+ authorization_revision bigint NOT NULL CHECK(authorization_revision>=1),
+ service_policy_revision bigint NOT NULL CHECK(service_policy_revision>=1),
+ candidate_intake_id varchar(128) NOT NULL,
+ candidate_credential_id varchar(128) NOT NULL,
+ credential_version bigint NOT NULL CHECK(credential_version=1),
+ payload_id varchar(128) NOT NULL,
+ reservation_ref varchar(128),
+ seal_ref varchar(128),
+ state varchar(128) NOT NULL CHECK(state IN ('PREPARED','RESERVED','SEALED','PUBLISHED','QUARANTINED','EXPIRED','REVOKED')),
+ issued_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL,
+ source_request jsonb NOT NULL, signed_result jsonb NOT NULL,
+ PRIMARY KEY(prepare_ref), UNIQUE(proof_id), UNIQUE(tenant_id,actor_id,audience,purpose,intent_id), UNIQUE(candidate_intake_id), UNIQUE(candidate_credential_id), UNIQUE(payload_id)
+);
+```
+
+External independent custody DB owns this table, writer MOD03 KeyCustodian through fixed prepare port. It is outside application snapshot domain and never a hidden local product table. Transaction locks subject(deployment,verified actor_id) across all tenant/audience variants and resource(tenant_id,resource_id) in canonical sorted lock order, rechecks current service assertion/control/proof/session/binding/privacy/authorization/policy, enforces10 newly admitted prepares per subject rolling60s using issued_at in(now−60s,now], and at most2 live cases per resource; replay does not increment count. Resource quota-live means an unexpired PREPARED/RESERVED/SEALED parent, or a PUBLISHED T0 parent whose possible verified continuation has not reached PUBLISHED or terminal. PUBLISHED T0 cannot allocate its first payload again, but retains the slot while getMe/T1 may still prepare; the phase does not receive a second slot. Parent expiry or phase PUBLISHED/QUARANTINED/EXPIRED/REVOKED ends allocation-live status. Quota checks+insert share SERIALIZABLE transaction and unique constraints. At boundary60s oldest excluded; advisory lock with no row is N/A persisted object. Index(actor_id,issued_at), index(tenant_id,resource_id,state,expires_at) bound scans by quota; GC retains quota evidence for60s even terminal.
+
+Admission expiry=min(proof_expires_at,issued_at+300s). Stable IDs candidate_intake_id,candidate_credential_id,credential_version1,payload_id allocated once. payload_id is canonical opaque encoding of(candidate_credential_id,credential_version), bounded128. Same proof+intent+MAC returns exact existing candidate/reservation/seal, with fresh signed status; changed MAC or binding/context selectors under same identity is IDEMPOTENCY_CONFLICT, proof for another intent is PROOF_BOUND_TO_OTHER_OPERATION. Caller cannot increment version/payload to bypass ambiguous allocation. Unknown reserve/seal burns/quarantines existing case and needs new explicit owner intent/proof, never automatic new case.
+
+CAS transitions(version+1) only PREPARED→RESERVED after exact external allocation; RESERVED→SEALED after exact current seal; SEALED→PUBLISHED on authoritative localT0 receipt confirmation; PREPARED/RESERVED/SEALED→QUARANTINED on uncertain reserve/seal; PREPARED/RESERVED/SEALED→EXPIRED on deadline; any nonterminal→REVOKED on current authority loss. PUBLISHED remains immutable outcome, later current authority still gates resolution; terminal QUARANTINED/EXPIRED/REVOKED never reopen. Direct PREPARED→SEALED/PUBLISHED denied. Signature refresh for unchanged case is read response, not stored state transition. IDs, proof/intent/MAC/context/payload are immutable N/A to updates; only state/version/reservation_ref/seal_ref/signed_result change by typed CAS.
+
+Ed25519 signature verifies RFC8785 exact case plus source request context under current trusted issuer/key/version with custodian prepare scope; valid_until<=case expiry, signed_at<=now, current issuer revocation and service policy checked before ReserveNonce/Encrypt/Seal and localT0. Signature proves authenticity, not current permission. Missing signature/issuer/policy fails closed. No raw proof/token in PrepareCase. LocalT0 compares exact signed case/proof/intent/MAC/resource/epochs and binds real LOCAL_MUTATION receipt once; PUBLISHED confirmation stores original local receipt ID as durable confirmation in typed receipt evidence, never accepts client assertion.
+
+Port errors exactly S3 enum UNAUTHENTICATED,FORBIDDEN,INVALID_REQUEST,NOT_FOUND,VERSION_CONFLICT,IDEMPOTENCY_CONFLICT,PROOF_BOUND_TO_OTHER_OPERATION,RATE_LIMITED,EXPIRED,REVOKED,TEMPORARILY_UNAVAILABLE,CUSTODY_PREPARE_QUARANTINED with correlation_id/retryable. Retryable may re-read same case; it never authorises new allocation after ambiguity. Crash before case commit returns no case; after commit replay same immutable identity. Crash after reserve/seal uncertainty quarantines case; external nonce remains burned. Restore cannot roll case/quota history back; current custody head and proof/issuer authority mandatory. Retain terminal minimal37d and all unresolved key/backup references; source JSON includes safe MAC/context only.
+
+Chief retention ADR overrides S3 StageB stale24h ciphertext prose: authority<=300s, collector interval<=60s, physical unused ciphertext purge no later than created_at+360s, independent of37d nonsecret tombstones and30d encrypted backup. No read/retry extends300/360 boundaries. ACTIVE material is excluded from unused purge and remains revoke/rotate controlled.
+
+
+### T1 verified reseal bounded continuation
+
+S3 source custody.prepare.admit.v1 case fixes credential_version1/payload identity for T0. It does not literally declare a second PreparePhase or verified-admit port. S4 defines custody.prepare.verified.admit.v1 as required trusted continuation; S3 literal caller/schema binding is PENDING_INTEGRATION, not falsely source-closed. This is not automatic retry or a new owner intent. Request carries parent prepare_ref/expected_version, T0 local_mutation_receipt_id, verified bot_id, current signed getMe verification_attestation_ref and current SERVICE_POLICY context. Custodian verifies parent PUBLISHED and exact T0 receipt through trusted MOD03 receipt port, same proof/intent/MAC/resource/current epochs and current getMe attestation; caller cannot supply an unsigned success. One phase per(parent,VERIFIED_RESEAL), credential_id remains parent candidate, credential_version fixed2, payload_id canonical(credential_id,2). Parent T0 credential_version remains1 and immutable; case record revision increments with CAS (for example PREPARED revision1→RESERVED2→SEALED3→PUBLISHED4). Phase expiry<=parent proof/authority expiry; quotas inherited without another subject admission. A second phase or changed bot/receipt/attestation conflicts.
+
+PreparePhase CAS follows PREPARED→RESERVED→SEALED→PUBLISHED; uncertain reserve/seal→QUARANTINED, expiry→EXPIRED, authority loss→REVOKED. Terminal no reopen/no new payload/version. Reserved nonce binds version2 payload, verified-bot AAD and phase_ref. T1 local verified publication compares phase signature/current authority and exact credential_version2, then confirms phase PUBLISHED with its receipt. Crash/replay same phase reuses exact reservation/seal; ambiguity requires new explicit owner intent/proof, never version3 automatic fallback. Legitimate T1 is distinguishable from forbidden automatic T0 fresh allocation. Port result is signed current PreparePhase using same issuer/context signature rules as parent; errors reuse exact prepare error enum.
+
+```sql
+ALTER TABLE custody_prepare_case ADD COLUMN local_receipt_ref varchar(128);
+CREATE TABLE custody_prepare_phase (
+ phase_ref varchar(128) PRIMARY KEY, prepare_ref varchar(128) NOT NULL REFERENCES custody_prepare_case, version bigint NOT NULL CHECK(version>0),
+ kind text NOT NULL CHECK(kind='VERIFIED_RESEAL'), credential_id varchar(128) NOT NULL, credential_version bigint NOT NULL CHECK(credential_version=2),
+ payload_id varchar(128) NOT NULL UNIQUE, bot_id varchar(128) NOT NULL, local_mutation_receipt_id varchar(128) NOT NULL,
+ verification_attestation_ref varchar(128) NOT NULL, source_case_version bigint NOT NULL CHECK(source_case_version>0), authority_digest char(64) NOT NULL,
+ state text NOT NULL CHECK(state IN ('PREPARED','RESERVED','SEALED','PUBLISHED','QUARANTINED','EXPIRED','REVOKED')),
+ reservation_ref varchar(128), seal_ref varchar(128), issued_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, UNIQUE(prepare_ref,kind)
+);
+```
+
+Publish receipt ref is operational confirmation field, not part of S3 signed parent case projection; local_receipt_ref must be nonnull only for PUBLISHED. Signature verification excludes this storage-only ref and verifies exact canonical S3 case/context. Every receipt confirmation is checked against authoritative committed MOD03 source, never public proof.
+
+
+Verified continuation typed ports: operational-records#/$defs/CustodyVerifiedPrepareRequest/Result/Error define exact request/current context, signed phase result and same S3 error enum. Request carries current S3 context plus parent reference/expected record revision/T0 mutation receipt/verified bot/attestation and service assertion reference. Context and assertion must resolve current authoritative scope/epochs/control/policy, never a client-provided principal. Phase signature covers RFC8785 phase plus request context under same trusted issuer/key/version format as parent; valid_until<=phase expiry. State guard PREPARED has null reservation/seal, RESERVED has reservation only, SEALED/PUBLISHED have both. Terminal states preserve existing refs without inventing them.
+
+MOD03_GETME_VERIFIER emits immutable GetMeVerificationAttestation(version1) after read-only getMe proves safe bot ID for exact parent prepare_ref/credential_id/credential_version1/payload_id/external_reservation_ref/T0 local mutation receipt/current context. No token or provider URL included. The existing trusted MOD03 service assertion signer signs its exact tuple and safe bot identity; issuer key role scope is CustodyGetMeVerification, separately checked with current key version/revocation and expires_at<=parent proof expiry and issued_at+60s. Producer is immutable N/A for updates. Attestation is a verification fact only, creates no decrypt privilege or tenant/OP capability; decrypt already requires current admitted parent reservation. Phase admission resolves attestation through fixed verifier port, verifies signature/current authority and matching source receipt/bot; it cannot accept client-authored success. Immutable attestation JSON is bounded16KiB, kept within parent37d metadata retention; signature expiration prevents new use. S3 typed verifier producer/caller/schema binding remains PENDING_INTEGRATION until its literal source is updated.
+
+Phase immutable guards: phase_ref,prepare_ref,kind,credential_id/version,payload_id,bot_id,T0 receipt,attestation ref,source_case_version,authority_digest and original issued/expiry never change. CAS increments only version/state/reservation/seal. One verified phase consumes at most one fresh nonce identity. Replayed same request returns current signed phase after visibility/current-authority check; changed immutable tuple yields IDEMPOTENCY_CONFLICT, stale expected parent revision VERSION_CONFLICT, expired/current issuer revoked EXPIRED/REVOKED, unknown scoped parent NOT_FOUND. Existing QUARANTINED phase returns CUSTODY_PREPARE_QUARANTINED; never replaces payload on retry.
+
+
+Nonce-port binding is server-derived: SERVICE_POLICY.source_operation_ref resolves PrepareCase.prepare_ref for T0 SECRET_INTAKE, or PreparePhase.phase_ref for T1 VERIFIED_RESEAL. Policy fixes that port/phase, current parent and exact payload_id/key purpose; a caller cannot choose a different kind by changing a string. ReserveNonce/Encrypt/Seal re-read that exact current record and compare its reservation, payload, expiry, context and parent authority. BACKUP and KEY_WRAP resolve their separately authorized immutable job/plan identity, never an intake case. Generic SERVICE_POLICY permission does not authorize an unprepared token seal.
+
+GetMeVerificationAttestation storage is an immutable external-custodian record, writer MOD03_GETME_VERIFIER through fixed custody.verification.record.v1 append port. It is N/A for state transitions: insert once by attestation_ref, same-key/exact canonical digest replay returns the same fact after current visibility check; changed tuple conflicts. It records an observation only and cannot authorize encryption without the separately checked parent/phase. Full body is validated against GetMeVerificationAttestation, maximum16KiB, and every signed context/value must match its scalar/lookup projection. Only verifier service may append; no UPDATE or tenant read/SQL permission. Retain37d and unresolved/reference horizon; signature expiry does not become extended use authority.
+
+```sql
+CREATE TABLE custody_verification_attestation (
+ attestation_ref varchar(128) PRIMARY KEY,
+ body jsonb NOT NULL CHECK(pg_column_size(body)<=16384),
+ body_sha256 char(64) NOT NULL UNIQUE,
+ issued_at timestamptz NOT NULL, expires_at timestamptz NOT NULL
+);
+```
+
+Columns attestation_ref/issued_at/expires_at equal the identically named canonical body properties; body_sha256 is SHA256 of RFC8785 complete signed body. This physical wrapper introduces no duplicate source of field authority. Parent/phase request carries only attestation_ref; verifier port resolves the immutable body and checks current signer/expiry/context before any phase admission. SQL append completes outside provider I/O. Missing fact or current verification denies T1, never falls back to caller bot_id. S3 producer/caller integration remains explicitly pending.
+
+Prepare signatures resolve through the installed trusted_issuer_registry_ref, never a caller key. CustodyPrepare scope permits parent/phase signatures; CustodyGetMeVerification scope permits the immutable safe verifier fact. Signature.key_version identifies the immutable installed registry revision for issuer_id/key_id; current registry must be at least that revision, retain identical key material for that ID and still authorize its scope. Archived revisions alone cannot override current revocation. This maps the source wire field without assuming an undeclared per-key field. Deployment binding comes from the signed custody connection descriptor, service policy and authoritative proof/control lookup in that deployment; foreign environment proof/case references are denied.
+
+custody.verification.record.v1 request and exact replay result are GetMeVerificationAttestation; errors use CustodyVerifiedPrepareError. It is a fixed authenticated verifier append/readback port, not a Registry child or generic SQL/JSON writer. Its immutable nature is N/A for transition IDs; issued/expiry/signature and source tuple still validate on every append/replay/use.
+
+PrepareCase/PreparePhase expiry ends new preparation/allocation/encryption/publication authority. It does not revoke a credential already activated by guarded binding consumption. Decrypting an existing ACTIVE credential uses current binding/credential epoch, scoped trusted service policy and independent current key/revocation/SEALED reservation checks; it cannot obtain a new nonce or replay intake authority. Expired prepare signatures are historical provenance only. No short preparation TTL silently changes ACTIVE lifetime or bypasses later explicit rotation/revoke.
+
+
+External atomic writer mapping: custody.prepare.admit.v1 inserts PREPARED under case/quota locks; custody.prepare.status.v1 is read-only. ReserveNonce commits external reservation+journal/head CAS+the exact parent/phase RESERVED reference/version in one custody-DB transaction. Encrypt happens inside custodian outside SQL; successful seal commits its digest and case/phase SEALED CAS together. Uncertain encryption/seal never permits nonce re-encryption: QUARANTINED preserves burned identity. Expiry/revoke scheduler is a typed internal case-state CAS over the same records, never a new candidate or public handler. Independent custody-DB transaction does not include application T0/T1.
+
+custody.prepare.publish.confirm.v1 is the fixed authenticated publication-confirmation writer, with closed CustodyPrepareConfirmRequest/Result and same CustodyVerifiedPrepareError. T0_PARENT verifies the authoritative committed application MutationReceipt, intake/proof LOCAL_MUTATION binding, exact case/proof/MAC/resource/payload and expected version before SEALED→PUBLISHED; publication_ref becomes parent.local_receipt_ref. T1_VERIFIED_PHASE verifies the authoritative committed custody_receipt plus VERIFIED intake and matching credential_version2/bot/payload/phase before SEALED→PUBLISHED; publication_ref becomes phase.publication_ref. It never consumes proof again. Ref alone or client success cannot confirm publication. Repeated exact confirmation reads same current result; changed receipt/tuple conflicts. No application SQL lock spans this external call. A missed acknowledgment is reconciled by rereading the committed domain outcome, not duplicate publication or fresh allocation. Current revocation gates still apply; published status records history, not renewed privilege. The S3 exact confirmation/verifier/phase caller binding is part of the explicitly pending integration above.
+
+```sql
+ALTER TABLE custody_prepare_phase ADD COLUMN publication_ref varchar(128);
+```

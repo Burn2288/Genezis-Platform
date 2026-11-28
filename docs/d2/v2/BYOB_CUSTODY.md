@@ -1,6 +1,6 @@
 # BYOB custody — CE-R1-16 Stage A
 
-Current selected source is S3 ef8e1648b8f384b1d2b71ccdde9e90635878f66b, CE_R1_16_STAGE_A.md and its editorial review. This replaces competing adapter-route, separate-payload-database and post-verification-sealing proposals. Stage A defines contracts; Stage B full fixture/regression validation remains required.
+Current structural source is S3 3bced1b Stage B, CE_R1_STAGE_B.md, CE_R1_16_STAGE_B_REVIEW.md and STAGE_B_SOURCE_COUNTEREXAMPLE_REPLAY.json. Chief retention selection300/60/360 below overrides the stale24h literal in that S3 snapshot. This replaces competing adapter-route, separate-payload-database and post-verification-sealing proposals. S3 reports bounded Stage B validation; S4 reverse checks below remain documentary and do not assign global PASS.
 
 ## Registry and secret boundary
 
@@ -10,7 +10,7 @@ UI submits token privately under session/CSRF/current binding.manage and exact c
 
 ## T0 durable encrypted admission
 
-Short read validates actor/audience/control evidence/current epochs/proof and target version. Outside SQL, custodian reserves external nonce and seals token as PENDING_VALIDATION candidate. Then T0 locks and rechecks authority, atomically publishes custody_intake, encrypted sealed_credential, nonce-head projection, MutationReceipt, actual proof LOCAL_MUTATION binding and idempotency/audit/event before getMe. No SQL lock spans external seal or provider I/O. Revoke winning before T0 prevents publication; external allocation remains burned orphan.
+Short read validates actor/audience/control evidence/current epochs/proof and target version. MOD-03 calls typed custody.prepare.admit.v1 SERVICE_POLICY before ReserveNonce. PrepareCase fixes tenant/actor/audience/purpose/intent/proof/MAC/resource, expiry=min(proof expiry,now+300s), stable intake/credential IDs and payload identity. Its operational durable uniqueness prevents duplicate prepare per proof/intent/MAC; signed current prepare status is required before every external allocation/seal. Outside SQL, custodian reserves external nonce and seals token as PENDING_VALIDATION candidate. Then T0 locks and rechecks authority, atomically publishes custody_intake, encrypted sealed_credential, nonce-head projection, MutationReceipt, actual proof LOCAL_MUTATION binding and idempotency/audit/event before getMe. No SQL lock spans external seal or provider I/O. Revoke winning before T0 prevents publication; external allocation remains burned orphan.
 
 Selected topology is ONE PostgreSQL database with restricted custody schema/role. Ciphertext tables are inaccessible to ordinary domain/tenant read roles; only MOD-03 storage port resolves them. The four canonical records are custody_intake, sealed_credential, custody_receipt and custody_nonce_counter. These participate in local SQL T0/T1 alongside proof/receipt. Independently current CUSTODY-LEDGER-1 allocation/key/revocation authority remains external; no distributed rollback is claimed.
 
@@ -47,3 +47,11 @@ CE-R1-CUSTODY-01 at5ab1c8abdded9347c9df9afc81d1693b2ea48848: intake/candidate va
 Schemas and writers are S3 custody_intake.entity/IP-custody-intake.write, sealed_credential.entity/IP-sealed-credential.write, custody_receipt.entity/IP-custody-receipt.write and custody_nonce_counter.entity/IP-custody-nonce-counter.write. BYOB_INVENTORY.json enumerates every actual field/schema/ref from pinned source. Earlier CustodyIntakeAdmission→custody_intake; CustodyObject→sealed_credential; CustodyReceipt→custody_receipt; previous object nonce bookkeeping→custody_nonce_counter projection plus external custodian reservation. No separate attach protocol or cross-database application payload transaction remains.
 
 Checks required in Stage B: full129 schema/example/state vectors; unknown/oversized/raw-token safe lane; pre-I/O proof consume; original-request locator; concurrent receipt consume; crash before/after T0/T1; stale proof/parent epoch; restored nonce/revocation head; purge horizon. Runtime/live NOT_RUN, no global PASS. No actual credential examples.
+
+## PrepareCase reverse mapping and exact remaining literal gap
+
+The public producer graph is Registry SECRET_INTAKE→MOD02 PDP/session/CSRF/current binding.manage and intent proof→MOD03 typed prepare adapter→custody.prepare.admit.v1→signed PrepareCase→ReserveNonce→Encrypt/Seal→local T0 recheck and actual proof receipt bind→getMe→T1 VERIFIED. No client string can create SERVICE_POLICY authority. PrepareCase returns server-stable intake/credential/payload IDs before encryption. Same intent/MAC replay resolves existing signed case; changedMAC conflicts, ambiguity burns/quarantines old allocation and cannot auto-increment credential version. Subject10/rolling60s and max2 live/resource gates are external current policy. Missing current proof/control/epoch/head denies preparation and publication.
+
+Status by original_request_id is persisted tenant/actor/audience locator and requires current visibility, not token resubmission or fresh proof. custody_receipt_id resolves through same intake. Current-head checks remain necessary on prepare/allocate/seal/T0/T1/consume/resolve, not only restore.
+
+OPEN CUSTODY-RETENTION-3BCED: S3 §09/StageB/review and sealed-credential nullability prose still explicitly choose24h and say no300s physical purge alternative. Chief now selects300/60/360. S3 must update purge predicate, vectors, schema descriptions and terminal encrypted_blob nullability reference to this300s boundary before integrated closure. Structural adoption does not hide that literal conflict. Ops owns typed PrepareCase record/ports/trust inventory; this document maps its producer and signed-result use without duplicating operational schema.
