@@ -104,3 +104,33 @@ Lock generation input SHA256 values (source decb59c):
 | crates/runtime/Cargo.toml | `b89dac2c3146e011b3be1b0419aa79f862bbcb87b7f9c1a010552d9c4c0850d4` |
 
 Only Cargo.lock and this map change in this delivery. Download caches/scratch/full member sources are not published. DEV-01 overall release/config/CLI/integrated reproduction criteria are not claimed closed; no overall READY/independent PASS, achieved NONE.
+
+
+## S1 completion — real release locked-build at cfdb958
+
+Chief integrated all actual code/lock inputs at source `cfdb958da0f8f18cfc1aa49db6af34fc3c17588e`, tree `f44413ca43536dcc546a998847c1312bbc028d69`. A fresh directory `/tmp/dev01-release-cfdb958-lJqY5A` received `git archive` of exactly this source; it had no target directory or fabricated member. The isolated Cargo registry download cache was reused; compiled target output was fresh. Member implementations remain their owners' inputs, outside the S1 published diff.
+
+Commands in that clean source directory, each exit0:
+
+```sh
+RUSTUP_HOME=/tmp/dev01-toolchain/rustup CARGO_HOME=/tmp/dev01-toolchain/cargo /tmp/dev01-toolchain/cargo/bin/rustc +1.85.0 --version --verbose
+RUSTUP_HOME=/tmp/dev01-toolchain/rustup CARGO_HOME=/tmp/dev01-toolchain/cargo /tmp/dev01-toolchain/cargo/bin/cargo +1.85.0 --version
+RUSTUP_HOME=/tmp/dev01-toolchain/rustup CARGO_HOME=/tmp/dev01-toolchain/cargo /tmp/dev01-toolchain/cargo/bin/cargo +1.85.0 build --workspace --release --locked
+RUSTUP_HOME=/tmp/dev01-toolchain/rustup CARGO_HOME=/tmp/dev01-toolchain/cargo /tmp/dev01-toolchain/cargo/bin/cargo +1.85.0 metadata --locked --format-version 1
+sha256sum Cargo.lock target/release/genezis-core
+```
+
+Actual rustc1.85.0 commit `4d91de4e48198da2e33413efdcd9cd2cc0c46688`, cargo1.85.0 `d73d2caf9`; host x86_64-unknown-linux-gnu, LLVM19.1.7/glibc2.41. Cargo compiled all10 registry dependencies and three workspace packages and finished optimized release in6.34s. Metadata resolved exactly genezis-contracts/core/runtime0.1.0.
+
+| Measured output | Result |
+| --- | --- |
+| Cargo.lock SHA256 before build / after build+locked metadata | `f4c93a2aef4f83d1c366a55730b2223046727b76ee318c56f4fed1e9ec78a0d3`, unchanged |
+| target/release/genezis-core SHA256 | `05677c835372d1a90b045011183faf006947f07ff65ec32366c6aebddd939fae` |
+| Executable size |440784 bytes|
+| Full archive tracked input comparison |1871 files compared byte-for-byte via their canonical Git blob hashes against source cfdb958; none changed after build/metadata. Only ignored build outputs were generated.|
+
+One preliminary archive invocation from a non-Git scratch directory failed before any build; the dependent operations stopped. It was corrected to `git -C /tmp/dev01s1 archive <exact source>` and then the recorded build/metadata ran successfully. This was not a compiler/network failure.
+
+**S1 status: OWN_SCOPE_COMPLETE.** Root/toolchain/map, one real lockfile, exact integrated-source release build and unchanged lock are delivered. The earlier pending-member/build notes are historical checkpoints, now resolved for this scope. No extra dependency/MSRV workaround or lock change was needed after S4 integration.
+
+No CLI/config tests, DB/listeners/provider/secret resolver, live/deploy/main operation or second bitwise-reproducibility build was executed in this S1 check. A single binary digest is evidence of this build, not a claim of byte reproducibility or security. S5 performs the separate full final validation on its chief-selected exact X; independent audits remain separate, audit_2=UNASSIGNED, achieved_level=NONE. This map-only report commit changes no consumed code/manifest/toolchain/lock/fixture inputs relative to the actual tested source; those inputs are recorded by source cfdb958, not replaced by the S1 report commit. No overall READY or independent PASS is assigned. Stop after own completion pending a concrete follow-up.
