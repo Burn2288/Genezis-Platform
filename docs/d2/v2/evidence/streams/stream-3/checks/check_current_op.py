@@ -67,6 +67,9 @@ for x in contracts:
  assert actual['ordinary_readiness_ref']=='INTERNAL_PROTOCOLS.json#/ordinary_readiness_guard'
  assert {k:v for k,v in actual.items() if k!='ordinary_readiness_ref'}==x,('exact OP upstream descriptor changed',x['id'])
 for row in rows:
- for k in ['request_schema','result_schema','error_schema','capability','assurance']:assert row[k]==by[row['operation_id']][k]
+ for k in ['request_schema','result_schema','error_schema','assurance']:assert row[k]==by[row['operation_id']][k]
+ expected_capability=by[row['operation_id']]['capability']
+ if row['operation_id']=='CR-01.settings.update.v1':expected_capability+='; DETECTOR_EXCEPTIONS additionally rule.publish on actual resource'
+ assert row['capability']==expected_capability
 report={'scope':'CURRENT_OP_SHAPES_INVENTORY_PORTS_AND_FINITE_SOURCE_PREDICATES_NOT_RUNTIME','upstream':'b32429d07bd99ed9bd5a1184bd885f2258651f5c','record_fixtures':len(v['complete_record_fixtures']),'public_envelopes':len(v['complete_public_envelopes']),'first_migration_snapshots':len(v['complete_first_migration_records']),'login_negative_models':len(v['login_negatives']),'execution_negative_models':len(v['execution_negative_models']),'operational_records':len(inv),'operational_ports':len(ports),'exact_catalog_descriptors':len(contracts),'current_capability_rows':len(rows),'errors':[],'runtime':'NOT_RUN','sql':'NOT_RUN','cryptographic_verification':'NOT_RUN'}
 (r/'evidence/streams/stream-3/PERSONAL_OP_CURRENT_CHECK.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
