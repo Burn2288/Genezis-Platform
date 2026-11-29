@@ -212,6 +212,12 @@
       "git_blob_sha": "39fb653a5dddc57b424140ccbab7e9a9ba825dab"
     },
     {
+      "path": "docs/d2/v2/CORRECTION_MAP.md",
+      "bytes": 8065,
+      "sha256": "c644c5a38a9181aab0b4bbeb3416c5b5f15ccf7ee0d22fb0e91572ba7d154adb",
+      "git_blob_sha": "3035183cb9099e546ffd3fad4dc739df8058ba5f"
+    },
+    {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
       "bytes": 18599,
       "sha256": "0c96a37f58e8b87b1f0d20491ed15a0a3c3471820a7b6792a725b9f59f9af1cd",
@@ -255,9 +261,9 @@
     },
     {
       "path": "docs/d2/v2/INDEX.md",
-      "bytes": 9172,
-      "sha256": "b162fb3c1928c6945999fc88dfcfaf275487d15403ec371f0e93dafa1a987bc3",
-      "git_blob_sha": "dfafd91417a6b4fbde30a6979942564e449487e4"
+      "bytes": 9500,
+      "sha256": "b535c115a84648834a21b30028540c332b081ba0c000a7eb0db137525336da05",
+      "git_blob_sha": "66ec5e7df441d12c4b841a808bc066a449d06134"
     },
     {
       "path": "docs/d2/v2/INTEGRATION_FOUNDATIONS.md",
@@ -285,9 +291,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 59736,
-      "sha256": "99c1dadfe93b7fb640cabf58f924843bef94d8444e09e71f67487a8cfb88cc04",
-      "git_blob_sha": "5ed22f818cd5c55060633e0174bf72fe1f9fca16"
+      "bytes": 59772,
+      "sha256": "a6295ff7b67e022680377fe55e64f9cc06414d758e2006de073506d6b773e581",
+      "git_blob_sha": "69ae34a4615cb64f9ae268f22671b9d3ec20898f"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
