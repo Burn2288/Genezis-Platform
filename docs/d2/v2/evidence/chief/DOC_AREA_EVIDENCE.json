@@ -1,0 +1,174 @@
+{
+  "scope": "TWELVE_WEIGHTED_DOCUMENTATION_AREAS_EVIDENCE_INDEX",
+  "status": "IN_PROGRESS_NOT_INDEPENDENT_ASSESSMENT",
+  "independent_baseline_subject": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
+  "historical_65_percent": "APPLIES_ONLY_TO_BASELINE_SUBJECT_NOT_NEW_CANDIDATE",
+  "weights_source": "ea3167e7b4751532341fb3df81c72e1861ae2130:docs/auditor/D2-REVIEW-2026-11-28-R1/PROGRESS_AREAS.csv",
+  "weight_sum": 100,
+  "current_registry": "docs/d2/v2/CORRECTION_MAP.md",
+  "areas": [
+    {
+      "area_id": "DOC-01",
+      "weight": 7,
+      "current_normative_paths": [
+        "docs/d2/v2/01_MANIFEST.md",
+        "docs/d2/v2/SOURCE_REGISTER.md",
+        "docs/d2/v2/FEATURE_CATALOG.csv",
+        "docs/d2/v2/02_DECISIONS.md"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-02",
+      "weight": 8,
+      "current_normative_paths": [
+        "docs/d2/v2/03_ARCHITECTURE.md",
+        "docs/d2/v2/BUILD_RUN_CONFIG.md",
+        "docs/d2/v2/OPERATIONAL_STORAGE.md"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-03",
+      "weight": 12,
+      "current_normative_paths": [
+        "docs/d2/v2/09_DATA.md",
+        "docs/d2/v2/DATA_DICTIONARY.csv",
+        "docs/d2/v2/OPERATIONAL_STORAGE.md",
+        "docs/d2/v2/OP_STORAGE.md"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-04",
+      "weight": 14,
+      "current_normative_paths": [
+        "docs/d2/v2/COMMAND_CATALOG.json",
+        "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+        "docs/d2/v2/EVENT_CATALOG.json"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-05",
+      "weight": 8,
+      "current_normative_paths": [
+        "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+        "docs/d2/v2/STATE_TRANSITIONS.csv",
+        "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-06",
+      "weight": 10,
+      "current_normative_paths": [
+        "docs/d2/v2/10_DELIVERY_STATES.md",
+        "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+        "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-07",
+      "weight": 10,
+      "current_normative_paths": [
+        "docs/d2/v2/12_AUTH_PRIVACY.md",
+        "docs/d2/v2/OP_SECURITY.md",
+        "docs/d2/v2/OP_INTEGRATION.md",
+        "docs/d2/v2/CAPABILITY_MATRIX.csv"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-08",
+      "weight": 8,
+      "current_normative_paths": [
+        "docs/d2/v2/11_TELEGRAM_REGISTRY.md",
+        "docs/d2/v2/RESOURCE_ADMISSION.md"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-09",
+      "weight": 8,
+      "current_normative_paths": [
+        "docs/d2/v2/05_UX.md",
+        "docs/d2/v2/06_ONBOARDING.md",
+        "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
+        "docs/d2/v2/UX_ACTIONS.csv",
+        "docs/d2/v2/SCREEN_CATALOG.csv"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-10",
+      "weight": 5,
+      "current_normative_paths": [
+        "docs/d2/v2/13_RULESPEC.md",
+        "docs/d2/v2/09_DATA.md",
+        "docs/d2/v2/INTERNAL_PROTOCOLS.json"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-11",
+      "weight": 6,
+      "current_normative_paths": [
+        "docs/d2/v2/BUILD_RUN_CONFIG.md",
+        "docs/d2/v2/14_OPERATIONS.md",
+        "docs/d2/v2/OPERATIONAL_STORAGE.md",
+        "docs/d2/v2/RELEASE_TRUST.md",
+        "docs/d2/v2/COLD_RESTORE.md"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    },
+    {
+      "area_id": "DOC-12",
+      "weight": 4,
+      "current_normative_paths": [
+        "docs/d2/v2/15_ACCEPTANCE.md",
+        "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv"
+      ],
+      "engineering_status": "INTEGRATED_CANDIDATE_PENDING_FINAL_SOURCE_CHECKS",
+      "independent_score": "NOT_ASSIGNED",
+      "achieved_level": "NONE",
+      "applicable_final_evidence": "PENDING_FINAL_INTEGRATION"
+    }
+  ],
+  "runtime": "NOT_RUN"
+}

@@ -1,0 +1,74 @@
+{
+  "status": "RESUME_IN_PROGRESS_NOT_FINAL_COMPLETION",
+  "date": "2026-11-29",
+  "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+  "policy": "EXACTLY_FIVE_EXISTING_INDEPENDENT_CLOUD_CHATS_NO_ADDITIONAL_AI_EXECUTORS",
+  "native_parent_relation": "UNKNOWN_NOT_EXPOSED_COORDINATION_IS_NOT_NATIVE_PARENTAGE",
+  "cloud_capacity_limit": "UNKNOWN",
+  "peak_simultaneity": "UNKNOWN",
+  "cloud_shared_working_files": "UNKNOWN",
+  "verified_exchange": "GITHUB_IMMUTABLE_COMMITS_AND_BLOBS",
+  "extra_AI_executors_started_by_chief_in_RESUME_01": 0,
+  "absence_scope": "Chief observed actions and individual stream declarations; not complete platform-wide historical telemetry",
+  "streams": [
+    {
+      "name": "Genezis_Platform_Stream 1",
+      "thread_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a22727-b9f5-744d-b67b-64f2ff146730",
+      "component_status": "CHECKPOINT_COMPLETE_FINAL_READBACK_PENDING",
+      "last_published_checkpoint": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 2",
+      "thread_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a2272a-a501-75c5-8987-7068fa4ed440",
+      "component_status": "IN_PROGRESS",
+      "last_published_checkpoint": "96337d9dfe0e271dc41a0bc6d360ff8882dc77cf",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 3",
+      "thread_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a2272d-2d43-721c-ad0c-cbd801cc0a0c",
+      "component_status": "CHECKPOINT_COMPLETE_PRIVATE_S4_INPUT_PENDING",
+      "last_published_checkpoint": "1c3677e2b045ceccc83ba2447d3da989e34ef999",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 4",
+      "thread_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a22712-1381-75d7-8d28-4a5e95c94267",
+      "component_status": "IN_PROGRESS",
+      "last_published_checkpoint": "3d98f0279461010759d1ccc9b2d27fbe74bf9883",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 5",
+      "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a22712-2a1f-719f-9e78-48215972af4e",
+      "component_status": "PREPARATION_COMPLETE_FINAL_SOURCE_PENDING",
+      "last_published_checkpoint": "dcd089532dd67d38789c3c614870b05e2bbdb293",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    }
+  ],
+  "delivery_failures": [
+    {
+      "operation": "send_message_to_thread to active S3/S4",
+      "reason": "turn already active",
+      "disposition": "NOT_DELIVERED_NOT_ACKNOWLEDGED; published exact Git artifacts and relay after checkpoint",
+      "network_cause": "UNKNOWN"
+    }
+  ],
+  "runtime": "NOT_RUN"
+}
