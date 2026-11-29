@@ -277,5 +277,3 @@ ST-275,ACTIVE,,CommunityMembership,internal.membership.reentry.begin.v1,LEFT,PEN
 ST-276,ACTIVE,,Session,internal.session.restore.invalidate.v1,ACTIVE|BOOTSTRAP,REVOKED,Session,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
 ST-277,ACTIVE,,Approval,internal.op_case.approval.create.v1,ABSENT,PENDING,Approval,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
 ST-278,ACTIVE,,Approval,internal.op_case.approval.decide.v1,PENDING,APPROVED|DECLINED,Approval,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
-ST-277,ACTIVE,,Approval,internal.op_case.approval.create.v1,ABSENT,PENDING,Approval,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
-ST-278,ACTIVE,,Approval,internal.op_case.approval.decide.v1,PENDING,APPROVED|DECLINED,Approval,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
