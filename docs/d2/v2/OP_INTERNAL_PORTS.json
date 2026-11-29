@@ -385,5 +385,6 @@
     "bundle_bytes": 262144,
     "recovery_evidence_per_import": 4,
     "other_internal_record_bytes": 32768
-  }
+  },
+  "cold_recovery_ports": "COLD_RESTORE_PORTS.json"
 }

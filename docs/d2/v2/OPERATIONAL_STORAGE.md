@@ -323,3 +323,8 @@ ALTER TABLE custody_prepare_phase ADD COLUMN publication_ref varchar(128);
 Reviewed S3 8b10f93e7a70821935ba14e14ba66d98f5b1431d. CUSTODY-RETENTION-3BCED and PREPARE-T1-INTEGRATION are CLOSED_DOCUMENTARY_ON_CURRENT_SOURCE for the exact producer/schema joins in OP_S3_DELTA. T0 prepare_ref and actual receipt confirmation are durable before getMe; full signed safe attestation is persisted before external append, verified_phase_ref before external version2 reseal. T1 confirmation binds actual custody_receipt.id; receipt_usable stays false/EXTERNAL_CONFIRMATION_PENDING until confirmed. Lost acknowledgments reuse exact persisted bodies/refs, never a new proof or version3 fallback.
 
 Never-active candidates retain validity<=300s, scan<=60s, hard T0+360s. A formerly ACTIVE credential revoked later uses revoked_at+60s; expiry is set to revoked_at in the revoke transaction. ACTIVE ciphertext is excluded from orphan purge; tombstones37d+/backup30d/current external denial remain separate. CREATE absent-binding uses server-reserved prospective epoch1 with expected absent version1; NULL issuance proof snapshot stays genuinely inapplicable. Existing targets use locked actual epochs. Earlier3bced1b observations above are historical snapshot evidence. No runtime/provider/SQL or independent whole-product PASS is claimed.
+
+
+## Independent cold recovery — OP-RECOVERY-01
+
+Cold primary-loss authorization is COLD_RESTORE.md/COLD_RESTORE_STORAGE.md. Independent custody schema1 creates its own empty recovery control/records under trusted provisioning. It is not a ninth phase-zero primary table and is not writable by primary installation/restore roles. Product restore never rewinds control/head/pin/key/nonce/privacy authority.

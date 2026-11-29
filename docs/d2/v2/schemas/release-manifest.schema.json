@@ -88,6 +88,9 @@
     },
     "op_auth_schema_version": {
       "const": 1
+    },
+    "recovery_schema_version": {
+      "const": 1
     }
   },
   "required": [
@@ -106,6 +109,7 @@
     "files",
     "vendor_lock_sha256",
     "phase0_checksum",
-    "op_auth_schema_version"
+    "op_auth_schema_version",
+    "recovery_schema_version"
   ]
 }

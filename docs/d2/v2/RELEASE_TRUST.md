@@ -29,3 +29,8 @@ Safe failure is RELEASE_INVALID/CONFIG_INVALID or RESTORE_LOCKED with exit78 and
 ## Finite documentary negatives
 
 Unsigned authorization, self-chosen trust root, wrong/retired issuer, expired signature, wrong deployment/channel, changed manifest/tree/SQL/target/phase0, recomputed untrusted digest, config-match but release-mismatch, expired permit used for unfinished work and unapproved rollback all deny admission. Exact signed release/config/full-plan replay returns the original receipt only; crash resumes approved suffix without new authority or checksum drift. Schema checks validate bounded shapes; signing/installer/migration execution is NOT_RUN. Real release approval keys, registry provenance and grant/revoke evidence remain checked deployment inputs.
+
+
+## Independent cold recovery — OP-RECOVERY-01
+
+Cold restore additionally requires COLD_RESTORE independent two-person authorization/current lease/fence. InstallationIssuer, ReleaseSigner or file/OS possession alone cannot restore. Current release authorization uses an empty migration plan at the selected backup schema (migration_from=target); cold does not execute arbitrary upgrade SQL. BackupManifest is signed in COLD_BACKUP_V1 domain by a current independent BackupSigner scoped to deployment and OPS-DAILY-UTC-1, validated from provisioned trusted issuer registry outside the archive. New role must be explicitly provisioned; no existing ReleaseSigner/InstallationIssuer implicitly inherits it. Controller/target host keys are pinned in threshold-signed profile, not supplied by backup/client.

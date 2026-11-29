@@ -3428,7 +3428,7 @@
     {
       "record": "custody_nonce_counter",
       "owner": "MOD03",
-      "canonical_schema_owner": "S3 §09 ef8e164",
+      "canonical_schema_owner": "S3 \u00a709 ef8e164",
       "fields": [
         "id",
         "version",
@@ -3455,5 +3455,7 @@
     "encrypted_backup_days": 30,
     "restore": "current denial before any use; no resurrection",
     "external_journal": "independent key/ciphertext/backup/unresolved horizon"
-  }
+  },
+  "cold_recovery_inventory": "COLD_RESTORE_INVENTORY.json",
+  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md"
 }

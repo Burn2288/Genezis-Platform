@@ -3728,5 +3728,7 @@
       "state_disposition": "N/A_IMMUTABLE_ROOT_INPUT",
       "restore": "not part of application snapshot; compare current pin/head before any root/bundle import"
     }
-  ]
+  ],
+  "cold_recovery_inventory": "COLD_RESTORE_INVENTORY.json",
+  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md"
 }
