@@ -1,3 +1,25 @@
+# DOC-P05 — OWN_SCOPE_COMPLETE
+
+Final addressed source8afbbc84083a47d86b623e39a0220dfff5d1dcf3/treee6babdbf22299655984b255000bb21a313a33edc fetched/verified. Prior S2 delivery8cf3e4e is retained. This section supersedes all historical PARTIAL/input-required text below. Known S2 remainder is closed; stop internal editing after publication.
+
+## Scope closed
+
+Both missing refs now resolve: schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame and schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult. Canonical32-byte secret tail, private middleware-only cookie frame, actual establish/refresh/current purpose/generation/hash/epoch source guards and fixed target restore owner/zero-live same-UOW marker source were read back. Full current Session fixture includes every mandatory field;900s access/idle authentication and original8h hard bound are not nomination/permit renewal. Genesis/noACK versus post-cold current target/generation ACK and actual restore-result marker/barriers remain distinct. No WIP codec is promoted independently.
+
+Actual146 action bindings are pinned to unified source, including six TENANT-only private OP_CASE routes and complete readers. Generic compatibility receipt is denied as concrete producer. Status remains reachable ABSENT/PENDING; diagnostic nullable row relationship is enforced; exact current approved product grant/independent approval/current source scopes/privacy/audit remain necessary. OWN_CLOSE admitted_proof=NULL is deny-only, not a fabricated factor/Approval or content grant. First-control current seven-owner bootstrap UOW, actual signed Telegram source and assigned-not-completed reviewer rules remain intact. S1 current build/readiness and campaign source contract are integrated in the same addressed source. Migration/unchanged product scope was not reopened.
+
+The existing59 original concrete-gap texts/source verdicts and105 original requirement/positive/negative/retry/a11y/acceptance fields remain unchanged. Their current final_s2_disposition/source fields now show no S2-owned document blocker, with future real launch/render/runtime inputs still future rather than absent document contracts.315 criteria/15 initial routes/19 later traces were not regenerated or conflated. Chief CORRECTION_MAP remains the only global registry; source/process/manifest/index/common/private owner files were not edited.
+
+## Applicable checks and inputs
+
+OWN_SCOPE_COMPLETE.json pins exact source_sha separately from prior delivery_sha and inventories every used source/schema/fixture/checker input hash. close_scope.py is the finite documentary checker/authoring input. The nine private schema witnesses were rerun because actual op-case-reader input changed; only that affected set plus3 nullable diagnostic relation cases,2 canonical-secret cases,2 restore-result cases and1 actual full Session case were executed (17 total). Exact current schema refs closed recursively; actual target definitions copied for146 commands. This is structural/finite source evidence, not runtime/crypto/SQL/provider proof or general S5 qualification. Existing checker dependency distribution bytes/version were rechecked unchanged against VALIDATOR_DEPENDENCIES. Other unaffected historical checks remain applicable on their original explicit inputs and were not rerun.
+
+Observed checker authoring issue: diagnostic shared schema uses a distinct $id alias; initial local resolver store registered only $id and failed relative filename lookup. Fixed by registering both exact filenames and $ids; no schema/expectation weakening and no network execution. The affected checker then completed. No product/source mismatch remained. Publication payload is reviewed synthetic specification, bounded secrets signature scan required before push. No real operator/key/provider/person/procurement value is invented.
+
+Decision/authority: CHIEF_ENGINEER_UNDER_OWNER_DELEGATION under D2-RESUME-01 and exact chief-addressed unified source. Only known remainder closed; no new feature/proposal or ownership expansion. OWN_SCOPE_COMPLETE is S2 component documentation completion. S4 reverse semantics/S5 overall qualification/chief aggregate acceptance are separate. Independent PASS/global READY not assigned; runtime/live/deploy/main NOT_RUN, achieved levels NONE. No extra AI/session/agent was used. Stop until an explicit new addressed finding/task.
+
+---
+
 # DOC-P05 — actual common producer/UOW readback; two literal refs open
 
 Status PARTIAL_TWO_LITERAL_SOURCE_REFS_OPEN. Source110ad669ccc18c992d1ff87a97052574f197bb06/tree678d7df502ca8ac48752dae749b216e4824cc28d and S1 build/readiness41bf4b678613ebe764b8507af6bf57a8914f2726 were personally read in this existing chat. Exact prior85bf932 is preserved. This section supersedes earlier blanket common-integration-pending statements below. No source other than the chief-addressed inputs was silently substituted.
