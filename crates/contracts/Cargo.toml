@@ -6,6 +6,7 @@ rust-version = "1.85"
 publish = false
 
 [dependencies]
+num-bigint = { workspace = true }
 serde = { workspace = true }
 
 [dev-dependencies]

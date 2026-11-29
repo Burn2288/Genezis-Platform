@@ -2,7 +2,7 @@
 mod parse;
 mod validate;
 
-use genezis_contracts::OpaqueId;
+use genezis_contracts::{OpaqueId, PositiveInteger};
 use serde_json::{Map, Value};
 use std::{collections::BTreeSet, fmt, io::Read};
 
@@ -56,6 +56,9 @@ pub enum Provenance {
 pub struct StaticConfig {
     deployment_id: OpaqueId,
     region_id: OpaqueId,
+    config_version: PositiveInteger,
+    op_session_hash_key_version: PositiveInteger,
+    session_credential_hash_key_version: PositiveInteger,
     values: Map<String, Value>,
     defaulted: BTreeSet<&'static str>,
 }
@@ -73,8 +76,14 @@ impl StaticConfig {
     pub fn region_id(&self) -> &OpaqueId {
         &self.region_id
     }
-    pub fn config_version(&self) -> u64 {
-        self.values["config_version"].as_u64().unwrap()
+    pub fn config_version(&self) -> &PositiveInteger {
+        &self.config_version
+    }
+    pub fn op_session_hash_key_version(&self) -> &PositiveInteger {
+        &self.op_session_hash_key_version
+    }
+    pub fn session_credential_hash_key_version(&self) -> &PositiveInteger {
+        &self.session_credential_hash_key_version
     }
     pub fn process_mode(&self) -> &str {
         self.values["process_mode"].as_str().unwrap()
@@ -120,6 +129,14 @@ impl StaticConfig {
     }
     /// Known effective field names only; no values or untrusted input keys returned.
     pub fn provenance(&self, field: &str) -> Option<Provenance> {
+        if matches!(
+            field,
+            "config_version"
+                | "op_session_hash_key_version"
+                | "session_credential_hash_key_version"
+        ) {
+            return Some(Provenance::File);
+        }
         self.values.contains_key(field).then(|| {
             if self.defaulted.contains(field) {
                 Provenance::Default

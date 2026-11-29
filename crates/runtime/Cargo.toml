@@ -8,4 +8,5 @@ publish = false
 [dependencies]
 genezis-contracts = { path = "../contracts" }
 serde = { workspace = true }
-serde_json = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+url = { workspace = true }
