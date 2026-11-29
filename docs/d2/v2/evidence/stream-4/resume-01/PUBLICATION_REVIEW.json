@@ -1,5 +1,5 @@
 {
-  "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+  "source_sha": "7136c942242808b2af1921fe9ed3b153af505115",
   "reviewed_payloads": [
     {
       "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
@@ -230,19 +230,43 @@
       "findings": []
     },
     {
+      "source_sha": "7136c942242808b2af1921fe9ed3b153af505115",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "sha256": "7c33be7b5c75c38bfece221892bedec854b8bd1cfee6e48462b4ba881c74139c",
+      "findings": []
+    },
+    {
+      "source_sha": "7136c942242808b2af1921fe9ed3b153af505115",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "sha256": "ff5d0f7edfbfa32a91361d83c8e8072d0c2e2e0b811755a9aa238d6ca5faeb2c",
+      "findings": []
+    },
+    {
+      "source_sha": "7136c942242808b2af1921fe9ed3b153af505115",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/check_final_reverse.py",
+      "sha256": "c4621014cc77184bb6e115304eb6cb1fd77134803b344a78b13b82088775c5d8",
+      "findings": []
+    },
+    {
+      "source_sha": "REPORT_ONLY_DELIVERY",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/FINAL_REVERSE_READBACK.json",
+      "sha256": "966b00f85e433418ca2772f549ad7496e0b30d8c4d7d6e6e0cb6fec9485b3656",
+      "findings": []
+    },
+    {
       "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
-      "sha256": "94605094c3f5c423b2042fd0898b24b8ee6f827c9e17a6db43d50ffce0ceebb4",
+      "sha256": "b568a72d79ead4a7a3b07ac1277efe61c4f490100b9ed339ac62b1bbc7387669",
       "findings": []
     },
     {
       "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
-      "sha256": "806be18df94f4cde0047403a67d855916143ce6bc7455f4db1074ed3f4979c89",
+      "sha256": "9b0bd508d6055ee4e9a2d67b90b78db51547ebde5e23e356474224b1f86b37fa",
       "findings": []
     }
   ],
-  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here. Actual S1f7f49dd reverse readback added; only public hashes and bounded normative corrections, no people/secrets. Current Session fixture has synthetic unequal hash placeholders only; no actual cookie/key or HMAC execution. Two common dependencies are exact approved public S3 bytes, no EOL repair. Current report source-pinned; old Session qualification not transferred. Actual common readback stores only public source identifiers, synthetic fixture counterexamples and digests; no real people or secret values.2 schema mismatches and5 cross-record findings are explicit, not presented as PASS.",
+  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here. Actual S1f7f49dd reverse readback added; only public hashes and bounded normative corrections, no people/secrets. Current Session fixture has synthetic unequal hash placeholders only; no actual cookie/key or HMAC execution. Two common dependencies are exact approved public S3 bytes, no EOL repair. Current report source-pinned; old Session qualification not transferred. Actual common readback stores only public source identifiers, synthetic fixture counterexamples and digests; no real people or secret values.2 schema mismatches and5 cross-record findings are explicit, not presented as PASS. Final six-class reverse readback: safe source hashes/opaque synthetic metadata only. No new real user/provider/secret payload; OWN_SCOPE_COMPLETE is component documentation status, no general acceptance/runtime claim.",
   "self_review": "This review contains generic metadata and public source IDs/digests only; no self SHA/hash.",
   "conclusion": "No secrets or personal data detected; no executed product/SQL/host/provider/crypto claim."
 }
