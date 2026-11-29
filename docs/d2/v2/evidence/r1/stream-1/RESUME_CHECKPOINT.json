@@ -1,5 +1,5 @@
 {
-  "status": "ADDRESSED_SOURCE_STORAGE_PUBLISHED_S4_READBACK_STILL_REQUIRED",
+  "status": "ACTUAL_S4_BUILD_READINESS_PUBLISHED_REVERSE_READBACK_PENDING",
   "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
   "source_tree": "b5c3be19cf5bfc235b4940d45354f15fb871f20e",
   "branch": "docs/d2-resume-01-stream-1",
@@ -9,9 +9,10 @@
     "Product drain retains compatible OP process",
     "Config classification matches current schema key set",
     "Scoped interface witnesses and feature/component/input-output/finite edges prepared",
-    "WIP SOURCE_INPUT_STORAGE accepted with corrections into existing contract; SOURCE_INPUT_INVENTORY accepted as mapping only, physical owner delta to S4; exact S3 STAGED/deployment key delta published."
+    "WIP SOURCE_INPUT_STORAGE accepted with corrections into existing contract; SOURCE_INPUT_INVENTORY accepted as mapping only, physical owner delta to S4; exact S3 STAGED/deployment key delta published.",
+    "Actual S4 bootstrap policy source read, required STATIC ref/hash provisioning table and two-branch ordinary readiness included in3owned docs; source41bf4b6 published before reverse readback."
   ],
-  "INPUT_REQUIRED_SHA": "Chief integrated S4 private semantics plus S3 mapping state/key delta and S4 inventory inclusion; three original S1 private-interface requests remain open.",
+  "INPUT_REQUIRED_SHA": "S4 reverse readback on41bf4b6; integrated S3 common bootstrap/OP_CASE/readiness source; exact S4 CONFIG-AUTH/PROCESS-MODE/RELEASE-SWITCH closure. Not S1 DONE.",
   "next": "Read only addressed changed source; resolve S1 build/architecture edges; targeted affected checks; then final readback",
   "organization": "Personal work in existing chat;0 child agents/new AI sessions",
   "runtime": "NOT_RUN",
@@ -22,8 +23,10 @@
     "One edit script assertion stopped after BUILD_RUN_CONFIG and14_OPERATIONS edits because OPERATIONAL_STORAGE did not contain shared paragraph. Inspected partial diff, executed only remaining tail; no blind full rerun.",
     "Prepublication checker disproved preview claim that schema also lacked op-auth: schema and DDL already correct; inventory only is stale. Corrected own witness/delta and checker before remote publication."
   ],
-  "check_source_sha": "75ac625da64000869474573d0255b8e3fc3727e2",
-  "checks": "25 addressed source storage document-model cases; exact equality of four common Config definitions to existing operational schemas. Affected prior build checks rerun on same source; all13 prior build inputs recorded at this source, no old whole-input applicability assumed.",
-  "latest_chief_base": "6d088a77c7b09345cbe0ef081017cecc64f561b0",
-  "latest_S3_source": "c19102d1cdb93bbb2cceec36e648e95994d17dcb"
+  "check_source_sha": "af9755c75aa36a6b5d5e11c09c6a6636bdbb7a03",
+  "checks": "38 targeted finite readiness witnesses plus exact policy/port/input-source assertions. Input set includes actual S4 private source, chief STAGED enum, three owned docs and checker. Prior build/storage reports remain pinned to their prior sources; changed whole-file hashes are not silently declared identical.",
+  "latest_chief_base": "c3fcc0ad0f7948e18e37687aa47dc6db93fd25bc",
+  "latest_S3_source": "c19102d1cdb93bbb2cceec36e648e95994d17dcb",
+  "actual_build_readiness_source_sha": "41bf4b678613ebe764b8507af6bf57a8914f2726",
+  "actual_S4_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191"
 }
