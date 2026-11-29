@@ -531,5 +531,168 @@
         }
       }
     }
-  ]
+  ],
+  "$defs": {
+    "OpCaseReadDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "enum": [
+            "CR-14.assurance.jit.read.v1",
+            "CR-10.op.case.diagnostics.read.v1"
+          ]
+        },
+        "contract_version": {
+          "const": 1
+        },
+        "module_id": {
+          "enum": [
+            "MOD-02",
+            "MOD-06"
+          ]
+        },
+        "request_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "error_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "assurance_policy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "handler_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "selector_resolver": {
+          "const": "MOD02.op.case.read.scope.resolve.v1"
+        },
+        "dispatch_lane": {
+          "const": "OP_CASE"
+        },
+        "port_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "required": [
+        "command_id",
+        "contract_version",
+        "module_id",
+        "request_schema",
+        "result_schema",
+        "error_schema",
+        "capability",
+        "assurance_policy",
+        "handler_reference",
+        "selector_resolver",
+        "dispatch_lane",
+        "port_ids"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "CR-14.assurance.jit.read.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "module_id": {
+                "const": "MOD-02"
+              },
+              "request_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest"
+              },
+              "result_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult"
+              },
+              "error_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError"
+              },
+              "capability": {
+                "const": "operator.jit.status.read"
+              },
+              "assurance_policy": {
+                "const": "CURRENT_OP_SESSION_OWN_CASE_NO_ACTIVE_JIT"
+              },
+              "handler_reference": {
+                "const": "MOD02.op.case.jit.status.read.v1"
+              },
+              "port_ids": {
+                "const": [
+                  "MOD02.op.case.jit.status.read.v1"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "CR-10.op.case.diagnostics.read.v1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "module_id": {
+                "const": "MOD-06"
+              },
+              "request_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest"
+              },
+              "result_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult"
+              },
+              "error_schema": {
+                "const": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError"
+              },
+              "capability": {
+                "const": "operator.case.diagnostics.read"
+              },
+              "assurance_policy": {
+                "const": "CURRENT_OP_SESSION_EXACT_APPROVED_TENANT_CASE_JIT"
+              },
+              "handler_reference": {
+                "const": "MOD06.op.case.diagnostics.read.v1"
+              },
+              "port_ids": {
+                "const": [
+                  "MOD06.op.case.diagnostics.read.v1"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
 }
