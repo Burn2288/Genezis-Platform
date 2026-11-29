@@ -1,6 +1,6 @@
 {
   "status": "BOUNDED_DOCUMENTARY_ORACLES_WITH_EXPLICIT_SOURCE_CONFLICTS",
-  "source_sha": "fde19bb45007a91afefead3e53cd10fddaa49a4c",
+  "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
   "narrative_source_file": "examples/STATE_PROTOCOL_VECTORS.json",
   "narrative_source_sha256": "214e63bc9aa83a7582108b7a380fe8ea11b0af7e538174362eda24d864356a8d",
   "counts": {
@@ -3008,7 +3008,7 @@
       "sha256": "b2b9453b38fc1c0e2333dbf6e208b868d3696755c78b9751261fa87b43b1236d"
     }
   ],
-  "checker_path": "/tmp/s5-final-X1-fde19bb/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
+  "checker_path": "/tmp/s5-final-X2-3526a68/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
   "checker_sha256": "ebad438a1ec735d6095fab23b2acacb3b673edbd34c6a4cada9d493fc3bcd3ac",
   "runtime": "NOT_RUN",
   "SQL": "NOT_RUN",
