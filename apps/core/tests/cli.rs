@@ -21,7 +21,10 @@ fn help_and_version_are_information_only() {
         let output = run(&[flag]);
         assert!(output.status.success());
         assert!(output.stderr.is_empty());
-        assert_eq!(output.stdout, concat!("genezis-core ", env!("CARGO_PKG_VERSION"), "\n").as_bytes());
+        assert_eq!(
+            output.stdout,
+            concat!("genezis-core ", env!("CARGO_PKG_VERSION"), "\n").as_bytes()
+        );
     }
 }
 
