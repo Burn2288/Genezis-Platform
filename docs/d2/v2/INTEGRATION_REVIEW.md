@@ -1,5 +1,7 @@
 # Текущая перекрёстная проверка главного инженера
 
+**2026-11-29: PAUSED_BY_OWNER_PARTIAL.** Все пять потоков завершили остановку/checkpoint по прямой команде владельца; продолжение до отдельного разрешения не допускается. [Отчёт аудитору](PAUSE_HANDOFF_2026-11-29.md) и [process ledger](evidence/chief/PAUSE_PROCESS_LEDGER.json) определяют текущий статус. S3 WIP e0777cf опубликован отдельно и не merged в canonical source. Ниже — история source corrections и открытых вопросов, не финальный PASS.
+
 ## Текущий срез 2026-11-29
 
 CE-R1-29 / private OP tenant-case read: S5 `14db278bf8816f108d8b32f3a74d4edec5116593` опубликовал [bounded witness](evidence/stream-5/FINALQ_OP_TENANT_STATUS_READ_4d7cae5.json). Chief подтвердил четыре mutation-only OP_CASE IDs в OP_INTEGRATION и cookie transport у CR-14.assurance.read.v1 / CR-10.diagnostics.read.v1. Для JitGrant, выданного текущему OpPrincipal через private OP_CASE, нужен достижимый case-scoped status reader; deployment OpJitReadRequest с OP_DEPLOYMENT не эквивалентен TENANT target. Аналогично нужен точный current OpSession→redacted case diagnostics transport/adapter. Нельзя превращать tenant cookie в OP, расширять deployment JIT до tenant content или выдумывать shared identity alias. Это OPEN документальный read mapping, не утверждение privilege bypass. Ответственный S3, peer S4/S5; требуется конкретный source disposition до READY.

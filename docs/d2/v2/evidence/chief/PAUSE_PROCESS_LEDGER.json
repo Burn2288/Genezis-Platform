@@ -1,0 +1,85 @@
+{
+  "status": "PAUSED_BY_OWNER_PARTIAL",
+  "observed_utc": "2026-11-29 10:30:20 UTC",
+  "all_five_observed_idle": true,
+  "all_stop_turns_completed": true,
+  "D2_complete": false,
+  "independent_acceptance": "NOT_ASSIGNED",
+  "user_order": "Pause D2, close all streams, preserve work and report remaining documentation",
+  "new_AI_children_after_late_owner_policy": 0,
+  "child_claim_basis": "Chief dispatch and stream attestations; not a claim of complete hidden execution logs",
+  "cloud_capacity": "UNKNOWN",
+  "cloud_peak": "UNKNOWN",
+  "cloud_shared_files": "UNKNOWN",
+  "historical_children_evidence": "HISTORICAL_CHILD_STATUS.json",
+  "S3_WIP": {
+    "commit": "e0777cfa792a884062cfe9397a687d69dad029dd",
+    "tree": "a24dee775ae84e3ceac76a88b4b989a1c39dea89",
+    "branch": "docs/d2-r1-stream-3",
+    "classification": "WIP_PAUSED_NOT_VALIDATED_NOT_MERGED_INTO_CANONICAL_SOURCE",
+    "last_integrated_component": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+    "auxiliary_archive": "Stream-reported cloud /tmp archive; retention/independent retrieval UNKNOWN"
+  },
+  "streams": [
+    {
+      "stream": 1,
+      "name": "Genezis_Platform_Stream 1",
+      "thread_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "host": "durable",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "observed_thread_status": "idle",
+      "stop_turn_id": "01a226d3-50ee-7489-8aea-02aa99b501a3",
+      "stop_turn_status": "completed",
+      "stop_acknowledgement": "D2 приостановлен до отдельной команды владельца. Последний опубликованный commit: 7afde5e10619bedaf2f5bb4cb113a6ea9dc66a59 Tree: 7d9127026228864293717822dc01ed889a5e0683 Remote подтверждён; неопубликованных рабочих commits/drafts нет, worktree чистый. Открыты DEP-GENESIS, DEP-SECRET-LANE и дополнительные source/UX/qualification зависимости из опубликованного disposition. Наблюдались ошибочный ответ-приветствие вместо продолжения review и усечение больших tool outputs. Причина сбоя продолжения не установлена; подтверждённого сетевого сбоя в завершающем проходе нет. Исходный checkpoint сохранён; stop note записан отдельно. Новых исправлений и запусков исполнителей не выполнял."
+    },
+    {
+      "stream": 2,
+      "name": "Genezis_Platform_Stream 2",
+      "thread_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "host": "durable",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "observed_thread_status": "idle",
+      "stop_turn_id": "01a226d3-62f0-77b2-a745-e4c4ae9b2635",
+      "stop_turn_status": "completed",
+      "stop_acknowledgement": "D2 приостановлен. Существующий checkpoint сохранён без изменений. Опубликованный commit: 6bdf5c5682f255088445b1484dacc5669dfedbdb Tree: 3044b579239bb2fb43524bd01018926f41d9f883 Рабочая ветка чистая; неопубликованных commits нет. В /tmp сохранены вспомогательные скрипты и исходные заметки; новых документальных drafts нет. Открыты зависимости S3/S4: rules prestart, локализация форм, атрибуция, ticket visibility, handle/reviewer locator, session lineage, queue actions, hidden-resource candidates/skip receipts, interests firstsave, export TTL/redemption. Полный список — в опубликованном PERSONAL_105_GAP_DISPOSITIONS.csv. Наблюдался срыв продолжения в приветствие после восстановления контекста. Причина не установлена. Последние fetch/push успешны; доказательств сетевой причины нет. Остановлен до отдельной команды владельца. Runtime/live/deploy/main не выполнялись."
+    },
+    {
+      "stream": 3,
+      "name": "Genezis_Platform_Stream 3",
+      "thread_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "host": "durable",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "observed_thread_status": "idle",
+      "stop_turn_id": "01a226d7-0f99-779b-bd3d-8813fe770ebd",
+      "stop_turn_status": "completed",
+      "stop_acknowledgement": "D2 остановлен. Существующие drafts сохранены и опубликованы в docs/d2-r1-stream-3 как WIP / PAUSED_NOT_VALIDATED, без новых исправлений и квалификации. Remote до сохранения: commit d8cd637367ebb8db611f03a4d026ace0c518b357, tree 8b38e2db848ecde26aba8c1e9807e73769daa235. Сохранённый WIP и текущий remote: commit e0777cfa792a884062cfe9397a687d69dad029dd, tree a24dee775ae84e3ceac76a88b4b989a1c39dea89. Push успешен; remote проверен. Dirty/untracked сейчас нет. Предыдущие файлы перечислены в инвентаре. Patch, scripts и исходные S5 drafts сохранены в /tmp/s3-paused-20261129; опись архива. Не завершены: fixture download.issue, актуальная регрессия, согласование DDL/joins, dispositions 105 features и 15 routes, manifests. Последний отчёт 294 PASS / 0 FAIL / 1 BLOCKED устарел после дальнейших drafts. READY не заявляется. Проверка секретов/ПДн по шаблонам совпадений не нашла. Наблюдались усечение прежнего tool output и пропущенный stop report; сетевого сбоя при сохранении не было. Полный checkpoint остановки. Новые AI-сессии не запускались. Работа прекращена до явной команды владельца."
+    },
+    {
+      "stream": 4,
+      "name": "Genezis_Platform_Stream 4",
+      "thread_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "host": "durable",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "observed_thread_status": "idle",
+      "stop_turn_id": "01a226d3-91aa-71d2-9145-24a25e691625",
+      "stop_turn_status": "completed",
+      "stop_acknowledgement": "D2 приостановлен, stop note сохранён. Останавливаюсь до отдельной команды владельца. Последний опубликованный commit: b1635a3171de1cb9eeaba17f3d798784d7c09505. Tree: bae80297cf5da99215e8de37c118971bd602ea59. Неопубликованных R1 commits/drafts нет. Git показывает 72 staged файла относительно старого HEAD, но index точно совпадает с опубликованным деревом; unstaged/untracked нет. Сохранены два исторических локальных D1-коммита. Открыты три S3 join: bootstrap→Telegram ProviderBinding, два calls_writer, genesis readiness; также независимая приёмка. Наблюдалась потеря контекста: ответ о старом D2v1 вместо OP-задачи, затем исправленный. Сейчас exec один раз сообщил отсутствие среды после ready; повторный вызов сработал. Сетевая причина не установлена. Дети не запускались. Runtime/live/deploy/main не выполнялись."
+    },
+    {
+      "stream": 5,
+      "name": "Genezis_Platform_Stream 5",
+      "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "host": "durable",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+      "observed_thread_status": "idle",
+      "stop_turn_id": "01a226d3-7dab-742e-a971-d45d23c78d5d",
+      "stop_turn_status": "completed",
+      "stop_acknowledgement": "D2/S5 приостановлен до отдельной команды владельца. Последний опубликованный commit: 8f3383b0923dab5f3686fc6efc6fde6314467dac Tree: f266332fddba6df35476670a557633c2af394109 Непубликованных commits и drafts в worktree нет; рабочее дерево чистое. Push ранее подтверждён. Открыты CE25(a) — bootstrap Telegram ProviderBinding producer; CE29 — private OP_CASE status/diagnostics readers. Остальные semantic dependencies сохранены в checkpoint, автоматического закрытия нет. Наблюдались завершение прошлого хода приветствием вместо результата и усечение большого tool output. После восстановления checkpoint работа сохранена. Сетевой причины этих событий не установлено; последний fetch/push прошёл успешно. Новых исправлений, запусков runtime или AI-сессий не выполнял."
+    }
+  ]
+}
