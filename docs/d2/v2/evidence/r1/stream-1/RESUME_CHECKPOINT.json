@@ -18,6 +18,7 @@
   "independent_acceptance": "NOT_ASSIGNED",
   "observations": [
     "Initial environment wait reported exec runtime replaced; inspected filesystem/git before continuing. No work loss inferred.",
-    "One edit script assertion stopped after BUILD_RUN_CONFIG and14_OPERATIONS edits because OPERATIONAL_STORAGE did not contain shared paragraph. Inspected partial diff, executed only remaining tail; no blind full rerun."
+    "One edit script assertion stopped after BUILD_RUN_CONFIG and14_OPERATIONS edits because OPERATIONAL_STORAGE did not contain shared paragraph. Inspected partial diff, executed only remaining tail; no blind full rerun.",
+    "Prepublication checker disproved preview claim that schema also lacked op-auth: schema and DDL already correct; inventory only is stale. Corrected own witness/delta and checker before remote publication."
   ]
 }

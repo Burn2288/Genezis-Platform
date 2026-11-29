@@ -55,8 +55,8 @@
           "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
         }
       ],
-      "witness": "ProcessConfigApplication.mode DDL allows op-auth; schema/inventory enum has ingress|worker|all only.",
-      "required_result": "S4 align record schema and inventory with already documented op-auth mode, preserve keys/retention/owner. No new table or recovery mode inferred.",
+      "witness": "ProcessConfigApplication.mode DDL and operational-records schema both allow op-auth; OPERATIONAL_INVENTORY field enum alone has ingress|worker|all.",
+      "required_result": "S4 align inventory with existing correct DDL/schema op-auth mode; preserve keys/retention/owner. No schema fix or new table/recovery mode required.",
       "consumer": "BUILD_RUN_CONFIG OP-only process readback"
     },
     {
