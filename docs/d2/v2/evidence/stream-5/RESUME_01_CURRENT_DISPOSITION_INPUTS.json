@@ -359,5 +359,25 @@
     }
   ],
   "runtime": "NOT_RUN",
-  "independent_acceptance": "NOT_ASSIGNED"
+  "independent_acceptance": "NOT_ASSIGNED",
+  "native_affected_readback": {
+    "norm_source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+    "registry_refs": [
+      "DOC-P03",
+      "DOC-P04",
+      "DOC-P06",
+      "DOC-P08",
+      "D2-A09",
+      "D2-A10"
+    ],
+    "observation": "Native Config/release/cookie/restore/op-auth/Campaign contracts present; actual affected witnesses/field/scope prepared without fullqualification. Old missing references closed on584; exactly two common internal positives and S3 final/reverse readback remain.",
+    "acceptance": "A-85",
+    "evidence": [
+      "RESUME_01_NATIVE_CONTINUATION.md",
+      "RESUME_01_NATIVE_WITNESS_PREPARATION.json",
+      "RESUME_01_NATIVE_REALM_SCOPE.json",
+      "RESUME_01_CHANGED_INPUT_DEPENDENCIES.json"
+    ],
+    "final_disposition": "FINAL_SOURCE_X_QUALIFICATION_PENDING"
+  }
 }

@@ -20,7 +20,7 @@ def flatten(es):
 for name in a.inventory:
  document=json.loads((a.root/name).read_text())
  for r in inventory_records(document,a.root):
-  ref=r['schema'];base=bases.get(ref)
+  ref=r.get('field_schema',r['schema']);base=bases.get(ref)
   for f in r['fields']:
    key=name+':'+r['inventory_key']+':'+f['name'];entry=dict(field_key=key,record_schema=ref,field=f['name']);fields.append(entry)
    array_item=isinstance(base,list) and f['name']=='items'
