@@ -7,23 +7,23 @@
   "files": [
     {
       "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
-      "bytes": 32966,
-      "sha256": "91db7d237c6d10b67628fba04c3ba8ea11ac33cc0a2e676d1616601dd664fb89"
+      "bytes": 33758,
+      "sha256": "86289e969877272030a52583e59c1cd6b55e138d2c93ef91290155550f31d76f"
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
-      "bytes": 5369,
-      "sha256": "f14b7bdbe69a2668d5c7f0598814281335ab88cb3deb8b29e07c5b95180d9bb3"
+      "bytes": 5900,
+      "sha256": "63c05dac3732b7cf6f2343d27fe9e9b85141e141a1ea6a50bcedbf938a1a08c4"
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 13378,
-      "sha256": "f7661144c392bd1fa8fa203edb1dbc79c785e0e24e4438f2601dc011e45ef5a4"
+      "bytes": 17732,
+      "sha256": "b6e2629cc46fe30e1788891aeab5aa785dc549118460030196d448f28940c16c"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
-      "bytes": 481377,
-      "sha256": "788596b7e73e70ac4c141105e074dfec0fadd8c9b65300fdf15cf14ebe800551"
+      "bytes": 513861,
+      "sha256": "ad07585b4d01cd2021440efc774fd0a0c1207ab9984ad406dfa3353af9adc811"
     },
     {
       "path": "docs/d2/v2/06_ONBOARDING.md",
@@ -47,8 +47,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
-      "bytes": 92610,
-      "sha256": "ab76c925514277762808267ac7b4b72aa1d07da4ffac30b10858ff304941772f"
+      "bytes": 96991,
+      "sha256": "8a1d3f8ea8a1313fad98c58c931bcf67f060d2327b7a0e6ce9c656ac9cbe50d2"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/STAGE_B_REVERSE_REVIEW.md",
@@ -84,6 +84,16 @@
       "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
       "bytes": 3199,
       "sha256": "99c70098a53970f9e22bc4227b58adf5846a9e5f2ef0037e324f553dd4948d26"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/OP_NATIVE_REVIEW.md",
+      "bytes": 2885,
+      "sha256": "351f55eae9df267b95f441b0b6d62932665bf9bcb99d5b6b954ab7c72a64c051"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_D2R1_TASK.md",
+      "bytes": 1199,
+      "sha256": "8748eef27cf1988ce8e9cd26a37fe39102730c73cc7845287e0d5161721d2cc7"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",

@@ -102,3 +102,7 @@ SIMPLE и ADVANCED — режимы представления одного ре
 ## Подтверждение CE-R1-OPS-01
 
 Инцидент в пятницу 14:00 UTC расходует один рабочий час до 15:00; оставшиеся три часа отсчитываются в понедельник 07:00–10:00 UTC. Целевой срок восстановления — понедельник 10:00 UTC. В 15:00:00 UTC окно уже CLOSED, включая саму границу. Отсутствующий назначенный доступный дежурный отображается отдельным признаком staffing_available=false/unknown и сообщением «Ответственный сейчас недоступен», даже если календарное окно OPEN. Календарное расписание не доказывает фактический ответ или восстановление.
+
+## Отдельный OP native handoff
+
+OP_NATIVE в §05 задаёт transport и10 exact контрактов S4 cd4096b. Tenant ticket не выдаёт deployment ConfigMigrate, а deployment OpCase не создаёт tenant-content consent. Для tenant-targeted диагностики сохраняется узкий OperatorCase и отдельное право чтения, actor разрешается из OP principal/session realm. Первый login, собственный revoke, case/JIT, независимый authorizer и auth-fd используют native CLI/provider FIDO2. Потерянный session secret не возвращается через ticket или session ID; redacted evidence проверяется отдельно при открытии.
