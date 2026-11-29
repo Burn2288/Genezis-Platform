@@ -446,6 +446,36 @@
         "attempt_state",
         "error_class",
         "operation_id"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "operation_state": {
+                "type": "null"
+              },
+              "attempt_state": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "operation_state": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "OpCaseDiagnosticsReadResult": {
