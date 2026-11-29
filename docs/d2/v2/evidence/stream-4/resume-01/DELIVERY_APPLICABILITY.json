@@ -1,7 +1,7 @@
 {
-  "source_sha": "28b236b573cda52d6abc63452f0d7d1d030f3eb9",
-  "source_tree": "4aea252ee2ed9217af2fbf0744804046012b785d",
-  "checked_input_count": 27,
+  "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+  "source_tree": "856bb75d4530806ea47c1d626e2f57983df5ef78",
+  "checked_input_count": 33,
   "all_checked_input_bytes_unchanged": true,
   "delivery_only_paths": [
     "evidence/stream-4/resume-01/FINITE_CHECK_REPORT.json",
@@ -9,6 +9,6 @@
     "evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
     "evidence/stream-4/resume-01/PUBLICATION_REVIEW.json"
   ],
-  "scope": "S4_FINITE_DOCUMENT_MODELS_ONLY",
+  "scope": "S4_FINITE_DOCUMENT_MODELS_ONLY; current native/cookie/host and prior bootstrap/OP_CASE/cold cases, not global graph/auditor acceptance",
   "runtime": "NOT_RUN"
 }

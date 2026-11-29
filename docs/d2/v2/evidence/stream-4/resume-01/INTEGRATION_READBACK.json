@@ -1,7 +1,7 @@
 {
-  "status": "PARTIAL_PENDING_S3_READBACK",
+  "status": "PARTIAL_NEW_OWNED_INTERFACES_PUBLISHED_ACTUAL_REVERSE_READBACK_PENDING",
   "author": "STREAM_4_PERSONAL_DOCUMENT_REVIEW",
-  "source_sha": "28b236b573cda52d6abc63452f0d7d1d030f3eb9",
+  "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
   "achieved_level": "NONE",
   "inputs": {
     "S3": {
@@ -73,5 +73,40 @@
     "No independent auditor PASS, implementation/runtime/SQL/provider/JWKS/crypto/deploy/live verification.",
     "Finite models exercise declared predicates and synthetic trusted-verifier prerequisites; they do not validate real signatures or service behavior."
   ],
-  "next_input": "Addressable S3 commit containing exact OP_S3_DELTA after28b236b; personally reread changed catalog/owned imported payload and affected joins only."
+  "next_input": "Addressable actual corrected S1/S3 commits and affected paths, then reverse semantic readback; prior source refs remain unchanged at observed check.",
+  "native_source": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+  "validation_input_source": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+  "addressed_continuation": {
+    "source_thread": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+    "closed_owned_source": [
+      "S1-CONFIG-AUTH: closed request/private FD/result/error/receipt store and five fixed native ports; same-primary config/proof/receipt/audit, exact digest/replay/current authorizer/source checks; fresh restart activation",
+      "S1-PROCESS-MODE: existing ProcessConfigApplication inventory enum adds op-auth only",
+      "S1-RELEASE-SWITCH: existing ConfigApply action, exact closed native request/FD/host journal/pointer/receipt;5s bounded authorization, same-host-lock status/execute, lost-reply readback, compatible rollback; no SQL-host atomicity",
+      "CampaignMappingRevision: existing schema/composite PK/fixed approved publisher/immutable replay/current config+own process/retention; original four Config keys/writers preserved",
+      "S2 private codec dependencies: both full existing WIP blobs accepted with exact canonical secret/source/store/refresh/restore/invalidation guards and fixtures",
+      "12_AUTH_PRIVACY historical count and independent bootstrap vs ordinary BYOB audience editorial clarified"
+    ],
+    "not_closed": "Actual S1/S3 reverse readback after inclusion of latest owned source and prior exact catalog/identity/diagnostic deltas; not component completion"
+  },
+  "INPUT_REQUIRED_SHA": {
+    "S1": "New exact commit including CONFIG-NATIVE-V1/fresh ACTIVATE/private FD and RELEASE-SWITCH-V1 mappings in BUILD_RUN_CONFIG/OPERATIONAL_STORAGE/14_OPERATIONS as applicable; do not change canonical four Config writers/keys.",
+    "S3": "New exact commit importing latest owned codecs/private schema/inventory/ports, missing cookie/restore ref dependencies, prior TENANT-only reader policy/generic concrete-producer corrections/ESTABLISHED/diagnostic nullable Operation relation/RS256 exact-byte precision.",
+    "readback_policy": "Read actual affected files and source joins personally; do not wait all-stream DONE or claim final closure from recommendation/source publication alone."
+  },
+  "WIP_codec_inputs": {
+    "session-cookie-private.schema.json": {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "bytes": 1088,
+      "sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a",
+      "read": "FULL_BLOB",
+      "disposition": "ACCEPT_WITH_CANONICAL_SECRET_FIX"
+    },
+    "session-restore-result.schema.json": {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "bytes": 952,
+      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
+      "read": "FULL_BLOB",
+      "disposition": "ACCEPT_WITH_EXPLICIT_PRODUCER_GUARDS"
+    }
+  }
 }

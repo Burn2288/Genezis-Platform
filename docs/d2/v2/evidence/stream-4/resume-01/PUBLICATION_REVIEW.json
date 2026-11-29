@@ -1,23 +1,140 @@
 {
-  "source_sha": "28b236b573cda52d6abc63452f0d7d1d030f3eb9",
+  "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
   "reviewed_payloads": [
     {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "sha256": "5eb3792819c4df3a3d39eef828a62aae18c4e3f72451e471ed9220eb930fa0c2",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "sha256": "e624dd981629ce2ac2d1369fa73defdea41a504cb02d7a04cc55b56442dfe870",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "sha256": "4815c84dfb91364c2fddc1ecad84fa80c5a3c1094e124470e85c28084e0d571d",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_INVENTORY.json",
+      "sha256": "80fb9e9c81589278627288251002c1675342e696372beb51d0f732da4c251e9a",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "sha256": "11fccada7e19109b76f4fd0d90322fee09b3d4f977836052df38e77cba77aa45",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "sha256": "d93477282a7af99caded5586e3bca5ab5cee2ad67a3b4c629c636e45788733de",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "sha256": "adf350714b390b2d51adc6a75663b415ab75e6fe677c1b0aa0c9748330a99945",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "sha256": "c957af182a70b8878c88c98e6ed20d82686cea4ea0c1c200a9d6309357aa82a0",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/op-config-native.schema.json",
+      "sha256": "a88129c9d3b85fb36ad053da0fdbe68b11a65d7e696d88802ff505cd9b2a068d",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/op-security.schema.json",
+      "sha256": "69a22ac664b5a4cc5bf8f30fab6de8a94226741edb7f41ab0e945bd00c612eb6",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b",
+      "findings": []
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974",
+      "findings": []
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952",
+      "findings": []
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "sha256": "c82bbe7f43f3ee056cba9dd6ca45a3bd4e09e3e0b4506d609f225dde40318446",
+      "findings": []
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/NATIVE_CASES.json",
+      "sha256": "521867068ebb347788d613a0e4a971b7a7410048907fc079132fa8a322557cc4",
+      "findings": []
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/WIP_SECURITY_DISPOSITION.md",
+      "sha256": "9737c1fec99cb2044376b6802e913a6be543fe6535c6da05032776feb4f344c8",
+      "findings": []
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/check_native_contracts.py",
+      "sha256": "cbeecae12fbbd221f54a74cefc64d2a3001f2da53fd74f3cb566393b41f88b01",
+      "findings": []
+    },
+    {
+      "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/check_security_contracts.py",
+      "sha256": "6ada30998fd94e7aae97d96ecf62b61b13c6dcb87970aa4359bcf931678d100c",
+      "findings": []
+    },
+    {
+      "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/FINITE_CHECK_REPORT.json",
-      "sha256": "055c46789b74191897cee5ac99528d23f386c4dfedd646296ecf7d32fc79a489",
+      "sha256": "b3fd6926cd89340e6bd4a35f3b867228c5b764af5531955a32133e2f61693a65",
       "findings": []
     },
     {
+      "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
-      "sha256": "cb7f1e5531a0edc66a578df0456390bf5c93fd264e7bd83dc0031b57f87d1723",
+      "sha256": "d53b8a1af5969a3fe47bf0693e0872e893d1e71300105bea523fc7e1f97a9a6d",
       "findings": []
     },
     {
+      "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
-      "sha256": "a75b7a5c91735d759d0015bb73868680882f7fd4eabb35d02ea391e27655ce29",
+      "sha256": "a2dcd9be9119ac2c860fa68d1ca9eaed5a761493e71938f75c4f78f2eb22895a",
       "findings": []
     }
   ],
-  "content_review": "Report metadata, file/dependency digests, synthetic fixture results and precise repository source readback only. No real user payloads, credentials, contact details or private keys. Source payloads reviewed before each prior publication.",
-  "self_review": "This review file contains only these generic metadata and public source identifiers; self hash intentionally omitted.",
-  "conclusion": "No secrets or personal data detected in changed delivery payloads."
+  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here.",
+  "self_review": "This review contains generic metadata and public source IDs/digests only; no self SHA/hash.",
+  "conclusion": "No secrets or personal data detected; no executed product/SQL/host/provider/crypto claim."
 }
