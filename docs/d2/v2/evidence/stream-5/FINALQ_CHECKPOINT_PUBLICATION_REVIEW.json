@@ -1,0 +1,175 @@
+{
+  "destination": "origin/docs/d2-r1-stream-5",
+  "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+  "source_tree": "3b7a07bee252473b38dbfc8a29520b9bfd884b8b",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 30561,
+      "sha256": "649e25501e274cf6d1ce5c0573819a1442bbf824b0fa1ebd69555c5e80530c25"
+    },
+    {
+      "path": "docs/d2/v2/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 6698524,
+      "sha256": "d9d5f2d68606d3f07a6ab82dfbfa22ecb520e75147145a798fc75bed4c2ad3aa"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_BOUNDED_DISPOSITIONS_3b7047d.json",
+      "bytes": 4765,
+      "sha256": "41c4470ea4b3a64c32ab8f092a7be33e951d0e74b4e5b06e3eccf7223bcacf14"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CHECKPOINT_3b7047d.md",
+      "bytes": 6136,
+      "sha256": "1419468f5f7d13d3b365e21e97cbbd8ab39f137b14df8208d2c025ea75ba114e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CONTEXT_AND_HISTORICAL_BOUNDARY_3b7047d.json",
+      "bytes": 16577,
+      "sha256": "217bac0e3c2ecdaf5bd7b5834a1283a579d9861d4abdc021194dd83a60f3af43"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_GENERATION_3b7047d.json",
+      "bytes": 728,
+      "sha256": "dc73914ee9557e5338ea3343faa5674e0f0727ee3b76b6f30c5c528853b7943f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_GENERATION_ba41de7.json",
+      "bytes": 728,
+      "sha256": "360ffe005f05ed2d5aa1a1dbd843a3e37f0db237b6f62672d7710047d1d75851"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_NARRATIVE_ORACLES_3b7047d.json",
+      "bytes": 102528,
+      "sha256": "0870a60a7af3340ae302451928225b5fccb36168b13438f6e1793630718b8231"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OPERATIONAL_RESULT_3b7047d.json",
+      "bytes": 127838,
+      "sha256": "e64cccce58194b283321f4d48954e1b6e822993c9af2f2b387809404b063cb59"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OPERATIONAL_RESULT_ba41de7.json",
+      "bytes": 127838,
+      "sha256": "b86b94c6a77181a53cd1bddd6cac74f7259a592030178caa7b7761fa3dc9055f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OPERATIONAL_SCOPE_3b7047d.json",
+      "bytes": 101284,
+      "sha256": "5f8b901c0e24457e3656a07f1c2f2ac71822196e2c2db5dac48404882e740475"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OPERATIONAL_SCOPE_ba41de7.json",
+      "bytes": 101284,
+      "sha256": "59511617adde8f35a5902ace64b6a1c9c6a0f41c4f528415473ecd1c8cf42fbf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OP_TENANT_STATUS_READ_3b7047d.json",
+      "bytes": 3664,
+      "sha256": "3fadb35a5028e6d75e4755d1b0bf28fd8dee160a6e3ba47aefc50058ce715eb8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_PRODUCT_STORAGE_FIELDS_3b7047d.csv",
+      "bytes": 355716,
+      "sha256": "f4bf1cb05e87e7933780708d1f58d23592ee9d3a0b222e540b8f6e0676cbb4af"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_PRODUCT_STORAGE_RESULT_3b7047d.json",
+      "bytes": 2094,
+      "sha256": "a86c9dc8c3292b9d03a849270ab7c989093fcf0f28c1636ff2271a047b74a8a2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_3b7047d.json",
+      "bytes": 513220,
+      "sha256": "b42f17e7bd1cc4d786f05e0d480a86c4bbcd681bc12f15cacedae373b0b94aa1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_VECTORS_3b7047d.base.json",
+      "bytes": 585951,
+      "sha256": "574b92edc2b539304e9b294051b6ed2f30f5667a3eb90c0d0f22a4337bde49f1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_VECTORS_3b7047d.json",
+      "bytes": 375881,
+      "sha256": "1bb9ef5ba44bfcc88da03850ef60b1c53d4e17815bc2a7081548ef294db2ce81"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_VECTORS_ba41de7.base.json",
+      "bytes": 570740,
+      "sha256": "ac1c20c80b3f9850ee1882136ba5214ef15217e7ce02e36f95b523c76ad474a1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_VECTORS_ba41de7.json",
+      "bytes": 377918,
+      "sha256": "52adc8938251e7b710f10224514fdc2c4dbc56d7291360d41ae58a92eeefc503"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
+      "bytes": 26365,
+      "sha256": "22a6b8b217c8f058707831a1e47a5c633946a9bc7c73868f7c3eaa8bb002dd41"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py",
+      "bytes": 15995,
+      "sha256": "5d1857ac732c820d2ed8885287643668d9d5b0ceaf9751226159d98a627654bd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/field_positive_contexts.py",
+      "bytes": 11500,
+      "sha256": "754ecc74a48dc73c12d2d41cee840a3a09f93820c784b4db9c9124a380fb8ca6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/generate_field_controls.py",
+      "bytes": 16390,
+      "sha256": "0e9a2c3b2a7e5a8c88a7cef7264ed659d9ebd9a19f5d8d76c80836541ef1015c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/m1_product_validation.py",
+      "bytes": 23683,
+      "sha256": "2c54cf44fae2abfb0260fc21e1d3cb8e841d4b6b69d29afc45defd438f3c238a"
+    },
+    {
+      "path": "docs/d2/v2/examples/FINALQ_FIELD_VECTORS_3b7047d.json",
+      "bytes": 8517900,
+      "sha256": "2f0401fe8e43c535dea75206b7e384a4e901d16f60d2507cde730bca3baa4b74"
+    },
+    {
+      "path": "docs/d2/v2/examples/FINALQ_FIELD_VECTORS_ba41de7.json",
+      "bytes": 8517900,
+      "sha256": "4d9ab409b2c4eebec7d36e3e457c2c225aa38f7ffe555810274b85ba2ab35567"
+    },
+    {
+      "path": "docs/d2/v2/examples/FINALQ_INTERNAL_VECTORS_3b7047d.json",
+      "bytes": 1116523,
+      "sha256": "487e93eedc9b7ae78199916628e36fcb4778376c9b5f23f4a3100c4479eb1acb"
+    },
+    {
+      "path": "docs/d2/v2/examples/FINALQ_INTERNAL_VECTORS_ba41de7.json",
+      "bytes": 1116523,
+      "sha256": "13ea6483cdc0097f955b7924aa3956029e1502d7142b76e72c9fad2adc6daff9"
+    },
+    {
+      "path": "docs/d2/v2/examples/FINALQ_OPERATIONAL_INSTANCES_3b7047d.json",
+      "bytes": 4420565,
+      "sha256": "83fd45504fd82ca7c148f85a2e62a9246fd928bcf40d1e6228965061818fa69a"
+    },
+    {
+      "path": "docs/d2/v2/examples/FINALQ_OPERATIONAL_INSTANCES_ba41de7.json",
+      "bytes": 4420565,
+      "sha256": "b20f207d0f7da3552052483a766b3e6f4a174cdc3484cddd1d273bb50d3b58c6"
+    }
+  ],
+  "review": {
+    "credential_signatures": {
+      "private_key": 0,
+      "github_token": 0,
+      "openai_key": 0,
+      "aws_access_key": 0,
+      "telegram_token": 0
+    },
+    "content": "Authored/checker changes manually reviewed; fixtures and referenced values are public source/synthetic only. No account credentials or private user data introduced. Source manifest contains paths/provenance only. Earlier ba41 attempts retained with explicit supersession/limits.",
+    "scope": "Docs and read-only documentary validators only; no runtime/SQL/crypto/live/deploy/main.",
+    "no_ai_children": true
+  },
+  "self_excluded": true
+}

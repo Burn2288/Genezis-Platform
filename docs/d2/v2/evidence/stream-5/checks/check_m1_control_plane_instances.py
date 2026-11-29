@@ -7,6 +7,7 @@ from referencing.jsonschema import DRAFT202012
 from source_provenance import verify
 p=argparse.ArgumentParser(description=__doc__)
 for name in ['root','fixtures','output','scope_report']:p.add_argument('--'+name.replace('_','-'),type=Path,required=True)
+p.add_argument('--additional-schema',action='append',default=[],help='Exact additional source-declared private/preflight schema files; all definitions receive full controls')
 p.add_argument('--realm-inventory',action='append',default=[],help='Optional explicit supplemental realm-only scope; default discovers all inventories')
 p.add_argument('--strict',action='store_true',help='Fail on explicit scope gaps as well as mismatch/provenance errors');p.add_argument('--source-sha',required=True);p.add_argument('--source-manifest',type=Path,required=True);a=p.parse_args()
 checker=FormatChecker()
@@ -34,7 +35,7 @@ def collect_fixtures(value):
   for v in value.values():collect_fixtures(v)
  elif isinstance(value,list):
   for v in value:collect_fixtures(v)
-for path in sorted(a.root.glob('evidence/**/OP_BOUNDARY_VECTORS.json'))+sorted(a.root.glob('evidence/**/COLD_RESTORE_VECTORS.json')):
+for path in sorted(a.root.glob('evidence/**/OP_BOUNDARY_VECTORS.json'))+sorted(a.root.glob('evidence/**/COLD_RESTORE_VECTORS.json'))+sorted(a.root.glob('evidence/**/PERSONAL_RESOURCE_SOURCE_CHECKS.json')):
  source_fixture_files.append(path);collect_fixtures(json.loads(path.read_text()))
 def sample(s,resolver,overrides=None,depth=0):
  if depth>40:raise ValueError('finite synthesis depth exceeded')
@@ -80,6 +81,7 @@ def sample(s,resolver,overrides=None,depth=0):
   if s.get('format')in ['uri','uri-reference']:return 'https://synthetic.invalid'
   pat=s.get('pattern','')
   if pat=='^/':return '/synthetic'
+  if pat=='^-?[1-9][0-9]{0,19}$':return '1'
   if 'file:'in pat:return 'file:///synthetic_reference?version=1'
   if pat.startswith('^custody-key:'):return 'custody-key:synthetic_key:1'
   for length in [8,16,24,40,43,64,86]:
@@ -105,6 +107,10 @@ for name in ['OP_CONTRACTS.json','OP_INTERNAL_PORTS.json','COLD_RESTORE_PORTS.js
  path=a.root/name
  if a.realm_inventory and ((name.startswith('OP_') and 'OP_INVENTORY.json' not in a.realm_inventory) or (name.startswith('COLD_') and 'COLD_RESTORE_INVENTORY.json' not in a.realm_inventory)):continue
  if path.exists():port_catalogs[name]=json.loads(path.read_text())
+internal_document=a.root/'INTERNAL_PROTOCOLS.json'
+if not a.realm_inventory and internal_document.exists():
+ provider_ports=json.loads(internal_document.read_text()).get('provider_control_ports',[])
+ if provider_ports:port_catalogs['INTERNAL_PROTOCOLS.json']=dict(provider_control_ports=provider_ports)
 def schema_refs(value):
  if isinstance(value,dict):
   for k,v in value.items():
@@ -118,7 +124,7 @@ realm_schema_files={ref.split('#')[0].removeprefix('schemas/') for ref in target
 # Explicit instance-validation scope: each definition, including errors, private sealed handler,
 # trusted prepare/status, and MOD06 internal custody writers. No inferred SQL mapping.
 inventory_writer_files={row['writer_schema'].split('#')[0].removeprefix('schemas/') for row in byob['records'] if row.get('writer_schema')}
-files=sorted((set() if a.realm_inventory else {n for n in schemas if n=='operational-records.schema.json' or 'custody' in n or 'sealed_credential' in n})|inventory_writer_files|realm_schema_files)
+files=sorted((set() if a.realm_inventory else {n for n in schemas if n=='operational-records.schema.json' or 'custody' in n or 'sealed_credential' in n})|inventory_writer_files|realm_schema_files|set(a.additional_schema))
 for name in files:
  if not schemas[name].get('$defs'):targets.setdefault('schemas/'+name,dict(kind='DISCOVERED_CUSTODY_ENTITY_ROOT',record=name))
  for definition in schemas[name].get('$defs',{}):targets.setdefault('schemas/'+name+'#/$defs/'+definition,dict(kind='EXPLICIT_PUBLIC_PRIVATE_PORT_OR_HELPER',record=definition))
@@ -162,7 +168,7 @@ for ref,meta in sorted(targets.items()):
 provenance=verify(a.root,[a.root/'OPERATIONAL_INVENTORY.json',a.root/'BYOB_INVENTORY.json',*[a.root/n for n in extra_inventories],*[a.root/n for n in port_catalogs],*source_fixture_files,*list((a.root/'schemas').glob('*.json'))],a.source_sha,a.source_manifest)
 limits=['Schema instances only; not SQL constraints/transactions/CAS/role grants','No signature verification, encryption, provider call, HTTP route or procedure execution','Enum-valid instances do not prove legal edges, temporal guards or authority','Synthetic strings/signatures/ciphertext-shaped data are public fixtures, never credentials','All declared targets have positive/negative full instances or explicit gap; field-boundary and semantic completeness not claimed']
 a.fixtures.write_text(json.dumps({'source_sha':a.source_sha,'runtime':'NOT_RUN','scope':limits,'full_positive_fixtures':fixtures,'cases':checks},indent=2)+'\n')
-a.scope_report.write_text(json.dumps({'source_sha':a.source_sha,'runtime':'NOT_RUN','source_manifest_entries':len(json.loads(a.source_manifest.read_text())['files']),'operational_inventory_records':len(inv['records']),'byob_inventory_records':len(byob['records']),'additional_realm_inventory_records':{n:len(d['records'])for n,d in extra_inventories.items()},'additional_realm_transient_codecs':{n:len(d.get('transient_codecs',[]))for n,d in extra_inventories.items()},'scope':scope,'gaps':gaps,'limits':limits,'companion_product_fields':'The four BYOB product entities and public/internal child schemas overlap product review; no new-field or denominator increment is inferred','discovery':{'custody_named_schema_files':sorted(n for n in schemas if 'custody' in n or 'sealed_credential' in n),'realm_port_catalogs':list(port_catalogs),'rule':'All discovered *INVENTORY records and OP/cold port/catalog schema refs, every definition in their schema files; All OPERATIONAL_INVENTORY and BYOB_INVENTORY schema pointers and every BYOB writer_schema; every definition in operational-records; all definitions or root instance of every schema filename containing custody or sealed_credential. Other schemas loaded solely for ref resolution/provenance.', 'explicit_port_schema_files':files,'excluded_schema_files':sorted(set(schemas)-set(files)-{r[8:].split('#')[0] for r in targets}),'excluded_custody_ports':[], 'unmapped_custody_schema_files':sorted(n for n in schemas if ('custody' in n or 'sealed_credential' in n) and n not in files and 'schemas/'+n not in targets)}},indent=2)+'\n')
+a.scope_report.write_text(json.dumps({'source_sha':a.source_sha,'runtime':'NOT_RUN','source_manifest_entries':len(json.loads(a.source_manifest.read_text())['files']),'operational_inventory_records':len(inv['records']),'byob_inventory_records':len(byob['records']),'additional_realm_inventory_records':{n:len(d['records'])for n,d in extra_inventories.items()},'additional_realm_transient_codecs':{n:len(d.get('transient_codecs',[]))for n,d in extra_inventories.items()},'scope':scope,'gaps':gaps,'limits':limits,'companion_product_fields':'The four BYOB product entities and public/internal child schemas overlap product review; no new-field or denominator increment is inferred','discovery':{'custody_named_schema_files':sorted(n for n in schemas if 'custody' in n or 'sealed_credential' in n),'realm_port_catalogs':list(port_catalogs),'explicit_additional_source_schema_files':a.additional_schema,'rule':'All discovered *INVENTORY records and OP/cold port/catalog schema refs, every definition in their schema files; All OPERATIONAL_INVENTORY and BYOB_INVENTORY schema pointers and every BYOB writer_schema; every definition in operational-records; all definitions or root instance of every schema filename containing custody or sealed_credential. Other schemas loaded solely for ref resolution/provenance.', 'explicit_port_schema_files':files,'excluded_schema_files':sorted(set(schemas)-set(files)-{r[8:].split('#')[0] for r in targets}),'excluded_custody_ports':[], 'unmapped_custody_schema_files':sorted(n for n in schemas if ('custody' in n or 'sealed_credential' in n) and n not in files and 'schemas/'+n not in targets)}},indent=2)+'\n')
 mismatches=[c for c in checks if c['expected_valid']!=c['observed_valid']]
 report={'source_sha':a.source_sha,'runtime':'NOT_RUN','explicit_realm_only_scope':a.realm_inventory,'status':('INSTANCE_CHECKS_INCOMPLETE_MISMATCH'if mismatches else'INSTANCE_CHECKS_COMPLETE_WITH_EXPLICIT_GAPS'if gaps else'INSTANCE_CHECKS_COMPLETE'),'provenance':provenance,'counts':{'targets':len(targets),'operational_inventory_records':len(inv['records']),'byob_inventory_records':len(byob['records']),'additional_realm_inventory_records':{n:len(d['records'])for n,d in extra_inventories.items()},'additional_realm_transient_codecs':{n:len(d.get('transient_codecs',[]))for n,d in extra_inventories.items()},'positive_instances':sum(c['expected_valid']for c in checks),'negative_instances':sum(not c['expected_valid']for c in checks),'checks':len(checks),'mismatches':len(mismatches),'explicit_gaps':len(gaps)},'mismatches':mismatches,'positive_failure_interpretation':'A rejected synthesized positive/enum/union variant is a source-or-generator alignment diagnostic requiring review, never schema metacheck success or automatic source-defect proof','negative_violation_path_checks':{'required_or_unknown_verified':sum(c['intended_violation_verified'] is True for c in checks),'intended_violation_failures':sum(c['intended_violation_verified'] is False for c in checks)},'gaps':gaps,'limits':limits,'sha256':{str(path):hashlib.sha256(path.read_bytes()).hexdigest()for path in [Path(__file__),a.fixtures,a.scope_report]}}
 a.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report['counts']));raise SystemExit(bool(mismatches or provenance['failures'] or (a.strict and gaps)))

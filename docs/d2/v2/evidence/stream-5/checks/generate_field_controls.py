@@ -106,6 +106,9 @@ for row in rows:
  if not Draft202012Validator(fs,registry=registry,format_checker=checker).is_valid(wrong):
   cases.append(('type_mismatch'if 'type'in typed else 'enum_non_member_type',wrong,False))
  else:record['typeNegativeLimitation']='No incompatible type chosen for this schema; no rejection fabricated.'
+ if entity=='evaluation_reservation' and field in {'compute_units','compute_upper_bound'} and resolved_fs.get('const')==10000:
+  record['historicalBoundaryDisposition']={'old_source':'fdaed342252a3ea2b382304b9e1ba84c1c9fbb54','old_fixture':'examples/M1_FIELD_VECTORS.json','old_minimum':1,'old_expected_valid':True,'current_write_const':10000,'disposition':'Old positive expectation preserved in immutable history; value1 is explicitly rejected for selected current E1 write domain, not replaced silently or marked N/A.'}
+  cases.append(('historical_minimum_one_current_write_rejected',1,False))
  if field in schema['required']:cases.append(('required_missing',None,False))
  nonnull=next((b for b in fs.get('anyOf',[]) if b.get('type')!='null'),fs)
  if 'enum'in nonnull:
@@ -140,7 +143,7 @@ for row in rows:
     projected={'type':'object','properties':{field:fs},'required':[field] if field in schema['required'] else []}
     errors=list(Draft202012Validator(projected,registry=registry,format_checker=checker).iter_errors({field:value} if name!='required_missing' else {}))
     actual=not errors
-   record['tests'].append({'fullInstance':obj if context_note else None,'contextSelection':context_note,'expectedValidators':['const'] if not expected and 'const' in resolved_fs and name=='enum_non_member_type' else None,'mutation':name,'replacement':value,'expectedSchemaValid':expected,'observedSchemaValid':actual,'fieldConstraintExpectedValid':expected,'wholeEntityObservedValid':not full_errors,'supplementaryPropertyOnly':scope!='FULL_ENTITY','validationScope':scope,'fullContextErrors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in full_errors] if scope.endswith('COUNTEREXAMPLE') else [],'crossFieldConstraintAffectsExpectation':actual!=expected,'errors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in errors]})
+   record['tests'].append({'fullInstance':obj if context_note else None,'contextSelection':context_note,'expectedValidators':['const'] if not expected and 'const' in resolved_fs and (name=='enum_non_member_type' or name=='historical_minimum_one_current_write_rejected') else None,'mutation':name,'replacement':value,'expectedSchemaValid':expected,'observedSchemaValid':actual,'fieldConstraintExpectedValid':expected,'wholeEntityObservedValid':not full_errors,'supplementaryPropertyOnly':scope!='FULL_ENTITY','validationScope':scope,'fullContextErrors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in full_errors] if scope.endswith('COUNTEREXAMPLE') else [],'crossFieldConstraintAffectsExpectation':actual!=expected,'errors':[{'instancePointer':ptr(e.absolute_path),'schemaPointer':ptr(e.absolute_schema_path),'validator':e.validator,'message':e.message} for e in errors]})
   except Exception as e:record['tests'].append({'mutation':name,'status':'BLOCKED_REF','gap':str(e)})
  record['semanticGaps']=['Schema evidence does not execute authority, CAS, unique constraints, state transition, replay or transaction.']
  vectors.append(record)
