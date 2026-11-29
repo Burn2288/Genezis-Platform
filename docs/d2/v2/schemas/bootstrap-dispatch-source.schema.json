@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bootstrap-dispatch-source.schema.json",
+  "$defs": {
+    "BootstrapDispatchSource": {
+      "type": "object",
+      "properties": {
+        "consume_source": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapConsumeSource"
+        },
+        "context": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext"
+        },
+        "admission": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramAdmission"
+        },
+        "candidate": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramCandidateReceipt"
+        },
+        "nomination": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationSourceReceipt"
+        },
+        "policy": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramPolicy"
+        },
+        "existing_identity": {
+          "anyOf": [
+            {
+              "$ref": "internal_identity.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "existing_provider_binding": {
+          "anyOf": [
+            {
+              "$ref": "provider_binding.entity.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "consume_source",
+        "context",
+        "admission",
+        "candidate",
+        "nomination",
+        "policy",
+        "existing_identity",
+        "existing_provider_binding"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Trusted-only same-process sealed middleware/owner snapshot. Never deserialized from public JSON. Actual cookie+CSRF resolves context_handle_id through fixed private store; shape/ref alone never authenticates. Current keys/signatures/policy/generation/readiness/provider tuple and transaction equality require exact673a987 source."
+}

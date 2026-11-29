@@ -394,5 +394,218 @@
     "result_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/PublishResult",
     "error_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/error",
     "guard": "fixed trusted current-config activation only; exact signed config binds actual policy bytes; initial installation or existing ConfigApply authority, never generic scheduler/client grant"
+  },
+  "bootstrap_namespace": {
+    "namespace": "PRESESSION_TELEGRAM_IDENTITY_NOT_OP",
+    "ports": [
+      {
+        "id": "identity.bootstrap.telegram.begin.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBeginRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBeginResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/begin",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 8192
+        },
+        "guard": "exact Origin/JSON/no CORS, configured audience/current policy/normal readiness, atomic quotas; outputs only nonauthorizing context/nonce/CSRF",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.verify.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/verify",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 24576,
+          "max_result_bytes": 8192
+        },
+        "guard": "same private context cookie/CSRF; actual Telegram RS256/signature/profile.id/nonce/iss/aud/time/current key checks; atomic candidate/replay reservation, no role",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.nomination.issue.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationIssueRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationIssueResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "MOD02.TRUSTED_NOMINATION_ISSUER"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "current registered installed nomination service only; verify candidate; choose one project and eligible distinct assigned registry reviewer; issue addressed signed nomination, no completed review invented",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.bind.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBindRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBindResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/bind",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 8192
+        },
+        "guard": "same cookie/CSRF/current candidate/nomination/identity/key/generation; exact immutable nomination digest and policy, no identity merge",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.status.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapStatusRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapStatusResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "BOOTSTRAP_PRESESSION_HTTP_GATEWAY"
+        ],
+        "transport": {
+          "kind": "PRESESSION_SAME_ORIGIN_NO_AUTHORITY_COOKIE",
+          "method": "POST",
+          "path": "/v2/identity/bootstrap/telegram/status",
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 8192
+        },
+        "guard": "same private context/current Origin/CSRF and visibility; safe original refs/state only, no raw token/session secret or TTL extension",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.receipt.read.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapPrivateReceiptReadRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapPrivateReceiptReadResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "MOD02.TRUSTED_NOMINATION_ISSUER",
+          "CR-02.bootstrap.session.establish.v1"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "authenticated fixed module/current role and exact context receipt; never public reference-as-authority lookup",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.consume.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapConsumeSource",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapSessionConsume",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "CR-02.bootstrap.session.establish.v1"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "actual dispatched child plus sealed private context_handle_id, all current signatures/snapshots; same UOW creates/resolves identity+ProviderBinding+nomination+restricted session+receipt/audit/idempotency and consumes once",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      },
+      {
+        "id": "identity.bootstrap.telegram.revoke.v1",
+        "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapRevokeRequest",
+        "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapRevokeResult",
+        "error_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/error",
+        "callers": [
+          "MOD02.BOOTSTRAP_REVOKER",
+          "MOD02.BOOTSTRAP_EXPIRY_SCHEDULER"
+        ],
+        "transport": {
+          "kind": "FIXED_TRUSTED_MODULE_OWNER_PORT",
+          "method": "INTERNAL_UOW",
+          "path": null,
+          "capture": "DISABLED",
+          "unknown_fields": "REJECT",
+          "max_body_bytes": 8192,
+          "max_result_bytes": 32768
+        },
+        "guard": "denial only, current scoped verifier/nomination service or trusted expiry; preserve consumed receipt/epoch and use existing session/nomination revoke after consume",
+        "transaction": "JWT/JWKS network outside SQL; exact current checks and fixed writes/CAS/receipt in primary UOW"
+      }
+    ]
+  },
+  "op_case_read_namespace": {
+    "schema": "schemas/op-case-reader.schema.json",
+    "ports": [
+      {
+        "command_id": "CR-14.assurance.jit.read.v1",
+        "handler": "MOD02.op.case.jit.status.read.v1",
+        "lane": "OP_CASE",
+        "origin": "op_public_origin",
+        "path": "/v2/op/contracts/CR-14.assurance.jit.read.v1",
+        "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+        "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+        "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+        "caller": "OP_CASE_DISPATCH with separate private OpSession only",
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "audit_port": "MOD07.op.case.read.audit.v1",
+        "producer": "existing actual MOD07 OperatorCase and JitGrant; no query-created records",
+        "guard": "own currently assigned case/current OP and privacy; status never requires ACTIVE JIT; diagnostics additionally exact ACTIVE approved product grant/action/resource/operation subset"
+      },
+      {
+        "command_id": "CR-10.op.case.diagnostics.read.v1",
+        "handler": "MOD06.op.case.diagnostics.read.v1",
+        "lane": "OP_CASE",
+        "origin": "op_public_origin",
+        "path": "/v2/op/contracts/CR-10.op.case.diagnostics.read.v1",
+        "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+        "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+        "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+        "caller": "OP_CASE_DISPATCH with separate private OpSession only",
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "audit_port": "MOD07.op.case.read.audit.v1",
+        "producer": "existing actual MOD07 OperatorCase and JitGrant; no query-created records",
+        "guard": "own currently assigned case/current OP and privacy; status never requires ACTIVE JIT; diagnostics additionally exact ACTIVE approved product grant/action/resource/operation subset"
+      }
+    ],
+    "audit": {
+      "id": "MOD07.op.case.read.audit.v1",
+      "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadAudit",
+      "callers": [
+        "MOD02.op.case.jit.status.read.v1",
+        "MOD06.op.case.diagnostics.read.v1"
+      ],
+      "effect": "redacted immutable existing scoped audit only; failure denies response"
+    }
   }
 }

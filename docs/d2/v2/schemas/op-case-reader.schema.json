@@ -1,0 +1,847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "op-case-reader.schema.json",
+  "$defs": {
+    "TenantTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "TENANT"
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind",
+        "tenant_id"
+      ]
+    },
+    "OpCaseJitReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scope": {
+          "$ref": "#/$defs/TenantTarget"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operator_case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "jit_grant_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operator_case_id",
+            "jit_grant_id"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "scope",
+        "input"
+      ]
+    },
+    "OpCaseJitStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operator_case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "case_state": {
+          "enum": [
+            "OPEN",
+            "CLOSED"
+          ]
+        },
+        "case_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "jit_grant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "jit_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stored_state": {
+          "anyOf": [
+            {
+              "enum": [
+                "ACTIVE",
+                "CLOSED",
+                "EXPIRED",
+                "PENDING",
+                "REJECTED",
+                "REVOKED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective_state": {
+          "enum": [
+            "ABSENT",
+            "PENDING",
+            "ACTIVE",
+            "CLOSED",
+            "EXPIRED",
+            "REJECTED",
+            "REVOKED",
+            "CASE_CLOSED",
+            "CASE_EXPIRED"
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "resource_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "diagnostics_ready": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "operator_case_id",
+        "case_version",
+        "case_state",
+        "case_expires_at",
+        "jit_grant_id",
+        "jit_version",
+        "stored_state",
+        "effective_state",
+        "expires_at",
+        "actions",
+        "resource_ids",
+        "diagnostics_ready"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effective_state": {
+                "const": "ABSENT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "jit_grant_id": {
+                "type": "null"
+              },
+              "jit_version": {
+                "type": "null"
+              },
+              "stored_state": {
+                "type": "null"
+              },
+              "expires_at": {
+                "type": "null"
+              },
+              "actions": {
+                "maxItems": 0
+              },
+              "resource_ids": {
+                "maxItems": 0
+              },
+              "diagnostics_ready": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "OpCaseJitReadResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "$ref": "#/$defs/OpCaseJitStatus"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "result",
+        "correlation_id"
+      ]
+    },
+    "OpCaseDiagnosticsReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scope": {
+          "$ref": "#/$defs/TenantTarget"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operator_case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "jit_grant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "operation_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operator_case_id",
+            "jit_grant_id",
+            "operation_id",
+            "limit",
+            "cursor"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "scope",
+        "input"
+      ]
+    },
+    "OpDiagnosticRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "diagnostic_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "component": {
+          "enum": [
+            "CORE",
+            "IDENTITY",
+            "BOT_ADAPTER",
+            "DATA",
+            "AUTOMATION",
+            "OPERATIONS",
+            "AUDIT",
+            "OTHER"
+          ]
+        },
+        "code": {
+          "$ref": "diagnostic-record.schema.json#/properties/code"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARN",
+            "ERROR"
+          ]
+        },
+        "result": {
+          "enum": [
+            "SUCCEEDED",
+            "DENIED",
+            "STOPPED",
+            "UNKNOWN"
+          ]
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation_state": {
+          "anyOf": [
+            {
+              "$ref": "operation.entity.schema.json#/properties/state"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt_state": {
+          "anyOf": [
+            {
+              "$ref": "operation_attempt.entity.schema.json#/properties/state"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_class": {
+          "enum": [
+            "NONE",
+            "AUTHORITY",
+            "VALIDATION",
+            "CAPACITY",
+            "STORAGE",
+            "PROVIDER_UNKNOWN",
+            "RIGHTS",
+            "PRIVACY",
+            "DEADLINE"
+          ]
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "diagnostic_id",
+        "occurred_at",
+        "component",
+        "code",
+        "severity",
+        "result",
+        "resource_id",
+        "operation_state",
+        "attempt_state",
+        "error_class",
+        "operation_id"
+      ]
+    },
+    "OpCaseDiagnosticsReadResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operator_case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "case_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "jit_grant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "jit_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "operation_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/OpDiagnosticRow"
+              },
+              "minItems": 0,
+              "maxItems": 10,
+              "uniqueItems": true
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operator_case_id",
+            "case_version",
+            "jit_grant_id",
+            "jit_version",
+            "operation_id",
+            "rows",
+            "next_cursor"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "result",
+        "correlation_id"
+      ]
+    },
+    "OpCaseReadError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "NOT_FOUND",
+            "JIT_REQUIRED",
+            "JIT_EXPIRED",
+            "JIT_REVOKED",
+            "APPROVAL_REQUIRED",
+            "AUDIT_UNAVAILABLE",
+            "CURSOR_INVALID",
+            "CURSOR_EXPIRED",
+            "TEMPORARILY_UNAVAILABLE"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ]
+    },
+    "PrivateReadRequest": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.read.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "#/$defs/OpCaseJitReadRequest"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "command_id": {
+              "const": "CR-10.op.case.diagnostics.read.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "#/$defs/OpCaseDiagnosticsReadRequest"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ]
+        }
+      ]
+    },
+    "OpCaseReadAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op_principal_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "op_session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operator_case_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "case_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "jit_grant_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "jit_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command_id": {
+          "enum": [
+            "CR-14.assurance.jit.read.v1",
+            "CR-10.op.case.diagnostics.read.v1"
+          ]
+        },
+        "target_operation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "enum": [
+            "ALLOWED",
+            "DENIED"
+          ]
+        },
+        "safe_code": {
+          "enum": [
+            "READ_ALLOWED",
+            "STATUS_ALLOWED",
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "NOT_FOUND",
+            "JIT_REQUIRED",
+            "JIT_EXPIRED",
+            "JIT_REVOKED",
+            "APPROVAL_REQUIRED",
+            "AUDIT_UNAVAILABLE",
+            "CURSOR_INVALID",
+            "CURSOR_EXPIRED",
+            "TEMPORARILY_UNAVAILABLE"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "occurred_at",
+        "deployment_id",
+        "op_principal_id",
+        "op_session_id",
+        "operator_case_id",
+        "case_version",
+        "jit_grant_id",
+        "jit_version",
+        "command_id",
+        "target_operation_id",
+        "result",
+        "safe_code"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "ALLOWED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "op_principal_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "op_session_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "operator_case_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "case_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      ]
+    },
+    "OpCaseCursorBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "b": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "p": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "e": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "v",
+        "k",
+        "b",
+        "p",
+        "e"
+      ]
+    }
+  }
+}

@@ -447,3 +447,133 @@ Empty local schema installation under release trust grants no OP identity. Root 
 ## Independent cold recovery — OP-RECOVERY-01
 
 Cold recovery uses COLD_RESTORE_STORAGE.md and COLD_RESTORE_INVENTORY.json in independent external_cold custody tables, no lost op_private dependency. New provider challenge/proof/case/lease/progress/receipt are separate types/realm, not aliases or restored OP grants. Normal tables/keys remain unchanged.
+
+
+## D2-RESUME-01 bootstrap and OP_CASE read storage
+
+OP_INVENTORY.bootstrap_namespace lists five private Identity-boundary records, separate from OP principal/session tables: BootstrapTelegramContext, BootstrapTelegramAdmission, BootstrapReceiptRecord, BootstrapAssertionUse and BootstrapSessionConsume. Closed schema bootstrap-telegram-identity-source defines every field, requiredness and state. Primary restricted identity_private storage shares the final session/identity/provider-binding/nomination UOW. No primary installation/tenant grant can write a verified record directly. Fixed ports in OP_INTERNAL_PORTS are the only writers; public callers never submit a record replacement or trusted context. Raw JWT/profile/client/provider keys are not stored.
+
+PK context/admission/receipt IDs are CSPRNG; unique Admission.context_id and live(provider,audience,provider_subject) reservation; unique Receipt(context_id,kind); replay key(deployment,issuer,client,nonce_hash); unique SessionConsume.final_receipt_id/context_id/session_id. Source application ProviderBinding unique(provider,audience,provider_subject) remains global identity tuple, never tenant resource authority. CREATE_RESERVED is checked absent under that tuple lock, not an authorization to replace/revive/merge an existing identity. Simultaneous first-use verification/reservation or consume losers roll back; no second InternalIdentity or Session. Same source semantic replay returns original current safe outcome without new expiry/role.
+
+Context/admission version CAS follows ISSUED→VERIFIED→BOUND→CONSUMED (admission begins VERIFIED); EXPIRED/REVOKED preserve original immutable tuple and consume/receipt IDs. Candidate/nomination/final receipts, replay-use and session-consume records are immutable append (no fake subsequent lifecycle). Context capacity/expiry/hash retention/privacy/restore generation are defined in12_AUTH_PRIVACY. All network/JWKS reads occur outside SQL, then current policy/key/epoch/time/normal readiness rechecked at owner TX. Fixed internal Ed25519/HMAC uses do not expose keys to the caller.
+
+OP_CASE readers add no shadow JitGrant/Approval/OperatorCase table and no query-created grant. Exact source joins are actual OperatorCase→product JitGrant→Approval plus existing op_private OpMutationReceipt→bound OpProof→session/principal/factor/assertion/key chain. Request receipt is actual child CR-14.assurance.jit.request.v1, target actual case, result_ref actual JitGrant. Decision receipt actual child CR-14.assurance.jit.decide.v1, target/result_ref same JitGrant; Approval.intent_id equals that grant for this branch, assigned approver is a distinct scoped current OpPrincipal. Current role/epoch/fence/expiry checks remain mandatory. Duplicate/missing expected source receipt is unavailable, not a guessed link. Historical bound proof expiry preserves its receipt; it is not required to be a new unused proof for a status read.
+
+Requester own assigned-case status needs no ACTIVE grant, including ABSENT/PENDING; diagnostics requires the current approved scope and all parent/source chains. Reads query an authorized consistent primary snapshot and append only bounded OpCaseReadAudit through existing scoped audit_event; failure denies response. Cursor MAC OP_CASE_CURSOR_V1 uses a distinct HMAC domain and current key version with actor/session/case/grant/operation/privacy/expiry binding. No root DB credential/SQL or raw diagnostic body is exposed. Ordinary owner reads remain existing source routes. Actual common product schemas/readers/writers are single-editor S3 inputs, subject to final source readback.
+
+
+### Bootstrap private design DDL (documentation only, no SQL executed)
+
+```sql
+CREATE SCHEMA identity_private;
+CREATE TABLE identity_private.bootstrap_telegram_context (
+ id text NOT NULL,
+ version bigint NOT NULL,
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ deployment_id text NOT NULL,
+ state text NOT NULL,
+ bootstrap_audience text NOT NULL,
+ client_id text NOT NULL,
+ identity_bot_id text NOT NULL,
+ policy_version bigint NOT NULL,
+ policy_sha256 text NOT NULL,
+ trust_registry_version bigint NOT NULL,
+ nonce_hash text NOT NULL,
+ initiator_hash text NOT NULL,
+ csrf_hash text NOT NULL,
+ mac_key_version bigint NOT NULL,
+ expires_at timestamptz NOT NULL,
+ admission_id text,
+ candidate_receipt_id text,
+ final_receipt_id text,
+ consume_receipt_id text,
+ auth_generation bigint NOT NULL,
+ PRIMARY KEY(id)
+);
+CREATE TABLE identity_private.bootstrap_telegram_admission (
+ id text NOT NULL,
+ version bigint NOT NULL,
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ deployment_id text NOT NULL,
+ state text NOT NULL,
+ context_id text NOT NULL,
+ identity_id text NOT NULL,
+ identity_admission text NOT NULL,
+ identity_link_receipt_id text,
+ identity_epoch bigint NOT NULL,
+ existing_provider_binding_id text,
+ existing_provider_binding_version bigint,
+ provider text NOT NULL,
+ provider_subject text NOT NULL,
+ oidc_subject_sha256 text NOT NULL,
+ audience text NOT NULL,
+ client_id text NOT NULL,
+ nonce_hash text NOT NULL,
+ assertion_mac text NOT NULL,
+ mac_key_version bigint NOT NULL,
+ jwks_sha256 text NOT NULL,
+ policy_version bigint NOT NULL,
+ policy_sha256 text NOT NULL,
+ trust_registry_version bigint NOT NULL,
+ provider_issued_at bigint NOT NULL,
+ verified_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL,
+ nomination_digest text,
+ prospective_project_id text,
+ final_receipt_id text,
+ consume_receipt_id text,
+ auth_generation bigint NOT NULL,
+ provider_key_id text NOT NULL,
+ provider_key_sha256 text NOT NULL,
+ provider_expires_at bigint NOT NULL,
+ PRIMARY KEY(id)
+);
+CREATE TABLE identity_private.bootstrap_receipt (
+ id text NOT NULL,
+ deployment_id text NOT NULL,
+ context_id text NOT NULL,
+ kind text NOT NULL,
+ body jsonb NOT NULL,
+ body_sha256 text NOT NULL,
+ created_at timestamptz NOT NULL,
+ PRIMARY KEY(id)
+);
+CREATE TABLE identity_private.bootstrap_assertion_use (
+ deployment_id text NOT NULL,
+ provider_issuer text NOT NULL,
+ client_id text NOT NULL,
+ nonce_hash text NOT NULL,
+ assertion_mac text NOT NULL,
+ mac_key_version bigint NOT NULL,
+ context_id text NOT NULL,
+ admission_id text NOT NULL,
+ identity_id text NOT NULL,
+ consumed_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL,
+ PRIMARY KEY(deployment_id,provider_issuer,client_id,nonce_hash)
+);
+CREATE TABLE identity_private.bootstrap_session_consume (
+ deployment_id text NOT NULL,
+ context_id text NOT NULL,
+ admission_id text NOT NULL,
+ final_receipt_id text NOT NULL,
+ nomination_receipt_id text NOT NULL,
+ identity_id text NOT NULL,
+ provider_binding_id text NOT NULL,
+ session_id text NOT NULL,
+ bootstrap_nomination_id text NOT NULL,
+ mutation_receipt_id text NOT NULL,
+ command_id text NOT NULL,
+ committed_at timestamptz NOT NULL,
+ PRIMARY KEY(final_receipt_id)
+);
+CREATE UNIQUE INDEX bootstrap_context_once ON identity_private.bootstrap_telegram_admission(context_id);
+CREATE UNIQUE INDEX bootstrap_live_tuple_once ON identity_private.bootstrap_telegram_admission(provider,audience,provider_subject) WHERE state IN ('VERIFIED','BOUND');
+CREATE UNIQUE INDEX bootstrap_receipt_kind_once ON identity_private.bootstrap_receipt(context_id,kind);
+CREATE UNIQUE INDEX bootstrap_session_context_once ON identity_private.bootstrap_session_consume(context_id);
+CREATE UNIQUE INDEX bootstrap_session_id_once ON identity_private.bootstrap_session_consume(session_id);
+```
+
+JSON Schema enforces the closed fields/bounds/state/reference constraints before owner writes; exact field sources are inventory assignments and12_AUTH_PRIVACY. Admission.identity_id is a reservation before InternalIdentity exists: do not add an early FK that recreates the bootstrap cycle. Final consume validates/inserts actual product identity/provider/session/nomination and can then enforce same-UOW references. Private context/admission/receipt/replay references are same-primary owner checks/deferred FKs, no cross-DB atomicity claim. S3 alone emits common physical relationships and source snapshots; these five private tables are not OP principal tables or new tenant privileges.

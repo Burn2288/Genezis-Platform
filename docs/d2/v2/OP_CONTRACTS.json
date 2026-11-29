@@ -528,5 +528,53 @@
   ],
   "canonical_source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
   "canonical_total_public_operations": 143,
-  "current_status": "TEN_EXACT_OP_DESCRIPTORS_CANONICALLY_IMPORTED; COLD_GENESIS_SOURCE_SYNC_REMAINS"
+  "current_status": "TEN_EXACT_OP_DESCRIPTORS_CANONICALLY_IMPORTED; COLD_GENESIS_SOURCE_SYNC_REMAINS",
+  "op_case_readers": [
+    {
+      "id": "CR-14.assurance.jit.read.v1",
+      "owner": "MOD-02",
+      "capability": "operator.jit.status.read",
+      "assurance": "CURRENT_OP_SESSION_OWN_CASE_NO_ACTIVE_JIT",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.assurance.jit.read.v1",
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "manifest": 2,
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "cookie_auth": "DENIED",
+        "capture": "DISABLED"
+      },
+      "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+      "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+      "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "handler_reference": "MOD02.op.case.jit.status.read.v1",
+      "selector_resolver": "MOD02.op.case.read.scope.resolve.v1",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "CR-10.op.case.diagnostics.read.v1",
+      "owner": "MOD-06",
+      "capability": "operator.case.diagnostics.read",
+      "assurance": "CURRENT_OP_SESSION_EXACT_APPROVED_TENANT_CASE_JIT",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-10.op.case.diagnostics.read.v1",
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "manifest": 2,
+        "max_request_bytes": 8192,
+        "max_response_bytes": 8192,
+        "cookie_auth": "DENIED",
+        "capture": "DISABLED"
+      },
+      "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+      "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+      "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "handler_reference": "MOD06.op.case.diagnostics.read.v1",
+      "selector_resolver": "MOD02.op.case.read.scope.resolve.v1",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED"
+    }
+  ]
 }

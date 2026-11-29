@@ -1,5 +1,5 @@
 {
-  "status": "PARTIAL_EXACT_COMMON_INTERFACE_SOURCE_NOT_FINAL_COMPLETION",
+  "status": "REQUIRED_PRIVATE_SOURCE_RECEIVED_673a987_COMMON_INTEGRATION_IN_PROGRESS",
   "semantic_source_sha": "3d98f0279461010759d1ccc9b2d27fbe74bf9883",
   "catalog_count": 146,
   "required_source_sha": "INPUT_REQUIRED_S4_SCHEMA_SHA",
@@ -52,5 +52,6 @@
     "current_full_schema_R1": "NOT_RUN_AFTER_PRIVATE_INTERFACE_CHANGE; required private source absent",
     "independent_models": "91 synthetic finite cases checked; not proof of provider/source availability"
   },
-  "next_operation": "Chief relays actual common source SHA to S4; S4 publishes exact private schemas/source. S3 incorporates it, completes actual reader/bootstrap fixtures and runs affected checks, then peer readback. No full old D2 restart."
+  "next_operation": "S4 reads actual published common source; S3 completes full current fixtures/capability/affected checks then provides final actual readback inputs. Previous source requests are historical.",
+  "received_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191"
 }

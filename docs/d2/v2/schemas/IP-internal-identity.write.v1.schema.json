@@ -572,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CREATE_RESERVED: exact private Admission.identity_id reserved CSPRNG once; create ACTIVE/v1/identity_epoch1. EXISTING_EXACT_BINDING: preserve loaded ACTIVE InternalIdentity and current epoch, no new identity or reset."
             },
             "version": {
               "type": "object",
@@ -792,7 +792,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: New reserved identity1; exact reuse loaded current epoch unchanged, no implicit merge/recovery/reset."
             }
           },
           "required": [
@@ -804,6 +804,12 @@
             "identity_epoch"
           ],
           "additionalProperties": false
+        },
+        "bootstrap_source": {
+          "$ref": "bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource"
+        },
+        "bootstrap_receipt": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
         }
       },
       "required": [
@@ -816,7 +822,41 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_source",
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_source"
+              ]
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",
