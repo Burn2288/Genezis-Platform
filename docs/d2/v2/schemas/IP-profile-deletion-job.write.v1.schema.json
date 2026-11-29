@@ -183,6 +183,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -209,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -224,6 +226,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -450,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated profile owner local subject"
+              "description": "Trusted owner computes: authenticated profile owner local subject"
             },
             "watermark_id": {
               "type": "object",
@@ -610,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: profile deletion privacy watermark created in same transaction"
+              "description": "Trusted owner computes: profile deletion privacy watermark created in same transaction"
             },
             "source_applied": {
               "type": "object",
@@ -654,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: source purge acknowledged watermark version"
+              "description": "Trusted owner computes: source purge acknowledged watermark version"
             },
             "projections_applied": {
               "type": "object",
@@ -698,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: minimum required projection purge acknowledgment version"
+              "description": "Trusted owner computes: minimum required projection purge acknowledgment version"
             },
             "jobs_applied": {
               "type": "object",
@@ -742,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: queued projection cancellation acknowledged watermark version"
+              "description": "Trusted owner computes: queued projection cancellation acknowledged watermark version"
             },
             "cache_applied": {
               "type": "object",
@@ -786,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: cache purge acknowledged watermark version"
+              "description": "Trusted owner computes: cache purge acknowledged watermark version"
             },
             "deadline": {
               "type": "object",
@@ -830,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server admission UTC plus proposed cleanup deadline 86400 seconds"
+              "description": "Trusted owner computes: server admission UTC plus proposed cleanup deadline 86400 seconds"
             },
             "id": {
               "type": "object",
@@ -874,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -918,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -962,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -1006,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "profile_id": {
               "type": "object",
@@ -1050,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked Profile.id owned by authenticated Identity and accepted delete command"
+              "description": "Trusted owner computes: locked Profile.id owned by authenticated Identity and accepted delete command"
             },
             "state": {
               "type": "object",
@@ -1094,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-091: internal.profile_deletion.enqueue.v1 ABSENT -> PENDING; ST-092: internal.profile_deletion.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-093: internal.profile_deletion.complete.v1 RUNNING -> COMPLETED"
+              "description": "Trusted owner computes: ST-091: internal.profile_deletion.enqueue.v1 ABSENT -> PENDING; ST-092: internal.profile_deletion.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-093: internal.profile_deletion.complete.v1 RUNNING -> COMPLETED"
             }
           },
           "required": [
@@ -1143,69 +1147,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "subject_id": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/subject_id"
-            },
-            "watermark_id": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/watermark_id"
-            },
-            "source_applied": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/source_applied"
-            },
-            "projections_applied": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/projections_applied"
-            },
-            "jobs_applied": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/jobs_applied"
-            },
-            "cache_applied": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/cache_applied"
-            },
-            "deadline": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/deadline"
-            },
-            "id": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/updated_at"
-            },
-            "profile_id": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/profile_id"
-            },
-            "state": {
-              "$ref": "profile_deletion_job.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "subject_id",
-            "watermark_id",
-            "source_applied",
-            "projections_applied",
-            "jobs_applied",
-            "cache_applied",
-            "deadline",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "profile_id",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "profile_deletion_job.entity.schema.json"
-            }
-          ]
+          "$ref": "profile_deletion_job.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -185,6 +185,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -211,6 +212,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -226,6 +228,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -452,6 +455,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -568,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: serverCSPRNG opaqueid once"
+              "description": "Trusted owner computes: serverCSPRNG opaqueid once"
             },
             "version": {
               "type": "object",
@@ -612,7 +616,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1create otherwiseexpectedversionCAS+1"
+              "description": "Trusted owner computes: 1create otherwiseexpectedversionCAS+1"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +660,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: serverimmutablecreateUTC"
+              "description": "Trusted owner computes: serverimmutablecreateUTC"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +704,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: servercommitUTC"
+              "description": "Trusted owner computes: servercommitUTC"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +748,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.tenant_id"
+              "description": "Trusted owner computes: custody_intake.tenant_id"
             },
             "intake_id": {
               "type": "object",
@@ -788,7 +792,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified custody_intake.id"
+              "description": "Trusted owner computes: verified custody_intake.id"
             },
             "credential_id": {
               "type": "object",
@@ -832,7 +836,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified resealed credential.id"
+              "description": "Trusted owner computes: verified resealed credential.id"
             },
             "actor_id": {
               "type": "object",
@@ -876,7 +880,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.actor_id"
+              "description": "Trusted owner computes: custody_intake.actor_id"
             },
             "audience": {
               "type": "object",
@@ -920,7 +924,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.audience"
+              "description": "Trusted owner computes: custody_intake.audience"
             },
             "resource_id": {
               "type": "object",
@@ -964,7 +968,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.resource_id"
+              "description": "Trusted owner computes: custody_intake.resource_id"
             },
             "binding_id": {
               "type": "object",
@@ -1008,7 +1012,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.binding_id"
+              "description": "Trusted owner computes: custody_intake.binding_id"
             },
             "bot_id": {
               "type": "object",
@@ -1052,7 +1056,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted getMe verifiedbot.id"
+              "description": "Trusted owner computes: trusted getMe verifiedbot.id"
             },
             "purpose": {
               "type": "object",
@@ -1096,7 +1100,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.purpose"
+              "description": "Trusted owner computes: custody_intake.purpose"
             },
             "intent_id": {
               "type": "object",
@@ -1140,7 +1144,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: custody_intake.intent_id"
+              "description": "Trusted owner computes: custody_intake.intent_id"
             },
             "expected_binding_version": {
               "type": "object",
@@ -1184,7 +1188,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rechecked binding.version"
+              "description": "Trusted owner computes: rechecked binding.version"
             },
             "expected_credential_epoch": {
               "type": "object",
@@ -1228,7 +1232,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rechecked binding.credential_epoch"
+              "description": "Trusted owner computes: rechecked binding.credential_epoch"
             },
             "issuer_revision": {
               "type": "object",
@@ -1272,7 +1276,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: configured custodyissuer revision"
+              "description": "Trusted owner computes: configured custodyissuer revision"
             },
             "expires_at": {
               "type": "object",
@@ -1316,7 +1320,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(finalnow+300seconds,intake.expires_at)"
+              "description": "Trusted owner computes: min(finalnow+300seconds,intake.expires_at)"
             },
             "consumed_at": {
               "type": "object",
@@ -1360,7 +1364,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: stage/rotate consume commitUTC elseNULL"
+              "description": "Trusted owner computes: stage/rotate consume commitUTC elseNULL"
             },
             "revoked_at": {
               "type": "object",
@@ -1404,7 +1408,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: revoke commitUTC elseNULL"
+              "description": "Trusted owner computes: revoke commitUTC elseNULL"
             },
             "state": {
               "type": "object",
@@ -1448,7 +1452,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ISSUED CONSUMED EXPIRED REVOKED exact lifecycle"
+              "description": "Trusted owner computes: ISSUED CONSUMED EXPIRED REVOKED exact lifecycle"
             }
           },
           "required": [
@@ -1505,101 +1509,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/tenant_id"
-            },
-            "intake_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/intake_id"
-            },
-            "credential_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/credential_id"
-            },
-            "actor_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/actor_id"
-            },
-            "audience": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/audience"
-            },
-            "resource_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/resource_id"
-            },
-            "binding_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/binding_id"
-            },
-            "bot_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/bot_id"
-            },
-            "purpose": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/purpose"
-            },
-            "intent_id": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/intent_id"
-            },
-            "expected_binding_version": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/expected_binding_version"
-            },
-            "expected_credential_epoch": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/expected_credential_epoch"
-            },
-            "issuer_revision": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/issuer_revision"
-            },
-            "expires_at": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/expires_at"
-            },
-            "consumed_at": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/consumed_at"
-            },
-            "revoked_at": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/revoked_at"
-            },
-            "state": {
-              "$ref": "custody_receipt.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "intake_id",
-            "credential_id",
-            "actor_id",
-            "audience",
-            "resource_id",
-            "binding_id",
-            "bot_id",
-            "purpose",
-            "intent_id",
-            "expected_binding_version",
-            "expected_credential_epoch",
-            "issuer_revision",
-            "expires_at",
-            "consumed_at",
-            "revoked_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "custody_receipt.entity.schema.json"
-            }
-          ]
+          "$ref": "custody_receipt.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

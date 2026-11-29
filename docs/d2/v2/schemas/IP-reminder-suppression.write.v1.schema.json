@@ -186,6 +186,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -212,6 +213,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -227,6 +229,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -453,6 +456,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -569,7 +573,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -613,7 +617,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -657,7 +661,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -701,7 +705,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -745,7 +749,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified reminder membership tenant"
+              "description": "Trusted owner computes: verified reminder membership tenant"
             },
             "community_id": {
               "type": "object",
@@ -789,7 +793,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified reminder membership community"
+              "description": "Trusted owner computes: verified reminder membership community"
             },
             "subject_id": {
               "type": "object",
@@ -833,7 +837,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified episode subject"
+              "description": "Trusted owner computes: verified episode subject"
             },
             "last_accepted_at": {
               "type": "object",
@@ -877,7 +881,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server Operation admission commitUTC orNULL beforefirst"
+              "description": "Trusted owner computes: server Operation admission commitUTC orNULL beforefirst"
             },
             "next_eligible_at": {
               "type": "object",
@@ -921,7 +925,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: lastaccepted+86400seconds;firstdue on create"
+              "description": "Trusted owner computes: lastaccepted+86400seconds;firstdue on create"
             },
             "operation_id": {
               "type": "object",
@@ -965,7 +969,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: atomically admitted reminder Operation.id orNULL beforefirst"
+              "description": "Trusted owner computes: atomically admitted reminder Operation.id orNULL beforefirst"
             }
           },
           "required": [
@@ -1011,57 +1015,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/tenant_id"
-            },
-            "community_id": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/community_id"
-            },
-            "subject_id": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/subject_id"
-            },
-            "last_accepted_at": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/last_accepted_at"
-            },
-            "next_eligible_at": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/next_eligible_at"
-            },
-            "operation_id": {
-              "$ref": "reminder_suppression.entity.schema.json#/properties/operation_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "community_id",
-            "subject_id",
-            "last_accepted_at",
-            "next_eligible_at",
-            "operation_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "reminder_suppression.entity.schema.json"
-            }
-          ]
+          "$ref": "reminder_suppression.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -184,6 +184,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -210,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -225,6 +227,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -451,6 +454,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +571,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: registered projection handler key"
+              "description": "Trusted owner computes: registered projection handler key"
             },
             "source_id": {
               "type": "object",
@@ -611,7 +615,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: source event aggregate id"
+              "description": "Trusted owner computes: source event aggregate id"
             },
             "source_version": {
               "type": "object",
@@ -655,7 +659,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: source event committed aggregate version"
+              "description": "Trusted owner computes: source event committed aggregate version"
             },
             "data": {
               "type": "object",
@@ -699,7 +703,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: allowlisted projection fields after current privacy watermark filter"
+              "description": "Trusted owner computes: allowlisted projection fields after current privacy watermark filter"
             },
             "id": {
               "type": "object",
@@ -743,7 +747,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -787,7 +791,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -831,7 +835,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -875,7 +879,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -919,7 +923,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "privacy_epoch": {
               "type": "object",
@@ -963,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "state": {
               "type": "object",
@@ -1007,7 +1011,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-096: internal.projection.invalidate.v1 CURRENT -> STALE; ST-097: internal.projection.rebuild.v1 STALE -> CURRENT"
+              "description": "Trusted owner computes: ST-096: internal.projection.invalidate.v1 CURRENT -> STALE; ST-097: internal.projection.rebuild.v1 STALE -> CURRENT"
             }
           },
           "required": [
@@ -1054,61 +1058,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "projection_kind": {
-              "$ref": "read_projection.entity.schema.json#/properties/projection_kind"
-            },
-            "source_id": {
-              "$ref": "read_projection.entity.schema.json#/properties/source_id"
-            },
-            "source_version": {
-              "$ref": "read_projection.entity.schema.json#/properties/source_version"
-            },
-            "data": {
-              "$ref": "read_projection.entity.schema.json#/properties/data"
-            },
-            "id": {
-              "$ref": "read_projection.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "read_projection.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "read_projection.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "read_projection.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "read_projection.entity.schema.json#/properties/tenant_id"
-            },
-            "privacy_epoch": {
-              "$ref": "read_projection.entity.schema.json#/properties/privacy_epoch"
-            },
-            "state": {
-              "$ref": "read_projection.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "projection_kind",
-            "source_id",
-            "source_version",
-            "data",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "privacy_epoch",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "read_projection.entity.schema.json"
-            }
-          ]
+          "$ref": "read_projection.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -183,6 +183,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -209,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -224,6 +226,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -566,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Identity port issued identity or independently proved allowed existing identity"
+              "description": "Trusted owner computes: Identity port issued identity or independently proved allowed existing identity"
             },
             "provider": {
               "type": "object",
@@ -610,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant TELEGRAM for validated adapter"
+              "description": "Trusted owner computes: Constant TELEGRAM only after normal actual verified BYOB initData or S4 nonce-bound RS256/profile.id bootstrap receipt verification; generic service/OIDC subject is not Telegram proof."
             },
             "audience": {
               "type": "object",
@@ -654,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server selected active BotBinding.provider_bot_id"
+              "description": "Trusted owner computes: Normal verified ACTIVE application BotBinding.provider_bot_id; bootstrap exact independently provisioned identity client/audience from current signed S4 policy/receipt and nomination, no tenant application BotBinding assumed."
             },
             "provider_subject": {
               "type": "object",
@@ -698,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: cryptographically verified initData.user.id converted losslessly"
+              "description": "Trusted owner computes: Normal lossless verified initData.user.id; bootstrap lossless positive signed profile.id from current S4 VerifiedTelegramBootstrapReceipt, not OIDC sub/client UID/username/getMe bot ID."
             },
             "verified_at": {
               "type": "object",
@@ -742,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server verification completion UTC"
+              "description": "Trusted owner computes: server verification completion UTC"
             },
             "id": {
               "type": "object",
@@ -786,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -830,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -874,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -918,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "state": {
               "type": "object",
@@ -962,7 +965,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
+              "description": "Trusted owner computes: ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
             }
           },
           "required": [
@@ -978,6 +981,9 @@
             "state"
           ],
           "additionalProperties": false
+        },
+        "bootstrap_receipt": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
         }
       },
       "required": [
@@ -990,7 +996,40 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_receipt"
+              ]
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",

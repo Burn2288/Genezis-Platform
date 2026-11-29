@@ -15,11 +15,11 @@
     },
     {
       "path": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
-      "sha256": "90d520f5a080a3771f6bf1578159f792cc0dd5cbf28e4e9ff7e2835c84e13e4b"
+      "sha256": "6e15c45e2c3b97479c58f882d14f48f27709f0ae60c28b6455001aee1acaf721"
     },
     {
       "path": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
-      "sha256": "b025da773c84abdaaa9b355a821dbba7602e8f117a82ea34df9bcb1edfa697dc"
+      "sha256": "1ec7c7fda8d734ddef3d72a160dab79b99724d46d99f2170cc744496ec414714"
     },
     {
       "path": "evidence/streams/stream-3/R1_LIFECYCLE_VECTORS.json",
@@ -27,7 +27,7 @@
     },
     {
       "path": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
-      "sha256": "154badcef525b5fb7da459b26ae57c5b8204fb88a607a24d1953af596c797443"
+      "sha256": "c065a884ee6bdba9729651e24bb7390c74af2e5e38cfe20212dfcd63395e22dd"
     },
     {
       "path": "evidence/streams/stream-3/R1_RETRY_VECTORS.json",
@@ -40,8 +40,8 @@
   ],
   "counts": {
     "corpora": 9,
-    "cases": 1573,
-    "matched": 1573,
+    "cases": 1597,
+    "matched": 1597,
     "mismatches": 0,
     "gaps": 0
   },
@@ -1211,7 +1211,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "b3ceb53851daed75638018e66862e7c29fd49b31022629216422006b1bf89e72",
+      "value_sha256": "ab87995438e5b83f39351e1c9ef9062ce38a9e22dd30d73ff54af45420a2edaf",
       "errors": []
     },
     {
@@ -1339,10 +1339,6 @@
       "matched": true,
       "value_sha256": "20c82438cb0bb98bc27fc10ce3be4aed9a85558b1dd2d159520023143f602b80",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -1516,10 +1512,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -1598,10 +1590,6 @@
       "matched": true,
       "value_sha256": "d5e9f280ceadeb120ad3a8406d2ff061d7e9baa11c099b3fcf0b80ee2f3f254a",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -1686,10 +1674,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -1768,10 +1752,6 @@
       "matched": true,
       "value_sha256": "24436925b80d349c8fa8c3a78e5381f55af22fbd51baa65874a2e0d14ee17038",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -1856,10 +1836,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -1938,10 +1914,6 @@
       "matched": true,
       "value_sha256": "baf36b9ae3b63b8123cc4d974049490626440dbc5687b6055ab96063ed5dadf1",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -2026,10 +1998,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -2111,10 +2079,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -2153,7 +2117,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "c375a00ad5a71260bbbfd57e5ef2de4418defa789a93321b594c0710104efac8",
+      "value_sha256": "4bf3e685a49687c925b9ce1ef2c0a45ca8661bc2ec958f3a4f0d86a1f14303c0",
       "errors": []
     },
     {
@@ -2169,6 +2133,18 @@
         {
           "pointer": "/source_records/observed_invite",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'membership_id' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'entry_generation' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'campaign_revision' is a required property"
         }
       ]
     },
@@ -2180,7 +2156,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "e11c47022a7c1027ea591c541b84652489a3b92e79ff0a75af9ebb91d08fb766",
+      "value_sha256": "e71245ed3000689807ebb7c3f586896ffa16b567df58f319a1cd4331e8a7a6db",
       "errors": []
     },
     {
@@ -2199,7 +2175,15 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'membership_id' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'entry_generation' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'campaign_revision' is a required property"
         }
       ]
     },
@@ -2281,10 +2265,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -2323,7 +2303,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "f7e19e1572a5e32be1b02751582f84ca893c47444dfb282c249c632f7e2ec1fa",
+      "value_sha256": "349a21729600617e9e16593bb0bbd74907b95ab5da9bc2d150c5933d96062aa8",
       "errors": []
     },
     {
@@ -2339,6 +2319,10 @@
         {
           "pointer": "/source_records/author_id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records/visibility/source_value",
+          "message": "'x' is not one of ['PUBLIC', 'STAFF_ONLY']"
         }
       ]
     },
@@ -2350,7 +2334,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "cc4bbda6917cf245ab88debe6c5cd65937e4e5f1d652231e3a5762a7aea44760",
+      "value_sha256": "0d8fecbfc9492a8a8f44ae67381d072357285bca636fd3a173652fa8b0d14407",
       "errors": []
     },
     {
@@ -2364,8 +2348,8 @@
       "value_sha256": "003241f5e95c12e65f561add0bc02122fd432f685de4742fdb40f761bf68ec4e",
       "errors": [
         {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "pointer": "/write_set/visibility",
+          "message": "'x' is not one of ['PUBLIC', 'STAFF_ONLY']"
         },
         {
           "pointer": "/write_set",
@@ -2451,10 +2435,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -2533,10 +2513,6 @@
       "matched": true,
       "value_sha256": "16136e00d04b1961fdcec3ba65bc934bd537ad532ec24e9a3bad85a4552a136f",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -2621,10 +2597,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -2703,10 +2675,6 @@
       "matched": true,
       "value_sha256": "14c9da4e43bbe72331c18eb79035fb2f1d970375b0548fa450ab6676e62d5f69",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -2791,10 +2759,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -2873,10 +2837,6 @@
       "matched": true,
       "value_sha256": "7e865e1b5d0b779db7da54098fe356f620159f0da1b18d6b4bd26daf7c869289",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -2961,10 +2921,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -3043,10 +2999,6 @@
       "matched": true,
       "value_sha256": "9536936ae26e1437ffcc1fc5e12451a6fd815f16d47b181b0d081cd4818599d3",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -3131,10 +3083,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -3173,7 +3121,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "fd74ea91b7cb82c76e3e03268232afa56c20c05acf69f0383417a167fda57b99",
+      "value_sha256": "7bdfd254688a3d33dce982ece8e0e2b4dfb985f0c4c214fa861a8a9336fda2b4",
       "errors": []
     },
     {
@@ -3189,6 +3137,14 @@
         {
           "pointer": "/source_records/subject_id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'artifact_sha256' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'failure_code' is a required property"
         }
       ]
     },
@@ -3200,7 +3156,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "a9d650cce7f9b14c9478e13bc0a601acd8d0ddfea794e560b2dc229133c55aba",
+      "value_sha256": "eeed9cc8cdcc29e757d287160c86dfa62989429b74eff50d8f6519687294e71f",
       "errors": []
     },
     {
@@ -3219,7 +3175,11 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'artifact_sha256' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'failure_code' is a required property"
         }
       ]
     },
@@ -3298,10 +3258,6 @@
       "matched": true,
       "value_sha256": "07ddd8dbe85187a998c2db20002dc9eac8afc8c036bec4fa1de50ea1cfa05cdd",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -3386,10 +3342,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -3468,10 +3420,6 @@
       "matched": true,
       "value_sha256": "1d72a6260cff61bbced0259e41bbbe554024852a0985f35207f7cb645d6052aa",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -3556,10 +3504,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -3638,10 +3582,6 @@
       "matched": true,
       "value_sha256": "700bae7aab081abc5d9f840b746ad827b0c1ceda9fb696c505d784a3dadb9eec",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -3726,10 +3666,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -3808,10 +3744,6 @@
       "matched": true,
       "value_sha256": "8d0185b9e286015357eb256647278be7d5ff6b19c4c9798b5216301d2588692e",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -3896,10 +3828,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -3978,10 +3906,6 @@
       "matched": true,
       "value_sha256": "a97cf1f1621f8d6695339f4a56bf2883f9690237ec213f80386bccf8e8b01e58",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -4066,10 +3990,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -4148,10 +4068,6 @@
       "matched": true,
       "value_sha256": "b00607d4427582c286e158e7b60a0ffb6bf2424a3dbd9235b08036b608dfca4d",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -4236,10 +4152,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -4318,10 +4230,6 @@
       "matched": true,
       "value_sha256": "71df0e80933de894bb3829fd3e51e8fd39ad2a8ec3fbe5f73aca1917eda2528a",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -4406,10 +4314,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -4488,10 +4392,6 @@
       "matched": true,
       "value_sha256": "463aafae489d43203629a866d922361483c14f307d666e588c3498805f27d120",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -4576,10 +4476,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -4658,10 +4554,6 @@
       "matched": true,
       "value_sha256": "a811e1c166e2fef7ea86e47900e9667b0172e441b9c5a6734c73b901b4e9c75c",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -4746,10 +4638,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -4828,10 +4716,6 @@
       "matched": true,
       "value_sha256": "1f19e447b546b880d87d99d32237a24c69b6d1e5654fe2902c073f3b4dca1395",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -4916,10 +4800,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -4998,10 +4878,6 @@
       "matched": true,
       "value_sha256": "f05e3363562bb00a76083634be24aec97b8b40d7651f0d15406d29ba3cdec710",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -5086,10 +4962,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -5171,10 +5043,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -5213,7 +5081,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "18d4e464743b836da7c1598fa832930e8d0e05d31d2053361e34dd66ee960e5b",
+      "value_sha256": "d2a6a8af8b44d53c1074b474072bcd1b46634cda09d4b102fbbb61831c157c2a",
       "errors": []
     },
     {
@@ -5229,6 +5097,10 @@
         {
           "pointer": "/source_records/id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records/state/source_value",
+          "message": "'RECORDED' was expected"
         }
       ]
     },
@@ -5240,7 +5112,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "17e9dcf58043304e12490f2b38b0243a716414cc10f158a4b7050320e168845d",
+      "value_sha256": "0eaf4f1a9ddda1055dfec4b2476558bfb527175aa9f7f0395777ffaa938c51f4",
       "errors": []
     },
     {
@@ -5254,8 +5126,8 @@
       "value_sha256": "2ae95d2e5cf694ddcc418e7b837ffff4434bfb7daabea25810daa2199621372c",
       "errors": [
         {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "pointer": "/write_set/state",
+          "message": "'RECORDED' was expected"
         },
         {
           "pointer": "/write_set",
@@ -5341,10 +5213,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -5423,10 +5291,6 @@
       "matched": true,
       "value_sha256": "c1d9874a05751f572481f71f31e43154758083fcfc9acf4f597b08f999aa39b6",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -5511,10 +5375,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -5593,10 +5453,6 @@
       "matched": true,
       "value_sha256": "2b8f51c3250928aa3a88e1ae8b97b838052ef01d7ce8658bf1c164028e168fd1",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -5681,10 +5537,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -5766,10 +5618,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -5808,7 +5656,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "5474207c1783223dd435673f0cb66d26378db620afc01e50477e41cafd25e20d",
+      "value_sha256": "45af66abda81a51e9363f2ff6a2932436a576a36f7bbd05ca90a364d10cf1dba",
       "errors": []
     },
     {
@@ -5824,6 +5672,58 @@
         {
           "pointer": "/source_records/id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'last_activity_at' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'hard_expires_at' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'inactivity_seconds' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'authority_class' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'access_token_hash' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'refresh_token_hash' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'credential_hash_key_version' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'refresh_generation' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'identity_epoch' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'binding_epoch' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'privacy_epoch' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'audience_source_kind' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'audience_binding_id' is a required property"
         }
       ]
     },
@@ -5835,7 +5735,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "8c01a53507ea852ae39422245145c66d86738258ffefba632fcbac50e3cd2775",
+      "value_sha256": "82dda897096659327ee63b376a15b19f5def86563b3afdf8a01231f9855e73b9",
       "errors": []
     },
     {
@@ -5854,7 +5754,55 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'last_activity_at' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'hard_expires_at' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'inactivity_seconds' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'authority_class' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'access_token_hash' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'refresh_token_hash' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'credential_hash_key_version' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'refresh_generation' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'identity_epoch' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'binding_epoch' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'privacy_epoch' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'audience_source_kind' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'audience_binding_id' is a required property"
         }
       ]
     },
@@ -5933,10 +5881,6 @@
       "matched": true,
       "value_sha256": "f9306ba8076af2822b78f553b39cf66f65678e1bbfc48ace7ca7eb0a9c6023e0",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -6021,10 +5965,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -6103,10 +6043,6 @@
       "matched": true,
       "value_sha256": "83b03e6efaa3bd5dd5823ee39043fe2d93c73f32e688cc799f067f7709055dcb",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -6191,10 +6127,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -6233,7 +6165,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "ebf64f34c5bc81073a0d97cf7592f05c980769c27d3d8f18990746dad2ada507",
+      "value_sha256": "23ef0b5587985c571af14ac86a9abc8b8dfd28c937bf22962de2e7177eef67e6",
       "errors": []
     },
     {
@@ -6249,6 +6181,14 @@
         {
           "pointer": "/source_records/id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'entry_generation' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'reused_from_submission_id' is a required property"
         }
       ]
     },
@@ -6260,7 +6200,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "2931f12394f8f940a50e01fbaecb4a2d0b625cf71a3bcac8b3dccd56fd6f3eae",
+      "value_sha256": "eb0359824b3ddb103f9ad5a33df472e0f8e21abb083bc4f65d9c3dbcd6f21135",
       "errors": []
     },
     {
@@ -6279,7 +6219,11 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'entry_generation' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'reused_from_submission_id' is a required property"
         }
       ]
     },
@@ -6358,10 +6302,6 @@
       "matched": true,
       "value_sha256": "908fd4c613d15d3a61721c0edb1f91b0e90fe01d6b08a05ab51b73fd3c85b7cb",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -6446,10 +6386,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -6531,10 +6467,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -6613,10 +6545,6 @@
       "matched": true,
       "value_sha256": "855da430fb2dd2d7f9c4f2e724996098115a8153f61b806d4b6036c8f37dd6ee",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -6862,10 +6790,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -6904,7 +6828,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "d4a3455cfe278130d82a1963444c6badd5b4cd242b2b42c5b8f68a854e50bc86",
+      "value_sha256": "669ecd2654b2ecb5b8c3aaeea4731c0330378467624da16524aa2f777c123c0f",
       "errors": []
     },
     {
@@ -6920,6 +6844,14 @@
         {
           "pointer": "/source_records/id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'reviewed_by_identity_id' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'reviewed_at' is a required property"
         }
       ]
     },
@@ -6931,7 +6863,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "2687bbed467f4d0ee9dc20ad7884a880cbb7ec79dec2abd3c965ba570c06bedf",
+      "value_sha256": "1c4ef67b0a1cf5cc51a0e8c4615d5478a271967ccce462ccabea1a4d7e80b261",
       "errors": []
     },
     {
@@ -6950,7 +6882,11 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'reviewed_by_identity_id' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'reviewed_at' is a required property"
         }
       ]
     },
@@ -7029,10 +6965,6 @@
       "matched": true,
       "value_sha256": "eb68bf78810a550915c4278ce9c750786ee08dc2a87c61737114d6356d4dc5e9",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -7117,10 +7049,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -7199,10 +7127,6 @@
       "matched": true,
       "value_sha256": "19d30601dc94d1dac0197d7de2f40ac25567cd67f62a07cb90e926e6c8f629fe",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -7287,10 +7211,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -7369,10 +7289,6 @@
       "matched": true,
       "value_sha256": "bcd0f2d27cadf9671f3d13fcccd4579ea4f2091888424b613b90a95cfc11c8cf",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -7457,10 +7373,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -7539,10 +7451,6 @@
       "matched": true,
       "value_sha256": "17c75f2f4fab1df428a44199023d985f906fa57ec0750b62d2e6ebcf714ca130",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -7627,10 +7535,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -7709,10 +7613,6 @@
       "matched": true,
       "value_sha256": "6af251a3b645205a2370655fb2d0ea1afb524bbcc6e447a64e570b3771a7b31d",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -7797,10 +7697,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -7879,10 +7775,6 @@
       "matched": true,
       "value_sha256": "e84c77cf23ac57b93468040c522721ceb04cf7e432bf0bb57df0e330f9f8fd98",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -7967,10 +7859,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -8049,10 +7937,6 @@
       "matched": true,
       "value_sha256": "3d65aabae9b4b808cdea4ca0a53d36f2c1d0bcdde5c65a0ad4d35c025b120bfc",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -8137,10 +8021,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -8219,10 +8099,6 @@
       "matched": true,
       "value_sha256": "6c1ca9301b95f352b974292724a4ae53954427bf5ac65b1a81fd3050c916287d",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -8307,10 +8183,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -8389,10 +8261,6 @@
       "matched": true,
       "value_sha256": "8256c10ea81b4b38c8ceffe6b1e1dadb2f62f2dd03a69a1a11cf06751f27cd36",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -8477,10 +8345,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -8519,7 +8383,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "b71117d7c165e70d38400d9aee4071f086da089741dffe14d8805629c9053af3",
+      "value_sha256": "9f82d7db77bb73c72d634be0385e8c7ed44ebe317a35ccbe81ec6bd7185513d6",
       "errors": []
     },
     {
@@ -8535,6 +8399,10 @@
         {
           "pointer": "/source_records/id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'telegram_is_bot' is a required property"
         }
       ]
     },
@@ -8546,7 +8414,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "c84fa84b603ef3f6f6016ce1376e6b1b1c604b26922fb205aeeab3077b41c027",
+      "value_sha256": "72f99ed4bc69b86ada00b21872de27bc5532d6ef94029bf856319529702634d3",
       "errors": []
     },
     {
@@ -8565,7 +8433,7 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'telegram_is_bot' is a required property"
         }
       ]
     },
@@ -8644,10 +8512,6 @@
       "matched": true,
       "value_sha256": "dae1126d0a406458a9653d27d44032fcc9ee4dba9c9c2470b7c315789d8b9d09",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -8732,10 +8596,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -8814,10 +8674,6 @@
       "matched": true,
       "value_sha256": "8020c08611531d7e8a4168cba2af44325e7011eb8683c4b00143a26c2d29f06b",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -8902,10 +8758,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -8984,10 +8836,6 @@
       "matched": true,
       "value_sha256": "ba3d0d9ae1d46e4868c8f19d101bde4c54e12bd126f6f21c3fc12e7d737aad72",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -9072,10 +8920,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -9154,10 +8998,6 @@
       "matched": true,
       "value_sha256": "0f7f7eeb1bd3cbce7c53400f1594973379624de0ceb1d3c851e0773b3484f273",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -9242,10 +9082,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -9324,10 +9160,6 @@
       "matched": true,
       "value_sha256": "8e6e2ed4f7ddb689cc2d2cc86e470868697f918951244761e35ca57f9495a8c1",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -9412,10 +9244,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -9494,10 +9322,6 @@
       "matched": true,
       "value_sha256": "fa8155c6b40d9257970b86e72627a0782f87ac7935d036c617178619f938f966",
       "errors": [
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
-        },
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
@@ -9582,10 +9406,6 @@
         {
           "pointer": "/write_set",
           "message": "'id' is a required property"
-        },
-        {
-          "pointer": "/write_set",
-          "message": "'id' is a required property"
         }
       ]
     },
@@ -9639,7 +9459,7 @@
       "errors": [
         {
           "pointer": "/trusted_context/command_id",
-          "message": "None is not one of ['CR-01.binding.activate.v1', 'CR-01.binding.disconnect.v1', 'CR-01.binding.list.v1', 'CR-01.binding.read.v1', 'CR-01.binding.rotate.v1', 'CR-01.binding.stage.v1', 'CR-01.binding.transfer.v1', 'CR-01.custody.intake.v1', 'CR-01.custody.status.v1', 'CR-01.initial_spaces.publish.v1', 'CR-01.initial_spaces.read.v1', 'CR-01.project.create.v1', 'CR-01.project.list.v1', 'CR-01.project.read.v1', 'CR-01.resource.control.verify.v1', 'CR-01.resource.read.v1', 'CR-01.resource.register.v1', 'CR-01.resource.update.v1', 'CR-01.settings.read.v1', 'CR-01.settings.update.v1', 'CR-02.bootstrap.session.establish.v1', 'CR-02.preferences.read.v1', 'CR-02.preferences.update.v1', 'CR-02.session.establish.v1', 'CR-02.session.read.v1', 'CR-02.session.refresh.v1', 'CR-02.session.revoke.v1', 'CR-03.entitlements.read.v1', 'CR-03.home.read.v1', 'CR-03.interests.read.v1', 'CR-03.interests.update.v1', 'CR-03.spaces.list.v1', 'CR-04.form.draft.save.v1', 'CR-04.form.preview.v1', 'CR-04.form.publish.v1', 'CR-04.form.read.v1', 'CR-04.form.versions.list.v1', 'CR-04.onboarding.draft.save.v1', 'CR-04.onboarding.resume.v1', 'CR-04.onboarding.start.v1', 'CR-05.analytics.read.v1', 'CR-05.source.read.v1', 'CR-05.source.submit.v1', 'CR-06.access.cancel.v1', 'CR-06.access.list.v1', 'CR-06.access.request.v1', 'CR-06.migration.cancel.v1', 'CR-06.migration.finish.v1', 'CR-06.migration.pause.v1', 'CR-06.migration.plan.v1', 'CR-06.migration.read.v1', 'CR-06.migration.resume.v1', 'CR-06.migration.start.v1', 'CR-07.request.decide.v1', 'CR-07.request.override.v1', 'CR-08.grant.expire.v1', 'CR-08.grant.grant.v1', 'CR-08.grant.list.v1', 'CR-08.grant.read.v1', 'CR-08.grant.revoke.v1', 'CR-08.restriction.apply.v1', 'CR-08.restriction.lift.v1', 'CR-09.rule.disable.v1', 'CR-09.rule.draft.save.v1', 'CR-09.rule.list.v1', 'CR-09.rule.preview.v1', 'CR-09.rule.publish.v1', 'CR-09.rule.rollback.v1', 'CR-10.diagnostics.read.v1', 'CR-10.operation.cancel.v1', 'CR-10.operation.list.v1', 'CR-10.operation.read.v1', 'CR-10.operation.reconcile.v1', 'CR-11.appeal.review.v1', 'CR-11.ticket.assign.v1', 'CR-11.ticket.close.v1', 'CR-11.ticket.create.v1', 'CR-11.ticket.escalate.v1', 'CR-11.ticket.get_availability.v1', 'CR-11.ticket.link_diagnostic.v1', 'CR-11.ticket.list.v1', 'CR-11.ticket.list_assignees.v1', 'CR-11.ticket.list_messages.v1', 'CR-11.ticket.read.v1', 'CR-11.ticket.reopen.v1', 'CR-11.ticket.reply.v1', 'CR-11.ticket.resolve.v1', 'CR-11.ticket.start_review.v1', 'CR-12.capability.accept.v1', 'CR-12.capability.invite.v1', 'CR-12.capability.revoke.v1', 'CR-12.owner.transfer.accept.v1', 'CR-12.owner.transfer.v1', 'CR-12.team.list.v1', 'CR-13.correction.read.v1', 'CR-13.export.read.v1', 'CR-13.export.request.v1', 'CR-13.submission.correct.v1', 'CR-13.submission.delete.v1', 'CR-14.assurance.approval.revoke.v1', 'CR-14.assurance.approve.v1', 'CR-14.assurance.browser.complete.v1', 'CR-14.assurance.browser.start.v1', 'CR-14.assurance.establish.v1', 'CR-14.assurance.evaluate.v1', 'CR-14.assurance.factor.enroll.v1', 'CR-14.assurance.factor.enrollment.begin.v1', 'CR-14.assurance.factor.revoke.v1', 'CR-14.assurance.jit.close.v1', 'CR-14.assurance.jit.decide.v1', 'CR-14.assurance.jit.request.v1', 'CR-14.assurance.jit.revoke.v1', 'CR-14.assurance.read.v1', 'CR-14.assurance.recovery.authorization.read.v1', 'CR-14.assurance.recovery.decide.v1', 'CR-14.assurance.recovery.start.v1', 'CR-14.assurance.revoke.v1', 'CR-14.bootstrap.admit.v1', 'CR-15.profile.create.v1', 'CR-15.profile.delete.v1', 'CR-15.profile.deletion.read.v1', 'CR-15.profile.lookup.v1', 'CR-15.profile.publish.v1', 'CR-15.profile.read.v1', 'CR-15.profile.unpublish.v1', 'CR-15.profile.update.v1', 'CR-16.handle.availability.v1', 'CR-16.handle.claim.v1', 'CR-16.handle.reissue.review.v1', 'CR-16.handle.release.v1', 'CR-17.registry.dispatch.v1', 'CR-17.registry.register.v1', 'CR-18.rule.evaluate.v1']"
+          "message": "None is not one of ['CR-01.binding.activate.v1', 'CR-01.binding.disconnect.v1', 'CR-01.binding.list.v1', 'CR-01.binding.read.v1', 'CR-01.binding.rotate.v1', 'CR-01.binding.stage.v1', 'CR-01.binding.transfer.v1', 'CR-01.custody.intake.v1', 'CR-01.custody.status.v1', 'CR-01.initial_spaces.publish.v1', 'CR-01.initial_spaces.read.v1', 'CR-01.project.create.v1', 'CR-01.project.list.v1', 'CR-01.project.read.v1', 'CR-01.resource.control.verify.v1', 'CR-01.resource.read.v1', 'CR-01.resource.register.v1', 'CR-01.resource.update.v1', 'CR-01.settings.read.v1', 'CR-01.settings.update.v1', 'CR-02.bootstrap.session.establish.v1', 'CR-02.preferences.read.v1', 'CR-02.preferences.update.v1', 'CR-02.session.establish.v1', 'CR-02.session.read.v1', 'CR-02.session.refresh.v1', 'CR-02.session.revoke.v1', 'CR-03.entitlements.read.v1', 'CR-03.home.read.v1', 'CR-03.interests.read.v1', 'CR-03.interests.update.v1', 'CR-03.spaces.list.v1', 'CR-04.form.draft.save.v1', 'CR-04.form.preview.v1', 'CR-04.form.publish.v1', 'CR-04.form.read.v1', 'CR-04.form.versions.list.v1', 'CR-04.onboarding.draft.save.v1', 'CR-04.onboarding.resume.v1', 'CR-04.onboarding.start.v1', 'CR-05.analytics.read.v1', 'CR-05.source.read.v1', 'CR-05.source.submit.v1', 'CR-06.access.cancel.v1', 'CR-06.access.list.v1', 'CR-06.access.request.v1', 'CR-06.migration.cancel.v1', 'CR-06.migration.finish.v1', 'CR-06.migration.pause.v1', 'CR-06.migration.plan.v1', 'CR-06.migration.read.v1', 'CR-06.migration.resume.v1', 'CR-06.migration.start.v1', 'CR-07.request.decide.v1', 'CR-07.request.override.v1', 'CR-08.grant.expire.v1', 'CR-08.grant.grant.v1', 'CR-08.grant.list.v1', 'CR-08.grant.read.v1', 'CR-08.grant.revoke.v1', 'CR-08.restriction.apply.v1', 'CR-08.restriction.lift.v1', 'CR-09.rule.disable.v1', 'CR-09.rule.draft.save.v1', 'CR-09.rule.list.v1', 'CR-09.rule.preview.v1', 'CR-09.rule.publish.v1', 'CR-09.rule.rollback.v1', 'CR-10.diagnostics.read.v1', 'CR-10.operation.cancel.v1', 'CR-10.operation.list.v1', 'CR-10.operation.read.v1', 'CR-10.operation.reconcile.v1', 'CR-11.appeal.review.v1', 'CR-11.ticket.assign.v1', 'CR-11.ticket.close.v1', 'CR-11.ticket.create.v1', 'CR-11.ticket.escalate.v1', 'CR-11.ticket.get_availability.v1', 'CR-11.ticket.link_diagnostic.v1', 'CR-11.ticket.list.v1', 'CR-11.ticket.list_assignees.v1', 'CR-11.ticket.list_messages.v1', 'CR-11.ticket.read.v1', 'CR-11.ticket.reopen.v1', 'CR-11.ticket.reply.v1', 'CR-11.ticket.resolve.v1', 'CR-11.ticket.start_review.v1', 'CR-12.capability.accept.v1', 'CR-12.capability.invite.v1', 'CR-12.capability.revoke.v1', 'CR-12.owner.transfer.accept.v1', 'CR-12.owner.transfer.v1', 'CR-12.team.list.v1', 'CR-13.correction.read.v1', 'CR-13.export.download.issue.v1', 'CR-13.export.read.v1', 'CR-13.export.request.v1', 'CR-13.submission.correct.v1', 'CR-13.submission.delete.v1', 'CR-14.assurance.approval.revoke.v1', 'CR-14.assurance.approve.v1', 'CR-14.assurance.browser.complete.v1', 'CR-14.assurance.browser.start.v1', 'CR-14.assurance.establish.v1', 'CR-14.assurance.evaluate.v1', 'CR-14.assurance.factor.enroll.v1', 'CR-14.assurance.factor.enrollment.begin.v1', 'CR-14.assurance.factor.revoke.v1', 'CR-14.assurance.jit.close.v1', 'CR-14.assurance.jit.decide.v1', 'CR-14.assurance.jit.request.v1', 'CR-14.assurance.jit.revoke.v1', 'CR-14.assurance.read.v1', 'CR-14.assurance.recovery.authorization.read.v1', 'CR-14.assurance.recovery.decide.v1', 'CR-14.assurance.recovery.start.v1', 'CR-14.assurance.revoke.v1', 'CR-14.bootstrap.admit.v1', 'CR-15.profile.create.v1', 'CR-15.profile.delete.v1', 'CR-15.profile.deletion.read.v1', 'CR-15.profile.lookup.v1', 'CR-15.profile.publish.v1', 'CR-15.profile.read.v1', 'CR-15.profile.unpublish.v1', 'CR-15.profile.update.v1', 'CR-16.handle.availability.v1', 'CR-16.handle.claim.v1', 'CR-16.handle.reissue.review.v1', 'CR-16.handle.release.v1', 'CR-17.registry.dispatch.v1', 'CR-17.registry.register.v1', 'CR-18.rule.evaluate.v1']"
         },
         {
           "pointer": "/trusted_context/contract_version",
@@ -9744,7 +9564,7 @@
       "errors": [
         {
           "pointer": "/trusted_context/command_id",
-          "message": "None is not one of ['CR-01.binding.activate.v1', 'CR-01.binding.disconnect.v1', 'CR-01.binding.list.v1', 'CR-01.binding.read.v1', 'CR-01.binding.rotate.v1', 'CR-01.binding.stage.v1', 'CR-01.binding.transfer.v1', 'CR-01.custody.intake.v1', 'CR-01.custody.status.v1', 'CR-01.initial_spaces.publish.v1', 'CR-01.initial_spaces.read.v1', 'CR-01.project.create.v1', 'CR-01.project.list.v1', 'CR-01.project.read.v1', 'CR-01.resource.control.verify.v1', 'CR-01.resource.read.v1', 'CR-01.resource.register.v1', 'CR-01.resource.update.v1', 'CR-01.settings.read.v1', 'CR-01.settings.update.v1', 'CR-02.bootstrap.session.establish.v1', 'CR-02.preferences.read.v1', 'CR-02.preferences.update.v1', 'CR-02.session.establish.v1', 'CR-02.session.read.v1', 'CR-02.session.refresh.v1', 'CR-02.session.revoke.v1', 'CR-03.entitlements.read.v1', 'CR-03.home.read.v1', 'CR-03.interests.read.v1', 'CR-03.interests.update.v1', 'CR-03.spaces.list.v1', 'CR-04.form.draft.save.v1', 'CR-04.form.preview.v1', 'CR-04.form.publish.v1', 'CR-04.form.read.v1', 'CR-04.form.versions.list.v1', 'CR-04.onboarding.draft.save.v1', 'CR-04.onboarding.resume.v1', 'CR-04.onboarding.start.v1', 'CR-05.analytics.read.v1', 'CR-05.source.read.v1', 'CR-05.source.submit.v1', 'CR-06.access.cancel.v1', 'CR-06.access.list.v1', 'CR-06.access.request.v1', 'CR-06.migration.cancel.v1', 'CR-06.migration.finish.v1', 'CR-06.migration.pause.v1', 'CR-06.migration.plan.v1', 'CR-06.migration.read.v1', 'CR-06.migration.resume.v1', 'CR-06.migration.start.v1', 'CR-07.request.decide.v1', 'CR-07.request.override.v1', 'CR-08.grant.expire.v1', 'CR-08.grant.grant.v1', 'CR-08.grant.list.v1', 'CR-08.grant.read.v1', 'CR-08.grant.revoke.v1', 'CR-08.restriction.apply.v1', 'CR-08.restriction.lift.v1', 'CR-09.rule.disable.v1', 'CR-09.rule.draft.save.v1', 'CR-09.rule.list.v1', 'CR-09.rule.preview.v1', 'CR-09.rule.publish.v1', 'CR-09.rule.rollback.v1', 'CR-10.diagnostics.read.v1', 'CR-10.operation.cancel.v1', 'CR-10.operation.list.v1', 'CR-10.operation.read.v1', 'CR-10.operation.reconcile.v1', 'CR-11.appeal.review.v1', 'CR-11.ticket.assign.v1', 'CR-11.ticket.close.v1', 'CR-11.ticket.create.v1', 'CR-11.ticket.escalate.v1', 'CR-11.ticket.get_availability.v1', 'CR-11.ticket.link_diagnostic.v1', 'CR-11.ticket.list.v1', 'CR-11.ticket.list_assignees.v1', 'CR-11.ticket.list_messages.v1', 'CR-11.ticket.read.v1', 'CR-11.ticket.reopen.v1', 'CR-11.ticket.reply.v1', 'CR-11.ticket.resolve.v1', 'CR-11.ticket.start_review.v1', 'CR-12.capability.accept.v1', 'CR-12.capability.invite.v1', 'CR-12.capability.revoke.v1', 'CR-12.owner.transfer.accept.v1', 'CR-12.owner.transfer.v1', 'CR-12.team.list.v1', 'CR-13.correction.read.v1', 'CR-13.export.read.v1', 'CR-13.export.request.v1', 'CR-13.submission.correct.v1', 'CR-13.submission.delete.v1', 'CR-14.assurance.approval.revoke.v1', 'CR-14.assurance.approve.v1', 'CR-14.assurance.browser.complete.v1', 'CR-14.assurance.browser.start.v1', 'CR-14.assurance.establish.v1', 'CR-14.assurance.evaluate.v1', 'CR-14.assurance.factor.enroll.v1', 'CR-14.assurance.factor.enrollment.begin.v1', 'CR-14.assurance.factor.revoke.v1', 'CR-14.assurance.jit.close.v1', 'CR-14.assurance.jit.decide.v1', 'CR-14.assurance.jit.request.v1', 'CR-14.assurance.jit.revoke.v1', 'CR-14.assurance.read.v1', 'CR-14.assurance.recovery.authorization.read.v1', 'CR-14.assurance.recovery.decide.v1', 'CR-14.assurance.recovery.start.v1', 'CR-14.assurance.revoke.v1', 'CR-14.bootstrap.admit.v1', 'CR-15.profile.create.v1', 'CR-15.profile.delete.v1', 'CR-15.profile.deletion.read.v1', 'CR-15.profile.lookup.v1', 'CR-15.profile.publish.v1', 'CR-15.profile.read.v1', 'CR-15.profile.unpublish.v1', 'CR-15.profile.update.v1', 'CR-16.handle.availability.v1', 'CR-16.handle.claim.v1', 'CR-16.handle.reissue.review.v1', 'CR-16.handle.release.v1', 'CR-17.registry.dispatch.v1', 'CR-17.registry.register.v1', 'CR-18.rule.evaluate.v1']"
+          "message": "None is not one of ['CR-01.binding.activate.v1', 'CR-01.binding.disconnect.v1', 'CR-01.binding.list.v1', 'CR-01.binding.read.v1', 'CR-01.binding.rotate.v1', 'CR-01.binding.stage.v1', 'CR-01.binding.transfer.v1', 'CR-01.custody.intake.v1', 'CR-01.custody.status.v1', 'CR-01.initial_spaces.publish.v1', 'CR-01.initial_spaces.read.v1', 'CR-01.project.create.v1', 'CR-01.project.list.v1', 'CR-01.project.read.v1', 'CR-01.resource.control.verify.v1', 'CR-01.resource.read.v1', 'CR-01.resource.register.v1', 'CR-01.resource.update.v1', 'CR-01.settings.read.v1', 'CR-01.settings.update.v1', 'CR-02.bootstrap.session.establish.v1', 'CR-02.preferences.read.v1', 'CR-02.preferences.update.v1', 'CR-02.session.establish.v1', 'CR-02.session.read.v1', 'CR-02.session.refresh.v1', 'CR-02.session.revoke.v1', 'CR-03.entitlements.read.v1', 'CR-03.home.read.v1', 'CR-03.interests.read.v1', 'CR-03.interests.update.v1', 'CR-03.spaces.list.v1', 'CR-04.form.draft.save.v1', 'CR-04.form.preview.v1', 'CR-04.form.publish.v1', 'CR-04.form.read.v1', 'CR-04.form.versions.list.v1', 'CR-04.onboarding.draft.save.v1', 'CR-04.onboarding.resume.v1', 'CR-04.onboarding.start.v1', 'CR-05.analytics.read.v1', 'CR-05.source.read.v1', 'CR-05.source.submit.v1', 'CR-06.access.cancel.v1', 'CR-06.access.list.v1', 'CR-06.access.request.v1', 'CR-06.migration.cancel.v1', 'CR-06.migration.finish.v1', 'CR-06.migration.pause.v1', 'CR-06.migration.plan.v1', 'CR-06.migration.read.v1', 'CR-06.migration.resume.v1', 'CR-06.migration.start.v1', 'CR-07.request.decide.v1', 'CR-07.request.override.v1', 'CR-08.grant.expire.v1', 'CR-08.grant.grant.v1', 'CR-08.grant.list.v1', 'CR-08.grant.read.v1', 'CR-08.grant.revoke.v1', 'CR-08.restriction.apply.v1', 'CR-08.restriction.lift.v1', 'CR-09.rule.disable.v1', 'CR-09.rule.draft.save.v1', 'CR-09.rule.list.v1', 'CR-09.rule.preview.v1', 'CR-09.rule.publish.v1', 'CR-09.rule.rollback.v1', 'CR-10.diagnostics.read.v1', 'CR-10.operation.cancel.v1', 'CR-10.operation.list.v1', 'CR-10.operation.read.v1', 'CR-10.operation.reconcile.v1', 'CR-11.appeal.review.v1', 'CR-11.ticket.assign.v1', 'CR-11.ticket.close.v1', 'CR-11.ticket.create.v1', 'CR-11.ticket.escalate.v1', 'CR-11.ticket.get_availability.v1', 'CR-11.ticket.link_diagnostic.v1', 'CR-11.ticket.list.v1', 'CR-11.ticket.list_assignees.v1', 'CR-11.ticket.list_messages.v1', 'CR-11.ticket.read.v1', 'CR-11.ticket.reopen.v1', 'CR-11.ticket.reply.v1', 'CR-11.ticket.resolve.v1', 'CR-11.ticket.start_review.v1', 'CR-12.capability.accept.v1', 'CR-12.capability.invite.v1', 'CR-12.capability.revoke.v1', 'CR-12.owner.transfer.accept.v1', 'CR-12.owner.transfer.v1', 'CR-12.team.list.v1', 'CR-13.correction.read.v1', 'CR-13.export.download.issue.v1', 'CR-13.export.read.v1', 'CR-13.export.request.v1', 'CR-13.submission.correct.v1', 'CR-13.submission.delete.v1', 'CR-14.assurance.approval.revoke.v1', 'CR-14.assurance.approve.v1', 'CR-14.assurance.browser.complete.v1', 'CR-14.assurance.browser.start.v1', 'CR-14.assurance.establish.v1', 'CR-14.assurance.evaluate.v1', 'CR-14.assurance.factor.enroll.v1', 'CR-14.assurance.factor.enrollment.begin.v1', 'CR-14.assurance.factor.revoke.v1', 'CR-14.assurance.jit.close.v1', 'CR-14.assurance.jit.decide.v1', 'CR-14.assurance.jit.request.v1', 'CR-14.assurance.jit.revoke.v1', 'CR-14.assurance.read.v1', 'CR-14.assurance.recovery.authorization.read.v1', 'CR-14.assurance.recovery.decide.v1', 'CR-14.assurance.recovery.start.v1', 'CR-14.assurance.revoke.v1', 'CR-14.bootstrap.admit.v1', 'CR-15.profile.create.v1', 'CR-15.profile.delete.v1', 'CR-15.profile.deletion.read.v1', 'CR-15.profile.lookup.v1', 'CR-15.profile.publish.v1', 'CR-15.profile.read.v1', 'CR-15.profile.unpublish.v1', 'CR-15.profile.update.v1', 'CR-16.handle.availability.v1', 'CR-16.handle.claim.v1', 'CR-16.handle.reissue.review.v1', 'CR-16.handle.release.v1', 'CR-17.registry.dispatch.v1', 'CR-17.registry.register.v1', 'CR-18.rule.evaluate.v1']"
         },
         {
           "pointer": "/trusted_context/contract_version",
@@ -9815,6 +9635,249 @@
         {
           "pointer": "/",
           "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/99/cases/request/positive",
+      "label": "IP-session-refresh-use.write.v1::request:positive",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "570fc1b9fad8039d3fd7304b1814a8a579a2ae6b164e78c8d7114ad870a582e2",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/99/cases/request/negative",
+      "label": "IP-session-refresh-use.write.v1::request:negative",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "251ad9c4d1bbd5b2f5381b4569b704fabe69fe32987c4cf215d397035081d4b8",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('undeclared_field' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/99/cases/result/positive",
+      "label": "IP-session-refresh-use.write.v1::result:positive",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "2d6da8c3eb13ec0df6e515c6baa47550bc8068f7424ef2cad5753aa8d9edde87",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/99/cases/result/negative",
+      "label": "IP-session-refresh-use.write.v1::result:negative",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "506f15cb5ca2585a9b366967770df8471d43ba7c95fcbb436cf412c8fc938cd9",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('undeclared_field' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/99/cases/error/positive",
+      "label": "IP-session-refresh-use.write.v1::error:positive",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "180d6852a8f278d7a56e04f25e1f0fab39b5d268309152d0a277c08934bf9f6c",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/99/cases/error/negative",
+      "label": "IP-session-refresh-use.write.v1::error:negative",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "36365758ca7793c9ba9b9859d89bcb2019864c56143a22e1ebf42e8995e225d0",
+      "errors": [
+        {
+          "pointer": "/code",
+          "message": "'INVALID_UNDECLARED_ERROR' is not one of ['INVALID_REQUEST', 'UNAUTHENTICATED', 'INVALID_CONTEXT', 'NOT_FOUND', 'FORBIDDEN', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'INVALID_STATE', 'EXPIRED', 'RATE_LIMITED', 'TEMPORARILY_UNAVAILABLE', 'STEP_UP_REQUIRED', 'STEP_UP_EXPIRED', 'APPROVAL_REQUIRED', 'JIT_REQUIRED', 'HANDLE_UNAVAILABLE', 'UNSUPPORTED_COMMAND_VERSION', 'UNKNOWN_COMMAND', 'REGISTRY_CONFLICT', 'RULE_INVALID', 'BUDGET_EXCEEDED', 'RULE_RECURSION_BLOCKED', 'RULE_DISABLED', 'ENTITLEMENT_LIMIT', 'SESSION_EXPIRED', 'SUBMISSION_EXPIRED', 'ASSIGNEE_NOT_ELIGIBLE', 'MFA_REJECTED', 'CHALLENGE_EXPIRED', 'PROOF_BOUND_TO_OTHER_OPERATION', 'SELF_APPROVAL_DENIED', 'APPROVAL_EXPIRED', 'FACTOR_REJECTED', 'LAST_FACTOR_REQUIRES_RECOVERY', 'RECOVERY_NOT_ELIGIBLE', 'JIT_CASE_CLOSED', 'AUDIT_UNAVAILABLE', 'NORMALIZATION_VERSION_UNSUPPORTED', 'PREVIEW_REQUIRED', 'PREVIEW_EXPIRED', 'PREVIEW_MISMATCH', 'GRACE_NOT_COMPLETE', 'ENFORCEMENT_NOT_AUTHORIZED']"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/100/cases/request/positive",
+      "label": "IP-export-download-receipt.write.v1::request:positive",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "3c2294ab61db3b64283848125bdfbc5a161d7be88aefbf4011d63cb05927ecc9",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/100/cases/request/negative",
+      "label": "IP-export-download-receipt.write.v1::request:negative",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "18b97659d5ea0d848e9614d41cdf923ab13227ce9d2a1765e02c5eb54411b6d2",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('undeclared_field' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/100/cases/result/positive",
+      "label": "IP-export-download-receipt.write.v1::result:positive",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "ef9b30118edd9b2018666754158dd99b9304500d04df8c63bf9a79b080e49e04",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/100/cases/result/negative",
+      "label": "IP-export-download-receipt.write.v1::result:negative",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "01e64baeaf38b79b50ba9ef986bddbf77c921e4b906b17085b128d6457d1a392",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('undeclared_field' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/100/cases/error/positive",
+      "label": "IP-export-download-receipt.write.v1::error:positive",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "180d6852a8f278d7a56e04f25e1f0fab39b5d268309152d0a277c08934bf9f6c",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/100/cases/error/negative",
+      "label": "IP-export-download-receipt.write.v1::error:negative",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "36365758ca7793c9ba9b9859d89bcb2019864c56143a22e1ebf42e8995e225d0",
+      "errors": [
+        {
+          "pointer": "/code",
+          "message": "'INVALID_UNDECLARED_ERROR' is not one of ['INVALID_REQUEST', 'UNAUTHENTICATED', 'INVALID_CONTEXT', 'NOT_FOUND', 'FORBIDDEN', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'INVALID_STATE', 'EXPIRED', 'RATE_LIMITED', 'TEMPORARILY_UNAVAILABLE', 'STEP_UP_REQUIRED', 'STEP_UP_EXPIRED', 'APPROVAL_REQUIRED', 'JIT_REQUIRED', 'HANDLE_UNAVAILABLE', 'UNSUPPORTED_COMMAND_VERSION', 'UNKNOWN_COMMAND', 'REGISTRY_CONFLICT', 'RULE_INVALID', 'BUDGET_EXCEEDED', 'RULE_RECURSION_BLOCKED', 'RULE_DISABLED', 'ENTITLEMENT_LIMIT', 'SESSION_EXPIRED', 'SUBMISSION_EXPIRED', 'ASSIGNEE_NOT_ELIGIBLE', 'MFA_REJECTED', 'CHALLENGE_EXPIRED', 'PROOF_BOUND_TO_OTHER_OPERATION', 'SELF_APPROVAL_DENIED', 'APPROVAL_EXPIRED', 'FACTOR_REJECTED', 'LAST_FACTOR_REQUIRES_RECOVERY', 'RECOVERY_NOT_ELIGIBLE', 'JIT_CASE_CLOSED', 'AUDIT_UNAVAILABLE', 'NORMALIZATION_VERSION_UNSUPPORTED', 'PREVIEW_REQUIRED', 'PREVIEW_EXPIRED', 'PREVIEW_MISMATCH', 'GRACE_NOT_COMPLETE', 'ENFORCEMENT_NOT_AUTHORIZED']"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/101/cases/request/positive",
+      "label": "IP-analytics-projection-head.write.v1::request:positive",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "0ea4567120ea7e366262c423c6975694708f2b60a92741de50a584ced6d5784f",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/101/cases/request/negative",
+      "label": "IP-analytics-projection-head.write.v1::request:negative",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "1913a3592306ecfcfa15bda8b0e0b8d546627cf070169476e357c585ba7746ba",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('undeclared_field' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/101/cases/result/positive",
+      "label": "IP-analytics-projection-head.write.v1::result:positive",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "0f494ef3704c47f6b612780c7d2e3152e754a017b6ba4be38a9781b8bacb721e",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/101/cases/result/negative",
+      "label": "IP-analytics-projection-head.write.v1::result:negative",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "8e36b4afe901f5c0b68efd6b88fa07526d57f9baf1838325ce78108a1e5ad268",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('undeclared_field' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/101/cases/error/positive",
+      "label": "IP-analytics-projection-head.write.v1::error:positive",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "180d6852a8f278d7a56e04f25e1f0fab39b5d268309152d0a277c08934bf9f6c",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/101/cases/error/negative",
+      "label": "IP-analytics-projection-head.write.v1::error:negative",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "36365758ca7793c9ba9b9859d89bcb2019864c56143a22e1ebf42e8995e225d0",
+      "errors": [
+        {
+          "pointer": "/code",
+          "message": "'INVALID_UNDECLARED_ERROR' is not one of ['INVALID_REQUEST', 'UNAUTHENTICATED', 'INVALID_CONTEXT', 'NOT_FOUND', 'FORBIDDEN', 'VERSION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'INVALID_STATE', 'EXPIRED', 'RATE_LIMITED', 'TEMPORARILY_UNAVAILABLE', 'STEP_UP_REQUIRED', 'STEP_UP_EXPIRED', 'APPROVAL_REQUIRED', 'JIT_REQUIRED', 'HANDLE_UNAVAILABLE', 'UNSUPPORTED_COMMAND_VERSION', 'UNKNOWN_COMMAND', 'REGISTRY_CONFLICT', 'RULE_INVALID', 'BUDGET_EXCEEDED', 'RULE_RECURSION_BLOCKED', 'RULE_DISABLED', 'ENTITLEMENT_LIMIT', 'SESSION_EXPIRED', 'SUBMISSION_EXPIRED', 'ASSIGNEE_NOT_ELIGIBLE', 'MFA_REJECTED', 'CHALLENGE_EXPIRED', 'PROOF_BOUND_TO_OTHER_OPERATION', 'SELF_APPROVAL_DENIED', 'APPROVAL_EXPIRED', 'FACTOR_REJECTED', 'LAST_FACTOR_REQUIRES_RECOVERY', 'RECOVERY_NOT_ELIGIBLE', 'JIT_CASE_CLOSED', 'AUDIT_UNAVAILABLE', 'NORMALIZATION_VERSION_UNSUPPORTED', 'PREVIEW_REQUIRED', 'PREVIEW_EXPIRED', 'PREVIEW_MISMATCH', 'GRACE_NOT_COMPLETE', 'ENFORCEMENT_NOT_AUTHORIZED']"
         }
       ]
     },
@@ -11209,8 +11272,8 @@
       "value_sha256": "9e3abb1ca4b5f9ae373881c1b1102168fb842d2b7d8f6ae98ae8df51901dd448",
       "errors": [
         {
-          "pointer": "/result/state",
-          "message": "'IN_PROGRESS' was expected"
+          "pointer": "/result",
+          "message": "{'submission_id': 'demo_submission_id', 'form_version': 1, 'version': 1, 'state': '__INVALID_STATE__', 'next_action': 'COMPLETE', 'initial_space_policy_id': 'fixture_initial_space_policy_id', 'initial_space_policy_revision': 1, 'last_activity_at': '2026-11-28T20:00:00Z', 'expires_at': '2026-11-28T20:00:00Z'} is not valid under any of the given schemas"
         }
       ]
     },
@@ -17122,8 +17185,8 @@
       "value_sha256": "153e6aadef17c398864fd83984b89030d7de2503b55466297c38eb6f709611f3",
       "errors": [
         {
-          "pointer": "/result/state",
-          "message": "'__INVALID_STATE__' is not one of ['QUEUED', 'RUNNING', 'CONFIRMED', 'FAILED', 'UNKNOWN', 'EXPIRED', 'CANCELLED', 'SUPERSEDED']"
+          "pointer": "/result",
+          "message": "{'operation_id': 'demo_operation_id', 'state': '__INVALID_STATE__', 'attempt_count': 1, 'last_checked_at': '2026-11-28T00:00:00Z', 'safe_reason': 'demo_safe_reason'} is not valid under any of the given schemas"
         }
       ]
     },
@@ -21529,6 +21592,87 @@
         {
           "pointer": "/",
           "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/143/examples/request/positive",
+      "label": "CR-13.export.download.issue.v1::request:positive",
+      "schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "77044884a4a6f8ab8a3de0a5c511b05ef1e468ae39f67fc5467fee38aa00f8dd",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/143/examples/request/negative",
+      "label": "CR-13.export.download.issue.v1::request:negative",
+      "schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "9ee601bbe91f045aed2cf206ae6bd2263645695f57dad82dc32478912b778fa4",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "'expected_version' is a required property"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/143/examples/result/positive",
+      "label": "CR-13.export.download.issue.v1::result:positive",
+      "schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "72ec351efc5a8fd4df5f8e0196daefd52e0ae4b56b52ccc712423a4d6ee9d1b8",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/143/examples/result/negative",
+      "label": "CR-13.export.download.issue.v1::result:negative",
+      "schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "0f392ede874499e2049ba50f3b643d8085f4c1974f7e30f9510ed771dc9ac020",
+      "errors": [
+        {
+          "pointer": "/result/version",
+          "message": "1 was expected"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/143/examples/error/positive",
+      "label": "CR-13.export.download.issue.v1::error:positive",
+      "schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "e3640771efcab3400255310df80afeab033e69dc7977499ee17c5444bb7e9f42",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/143/examples/error/negative",
+      "label": "CR-13.export.download.issue.v1::error:negative",
+      "schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "09afe89eba3447cbbacd9558a7f927f246421ab5078f828a259870c0f5ec92ed",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('artifact_path' was unexpected)"
         }
       ]
     },

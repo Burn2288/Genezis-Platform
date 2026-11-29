@@ -78,65 +78,126 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "submission_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "submission_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "form_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "const": "IN_PROGRESS"
+                },
+                "next_action": {
+                  "type": "string",
+                  "enum": [
+                    "COMPLETE",
+                    "REENTER",
+                    "SUPPORT",
+                    "UNAVAILABLE"
+                  ]
+                },
+                "initial_space_policy_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "initial_space_policy_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "last_activity_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "submission_id",
+                "form_version",
+                "version",
+                "state",
+                "next_action",
+                "initial_space_policy_id",
+                "initial_space_policy_revision",
+                "last_activity_at",
+                "expires_at"
+              ],
+              "additionalProperties": false
             },
-            "form_version": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "state": {
-              "const": "IN_PROGRESS"
-            },
-            "next_action": {
-              "type": "string",
-              "enum": [
-                "COMPLETE",
-                "REENTER",
-                "SUPPORT",
-                "UNAVAILABLE"
-              ]
-            },
-            "initial_space_policy_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "initial_space_policy_revision": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "last_activity_at": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            },
-            "expires_at": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
+            {
+              "type": "object",
+              "properties": {
+                "admission_mode": {
+                  "const": "REUSED_FORM"
+                },
+                "submission_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "const": 1
+                },
+                "form_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "const": "SUBMITTED"
+                },
+                "next_action": {
+                  "const": "NONE"
+                },
+                "entry_generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reused_from_submission_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "initial_space_policy_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "initial_space_policy_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "admission_mode",
+                "submission_id",
+                "version",
+                "form_version",
+                "state",
+                "next_action",
+                "entry_generation",
+                "reused_from_submission_id",
+                "initial_space_policy_id",
+                "initial_space_policy_revision"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "submission_id",
-            "form_version",
-            "version",
-            "state",
-            "next_action",
-            "initial_space_policy_id",
-            "initial_space_policy_revision",
-            "last_activity_at",
-            "expires_at"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

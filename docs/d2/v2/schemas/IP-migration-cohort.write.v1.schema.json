@@ -184,6 +184,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -210,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -225,6 +227,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -451,6 +454,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +571,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -611,7 +615,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +659,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +703,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +747,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: migration_plan.tenant_id"
+              "description": "Trusted owner computes: migration_plan.tenant_id"
             },
             "plan_id": {
               "type": "object",
@@ -787,7 +791,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: migration_plan.id"
+              "description": "Trusted owner computes: migration_plan.id"
             },
             "subject_id": {
               "type": "object",
@@ -831,7 +835,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: known local subject from verified observation snapshot"
+              "description": "Trusted owner computes: known local subject from verified observation snapshot"
             },
             "source_observation_id": {
               "type": "object",
@@ -875,7 +879,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: membership_observation.id if evidence exists"
+              "description": "Trusted owner computes: membership_observation.id if evidence exists"
             },
             "snapshot_ordinal": {
               "type": "object",
@@ -919,7 +923,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: stable frozen snapshot sort index"
+              "description": "Trusted owner computes: stable frozen snapshot sort index"
             },
             "state": {
               "type": "object",
@@ -963,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: PENDING until own member progress terminal"
+              "description": "Trusted owner computes: PENDING until own member progress terminal"
             },
             "entry_generation": {
               "type": "object",
@@ -1007,7 +1011,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: membership.entry_generation frozen in migration snapshot"
+              "description": "Trusted owner computes: membership.entry_generation frozen in migration snapshot"
             }
           },
           "required": [
@@ -1054,61 +1058,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/tenant_id"
-            },
-            "plan_id": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/plan_id"
-            },
-            "subject_id": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/subject_id"
-            },
-            "source_observation_id": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/source_observation_id"
-            },
-            "snapshot_ordinal": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/snapshot_ordinal"
-            },
-            "state": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/state"
-            },
-            "entry_generation": {
-              "$ref": "migration_cohort.entity.schema.json#/properties/entry_generation"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "plan_id",
-            "subject_id",
-            "source_observation_id",
-            "snapshot_ordinal",
-            "state",
-            "entry_generation"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "migration_cohort.entity.schema.json"
-            }
-          ]
+          "$ref": "migration_cohort.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -184,6 +184,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -210,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -225,6 +227,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -451,6 +454,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +571,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: exact bot audience and update.update_id"
+              "description": "Trusted owner computes: exact bot audience and update.update_id"
             },
             "payload": {
               "type": "object",
@@ -611,7 +615,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated supported update DTO with prohibited secret fields removed"
+              "description": "Trusted owner computes: validated supported update DTO with prohibited secret fields removed"
             },
             "id": {
               "type": "object",
@@ -655,7 +659,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -699,7 +703,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -743,7 +747,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -787,7 +791,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -831,7 +835,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "binding_id": {
               "type": "object",
@@ -875,7 +879,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: current BotBinding.id selected by authenticated webhook/poll ingress bot identity;never update payload selector"
+              "description": "Trusted owner computes: current BotBinding.id selected by authenticated webhook/poll ingress bot identity;never update payload selector"
             },
             "binding_epoch": {
               "type": "object",
@@ -919,7 +923,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "state": {
               "type": "object",
@@ -963,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-080: internal.inbox.receive.v1 ABSENT -> RECEIVED; ST-081: internal.inbox.apply.v1 RECEIVED -> APPLIED; ST-082: internal.inbox.quarantine.v1 RECEIVED -> QUARANTINED"
+              "description": "Trusted owner computes: ST-080: internal.inbox.receive.v1 ABSENT -> RECEIVED; ST-081: internal.inbox.apply.v1 RECEIVED -> APPLIED; ST-082: internal.inbox.quarantine.v1 RECEIVED -> QUARANTINED"
             }
           },
           "required": [
@@ -1009,57 +1013,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "provider_event_id": {
-              "$ref": "inbox.entity.schema.json#/properties/provider_event_id"
-            },
-            "payload": {
-              "$ref": "inbox.entity.schema.json#/properties/payload"
-            },
-            "id": {
-              "$ref": "inbox.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "inbox.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "inbox.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "inbox.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "inbox.entity.schema.json#/properties/tenant_id"
-            },
-            "binding_id": {
-              "$ref": "inbox.entity.schema.json#/properties/binding_id"
-            },
-            "binding_epoch": {
-              "$ref": "inbox.entity.schema.json#/properties/binding_epoch"
-            },
-            "state": {
-              "$ref": "inbox.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "provider_event_id",
-            "payload",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "binding_id",
-            "binding_epoch",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "inbox.entity.schema.json"
-            }
-          ]
+          "$ref": "inbox.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

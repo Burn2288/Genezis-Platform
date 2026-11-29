@@ -10,7 +10,7 @@
       "wip_sha256": "2f9c92e9273d5b5eb2ceed148fc29ea478d0fb42c39d788890a02f6c4233b584",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
@@ -19,7 +19,7 @@
       "wip_sha256": "984f0456661bf6e38c438d8986327f9721c103f3fcee95f06b19363b5cb781f4",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/COMMAND_CATALOG.json",
@@ -28,7 +28,7 @@
       "wip_sha256": "5436bd1c6a5bc8bb370106c5b2ff2513c9f282ce7eafac74e8a3f63ef2f53f02",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/DATA_DICTIONARY.csv",
@@ -37,7 +37,7 @@
       "wip_sha256": "24f4fbe8a8740b81d90ccb7bd383787fa49fab6737ed1942f4af34cc140cbac5",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
@@ -46,7 +46,7 @@
       "wip_sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -55,7 +55,7 @@
       "wip_sha256": "8c2c558a6614f6b879b9d46662ce89045b2731daa834909e97d0dcbf61860161",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
@@ -64,7 +64,7 @@
       "wip_sha256": "9339b909236840ead15d3cf4bb27ea5ec906f872e17f18d01d49fdf5fe4c0eba",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
@@ -73,7 +73,7 @@
       "wip_sha256": "8de974cf5fe0bb5151368c3d3e3b1b7632e895ccca982dcec031ae405b2c982e",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
@@ -82,7 +82,7 @@
       "wip_sha256": "a631a1aa370a924d75749f56ffee0dfa1282c6720be747d167c4fb25b1e9586b",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
@@ -91,7 +91,7 @@
       "wip_sha256": "148e06466c5ad28c4aea5eeca7d773d006811d643f88354d2d66be37aba8c503",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
@@ -100,7 +100,7 @@
       "wip_sha256": "8bfb1b3a36510ffc81b913aedb59e65438a856670770099ea97aa4d78b4f0d8b",
       "disposition": "reject",
       "reason": "Stale 294 transition /101 entity report predates later drafts; retain WIP blob as historical source, do not promote as current evidence.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "REJECTED_AS_CURRENT; historical e077 source retained; newer c191 working observation explicitly bounded"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_full_state_records.py",
@@ -109,7 +109,7 @@
       "wip_sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc",
       "disposition": "fix",
       "reason": "Retain useful record specializers; complete missing download.issue fixture and rerun only with current fixtures and schemas.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
@@ -118,7 +118,7 @@
       "wip_sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28",
       "disposition": "fix",
       "reason": "Candidate literal bootstrap producer is not security authority; exact S4 CE25(a) receipt/source/writer/transaction preview required before final integration.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "COMMON_PREVIEW_FIXED_FROM_S4_3d98f02_PENDING_EXACT_PRIVATE_SOURCE_AND_READBACK"
     },
     {
       "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
@@ -127,7 +127,7 @@
       "wip_sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
@@ -136,7 +136,7 @@
       "wip_sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4",
       "disposition": "integrate",
       "reason": "Preserve explicit locale readback / explicit event vocabulary additions; retain historical payloads and validate current branch joins.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
@@ -145,7 +145,7 @@
       "wip_sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
@@ -154,7 +154,7 @@
       "wip_sha256": "28eed69c939ef93e05d3a3b799617effe6168e628d28e0afcf8fe93986d504e2",
       "disposition": "fix",
       "reason": "Candidate literal bootstrap producer is not security authority; exact S4 CE25(a) receipt/source/writer/transaction preview required before final integration.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "COMMON_PREVIEW_FIXED_FROM_S4_3d98f02_PENDING_EXACT_PRIVATE_SOURCE_AND_READBACK"
     },
     {
       "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
@@ -163,7 +163,7 @@
       "wip_sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8",
       "disposition": "fix",
       "reason": "Session/refresh source retained; restore barrier must exactly match S4 cold source and canonical genesis before final integration.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "COMMON_PREVIEW_FIXED_FROM_S4_3d98f02_PENDING_EXACT_PRIVATE_SOURCE_AND_READBACK"
     },
     {
       "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
@@ -172,7 +172,7 @@
       "wip_sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10",
       "disposition": "integrate",
       "reason": "Preserve explicit locale readback / explicit event vocabulary additions; retain historical payloads and validate current branch joins.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/IP-analytics-projection-head.write.v1.schema.json",
@@ -181,7 +181,7 @@
       "wip_sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/analytics-cursor.schema.json",
@@ -190,7 +190,7 @@
       "wip_sha256": "63f853d3790e964d0d2a659d17e01dcc7fab88002e5e444b83a8ff35fdf4e99a",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/analytics_projection_head.entity.schema.json",
@@ -199,7 +199,7 @@
       "wip_sha256": "c2b12982c8acb88134604e9d20a705fe20efe84f96b0e4952d25d08661914550",
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INTEGRATED_OR_FIXED_PRODUCT_PREVIEW; exact application hashes in ENDPOINT_APPLICATION, later changes in Git; final source readback pending"
     },
     {
       "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
@@ -207,8 +207,8 @@
       "base_sha256": null,
       "wip_sha256": "a7e3a63b2567f2a75a3be726db733cf539c772e0485ddbc490ff8f49c3508c19",
       "disposition": "fix",
-      "reason": "Candidate literal bootstrap producer is not security authority; exact S4 CE25(a) receipt/source/writer/transaction preview required before final integration.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "reason": "Reject legacy Widget HMAC-as-nonce source. S4 preview3d98f02 selects RS256 nonce-bound Login library signed profile.id; preserve WIP as history and consume complete S4 private definition.",
+      "integration_status": "INPUT_REQUIRED_S4_PRIVATE_SOURCE_NOT_APPLIED"
     },
     {
       "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
@@ -217,7 +217,8 @@
       "wip_sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
       "disposition": "fix",
       "reason": "Session/refresh source retained; restore barrier must exactly match S4 cold source and canonical genesis before final integration.",
-      "integration_status": "REVIEWED_PLAN_NOT_YET_APPLIED"
+      "integration_status": "INPUT_REQUIRED_S4_PRIVATE_SOURCE_NOT_APPLIED"
     }
-  ]
+  ],
+  "semantic_interface_source_sha": "3d98f0279461010759d1ccc9b2d27fbe74bf9883"
 }

@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "campaign-mapping-source.schema.json",
+  "$defs": {
+    "CampaignMappingBundle": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "community_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "routes": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "route_fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "route_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "campaign_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "route_fingerprint",
+              "route_id",
+              "campaign_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "tenant_id",
+        "community_id",
+        "effective_at",
+        "routes"
+      ],
+      "additionalProperties": false
+    },
+    "PublishRequest": {
+      "type": "object",
+      "properties": {
+        "configuration_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mapping_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mapping": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tenant_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "community_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "routes": {
+              "type": "array",
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "route_fingerprint": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "route_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "campaign_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "route_fingerprint",
+                  "route_id",
+                  "campaign_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "revision",
+            "tenant_id",
+            "community_id",
+            "effective_at",
+            "routes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "configuration_version",
+        "configuration_sha256",
+        "mapping_sha256",
+        "mapping"
+      ],
+      "additionalProperties": false
+    },
+    "PublishResult": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "UNCHANGED"
+          ]
+        }
+      },
+      "required": [
+        "revision",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "CampaignMappingRevision": {
+      "type": "object",
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "community_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mapping": {
+          "$ref": "#/$defs/CampaignMappingBundle"
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "deployment_id",
+        "tenant_id",
+        "community_id",
+        "revision",
+        "digest",
+        "mapping",
+        "config_version",
+        "created_at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Immutable signed-config-bound operational mapping, key(tenant_id,community_id,revision), content digest retained for90d plus every linked touch/restore reference. No user route/client campaign claim supplies authority; raw invite tokens not stored."
+}

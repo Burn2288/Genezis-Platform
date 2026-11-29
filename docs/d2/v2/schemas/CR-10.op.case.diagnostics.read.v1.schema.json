@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "CR-10.op.case.diagnostics.read.v1.schema.json",
+  "$defs": {
+    "request": {
+      "$ref": "op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest"
+    },
+    "result": {
+      "$ref": "op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult"
+    },
+    "error": {
+      "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadError"
+    }
+  }
+}

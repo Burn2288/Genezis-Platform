@@ -189,6 +189,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -215,6 +216,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -230,6 +232,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -456,6 +459,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -572,7 +576,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -616,7 +620,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -660,7 +664,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -704,7 +708,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -748,7 +752,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -792,7 +796,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity."
+              "description": "Trusted owner computes: On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity."
             },
             "audience": {
               "type": "object",
@@ -836,7 +840,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience."
+              "description": "Trusted owner computes: On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience."
             },
             "session_epoch": {
               "type": "object",
@@ -880,7 +884,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "expires_at": {
               "type": "object",
@@ -924,7 +928,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps."
+              "description": "Trusted owner computes: Access credential expiry=min(issue DB UTC+900 seconds,hard_expires_at,last_activity_at+inactivity_seconds). Refresh requires current original lineage/identity/binding/privacy and idle/hard gates before issuing a new access expiry; never now+hard lifetime."
             },
             "state": {
               "type": "object",
@@ -968,7 +972,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             },
             "scope_kind": {
               "type": "object",
@@ -1012,7 +1016,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
+              "description": "Trusted owner computes: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
             },
             "global_owner_id": {
               "type": "object",
@@ -1056,7 +1060,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+              "description": "Trusted owner computes: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
             },
             "purpose": {
               "type": "object",
@@ -1100,7 +1104,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
+              "description": "Trusted owner computes: BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
             },
             "bootstrap_nomination_id": {
               "type": "object",
@@ -1144,7 +1148,579 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified persisted bootstrap_nomination.id orNULL"
+              "description": "Trusted owner computes: verified persisted bootstrap_nomination.id orNULL"
+            },
+            "last_activity_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/last_activity_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "hard_expires_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/hard_expires_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "inactivity_seconds": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/inactivity_seconds"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Current server authority class: PRIVILEGED/BOOTSTRAP900 seconds, MEMBER86400; never client clock/profile label."
+            },
+            "authority_class": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/authority_class"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Current admitted scoped management capabilities and session purpose, server policy only; every request repeats actual authority, stale saved class never widens expiry."
+            },
+            "access_token_hash": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/access_token_hash"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "refresh_token_hash": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/refresh_token_hash"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "credential_hash_key_version": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/credential_hash_key_version"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "refresh_generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/refresh_generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: 1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "identity_epoch": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/identity_epoch"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "binding_epoch": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/binding_epoch"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "privacy_epoch": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/privacy_epoch"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "audience_source_kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/audience_source_kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
+            },
+            "audience_binding_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "session.entity.schema.json#/properties/audience_binding_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
             }
           },
           "required": [
@@ -1161,9 +1737,25 @@
             "scope_kind",
             "global_owner_id",
             "purpose",
-            "bootstrap_nomination_id"
+            "bootstrap_nomination_id",
+            "last_activity_at",
+            "hard_expires_at",
+            "inactivity_seconds",
+            "authority_class",
+            "access_token_hash",
+            "refresh_token_hash",
+            "credential_hash_key_version",
+            "refresh_generation",
+            "identity_epoch",
+            "binding_epoch",
+            "privacy_epoch",
+            "audience_source_kind",
+            "audience_binding_id"
           ],
           "additionalProperties": false
+        },
+        "bootstrap_receipt": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
         }
       },
       "required": [
@@ -1176,7 +1768,40 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_receipt"
+              ]
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",
@@ -1194,73 +1819,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "session.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "session.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "session.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "session.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "session.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "session.entity.schema.json#/properties/subject_id"
-            },
-            "audience": {
-              "$ref": "session.entity.schema.json#/properties/audience"
-            },
-            "session_epoch": {
-              "$ref": "session.entity.schema.json#/properties/session_epoch"
-            },
-            "expires_at": {
-              "$ref": "session.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "session.entity.schema.json#/properties/state"
-            },
-            "scope_kind": {
-              "$ref": "session.entity.schema.json#/properties/scope_kind"
-            },
-            "global_owner_id": {
-              "$ref": "session.entity.schema.json#/properties/global_owner_id"
-            },
-            "purpose": {
-              "$ref": "session.entity.schema.json#/properties/purpose"
-            },
-            "bootstrap_nomination_id": {
-              "$ref": "session.entity.schema.json#/properties/bootstrap_nomination_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "audience",
-            "session_epoch",
-            "expires_at",
-            "state",
-            "scope_kind",
-            "global_owner_id",
-            "purpose",
-            "bootstrap_nomination_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "session.entity.schema.json"
-            }
-          ]
+          "$ref": "session.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

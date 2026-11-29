@@ -45,6 +45,14 @@
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "page": {
+              "$ref": "common.schema.json#/$defs/Page"
             }
           },
           "required": [
@@ -91,6 +99,130 @@
               "type": "boolean"
             },
             "coverage_start": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "population": {
+              "const": "FIRST_ADMISSION_ATTEMPT_COHORT"
+            },
+            "snapshot_watermark": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "source_groups": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "form_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "form_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "choice_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "choice_label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "campaign_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "campaign_revision": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "completed_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unknown_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "suppressed": {
+                    "type": "boolean"
+                  },
+                  "meaning_source": {
+                    "const": "FROZEN_FORM_VERSION_NO_INFERRED_MERGE"
+                  }
+                },
+                "required": [
+                  "form_id",
+                  "form_version",
+                  "choice_id",
+                  "choice_label",
+                  "campaign_id",
+                  "campaign_revision",
+                  "completed_count",
+                  "unknown_count",
+                  "suppressed",
+                  "meaning_source"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "coverage_complete": {
+              "type": "boolean"
+            },
+            "read_at": {
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"

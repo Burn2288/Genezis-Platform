@@ -189,6 +189,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -215,6 +216,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -230,6 +232,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -456,6 +459,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -572,7 +576,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -616,7 +620,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -660,7 +664,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -704,7 +708,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -748,7 +752,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "membership_id": {
               "type": "object",
@@ -792,7 +796,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Resolve current authenticated subject+tenant+community to locked CommunityMembership.id/entry_generation. Preserve that episode on draft/resume/submit/correction; no cross-subject membership selector."
+              "description": "Trusted owner computes: Resolve current authenticated subject+tenant+community to locked CommunityMembership.id/entry_generation. Preserve that episode on draft/resume/submit/correction; no cross-subject membership selector."
             },
             "form_version_id": {
               "type": "object",
@@ -836,7 +840,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: At start resolve Community current PUBLISHED FormVersion.id under same-tenant/community pointer lock; freeze that immutable published form reference for this submission. Resume/submit/correction use frozen form, never current replacement."
+              "description": "Trusted owner computes: At start resolve Community current PUBLISHED FormVersion.id under same-tenant/community pointer lock; freeze that immutable published form reference for this submission. Resume/submit/correction use frozen form, never current replacement."
             },
             "rules_version": {
               "type": "object",
@@ -880,7 +884,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: At start freeze Community.entry_policy_id→PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
+              "description": "Trusted owner computes: At start freeze Community.entry_policy_id→PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
             },
             "answers": {
               "type": "object",
@@ -924,7 +928,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Validated client data copied only through scoped owning operation; exact matches=NO_TYPED_INPUT_MATCH"
+              "description": "Trusted owner computes: INT-ONB-SOURCE-SUBMIT-v1: validate input.answer against frozen form_version_id choices and input.accepted_rules=true; persist closed StoredSubmissionAnswers {source: validated input.answer, rules_accepted:true}, submitted_at DB UTC and SUBMITTED in same admission TX. draft.save stores its typed draft only and never grants admission. No literal copying whole input, NO_TYPED_INPUT_MATCH is not a producer rule."
             },
             "submitted_at": {
               "type": "object",
@@ -968,7 +972,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL for new/draft submission; set commit_at only on first accepted submit DRAFT→SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
+              "description": "Trusted owner computes: NULL for new/draft submission; set commit_at only on first accepted submit DRAFT→SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
             },
             "state": {
               "type": "object",
@@ -1012,7 +1016,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-009,ST-010,ST-011,ST-012,ST-013,ST-014,ST-126, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-009,ST-010,ST-011,ST-012,ST-013,ST-014,ST-126, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             },
             "initial_space_policy_id": {
               "type": "object",
@@ -1056,7 +1060,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked community.initial_space_policy_id at attempt creation"
+              "description": "Trusted owner computes: locked community.initial_space_policy_id at attempt creation"
             },
             "initial_space_policy_revision": {
               "type": "object",
@@ -1100,7 +1104,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked community.initial_space_policy_revision at attempt creation"
+              "description": "Trusted owner computes: locked community.initial_space_policy_revision at attempt creation"
             },
             "last_written_at": {
               "type": "object",
@@ -1144,7 +1148,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC successful draft mutation commit"
+              "description": "Trusted owner computes: server UTC successful draft mutation commit"
             },
             "draft_expires_at": {
               "type": "object",
@@ -1188,7 +1192,95 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: last_written_at+604800seconds"
+              "description": "Trusted owner computes: last_written_at+604800seconds"
+            },
+            "entry_generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/entry_generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Freeze locked CommunityMembership.entry_generation for this admission at start/reentry; immutable thereafter, same member/community/subject. Unique(membership_id,entry_generation); different client keys cannot allocate a second admission."
+            },
+            "reused_from_submission_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/reused_from_submission_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL for explicit form admission. IF_RULES_CHANGED confirmed reentry with identical current rules/form: previous same-owner/Community SUBMITTED receipt ID, after current privacy/consent/history checks. New server receipt, never reuse prior episode key or claim a fresh user answer; immutable ancestry. EVERY_CONFIRMED_REENTRY or changed rules requires new IN_PROGRESS explicit form."
             }
           },
           "required": [
@@ -1206,7 +1298,9 @@
             "initial_space_policy_id",
             "initial_space_policy_revision",
             "last_written_at",
-            "draft_expires_at"
+            "draft_expires_at",
+            "entry_generation",
+            "reused_from_submission_id"
           ],
           "additionalProperties": false
         }
@@ -1239,77 +1333,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/tenant_id"
-            },
-            "membership_id": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/membership_id"
-            },
-            "form_version_id": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/form_version_id"
-            },
-            "rules_version": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/rules_version"
-            },
-            "answers": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/answers"
-            },
-            "submitted_at": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/submitted_at"
-            },
-            "state": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/state"
-            },
-            "initial_space_policy_id": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/initial_space_policy_id"
-            },
-            "initial_space_policy_revision": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/initial_space_policy_revision"
-            },
-            "last_written_at": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/last_written_at"
-            },
-            "draft_expires_at": {
-              "$ref": "onboarding_submission.entity.schema.json#/properties/draft_expires_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "membership_id",
-            "form_version_id",
-            "rules_version",
-            "answers",
-            "submitted_at",
-            "state",
-            "initial_space_policy_id",
-            "initial_space_policy_revision",
-            "last_written_at",
-            "draft_expires_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "onboarding_submission.entity.schema.json"
-            }
-          ]
+          "$ref": "onboarding_submission.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

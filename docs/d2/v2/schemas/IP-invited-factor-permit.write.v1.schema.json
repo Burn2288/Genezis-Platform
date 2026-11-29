@@ -186,6 +186,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -212,6 +213,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -227,6 +229,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -453,6 +456,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -569,7 +573,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -613,7 +617,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -657,7 +661,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -701,7 +705,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -745,7 +749,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified live invitation or transfer tenant"
+              "description": "Trusted owner computes: verified live invitation or transfer tenant"
             },
             "subject_id": {
               "type": "object",
@@ -789,7 +793,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated addressed recipient subject"
+              "description": "Trusted owner computes: authenticated addressed recipient subject"
             },
             "audience": {
               "type": "object",
@@ -833,7 +837,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified recipient session audience"
+              "description": "Trusted owner computes: verified recipient session audience"
             },
             "source_kind": {
               "type": "object",
@@ -877,7 +881,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated exact parent discriminator TEAM_INVITATION orOWNER_TRANSFER"
+              "description": "Trusted owner computes: validated exact parent discriminator TEAM_INVITATION orOWNER_TRANSFER"
             },
             "team_invitation_id": {
               "type": "object",
@@ -921,7 +925,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked team_invitation.id onlyTEAM_INVITATION elseNULL"
+              "description": "Trusted owner computes: locked team_invitation.id onlyTEAM_INVITATION elseNULL"
             },
             "owner_transfer_id": {
               "type": "object",
@@ -965,7 +969,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked owner_transfer.id onlyOWNER_TRANSFER elseNULL"
+              "description": "Trusted owner computes: locked owner_transfer.id onlyOWNER_TRANSFER elseNULL"
             },
             "source_version": {
               "type": "object",
@@ -1009,7 +1013,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked parent current version"
+              "description": "Trusted owner computes: locked parent current version"
             },
             "issuer_subject_id": {
               "type": "object",
@@ -1053,7 +1057,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: parent verified issuer/currentowner subject"
+              "description": "Trusted owner computes: parent verified issuer/currentowner subject"
             },
             "issuer_epoch": {
               "type": "object",
@@ -1097,7 +1101,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: current parent issuer authority epoch"
+              "description": "Trusted owner computes: current parent issuer authority epoch"
             },
             "expires_at": {
               "type": "object",
@@ -1141,7 +1145,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(servernow+300s,parent.expires_at)"
+              "description": "Trusted owner computes: min(servernow+300s,parent.expires_at)"
             },
             "enrollment_id": {
               "type": "object",
@@ -1185,7 +1189,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: new consuming PENDING factor_enrollment.id elseNULL"
+              "description": "Trusted owner computes: new consuming PENDING factor_enrollment.id elseNULL"
             },
             "consumed_at": {
               "type": "object",
@@ -1229,7 +1233,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: begin commitUTC elseNULL"
+              "description": "Trusted owner computes: begin commitUTC elseNULL"
             },
             "revoked_at": {
               "type": "object",
@@ -1273,7 +1277,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: revocation commitUTC elseNULL"
+              "description": "Trusted owner computes: revocation commitUTC elseNULL"
             },
             "state": {
               "type": "object",
@@ -1317,7 +1321,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ISSUED onadmit CONSUMED onbegin EXPIRED orREVOKED exactparent lifecycle"
+              "description": "Trusted owner computes: ISSUED onadmit CONSUMED onbegin EXPIRED orREVOKED exactparent lifecycle"
             }
           },
           "required": [
@@ -1371,89 +1375,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/subject_id"
-            },
-            "audience": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/audience"
-            },
-            "source_kind": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/source_kind"
-            },
-            "team_invitation_id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/team_invitation_id"
-            },
-            "owner_transfer_id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/owner_transfer_id"
-            },
-            "source_version": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/source_version"
-            },
-            "issuer_subject_id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/issuer_subject_id"
-            },
-            "issuer_epoch": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/issuer_epoch"
-            },
-            "expires_at": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/expires_at"
-            },
-            "enrollment_id": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/enrollment_id"
-            },
-            "consumed_at": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/consumed_at"
-            },
-            "revoked_at": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/revoked_at"
-            },
-            "state": {
-              "$ref": "invited_factor_permit.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "audience",
-            "source_kind",
-            "team_invitation_id",
-            "owner_transfer_id",
-            "source_version",
-            "issuer_subject_id",
-            "issuer_epoch",
-            "expires_at",
-            "enrollment_id",
-            "consumed_at",
-            "revoked_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "invited_factor_permit.entity.schema.json"
-            }
-          ]
+          "$ref": "invited_factor_permit.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

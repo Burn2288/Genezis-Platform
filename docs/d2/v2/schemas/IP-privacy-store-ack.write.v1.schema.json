@@ -184,6 +184,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -210,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -225,6 +227,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -451,6 +454,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +571,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server opaque checkpoint id"
+              "description": "Trusted owner computes: server opaque checkpoint id"
             },
             "version": {
               "type": "object",
@@ -611,7 +615,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CAS previous+1 or1"
+              "description": "Trusted owner computes: CAS previous+1 or1"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +659,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable creation"
+              "description": "Trusted owner computes: server UTC immutable creation"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +703,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +747,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: resolved watermark tenant"
+              "description": "Trusted owner computes: resolved watermark tenant"
             },
             "watermark_id": {
               "type": "object",
@@ -787,7 +791,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: resolved immutable watermark.id"
+              "description": "Trusted owner computes: resolved immutable watermark.id"
             },
             "target_kind": {
               "type": "object",
@@ -831,7 +835,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: watermark.target_kind"
+              "description": "Trusted owner computes: watermark.target_kind"
             },
             "target_id": {
               "type": "object",
@@ -875,7 +879,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: watermark.target_id"
+              "description": "Trusted owner computes: watermark.target_id"
             },
             "subsystem": {
               "type": "object",
@@ -919,7 +923,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated required manifest consumer subsystem"
+              "description": "Trusted owner computes: authenticated required manifest consumer subsystem"
             },
             "store_id": {
               "type": "object",
@@ -963,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated required consumer store id"
+              "description": "Trusted owner computes: authenticated required consumer store id"
             },
             "store_generation": {
               "type": "object",
@@ -1007,7 +1011,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: sealed manifest generation equal current store generation"
+              "description": "Trusted owner computes: sealed manifest generation equal current store generation"
             },
             "applied_revision": {
               "type": "object",
@@ -1051,7 +1055,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted durable checkpoint applied revision"
+              "description": "Trusted owner computes: trusted durable checkpoint applied revision"
             },
             "acknowledged_at": {
               "type": "object",
@@ -1095,7 +1099,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC verified read-back time"
+              "description": "Trusted owner computes: server UTC verified read-back time"
             },
             "required_revision": {
               "type": "object",
@@ -1139,7 +1143,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: watermark.target_version"
+              "description": "Trusted owner computes: watermark.target_version"
             },
             "manifest_digest": {
               "type": "object",
@@ -1183,7 +1187,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: watermark.manifest_digest"
+              "description": "Trusted owner computes: watermark.manifest_digest"
             },
             "projection_kind": {
               "type": "object",
@@ -1227,7 +1231,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: exact sealed manifest consumer projection_kind including NULL"
+              "description": "Trusted owner computes: exact sealed manifest consumer projection_kind including NULL"
             },
             "watermark_revision": {
               "type": "object",
@@ -1271,7 +1275,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: sealed watermark.version"
+              "description": "Trusted owner computes: sealed watermark.version"
             },
             "target_revision": {
               "type": "object",
@@ -1315,7 +1319,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: watermark.target_version"
+              "description": "Trusted owner computes: watermark.target_version"
             },
             "scope_kind": {
               "type": "object",
@@ -1359,7 +1363,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
+              "description": "Trusted owner computes: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
             },
             "global_owner_id": {
               "type": "object",
@@ -1403,7 +1407,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+              "description": "Trusted owner computes: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
             }
           },
           "required": [
@@ -1459,97 +1463,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/tenant_id"
-            },
-            "watermark_id": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/watermark_id"
-            },
-            "target_kind": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/target_kind"
-            },
-            "target_id": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/target_id"
-            },
-            "subsystem": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/subsystem"
-            },
-            "store_id": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/store_id"
-            },
-            "store_generation": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/store_generation"
-            },
-            "applied_revision": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/applied_revision"
-            },
-            "acknowledged_at": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/acknowledged_at"
-            },
-            "required_revision": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/required_revision"
-            },
-            "manifest_digest": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/manifest_digest"
-            },
-            "projection_kind": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/projection_kind"
-            },
-            "watermark_revision": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/watermark_revision"
-            },
-            "target_revision": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/target_revision"
-            },
-            "scope_kind": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/scope_kind"
-            },
-            "global_owner_id": {
-              "$ref": "privacy_store_ack.entity.schema.json#/properties/global_owner_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "watermark_id",
-            "target_kind",
-            "target_id",
-            "subsystem",
-            "store_id",
-            "store_generation",
-            "applied_revision",
-            "acknowledged_at",
-            "required_revision",
-            "manifest_digest",
-            "projection_kind",
-            "watermark_revision",
-            "target_revision",
-            "scope_kind",
-            "global_owner_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "privacy_store_ack.entity.schema.json"
-            }
-          ]
+          "$ref": "privacy_store_ack.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

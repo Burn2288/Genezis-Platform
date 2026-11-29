@@ -67,158 +67,519 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "community_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "name": {
-              "type": "string",
-              "maxLength": 120
-            },
-            "description": {
-              "type": "string",
-              "maxLength": 2048
-            },
-            "rules_version": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "onboarding": {
+          "oneOf": [
+            {
               "type": "object",
               "properties": {
-                "state": {
+                "community_id": {
                   "type": "string",
-                  "enum": [
-                    "NOT_STARTED",
-                    "IN_PROGRESS",
-                    "SUBMITTED",
-                    "EXPIRED"
-                  ]
-                },
-                "submission_id": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "minLength": 1,
                   "maxLength": 128
-                }
-              },
-              "required": [
-                "state",
-                "submission_id"
-              ],
-              "additionalProperties": false
-            },
-            "grant": {
-              "type": "object",
-              "properties": {
-                "state": {
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "rules_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "onboarding": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_STARTED",
+                        "IN_PROGRESS",
+                        "SUBMITTED",
+                        "EXPIRED"
+                      ]
+                    },
+                    "submission_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 128
+                    },
+                    "initial_space_results": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "resource_id": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "outcome_code": {
+                            "enum": [
+                              "GRANTED",
+                              "DENIED"
+                            ]
+                          },
+                          "denial_reason": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "RESOURCE_REMOVED",
+                                  "INELIGIBLE",
+                                  "UNSUPPORTED_ROUTE"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "access_grant_id": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "current_grant_state": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "GRANTED",
+                                  "EXPIRED",
+                                  "REVOKED"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "receipt_id",
+                          "resource_id",
+                          "outcome_code",
+                          "denial_reason",
+                          "access_grant_id",
+                          "current_grant_state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "submission_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "grant": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "NONE",
+                        "PENDING",
+                        "GRANTED",
+                        "EXPIRED",
+                        "REVOKED"
+                      ]
+                    },
+                    "version": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "observation": {
                   "type": "string",
                   "enum": [
-                    "NONE",
-                    "PENDING",
-                    "GRANTED",
-                    "EXPIRED",
-                    "REVOKED"
+                    "PRESENT",
+                    "ABSENT",
+                    "UNKNOWN"
                   ]
                 },
-                "version": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 1
-                }
-              },
-              "required": [
-                "state",
-                "version"
-              ],
-              "additionalProperties": false
-            },
-            "observation": {
-              "type": "string",
-              "enum": [
-                "PRESENT",
-                "ABSENT",
-                "UNKNOWN"
-              ]
-            },
-            "observed_at": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "Z$"
+                "observed_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "START",
-                  "RESUME",
-                  "REENTER",
-                  "SUPPORT",
-                  "UNAVAILABLE",
-                  "NONE"
-                ]
-              },
-              "maxItems": 6
-            },
-            "permitted_actions": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "command_id": {
+                "actions": {
+                  "type": "array",
+                  "items": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
+                    "enum": [
+                      "START",
+                      "RESUME",
+                      "REENTER",
+                      "SUPPORT",
+                      "UNAVAILABLE",
+                      "NONE"
+                    ]
                   },
-                  "resource_id": {
-                    "anyOf": [
-                      {
+                  "maxItems": 6
+                },
+                "permitted_actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "command_id": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 128
                       },
-                      {
-                        "type": "null"
+                      "resource_id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
+                    },
+                    "required": [
+                      "command_id",
+                      "resource_id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "uniqueItems": true,
+                  "maxItems": 256
+                },
+                "rules": {
+                  "type": "object",
+                  "properties": {
+                    "form_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "rules_version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "rules_text": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "locale": {
+                      "enum": [
+                        "ru",
+                        "en"
+                      ]
+                    },
+                    "locale_fallback": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "form_id",
+                    "rules_version",
+                    "rules_text",
+                    "locale",
+                    "locale_fallback"
+                  ],
+                  "additionalProperties": false
+                },
+                "publication_state": {
+                  "const": "PUBLISHED"
+                }
+              },
+              "required": [
+                "community_id",
+                "name",
+                "description",
+                "rules_version",
+                "onboarding",
+                "grant",
+                "observation",
+                "observed_at",
+                "actions"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "rules_version": {
+                  "type": "null"
+                },
+                "onboarding": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_STARTED",
+                        "IN_PROGRESS",
+                        "SUBMITTED",
+                        "EXPIRED"
+                      ]
+                    },
+                    "submission_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 128
+                    },
+                    "initial_space_results": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "resource_id": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "outcome_code": {
+                            "enum": [
+                              "GRANTED",
+                              "DENIED"
+                            ]
+                          },
+                          "denial_reason": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "RESOURCE_REMOVED",
+                                  "INELIGIBLE",
+                                  "UNSUPPORTED_ROUTE"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "access_grant_id": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "current_grant_state": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "GRANTED",
+                                  "EXPIRED",
+                                  "REVOKED"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "receipt_id",
+                          "resource_id",
+                          "outcome_code",
+                          "denial_reason",
+                          "access_grant_id",
+                          "current_grant_state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "submission_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "grant": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "NONE",
+                        "PENDING",
+                        "GRANTED",
+                        "EXPIRED",
+                        "REVOKED"
+                      ]
+                    },
+                    "version": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                },
+                "observation": {
+                  "type": "string",
+                  "enum": [
+                    "PRESENT",
+                    "ABSENT",
+                    "UNKNOWN"
+                  ]
+                },
+                "observed_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actions": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "SUPPORT",
+                      "NONE"
                     ]
                   }
                 },
-                "required": [
-                  "command_id",
-                  "resource_id"
-                ],
-                "additionalProperties": false
+                "permitted_actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "command_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "resource_id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "command_id",
+                      "resource_id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "uniqueItems": true,
+                  "maxItems": 256
+                },
+                "rules": {
+                  "type": "null"
+                },
+                "publication_state": {
+                  "const": "UNCONFIGURED"
+                }
               },
-              "uniqueItems": true,
-              "maxItems": 256
+              "required": [
+                "community_id",
+                "name",
+                "description",
+                "rules_version",
+                "onboarding",
+                "grant",
+                "observation",
+                "observed_at",
+                "actions",
+                "publication_state",
+                "rules"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "community_id",
-            "name",
-            "description",
-            "rules_version",
-            "onboarding",
-            "grant",
-            "observation",
-            "observed_at",
-            "actions"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

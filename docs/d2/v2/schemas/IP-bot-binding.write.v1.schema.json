@@ -190,6 +190,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -216,6 +217,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -231,6 +233,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -457,6 +460,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -573,7 +577,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -617,7 +621,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -661,7 +665,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -705,7 +709,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -749,7 +753,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "provider_bot_id": {
               "type": "object",
@@ -793,7 +797,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified custody_receipt.bot_id from trusted getMe identity;resource ownership checked separately"
+              "description": "Trusted owner computes: verified custody_receipt.bot_id from trusted getMe identity;resource ownership checked separately"
             },
             "secret_ref": {
               "type": "object",
@@ -837,7 +841,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server-only sealed_credential.id resolved from consumed custody receipt;not raw token or clientvaultpath"
+              "description": "Trusted owner computes: server-only sealed_credential.id resolved from consumed custody receipt;not raw token or clientvaultpath"
             },
             "binding_epoch": {
               "type": "object",
@@ -881,7 +885,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "credential_epoch": {
               "type": "object",
@@ -925,7 +929,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "state": {
               "type": "object",
@@ -969,7 +973,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-001: CR-01.binding.stage.v1 ABSENT -> STAGED; ST-002: CR-01.binding.activate.v1 STAGED -> ACTIVE; ST-003: CR-01.binding.rotate.v1 ACTIVE -> ACTIVE; ST-004: internal.telegram.rights_observed.v1 ACTIVE -> DEGRADED; ST-005: internal.telegram.rights_recovered.v1 DEGRADED -> ACTIVE; ST-006: CR-01.binding.disconnect.v1 ACTIVE|DEGRADED -> DISABLED; ST-110: CR-01.binding.transfer.v1 ACTIVE|DEGRADED -> DISABLED"
+              "description": "Trusted owner computes: ST-001: CR-01.binding.stage.v1 ABSENT -> STAGED; ST-002: CR-01.binding.activate.v1 STAGED -> ACTIVE; ST-003: CR-01.binding.rotate.v1 ACTIVE -> ACTIVE; ST-004: internal.telegram.rights_observed.v1 ACTIVE -> DEGRADED; ST-005: internal.telegram.rights_recovered.v1 DEGRADED -> ACTIVE; ST-006: CR-01.binding.disconnect.v1 ACTIVE|DEGRADED -> DISABLED; ST-110: CR-01.binding.transfer.v1 ACTIVE|DEGRADED -> DISABLED"
             }
           },
           "required": [
@@ -1015,57 +1019,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "bot_binding.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "bot_binding.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "bot_binding.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "bot_binding.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "bot_binding.entity.schema.json#/properties/tenant_id"
-            },
-            "provider_bot_id": {
-              "$ref": "bot_binding.entity.schema.json#/properties/provider_bot_id"
-            },
-            "secret_ref": {
-              "$ref": "bot_binding.entity.schema.json#/properties/secret_ref"
-            },
-            "binding_epoch": {
-              "$ref": "bot_binding.entity.schema.json#/properties/binding_epoch"
-            },
-            "credential_epoch": {
-              "$ref": "bot_binding.entity.schema.json#/properties/credential_epoch"
-            },
-            "state": {
-              "$ref": "bot_binding.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "provider_bot_id",
-            "secret_ref",
-            "binding_epoch",
-            "credential_epoch",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "bot_binding.entity.schema.json"
-            }
-          ]
+          "$ref": "bot_binding.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

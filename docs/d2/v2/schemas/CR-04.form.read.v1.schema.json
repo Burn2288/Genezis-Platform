@@ -113,6 +113,15 @@
                 "additionalProperties": false
               },
               "maxItems": 50
+            },
+            "locale": {
+              "enum": [
+                "ru",
+                "en"
+              ]
+            },
+            "locale_fallback": {
+              "type": "boolean"
             }
           },
           "required": [

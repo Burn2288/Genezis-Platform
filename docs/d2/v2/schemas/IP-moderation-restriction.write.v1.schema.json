@@ -185,6 +185,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -211,6 +212,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -226,6 +228,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -452,6 +455,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -568,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -612,7 +616,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +660,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +704,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +748,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -788,7 +792,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Explicit staff restriction resolves subject_selector to protected InternalIdentity/current same-tenant CommunityMembership after scoped moderation authority; rule-derived restriction copies verified fact/evaluation intent subject. Store resolved subject, not a free client ID."
+              "description": "Trusted owner computes: Explicit staff restriction resolves subject_selector to protected InternalIdentity/current same-tenant CommunityMembership after scoped moderation authority; rule-derived restriction copies verified fact/evaluation intent subject. Store resolved subject, not a free client ID."
             },
             "resource_id": {
               "type": "object",
@@ -832,7 +836,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Resolve explicit input resource_id or trusted evaluation intent.resource_id to locked same-tenant current Resource; verify subject membership/current binding and source authority; rule-derived source must match RuleVersion.resource_id. Store this resolved ID."
+              "description": "Trusted owner computes: Resolve explicit input resource_id or trusted evaluation intent.resource_id to locked same-tenant current Resource; verify subject membership/current binding and source authority; rule-derived source must match RuleVersion.resource_id. Store this resolved ID."
             },
             "rule_version_id": {
               "type": "object",
@@ -876,7 +880,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Rule-derived restriction follows locked EvaluationPlan.evaluation_id→RuleEvaluation.rule_version_id;verify same tenant/resource/current committed plan and scope. Manual/ONBOARDING nonrule cause storesNULL;no caller rule ref"
+              "description": "Trusted owner computes: Rule-derived restriction follows locked EvaluationPlan.evaluation_id→RuleEvaluation.rule_version_id;verify same tenant/resource/current committed plan and scope. Manual/ONBOARDING nonrule cause storesNULL;no caller rule ref"
             },
             "reason_class": {
               "type": "object",
@@ -920,7 +924,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated apply.input.cause mapped to canonical cause class; trusted rule intent cause for automation; preserve independent cause identity"
+              "description": "Trusted owner computes: validated apply.input.cause mapped to canonical cause class; trusted rule intent cause for automation; preserve independent cause identity"
             },
             "dimensions": {
               "type": "object",
@@ -964,7 +968,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: current explicit apply causes ONBOARDING/SPAM/ABUSE/MANUAL all normalize to closed{send_messages:false};RuleSpec restrict dimension sendMessages maps same{send_messages:false};warn/review creates noRestriction;onlyschema keys send_messages/send_media/join permitted,noMUTE/BANtype orpolls/other_messages source"
+              "description": "Trusted owner computes: current explicit apply causes ONBOARDING/SPAM/ABUSE/MANUAL all normalize to closed{send_messages:false};RuleSpec restrict dimension sendMessages maps same{send_messages:false};warn/review creates noRestriction;onlyschema keys send_messages/send_media/join permitted,noMUTE/BANtype orpolls/other_messages source"
             },
             "expires_at": {
               "type": "object",
@@ -1008,7 +1012,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: staff CR-08.restriction.apply.v1.input.until requiredUTC >admissionDBnow;automated restrict action expiry=firstadmissionDBnow+frozenRuleVersion.spec.actions[i].durationSeconds(1..2592000);ONBOARDINGwithouttimedactionNULLuntilcompletionlift;frozenretryneverextends"
+              "description": "Trusted owner computes: staff CR-08.restriction.apply.v1.input.until requiredUTC >admissionDBnow;automated restrict action expiry=firstadmissionDBnow+frozenRuleVersion.spec.actions[i].durationSeconds(1..2592000);ONBOARDINGwithouttimedactionNULLuntilcompletionlift;frozenretryneverextends"
             },
             "state": {
               "type": "object",
@@ -1052,7 +1056,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             }
           },
           "required": [
@@ -1100,65 +1104,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/subject_id"
-            },
-            "resource_id": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/resource_id"
-            },
-            "rule_version_id": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/rule_version_id"
-            },
-            "reason_class": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/reason_class"
-            },
-            "dimensions": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/dimensions"
-            },
-            "expires_at": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "moderation_restriction.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "resource_id",
-            "rule_version_id",
-            "reason_class",
-            "dimensions",
-            "expires_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "moderation_restriction.entity.schema.json"
-            }
-          ]
+          "$ref": "moderation_restriction.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -183,6 +183,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -209,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -224,6 +226,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -450,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: typed privacy command target kind"
+              "description": "Trusted owner computes: typed privacy command target kind"
             },
             "target_id": {
               "type": "object",
@@ -610,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authorized resolved target id"
+              "description": "Trusted owner computes: authorized resolved target id"
             },
             "action": {
               "type": "object",
@@ -654,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated CORRECT DELETE WITHDRAW or REVOKE intent"
+              "description": "Trusted owner computes: validated CORRECT DELETE WITHDRAW or REVOKE intent"
             },
             "target_version": {
               "type": "object",
@@ -698,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: committed privacy revision"
+              "description": "Trusted owner computes: committed privacy revision"
             },
             "effective_at": {
               "type": "object",
@@ -742,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC at admission commit"
+              "description": "Trusted owner computes: server UTC at admission commit"
             },
             "required_consumers": {
               "type": "object",
@@ -786,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: sealed exact registered consumer/store/generation/target projection set at admission"
+              "description": "Trusted owner computes: sealed exact registered consumer/store/generation/target projection set at admission"
             },
             "manifest_digest": {
               "type": "object",
@@ -830,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: SHA256 canonical required_consumers immutable manifest"
+              "description": "Trusted owner computes: SHA256 canonical required_consumers immutable manifest"
             },
             "id": {
               "type": "object",
@@ -874,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -918,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -962,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -1006,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -1050,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "state": {
               "type": "object",
@@ -1094,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-171: internal.privacy.seal.v1 ABSENT -> SEALED; ST-172: internal.privacy.complete.v1 SEALED -> APPLIED"
+              "description": "Trusted owner computes: ST-171: internal.privacy.seal.v1 ABSENT -> SEALED; ST-172: internal.privacy.complete.v1 SEALED -> APPLIED"
             },
             "scope_kind": {
               "type": "object",
@@ -1138,7 +1142,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
+              "description": "Trusted owner computes: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
             },
             "global_owner_id": {
               "type": "object",
@@ -1182,7 +1186,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+              "description": "Trusted owner computes: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
             }
           },
           "required": [
@@ -1233,77 +1237,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "target_kind": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/target_kind"
-            },
-            "target_id": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/target_id"
-            },
-            "action": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/action"
-            },
-            "target_version": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/target_version"
-            },
-            "effective_at": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/effective_at"
-            },
-            "required_consumers": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/required_consumers"
-            },
-            "manifest_digest": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/manifest_digest"
-            },
-            "id": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/tenant_id"
-            },
-            "state": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/state"
-            },
-            "scope_kind": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/scope_kind"
-            },
-            "global_owner_id": {
-              "$ref": "privacy_watermark.entity.schema.json#/properties/global_owner_id"
-            }
-          },
-          "required": [
-            "target_kind",
-            "target_id",
-            "action",
-            "target_version",
-            "effective_at",
-            "required_consumers",
-            "manifest_digest",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "state",
-            "scope_kind",
-            "global_owner_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "privacy_watermark.entity.schema.json"
-            }
-          ]
+          "$ref": "privacy_watermark.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

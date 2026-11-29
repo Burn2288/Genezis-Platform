@@ -848,7 +848,7 @@
         "policy_revision": 1,
         "resource_id": "fixture_resource_id",
         "access_grant_id": "grant_demo",
-        "state": "fixture_state",
+        "state": "RECORDED",
         "outcome_code": "GRANTED",
         "denial_reason": null
       },

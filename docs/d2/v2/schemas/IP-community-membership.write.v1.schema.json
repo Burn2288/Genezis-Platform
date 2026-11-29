@@ -183,6 +183,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -209,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -224,6 +226,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -450,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: current verified tenant subject"
+              "description": "Trusted owner computes: current verified tenant subject"
             },
             "entry_generation": {
               "type": "object",
@@ -610,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: previous episode generation plus one under membership row lock"
+              "description": "Trusted owner computes: Initial onboarding.start owner UOW: absent/pre-admission0 -> first PENDING admission generation1 under exact Community/subject lock. Later increment only after a previously authoritative external ABSENT/LEFT observation and fresh authenticated current PRESENT read with unchanged binding/observation fences; local state LEFT->PENDING. App open/resume, repeated PRESENT or UNKNOWN/stale history never increments. Local PENDING does not assert Telegram membership."
             },
             "id": {
               "type": "object",
@@ -654,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -698,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -742,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -786,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -830,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "community_id": {
               "type": "object",
@@ -874,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: onboarding target Resource.community_id resolved under current binding and same-tenant Community"
+              "description": "Trusted owner computes: onboarding target Resource.community_id resolved under current binding and same-tenant Community"
             },
             "state": {
               "type": "object",
@@ -918,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-153: internal.membership.begin.v1 ABSENT -> PENDING; ST-154: internal.membership.activate.v1 PENDING -> ACTIVE; ST-155: internal.membership.leave.v1 PENDING|ACTIVE -> LEFT; ST-156: internal.membership.revoke.v1 PENDING|ACTIVE|LEFT -> REVOKED"
+              "description": "Trusted owner computes: ST-153: internal.membership.begin.v1 ABSENT -> PENDING; ST-154: internal.membership.activate.v1 PENDING -> ACTIVE; ST-155: internal.membership.leave.v1 PENDING|ACTIVE -> LEFT; ST-156: internal.membership.revoke.v1 PENDING|ACTIVE|LEFT -> REVOKED"
             }
           },
           "required": [
@@ -963,53 +967,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "subject_id": {
-              "$ref": "community_membership.entity.schema.json#/properties/subject_id"
-            },
-            "entry_generation": {
-              "$ref": "community_membership.entity.schema.json#/properties/entry_generation"
-            },
-            "id": {
-              "$ref": "community_membership.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "community_membership.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "community_membership.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "community_membership.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "community_membership.entity.schema.json#/properties/tenant_id"
-            },
-            "community_id": {
-              "$ref": "community_membership.entity.schema.json#/properties/community_id"
-            },
-            "state": {
-              "$ref": "community_membership.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "subject_id",
-            "entry_generation",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "community_id",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "community_membership.entity.schema.json"
-            }
-          ]
+          "$ref": "community_membership.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -12,7 +12,9 @@
         "caller_id": {
           "enum": [
             "CR-09.rule.publish.v1",
-            "COORD-detector-policy.v1"
+            "COORD-detector-policy.v1",
+            "COORD-settings.detector.v1",
+            "COORD-resource.admission.v1"
           ]
         },
         "target_id": {
@@ -184,6 +186,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -210,6 +213,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -225,6 +229,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -451,6 +456,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +573,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -611,7 +617,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +661,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +705,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +749,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified tenant_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified tenant_id from active binding and membership context"
             },
             "resource_id": {
               "type": "object",
@@ -787,7 +793,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified resource_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified resource_id from active binding and membership context"
             },
             "window_ms": {
               "type": "object",
@@ -831,7 +837,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant10000 selected AF2"
+              "description": "Trusted owner computes: constant10000 selected AF2"
             },
             "threshold": {
               "type": "object",
@@ -875,7 +881,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant5"
+              "description": "Trusted owner computes: constant5"
             },
             "clock": {
               "type": "object",
@@ -919,7 +925,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: OBSERVED_RECEIVE_TIME"
+              "description": "Trusted owner computes: OBSERVED_RECEIVE_TIME"
             },
             "max_items": {
               "type": "object",
@@ -963,7 +969,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant128"
+              "description": "Trusted owner computes: constant128"
             },
             "active_key_limit": {
               "type": "object",
@@ -1007,7 +1013,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant10000"
+              "description": "Trusted owner computes: constant10000"
             },
             "notice_type": {
               "type": "object",
@@ -1051,7 +1057,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: FLOOD"
+              "description": "Trusted owner computes: FLOOD"
             },
             "exceptions": {
               "type": "object",
@@ -1095,7 +1101,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated scoped owner exception IDs"
+              "description": "Trusted owner computes: Validated settings.update DETECTOR_EXCEPTIONS exact typed SUBJECT/ROLE-capability/DOMAIN selectors. Subject same-tenant visible identity; ROLE is live CorePDP predicate over required_capability request.decide/resource.manage/moderation.protection.manage at exact resource, never profile role label; DOMAIN lowercase canonical IDNA hostname exact match, no URL/path/port/wildcard. Configured exclusions do not grant capabilities or bypass other sanctions. Stable normalized set persisted before policy digest; unknown selector denies."
             },
             "limits_version": {
               "type": "object",
@@ -1139,7 +1145,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant2"
+              "description": "Trusted owner computes: constant2"
             },
             "state": {
               "type": "object",
@@ -1183,7 +1189,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             }
           },
           "required": [
@@ -1234,77 +1240,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "detector_policy.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "detector_policy.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "detector_policy.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "detector_policy.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "detector_policy.entity.schema.json#/properties/tenant_id"
-            },
-            "resource_id": {
-              "$ref": "detector_policy.entity.schema.json#/properties/resource_id"
-            },
-            "window_ms": {
-              "$ref": "detector_policy.entity.schema.json#/properties/window_ms"
-            },
-            "threshold": {
-              "$ref": "detector_policy.entity.schema.json#/properties/threshold"
-            },
-            "clock": {
-              "$ref": "detector_policy.entity.schema.json#/properties/clock"
-            },
-            "max_items": {
-              "$ref": "detector_policy.entity.schema.json#/properties/max_items"
-            },
-            "active_key_limit": {
-              "$ref": "detector_policy.entity.schema.json#/properties/active_key_limit"
-            },
-            "notice_type": {
-              "$ref": "detector_policy.entity.schema.json#/properties/notice_type"
-            },
-            "exceptions": {
-              "$ref": "detector_policy.entity.schema.json#/properties/exceptions"
-            },
-            "limits_version": {
-              "$ref": "detector_policy.entity.schema.json#/properties/limits_version"
-            },
-            "state": {
-              "$ref": "detector_policy.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "resource_id",
-            "window_ms",
-            "threshold",
-            "clock",
-            "max_items",
-            "active_key_limit",
-            "notice_type",
-            "exceptions",
-            "limits_version",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "detector_policy.entity.schema.json"
-            }
-          ]
+          "$ref": "detector_policy.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

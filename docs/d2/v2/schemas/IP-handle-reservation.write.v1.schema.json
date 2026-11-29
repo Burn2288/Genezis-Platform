@@ -187,6 +187,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -213,6 +214,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -228,6 +230,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -454,6 +457,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -570,7 +574,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -614,7 +618,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -658,7 +662,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -702,7 +706,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "normalized_handle": {
               "type": "object",
@@ -746,7 +750,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ASCII lowercase input;accept only[a-z][a-z0-9_]{2,23};reject reserved names;no Unicode transliteration;unique normalized key under server namespace_version1"
+              "description": "Trusted owner computes: ASCII lowercase input;accept only[a-z][a-z0-9_]{2,23};reject reserved names;no Unicode transliteration;unique normalized key under server namespace_version1"
             },
             "namespace_version": {
               "type": "object",
@@ -790,7 +794,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server selected current normalization/namespace version1; never client supplied"
+              "description": "Trusted owner computes: server selected current normalization/namespace version1; never client supplied"
             },
             "owner_identity_id": {
               "type": "object",
@@ -834,7 +838,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated claim owner identity from identity port, preserve until distinct reviewed claim"
+              "description": "Trusted owner computes: authenticated claim owner identity from identity port, preserve until distinct reviewed claim"
             },
             "profile_id": {
               "type": "object",
@@ -878,7 +882,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated claimed profile owned by same identity/current audience, unique namespace linkage"
+              "description": "Trusted owner computes: validated claimed profile owned by same identity/current audience, unique namespace linkage"
             },
             "generation": {
               "type": "object",
@@ -922,7 +926,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation"
+              "description": "Trusted owner computes: new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation"
             },
             "cooldown_until": {
               "type": "object",
@@ -966,7 +970,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: release commit time+30days; claim null; review/replay preserves original cooldown deadline"
+              "description": "Trusted owner computes: release commit time+30days; claim null; review/replay preserves original cooldown deadline"
             },
             "review_state": {
               "type": "object",
@@ -1010,7 +1014,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
+              "description": "Trusted owner computes: Release/reset generation PENDING; exact current independent authorized reviewer decision stores APPROVED/REJECTED and reviewed_by_identity_id/reviewed_at under expected row version/generation. Claim from cooled eligible handle requires elapsed original cooldown, APPROVED same generation and claimant!=reviewed_by_identity_id; atomically new generation/owner/profile and invalidate old links. No early claim or owner self-review."
             },
             "state": {
               "type": "object",
@@ -1054,7 +1058,95 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+            },
+            "reviewed_by_identity_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "handle_reservation.entity.schema.json#/properties/reviewed_by_identity_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Verified current independent reviewer InternalIdentity.id on APPROVE/REJECT, retained exact generation; actor differs from protected former owner. Release or new claim generation resets reviewer pointer/review_state to PENDING. Eligible subsequent claimant must differ from this reviewer, preventing self-approved reissue."
+            },
+            "reviewed_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "handle_reservation.entity.schema.json#/properties/reviewed_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB UTC successful exact-generation review commit time; never client time. NULL before review or after generation reset; preserve immutable audit receipt history separately."
             }
           },
           "required": [
@@ -1069,7 +1161,9 @@
             "generation",
             "cooldown_until",
             "review_state",
-            "state"
+            "state",
+            "reviewed_by_identity_id",
+            "reviewed_at"
           ],
           "additionalProperties": false
         }
@@ -1102,65 +1196,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/updated_at"
-            },
-            "normalized_handle": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/normalized_handle"
-            },
-            "namespace_version": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/namespace_version"
-            },
-            "owner_identity_id": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/owner_identity_id"
-            },
-            "profile_id": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/profile_id"
-            },
-            "generation": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/generation"
-            },
-            "cooldown_until": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/cooldown_until"
-            },
-            "review_state": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/review_state"
-            },
-            "state": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "normalized_handle",
-            "namespace_version",
-            "owner_identity_id",
-            "profile_id",
-            "generation",
-            "cooldown_until",
-            "review_state",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "handle_reservation.entity.schema.json"
-            }
-          ]
+          "$ref": "handle_reservation.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

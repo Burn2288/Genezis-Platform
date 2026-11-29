@@ -77,6 +77,97 @@
                 "description"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "DETECTOR_EXCEPTIONS"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "detector_policy_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "exceptions": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "uniqueItems": true,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "SUBJECT"
+                          },
+                          "subject_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "subject_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "ROLE"
+                          },
+                          "required_capability": {
+                            "enum": [
+                              "request.decide",
+                              "resource.manage",
+                              "moderation.protection.manage"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "required_capability"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "DOMAIN"
+                          },
+                          "domain": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 253,
+                            "pattern": "^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "domain"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "intent",
+                "resource_id",
+                "detector_policy_id",
+                "exceptions"
+              ],
+              "additionalProperties": false
             }
           ]
         },
@@ -111,25 +202,56 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "locale": {
-              "type": "string",
-              "enum": [
-                "ru",
-                "en"
-              ]
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 2
+                }
+              },
+              "required": [
+                "locale",
+                "version"
+              ],
+              "additionalProperties": false
             },
-            "version": {
-              "type": "integer",
-              "minimum": 2
+            {
+              "type": "object",
+              "properties": {
+                "intent": {
+                  "const": "DETECTOR_EXCEPTIONS"
+                },
+                "policy_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "const": "ACTIVE"
+                }
+              },
+              "required": [
+                "intent",
+                "policy_id",
+                "version",
+                "state"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "locale",
-            "version"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

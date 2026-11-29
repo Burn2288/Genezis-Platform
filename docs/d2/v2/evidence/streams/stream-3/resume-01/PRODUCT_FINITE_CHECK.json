@@ -1,0 +1,1039 @@
+{
+  "scope": "FINITE_SYNTHETIC_DOCUMENTARY_MODELS_NOT_RUNTIME_OR_PROVIDER_PROOF",
+  "source_sha": "1c385ad158c532e8112f2665420dd298e61b28df",
+  "source_parent_sha": "1c385ad158c532e8112f2665420dd298e61b28df",
+  "all_inputs_identical_to_source_commit": true,
+  "inputs": [
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_finite.py",
+      "sha256": "1870954639924c58c2893b230a8312c11b03e6fb86a1ae3844ca5c7102ca7eb8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_FINITE_CASES.json",
+      "sha256": "e4663cdbde0e7e1a8c4e69dbc70bad852bfdff40516c88eab89f3cc71f0438c6"
+    },
+    {
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "sha256": "79c615cc0138c5af480ed495a613cf1735bab12dc3e21bc6324a6ef83606ffa9"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "sha256": "1c428bdcf20be458655736a3417314ff340697df392c4b8e0d984498257a4b48"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "sha256": "84f1df86f79263142f66e5ae9792f3d3126f3d006b1b933989d26b1b290a464c"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "sha256": "50d165a619a0d81bdae9f2750c91f767ff0d0957b42e1195f02fb82fe519c32f"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "sha256": "7a3ca76461a505950de98e7739b5078245539e9f0b0b41af9ae2d2537bd65d75"
+    },
+    {
+      "path": "docs/d2/v2/schemas/onboarding_submission.entity.schema.json",
+      "sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.claim.v1.schema.json",
+      "sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b"
+    }
+  ],
+  "summary": {
+    "cases": 91,
+    "mismatches": 0
+  },
+  "results": [
+    {
+      "model": "session",
+      "case": "business activity changes only DB activity",
+      "matches": true,
+      "actual": {
+        "allowed": true,
+        "last_activity": 500,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 500,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "AUTH does not refresh idle",
+      "matches": true,
+      "actual": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "STATUS_POLL does not refresh idle",
+      "matches": true,
+      "actual": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "REFRESH does not refresh idle",
+      "matches": true,
+      "actual": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "LIMITED_REAUTH does not refresh idle",
+      "matches": true,
+      "actual": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": true,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "idle expired",
+      "matches": true,
+      "actual": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "hard expired",
+      "matches": true,
+      "actual": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "access boundary",
+      "matches": true,
+      "actual": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "session",
+      "case": "revoked epoch",
+      "matches": true,
+      "actual": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      },
+      "expected": {
+        "allowed": false,
+        "last_activity": 100,
+        "version": 3,
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "refresh",
+      "case": "rotate exact old generation once",
+      "matches": true,
+      "actual": {
+        "hard_expiry": 28800,
+        "outcome": "ROTATED",
+        "generation": 2,
+        "version": 4,
+        "spent_generation": 1
+      },
+      "expected": {
+        "outcome": "ROTATED",
+        "generation": 2,
+        "version": 4,
+        "hard_expiry": 28800,
+        "spent_generation": 1
+      }
+    },
+    {
+      "model": "refresh",
+      "case": "spent cookie True",
+      "matches": true,
+      "actual": {
+        "hard_expiry": 28800,
+        "outcome": "SAFE_STATUS_NO_SECRET"
+      },
+      "expected": {
+        "outcome": "SAFE_STATUS_NO_SECRET",
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "refresh",
+      "case": "spent cookie False",
+      "matches": true,
+      "actual": {
+        "hard_expiry": 28800,
+        "outcome": "REVOKED_LINEAGE"
+      },
+      "expected": {
+        "outcome": "REVOKED_LINEAGE",
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "refresh",
+      "case": "idle proof False",
+      "matches": true,
+      "actual": {
+        "hard_expiry": 28800,
+        "outcome": "STEP_UP_REQUIRED"
+      },
+      "expected": {
+        "outcome": "STEP_UP_REQUIRED",
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "refresh",
+      "case": "idle proof True",
+      "matches": true,
+      "actual": {
+        "hard_expiry": 28800,
+        "outcome": "ROTATED",
+        "generation": 2,
+        "version": 4,
+        "spent_generation": 1
+      },
+      "expected": {
+        "outcome": "ROTATED",
+        "hard_expiry": 28800,
+        "generation": 2,
+        "version": 4,
+        "spent_generation": 1
+      }
+    },
+    {
+      "model": "refresh",
+      "case": "hard expiry denies even proof",
+      "matches": true,
+      "actual": {
+        "hard_expiry": 28800,
+        "outcome": "FRESH_PROVIDER_LOGIN_REQUIRED"
+      },
+      "expected": {
+        "outcome": "FRESH_PROVIDER_LOGIN_REQUIRED",
+        "hard_expiry": 28800
+      }
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary '  Alice\\t'",
+      "matches": true,
+      "actual": "alice",
+      "expected": "alice"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'ALICE'",
+      "matches": true,
+      "actual": "alice",
+      "expected": "alice"
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'Al ice'",
+      "matches": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'Аlice'",
+      "matches": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'ab'",
+      "matches": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'aaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "matches": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "model": "handle",
+      "case": "canonical boundary 'Alice\\x0b'",
+      "matches": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "model": "handle_review",
+      "case": "independent current review",
+      "matches": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "model": "handle_review",
+      "case": "deny registry_current",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "deny purpose_exact",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "deny active_factor",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "deny fresh_proof",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "deny generation_current",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "deny cooldown_elapsed",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "former owner cannot review",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "handle_review",
+      "case": "reviewer cannot reclaim",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "reentry",
+      "case": "no-form reuse is new receipt not grant",
+      "matches": true,
+      "actual": {
+        "generation": 2,
+        "new_submission_state": "SUBMITTED",
+        "reused": true,
+        "grant_count": 0
+      },
+      "expected": {
+        "generation": 2,
+        "new_submission_state": "SUBMITTED",
+        "reused": true,
+        "grant_count": 0
+      }
+    },
+    {
+      "model": "reentry",
+      "case": "deny current_verified",
+      "matches": true,
+      "actual": {
+        "denied": true
+      },
+      "expected": {
+        "denied": true
+      }
+    },
+    {
+      "model": "reentry",
+      "case": "deny prior_external",
+      "matches": true,
+      "actual": {
+        "denied": true
+      },
+      "expected": {
+        "denied": true
+      }
+    },
+    {
+      "model": "reentry",
+      "case": "deny local_state",
+      "matches": true,
+      "actual": {
+        "denied": true
+      },
+      "expected": {
+        "denied": true
+      }
+    },
+    {
+      "model": "reentry",
+      "case": "EVERY_REENTRY needs form",
+      "matches": true,
+      "actual": {
+        "generation": 2,
+        "new_submission_state": "IN_PROGRESS",
+        "reused": false,
+        "grant_count": 0
+      },
+      "expected": {
+        "generation": 2,
+        "new_submission_state": "IN_PROGRESS",
+        "reused": false,
+        "grant_count": 0
+      }
+    },
+    {
+      "model": "cohort",
+      "case": "outside attempt inside completion",
+      "matches": true,
+      "actual": {
+        "eligible": 1,
+        "answered": 0
+      },
+      "expected": {
+        "eligible": 1,
+        "answered": 0
+      }
+    },
+    {
+      "model": "cohort",
+      "case": "frozen completion cut 20",
+      "matches": true,
+      "actual": {
+        "eligible": 2,
+        "answered": 0
+      },
+      "expected": {
+        "eligible": 2,
+        "answered": 0
+      }
+    },
+    {
+      "model": "cohort",
+      "case": "frozen completion cut 30",
+      "matches": true,
+      "actual": {
+        "eligible": 2,
+        "answered": 1
+      },
+      "expected": {
+        "eligible": 2,
+        "answered": 1
+      }
+    },
+    {
+      "model": "cohort",
+      "case": "current erase wins historical cursor",
+      "matches": true,
+      "actual": {
+        "eligible": 1,
+        "answered": 0
+      },
+      "expected": {
+        "eligible": 1,
+        "answered": 0
+      }
+    },
+    {
+      "model": "cursor",
+      "case": "same snapshot resumes",
+      "matches": true,
+      "actual": "PAGE",
+      "expected": "PAGE"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed actor_current",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed session_current",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed scope_current",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed privacy_current",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed head_equal",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "reject changed filter_equal",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "process cursor expiry",
+      "matches": true,
+      "actual": "DENIED_NEW_SNAPSHOT",
+      "expected": "DENIED_NEW_SNAPSHOT"
+    },
+    {
+      "model": "cursor",
+      "case": "suppressed projection never pages",
+      "matches": true,
+      "actual": "SUPPRESSED_NO_CURSOR",
+      "expected": "SUPPRESSED_NO_CURSOR"
+    },
+    {
+      "model": "ticket",
+      "case": "reply PUBLICFalseFalse",
+      "matches": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "model": "ticket",
+      "case": "reply STAFF_ONLYFalseFalse",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "ticket",
+      "case": "reply STAFF_ONLYTrueFalse",
+      "matches": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "model": "ticket",
+      "case": "reply PUBLICTrueTrue",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "grant",
+      "case": "record GRANTED",
+      "matches": true,
+      "actual": {
+        "state": "RECORDED",
+        "grant_count": 1,
+        "home_receipts": 1
+      },
+      "expected": {
+        "state": "RECORDED",
+        "grant_count": 1,
+        "home_receipts": 1
+      }
+    },
+    {
+      "model": "grant",
+      "case": "record DENIED",
+      "matches": true,
+      "actual": {
+        "state": "RECORDED",
+        "grant_count": 0,
+        "home_receipts": 1
+      },
+      "expected": {
+        "state": "RECORDED",
+        "grant_count": 0,
+        "home_receipts": 1
+      }
+    },
+    {
+      "model": "grant",
+      "case": "submission alone no grant/receipt",
+      "matches": true,
+      "actual": {
+        "state": null,
+        "grant_count": 0,
+        "home_receipts": 0
+      },
+      "expected": {
+        "state": null,
+        "grant_count": 0,
+        "home_receipts": 0
+      }
+    },
+    {
+      "model": "bot",
+      "case": "trusted bot flag True",
+      "matches": true,
+      "actual": "TRUE",
+      "expected": "TRUE"
+    },
+    {
+      "model": "bot",
+      "case": "trusted bot flag False",
+      "matches": true,
+      "actual": "FALSE",
+      "expected": "FALSE"
+    },
+    {
+      "model": "bot",
+      "case": "trusted bot flag None",
+      "matches": true,
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "model": "bot",
+      "case": "unverified flag ignored",
+      "matches": true,
+      "actual": "UNKNOWN",
+      "expected": "UNKNOWN"
+    },
+    {
+      "model": "evaluation",
+      "case": "terminal witness MATCH",
+      "matches": true,
+      "actual": {
+        "domain_events": 1,
+        "completed_event_id": "event1",
+        "audit_id": "audit1"
+      },
+      "expected": {
+        "domain_events": 1,
+        "completed_event_id": "event1",
+        "audit_id": "audit1"
+      }
+    },
+    {
+      "model": "evaluation",
+      "case": "terminal witness NO_MATCH",
+      "matches": true,
+      "actual": {
+        "domain_events": 0,
+        "completed_event_id": "audit1",
+        "audit_id": "audit1"
+      },
+      "expected": {
+        "domain_events": 0,
+        "completed_event_id": "audit1",
+        "audit_id": "audit1"
+      }
+    },
+    {
+      "model": "evaluation",
+      "case": "terminal witness STOPPED",
+      "matches": true,
+      "actual": {
+        "domain_events": 0,
+        "completed_event_id": "audit1",
+        "audit_id": "audit1"
+      },
+      "expected": {
+        "domain_events": 0,
+        "completed_event_id": "audit1",
+        "audit_id": "audit1"
+      }
+    },
+    {
+      "model": "export",
+      "case": "consume before stream once",
+      "matches": true,
+      "actual": {
+        "state": "REDEEMED",
+        "stream_allowed": true,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "REDEEMED",
+        "stream_allowed": true,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny same_session",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny epochs_current",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny job_ready",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny job_version_equal",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny hash_equal",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny scope_current",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny privacy_current",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "deny audit_available",
+      "matches": true,
+      "actual": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "ISSUED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "expired cleanup without user auth",
+      "matches": true,
+      "actual": {
+        "state": "EXPIRED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "EXPIRED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "export",
+      "case": "redeemed never streams twice",
+      "matches": true,
+      "actual": {
+        "state": "REDEEMED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      },
+      "expected": {
+        "state": "REDEEMED",
+        "stream_allowed": false,
+        "bytes_delivered_proved": false
+      }
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'SUBJECT', 'subject_id': 'subject1'}",
+      "matches": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'ROLE', 'required_capability': 'request.decide'}",
+      "matches": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'ROLE', 'required_capability': 'bot.admin'}",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': 'example.org'}",
+      "matches": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': 'https://example.org/path'}",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': '*.example.org'}",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "detector_exception",
+      "case": "typed selector {'kind': 'DOMAIN', 'domain': 'bad..example.org'}",
+      "matches": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "model": "locale",
+      "case": "missing en uses explicit ru fallback",
+      "matches": true,
+      "actual": {
+        "text": "Правила",
+        "fallback": true
+      },
+      "expected": {
+        "text": "Правила",
+        "fallback": true
+      }
+    },
+    {
+      "model": "locale",
+      "case": "stored en preserved on preview",
+      "matches": true,
+      "actual": {
+        "text": "Rules",
+        "fallback": false
+      },
+      "expected": {
+        "text": "Rules",
+        "fallback": false
+      }
+    },
+    {
+      "model": "locale",
+      "case": "RU selects original",
+      "matches": true,
+      "actual": {
+        "text": "Правила",
+        "fallback": false
+      },
+      "expected": {
+        "text": "Правила",
+        "fallback": false
+      }
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary '  Alice\\t'",
+      "matches": true,
+      "wire_accepts": true,
+      "expected_accepts": true
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary 'ALICE'",
+      "matches": true,
+      "wire_accepts": true,
+      "expected_accepts": true
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary 'Al ice'",
+      "matches": true,
+      "wire_accepts": false,
+      "expected_accepts": false
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary 'Аlice'",
+      "matches": true,
+      "wire_accepts": false,
+      "expected_accepts": false
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary 'ab'",
+      "matches": true,
+      "wire_accepts": false,
+      "expected_accepts": false
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary 'aaaaaaaaaaaaaaaaaaaaaaaaa'",
+      "matches": true,
+      "wire_accepts": false,
+      "expected_accepts": false
+    },
+    {
+      "model": "handle_wire",
+      "case": "canonical boundary 'Alice\\x0b'",
+      "matches": true,
+      "wire_accepts": false,
+      "expected_accepts": false
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "achieved_level": "NONE"
+}

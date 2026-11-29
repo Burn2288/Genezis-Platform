@@ -188,6 +188,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -214,6 +215,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -229,6 +231,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -455,6 +458,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -571,7 +575,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -615,7 +619,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -659,7 +663,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -703,7 +707,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -747,7 +751,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified context tenant or NULL for global"
+              "description": "Trusted owner computes: verified context tenant or NULL for global"
             },
             "actor_id": {
               "type": "object",
@@ -791,7 +795,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified session actor"
+              "description": "Trusted owner computes: verified session actor"
             },
             "command_id": {
               "type": "object",
@@ -835,7 +839,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Registry selected command.id"
+              "description": "Trusted owner computes: Registry selected command.id"
             },
             "intent_id": {
               "type": "object",
@@ -879,7 +883,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: accepted immutable intent.id"
+              "description": "Trusted owner computes: accepted immutable intent.id"
             },
             "payload_digest": {
               "type": "object",
@@ -923,7 +927,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: idempotency_record.payload_digest"
+              "description": "Trusted owner computes: idempotency_record.payload_digest"
             },
             "aggregate_id": {
               "type": "object",
@@ -967,7 +971,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: changed local aggregate.id"
+              "description": "Trusted owner computes: changed local aggregate.id"
             },
             "aggregate_version": {
               "type": "object",
@@ -1011,7 +1015,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: committed local aggregate.version"
+              "description": "Trusted owner computes: committed local aggregate.version"
             },
             "committed_at": {
               "type": "object",
@@ -1055,7 +1059,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server transaction commit UTC"
+              "description": "Trusted owner computes: server transaction commit UTC"
             },
             "scope_kind": {
               "type": "object",
@@ -1099,7 +1103,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified session.scope_kind"
+              "description": "Trusted owner computes: verified session.scope_kind"
             },
             "global_owner_id": {
               "type": "object",
@@ -1143,7 +1147,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified global owner for GLOBAL_OWNER else NULL"
+              "description": "Trusted owner computes: verified global owner for GLOBAL_OWNER else NULL"
             }
           },
           "required": [
@@ -1193,73 +1197,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/tenant_id"
-            },
-            "actor_id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/actor_id"
-            },
-            "command_id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/command_id"
-            },
-            "intent_id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/intent_id"
-            },
-            "payload_digest": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/payload_digest"
-            },
-            "aggregate_id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/aggregate_id"
-            },
-            "aggregate_version": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/aggregate_version"
-            },
-            "committed_at": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/committed_at"
-            },
-            "scope_kind": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/scope_kind"
-            },
-            "global_owner_id": {
-              "$ref": "mutation_receipt.entity.schema.json#/properties/global_owner_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "actor_id",
-            "command_id",
-            "intent_id",
-            "payload_digest",
-            "aggregate_id",
-            "aggregate_version",
-            "committed_at",
-            "scope_kind",
-            "global_owner_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "mutation_receipt.entity.schema.json"
-            }
-          ]
+          "$ref": "mutation_receipt.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

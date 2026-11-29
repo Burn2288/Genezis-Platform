@@ -183,6 +183,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -209,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -224,6 +226,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -450,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated requester subject"
+              "description": "Trusted owner computes: authenticated requester subject"
             },
             "requested_scope": {
               "type": "object",
@@ -610,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: intersection of requested export and current purpose-bound capability"
+              "description": "Trusted owner computes: intersection of requested export and current purpose-bound capability"
             },
             "artifact_ref": {
               "type": "object",
@@ -654,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: protected object-store locator returned by trusted writer"
+              "description": "Trusted owner computes: protected object-store locator returned by trusted writer"
             },
             "expires_at": {
               "type": "object",
@@ -698,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server completion plus approved artifact TTL"
+              "description": "Trusted owner computes: READY commit DB UTC+86400 seconds, fixed24h artifact TTL; NULL before READY/terminal failure, original deadline retained on EXPIRED. Current privacy/revocation can deny immediately without waiting TTL; purge scan<=60s after deadline, no usable receipt from expired artifact."
             },
             "id": {
               "type": "object",
@@ -742,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -786,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -830,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -874,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -918,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "state": {
               "type": "object",
@@ -962,7 +966,95 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
+              "description": "Trusted owner computes: ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
+            },
+            "artifact_sha256": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "export_job.entity.schema.json#/properties/artifact_sha256"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL while QUEUED/FAILED/EXPIRED. On READY, worker hashes actual complete policy-redacted protected artifact bytes and stores that digest with artifact_ref/version; never client digest or an unvalidated file path."
+            },
+            "failure_code": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "export_job.entity.schema.json#/properties/failure_code"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL before failure/success; fixed owner worker safe terminal code on QUEUED->FAILED after actual failure, no raw SQL/content/error string. No phantom READY receipt on failure."
             }
           },
           "required": [
@@ -975,7 +1067,9 @@
             "created_at",
             "updated_at",
             "tenant_id",
-            "state"
+            "state",
+            "artifact_sha256",
+            "failure_code"
           ],
           "additionalProperties": false
         }
@@ -1008,57 +1102,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "subject_id": {
-              "$ref": "export_job.entity.schema.json#/properties/subject_id"
-            },
-            "requested_scope": {
-              "$ref": "export_job.entity.schema.json#/properties/requested_scope"
-            },
-            "artifact_ref": {
-              "$ref": "export_job.entity.schema.json#/properties/artifact_ref"
-            },
-            "expires_at": {
-              "$ref": "export_job.entity.schema.json#/properties/expires_at"
-            },
-            "id": {
-              "$ref": "export_job.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "export_job.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "export_job.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "export_job.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "export_job.entity.schema.json#/properties/tenant_id"
-            },
-            "state": {
-              "$ref": "export_job.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "subject_id",
-            "requested_scope",
-            "artifact_ref",
-            "expires_at",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "export_job.entity.schema.json"
-            }
-          ]
+          "$ref": "export_job.entity.schema.json"
         },
         "committed_at": {
           "type": "string",
