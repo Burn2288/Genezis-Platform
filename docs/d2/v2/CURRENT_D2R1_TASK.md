@@ -1,3 +1,17 @@
+# S5 current qualification checkpoint — source integration stop
+
+Status CHANGES_REQUIRED. Personal105/105 semantic chains complete,315 authored level criteria;15 current cleanroom flows. No new/resumed/delegated AI children. Runtime/SQL/crypto NOT_RUN, independent acceptance NOT_ASSIGNED, all420 achievedNONE.
+
+Primary frozen checked root2a5d004c4b100bc5e67499431502dd14ac34c953:842 rawGit blobs equal;1265fields/97entities/129canonicalpublic/97IPs/250transitionrows/270whole-statefixtures/341schemas. Generator7621cases/97bases/0blocked/property-only; main11769instances0failure/gap. Operational225targets2755checks0mismatch/gap;581OP/coldfields fullpositive+intendednegative;42record/inputtypes50ports0mappinggap. Timestamp template fixed byroot. Source1477checks0mismatch;strict1 only12narrative-not-executable cases. Fiveproduct+threerealm omissionprobes detect removals. Old57+3,14payloads/2eventjoins and630baselineidentity/originalconstraint proof preserved.
+
+Supplemental S434f4a8060bfa491a57ed2070b49f3fbf69972dcb separately checked:16cold durable/inputtypes+10transientcodecs,371fields fullpositive+negative,63targets747instances0mismatch/gap. Current OP normal/cold graphs are present in owned source, not absent universally. LatestgenesisNORMAL/fence0/noACK and issuance-version/codecs delta still outside primaryroot. Rootcanonicalcatalog lacks10OPchildren; secondResource admission missing; central14andnew boundedsource questions need exactS3dispositions. No final mixed overlay/READY claim.
+
+CONTINUE_FROM_CANONICAL_INTEGRATION: wait for actual published S3 OP/resource/cold/source-case closure, then fetch one new commonroot and review only real deltas. Rebuild current field/IP/state/result/event/realm controls and exact source provenance/omission probes on that singleSHA. Do not reread unchanged105notes or repeat completed57context work. Update accepted disposition of each old/new case, not blanket PASS/N/A. Current status/delivery/105notes/currentcleanroom/trace/15ACCEPTANCE/24gates/process ledger are complete at this integration stop. Checkedpublication to docs/d2-r1-stream-5 authorized after exact content/sensitivity/hash review.
+
+See evidence/stream-5/QUALIFICATION_DELIVERY.md and QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json. Historical checkpoints below retain original sources and pending statements; they are not current instructions.
+
+---
+
 # S5 coherent engineering qualification — personal execution
 
 Status: IN_PROGRESS. New assignment after M1 fb1a21e8b7244640ed48f875e8b9ac675443c81d.

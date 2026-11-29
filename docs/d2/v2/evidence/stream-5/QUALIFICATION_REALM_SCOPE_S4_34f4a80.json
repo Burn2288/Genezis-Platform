@@ -1,0 +1,389 @@
+{
+  "source": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+  "runtime": "NOT_RUN",
+  "scope": "Top-level inventory fields, exact schema/port refs and documented physical column mapping only; no SQL type/constraint/transaction/authority PASS.",
+  "counts": {
+    "records": 52,
+    "fields": 676,
+    "ports": 50,
+    "mapping_gaps": 0,
+    "static_sql_findings": 39
+  },
+  "gaps": [],
+  "static_sql_findings": [
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpSchemaMeta",
+      "field": "initialized_at",
+      "ddl_line": "initialized_at timestamptz NOT NULL CHECK(initialized_at IS NULL OR length(initialized_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAuthorityHead",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpTrustRevision",
+      "field": "imported_at",
+      "ddl_line": "imported_at timestamptz NOT NULL CHECK(imported_at IS NULL OR length(imported_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpPrincipal",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpPrincipal",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpFactor",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpFactor",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpChallenge",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpChallenge",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpChallenge",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAuthRequest",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAuthRequest",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAuthRequest",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAssertionUse",
+      "field": "auth_time",
+      "ddl_line": "auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR length(auth_time)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAssertionUse",
+      "field": "consumed_at",
+      "ddl_line": "consumed_at timestamptz NOT NULL CHECK(consumed_at IS NULL OR length(consumed_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpSession",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpSession",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpSession",
+      "field": "auth_time",
+      "ddl_line": "auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR length(auth_time)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpSession",
+      "field": "last_seen_at",
+      "ddl_line": "last_seen_at timestamptz NOT NULL CHECK(last_seen_at IS NULL OR length(last_seen_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpSession",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpProof",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpProof",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpProof",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpProof",
+      "field": "bound_at",
+      "ddl_line": "bound_at timestamptz CHECK(bound_at IS NULL OR length(bound_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpCase",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpCase",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpCase",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpJit",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpJit",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpJit",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpJit",
+      "field": "request_expires_at",
+      "ddl_line": "request_expires_at timestamptz NOT NULL CHECK(request_expires_at IS NULL OR length(request_expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpApproval",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpApproval",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpApproval",
+      "field": "expires_at",
+      "ddl_line": "expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpMutationReceipt",
+      "field": "committed_at",
+      "ddl_line": "committed_at timestamptz NOT NULL CHECK(committed_at IS NULL OR length(committed_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAudit",
+      "field": "occurred_at",
+      "ddl_line": "occurred_at timestamptz NOT NULL CHECK(occurred_at IS NULL OR length(occurred_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpExecutionReceipt",
+      "field": "created_at",
+      "ddl_line": "created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpExecutionReceipt",
+      "field": "updated_at",
+      "ddl_line": "updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    },
+    {
+      "kind": "TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION",
+      "record": "OP_INVENTORY.json:OpAnchorPin",
+      "field": "provisioned_at",
+      "ddl_line": "provisioned_at timestamptz NOT NULL CHECK(provisioned_at IS NULL OR length(provisioned_at)<=40),",
+      "boundary": "Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp."
+    }
+  ],
+  "canonical_integration": [],
+  "omission_probes": [
+    {
+      "kind": "REALM_RECORD",
+      "removed": "COLD_RESTORE_INVENTORY.json:ColdBinding",
+      "detected": [
+        "COLD_RESTORE_INVENTORY.json:ColdBinding"
+      ],
+      "status": "OMISSION_DETECTED"
+    },
+    {
+      "kind": "REALM_FIELD",
+      "removed": "COLD_RESTORE_INVENTORY.json:ColdBinding:case_id",
+      "detected": [
+        "COLD_RESTORE_INVENTORY.json:ColdBinding:case_id"
+      ],
+      "status": "OMISSION_DETECTED"
+    },
+    {
+      "kind": "REALM_PORT",
+      "removed": "COLD_RESTORE_PORTS.json:cold.apply.v1",
+      "detected": [
+        "COLD_RESTORE_PORTS.json:cold.apply.v1"
+      ],
+      "status": "OMISSION_DETECTED"
+    }
+  ],
+  "provenance": {
+    "source_set": [
+      "34f4a8060bfa491a57ed2070b49f3fbf69972dcb"
+    ],
+    "inventory": [
+      {
+        "path": "COLD_RESTORE_INVENTORY.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+        "sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_PORTS.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/COLD_RESTORE_PORTS.json",
+        "sha256": "0546ace741d1c02870244d17ca2b098afd55bbda5c2788b71c6e7d5478edc02f",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_STORAGE.md",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/COLD_RESTORE_STORAGE.md",
+        "sha256": "6f934c4d74d3e2d734aceaaef52ef9c50c416e8664d10ee5feaf26dfb9d7f223",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_CONTRACTS.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/OP_CONTRACTS.json",
+        "sha256": "8635b22dc2fbf176b366c19d24bb1bb0b6eb134c154cec293147aaaaef9f01e3",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INTERNAL_PORTS.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+        "sha256": "91736e4d7f04a07525b990357ac94496e4798d8ed246902a95f31f9dc473886d",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INVENTORY.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/OP_INVENTORY.json",
+        "sha256": "8e7784d3297863fe2de11e5f84a23ff4e74637f5f90a85faf88ebd4ba7c3d7a0",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_STORAGE.md",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/OP_STORAGE.md",
+        "sha256": "a29a0ebd2a936b26584b0041bb85011fd865f111c0d56a1b55e0e450dded9cb5",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/cold-restore.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/cold-restore.schema.json",
+        "sha256": "d27e227614e2331d1674a9298fc853d1bf157bdfe35e93edfe1013894c3f0b23",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-security.schema.json",
+        "source_sha": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+        "git_path": "docs/d2/v2/schemas/op-security.schema.json",
+        "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "fields_sha256": "7d89c6c6a832f664363745f0b368d879e75eade077503b6f2bc38ab7bab60e9d",
+  "checker_sha256": "1f9237015a8be7dfe3eedb7f81dadf2a45dfca4664742a6bcc818020100ef678"
+}

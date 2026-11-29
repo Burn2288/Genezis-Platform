@@ -1,0 +1,195 @@
+{
+  "status": "CHANGES_REQUIRED_CANONICAL_INTEGRATION_PENDING",
+  "root_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "s4_supplemental_source": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+  "not_mixed_final": true,
+  "personal_feature_reviews": 105,
+  "finite_level_criteria": 315,
+  "initial_notes_source": "c55cb121874dada67395185891c8d0127f53704d",
+  "delta_files": [
+    {
+      "path": "05_UX.md",
+      "unchanged": false,
+      "old_sha256": "a18acf9c2b3471810aeec2b5211f59cb0a71bce80074beb52df690c03dab41ec",
+      "current_sha256": "f7661144c392bd1fa8fa203edb1dbc79c785e0e24e4438f2601dc011e45ef5a4"
+    },
+    {
+      "path": "06_ONBOARDING.md",
+      "unchanged": false,
+      "old_sha256": "ff58c97b5e09fb08d3674ab4248c50fea92cff82a9374801c7495b2d72f8bab9",
+      "current_sha256": "276867d2558de4606c680b6e8fd563b8d7d3d0492480ec54d385850219d88060"
+    },
+    {
+      "path": "07_SUPPORT_ENTITLEMENTS_UX.md",
+      "unchanged": false,
+      "old_sha256": "41ac815fc7fc14aacc5320191c823f8ccf24d93020948727b67acf6e82c59f4c",
+      "current_sha256": "91db7d237c6d10b67628fba04c3ba8ea11ac33cc0a2e676d1616601dd664fb89"
+    },
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "unchanged": false,
+      "old_sha256": "532a1eb74beb1b703bf8cb0bd6995005bc3b9a504f49da7134d1ce05942bcb9d",
+      "current_sha256": "8cf9fc79d369833a65c34c1095adcddaba51a28eaf05607982312468518aa762"
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "unchanged": false,
+      "old_sha256": "c5db1a3860eace3f076c87de61305716841893423f31fe67dd63e09a0b565685",
+      "current_sha256": "7c1f78f258d1a9092b528c16e124b6314ba2e7cb77dd1b30ce285314c9cf9602"
+    },
+    {
+      "path": "DATA_DICTIONARY.csv",
+      "unchanged": true,
+      "old_sha256": "a62b451ebfe379d0094d51e012b8bc89505bcea4cb76d817bb56c103d6caca87",
+      "current_sha256": "a62b451ebfe379d0094d51e012b8bc89505bcea4cb76d817bb56c103d6caca87"
+    },
+    {
+      "path": "INTERNAL_PROTOCOLS.json",
+      "unchanged": true,
+      "old_sha256": "ed69a5e53e05bae1916e51f74a9ee822e3f1fe430c9d7c4e3912a48a07361820",
+      "current_sha256": "ed69a5e53e05bae1916e51f74a9ee822e3f1fe430c9d7c4e3912a48a07361820"
+    },
+    {
+      "path": "09_DATA.md",
+      "unchanged": true,
+      "old_sha256": "e307680910d9fae2255013019894924306c4ed49656437027be8f800e2e300ac",
+      "current_sha256": "e307680910d9fae2255013019894924306c4ed49656437027be8f800e2e300ac"
+    },
+    {
+      "path": "13_RULESPEC.md",
+      "unchanged": true,
+      "old_sha256": "9c1dfbf4c7d56d9465a84452d5500669da7f1e052004815474837df4d1de7fcd",
+      "current_sha256": "9c1dfbf4c7d56d9465a84452d5500669da7f1e052004815474837df4d1de7fcd"
+    }
+  ],
+  "central_case_dispositions": [
+    {
+      "case_id": "Q-SOURCE-RESOURCE-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-PREFERENCES-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-HOME-ACTIONS-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-RULE-PRIORITY-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-PROTECTION-EXPIRY-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-NOTICE-WRITER-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-TICKET-DATA-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-TICKET-REASSIGN-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-TICKET-RESOLVED-UX-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "PARTIALLY_FIXED_IN_CURRENT_UX",
+      "detail": "07 now explicitly allows RESOLVED reply, matching existing ST/schema. COMMAND_CATALOG reply summary still lists OPEN/ASSIGNED/IN_REVIEW only; remove stale summary or explicitly make exhaustive edge set canonical. Old UI disable witness is historical, not current."
+    },
+    {
+      "case_id": "Q-SOURCE-PROFILE-FIELDS-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-PROFILE-LOOKUP-GEN-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-GLOBAL-DELETION-STATUS-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-ENTITLEMENT-PROJECTION-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    },
+    {
+      "case_id": "Q-SOURCE-EVAL-POSITIVE-DOMAIN-01",
+      "old_source": "c55cb121874dada67395185891c8d0127f53704d",
+      "current_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+      "status": "REMAINS_FOR_CANONICAL_SOURCE_DISPOSITION",
+      "detail": "DATA_DICTIONARY, INTERNAL_PROTOCOLS and09_DATA are byte-identical to c55; affected product schema/writer/projection witness retained. Catalog changed only project.create semantics; no case silently N/A."
+    }
+  ],
+  "new_cases": "QUALIFICATION_NEW_SOURCE_CASES_23feac3.json",
+  "op_entry_disposition": "Owned S4 producer graph now closes initial healthy-primary cycle: threshold-pinned external FIDO2 provider/roster -> private assertion import -> separate principal/factor/session -> own case -> fresh JIT_REQUEST proof -> distinct authorizer JIT_DECIDE -> immutable approval/JIT -> fresh ConfigMigrate proof/private auth-fd -> same-primary proof+SQL+receipt UOW. op serve stays available during product drain. Current canonical catalog has not imported ten children.",
+  "cold_disposition": "S4 b32429d independently defines pinned bootstrap/profile/policy, external cold challenge/provider proof, two-person120s proofs ->900s lease, external fence/generation, <=60s/64MiB target steps with marker/UNKNOWN recovery, current key/privacy/consumer barriers, REOPEN_PENDING and exact new-generation ReadyAck before NORMAL. No lost-primary session/JIT dependency; cold receipt never ordinary OP authority. Canonical root missing this publication. Root2a5d004 imports b32429d cold protocol. Latest34f4a80 genesis/issuance-version/example fixes and10codec inventory need canonical/root reconciliation.",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "previous_root_source": "23feac30735b87d5b7da3dfb4b38bf0df12a8d02",
+  "current_refresh": {
+    "root_files": 842,
+    "root_OP_records": 26,
+    "root_cold_records": 16,
+    "root_realm_fields": 581,
+    "root_full_operational_targets": 225,
+    "root_full_operational_checks": 2755,
+    "root_realm_field_controls": "581positive+581negative,0gaps",
+    "root_static_timestamp_findings": 0,
+    "root_SQL_template_disposition": "Q-SOURCE-OP-DDL-TIMESTAMP-01 fixed in root2a5d004; S4 branch34f4a80 still retains older DDL, so root is authoritative for this correction.",
+    "latest_S4_transient_codecs": 10,
+    "latest_S4_extra_codec_fields": 95,
+    "latest_S4_cold_field_controls": "371positive+371negative,0gaps",
+    "latest_S4_genesis_delta": "Explicit NORMAL/fence0/no case/lease branch needs no nonexistent ReadyAck. After any lease, retain history/current target ACK. Head/control generation mirror same custody TX; lease issuance version distinct from live progress CAS. Not yet in root2a5d004.",
+    "still_blocking": "Canonical catalog129 lacks10 OP children; no accepted second-resource create producer; source cases await lawful S3 disposition. S3 latest74aee17 remains pre-OP canonical source.",
+    "report_scope": "Single published root2a5d004 primary; latest S4 supplemental check separate, never final mixed overlay."
+  },
+  "new_cases_disposition": {
+    "Q-SOURCE-OP-DDL-TIMESTAMP-01": "FIXED_IN_ROOT_2a5d004_STATIC_MAPPING_REVIEW_NOT_SQL_EXECUTION",
+    "Q-SOURCE-CANONICAL-REALMS-01": "COLD16_NOW_IN_ROOT; OP10 canonical and resource-create remain missing; latestS4genesis delta still pending",
+    "other_new_cases": "Remain bounded questions; no runtime defect count."
+  }
+}

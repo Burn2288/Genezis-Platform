@@ -2623,6 +2623,268 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-STATE-FACTS",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-04 each allowed transition has durable authoritative state and consistent projection; onboarding/access/restriction/Operation/provider observation remain independent.",
+      "actor_assurance": "Actor and assurance from exact child, trusted scheduler/adapter for internal edges; no state from client presentation alias.",
+      "reachable_input": "Canonical child input plus expected_version; internal typed owner port with source snapshot; read contract projects independent machines.",
+      "exact_producer": "Business owner checks exact STATE_TRANSITIONS row; coordinator gives shared UOW to aggregate/event/audit/receipt/outbox owners, no network inside TX.",
+      "authoritative_storage": "Per-machine current state/version/epochs and immutable transition/event/receipt; projection consumer has application marker.",
+      "state_TX_outcome": "Unsupported edge/CAS loser no mutation; timeout resolves committed receipt; UNKNOWN external effect never collapsed into local approval or form SUBMITTED.",
+      "read_projection": "Home/queue/grant/Operation reads preserve local versus external facts and observation time; aliases normalized before storage.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "For representative start/submit/decide/revoke/timeout read back exact persisted target and independent provider status.",
+        "STANDARD": "Reject unsupported edge, stale version, forged state/authority and hidden projection; no event/outbox from rejected transition.",
+        "HIGH_PRODUCTION": "Race transition/revoke/partial fan-out/restore and verify consistent current projection and no historical effect replay."
+      },
+      "concrete_gaps": [
+        "Final single-source binding refresh must enumerate every current transition/result/event edge, not infer semantic coverage from CSV membership; old two duplicate-event joins await new S3 source disposition."
+      ],
+      "source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DELIVERY-INBOX",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "DEL-01 durable ingress before ACK plus per-consumer atomic application supports partial fan-out recovery.",
+      "actor_assurance": "Authenticated configured webhook/poll binding; verified event tagged scope; consumer_id static descriptor.",
+      "reachable_input": "Provider Update -> bounded inbox.receive -> registered consumer.claim/apply; webhook ACK/cursor only after durable receipt.",
+      "exact_producer": "MOD03 resolves bot/binding and minimal payload; MOD06 inbox dedup and consumer_application typed writer control lease/fence.",
+      "authoritative_storage": "Inbox provider_event_id/binding_id/binding_epoch/payload/state; consumer_application tagged scope/consumer/event/digest/lease/fence/domain_commit_id/applied_at.",
+      "state_TX_outcome": "Same key/digest no-op, changed digest quarantine; each domain mutation/receipt/outbox/APPLIED marker one TX. inbox.state alone never proves all consumers applied.",
+      "read_projection": "Scoped receipt/quarantine and current domain projection; historical observation not current permission.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Consumer A commits then B crashes: redelivery applies only B, A returns recorded outcome with no repeated effect.",
+        "STANDARD": "Wrong binding/epoch, malformed source, digest conflict or unknown schema quarantines/parks without domain commit.",
+        "HIGH_PRODUCTION": "Crash claim/domain/APPLIED boundaries and restore current privacy/authority barriers; null-safe TENANT/GLOBAL_OWNER uniqueness prevents duplicate application."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "INTERNAL_PROTOCOLS.json#IP-inbox.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DELIVERY-OUTBOX",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "DEL-02 mutation and external intent commit together; bounded lease/fencing/retry never implies remote exactly-once.",
+      "actor_assurance": "Current scoped actor/capability/proof/approval/JIT and bot rights; worker rechecks before dispatch permit.",
+      "reachable_input": "Owner UOW creates Operation/outbox; worker lease30s heartbeat10s -> durable PREPARED/SEND_STARTED -> adapter I/O outside SQL -> classified result.",
+      "exact_producer": "MOD06 outbox/Attempt owner increments fence under CAS; only MOD03 sends; stale worker cannot commit result.",
+      "authoritative_storage": "Outbox effect_kind/closed payload/effect_key/Operation/lease/fence/state; Attempt number/send state/result; current epochs and deadline.",
+      "state_TX_outcome": "Retry only proven nonapplication/current authority, default5total max10 with indexed[1,5,30,120,600], provider floor and deadline cap; possible send no blind retry.",
+      "read_projection": "operation.read exact QUEUED/RUNNING/CONFIRMED/FAILED/UNKNOWN/EXPIRED/CANCELLED/SUPERSEDED; diagnostic redacted.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Atomic owner commit creates one effect intent; failed TX creates none; valid unsent retry follows exact indexed schedule.",
+        "STANDARD": "Stale lease/fence, revoked proof/JIT/rights, expired deadline and exhausted attempt cap cannot send.",
+        "HIGH_PRODUCTION": "Crash before/after SEND_STARTED and lease handover: no stale commit or blind retry; possible old request remains UNKNOWN despite new fence."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DELIVERY-UNKNOWN",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "DEL-03 ambiguous send requires reconciliation evidence, never guessed failure/success or blind mutation repeat.",
+      "actor_assurance": "Current operation visibility/reconcile capability and binding scope; manual confirmation only authorized scoped evidence.",
+      "reachable_input": "operation.read -> reconcile schedules/coalesces bounded read-back; cancel only proven unsent; provider method-specific reconciliation.",
+      "exact_producer": "Adapter classifies ambiguous transport/storage outcome, MOD06 preserves Attempt and records fresh observation/time/epoch.",
+      "authoritative_storage": "Operation UNKNOWN and Attempt SEND_STARTED/AMBIGUOUS; provider result/readback evidence and independent membership observation.",
+      "state_TX_outcome": "Internal fence stops future commits/calls but cannot revoke sent Telegram request. Achieved remote state and causal authorship are separate; unprovable remains UNKNOWN.",
+      "read_projection": "UI shows uncertain external outcome and permitted next action while keeping local decision intact; no fake terminal reversal.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Timeout after possible restriction send -> UNKNOWN, reconcile readback without second restriction request.",
+        "STANDARD": "Cancel or new proof cannot label possible send unsent or repeat it; stale/foreign observation cannot confirm authorship.",
+        "HIGH_PRODUCTION": "Race readback/revoke/restore/late ACK preserves evidence order and exact current fence; unresolved outcome remains visible and unsent work fenced."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1",
+        "COMMAND_CATALOG.json#CR-10.operation.read.v1;CR-10.operation.cancel.v1;CR-10.operation.reconcile.v1",
+        "11_TELEGRAM_REGISTRY.md#Mutation registry"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DATA-REGISTER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "DATA-01 every stored field has purpose, visibility, retention, correction/deletion and owning writer.",
+      "actor_assurance": "Subject/staff/security/OP permissions distinct; legal/personnel/region deployment facts remain typed launch inputs.",
+      "reachable_input": "Data dictionary classifies actual fields; own correction/delete/profile withdrawal/export follow exact children; no generic raw SQL access.",
+      "exact_producer": "Per-module owner enforces classification; privacy coordinator issues scoped watermarks; diagnostics drop raw token/initData/answers/tickets/hidden profile.",
+      "authoritative_storage": "Dictionary purpose/classification/retention/correction/protocol/schema mapping; draft7d, attribution90d after exit, diagnostics14d, Operation30d, security90d, backup30d and control barriers>=37d.",
+      "state_TX_outcome": "Deletion denies immediately, cleanup objective24h with failure preserving deny/progress; payload policy precedes generic event retention, tombstone cannot reconstruct identity.",
+      "read_projection": "Authorized own data/progress only; separate aggregate/export rights and k5 suppression; no secrets/foreign memberships in logs.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Trace representative answer/profile/credential/security field through owner/purpose/read/retention and lawful correction/deletion.",
+        "STANDARD": "Undeclared field, raw secret in telemetry/export or absent effective privacy policy blocks corresponding exposure.",
+        "HIGH_PRODUCTION": "Restore old payload after deletion cannot reopen reads/jobs before current exact watermark/generation; unresolved references extend minimal control retention."
+      },
+      "concrete_gaps": [
+        "Final refresh must classify product versus operational/private custody fields and physical storage separately; dictionary row count alone is not legal/retention or SQL implementation acceptance."
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy, deletion and threats",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "09_DATA.md#Keys, scope and canonical lifecycle",
+        "DATA_DICTIONARY.csv",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DATA-EXPORT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "DATA-02 separately authorized scoped export with redaction, audit and expiring protected download.",
+      "actor_assurance": "Current export capability/purpose distinct from answer read; worker and download recheck current scope and privacy watermarks.",
+      "reachable_input": "export.request from/to -> export_id QUEUED/operation_id; export.read export_id -> READY with protected download_receipt_id or null for unavailable lifecycle.",
+      "exact_producer": "Export owner resolves requested_scope intersection; worker writes protected artifact_ref only after current policy/redaction; source data from scoped owners.",
+      "authoritative_storage": "ExportJob subject_id/requested_scope/artifact_ref/expires_at/state; immutable audit/Operation and current privacy barrier.",
+      "state_TX_outcome": "QUEUE->READY or FAILED/EXPIRED; revoked/deleted/expired artifact no receipt; stale queued authority cannot export after revoke.",
+      "read_projection": "Read returns protected receipt, not public raw object path/token; no secrets or foreign operational membership.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Own allowed time slice yields one redacted artifact and audited expiring receipt; unrelated role cannot request it.",
+        "STANDARD": "Revoke/export expiry/delete before build/download denies and removes receipt; forged artifact ref never accepted.",
+        "HIGH_PRODUCTION": "Race build/revoke/restore/download and ensure stale snapshot cannot leak deleted or foreign fields."
+      },
+      "concrete_gaps": [
+        "Current writer says approved artifact TTL without a selected finite value in inspected source; exact protected download receipt producer/redemption endpoint/retention must be declared. Do not treat string reference shape as reachable secure download implementation."
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy, deletion and threats",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "09_DATA.md#Keys, scope and canonical lifecycle",
+        "DATA_DICTIONARY.csv",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore",
+        "COMMAND_CATALOG.json#CR-13.export.request.v1;CR-13.export.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-export-job.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DATA-RESTORE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "DATA-03 tenant/global cleanup requires exact sealed consumer quorum including RESTORE and current store generation before reopening.",
+      "actor_assurance": "Privacy owner exact tagged scope/target; restore operator separately authenticated approved case, no guessed tenant for global owner.",
+      "reachable_input": "Delete/correct admission -> seal target/watermark revision+consumer manifest -> each SOURCE/PROJECTION/JOBS/CACHE/RESTORE apply -> completion; restore starts locked.",
+      "exact_producer": "Privacy coordinator resolves every ack_id against exact manifest digest/scope/target/revisions/store identity/generation; minimum counters are progress only.",
+      "authoritative_storage": "PrivacyWatermark/manifest/store ACK, CorrectionJob/ProfileDeletionJob; independent revocation ledger and restored store generation; current handle/session/binding/rule/root barriers.",
+      "state_TX_outcome": "Immediate affected deny; DELETED/CONFIRMED only exact complete quorum. Restore applies current ledger then builds RESTORE ACK for new generation; copied old flags never reopen.",
+      "read_projection": "Progress/status redacts removed data; current operations profile RPO<=24h usable cut, RTO<=4 support-window hours, not claim of measured recovery.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Full TENANT and GLOBAL_OWNER five-lane quorum completes only exact scope/current generation; wrong RESTORE generation leaves locked.",
+        "STANDARD": "Missing/unsealed/foreign/stale ACK, unavailable ledger/checkpoint or store-generation mismatch denies completion/reads/jobs.",
+        "HIGH_PRODUCTION": "Restore30d backup with newer deletion/revocation/root tombstones and delayed ACK cannot resurrect publication, authority or effects; independently authenticate OP while app DB unavailable."
+      },
+      "concrete_gaps": [
+        "Global cleanup status locator/read gap remains Q-SOURCE-GLOBAL-DELETION-STATUS-01; actual RESTORE/sealed quorum is present and must not be reopened as missing. Independent cold OP entry pending final integration."
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy, deletion and threats",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "09_DATA.md#Keys, scope and canonical lifecycle",
+        "DATA_DICTIONARY.csv",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore",
+        "14_OPERATIONS.md#Accepted operational profile",
+        "schemas/privacy-checkpoint.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-CORE-FIRST",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "B-03 independent Core acceptance precedes Mini App implementation; documentation acceptance does not authorize development.",
+      "actor_assurance": "Owner development command and independent auditor are separate from engineer documentation checks.",
+      "reachable_input": "Current stage documents Core interfaces and future synthetic harness; no product build/serve/SQL/crypto executed by this qualification.",
+      "exact_producer": "Core modules own domain/storage/ports; acceptance evidence must come from separately authorized implementation and independent review.",
+      "authoritative_storage": "Versioned105feature/24gate/acceptance matrices retain achievedNONE; source/evidence hashes and audit disposition, not fabricated implementation percentage.",
+      "state_TX_outcome": "Documentation ready/frozen only after accepted integrated review; then wait explicit owner development command. Future Core gate before UI implementation.",
+      "read_projection": "Delivery status distinguishes document conformance, source findings, runtime NOT_RUN and independent acceptance NOT_ASSIGNED.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Future synthetic Core harness demonstrates domain/port/state contracts independently from browser UI before UI work is admitted.",
+        "STANDARD": "No schema validation count or engineering review can mark implementation level/auditor PASS; unresolved accepted requirement cannot become silent N/A.",
+        "HIGH_PRODUCTION": "Release/development gating survives branch refresh and restore of historical checklist; historical30tasks cannot create AI delegation authority."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "03_ARCHITECTURE.md#Топология и состав",
+        "BUILD_RUN_CONFIG.md",
+        "RELEASE_TRUST.md",
+        "15_ACCEPTANCE.md",
+        "decisions/CORE-STRATEGY.md",
+        "AGENTS.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-CORE-ARCH",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "B-07 Rust modular monolith with ten logical modules and explicit future build/install/serve/upgrade/rollback contracts.",
+      "actor_assurance": "Trusted release signer and installer only initial bootstrap; postREADY maintenance requires independent approved OP authority, not retained installation permit.",
+      "reachable_input": "Future locked Cargo build +npm ci/build -> release.json/bin/web/migrations/SBOM -> artifact verify -> config install -> explicit migrate -> serve ingress/worker/all; upgrade/compatibility/restore controlled separately.",
+      "exact_producer": "Composition root wires module-owned typed ports; MOD03 only Telegram I/O, MOD06 UOW/Delivery, MOD08 transport, MOD09 static MiniApp, MOD10 locale; no raw SQL/global secret ports.",
+      "authoritative_storage": "Signed release provenance/file digests/schema range, ConfigRevision/BootstrapMetadata/schema_migrations and independent operational custody; actual locks/hashes generated only during authorized build.",
+      "state_TX_outcome": "Startup config/release/secrets/DB/schema/barriers/Registry before ready; no implicit migrate. Upgrade drains/checks backup/migrates/atomic pointer, rollback only if old release supports resulting schema, else remain closed/forward fix.",
+      "read_projection": "/app index no-store/assets immutable; API/webhook never SPA fallback; live distinct from readiness; effects=false enforces no send; diagnostics bounded safe enum.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Future clean checkout builds declared two artifacts, verifies actual hashes, installs blankDB, migrates explicitly and serves no-effect health/static/API with exact exit codes.",
+        "STANDARD": "Invalid config/secret/release/checksum/schema or unresolved restore barrier prevents ready; incompatible rollback cannot reopen admission.",
+        "HIGH_PRODUCTION": "Crash install/migrate/activation and cold appDB restore retains independent control provenance/epochs; no installer-to-OP bypass or duplicate migration commit."
+      },
+      "concrete_gaps": [
+        "BUILD_RUN_CONFIG synthetic walkthrough starts with Tenant/Resource/session fixtures; that is a conditional harness, not proof of clean-room resource admission. Exact resource producer and independent maintenance/cold OP entry await final S3/S4 root disposition."
+      ],
+      "source_refs": [
+        "03_ARCHITECTURE.md#Топология и состав",
+        "BUILD_RUN_CONFIG.md",
+        "RELEASE_TRUST.md",
+        "15_ACCEPTANCE.md",
+        "decisions/CORE-STRATEGY.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }

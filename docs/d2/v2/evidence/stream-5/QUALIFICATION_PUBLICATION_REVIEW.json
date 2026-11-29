@@ -1,0 +1,287 @@
+{
+  "status": "PERSONAL_COMPLETE_SCOPE_SOURCE_INTEGRATION_BLOCKED",
+  "source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "review": "Personally reviewed authored105 semantic chains, current deltas/15cleanroom and exact source questions; generated schema fixtures are public source-based/synthetic only. All changed bytes inspected by exact file hash and finite credential-signature scan. No actual people/accounts/provider credentials/keys/customer data/private archive. No AI children. M1_* historical artifacts untouched.",
+  "no_children_in_assignment": true,
+  "limits": "105 personal chains/315oracles/15cleanroom complete. Single-root bounded checks and separate supplemental S4 scope; OP10/resource/latestcold canonical integration and exact source-case dispositions remain. Source strict12narrative gaps retained. No READY/independent PASS/runtime/SQL/crypto.",
+  "files": [
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 112169,
+      "sha256": "5944c116a7dfef3e63bc8e7a7509f58b5abe000104433a654848a6b90d7a8c7b"
+    },
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "bytes": 18599,
+      "sha256": "0c96a37f58e8b87b1f0d20491ed15a0a3c3471820a7b6792a725b9f59f9af1cd"
+    },
+    {
+      "path": "docs/d2/v2/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 6484529,
+      "sha256": "beda1fe9e6b7f11271b67735cc6b23a7dc8ad658981e33cb08e0f6bb829c8200"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1856612,
+      "sha256": "6530be5e44a57b7108c1ae4720f0b366da5584bb9998f1b83dd6622cbb1eb7b5"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 2980003,
+      "sha256": "d98038147b2139bc23a23bdb503c8b18fc618cc2871c595a5f4c768f07507b0b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CURRENT_FINDINGS_PROPOSAL.csv",
+      "bytes": 12193,
+      "sha256": "58c6069c36a30fb2c1ebfb9253758b644dd0b39c54c43f6373ad9aac2adfb75b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FEATURE_COVERAGE.csv",
+      "bytes": 2040416,
+      "sha256": "9d33cd7191a77276bb6b9285e51bbb474078a1836f57d9ff98b0c4cd073cb061"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
+      "bytes": 28254,
+      "sha256": "8e703335b1e0da17ef49f50b32289dee248ca6e24fc26080aa1060593eca64a9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_BASELINE_IDENTITY_2a5d004.json",
+      "bytes": 9796,
+      "sha256": "5397e062298719c3a6295f49185962aa6bd0e772f5eb09d57be5dc52c41228d6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CLEANROOM_CURRENT.json",
+      "bytes": 34314,
+      "sha256": "096295535d732acaf262439297f6b7b0e1f8f8e5517af74f59aa5bd01a39811f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_COLD_FIELD_RESULT_34f4a80.json",
+      "bytes": 149542,
+      "sha256": "cabf7c9222473090c71622219dba63a92f30dc310722155c887fff505c07053c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_COLD_RESULT_34f4a80.json",
+      "bytes": 7709,
+      "sha256": "d5e90c513fec31ffd577c9f525bdc4d3e030d6bd12a4a054622f9eee8dcf5023"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_COLD_SCOPE_34f4a80.json",
+      "bytes": 25300,
+      "sha256": "3e5d33355b8d030d80058e1016170cf361ead1ec206d1c29e2a9d936a1bc9e07"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_COMPLETENESS_GUARDRAILS_2a5d004.json",
+      "bytes": 1676,
+      "sha256": "df598ac40ec22603a5e3c88bf27581ee78e379e2cea31cabf2a00695f08b1fea"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CURRENT_ARTIFACTS.json",
+      "bytes": 8180,
+      "sha256": "b595b13061ea3c0d77428c151a47e4fe5ba4c0494baba617aca073dcab99846a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CURRENT_FIXTURE_ALIAS.json",
+      "bytes": 446,
+      "sha256": "278c8e6156c9774ce169ae88dc712ceb135b435a55ec648c0f43c3090c838c3d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_CURRENT_SOURCE_RECONCILIATION.json",
+      "bytes": 12386,
+      "sha256": "01aeee4730a937f3d363a112b90345aa35ba81b53cfa02cd4fec3fc97b1608b4"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_DELIVERY.md",
+      "bytes": 4563,
+      "sha256": "28dd55da2141b8859a3acf300668e9ab99ef2c8d3b5235fb77ce0e981c96ea17"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_FINAL_SCOPE_CHECK.json",
+      "bytes": 991,
+      "sha256": "8a283fbc89e322113e2c920e919d64acb3ca1486aeb5ab8c630fee3ff1270907"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_GENERATION_2a5d004.json",
+      "bytes": 728,
+      "sha256": "68c0d908dc2e92fdc0d6b66844e083535c513b54ab7729adab8b4e0e7f5c2b32"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_HISTORICAL_SOURCE_DISPOSITIONS_2a5d004.json",
+      "bytes": 76116,
+      "sha256": "c34cee00c92334835017700e172959b54887db82cc8639783957af5cb06f9086"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_M1_CONTEXT_DISPOSITIONS_2a5d004.json",
+      "bytes": 116114,
+      "sha256": "18e5ebbba926051c1bf9b9b243baab3adc04bd704c243ec4476871ff884b5fc0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_NEW_SOURCE_CASES_23feac3.json",
+      "bytes": 7443,
+      "sha256": "7067042c3da3c91a510d107f2d566020a6e35f4d6a3fc69acc2c4a74d99e86fd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_OPERATIONAL_RESULT_2a5d004.json",
+      "bytes": 123265,
+      "sha256": "42eb5a4c528d159ed5751ce18488e46d288994dbe30e6d5c1397adefce62d31c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_OPERATIONAL_SCOPE_2a5d004.json",
+      "bytes": 96186,
+      "sha256": "dd5e8400825ec78dae926894cc1420b3200d471092dd46f7767ed778d97a36c0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_CLEANROOM_c55cb12.json",
+      "bytes": 26724,
+      "sha256": "b7c76b982d4c4d7427fdee4c6510e8c11475608c606c786fb45e14825e91ba22"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+      "bytes": 255204,
+      "sha256": "45ff29f27a4fe69dfab3841e19593d0b83668b469d023fc8559d8f2752214520"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PROCESS_LEDGER.json",
+      "bytes": 1063,
+      "sha256": "3dbbce8263447b35931ce4b4c0e6854bea42b7df503824c3ea6559ab53ad9113"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_REALM_FIELDS_2a5d004.csv",
+      "bytes": 284332,
+      "sha256": "d59f36ec62f116e22fb87e2cf21e7b3def43864c382533e9d0ccf6d621b52b92"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_REALM_FIELDS_S4_34f4a80.csv",
+      "bytes": 338037,
+      "sha256": "7d89c6c6a832f664363745f0b368d879e75eade077503b6f2bc38ab7bab60e9d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_REALM_FIELD_RESULT_2a5d004.json",
+      "bytes": 217987,
+      "sha256": "af50d62e81d0620115e4a8170e4016ccf61eebf62c58c7f3172f67e05f2cf72e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_REALM_SCOPE_2a5d004.json",
+      "bytes": 5050,
+      "sha256": "fd9c4420f7896e4d2c4d02ca2460c9fce3bb61302ad437238b09337b5e42c8dc"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_REALM_SCOPE_S4_34f4a80.json",
+      "bytes": 22126,
+      "sha256": "8d16f2a85ddb7c1a33bf2161c8596d813c868e0288b616729708bbadab6f2e5b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_REPRODUCE.md",
+      "bytes": 3578,
+      "sha256": "acd9ec625d5cf7448685f6740cb312252fabf0d646d5352486a7bd306aa192cf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_23feac3.json",
+      "bytes": 441208,
+      "sha256": "01e253361b84f3e59c6e9b121f07ed6cd5641a0d92b8a41bd4aa34d7c1b8bed5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_2a5d004.json",
+      "bytes": 450768,
+      "sha256": "0cc6e791a157af0f916a816a4e2077bc49b99529587687fd1b455163dc31975e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_S4_34f4a80.json",
+      "bytes": 32005,
+      "sha256": "3f6d7511dcd24aaf59f3500fece015a44be21c659e9879cf3cb8992e994801b1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_S4_b32429d.json",
+      "bytes": 32004,
+      "sha256": "6c6c325fb4bc75ad255b5319847924c0ca715c053f446319b20c8ffbadb1bc28"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_VECTORS_2a5d004.base.json",
+      "bytes": 530321,
+      "sha256": "904c024996d042e6c0a7d503420b2a0850810d65931db8c634ec2678898de979"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_SOURCE_VECTORS_2a5d004.json",
+      "bytes": 350724,
+      "sha256": "63baa34589836e0e76627e0093485fdad94d867dc8c253e87b0e270c780c73ff"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_STATUS.md",
+      "bytes": 4510,
+      "sha256": "775c6c11535eb5e0d3295dccc1ad097bcfd4bf0e3733ab48330cbdaa5b09a2a7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/MACHINE_BINDINGS.json",
+      "bytes": 43803,
+      "sha256": "439b1dd47d73cbaf383742743efb88ace9d7bec2165bf7d2a71f99f33bb1a3d3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/RESULT_TARGET_BINDINGS.json",
+      "bytes": 153010,
+      "sha256": "5ccdde92115d2502a6ffbcf855635b05b542897893577dd0951d38bade2ce086"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py",
+      "bytes": 15314,
+      "sha256": "073d7ccb259f75b93077b36ff594585304282b9b506298361a50d39ec404256f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_guardrails.py",
+      "bytes": 2920,
+      "sha256": "3e938bbf0dea112ab573f0f3780b769fb463e540dbb4e4d3cac5d40d7a259ac6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_historical_dispositions.py",
+      "bytes": 4099,
+      "sha256": "728c49d1b99f0189d30db2ca24f882c757c2aedcfbb4ef4a3e4b13909825bb00"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_fields.py",
+      "bytes": 3641,
+      "sha256": "3b2ff773119e40ae731b5a6f1dababff79a82e6565aac1c09c826150444b5f5d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_scope.py",
+      "bytes": 5794,
+      "sha256": "1f9237015a8be7dfe3eedb7f81dadf2a45dfca4664742a6bcc818020100ef678"
+    },
+    {
+      "path": "docs/d2/v2/examples/FIELD_VECTORS.json",
+      "bytes": 8076204,
+      "sha256": "c2aed1df0b7f2786b9bcdff94354d1397d3d26bf1e5645ed1d9568a3a35f4093"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_COLD_FIELD_CASES_34f4a80.json",
+      "bytes": 1457869,
+      "sha256": "1c9db6e1063c4cfee3dc2c215d6325e29d2e7aa6b5dc558786af309c1cbbe663"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_COLD_INSTANCES_34f4a80.json",
+      "bytes": 1325818,
+      "sha256": "91b6262a0a2f4ce7dd5ea905e60287d814e3b4458cdf98e22551a385cb77974a"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_FIELD_VECTORS_2a5d004.json",
+      "bytes": 8076204,
+      "sha256": "c2aed1df0b7f2786b9bcdff94354d1397d3d26bf1e5645ed1d9568a3a35f4093"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_INTERNAL_VECTORS_2a5d004.json",
+      "bytes": 1070510,
+      "sha256": "d5c2728d79c6c187ac4d93e444e656fddac0a681100ca6d6bf11fb1f92984519"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_OPERATIONAL_INSTANCES_2a5d004.json",
+      "bytes": 4336843,
+      "sha256": "ff15c4e40aa340a82f8979af7c5f9f16edf676364aac6d2ad072162fa102fbb4"
+    },
+    {
+      "path": "docs/d2/v2/examples/QUALIFICATION_REALM_FIELD_CASES_2a5d004.json",
+      "bytes": 1950255,
+      "sha256": "c910a49b9c59ea9dc093c75e2bf42b0a94922b9ca5bc4df877a3698fbf9e9ef7"
+    }
+  ],
+  "self_excluded": true,
+  "supplemental_source": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+  "destination": "origin docs/d2-r1-stream-5"
+}
