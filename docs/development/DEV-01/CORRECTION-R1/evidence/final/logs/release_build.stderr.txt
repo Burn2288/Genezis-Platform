@@ -1,0 +1,38 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded percent-encoding v2.3.2
+  Downloaded autocfg v1.5.1
+  Downloaded num-integer v0.1.47
+  Downloaded unicode-bidi v0.3.18
+  Downloaded num-traits v0.2.19
+  Downloaded url v2.5.2
+  Downloaded tinyvec v1.13.3
+  Downloaded unicode-normalization v0.1.26
+  Downloaded num-bigint v0.4.6
+  Downloaded idna v0.5.0
+  Downloaded form_urlencoded v1.2.3
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.218
+   Compiling tinyvec v1.13.3
+   Compiling serde_json v1.0.139
+   Compiling unicode-bidi v0.3.18
+   Compiling num-traits v0.2.19
+   Compiling unicode-normalization v0.1.26
+   Compiling syn v2.0.119
+   Compiling percent-encoding v2.3.2
+   Compiling num-integer v0.1.47
+   Compiling form_urlencoded v1.2.3
+   Compiling num-bigint v0.4.6
+   Compiling idna v0.5.0
+   Compiling ryu v1.0.23
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling url v2.5.2
+   Compiling serde_derive v1.0.218
+   Compiling genezis-contracts v0.1.0 (/tmp/dev01-r1-s5-final-628af180/source/crates/contracts)
+   Compiling genezis-runtime v0.1.0 (/tmp/dev01-r1-s5-final-628af180/source/crates/runtime)
+   Compiling genezis-core v0.1.0 (/tmp/dev01-r1-s5-final-628af180/source/apps/core)
+    Finished `release` profile [optimized] target(s) in 11.50s
