@@ -2,7 +2,7 @@
   "base_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
   "subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
   "destination": "Burn2288/Genezis-Platform:docs/d2-r1-stream-1",
-  "checked_at_utc": "2026-11-28T19:53:25.215356+00:00",
+  "checked_at_utc": "2026-11-29T08:54:46.846937+00:00",
   "self_excluded": "docs/d2/v2/evidence/r1/stream-1/MANIFEST.json",
   "files": [
     {
@@ -17,8 +17,8 @@
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 40445,
-      "sha256": "4d53d3b056442c08c2771518552f64070231e42dd65ec7e139e5c7d1e8b986bf"
+      "bytes": 41586,
+      "sha256": "8e282c791de0569808ccb84bc86e308a12b3dd5bd6ce2109678c112e3baa639c"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
@@ -32,8 +32,8 @@
     },
     {
       "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 19395,
-      "sha256": "2fde8b4e76de68e601cf8bb204136554ccf95fea8d0af473c6b9ddd10ed5e65b"
+      "bytes": 19802,
+      "sha256": "ed658ab6da1a98c16777f3a13a2e47911c7ae4fb60db47815d1eb82a79f2b898"
     },
     {
       "path": "docs/d2/v2/decisions/CORE-STRATEGY.md",
@@ -206,6 +206,16 @@
       "sha256": "d86c718642bd5870e615cd691a585430ef0a743c1a23a9e6c3acca1f45f833ab"
     },
     {
+      "path": "docs/d2/v2/evidence/r1/stream-1/COLD_CHECK_REPRODUCTION.json",
+      "bytes": 566,
+      "sha256": "ffb7374be3d5f56aaf686881638618a5283484e057f625a71f8b8abd467f6a5c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/COLD_RECOVERY_PEER_REVIEW.md",
+      "bytes": 4885,
+      "sha256": "c87b159c166dfb15a742d61fc2de5b85c9ae007ca384dfb64861adf85692b205"
+    },
+    {
       "path": "docs/d2/v2/evidence/r1/stream-1/CUSTODY_STAGE_A_REVIEW.md",
       "bytes": 2887,
       "sha256": "8078a799fd8c709a18fb632abb8c4036c1baa19756156cb58e83e3c7c2403576"
@@ -272,7 +282,7 @@
     }
   ],
   "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
-  "publication_review": "Reviewed checked anonymous source/design review; no credentials/persondata; destination Burn2288/Genezis-Platform docs/d2-r1-stream-1",
+  "publication_review": "Personally reviewed anonymous documentation, no real credentials/PII; Burn2288/Genezis-Platform docs/d2-r1-stream-1",
   "organization_files": [
     {
       "path": "AGENTS.md",
