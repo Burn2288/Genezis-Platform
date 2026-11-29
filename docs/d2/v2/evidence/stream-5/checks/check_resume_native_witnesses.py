@@ -56,7 +56,7 @@ def main():
     identity=world['output_records'][0]
     def session_current(value,now):
         issue=stamp(value['created_at']);t=stamp(now)
-        return (value['state']=='ACTIVE' and value['purpose']=='BOOTSTRAP_RESTRICTED' and value['authority_class']=='BOOTSTRAP' and
+        return (value['state']=='BOOTSTRAP' and value['purpose']=='BOOTSTRAP_RESTRICTED' and value['authority_class']=='BOOTSTRAP' and
                 value['scope_kind']=='GLOBAL_OWNER' and value['tenant_id']is None and value['subject_id']==value['global_owner_id']==identity['id'] and
                 value['audience_source_kind']=='INDEPENDENT_BOOTSTRAP' and value['audience']==world['policy']['bootstrap_audience'] and
                 value['bootstrap_nomination_id']==world['nomination']['receipt_id'] and value['binding_epoch']is None and value['audience_binding_id']is None and
@@ -67,6 +67,9 @@ def main():
                 stamp(value['expires_at'])==min(issue+900,stamp(value['hard_expires_at']),stamp(value['last_activity_at'])+900) and
                 t<min(stamp(value['expires_at']),stamp(value['last_activity_at'])+900,stamp(value['hard_expires_at'])))
     check('CURRENT_SESSION_RELATIONAL',session_current(session,world['now']),True)
+    # ST-183 stored bootstrap stage; ACTIVE is a public projection until ST-220.
+    active_before_activation=copy.deepcopy(session);active_before_activation['state']='ACTIVE'
+    check('BOOTSTRAP_SESSION_ACTIVE_BEFORE_ST220_DENIED',session_current(active_before_activation,world['now']),False)
     for index,mutation in enumerate(data['session_semantic_negatives']):
         bad=copy.deepcopy(session);bad.update(mutation.get('fields',{}))
         if mutation.get('same_access_refresh'):bad['access_token_hash']=bad['refresh_token_hash']
