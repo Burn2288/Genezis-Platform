@@ -1,0 +1,54 @@
+{
+  "purpose": "PUBLIC SYNTHETIC TEST ONLY. Seed publicly derivable, never a deployment trust root. No real release approval or provisioning.",
+  "seed_derivation": "SHA256(UTF8(\"GENEZIS DEV-02 S5 PUBLIC SYNTHETIC TEST SEED - NEVER TRUST\"))",
+  "source_context": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+  "canonicalizer": "Python rfc8785 0.1.4",
+  "signer": "Python cryptography 50.0.0 Ed25519",
+  "openssl_version": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+  "independent_primary_verification": {
+    "argv": [
+      "openssl",
+      "pkeyutl",
+      "-verify",
+      "-pubin",
+      "-inkey",
+      "$SCRATCH/public.der",
+      "-keyform",
+      "DER",
+      "-rawin",
+      "-in",
+      "$SCRATCH/payload",
+      "-sigfile",
+      "$SCRATCH/signature"
+    ],
+    "exit": 0,
+    "stdout": "Signature Verified Successfully\n",
+    "stderr": ""
+  },
+  "canonical_payload_sha256": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
+  "signature_base64url": "Yu3MZNbqwTl8LrZumQwxyGhOpL07lBXRhHU0pLViSvvrTUKdsv9bHB9VdGhSU0Eh2jyaSWQaVPMXw0TXBTkHBA",
+  "public_key_base64url": "raHxilsdQUQmmwXsgNxVPdHUB0WLsamgbG07Gq8LkBE",
+  "scope_context": {
+    "deployment_id": "S5 synthetic Δ",
+    "channel": "canary-é",
+    "release_id": "synthetic-release-2",
+    "source_commit": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+    "source_tree": "7eca6be588dde316503c471dd390278133bfb132",
+    "release_manifest_sha256": "dd08eca156daa9d12f297f2f8a68ae54d37aa8929ef7849648bbd14dcde82625",
+    "migration_plan_sha256": "a9938b0a69fa20435bf3e7bf4d5ae91ecdc29259ddc6e9c3730198a7dd996eae",
+    "phase0_checksum": "5888391fb25258c20041454987eb72cf3f7eccbe6d19bc57396800d825e6df77",
+    "migration_from": 2,
+    "migration_target": 3
+  },
+  "files": {
+    "authorization.json": "2a8944ef8f7d3739a8efb7a28d7c2c6977c60c4c7452a49a0f933b180d834f0e",
+    "registry.json": "0181bea12056c7cc87d5cc43693fd263f458a801b855af025dec9d97d1299504",
+    "expected.json": "177b44b5516918800c494885d066bfda97d593e034de915c0f1763b09bb16d40",
+    "canonical_payload.json": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
+    "vectors.json": "d25ab4ae43d5c563aae5f8fa44f3753be9913e8f55e9041e50ac04f91d8e7cd0"
+  },
+  "case_count": 149,
+  "signed_payload_count": 42,
+  "generator_sha256": "33b73c19d4d3f6355cb6ffaad5e2a373421feee4b169392bc25c37bffd3c05fa",
+  "limits": "Context hashes are detached synthetic caller inputs, not proof of artifact/manifest/file/SQL verification. Noncanonical signatures/keys are deliberately malformed negative fixtures."
+}
