@@ -1,0 +1,56 @@
+{
+  "scope": "OFFLINE_SYNTHETIC_GIT_CONTROLS_ONLY",
+  "raw_batch_inputs": "Binary NUL/newline/header-like bytes, duplicate object and empty blob",
+  "checker_sha256": "cd5ccb023277b97bf93c43cd0bcc48db6fdd296d43f33c7f8a51c727408a1d43",
+  "cases": [
+    {
+      "case": "report-only",
+      "expected_success": true,
+      "actual_success": true,
+      "failure_kinds": []
+    },
+    {
+      "case": "declared-null-digest-rejected",
+      "expected_success": false,
+      "actual_success": false,
+      "failure_kinds": [
+        "DECLARED_INPUT_HASH_MISMATCH"
+      ]
+    },
+    {
+      "case": "schema-disguised-as-report",
+      "expected_success": false,
+      "actual_success": false,
+      "failure_kinds": [
+        "CHECK_INPUT_CHANGED_OR_MISSING",
+        "NOT_REPORT_ONLY_PATH",
+        "REPORT_IS_USED_INPUT"
+      ]
+    },
+    {
+      "case": "consumed-report-is-input",
+      "expected_success": false,
+      "actual_success": false,
+      "failure_kinds": [
+        "CHECK_INPUT_CHANGED_OR_MISSING",
+        "REPORT_IS_USED_INPUT"
+      ]
+    },
+    {
+      "case": "checker-disguised-as-report",
+      "expected_success": false,
+      "actual_success": false,
+      "failure_kinds": [
+        "APPLICABILITY_CHECKER_NOT_SAME_TESTED_GIT_INPUT",
+        "CHECK_INPUT_CHANGED_OR_MISSING",
+        "NOT_REPORT_ONLY_PATH",
+        "REPORT_IS_USED_INPUT"
+      ]
+    }
+  ],
+  "unexpected_results": 0,
+  "source_or_product_runtime": "NOT_RUN",
+  "network": "NOT_USED",
+  "fixture_workspace_retained": true,
+  "limits": "Finite controls do not establish that a final input inventory or report classification is complete; those require source review."
+}

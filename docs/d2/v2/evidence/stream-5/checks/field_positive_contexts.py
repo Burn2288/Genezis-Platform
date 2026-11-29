@@ -72,7 +72,7 @@ def select_context(entity, field, value, base, published_records):
     candidate = copy.deepcopy(base)
     notes = None
     scoped = {'session','privacy_watermark','privacy_store_ack','mutation_receipt',
-              'consumer_application','presentation_preferences','idempotency_record'}
+              'consumer_application','presentation_preferences','idempotency_record','session_refresh_use'}
     if entity in scoped and field in {'scope_kind','tenant_id','global_owner_id'}:
         global_scope = ((field == 'scope_kind' and value == 'GLOBAL_OWNER') or
                         (field == 'tenant_id' and value is None) or

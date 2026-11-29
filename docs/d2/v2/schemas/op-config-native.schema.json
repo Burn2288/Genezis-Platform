@@ -1,0 +1,1198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "op-config-native.schema.json",
+  "$defs": {
+    "ConfigNativeRequest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "command": {
+          "enum": [
+            "ConfigRead",
+            "ConfigPropose",
+            "ConfigApply"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "READ",
+            "PROPOSE",
+            "APPLY",
+            "ACTIVATE",
+            "STATUS"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target": {
+          "$ref": "op-security.schema.json#/$defs/OpTarget"
+        },
+        "expected_parent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "current_config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate_config_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_config_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_schema_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "original_request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "deployment_id",
+        "command",
+        "phase",
+        "case_id",
+        "case_version",
+        "jit_id",
+        "target",
+        "expected_parent",
+        "current_config_digest",
+        "candidate_config_digest",
+        "candidate_config_version",
+        "expected_schema_version",
+        "original_request_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "READ",
+                  "STATUS"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "const": "ConfigRead"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "PROPOSE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "const": "ConfigPropose"
+              },
+              "candidate_config_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "candidate_config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "APPLY",
+                  "ACTIVATE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "const": "ConfigApply"
+              },
+              "candidate_config_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "candidate_config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "STATUS",
+                  "ACTIVATE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "original_request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "original_request_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ConfigNativeFdEnvelope": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op_session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op_session_secret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "writeOnly": true
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approval_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "command": {
+          "enum": [
+            "ConfigRead",
+            "ConfigPropose",
+            "ConfigApply"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "READ",
+            "PROPOSE",
+            "APPLY",
+            "ACTIVATE",
+            "STATUS"
+          ]
+        },
+        "intent_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "deployment_id",
+        "op_session_id",
+        "op_session_secret",
+        "case_id",
+        "case_version",
+        "jit_id",
+        "approval_id",
+        "proof_id",
+        "command",
+        "phase",
+        "intent_digest",
+        "request_sha256"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "READ",
+                  "STATUS"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "const": "ConfigRead"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "PROPOSE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "const": "ConfigPropose"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "APPLY",
+                  "ACTIVATE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "command": {
+                "const": "ConfigApply"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ConfigNativeResult": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "original_request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command": {
+          "enum": [
+            "ConfigRead",
+            "ConfigPropose",
+            "ConfigApply"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "READ",
+            "PROPOSE",
+            "APPLY",
+            "ACTIVATE",
+            "STATUS"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "READ",
+            "VALIDATED",
+            "ACTIVE",
+            "PENDING_RESTART",
+            "NOT_COMMITTED",
+            "REJECTED"
+          ]
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "active_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "changed_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true,
+          "maxItems": 256
+        },
+        "mutation_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "config_audit_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "original_request_id",
+        "command",
+        "phase",
+        "outcome",
+        "config_version",
+        "config_digest",
+        "active_version",
+        "changed_keys",
+        "mutation_receipt_id",
+        "config_audit_id",
+        "correlation_id"
+      ],
+      "additionalProperties": false
+    },
+    "NativeError": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "code": {
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "FORBIDDEN",
+            "JIT_REQUIRED",
+            "APPROVAL_REQUIRED",
+            "STEP_UP_REQUIRED",
+            "VERSION_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "CONFIG_INVALID",
+            "SECRET_UNAVAILABLE",
+            "SCHEMA_INCOMPATIBLE",
+            "AUDIT_UNAVAILABLE",
+            "TEMPORARILY_UNAVAILABLE"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "code",
+        "correlation_id",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "ReleaseSwitchRequest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "action": {
+          "const": "ConfigApply"
+        },
+        "phase": {
+          "enum": [
+            "RELEASE_SWITCH",
+            "RELEASE_STATUS"
+          ]
+        },
+        "target": {
+          "$ref": "op-security.schema.json#/$defs/OpTarget"
+        },
+        "old_release_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "old_release_authorization_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "old_config_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "old_config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "new_config_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "new_config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_schema_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expected_host_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "direction": {
+          "enum": [
+            "UPGRADE",
+            "ROLLBACK"
+          ]
+        },
+        "original_request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "deployment_id",
+        "host_id",
+        "case_id",
+        "case_version",
+        "jit_id",
+        "action",
+        "phase",
+        "target",
+        "old_release_manifest_sha256",
+        "old_release_authorization_sha256",
+        "old_config_version",
+        "old_config_digest",
+        "new_config_version",
+        "new_config_digest",
+        "expected_schema_version",
+        "expected_host_generation",
+        "direction",
+        "original_request_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "RELEASE_STATUS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "original_request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "original_request_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ReleaseSwitchFdEnvelope": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op_session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "op_session_secret": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+          "writeOnly": true
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approval_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "proof_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "command": {
+          "const": "ConfigApply"
+        },
+        "phase": {
+          "enum": [
+            "RELEASE_SWITCH",
+            "RELEASE_STATUS"
+          ]
+        },
+        "intent_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "deployment_id",
+        "op_session_id",
+        "op_session_secret",
+        "case_id",
+        "case_version",
+        "jit_id",
+        "approval_id",
+        "proof_id",
+        "command",
+        "phase",
+        "intent_digest",
+        "request_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "ReleaseSwitchRecord": {
+      "type": "object",
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "case_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "intent_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request": {
+          "$ref": "#/$defs/ReleaseSwitchRequest"
+        },
+        "mutation_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "authorization_deadline": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expected_host_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "result_host_generation": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "PREPARED",
+            "CONFIRMED",
+            "NOT_SWITCHED",
+            "UNKNOWN"
+          ]
+        },
+        "host_journal_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_manifest_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirmed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "deployment_id",
+        "request_id",
+        "host_id",
+        "actor_id",
+        "case_id",
+        "case_version",
+        "jit_id",
+        "auth_generation",
+        "intent_digest",
+        "request_sha256",
+        "request",
+        "mutation_receipt_id",
+        "created_at",
+        "authorization_deadline",
+        "expected_host_generation",
+        "result_host_generation",
+        "state",
+        "host_journal_sha256",
+        "observed_manifest_sha256",
+        "confirmed_at"
+      ],
+      "additionalProperties": false
+    },
+    "ReleaseSwitchResult": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "original_request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "PREPARED",
+            "CONFIRMED",
+            "NOT_SWITCHED",
+            "UNKNOWN",
+            "NOT_COMMITTED"
+          ]
+        },
+        "mutation_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "observed_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "original_request_id",
+        "state",
+        "mutation_receipt_id",
+        "host_generation",
+        "observed_manifest_sha256",
+        "correlation_id"
+      ],
+      "additionalProperties": false
+    },
+    "ConfigNativeReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "intent_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request": {
+          "$ref": "#/$defs/ConfigNativeRequest"
+        },
+        "result": {
+          "$ref": "#/$defs/ConfigNativeResult"
+        },
+        "mutation_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_audit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "id",
+        "deployment_id",
+        "actor_id",
+        "request_id",
+        "request_sha256",
+        "intent_digest",
+        "request",
+        "result",
+        "mutation_receipt_id",
+        "config_audit_id",
+        "created_at"
+      ]
+    },
+    "HostReleasePointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "release_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_authorization_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "version",
+        "deployment_id",
+        "host_id",
+        "generation",
+        "release_manifest_sha256",
+        "release_authorization_sha256",
+        "config_version",
+        "config_digest",
+        "request_id"
+      ]
+    },
+    "HostSwitchJournal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "intent_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "prepare_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "authorization_deadline": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "old_pointer": {
+          "$ref": "#/$defs/HostReleasePointer"
+        },
+        "new_pointer": {
+          "$ref": "#/$defs/HostReleasePointer"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "version",
+        "deployment_id",
+        "host_id",
+        "request_id",
+        "request_sha256",
+        "intent_digest",
+        "prepare_receipt_id",
+        "auth_generation",
+        "authorization_deadline",
+        "old_pointer",
+        "new_pointer",
+        "recorded_at"
+      ]
+    }
+  },
+  "$comment": "Private service-owned Unix socket/native FD contracts only; exact producers, current authorization, digest domains, storage and non-atomic host execution in OP_SECURITY/OP_STORAGE/RELEASE_TRUST. Shape never authority."
+}

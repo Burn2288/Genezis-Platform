@@ -1,0 +1,84 @@
+{
+  "status": "DOCUMENTARY_BINDING_CHECKED_PRIVATE_SOURCE_PENDING",
+  "source_sha": "fa09ddae28765d35133a52ce5e535752a380c003",
+  "operations": 146,
+  "schema_targets": 438,
+  "exact_target_equality": true,
+  "preview_targets_unchanged": 20,
+  "known_unresolved_action_refs": [
+    {
+      "from": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    }
+  ],
+  "gap_items": 59,
+  "journeys": 105,
+  "affected_journey_ids": [
+    "FC-BYOB-BIND",
+    "FC-BYOB-RESOURCE",
+    "FC-BYOB-CUSTODY",
+    "FC-BYOB-TRANSFER",
+    "FC-OPS-LAUNCH-GATES",
+    "FC-SUPPORT-HOURS",
+    "FC-MOD-RULE",
+    "FC-MOD-SIGNALS",
+    "FC-MOD-ANTI-SPAM",
+    "FC-SUPPORT-REPLY",
+    "FC-PROFILE-CREATE",
+    "FC-HANDLE-AVAILABILITY",
+    "FC-HANDLE-CLAIM",
+    "FC-HANDLE-RELEASE",
+    "FC-HANDLE-REISSUE",
+    "FC-AUTH-SESSION",
+    "FC-OP-JIT",
+    "FC-RULE-ATOMIC-PLAN",
+    "FC-ENTRY-HOME",
+    "FC-FORM-RESUME",
+    "FC-FORM-CONFIG",
+    "FC-ATTR-CAPTURE",
+    "FC-ATTR-REENTRY",
+    "FC-ATTR-METRIC",
+    "FC-ACCESS-QUEUE",
+    "FC-SPACE-STARTER",
+    "FC-SPACE-INTEREST",
+    "FC-DATA-EXPORT",
+    "FC-DATA-RESTORE",
+    "FC-CORE-ARCH"
+  ],
+  "preserved_criteria": "Original per-journey positive/negative/retry/accessibility/acceptance fields unchanged; no criteria regeneration",
+  "source_inputs_unchanged": true,
+  "dependency": {
+    "python": "stdlib plus jsonschema",
+    "jsonschema": "4.26.0"
+  },
+  "validator_sha256": "52d4ad42dd29dd551877e50f1b4d94b94b8fe4138cb7bbacc6a38b04958f817c",
+  "runtime": "NONE",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "scan": "Limited key/token signature scan of new owned payload: zero matches; personally reviewed synthetic specification; not universal absence proof"
+}

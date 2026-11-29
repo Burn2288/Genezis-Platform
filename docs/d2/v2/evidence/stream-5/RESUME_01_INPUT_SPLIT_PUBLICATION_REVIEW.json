@@ -1,0 +1,37 @@
+{
+  "base_preparation_sha": "e762161b43c674a5c25723dd0b694dffc1581848",
+  "destination": "origin/docs/d2-resume-01-stream-5",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+      "bytes": 10712,
+      "sha256": "d515d35a45ddc583414bd73db75074f36342ca5894f357ac0b5fd54fecf42d55"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SPLIT.md",
+      "bytes": 5112,
+      "sha256": "d1ffd3adc50b5722b3a1b92c936c8337e54009ab9ad7294285ab7d2d413e3301"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SPLIT_CONTROLS.json",
+      "bytes": 3647,
+      "sha256": "3b931db89ef11962ca022bcc78b31697268245a4d7fa89f351261adbc6d20eef"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_input_set.py",
+      "bytes": 9542,
+      "sha256": "b2c37a4c6107e92b9c61993655daea456f35ae2df1485d486dee103cfd34df2c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/test_resume_input_split.py",
+      "bytes": 6761,
+      "sha256": "1486adb9f795dbedfb9cb18c5c73c2f70e057a6670db1379082928e0a96a4037"
+    }
+  ],
+  "review": "Manually reviewed exact output classification, input/discovery filtering, source selection/checker pin failure and17 synthetic controls. Source paths/public synthetic values only,0credential-pattern hits; no private person data introduced. No fields/acceptance/root guard/MF/MI or foreign files changed.",
+  "scope": "Bounded applicability preparation correction; final qualification not executed/authorized on changing graph.",
+  "output_paths": 12,
+  "self_excluded": true,
+  "runtime": "NOT_RUN",
+  "other_AI_sessions": 0
+}

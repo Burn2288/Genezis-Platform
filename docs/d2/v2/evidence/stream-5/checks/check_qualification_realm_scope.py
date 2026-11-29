@@ -2,6 +2,7 @@
 import argparse,csv,hashlib,json,re
 from pathlib import Path
 from source_provenance import verify
+from inventory_namespaces import inventory_records, inventory_ports
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--fields',type=Path,required=True);a=p.parse_args()
 files=[];records={};ports={};fields=[];gaps=[];sql_checks=[]
 def read(name):
@@ -21,23 +22,23 @@ for invname,ddlname in [('OP_INVENTORY.json','OP_STORAGE.md'),('COLD_RESTORE_INV
  for m in re.finditer(r'CREATE TABLE\s+([\w.]+)\s*\((.*?)\n\s*\);',ddl,re.S):
   cols={}
   for line in m.group(2).splitlines():
-   q=re.match(r'\s*([a-z_][a-z_0-9]*)\s+(text|bigint|integer|boolean|jsonb|timestamptz|bytea)\b(.*)',line)
+   q=re.match(r'\s*([a-z_][a-z_0-9]*)\s+(varchar\(\d+\)|char\(\d+\)|text|bigint|integer|boolean|jsonb|timestamptz|bytea)(?![a-z_])(.*)',line)
    if q:cols[q[1]]=(q[2],q[0].strip())
   tables[m[1]]=cols
- for record in inv['records']+inv.get('transient_codecs',[]):
-  key=invname+':'+record['record'];records[key]=record['schema'];s=resolve(record['schema']);props=({'items':s['items']} if s.get('type')=='array' else s.get('properties',{}));declared={f['name']:f for f in record['fields']}
+ for record in inventory_records(inv,a.root):
+  key=invname+':'+record['inventory_key'];records[key]=record['schema'];s=resolve(record.get('field_schema',record['schema']));props=({'items':s['items']} if s.get('type')=='array' else s.get('properties',{}));declared={f['name']:f for f in record['fields']}
   if set(props)!=set(declared):gaps.append(dict(kind='INVENTORY_SCHEMA_FIELD_SET',record=key,missing=sorted(set(props)-set(declared)),extra=sorted(set(declared)-set(props))))
-  table=record.get('table',record.get('persistence',''));sql=table in tables
-  if re.fullmatch(r'(?:op_private|external_op|external_cold)\.[a-z_]+',table) and not sql:gaps.append(dict(kind='DESIGN_DDL_TABLE_MISSING',record=key,table=table))
+  table=record.get('table',record.get('store',record.get('persistence','')));sql=table in tables
+  if re.fullmatch(r'(?:op_private|identity_private|external_op|external_cold)\.[a-z_]+',table) and not sql:gaps.append(dict(kind='DESIGN_DDL_TABLE_MISSING',record=key,table=table))
   for name,f in declared.items():
    col=tables.get(table,{}).get(name);mapping='DECLARED_NON_SQL_OR_NESTED_INPUT' if not sql else 'DDL_COLUMN_PRESENT' if col else 'DDL_COLUMN_MISSING'
    if sql and not col:gaps.append(dict(kind='DESIGN_DDL_FIELD_MISSING',record=key,field=name,table=table))
-   row=dict(field_key=key+':'+name,source=a.source_sha,inventory=invname,record=record['record'],field=name,schema=record['schema']+('/items' if s.get('type')=='array' else '/properties/'+name),writer=record.get('writer',''),source_assignment=f.get('assignment',f.get('source','')),storage_class='PRIMARY_APP_SQL'if table.startswith('op_private.') else'INDEPENDENT_CUSTODY_SQL'if sql else'PRIVATE_INPUT_OR_NESTED_REFERENCE',physical_table=table,sql_column=name if col else'',sql_type=col[0]if col else'',mapping_disposition=mapping,non_sql_reason=table if not sql else'',state_disposition=record.get('state_disposition',''),runtime='NOT_RUN');fields.append(row)
+   row=dict(field_key=key+':'+name,source=a.source_sha,inventory=invname,record=record['record'],field=name,schema=record.get('field_schema',record['schema'])+('/items' if s.get('type')=='array' else '/properties/'+name),writer=record.get('writer',''),source_assignment=f.get('assignment',f.get('source','')),storage_class='PRIMARY_APP_SQL'if table.startswith(('op_private.','identity_private.')) else'INDEPENDENT_CUSTODY_SQL'if sql else'INDEPENDENT_HOST_FIXED_STORE'if record.get('store')else'PRIVATE_INPUT_OR_NESTED_REFERENCE',physical_table=table,sql_column=name if col else'',sql_type=col[0]if col else'',mapping_disposition=mapping,non_sql_reason=table if not sql else'',state_disposition=record.get('state_disposition',''),runtime='NOT_RUN');fields.append(row)
    if col and col[0]=='timestamptz' and re.search(r'\blength\('+re.escape(name)+r'\)',col[1]):sql_checks.append(dict(kind='TIMESTAMP_LENGTH_CHECK_REQUIRES_SQL_CORRECTION',record=key,field=name,ddl_line=col[1],boundary='Static design-DDL finding: PostgreSQL length(text) is not a timestamptz validator. No SQL run; use typed timestamp/domain constraint rather than string length on SQL timestamp.'))
 for name in ['OP_INTERNAL_PORTS.json','COLD_RESTORE_PORTS.json','OP_CONTRACTS.json']:
  doc=read(name)
  if doc is None:continue
- for row in doc.get('ports',doc.get('operations',[])):
+ for row in inventory_ports(doc):
   key=name+':'+row['id'];ports[key]=row
   for part in ['request_schema','result_schema','error_schema']:
    if not row.get(part):gaps.append(dict(kind='PORT_PART_MISSING',port=key,part=part));continue

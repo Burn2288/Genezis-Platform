@@ -1,0 +1,360 @@
+{
+  "source_sha": "fa09ddae28765d35133a52ce5e535752a380c003",
+  "status": "ACTUAL_COMMON_BINDING_PRIVATE_S4_PENDING",
+  "bindings": [
+    {
+      "operation_id": "CR-02.session.refresh.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Own exact current refresh credential; restricted idle step-up if eligible",
+      "screen_input": "Single-flight refresh; generation rotation; lost-response retry never promises secret re-emission",
+      "status_read": "session.read or fresh verified login; old-cookie changed-key reuse revokes lineage",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-02.session.read.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-02.session.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-02.session.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-02.session.read.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Own current session; no OP inheritance",
+      "screen_input": "Read exact subject_id/audience_bot_id/expires_at/capability_version/version only; private activity/idle fields are not returned",
+      "status_read": "Same own-session read or fresh verified login as allowed; polling never resets idle",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-03.home.read.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current community/session visibility; personal projection only current owner",
+      "screen_input": "Read pre-start rules and own initial-space outcomes; no submission selector required",
+      "status_read": "Same home.read; no receipt manufactured before reducer",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current verified scoped identity and real entry-generation guard",
+      "screen_input": "INITIAL or confirmed reentry; REUSED_FORM is new admission receipt, no claimed new consent",
+      "status_read": "home.read and own submission resume; no automatic membership/grant",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-04.form.read.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.form.read.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Own submission/current owner view under exact scope",
+      "screen_input": "Frozen form/locale/fallback, no current-config reinterpretation",
+      "status_read": "Same read with current visibility",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-04.form.publish.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.form.publish.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current authorized publisher, fresh intent/proof and draft CAS",
+      "screen_input": "Explicit ru/en preview and confirmation; no silent translation loss",
+      "status_read": "form.read exact published form and frozen snapshot",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-05.source.submit.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-05.source.submit.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Own current IN_PROGRESS frozen submission/version",
+      "screen_input": "Nested input.answer -> source answer/self_report; evidence independent",
+      "status_read": "source.read/home.read exact current receipt",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-05.analytics.read.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Scoped analytics capability/privacy barrier",
+      "screen_input": "FIRST_ADMISSION_ATTEMPT_COHORT, from/to/as_of, own snapshot cursor; suppressed values are not zero facts",
+      "status_read": "Same frozen cursor/as_of; invalidate on privacy barrier",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-06.access.list.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-06.access.list.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-06.access.list.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-06.access.list.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Own/reviewer current PDP within tenant/resource",
+      "screen_input": "Per-row allowed_actions advisory; mutation independently reauthorizes",
+      "status_read": "access.list after conflict; do not infer permission from role",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-11.ticket.reply.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "PUBLIC own/staff reply; STAFF_ONLY adds current scoped ticket.resolve",
+      "screen_input": "Fresh editor sends explicit visibility; no private message from author role alone",
+      "status_read": "ticket.read/list_messages current filtering; RESOLVED remains RESOLVED",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-13.export.request.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-13.export.request.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-13.export.request.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-13.export.request.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current scoped own/authorized export capability and privacy barrier",
+      "screen_input": "Request actual job; no artifact link before READY",
+      "status_read": "export.read job locator; FAILED is actual terminal outcome",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-13.export.read.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-13.export.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-13.export.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-13.export.read.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current same-owner/scope/session privacy checks",
+      "screen_input": "Pure read; show expiry/failure/download_available; no receipt creation by polling",
+      "status_read": "Same job read; explicit download.issue next",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-15.profile.create.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-15.profile.create.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Authenticated InternalIdentity owner, explicit opt-in",
+      "screen_input": "Identity lock+absence/active unique owner; pending deletion blocks create",
+      "status_read": "profile.read and same-key recovery; no duplicate profile",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-16.handle.availability.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Public generic availability versus authorized OWN_STATUS/REVIEW_QUEUE branches",
+      "screen_input": "Use actual discriminant; queue requires independent configured reviewer+factor",
+      "status_read": "Own status or scoped reviewer queue, no guessed reservation ID",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current own handle authority/CAS/generation",
+      "screen_input": "Candidate raw bounded ASCII edge whitespace then server trim/canonical; internal whitespace/Unicode invalid",
+      "status_read": "OWN_STATUS current own reservation, no old-link redirect",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-16.handle.release.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.release.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current own reservation/generation/version",
+      "screen_input": "Release shows actual locator/cooldown fields only from candidate DTO",
+      "status_read": "OWN_STATUS; elapsed cooldown alone is insufficient for reissue",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current owner/admin form authority and exact CAS/strong proof",
+      "screen_input": "Editor2..12 subset, stable IDs, scalar ru fallback plus rules_i18n/label_i18n",
+      "status_read": "form.preview/form.read frozen version; publish separate",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-16.handle.reissue.review.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Exact HANDLE_REISSUE TrustedReviewerRegistry identity/current factor/proof; never former owner",
+      "screen_input": "Queue supplies reservation locator/version/generation; APPROVE only review",
+      "status_read": "Own authorized review queue/status; later claimant differs from reviewer",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-01.resource.read.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-01.resource.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-01.resource.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-01.resource.read.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "OWNER_CANDIDATES requires exact tenant-wide config authority plus binding.read",
+      "screen_input": "Tagged owner candidate list distinct from own attempt lookup",
+      "status_read": "Same tagged branch with current authority; member spaces.list is separate",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    },
+    {
+      "operation_id": "CR-13.export.download.issue.v1",
+      "source": "fa09ddae28765d35133a52ce5e535752a380c003",
+      "request_ref": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",
+      "unchanged_from_exact_wip_target": {
+        "request": true,
+        "result": true,
+        "error": true
+      },
+      "actor_rights": "Current own READY Job and exact version/session/policy",
+      "screen_input": "Explicit issue receipt, then protected CSRF same-origin POST; no public URL/GET",
+      "status_read": "export.read; lost stream requires explicit new issue/current auth, never auto-redeem",
+      "status": "BOUND_TO_ACTUAL_COMMON_SOURCE_NOT_RUNTIME_ACCEPTANCE"
+    }
+  ],
+  "unresolved_schema_refs": [
+    {
+      "from": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    },
+    {
+      "from": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "ref": "op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "reason": "MISSING_FILE_OR_DEFINITION"
+    }
+  ],
+  "runtime": "NONE",
+  "independent_acceptance": "NOT_ASSIGNED"
+}

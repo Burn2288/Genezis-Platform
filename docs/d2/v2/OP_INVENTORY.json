@@ -3485,7 +3485,13 @@
         }
       ],
       "state_disposition": "N/A_IMMUTABLE_INPUT_OR_TRANSIENT",
-      "restore": "current trust/expiry/generation only; no retained receipt grants new authority"
+      "restore": "current trust/expiry/generation only; no retained receipt grants new authority",
+      "fields_apply_to": "ConfigMigrateFdEnvelope unchanged migration-only arm",
+      "codec_variants": [
+        "schemas/op-security.schema.json#/$defs/ConfigMigrateFdEnvelope",
+        "schemas/op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope",
+        "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope"
+      ]
     },
     {
       "record": "OpProviderClientCredential",
@@ -4711,5 +4717,52 @@
       "retention": "existing security audit90d plus reference/privacy policy"
     },
     "new_grants_or_tables": false
+  },
+  "native_config_namespace": {
+    "schema": "schemas/op-config-native.schema.json",
+    "records": [
+      {
+        "record": "ConfigNativeReceipt",
+        "table": "op_private.config_native_receipt",
+        "schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeReceipt",
+        "primary_key": [
+          "id"
+        ],
+        "unique_key": [
+          "deployment_id",
+          "actor_id",
+          "request_id"
+        ],
+        "writer": "config.native.apply.v1 or config.native.activate.v1 same-primary UOW with actual Config/OpMutationReceipt/proof/audit",
+        "immutable": true
+      },
+      {
+        "record": "ReleaseSwitchRecord",
+        "table": "op_private.release_switch",
+        "schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRecord",
+        "primary_key": [
+          "deployment_id",
+          "request_id"
+        ],
+        "writer": "Fixed MOD06 release switch prepare/status controller only",
+        "guard": "one unresolved PREPARED/UNKNOWN reservation per deployment/host; exact actor/request/digest and host generation fences; immutable request/auth binding, terminal states cannot restart effect"
+      },
+      {
+        "record": "HostReleasePointer",
+        "store": "independent fixed service-owned host pointer file",
+        "schema": "schemas/op-config-native.schema.json#/$defs/HostReleasePointer",
+        "writer": "fixed single-writer host controller atomic replace under exclusive host lock",
+        "guard": "monotonic host generation and exact old tuple; no caller path"
+      },
+      {
+        "record": "HostSwitchJournal",
+        "store": "independent trusted fixed host append/create-once journal",
+        "schema": "schemas/op-config-native.schema.json#/$defs/HostSwitchJournal",
+        "writer": "same fixed host controller; fsync intent before pointer replace",
+        "guard": "immutable request ID/digests/prepare receipt/current auth-generation/deadline/old/new pointer"
+      }
+    ],
+    "retention": "90d minimum plus unresolved cases/references/backups; pointer current generation survives restart; no raw secret/config payload",
+    "authority": "Receipt/journal proves original operation only, never independently grants configuration/release authority"
   }
 }

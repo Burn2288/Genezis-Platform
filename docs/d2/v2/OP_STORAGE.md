@@ -577,3 +577,53 @@ CREATE UNIQUE INDEX bootstrap_session_id_once ON identity_private.bootstrap_sess
 ```
 
 JSON Schema enforces the closed fields/bounds/state/reference constraints before owner writes; exact field sources are inventory assignments and12_AUTH_PRIVACY. Admission.identity_id is a reservation before InternalIdentity exists: do not add an early FK that recreates the bootstrap cycle. Final consume validates/inserts actual product identity/provider/session/nomination and can then enforce same-UOW references. Private context/admission/receipt/replay references are same-primary owner checks/deferred FKs, no cross-DB atomicity claim. S3 alone emits common physical relationships and source snapshots; these five private tables are not OP principal tables or new tenant privileges.
+
+## D2-RESUME-01 native receipt stores (design only; NOT EXECUTED)
+
+These two private receipt stores supplement the existing four canonical Config records; they do not own config contents, activation, release authorization or OP roles. ConfigController remains the sole existing config writer. All schema fields are listed in op-config-native.schema.json and OP_INVENTORY.native_config_namespace. Before using ports, accepted signed primary migrations create these empty tables and enforce op-auth schema compatibility; no seed credential/role or startup DDL. S3 owns common migration/record-schema binding inclusion; S1 owns operational storage/build text. New private schema revision must be explicitly accepted before these ports become ready, without silently changing current op_auth_schema_version1 consumers.
+
+```sql
+CREATE TABLE op_private.config_native_receipt (
+ id varchar(128) PRIMARY KEY,
+ deployment_id varchar(128) NOT NULL,
+ actor_id varchar(128) NOT NULL REFERENCES op_private.op_principal(id),
+ request_id varchar(128) NOT NULL,
+ request_sha256 char(64) NOT NULL CHECK(request_sha256 ~ '^[0-9a-f]{64}$'),
+ intent_digest char(64) NOT NULL CHECK(intent_digest ~ '^[0-9a-f]{64}$'),
+ request jsonb NOT NULL CHECK(jsonb_typeof(request)='object'),
+ result jsonb NOT NULL CHECK(jsonb_typeof(result)='object'),
+ mutation_receipt_id varchar(128) NOT NULL UNIQUE REFERENCES op_private.op_mutation_receipt(id) DEFERRABLE INITIALLY DEFERRED,
+ config_audit_id varchar(128) NOT NULL,
+ created_at timestamptz NOT NULL,
+ UNIQUE(deployment_id,actor_id,request_id)
+);
+CREATE TABLE op_private.release_switch (
+ deployment_id varchar(128) NOT NULL,
+ request_id varchar(128) NOT NULL,
+ host_id varchar(128) NOT NULL,
+ actor_id varchar(128) NOT NULL REFERENCES op_private.op_principal(id),
+ case_id varchar(128) NOT NULL REFERENCES op_private.op_case(id),
+ case_version bigint NOT NULL CHECK(case_version>0),
+ jit_id varchar(128) NOT NULL REFERENCES op_private.op_jit(id),
+ auth_generation bigint NOT NULL CHECK(auth_generation>0),
+ intent_digest char(64) NOT NULL CHECK(intent_digest ~ '^[0-9a-f]{64}$'),
+ request_sha256 char(64) NOT NULL CHECK(request_sha256 ~ '^[0-9a-f]{64}$'),
+ request jsonb NOT NULL CHECK(jsonb_typeof(request)='object'),
+ mutation_receipt_id varchar(128) NOT NULL UNIQUE REFERENCES op_private.op_mutation_receipt(id) DEFERRABLE INITIALLY DEFERRED,
+ created_at timestamptz NOT NULL,
+ authorization_deadline timestamptz NOT NULL CHECK(authorization_deadline>created_at AND authorization_deadline<=created_at+interval '5 seconds'),
+ expected_host_generation bigint NOT NULL CHECK(expected_host_generation>=0),
+ result_host_generation bigint NULL CHECK(result_host_generation>0),
+ state text NOT NULL CHECK(state IN ('PREPARED','CONFIRMED','NOT_SWITCHED','UNKNOWN')),
+ host_journal_sha256 char(64) NULL CHECK(host_journal_sha256 ~ '^[0-9a-f]{64}$'),
+ observed_manifest_sha256 char(64) NULL CHECK(observed_manifest_sha256 ~ '^[0-9a-f]{64}$'),
+ confirmed_at timestamptz NULL,
+ PRIMARY KEY(deployment_id,request_id),
+ CHECK(state<>'CONFIRMED' OR (result_host_generation=expected_host_generation+1 AND host_journal_sha256 IS NOT NULL AND observed_manifest_sha256 IS NOT NULL AND confirmed_at IS NOT NULL))
+);
+CREATE UNIQUE INDEX release_switch_one_unresolved_host ON op_private.release_switch(deployment_id,host_id) WHERE state IN ('PREPARED','UNKNOWN');
+```
+
+Native request/result JSON is exact closed-schema, not arbitrary config/command payload. Writer checks stored request hash/semantic digest and all typed/result equality before committing; jsonb alone does not prove canonical source bytes. ConfigNativeReceipt insert is immutable; audit ID resolves actual same-deployment ConfigAudit and result config version/digest actual ConfigRevision, retaining its original request/outcome. OpMutationReceipt.result_ref=ConfigNativeReceipt.id. OpProof binds actual receipt only in the same primary UOW with config revision/pointer/audit; deferrable FK supports this cycle, not two commits. Source record keys/epochs/deployment/actor/case/version/JIT must agree, not merely exist. ReleaseSwitchRecord request/auth/host/expected-generation/deadline/prepare receipt are immutable after prepare. Only fixed trusted evidence reconciliation changes state/evidence: PREPARED→CONFIRMED/NOT_SWITCHED/UNKNOWN; UNKNOWN→CONFIRMED/NOT_SWITCHED only after actual conclusive journal+pointer readback. Terminal states cannot execute or return PREPARED. OpMutationReceipt for release prepare has result_ref=request_id, command_id=MOD06.release.switch.prepare.v1; canonical request includes host/deployment so an unqualified result_ref never selects a foreign record. Already committed prepare/proof is not returned to ACTIVE when no host effect occurred.
+
+HostReleasePointer and HostSwitchJournal live in preprovisioned independently current service-owned durable host storage outside SQL/artifact bundle. Complete fixed shapes in op-config-native. Single writer/current monotonic pointer generation, atomic single-file replace/fsync, create-once/fsync intent journal, exclusive host switch lock and root/owner/no-symlink checks are required deployment inputs. Journal new_pointer.request_id equals prepare request_id; old/new deployment/host agree, new generation=old generation+1, old tuple exactly actual pointer and request old manifest/config, new tuple exactly approved target/request. recorded_at precedes replacement within authorization_deadline. No journal contains OP secret, private ref or config body. Restore cannot derive/reset host generation from SQL backup or candidate artifact. Prepared SQL rows from an old auth generation are non-executable even if retained state says PREPARED. Missing/mismatched host evidence remains UNKNOWN and stops new reservation/product startup. SQL completion evidence does not imply atomic SQL-host execution. Retain90d minimum plus unresolved-case/reference/backup holds; never remove a live unresolved reservation or current monotonic pointer.

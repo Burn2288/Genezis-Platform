@@ -1,0 +1,141 @@
+{
+  "status": "PARTIAL_S1_REVERSE_CLOSED_S3_ACTUAL_INTEGRATION_PENDING",
+  "author": "STREAM_4_PERSONAL_DOCUMENT_REVIEW",
+  "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+  "achieved_level": "NONE",
+  "inputs": {
+    "S3": {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "tree": "678d7df502ca8ac48752dae749b216e4824cc28d",
+      "input_sha256": {
+        "COMMAND_CATALOG.json": "11108dcf32e168a8498653640084e874c152e0c421106aa17ffebed0dfbee341",
+        "INTERNAL_PROTOCOLS.json": "cb934e4834384a7dc4d1c88129d2c37d094dc41e83714a0ff138ac6c160bc0ae",
+        "DATA_DICTIONARY.csv": "ae0b16526d7202d1aab32bd6cb0756bee5c4a67676b74cfd38fcceae0bfd4ff3",
+        "schemas/bootstrap-dispatch-source.schema.json": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c",
+        "schemas/op-case-source.schema.json": "218ba63a999de90b61e618a913d5b78f0907c0a6be6f095e8d0b68c4a437cc35",
+        "schemas/IP-provider-binding.write.v1.schema.json": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670",
+        "schemas/IP-internal-identity.write.v1.schema.json": "b49d708b1ac8fc4a6733a3e539e1ab7953b60768bc95846ab290e1e9d4f96179",
+        "schemas/IP-bootstrap-nomination.write.v1.schema.json": "f5ab4eb472125e4a71ee1bd49547a39d02090daa83bc33069aa8f134b84c8741",
+        "schemas/IP-session.write.v1.schema.json": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231",
+        "schemas/IP-approval.write.v1.schema.json": "1189d616947147a821466d9cae5f11bf532378b9ec1ad02ada03043f75335eb9",
+        "schemas/IP-jit-grant.write.v1.schema.json": "ebc396f6b31a11ae3cbb3b18c9e4c755efa3e753553cff702a3fa62f1dab85ff",
+        "schemas/deployment-config.schema.json": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+        "schemas/registry-descriptor.schema.json": "21be4767853aed1a3f1acfd49b1e3bc366806b8aec491f52c83f9892471a1bf0",
+        "schemas/op-tenant-case-adapter.schema.json": "88851d77d3de2dd4d6f2a767a0b3b9ccb2a8d4fcd356a44eb495f6de96e66433"
+      }
+    },
+    "S1": {
+      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "tree": "032a4d0ec42807114104396c3f092765f899c5ba",
+      "input_sha256": {
+        "BUILD_RUN_CONFIG.md": "2cc2e6c848914fbb8dfc68902287a5eccafb5820a03d91673db3bb6b0c9967bd"
+      }
+    },
+    "S1_native": {
+      "source_sha": "f7f49dd51487bd89c9efd2e808bb4e9a7ead641a",
+      "tree": "b538b601eb2376d87bb4bce2ad3c664b26c59ed3",
+      "input_sha256": {
+        "BUILD_RUN_CONFIG.md": "de9ccfbbf8b9cf05bbdb2ee5d964d753757f34f563dade34946bef5c490509a3",
+        "OPERATIONAL_STORAGE.md": "ab97a92990ee5150dfb8c7666c899f22c1ed8c4f070a015d05365de369f77dae",
+        "14_OPERATIONS.md": "72b5819e2e39d8eac78df322f5fcbc5d954b41d08499edd4d6a758245b9b4bf5",
+        "03_ARCHITECTURE.md": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+      }
+    },
+    "S1_reverse_two": {
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "tree": "3dc8f14d8f9a1c382d971aeb74a313780063fff0",
+      "input_sha256": {
+        "BUILD_RUN_CONFIG.md": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+        "OPERATIONAL_STORAGE.md": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+        "14_OPERATIONS.md": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
+      }
+    }
+  },
+  "observed_in_actual_S3": [
+    "Bootstrap handler supplies sealed cookie/Origin/CSRF context and fixed private receipt.read/consume; common provider writer root includes existing bootstrap child.",
+    "Provider audience and decimal Telegram profile.id assignments distinguish independent bootstrap from ACTIVE BYOB initData.",
+    "CREATE_RESERVED/EXISTING_EXACT_BINDING only; same-primary lock order and atomic identity/binding/ISSUED nomination/restricted session/MutationReceipt/private consume/audit/idempotency specified.",
+    "Canonical internal identity writer already uses ST-146 ESTABLISHED.",
+    "Two actual OP_CASE queries/handlers/schemas and six-arm adapter are present. Status has no ACTIVE-JIT prerequisite; diagnostics requires exact product grant/approval/source chains.",
+    "Actual PENDING Approval creation and request/decision OpMutationReceipt/bound OpProof join guards included in common writers; ordinary owner diagnostics preserved.",
+    "Common deployment schema requires both bootstrap policy reference and digest."
+  ],
+  "observed_in_actual_S1": [
+    "BUILD_RUN_CONFIG176-196 closes two required static private-policy inputs, missing-input fail-closed loader/current key/registry checks, and common readiness gate.",
+    "Genesis NORMAL/fence0/null case+lease/never-restored history has no nonexistent ACK; postcold requires retained completed case and current generation ACK; bootstrap restored generations invalidated."
+  ],
+  "required_S3_delta_from_source28b236b": [
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "change": "Import ESTABLISHED identity correction and exact received RS256 signing-input byte precision."
+    },
+    {
+      "path": "schemas/op-case-reader.schema.json",
+      "change": "Import OpDiagnosticRow nullable Operation/state relation; no fake Operation for control diagnostics."
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "selectors": [
+        "CR-14.assurance.jit.read.v1",
+        "CR-10.op.case.diagnostics.read.v1"
+      ],
+      "change": "scope_policy.allowed_kinds exactly TENANT, authority private OpSession/OpPrincipal and actual assigned case, not ordinary/global owner session."
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "selector": "CR-02.bootstrap.session.establish.v1/all105_source_semantics",
+      "change": "Remove concrete generic-issuer producer branch; retain generic schema only as historical compatibility. Selected producer uses exact two modes and verified TELEGRAM source."
+    }
+  ],
+  "not_claimed": [
+    "No final combined semantic closure until actual corrected S3 SHA is read back.",
+    "No independent auditor PASS, implementation/runtime/SQL/provider/JWKS/crypto/deploy/live verification.",
+    "Finite models exercise declared predicates and synthetic trusted-verifier prerequisites; they do not validate real signatures or service behavior."
+  ],
+  "next_input": "Addressable corrected actual S3 integration SHA and affected paths. S1 two reverse follow-ups closed on d0d1db8. No all-DONE wait.",
+  "native_source": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+  "validation_input_source": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+  "addressed_continuation": {
+    "source_thread": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+    "closed_owned_source": [
+      "S1-CONFIG-AUTH: closed request/private FD/result/error/receipt store and five fixed native ports; same-primary config/proof/receipt/audit, exact digest/replay/current authorizer/source checks; fresh restart activation",
+      "S1-PROCESS-MODE: existing ProcessConfigApplication inventory enum adds op-auth only",
+      "S1-RELEASE-SWITCH: existing ConfigApply action, exact closed native request/FD/host journal/pointer/receipt;5s bounded authorization, same-host-lock status/execute, lost-reply readback, compatible rollback; no SQL-host atomicity",
+      "CampaignMappingRevision: existing schema/composite PK/fixed approved publisher/immutable replay/current config+own process/retention; original four Config keys/writers preserved",
+      "S2 private codec dependencies: both full existing WIP blobs accepted with exact canonical secret/source/store/refresh/restore/invalidation guards and fixtures",
+      "12_AUTH_PRIVACY historical count and independent bootstrap vs ordinary BYOB audience editorial clarified"
+    ],
+    "not_closed": "Actual S1/S3 reverse readback after inclusion of latest owned source and prior exact catalog/identity/diagnostic deltas; not component completion"
+  },
+  "INPUT_REQUIRED_SHA": {
+    "S3": "New exact commit importing latest owned codecs/private schema/inventory/ports, missing cookie/restore ref dependencies, prior TENANT-only reader policy/generic concrete-producer corrections/ESTABLISHED/diagnostic nullable Operation relation/RS256 exact-byte precision.",
+    "readback_policy": "Read actual affected files and source joins personally; do not wait all-stream DONE or claim final closure from recommendation/source publication alone."
+  },
+  "WIP_codec_inputs": {
+    "session-cookie-private.schema.json": {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "bytes": 1088,
+      "sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a",
+      "read": "FULL_BLOB",
+      "disposition": "ACCEPT_WITH_CANONICAL_SECRET_FIX"
+    },
+    "session-restore-result.schema.json": {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "bytes": 952,
+      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
+      "read": "FULL_BLOB",
+      "disposition": "ACCEPT_WITH_EXPLICIT_PRODUCER_GUARDS"
+    }
+  },
+  "observed_in_actual_S1_native": [
+    "Actual five native port/command/phase/request/FD/result mappings included; original request ID and both digest domains/current action scopes/source sessions/fresh proof and independent approval preserved.",
+    "STATIC activation is new admitted ACTIVATE UOW, not startup/old receipt authority; exact original replay no reconsume/secret/renewal. Same primary Config/OpMutationReceipt/ConfigNativeReceipt/proof/audit and original four record keys/writers preserved.",
+    "Fixed RELEASE_SWITCH prepares authorization in SQL, then independently durable journal/single-file pointer+generation CAS, then evidence-only SQL confirmation;5s/source expiry cap and no SQL-host atomicity.",
+    "New selected target current authorization vs old provenance and signed bridge-compatible migration/rollback path explicitly included.",
+    "Native additive schema/table/constraint gate with existing version1 and unchanged original OP login/ConfigMigrate closes migration bootstrap cycle.",
+    "Actual d0d1db8 follow-up personally read: three runbooks share exact STATUS/EXECUTE exclusive lock and evidence-before-unlock/no SQL lock across file IO. Native outputs restricted to protected --out-fd; stdout rule limited to artifact/install/migration compatibility."
+  ],
+  "required_S1_followup_after_actual_f7f49dd": [],
+  "current_session_source": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
+  "historical_report_applicability": "FINITE_CHECK_REPORT source3473285 and earlier28b remain historical pinned reports. Their old full Session shape is NOT current Session qualification. CURRENT_SESSION_CHECK_REPORT applies only declared affected records/groups on imported byte-exact110ad669 dependencies."
+}

@@ -1,0 +1,167 @@
+{
+  "status": "SOURCE_PINNED_CLASSIFICATION_INTERFACE_FREEZE_WITH_CHECKER_AT_X",
+  "paths": [
+    "AGENTS.md",
+    "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+    "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv",
+    "docs/d2/v2/evidence/stream-5/FINALQ_CLEANROOM_TRACES_4d7cae5.json",
+    "docs/d2/v2/evidence/stream-5/FINALQ_GAP_DISPOSITIONS_ba41de7.json",
+    "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
+    "docs/d2/v2/evidence/stream-5/PROGRESS_12_AREAS_PROPOSAL.csv",
+    "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_CLEANROOM_c55cb12.json",
+    "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_ACCEPTANCE_BINDINGS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_CHANGED_INPUT_DEPENDENCIES.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_CHECKPLAN.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_FROZEN_INPUT_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_GENERATION_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SPLIT.md",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SPLIT_CONTROLS.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NARRATIVE_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_CONTINUATION.md",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_DEPENDENCY_CAPTURE.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_FIELD_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_FROZEN_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_OPERATIONAL_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_OPERATIONAL_SCOPE.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_REALM_FIELDS.csv",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_REALM_SCOPE.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_WITNESS_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_OPERATIONAL_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_OPERATIONAL_SCOPE_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_SEMANTIC_PREPARATION.json",
+    "docs/d2/v2/evidence/stream-5/RESUME_01_SOURCE_PREPARATION.md"
+  ],
+  "globs": [
+    "docs/d2/v2/*.md",
+    "docs/d2/v2/*.csv",
+    "docs/d2/v2/*.json"
+  ],
+  "directories": [
+    "docs/d2/v2/schemas",
+    "docs/d2/v2/examples",
+    "docs/d2/v2/decisions",
+    "docs/d2/v2/evidence/stream-5/checks",
+    "docs/d2/v2/evidence/r1/stream-1",
+    "docs/d2/v2/evidence/streams/stream-2",
+    "docs/d2/v2/evidence/streams/stream-3",
+    "docs/d2/v2/evidence/stream-4",
+    "docs/d2/v2/evidence/chief"
+  ],
+  "rules": [
+    "Every consumed generated fixture is in examples and every local helper is in checks; exact actual discovery captured at X.",
+    "Peer evidence/scripts are conservative dependencies. Later new private Config/release schemas/inventories/port mappings are automatically discovered by root globs/schema directories; validate semantic mapping before acceptance.",
+    "Source X contains this selection and checker. No final source applicability claimed against9d where new own inputs are absent.",
+    "Final reportoutputs must be explicitly listed unconsumed artifacts; none may change any selected source input without affected rerun. Chief whole-Git guard is authoritative additional check.",
+    "Exact non_consumed_outputs only are excluded from semantic input and discovery membership. No evidence-directory/name-based exemption. All explicitly selected reports remain consumed.",
+    "Unknown report path additions remain discovery changes or require chief whole-Git rejection. Output reservation cannot override an explicit consumed input, script/schema/fixture or selection bytes.",
+    "Changing selection/checker after X invalidates applicability. Delivery packaging metadata/checks are checked separately on Y, never inherited from X."
+  ],
+  "runtime": "NOT_RUN",
+  "non_consumed_outputs": [
+    {
+      "path": "docs/d2/v2/MANIFEST.json",
+      "classification": "DELIVERY_PACKAGING_METADATA",
+      "reason": "Delivery-specific byte/path/manifest/index metadata; not a semantic oracle for source qualification.",
+      "owner": "Chief sole editor",
+      "delivery_check": "Chief packaging byte/path/manifest/index checks rerun on actual delivery Y; never transfer MF/MI X proof to Y.",
+      "scope": "Excluded only from semantic applicability; source raw-Git proof remains about X; whole-Git change classification still mandatory."
+    },
+    {
+      "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "classification": "DELIVERY_PACKAGING_METADATA",
+      "reason": "Delivery-specific byte/path/manifest/index metadata; not a semantic oracle for source qualification.",
+      "owner": "Chief sole editor",
+      "delivery_check": "Chief packaging byte/path/manifest/index checks rerun on actual delivery Y; never transfer MF/MI X proof to Y.",
+      "scope": "Excluded only from semantic applicability; source raw-Git proof remains about X; whole-Git change classification still mandatory."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Reserved final output of source-X checks or final reporting; no validator may read this as an input/oracle.",
+      "owner": "S5",
+      "delivery_check": "Chief whole-Git report-only classification and delivery packaging verification; if consumed, move exact path into frozen inputs before X.",
+      "scope": "Output only, not a schema/fixture/helper/dependency or prior report oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Proposed exact chief final output slot; requires chief acceptance before final X, not permission to change any other evidence.",
+      "owner": "Chief sole editor",
+      "delivery_check": "Chief delivery byte/path/manifest/index and whole-Git change guard on Y; reports record that Y result.",
+      "scope": "Unconsumed final output only; no reuse as semantic oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Proposed exact chief final output slot; requires chief acceptance before final X, not permission to change any other evidence.",
+      "owner": "Chief sole editor",
+      "delivery_check": "Chief delivery byte/path/manifest/index and whole-Git change guard on Y; reports record that Y result.",
+      "scope": "Unconsumed final output only; no reuse as semantic oracle."
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+      "classification": "UNCONSUMED_REPORT_OUTPUT",
+      "reason": "Proposed exact chief final output slot; requires chief acceptance before final X, not permission to change any other evidence.",
+      "owner": "Chief sole editor",
+      "delivery_check": "Chief delivery byte/path/manifest/index and whole-Git change guard on Y; reports record that Y result.",
+      "scope": "Unconsumed final output only; no reuse as semantic oracle."
+    }
+  ],
+  "consumed_oracles": [],
+  "per_check_scopes": {
+    "semantic_qualification": "Exact frozen selected inputs/discovery minus only declared non_consumed_outputs; explicitly selected prior reports/oracles remain inputs. Source X checks apply only to unchanged actual consumed content/dependencies.",
+    "source_raw_git_provenance": "Pins/byte proof is about source X only. It is not a claim that packaging metadata or entire Git tree of Y equals X.",
+    "delivery_packaging": "Chief reruns docs/d2/v2/evidence/chief/check_delivery_manifest.py and delivery MI path/byte checks on actual Y, plus docs/d2/v2/evidence/chief/check_delivery_applicability.py whole-Git guard. This S5 checker does not execute or inherit those Y checks."
+  }
+}

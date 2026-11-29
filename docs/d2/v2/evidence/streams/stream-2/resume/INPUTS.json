@@ -1,0 +1,51 @@
+{
+  "base": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "wip": "e0777cfa792a884062cfe9397a687d69dad029dd",
+  "inputs": {
+    "7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/evidence/streams/stream-2/PERSONAL_105_GAP_DISPOSITIONS.csv": "b0df3f3a8162bcc40a13030f54c426c3492cd80453170e1744adbb92a0de2d1f",
+    "7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv": "fe1043844c2d2085bdedcd40e947cae0c36c2d0e1404e38be2e86b7dfa057633",
+    "7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/schemas/CR-06.migration.plan.v1.schema.json": "9684a6d8a730121d99a55ab832a54492b1bf58c563399248d079c3691c029352",
+    "7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/schemas/CR-06.migration.start.v1.schema.json": "f2c2d1a523430730d86eac0d6c9280889bc756a12fc1d1fa82cba3b277aebabe",
+    "7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/schemas/CR-06.migration.read.v1.schema.json": "5b586e2446c7095921a323140f35e060cd78c40a3c6625eb662d563c80bcf486",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/COMMAND_CATALOG.json": "5436bd1c6a5bc8bb370106c5b2ff2513c9f282ce7eafac74e8a3f63ef2f53f02",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-02.session.read.v1.schema.json": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-03.home.read.v1.schema.json": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-04.onboarding.start.v1.schema.json": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-04.form.read.v1.schema.json": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-04.form.publish.v1.schema.json": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-05.source.submit.v1.schema.json": "ed19a700745244bb708e5a113590b3dc7e5211feb3466dc2fdbc03105f9e04d6",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-06.access.list.v1.schema.json": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-11.ticket.reply.v1.schema.json": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-13.export.request.v1.schema.json": "61fe4174395dfe366da1b8374116dac73408b14b2502561b25cd8c0d2d4d0ca6",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-13.export.read.v1.schema.json": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-15.profile.create.v1.schema.json": "aeb7cc4d7e0cdb750775c0f60ebb61de8882e2929a22c2077ccac484ae9fa417",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-16.handle.availability.v1.schema.json": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-16.handle.claim.v1.schema.json": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-16.handle.release.v1.schema.json": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-04.form.draft.save.v1.schema.json": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-16.handle.reissue.review.v1.schema.json": "e9409fc29834414e5502973a2b2913f2788a864e492aaa04ef280c67a0b57a3e",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-01.resource.read.v1.schema.json": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/CR-13.export.download.issue.v1.schema.json": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md": "5424bb87609dab7ca2524825cbde470b951a085b9eb4def2cc837802e792a97c",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/SOURCE_INPUT_STORAGE.md": "87a6325bd1273f269569ed819e438065c9afcaf2820ceb4dfcf7d4f005c06450",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/INTERNAL_PROTOCOLS.json": "8c2c558a6614f6b879b9d46662ce89045b2731daa834909e97d0dcbf61860161",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/common.schema.json": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/export-download-transport.schema.json": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/session-activity.schema.json": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba",
+    "e0777cfa792a884062cfe9397a687d69dad029dd:docs/d2/v2/schemas/session-cookie-private.schema.json": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a",
+    "working:/tmp/genezis-resume-s2/docs/d2/v2/evidence/streams/stream-2/resume/build_preview.py": "8e577f1ce2dd5fb079c117cd4cf7fcf863b00449b2c836e3ce86442a8ae55c7f"
+  },
+  "dependencies": {
+    "python": "stdlib only; schema pointer extraction is not semantic/instance validation"
+  },
+  "unchanged_acceptance_scope": {
+    "journeys": 105,
+    "gap_items": 59,
+    "criteria": 315,
+    "initial_routes": 15,
+    "later_traces": 19
+  },
+  "runtime": "NONE"
+}

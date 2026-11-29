@@ -1,0 +1,15 @@
+{
+  "source_sha": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
+  "source_tree": "812440b919c6566f045580803f7b9055d7e6f0c3",
+  "checked_input_count": 15,
+  "all_checked_input_bytes_unchanged": true,
+  "delivery_only_paths": [
+    "evidence/stream-4/resume-01/CURRENT_SESSION_CHECK_REPORT.json",
+    "evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
+    "evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
+    "evidence/stream-4/resume-01/PUBLICATION_REVIEW.json"
+  ],
+  "scope": "AFFECTED_BOOTSTRAP_FULL_RECORDS_AND_CURRENT_SESSION_ONLY",
+  "prior_reports": "Historical source cuts only; not current full Session qualification.",
+  "runtime": "NOT_RUN"
+}

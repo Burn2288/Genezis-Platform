@@ -1,0 +1,2340 @@
+{
+  "status": "CONSUMED_DOCUMENTARY_MODEL_INPUTS_MUST_BE_IN_FINAL_SOURCE",
+  "seven_owner_writers": [
+    "IP-internal-identity.write.v1",
+    "IP-provider-binding.write.v1",
+    "IP-bootstrap-nomination.write.v1",
+    "IP-session.write.v1",
+    "IP-mutation-receipt.write.v1",
+    "IP-audit-event.write.v1",
+    "IP-idempotency-record.write.v1"
+  ],
+  "source_files": [
+    "INTERNAL_PROTOCOLS.json",
+    "COMMAND_CATALOG.json",
+    "OP_INTERNAL_PORTS.json",
+    "OP_INVENTORY.json",
+    "OP_SECURITY.md",
+    "COLD_RESTORE.md",
+    "08_CONTRACTS.md",
+    "schemas/op-tenant-case-adapter.schema.json",
+    "schemas/bootstrap-dispatch-source.schema.json",
+    "schemas/bootstrap-telegram-identity-source.schema.json",
+    "schemas/op-case-source.schema.json",
+    "schemas/op-case-reader.schema.json"
+  ],
+  "cases": [
+    {
+      "id": "CE25a-independent-before-appbinding",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": true
+    },
+    {
+      "id": "CE25a-reject-None-verified_signature",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": false,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-None-sealed_handle",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": false,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-None-ready",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": false,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-None-source",
+      "model": "bootstrap",
+      "input": {
+        "source": "GETME_TOKEN",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-None-consumed",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": true,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-None-now",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 30,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-mode",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "EXISTING_EXPLICIT_LINK",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-subject",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "opaque-oidc-sub",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-audience",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "application-bot",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-context_id",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "foreign",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-nomination_receipt_id",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "foreign",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-generation",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 1,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-policy_version",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 2,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-identity_id",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "foreign",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-receipt-nonce_hash",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "foreign",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-reject-nomination-reviewer",
+      "model": "bootstrap",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "identity-1",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "CE25a-seven-owner-commit",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        }
+      },
+      "expected": {
+        "writes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "consumed": true
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-0",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 0
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-1",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 1
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-2",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 2
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-3",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 3
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-4",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 4
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-5",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 5
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE25a-rollback-before-owner-6",
+      "model": "uow",
+      "input": {
+        "source": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+        "verified_signature": true,
+        "sealed_handle": true,
+        "ready": true,
+        "now": 10,
+        "consumed": false,
+        "context": {
+          "id": "ctx",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "expires": 40
+        },
+        "admission": {
+          "id": "adm",
+          "context_id": "ctx",
+          "profile_id": "101",
+          "oidc_sub": "opaque-oidc-sub",
+          "identity_id": "identity-1"
+        },
+        "receipt": {
+          "context_id": "ctx",
+          "admission_id": "adm",
+          "nomination_receipt_id": "nom",
+          "subject": "101",
+          "audience": "identity-client",
+          "nonce_hash": "noncehash",
+          "generation": 2,
+          "policy_version": 3,
+          "identity_id": "identity-1",
+          "mode": "CREATE_RESERVED",
+          "expires": 35
+        },
+        "nomination": {
+          "id": "nom",
+          "context_id": "ctx",
+          "reviewer": "independent-reviewer",
+          "expires": 30
+        },
+        "policy": {
+          "audience": "identity-client",
+          "generation": 2,
+          "version": 3
+        },
+        "failure_before_owner": 6
+      },
+      "expected": {
+        "writes": [],
+        "consumed": false
+      }
+    },
+    {
+      "id": "CE29-pending-status-reachable",
+      "model": "case_status",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "PENDING",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "id": "CE29-pending-diagnostics-denied",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "PENDING",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approved-redacted-diagnostics",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "id": "CE29-deny-lane",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "TENANT",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-private_session",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": false,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-session_current",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": false,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-privacy_current",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": false,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-grant_case",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "foreign",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-assigned_principal",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "foreign",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-case_tenant",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "foreign",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-now",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 40,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-operation_resource",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "foreign",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-action",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "ACTIVE",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "tenant.content.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-deny-grant_state",
+      "model": "case_diagnostics",
+      "input": {
+        "lane": "OP_CASE",
+        "private_session": true,
+        "session_current": true,
+        "privacy_current": true,
+        "case_id": "case1",
+        "grant_case": "case1",
+        "principal": "op1",
+        "assigned_principal": "op1",
+        "tenant": "tenant1",
+        "case_tenant": "tenant1",
+        "now": 10,
+        "case_expires": 40,
+        "grant_state": "REVOKED",
+        "grant_expires": 30,
+        "operation_resource": "r1",
+        "approved_resources": [
+          "r1"
+        ],
+        "action": "diagnostics.read",
+        "approved_actions": [
+          "diagnostics.read"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-assigned-nonrequester-approver",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": true
+    },
+    {
+      "id": "CE29-approval-deny-reviewer",
+      "model": "approval",
+      "input": {
+        "reviewer": "requester",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-assigned_approver",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "foreign",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-approval_state",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "REVOKED",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-request_receipt_target",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "grant1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-request_receipt_result",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "foreign",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-request_proof_receipt",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "foreign",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-proof_binding",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "EXTERNAL_OPERATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-decision_receipt_result",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "case1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-proof_target_version",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 2,
+        "active_grant_version": 2,
+        "decision_expires": 30,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "CE29-approval-deny-decision_expires",
+      "model": "approval",
+      "input": {
+        "reviewer": "reviewer",
+        "assigned_approver": "reviewer",
+        "requester": "requester",
+        "approval_state": "PENDING",
+        "request_receipt_command": "CR-14.assurance.jit.request.v1",
+        "request_receipt_target": "case1",
+        "case_id": "case1",
+        "request_receipt_result": "grant1",
+        "grant_id": "grant1",
+        "request_proof_receipt": "receipt1",
+        "request_receipt_id": "receipt1",
+        "proof_binding": "LOCAL_MUTATION",
+        "decision_receipt_target": "grant1",
+        "decision_receipt_result": "grant1",
+        "proof_target_version": 1,
+        "active_grant_version": 2,
+        "decision_expires": 31,
+        "original_expires": 30
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-no-nonexistent-ack",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 0,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": true
+    },
+    {
+      "id": "GENESIS-deny-common_ready",
+      "model": "readiness",
+      "input": {
+        "common_ready": false,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 0,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-roots_current",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": false,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 0,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-generation_current",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": false,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 0,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-state",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "LOCKED",
+        "lease": null,
+        "fence": 0,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-lease",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": "lease1",
+        "fence": 0,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-case",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 0,
+        "case": "COMPLETED",
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-ever_cold",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 0,
+        "case": null,
+        "ever_cold": true,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "GENESIS-deny-fence",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": null,
+        "ever_cold": false,
+        "ack_target": null,
+        "target": "target1",
+        "ack_generation": null,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "POST-COLD-exact-ack",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": "COMPLETED",
+        "ever_cold": true,
+        "ack_target": "target1",
+        "target": "target1",
+        "ack_generation": 2,
+        "generation": 2,
+        "signed_ack": true,
+        "barriers_current": true
+      },
+      "expected": true
+    },
+    {
+      "id": "POST-COLD-deny-ack_target",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": "COMPLETED",
+        "ever_cold": true,
+        "ack_target": "foreign",
+        "target": "target1",
+        "ack_generation": 2,
+        "generation": 2,
+        "signed_ack": true,
+        "barriers_current": true
+      },
+      "expected": false
+    },
+    {
+      "id": "POST-COLD-deny-ack_generation",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": "COMPLETED",
+        "ever_cold": true,
+        "ack_target": "target1",
+        "target": "target1",
+        "ack_generation": 1,
+        "generation": 2,
+        "signed_ack": true,
+        "barriers_current": true
+      },
+      "expected": false
+    },
+    {
+      "id": "POST-COLD-deny-signed_ack",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": "COMPLETED",
+        "ever_cold": true,
+        "ack_target": "target1",
+        "target": "target1",
+        "ack_generation": 2,
+        "generation": 2,
+        "signed_ack": false,
+        "barriers_current": true
+      },
+      "expected": false
+    },
+    {
+      "id": "POST-COLD-deny-barriers_current",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": "COMPLETED",
+        "ever_cold": true,
+        "ack_target": "target1",
+        "target": "target1",
+        "ack_generation": 2,
+        "generation": 2,
+        "signed_ack": true,
+        "barriers_current": false
+      },
+      "expected": false
+    },
+    {
+      "id": "POST-COLD-deny-case",
+      "model": "readiness",
+      "input": {
+        "common_ready": true,
+        "roots_current": true,
+        "generation_current": true,
+        "state": "NORMAL",
+        "lease": null,
+        "fence": 1,
+        "case": null,
+        "ever_cold": true,
+        "ack_target": "target1",
+        "target": "target1",
+        "ack_generation": 2,
+        "generation": 2,
+        "signed_ack": true,
+        "barriers_current": true
+      },
+      "expected": false
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "scope": "Finite hand-authored relational projections; NOT full-schema persisted records or signature/SQL execution."
+}

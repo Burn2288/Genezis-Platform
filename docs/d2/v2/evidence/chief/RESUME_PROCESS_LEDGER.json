@@ -1,0 +1,75 @@
+{
+  "status": "RESUME_IN_PROGRESS_NOT_FINAL_COMPLETION",
+  "date": "2026-11-29",
+  "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
+  "policy": "EXACTLY_FIVE_EXISTING_INDEPENDENT_CLOUD_CHATS_NO_ADDITIONAL_AI_EXECUTORS",
+  "native_parent_relation": "UNKNOWN_NOT_EXPOSED_COORDINATION_IS_NOT_NATIVE_PARENTAGE",
+  "cloud_capacity_limit": "UNKNOWN",
+  "peak_simultaneity": "UNKNOWN",
+  "cloud_shared_working_files": "UNKNOWN",
+  "verified_exchange": "GITHUB_IMMUTABLE_COMMITS_AND_BLOBS",
+  "extra_AI_executors_started_by_chief_in_RESUME_01": 0,
+  "absence_scope": "Chief observed actions and individual stream declarations; not complete platform-wide historical telemetry",
+  "streams": [
+    {
+      "name": "Genezis_Platform_Stream 1",
+      "thread_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a22762-2829-74c4-bc0a-1bf1be6612b9",
+      "component_status": "COMPLETE_OWN_SCOPE_S4_REVERSE_CONFIRMED_964b2ef9",
+      "last_published_checkpoint": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": true
+    },
+    {
+      "name": "Genezis_Platform_Stream 2",
+      "thread_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a2273b-31a0-7323-a5f7-8c007aa8f8db",
+      "component_status": "PRODUCER_READBACK_CHECKED_TWO_PRIVATE_SCHEMA_DISPOSITIONS_PENDING",
+      "last_published_checkpoint": "8cf3e4e85c1482d72ad9b4c817431a78bb3bd77f",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 3",
+      "thread_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a2273a-4cfa-75df-9ec1-d72c7b5b7f27",
+      "component_status": "ACTUAL_COMMON_SOURCE_PUBLISHED_FIXTURES_AND_AFFECTED_CHECKS_IN_PROGRESS",
+      "last_published_checkpoint": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 4",
+      "thread_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a22761-6845-71eb-b3e5-bd657a5aece8",
+      "component_status": "OWN_SOURCE_CURRENT_CHECKED_S1_REVERSE_CONFIRMED_S3_REVERSE_PENDING",
+      "last_published_checkpoint": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    },
+    {
+      "name": "Genezis_Platform_Stream 5",
+      "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "host_id": "durable",
+      "latest_observed_turn_id": "01a22743-3cd6-76cd-a3a9-aa2fad8486c9",
+      "component_status": "OUTPUT_SPLIT_CHECKED_PRIVATE_NATIVE_AFFECTED_PREPARATION_IN_PROGRESS",
+      "last_published_checkpoint": "2fa0f7cca78a0714b9c9e7383a48c3da18032e76",
+      "native_parent_id": "UNKNOWN_NOT_EXPOSED",
+      "final_completion": false
+    }
+  ],
+  "delivery_failures": [
+    {
+      "operation": "send_message_to_thread to active S3/S4",
+      "reason": "turn already active",
+      "disposition": "NOT_DELIVERED_NOT_ACKNOWLEDGED; published exact Git artifacts and relay after checkpoint",
+      "network_cause": "UNKNOWN"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "local_agent_observation": "collaboration.list_agents: only /root running; no local child agents in current tree"
+}

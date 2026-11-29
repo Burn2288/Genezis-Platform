@@ -1,0 +1,6058 @@
+{
+  "status": "PARTIAL_PREVIEW_INPUT_REQUIRED",
+  "registry": "DOC-P05",
+  "chief_base": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "provisional_source": "e0777cfa792a884062cfe9397a687d69dad029dd",
+  "actions": [
+    {
+      "operation_id": "CR-02.session.refresh.v1",
+      "screen": "HOME",
+      "actor_rights": "Own exact current refresh credential; restricted idle step-up if eligible",
+      "screen_input": "Single-flight refresh; generation rotation; lost-response retry never promises secret re-emission",
+      "status_read": "session.read or fresh verified login; old-cookie changed-key reuse revokes lineage",
+      "request_ref": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-02.session.refresh.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "$ref": "common.schema.json#/$defs/ScopeSelector"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "session_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "session_id"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "session_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "state": {
+                "type": "string",
+                "const": "ACTIVE"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "session_id",
+              "state",
+              "expires_at",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "session.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-02.session.refresh.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-02.session.read.v1",
+      "screen": "HOME",
+      "actor_rights": "Own current session; no OP inheritance",
+      "screen_input": "Read activity/idle/hard expiry; polling does not reset idle",
+      "status_read": "Same read; business-admission activity only",
+      "request_ref": "schemas/CR-02.session.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-02.session.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-02.session.read.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "$ref": "common.schema.json#/$defs/ScopeSelector"
+          },
+          "input": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "subject_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "audience_bot_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "capability_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "subject_id",
+              "audience_bot_id",
+              "expires_at",
+              "capability_version"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "session.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-02.session.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "screen": "HOME",
+      "actor_rights": "Current community/session visibility; personal projection only current owner",
+      "screen_input": "Read pre-start rules and own initial-space outcomes; no submission selector required",
+      "status_read": "Same home.read; no receipt manufactured before reducer",
+      "request_ref": "schemas/CR-03.home.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-03.home.read.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "community_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "community_id"
+            ],
+            "additionalProperties": false
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "rules_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "onboarding": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "NOT_STARTED",
+                          "IN_PROGRESS",
+                          "SUBMITTED",
+                          "EXPIRED"
+                        ]
+                      },
+                      "submission_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 128
+                      },
+                      "initial_space_results": {
+                        "type": "array",
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "receipt_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "resource_id": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "outcome_code": {
+                              "enum": [
+                                "GRANTED",
+                                "DENIED"
+                              ]
+                            },
+                            "denial_reason": {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "RESOURCE_REMOVED",
+                                    "INELIGIBLE",
+                                    "UNSUPPORTED_ROUTE"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "access_grant_id": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "current_grant_state": {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "GRANTED",
+                                    "EXPIRED",
+                                    "REVOKED"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "receipt_id",
+                            "resource_id",
+                            "outcome_code",
+                            "denial_reason",
+                            "access_grant_id",
+                            "current_grant_state"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "submission_id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "grant": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "NONE",
+                          "PENDING",
+                          "GRANTED",
+                          "EXPIRED",
+                          "REVOKED"
+                        ]
+                      },
+                      "version": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "observation": {
+                    "type": "string",
+                    "enum": [
+                      "PRESENT",
+                      "ABSENT",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "observed_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "START",
+                        "RESUME",
+                        "REENTER",
+                        "SUPPORT",
+                        "UNAVAILABLE",
+                        "NONE"
+                      ]
+                    },
+                    "maxItems": 6
+                  },
+                  "permitted_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "command_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "resource_id": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "command_id",
+                        "resource_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 256
+                  },
+                  "rules": {
+                    "type": "object",
+                    "properties": {
+                      "form_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "rules_version": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "rules_text": {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      "locale": {
+                        "enum": [
+                          "ru",
+                          "en"
+                        ]
+                      },
+                      "locale_fallback": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "form_id",
+                      "rules_version",
+                      "rules_text",
+                      "locale",
+                      "locale_fallback"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "publication_state": {
+                    "const": "PUBLISHED"
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "name",
+                  "description",
+                  "rules_version",
+                  "onboarding",
+                  "grant",
+                  "observation",
+                  "observed_at",
+                  "actions"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "rules_version": {
+                    "type": "null"
+                  },
+                  "onboarding": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "NOT_STARTED",
+                          "IN_PROGRESS",
+                          "SUBMITTED",
+                          "EXPIRED"
+                        ]
+                      },
+                      "submission_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 128
+                      },
+                      "initial_space_results": {
+                        "type": "array",
+                        "maxItems": 100,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "receipt_id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            "resource_id": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "outcome_code": {
+                              "enum": [
+                                "GRANTED",
+                                "DENIED"
+                              ]
+                            },
+                            "denial_reason": {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "RESOURCE_REMOVED",
+                                    "INELIGIBLE",
+                                    "UNSUPPORTED_ROUTE"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "access_grant_id": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 128
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "current_grant_state": {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "GRANTED",
+                                    "EXPIRED",
+                                    "REVOKED"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "receipt_id",
+                            "resource_id",
+                            "outcome_code",
+                            "denial_reason",
+                            "access_grant_id",
+                            "current_grant_state"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "submission_id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "grant": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "NONE",
+                          "PENDING",
+                          "GRANTED",
+                          "EXPIRED",
+                          "REVOKED"
+                        ]
+                      },
+                      "version": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "observation": {
+                    "type": "string",
+                    "enum": [
+                      "PRESENT",
+                      "ABSENT",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "observed_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": {
+                      "enum": [
+                        "UNAVAILABLE",
+                        "SUPPORT",
+                        "NONE"
+                      ]
+                    }
+                  },
+                  "permitted_actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "command_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "resource_id": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "command_id",
+                        "resource_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 256
+                  },
+                  "rules": {
+                    "type": "null"
+                  },
+                  "publication_state": {
+                    "const": "UNCONFIGURED"
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "name",
+                  "description",
+                  "rules_version",
+                  "onboarding",
+                  "grant",
+                  "observation",
+                  "observed_at",
+                  "actions",
+                  "publication_state",
+                  "rules"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "home.read",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-03.home.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Current verified scoped identity and real entry-generation guard",
+      "screen_input": "INITIAL or confirmed reentry; REUSED_FORM is new admission receipt, no claimed new consent",
+      "status_read": "home.read and own submission resume; no automatic membership/grant",
+      "request_ref": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "community_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "community_id"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "submission_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "form_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "state": {
+                    "const": "IN_PROGRESS"
+                  },
+                  "next_action": {
+                    "type": "string",
+                    "enum": [
+                      "COMPLETE",
+                      "REENTER",
+                      "SUPPORT",
+                      "UNAVAILABLE"
+                    ]
+                  },
+                  "initial_space_policy_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "initial_space_policy_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "last_activity_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                },
+                "required": [
+                  "submission_id",
+                  "form_version",
+                  "version",
+                  "state",
+                  "next_action",
+                  "initial_space_policy_id",
+                  "initial_space_policy_revision",
+                  "last_activity_at",
+                  "expires_at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "admission_mode": {
+                    "const": "REUSED_FORM"
+                  },
+                  "submission_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "version": {
+                    "const": 1
+                  },
+                  "form_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "state": {
+                    "const": "SUBMITTED"
+                  },
+                  "next_action": {
+                    "const": "NONE"
+                  },
+                  "entry_generation": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reused_from_submission_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "initial_space_policy_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "initial_space_policy_revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "admission_mode",
+                  "submission_id",
+                  "version",
+                  "form_version",
+                  "state",
+                  "next_action",
+                  "entry_generation",
+                  "reused_from_submission_id",
+                  "initial_space_policy_id",
+                  "initial_space_policy_revision"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "onboarding.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-04.onboarding.start.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-04.form.read.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Own submission/current owner view under exact scope",
+      "screen_input": "Frozen form/locale/fallback, no current-config reinterpretation",
+      "status_read": "Same read with current visibility",
+      "request_ref": "schemas/CR-04.form.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.form.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.form.read.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "submission_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "submission_id"
+            ],
+            "additionalProperties": false
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "form_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "rules_text": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "choice_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "KNOWN",
+                        "OTHER",
+                        "UNKNOWN"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "choice_id",
+                    "label",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 50
+              },
+              "locale": {
+                "enum": [
+                  "ru",
+                  "en"
+                ]
+              },
+              "locale_fallback": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "form_id",
+              "version",
+              "rules_text",
+              "choices"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "submission.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-04.form.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-04.form.publish.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Current authorized publisher, fresh intent/proof and draft CAS",
+      "screen_input": "Explicit ru/en preview and confirmation; no silent translation loss",
+      "status_read": "form.read exact published form and frozen snapshot",
+      "request_ref": "schemas/CR-04.form.publish.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.form.publish.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.form.publish.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "community_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "choice_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "KNOWN",
+                        "OTHER",
+                        "UNKNOWN"
+                      ]
+                    },
+                    "label_i18n": {
+                      "type": "object",
+                      "properties": {
+                        "ru": {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "en": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "ru"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "choice_id",
+                    "label",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 50
+              },
+              "rules_text": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "form_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "rules_i18n": {
+                "type": "object",
+                "properties": {
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "required": [
+                  "ru"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "community_id",
+              "choices",
+              "rules_text",
+              "form_id"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "form_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 2
+              }
+            },
+            "required": [
+              "form_id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "form.publish",
+      "assurance": "STEP_UP",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-04.form.publish.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-05.source.submit.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Own current IN_PROGRESS frozen submission/version",
+      "screen_input": "Nested input.answer -> source answer/self_report; evidence independent",
+      "status_read": "source.read/home.read exact current receipt",
+      "request_ref": "schemas/CR-05.source.submit.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-05.source.submit.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-05.source.submit.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "submission_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "form_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "answer": {
+                "$ref": "common.schema.json#/$defs/SourceAnswer"
+              },
+              "rules_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "accepted_rules": {
+                "const": true
+              }
+            },
+            "required": [
+              "submission_id",
+              "form_version",
+              "answer",
+              "rules_version",
+              "accepted_rules"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "submission_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "state": {
+                "type": "string",
+                "const": "SUBMITTED"
+              }
+            },
+            "required": [
+              "submission_id",
+              "version",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "submission.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-05.source.submit.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-05.analytics.read.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Scoped analytics capability/privacy barrier",
+      "screen_input": "FIRST_ADMISSION_ATTEMPT_COHORT, from/to/as_of, own snapshot cursor; suppressed values are not zero facts",
+      "status_read": "Same frozen cursor/as_of; invalidate on privacy barrier",
+      "request_ref": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-05.analytics.read.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "to": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "as_of": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "page": {
+                "$ref": "common.schema.json#/$defs/Page"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "eligible_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "answered_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unknown_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "suppressed": {
+                "type": "boolean"
+              },
+              "coverage_start": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "as_of": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "population": {
+                "const": "FIRST_ADMISSION_ATTEMPT_COHORT"
+              },
+              "snapshot_watermark": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "source_groups": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "form_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "form_version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "choice_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "choice_label": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "campaign_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "campaign_revision": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "completed_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unknown_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "suppressed": {
+                      "type": "boolean"
+                    },
+                    "meaning_source": {
+                      "const": "FROZEN_FORM_VERSION_NO_INFERRED_MERGE"
+                    }
+                  },
+                  "required": [
+                    "form_id",
+                    "form_version",
+                    "choice_id",
+                    "choice_label",
+                    "campaign_id",
+                    "campaign_revision",
+                    "completed_count",
+                    "unknown_count",
+                    "suppressed",
+                    "meaning_source"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "next_cursor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "coverage_complete": {
+                "type": "boolean"
+              },
+              "read_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "required": [
+              "eligible_count",
+              "answered_count",
+              "unknown_count",
+              "suppressed",
+              "coverage_start"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "source.aggregate.read",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-05.analytics.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-06.access.list.v1",
+      "screen": "REQUESTS",
+      "actor_rights": "Own/reviewer current PDP within tenant/resource",
+      "screen_input": "Per-row allowed_actions advisory; mutation independently reauthorizes",
+      "status_read": "access.list after conflict; do not infer permission from role",
+      "request_ref": "schemas/CR-06.access.list.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-06.access.list.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-06.access.list.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "$ref": "common.schema.json#/$defs/Page"
+              }
+            },
+            "required": [
+              "page"
+            ],
+            "additionalProperties": false
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "resource_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "DECLINED",
+                        "EXPIRED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "allowed_actions": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "CR-07.request.decide.v1",
+                          "CR-07.request.override.v1",
+                          "CR-06.access.cancel.v1"
+                        ]
+                      },
+                      "uniqueItems": true,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "resource_id",
+                    "version",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 100
+              },
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "items",
+              "next_cursor"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "access.read",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-06.access.list.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-11.ticket.reply.v1",
+      "screen": "SUPPORT",
+      "actor_rights": "PUBLIC own/staff reply; STAFF_ONLY adds current scoped ticket.resolve",
+      "screen_input": "Fresh editor sends explicit visibility; no private message from author role alone",
+      "status_read": "ticket.read/list_messages current filtering; RESOLVED remains RESOLVED",
+      "request_ref": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-11.ticket.reply.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "visibility": {
+                "enum": [
+                  "PUBLIC",
+                  "STAFF_ONLY"
+                ],
+                "default": "PUBLIC"
+              }
+            },
+            "required": [
+              "ticket_id",
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "message_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "ASSIGNED",
+                  "IN_REVIEW",
+                  "RESOLVED"
+                ]
+              }
+            },
+            "required": [
+              "ticket_id",
+              "message_id",
+              "version",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "ticket.reply",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-11.ticket.reply.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-13.export.request.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Current scoped own/authorized export capability and privacy barrier",
+      "screen_input": "Request actual job; no artifact link before READY",
+      "status_read": "export.read job locator; FAILED is actual terminal outcome",
+      "request_ref": "schemas/CR-13.export.request.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-13.export.request.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-13.export.request.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "to": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "export_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "state": {
+                "type": "string",
+                "const": "QUEUED"
+              },
+              "operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "export_id",
+              "state",
+              "operation_id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "data.export",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-13.export.request.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-13.export.read.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Current same-owner/scope/session privacy checks",
+      "screen_input": "Pure read; show expiry/failure/download_available; no receipt creation by polling",
+      "status_read": "Same job read; explicit download.issue next",
+      "request_ref": "schemas/CR-13.export.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-13.export.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-13.export.read.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "export_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "export_id"
+            ],
+            "additionalProperties": false
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "export_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "QUEUED",
+                  "READY",
+                  "EXPIRED",
+                  "FAILED"
+                ]
+              },
+              "download_receipt_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "artifact_expires_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "failure_code": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "BUILD_FAILED",
+                      "EXPORT_TOO_LARGE",
+                      "SOURCE_UNAVAILABLE"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "download_available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "export_id",
+              "state",
+              "download_receipt_id"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "data.export",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-13.export.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-15.profile.create.v1",
+      "screen": "PROFILE",
+      "actor_rights": "Authenticated InternalIdentity owner, explicit opt-in",
+      "screen_input": "Identity lock+absence/active unique owner; pending deletion blocks create",
+      "status_read": "profile.read and same-key recovery; no duplicate profile",
+      "request_ref": "schemas/CR-15.profile.create.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-15.profile.create.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-15.profile.create.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "GLOBAL_OWNER"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "notice_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "opt_in": {
+                "const": true
+              }
+            },
+            "required": [
+              "notice_version",
+              "opt_in"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "state": {
+                "type": "string",
+                "const": "PRIVATE"
+              },
+              "fields": {
+                "$ref": "common.schema.json#/$defs/ProfileFields"
+              }
+            },
+            "required": [
+              "profile_id",
+              "version",
+              "state",
+              "fields"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "profile.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-15.profile.create.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-16.handle.availability.v1",
+      "screen": "PROFILE",
+      "actor_rights": "Public generic availability versus authorized OWN_STATUS/REVIEW_QUEUE branches",
+      "screen_input": "Use actual discriminant; queue requires independent configured reviewer+factor",
+      "status_read": "Own status or scoped reviewer queue, no guessed reservation ID",
+      "request_ref": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "GLOBAL_OWNER"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "handle": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 128,
+                    "pattern": "^[ \\t\\r\\n]*[A-Za-z][A-Za-z0-9_]{2,23}[ \\t\\r\\n]*$"
+                  }
+                },
+                "required": [
+                  "handle"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "enum": [
+                      "OWN_STATUS",
+                      "REVIEW_QUEUE"
+                    ]
+                  },
+                  "page": {
+                    "$ref": "common.schema.json#/$defs/Page"
+                  }
+                },
+                "required": [
+                  "view",
+                  "page"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "availability": {
+                    "type": "string",
+                    "enum": [
+                      "AVAILABLE",
+                      "UNAVAILABLE"
+                    ]
+                  },
+                  "reservation_generation": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "availability",
+                  "reservation_generation"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "enum": [
+                      "OWN_STATUS",
+                      "REVIEW_QUEUE"
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "reservation_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "normalized_handle": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{2,23}$"
+                        },
+                        "generation": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "state": {
+                          "enum": [
+                            "RESERVED",
+                            "COOLDOWN",
+                            "REISSUE_ELIGIBLE"
+                          ]
+                        },
+                        "eligible_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "Z$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "review_state": {
+                          "enum": [
+                            "PENDING",
+                            "APPROVED",
+                            "REJECTED"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reservation_id",
+                        "normalized_handle",
+                        "generation",
+                        "version",
+                        "state",
+                        "eligible_at",
+                        "review_state"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "next_cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "view",
+                  "items",
+                  "next_cursor"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "handle.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-16.handle.availability.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-16.handle.claim.v1",
+      "screen": "PROFILE",
+      "actor_rights": "Current own handle authority/CAS/generation",
+      "screen_input": "Candidate raw bounded ASCII edge whitespace then server trim/canonical; internal whitespace/Unicode invalid",
+      "status_read": "OWN_STATUS current own reservation, no old-link redirect",
+      "request_ref": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.claim.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "GLOBAL_OWNER"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "handle": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 128,
+                "pattern": "^[ \\t\\r\\n]*[A-Za-z][A-Za-z0-9_]{2,23}[ \\t\\r\\n]*$"
+              }
+            },
+            "required": [
+              "handle"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "availability": {
+                "type": "string",
+                "const": "UNAVAILABLE"
+              },
+              "reservation_generation": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "normalized_handle": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,23}$"
+              },
+              "state": {
+                "enum": [
+                  "RESERVED",
+                  "COOLDOWN",
+                  "REISSUE_ELIGIBLE"
+                ]
+              },
+              "eligible_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "availability",
+              "reservation_generation",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "handle.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-16.handle.claim.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-16.handle.release.v1",
+      "screen": "PROFILE",
+      "actor_rights": "Current own reservation/generation/version",
+      "screen_input": "Release shows actual locator/cooldown fields only from candidate DTO",
+      "status_read": "OWN_STATUS; elapsed cooldown alone is insufficient for reissue",
+      "request_ref": "schemas/CR-16.handle.release.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.release.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.release.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "GLOBAL_OWNER"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "handle": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 128,
+                "pattern": "^[ \\t\\r\\n]*[A-Za-z][A-Za-z0-9_]{2,23}[ \\t\\r\\n]*$"
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "handle",
+              "generation"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "availability": {
+                "type": "string",
+                "const": "UNAVAILABLE"
+              },
+              "reservation_generation": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "normalized_handle": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,23}$"
+              },
+              "state": {
+                "enum": [
+                  "RESERVED",
+                  "COOLDOWN",
+                  "REISSUE_ELIGIBLE"
+                ]
+              },
+              "eligible_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "availability",
+              "reservation_generation",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "handle.self",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-16.handle.release.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-04.form.draft.save.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Current owner/admin form authority and exact CAS/strong proof",
+      "screen_input": "Editor2..12 subset, stable IDs, scalar ru fallback plus rules_i18n/label_i18n",
+      "status_read": "form.preview/form.read frozen version; publish separate",
+      "request_ref": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-04.form.draft.save.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "community_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "choice_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "KNOWN",
+                        "OTHER",
+                        "UNKNOWN"
+                      ]
+                    },
+                    "label_i18n": {
+                      "type": "object",
+                      "properties": {
+                        "ru": {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "en": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "ru"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "choice_id",
+                    "label",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 50
+              },
+              "rules_text": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "write_mode": {
+                "enum": [
+                  "CREATE",
+                  "UPDATE"
+                ]
+              },
+              "rules_i18n": {
+                "type": "object",
+                "properties": {
+                  "ru": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "en": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "required": [
+                  "ru"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "community_id",
+              "choices",
+              "rules_text",
+              "write_mode"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "input": {
+                  "properties": {
+                    "write_mode": {
+                      "const": "CREATE"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected_version": {
+                  "const": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "form_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "state": {
+                "type": "string",
+                "const": "DRAFT"
+              },
+              "write_mode": {
+                "enum": [
+                  "CREATE",
+                  "UPDATE"
+                ]
+              }
+            },
+            "required": [
+              "form_id",
+              "version",
+              "state",
+              "write_mode"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "write_mode": {
+                      "const": "CREATE"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "version": {
+                      "const": 1
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "form.draft",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-04.form.draft.save.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-16.handle.reissue.review.v1",
+      "screen": "PROFILE",
+      "actor_rights": "Exact HANDLE_REISSUE TrustedReviewerRegistry identity/current factor/proof; never former owner",
+      "screen_input": "Queue supplies reservation locator/version/generation; APPROVE only review",
+      "status_read": "Own authorized review queue/status; later claimant differs from reviewer",
+      "request_ref": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "GLOBAL_OWNER"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "APPROVE",
+                  "REJECT"
+                ]
+              },
+              "reason_code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "reservation_id",
+              "generation",
+              "decision",
+              "reason_code"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "review_state": {
+                "type": "string",
+                "enum": [
+                  "APPROVED",
+                  "REJECTED"
+                ]
+              }
+            },
+            "required": [
+              "reservation_id",
+              "generation",
+              "version",
+              "review_state"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false,
+        "description": "Fresh committed action result or authorized original typed idempotency receipt. Current read-model status uses a separate read contract."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "handle.reissue.review",
+      "assurance": "STEP_UP",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-16.handle.reissue.review.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-01.resource.read.v1",
+      "screen": "SETUP",
+      "actor_rights": "OWNER_CANDIDATES requires exact tenant-wide config authority plus binding.read",
+      "screen_input": "Tagged owner candidate list distinct from own attempt lookup",
+      "status_read": "Same tagged branch with current authority; member spaces.list is separate",
+      "request_ref": "schemas/CR-01.resource.read.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-01.resource.read.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-01.resource.read.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "resource_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "original_request_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "original_request_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "view": {
+                    "const": "OWNER_CANDIDATES"
+                  },
+                  "page": {
+                    "$ref": "common.schema.json#/$defs/Page"
+                  }
+                },
+                "required": [
+                  "community_id",
+                  "view",
+                  "page"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "community_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "role": {
+                    "enum": [
+                      "PRIMARY",
+                      "SECONDARY"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "DISABLED",
+                      "STAGED"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "APP_SECTION",
+                      "BASIC_GROUP",
+                      "SUPERGROUP",
+                      "FORUM_TOPIC",
+                      "PRIVATE_CHAT",
+                      "CHANNEL",
+                      "DISCUSSION",
+                      "UNVERIFIED_TELEGRAM"
+                    ]
+                  },
+                  "provider_chat_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^-?[1-9][0-9]{0,19}$",
+                        "maxLength": 21
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "control_current": {
+                    "type": "boolean"
+                  },
+                  "control_expires_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "Z$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "binding_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "latest_attempt": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "attempt_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "resource_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "state": {
+                            "enum": [
+                              "PENDING",
+                              "VERIFIED",
+                              "REJECTED",
+                              "UNKNOWN",
+                              "EXPIRED",
+                              "REVOKED"
+                            ]
+                          },
+                          "reason_code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "evidence_id": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "attempt_id",
+                          "resource_id",
+                          "state",
+                          "reason_code",
+                          "evidence_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "resource_id",
+                  "version",
+                  "community_id",
+                  "community_version",
+                  "role",
+                  "state",
+                  "kind",
+                  "provider_chat_id",
+                  "control_current",
+                  "control_expires_at",
+                  "binding_id",
+                  "latest_attempt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "view": {
+                    "const": "OWNER_CANDIDATES"
+                  },
+                  "community_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "community_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "items": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resource_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 2048
+                        },
+                        "kind": {
+                          "$ref": "resource.entity.schema.json#/properties/kind"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "eligible": {
+                          "type": "boolean"
+                        },
+                        "reason_code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "resource_id",
+                        "name",
+                        "kind",
+                        "version",
+                        "eligible",
+                        "reason_code"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "next_cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "view",
+                  "community_id",
+                  "community_version",
+                  "items",
+                  "next_cursor"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "binding.read",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-01.resource.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    },
+    {
+      "operation_id": "CR-13.export.download.issue.v1",
+      "screen": "ONBOARD",
+      "actor_rights": "Current own READY Job and exact version/session/policy",
+      "screen_input": "Explicit issue receipt, then protected CSRF same-origin POST; no public URL/GET",
+      "status_read": "export.read; lost stream requires explicit new issue/current auth, never auto-redeem",
+      "request_ref": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+      "result_ref": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+      "error_ref": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",
+      "request": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
+              },
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "export_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "export_id"
+            ],
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "security_references": {
+            "$ref": "common.schema.json#/$defs/SecurityReferences"
+          }
+        },
+        "required": [
+          "request_id",
+          "scope",
+          "input",
+          "idempotency_key",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "download_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "export_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "const": 1
+              },
+              "state": {
+                "const": "ISSUED"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "redeem_path": {
+                "const": "/v2/exports/download"
+              }
+            },
+            "required": [
+              "download_receipt_id",
+              "export_id",
+              "version",
+              "state",
+              "expires_at",
+              "redeem_path"
+            ],
+            "additionalProperties": false
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "request_id",
+          "result",
+          "correlation_id"
+        ],
+        "additionalProperties": false
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "INVALID_CONTEXT",
+              "NOT_FOUND",
+              "FORBIDDEN",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "INVALID_STATE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "TEMPORARILY_UNAVAILABLE",
+              "STEP_UP_REQUIRED",
+              "STEP_UP_EXPIRED",
+              "APPROVAL_REQUIRED",
+              "JIT_REQUIRED",
+              "HANDLE_UNAVAILABLE",
+              "UNSUPPORTED_COMMAND_VERSION",
+              "UNKNOWN_COMMAND",
+              "REGISTRY_CONFLICT",
+              "RULE_INVALID",
+              "BUDGET_EXCEEDED",
+              "RULE_RECURSION_BLOCKED",
+              "RULE_DISABLED",
+              "ENTITLEMENT_LIMIT",
+              "SESSION_EXPIRED",
+              "SUBMISSION_EXPIRED",
+              "ASSIGNEE_NOT_ELIGIBLE",
+              "MFA_REJECTED",
+              "CHALLENGE_EXPIRED",
+              "PROOF_BOUND_TO_OTHER_OPERATION",
+              "SELF_APPROVAL_DENIED",
+              "APPROVAL_EXPIRED",
+              "FACTOR_REJECTED",
+              "LAST_FACTOR_REQUIRES_RECOVERY",
+              "RECOVERY_NOT_ELIGIBLE",
+              "JIT_CASE_CLOSED",
+              "AUDIT_UNAVAILABLE",
+              "NORMALIZATION_VERSION_UNSUPPORTED",
+              "PREVIEW_REQUIRED",
+              "PREVIEW_EXPIRED",
+              "PREVIEW_MISMATCH",
+              "GRACE_NOT_COMPLETE",
+              "ENFORCEMENT_NOT_AUTHORIZED"
+            ]
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "REQUIRED",
+                    "TYPE",
+                    "RANGE",
+                    "FORMAT",
+                    "UNKNOWN_FIELD"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "code",
+          "correlation_id",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "capability": "data.export",
+      "assurance": "SESSION",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-13.export.download.issue.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "status": "PROVISIONAL_WIP_NOT_ACCEPTED"
+    }
+  ],
+  "implementation_levels": "NONE",
+  "independent_acceptance": "NOT_ASSIGNED"
+}

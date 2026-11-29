@@ -206,7 +206,20 @@ def run(args):
   for machine,state in [('StepUpProof','INVALID'),('FactorEnrollment','COMPLETED'),('BrowserFlow','ISSUED'),('Approval','REJECTED')]:
    value={'request_id':'m1_status','correlation_id':'m1_status','result':{'reference_id':'m1_reference','record_kind':auth_kinds[machine],'state':state,'version':2,'expires_at':'2026-11-28T20:00:00Z'}};check_value('auth_negative:'+machine,'schemas/CR-14.assurance.read.v1.schema.json#/$defs/result',value,False);counts['auth_status_negative_instances']+=1
  operational=None
- if args.operational_report:
+ if getattr(args,'operational_fixtures',None):
+  # Frozen mode forbids external/generated-on-the-fly consumed inputs or helpers.
+  for option in ['field_fixtures','internal_fixtures','full_state_fixtures','internal_bindings','result_bindings','operational_fixtures']:
+   value=getattr(args,option,None)
+   if value is not None and not Path(value).resolve().is_relative_to(root):failures.append({'kind':'FROZEN_INPUT_OUTSIDE_SOURCE','option':option,'path':str(value)})
+  for executed in Path(__file__).parent.glob('*.py'):
+   expected=root/'evidence/stream-5/checks'/executed.name
+   inspected.add(expected.resolve())
+   if not expected.is_file() or expected.read_bytes()!=executed.read_bytes():failures.append({'kind':'FROZEN_EXECUTED_HELPER_BYTES_DIFFER','path':executed.name})
+  from frozen_operational_inputs import validate as validate_frozen
+  inspected.add(args.operational_fixtures.resolve())
+  operational=validate_frozen(root,args.operational_fixtures,registry)
+  if operational['gaps']:issue('FROZEN_OPERATIONAL_INPUTS_INCOMPLETE',details=operational['gaps'])
+ elif args.operational_report:
   operational=read(args.operational_report)
   if operational.get('source_sha')!=args.source_sha:failures.append({'kind':'OPERATIONAL_SOURCE_PIN_MISMATCH'})
   if operational.get('mismatches')or operational.get('gaps'):issue('OPERATIONAL_SUBREPORT_INCOMPLETE',counts=operational.get('counts'))
@@ -233,6 +246,6 @@ def run(args):
     path=root/pin['path'];proc=subprocess.run(['git','show',pin['source_sha']+':'+pin['git_path']],capture_output=True);equal=proc.returncode==0 and path.exists()and proc.stdout==path.read_bytes();inventory.append({'path':pin['path'],'source_sha':pin['source_sha'],'sha256':hashlib.sha256(path.read_bytes()).hexdigest()if path.exists()else None,'git_blob_equal':equal})
     if not equal:failures.append({'kind':'SOURCE_BYTES_MISMATCH','path':pin['path']})
  source_verification='GIT_BLOB_EQUALITY_EXECUTED'if args.verify_source else'PIN_ASSERTED_ONLY'
- result={'mode':'M1_BOUNDED_SCHEMA_INSTANCE_AND_POINTER_SCOPE','scope':'COMPLETENESS_ONLY'if args.completeness_only else'PRODUCT_INSTANCE_CHECKS_WITH_SEPARATE_MANDATORY_OPERATIONAL_INSTANCE_SUBREPORT','source_sha':args.source_sha,'source_verification':source_verification,'runtime':'NOT_RUN','counts':dict(counts),'failures':failures,'gaps':gaps,'fixture_mapping':maps,'source_inventory':inventory,'input_inventory':[{'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}for p in sorted(inspected)],'operational_instance_subreport':{'path':str(args.operational_report),'sha256':hashlib.sha256(Path(args.operational_report).read_bytes()).hexdigest(),'counts':operational.get('counts'),'status':operational.get('status')}if operational else None,'checker_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'main_checker_sha256':hashlib.sha256(Path(__file__).with_name('check_document_conformance.py').read_bytes()).hexdigest(),'completion':'INCOMPLETE'if failures or gaps else'COMPLETE_IN_DECLARED_BOUNDED_SCOPE','limits':['No product/procedure/SQL/crypto execution or semantic PASS.','Full schema-positive record is not evidence of authority/CAS/transaction or M2 semantics.','Supplementary property positives are explicit strict full-context gaps, not full-instance acceptance.']}
+ result={'mode':'M1_BOUNDED_SCHEMA_INSTANCE_AND_POINTER_SCOPE','scope':'COMPLETENESS_ONLY'if args.completeness_only else'PRODUCT_INSTANCE_CHECKS_WITH_SEPARATE_MANDATORY_OPERATIONAL_INSTANCE_SUBREPORT','source_sha':args.source_sha,'source_verification':source_verification,'runtime':'NOT_RUN','counts':dict(counts),'failures':failures,'gaps':gaps,'fixture_mapping':maps,'source_inventory':inventory,'input_inventory':[{'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}for p in sorted(inspected)],'operational_instance_subreport':{'path':str(getattr(args,'operational_fixtures',None)or args.operational_report),'sha256':hashlib.sha256(Path(getattr(args,'operational_fixtures',None)or args.operational_report).read_bytes()).hexdigest(),'counts':operational.get('counts'),'status':operational.get('status')}if operational else None,'checker_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'main_checker_sha256':hashlib.sha256(Path(__file__).with_name('check_document_conformance.py').read_bytes()).hexdigest(),'completion':'INCOMPLETE'if failures or gaps else'COMPLETE_IN_DECLARED_BOUNDED_SCOPE','limits':['No product/procedure/SQL/crypto execution or semantic PASS.','Full schema-positive record is not evidence of authority/CAS/transaction or M2 semantics.','Supplementary property positives are explicit strict full-context gaps, not full-instance acceptance.']}
  args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'mode':'M1','counts':dict(counts),'failures':len(failures),'gaps':len(gaps)}))
  return {'root':root,'by_operation':by_operation,'by_protocol':by_protocol,'failures':failures,'gaps':gaps,'counts':counts,'result':result,'source_verification':source_verification,'check_value':check_value,'exit_code':1 if failures or(args.strict and gaps)else 0}

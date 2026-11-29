@@ -17,7 +17,7 @@
           "type": "string",
           "minLength": 43,
           "maxLength": 43,
-          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
           "writeOnly": true
         },
         "credential_generation": {
@@ -34,5 +34,5 @@
       "additionalProperties": false
     }
   },
-  "$comment": "Private HttpOnly cookie header frame, bounded canonical base64url JSON <=512 bytes, duplicate keys rejected. Cookie name selects ACCESS vs REFRESH purpose. Header stripped/redacted before normal DTO/logging. This is never public request/result JSON."
+  "$comment": "Private HttpOnly cookie header frame, bounded canonical base64url JSON <=512 bytes, duplicate keys rejected. Cookie name selects ACCESS vs REFRESH purpose. Header stripped/redacted before normal DTO/logging. This is never public request/result JSON. Approved with canonical 32-byte base64url secret constraint. Exact MOD02 source/store/refresh/reuse/restore guards in OP_SECURITY session-codec section; writeOnly is annotation, never permission to emit in public DTO."
 }

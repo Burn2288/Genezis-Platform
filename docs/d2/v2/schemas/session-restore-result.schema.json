@@ -39,5 +39,6 @@
       ],
       "additionalProperties": false
     }
-  }
+  },
+  "$comment": "Approved retained WIP codec. Only fixed target SQL owner may produce after actual zero-active-session check and SAME-UOW RecoveryTargetMarker; binding/current ticket/fence/generation checks in OP_SECURITY. A shape is not barrier evidence."
 }

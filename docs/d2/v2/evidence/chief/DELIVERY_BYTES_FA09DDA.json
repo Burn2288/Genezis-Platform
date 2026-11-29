@@ -1,0 +1,14 @@
+{
+  "source_commit": "fa09ddae28765d35133a52ce5e535752a380c003",
+  "source_tree": "65c50584264133ca6fafc9f08e4887f056bf4ccc",
+  "checker_sha256": "19af5f68806f7708f39c77ef2a5644e6480e25490944db2ae3db21ee9014f706",
+  "scope": "EXACT_RAW_GIT_PAYLOADS_AND_HISTORY_MODE_KIND_BLOB",
+  "manifest_status": "RESUME_IN_PROGRESS",
+  "manifest_self_excluded": "docs/d2/v2/MANIFEST.json",
+  "payloads": 1063,
+  "historical_entries_preserved": 580,
+  "owner_directive_source": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+  "failures": [],
+  "runtime": "NOT_RUN",
+  "limits": "Bytes, path sets, Git modes/kinds/blobs only; no semantic or execution acceptance."
+}

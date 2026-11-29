@@ -1,0 +1,38 @@
+{
+  "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+  "status": "TARGETED_PREPARATION_NOT_FULL_QUALIFICATION",
+  "baseline": {
+    "status": "BOUNDED_FROZEN_INSTANCE_CHECK",
+    "counts": {
+      "targets": 308,
+      "checks": 3945
+    },
+    "gaps": [
+      {
+        "kind": "FROZEN_OPERATIONAL_POSITIVE_MISSING",
+        "schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame"
+      },
+      {
+        "kind": "FROZEN_OPERATIONAL_POSITIVE_MISSING",
+        "schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult"
+      }
+    ],
+    "mismatches": [
+      {
+        "kind": "FROZEN_OPERATIONAL_POSITIVE_MISSING",
+        "schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame"
+      },
+      {
+        "kind": "FROZEN_OPERATIONAL_POSITIVE_MISSING",
+        "schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult"
+      }
+    ]
+  },
+  "omission_probe": {
+    "removed": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+    "detected": true
+  },
+  "checker_sha256": "f31e33911e7f08a7ac5660c9f8756a85b8ec7e49212ebc7c0f45dcb2aa41bb83",
+  "helper_sha256": "b9eda2f60bac33de98e56c8b05a8486792d0a5671ccb20d3947949b49adfe33f",
+  "runtime": "NOT_RUN"
+}
