@@ -45,10 +45,10 @@
     "registry.json": "0181bea12056c7cc87d5cc43693fd263f458a801b855af025dec9d97d1299504",
     "expected.json": "177b44b5516918800c494885d066bfda97d593e034de915c0f1763b09bb16d40",
     "canonical_payload.json": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
-    "vectors.json": "d25ab4ae43d5c563aae5f8fa44f3753be9913e8f55e9041e50ac04f91d8e7cd0"
+    "vectors.json": "945ccbdd2fd91da56f0d8006d7896997fabac8c75f912f30424d52309aec8295"
   },
-  "case_count": 149,
+  "case_count": 151,
   "signed_payload_count": 42,
-  "generator_sha256": "33b73c19d4d3f6355cb6ffaad5e2a373421feee4b169392bc25c37bffd3c05fa",
+  "generator_sha256": "c512fa374ef57a7fb5f58618ce469d3f588488039f828f1c3698bc27f96e7536",
   "limits": "Context hashes are detached synthetic caller inputs, not proof of artifact/manifest/file/SQL verification. Noncanonical signatures/keys are deliberately malformed negative fixtures."
 }

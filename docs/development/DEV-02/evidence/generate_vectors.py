@@ -84,6 +84,8 @@ def main():
    other=copy.deepcopy(entry);other['issuer_id']='synthetic-issuer-'+str(i);other['key_id']='synthetic-key-'+str(i);reg['issuers'].append(other)
   add('registry_issuer_count_'+str(total),'registry_boundary',total==1024,reg=reg)
  alternate=Ed25519PrivateKey.from_private_bytes(hashlib.sha256(b'GENEZIS DEV02 OTHER PUBLIC TEST KEY').digest());payload_other=rfc8785.dumps({k:v for k,v in document.items()if k!='signature'});add('signature_other_real_key','signature',False,doc=dict(document,signature=b64(alternate.sign(payload_other))))
+ for field,other in [('issuer_id','key_id'),('key_id','issuer_id')]:
+  reg=copy.deepcopy(registry);duplicate=copy.deepcopy(entry);duplicate[other]='S5-distinct-other-id';reg['issuers'].append(duplicate);add('registry_duplicate_'+field+'_independent','registry_invalid',False,reg=reg)
  add('registry_duplicate_root','registry_invalid',False,reg=compact(registry)[:-1]+',"version":7}')
  add('registry_duplicate_decoded','registry_invalid',False,reg=compact(registry)[:-1]+',"versi\\u006fn":7}')
  add('document_duplicate_root','json',False,doc=raw[:-1]+',"version":1}')
