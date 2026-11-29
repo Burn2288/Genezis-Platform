@@ -62,7 +62,7 @@ schema=json.loads((R/'schemas/CR-16.handle.claim.v1.schema.json').read_text())['
 for case in cases:
  if case['model']=='handle':
   accepted=validator.is_valid(case['input']['raw']);results.append({'model':'handle_wire','case':case['case'],'matches':accepted==(case['expected']is not None),'wire_accepts':accepted,'expected_accepts':case['expected']is not None})
-paths=[Path(__file__),O/'PRODUCT_FINITE_CASES.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'09_DATA.md',R/'STATE_TRANSITIONS.csv',R/'schemas/onboarding_submission.entity.schema.json',R/'schemas/CR-16.handle.claim.v1.schema.json'];sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();inputs=[];exact=True
+paths=[Path(__file__).resolve().relative_to(Path.cwd().resolve()),O/'PRODUCT_FINITE_CASES.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'09_DATA.md',R/'STATE_TRANSITIONS.csv',R/'schemas/onboarding_submission.entity.schema.json',R/'schemas/CR-16.handle.claim.v1.schema.json'];sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();inputs=[];exact=True
 for p in paths:
  inputs.append({'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()});old=subprocess.run(['git','show',sha+':'+str(p)],capture_output=True)
  if old.returncode or old.stdout!=p.read_bytes():exact=False
