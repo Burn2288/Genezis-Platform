@@ -1,5 +1,5 @@
 {
-  "status": "RESUME_IN_PROGRESS",
+  "status": "READY_FOR_D2_REAUDIT",
   "scope": "EXACT_GIT_INDEX_BYTES_DOCUMENTS_ONLY",
   "audit_base": "ea3167e7b4751532341fb3df81c72e1861ae2130",
   "self_excluded": "docs/d2/v2/MANIFEST.json",
@@ -306,9 +306,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 82803,
-      "sha256": "3930ba53a8497b9772878199c36d4104c4b2e82d044818fa96463e039e531261",
-      "git_blob_sha": "4d5cb47635539a6368dafa41e8995844dbacd315"
+      "bytes": 82943,
+      "sha256": "1f9b471a849ca220d2e941b6fab01dccf1a211a4731a29a52681d610bfb98487",
+      "git_blob_sha": "b4fa5a11876c5deb67e37693a9eff299f3eeebdb"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -797,10 +797,22 @@
       "git_blob_sha": "ad946d08828c18cc0fa9c95980f1a7095f1ca765"
     },
     {
+      "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+      "bytes": 62,
+      "sha256": "cb33142f617d34ddf5c85313b2af0945caefc3a6ca22dd11538b9e6ed930b9bd",
+      "git_blob_sha": "0d7872dd3bec1cdb73adbf2555972f67104108ae"
+    },
+    {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
-      "bytes": 6885,
-      "sha256": "0b1dc7077de676a8c462c0dedfc7ffbdfdab2a2065c4da095f5c37c1de6a7e3a",
-      "git_blob_sha": "9db7d9de24ea2c28f1cce199b9fbd93d27d84681"
+      "bytes": 21413,
+      "sha256": "b5aa2d273635d96d65f1618db768da5934ec9a8be4a883c40e72124dc1b68b4c",
+      "git_blob_sha": "8d1facd4ba575b5198fef9e661999f2f5577d600"
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+      "bytes": 62,
+      "sha256": "cb33142f617d34ddf5c85313b2af0945caefc3a6ca22dd11538b9e6ed930b9bd",
+      "git_blob_sha": "0d7872dd3bec1cdb73adbf2555972f67104108ae"
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_PROCESS_LEDGER.json",
@@ -2766,45 +2778,45 @@
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
-      "bytes": 269,
-      "sha256": "932d8300d3c4340402eb33bde9aad35ec717467606c81f2cb87eb851dbaa6642",
-      "git_blob_sha": "13a1b35c88bd301807f25f747d47df4250cf6892"
+      "bytes": 1676,
+      "sha256": "09177dcfa56a65963421f8477fe7c83c80b6306a9dd32b7cf5f6bd6610fee632",
+      "git_blob_sha": "9efc823f4118a4950f01c469aebb02f74119bdc6"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
-      "bytes": 3299,
-      "sha256": "79b9792bfde2153c3c0194582c908cc8937be143fd64e5b562c7f2e7b8afa2af",
-      "git_blob_sha": "02d60a1dd9154a925943b1af67b39f18c6432142"
+      "bytes": 3682,
+      "sha256": "7bdb497d419e5b8616e0b9f12917f9d52721f9142fbf955a0308b2eeb4092020",
+      "git_blob_sha": "956316bb8a785ea94c63b08de8c3eb675d59959e"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
-      "bytes": 172921,
-      "sha256": "c24143d1ff41901d30158593eeebede70f0dd1cb5271037d4287a07f028fbc6d",
-      "git_blob_sha": "be7a432269723bc58da34ee91543944022db5744"
+      "bytes": 5377501,
+      "sha256": "a71185eec3650fd6f4b3fc6b7c5481f424caecba04146e353eef387f96b63211",
+      "git_blob_sha": "ce64e0a5f6ce4df7b1d2112d9121378b80871ef0"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
-      "bytes": 684639,
-      "sha256": "a1e5261bd7ae8902c851558b1e711cc922b30b3df043d5f9ed311646f7cf4c49",
-      "git_blob_sha": "5b202e602efdf952a318d939f1105272ff99ce6f"
+      "bytes": 685652,
+      "sha256": "941ada4297671b3c244735c56e3c2b5c7a7b40f93a0915f9efbadedfd9ba7fa1",
+      "git_blob_sha": "6103d943aa21f42db64c61344e9dd0d78a7c6af9"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
-      "bytes": 415644,
-      "sha256": "72e26f0610fcb95017af582ef8f8274177bc7e3e3e9275b98dad8500ea82a312",
-      "git_blob_sha": "635ae2ef0c5ceda1c2c9d27dab7ee1185e3c9ce1"
+      "bytes": 415634,
+      "sha256": "0ab4ac82c51f589dcf854d705c97603d89493634e5ece3e81e892fd8ece43a0d",
+      "git_blob_sha": "5cc6407c2136ca4387b57a60d1e258f694023857"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
       "bytes": 102528,
-      "sha256": "1e27e2dc0e5c2f08684c8d0c7c87a16e76f7c519403f9c0730a88b6871c58f39",
-      "git_blob_sha": "69762b20ba0f22d93585377968ec9adb4171089d"
+      "sha256": "cd7990f54beb46ddf55bbe2a0f831fe2f1818923fa15595a4cf70c1db1d43894",
+      "git_blob_sha": "65f70ea979e3b6cf0e59b3480ec31ffbc7ae3c4a"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json",
-      "bytes": 865408,
-      "sha256": "598b3027030fc06f4ae0296a10ffc8b6769e7f786a47e200f94d2c75bfd547b6",
-      "git_blob_sha": "4858b6795bf98b96c91f186b99ea9b320457b9ec"
+      "bytes": 846411,
+      "sha256": "4a0942e8aa3a9a01cec31eef425522cb18cfb883a13c7e5e516011f526b96a5c",
+      "git_blob_sha": "fbcde628b19dbc8424734dd834ccef64b954fde6"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FREEZE_ALIGNMENT_CHECK.json",
