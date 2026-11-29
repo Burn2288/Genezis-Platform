@@ -7,23 +7,23 @@
   "files": [
     {
       "path": "docs/d2/v2/01_MANIFEST.md",
-      "bytes": 33349,
-      "sha256": "6bd5045447c5e70fce733b852d2ca504641f40e45cdb501fb2a23b8ca0353103"
+      "bytes": 34814,
+      "sha256": "dc70581e4059fbc86d6b25c16ac1a2b90f93e4fadc5defa0117c94d4fb24ef8d"
     },
     {
       "path": "docs/d2/v2/02_DECISIONS.md",
-      "bytes": 10776,
-      "sha256": "367c917d6f2698f208e44525cb6371698b1e364fc7d50c7c7892667e70919a12"
+      "bytes": 12241,
+      "sha256": "a97c3e07aef3e481496d81c4e0184b4a8fa7d9a0239947c89921bdccbde35525"
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 36978,
-      "sha256": "6987f0df828a6cb7bac94b5d1c566b16b484bad5e86fb83f20e083a03a787efa"
+      "bytes": 40445,
+      "sha256": "4d53d3b056442c08c2771518552f64070231e42dd65ec7e139e5c7d1e8b986bf"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
-      "bytes": 22616,
-      "sha256": "c2c1ecf0c3918d88814b37d6e073c59c350fe0caa22e60bbd64d0c43a49193e5"
+      "bytes": 23438,
+      "sha256": "09b9533e7b7c75c3197b51aa37e6be63b36c5e8cd78c9c969cdc2e7289852d4b"
     },
     {
       "path": "docs/d2/v2/FEATURE_CATALOG.csv",
@@ -32,8 +32,8 @@
     },
     {
       "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 18491,
-      "sha256": "5e09aefd83f12c498b34a7d1bfb5dfd4790dece170d8e518210c2e17551efff9"
+      "bytes": 19395,
+      "sha256": "2fde8b4e76de68e601cf8bb204136554ccf95fea8d0af473c6b9ddd10ed5e65b"
     },
     {
       "path": "docs/d2/v2/decisions/CORE-STRATEGY.md",
@@ -202,8 +202,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/CHECKPOINT.json",
-      "bytes": 396,
-      "sha256": "738d3993c3989bf14bb068a3cab52c292230014141b5698920fa779bfb842c5c"
+      "bytes": 489,
+      "sha256": "d86c718642bd5870e615cd691a585430ef0a743c1a23a9e6c3acca1f45f833ab"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/CUSTODY_STAGE_A_REVIEW.md",
@@ -251,6 +251,16 @@
       "sha256": "82d66f022b9535fa075b9207c2b3ac4c5c57782647cf588ce235292411d0a661"
     },
     {
+      "path": "docs/d2/v2/evidence/r1/stream-1/OP_REENTRY_CHECKS.json",
+      "bytes": 492,
+      "sha256": "03cc539f2717bbd8ca523f80251490cdcd5ad8048c26f50d65d4b49e484f11d3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/OP_REENTRY_PEER_REVIEW.md",
+      "bytes": 4312,
+      "sha256": "6f4c9d6fa87f9b4978912428f91bcd881e7d920dfe89bb85069a5a4c6126187e"
+    },
+    {
       "path": "docs/d2/v2/evidence/r1/stream-1/PENDING_LINKS.json",
       "bytes": 1868,
       "sha256": "afff67c3719426ed8d7d06df18344dc240f73b7a491a50a953a25a03f4c5c147"
@@ -262,5 +272,15 @@
     }
   ],
   "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
-  "publication_review": "Bounded anonymous documentary counterexample reviewed; no real credentials/person data; destination Burn2288/Genezis-Platform docs/d2-r1-stream-1"
+  "publication_review": "Reviewed checked anonymous source/design review; no credentials/persondata; destination Burn2288/Genezis-Platform docs/d2-r1-stream-1",
+  "organization_files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "0f1b61b3f00072c0cd963d313a764bda62f074e656f5a139e5691e64b8a9c8c6"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
+    }
+  ]
 }
