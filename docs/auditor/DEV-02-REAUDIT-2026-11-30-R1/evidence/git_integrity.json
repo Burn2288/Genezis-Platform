@@ -1,0 +1,493 @@
+{
+  "status": "PASS_CORRECTION_INTEGRITY_AND_PRESERVATION",
+  "identities": {
+    "old_X2": {
+      "commit": "26e8928fe4932e0106ac1d029ed48d13c5ab0e4e",
+      "tree": "718c80eb70c343ee029965d7a4042670ef0d5782"
+    },
+    "D2_base": {
+      "commit": "5b676e876c183b971b0245c6f432035cbe1f7f04",
+      "tree": "919bdb33707ad53f5910afacffa47a85dd2bac8b"
+    },
+    "audit_ancestor": {
+      "commit": "4afd9298c37781dd11943d086cf8ba18213dfd65",
+      "tree": "f1cfdd95f272d3a475e9a693a65a3b923cd799ba"
+    },
+    "source_Xprime": {
+      "commit": "085a0461b2b6269782da87ffd485e4279bd81c5d",
+      "tree": "e46c1d85ea7f60de7d5a20975b1e6ea2f6214647"
+    },
+    "delivery_Dprime": {
+      "commit": "6bd65536a27f46b499aed826e44293950c301d7b",
+      "tree": "6562a9a404515ec1acc8b7f012a7cb7e5cfed1e6"
+    }
+  },
+  "baseline_and_audit_are_ancestors": true,
+  "source_entries": 2185,
+  "delivery_entries": 2227,
+  "unchanged_entries": 2185,
+  "changed_Xprime_to_Dprime": [],
+  "additions": [
+    "docs/development/DEV-02/CORRECTION-R1/HANDOFF.md",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/RESULT.json",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/artifact_verify_cli.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/artifact_verify_cli.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_compile.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_compile.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_execute.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_execute.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/cargo_version.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/cargo_version.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/empty.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/empty.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/glibc.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/glibc.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/help.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/help.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/independent_vector_verify.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/independent_vector_verify.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/linux.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/linux.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/openssl_version.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/openssl_version.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_compile.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_compile.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_execute.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_execute.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/release_build.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/release_build.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/rustc_version.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/rustc_version.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/serve.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/serve.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown_option.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown_option.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/version.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/version.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace_tests.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace_tests.stdout.txt"
+  ],
+  "additions_equal_allowlist_plus_handoff": true,
+  "modified_existing_paths_from_audit_ancestor": [
+    "crates/runtime/src/release_authorization/README.md",
+    "crates/runtime/src/release_authorization/tests.rs",
+    "crates/runtime/src/release_authorization/time.rs",
+    "docs/roadmap/TASKS.md"
+  ],
+  "new_paths_before_source": [
+    "docs/development/DEV-02/CORRECTION-R1/PREPARATION.md",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/README.md",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/artifact_paths.json",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/RESULT.json",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_compile.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_compile.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_execute.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_execute.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/cargo_version.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/cargo_version.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/glibc.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/glibc.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/linux.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/linux.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/runtime_build.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/runtime_build.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/rustc_version.stderr.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/rustc_version.stdout.txt",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/run_checks.py",
+    "docs/development/DEV-02/CORRECTION-R1/evidence/test_requirements.json",
+    "docs/development/DEV-02/CORRECTION-R1/fixtures/cases.jsonl",
+    "docs/development/DEV-02/CORRECTION-R1/fixtures/duration_oracle.json",
+    "docs/development/DEV-02/CORRECTION-R1/fixtures/probe.rs",
+    "docs/development/DEV-02/CORRECTION-R1/fixtures/provenance.json"
+  ],
+  "previous_component_tests_preserved_as_exact_prefix": true,
+  "all_other_product_inputs_unchanged": true,
+  "Cargo_lock_unchanged_from_old_X2": true,
+  "frozen_subtrees": {
+    "5b676e876c183b971b0245c6f432035cbe1f7f04": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "4afd9298c37781dd11943d086cf8ba18213dfd65": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "085a0461b2b6269782da87ffd485e4279bd81c5d": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "6bd65536a27f46b499aed826e44293950c301d7b": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "input_inventory_sha256": "dcb08b8b91519cd345ca6c852f7f98816b9375091597629930ce1887d699086f",
+  "all_2185_source_bytes_and_blobs_verified": true,
+  "inherited_final_codes": [
+    {
+      "id": "rustc_version",
+      "exit": 0
+    },
+    {
+      "id": "cargo_version",
+      "exit": 0
+    },
+    {
+      "id": "linux",
+      "exit": 0
+    },
+    {
+      "id": "glibc",
+      "exit": 0
+    },
+    {
+      "id": "openssl_version",
+      "exit": 0
+    },
+    {
+      "id": "workspace",
+      "exit": 0
+    },
+    {
+      "id": "independent_vector_verify",
+      "exit": 0
+    },
+    {
+      "id": "release_build",
+      "exit": 0
+    },
+    {
+      "id": "help",
+      "exit": 0
+    },
+    {
+      "id": "version",
+      "exit": 0
+    },
+    {
+      "id": "serve",
+      "exit": 64
+    },
+    {
+      "id": "unknown",
+      "exit": 64
+    },
+    {
+      "id": "unknown_option",
+      "exit": 64
+    },
+    {
+      "id": "empty",
+      "exit": 64
+    },
+    {
+      "id": "workspace_tests",
+      "exit": 0
+    },
+    {
+      "id": "probe_compile",
+      "exit": 0
+    },
+    {
+      "id": "probe_execute",
+      "exit": 0
+    },
+    {
+      "id": "artifact_verify_cli",
+      "exit": 64
+    },
+    {
+      "id": "audit86_compile",
+      "exit": 0
+    },
+    {
+      "id": "audit86_execute",
+      "exit": 0
+    }
+  ],
+  "inherited_final_raw_log_digests": [
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/rustc_version.stdout.txt",
+      "bytes": 196,
+      "sha256": "be9e105cd61ce407c0e06d80a25240f93cc48de72942117e1886f09aa08f9a2a"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/rustc_version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/cargo_version.stdout.txt",
+      "bytes": 36,
+      "sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/cargo_version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/linux.stdout.txt",
+      "bytes": 31,
+      "sha256": "09921c63dab6ba938afce5f56345c59a8dcfa13382a44f90277091bfa6487fd8"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/linux.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/glibc.stdout.txt",
+      "bytes": 11,
+      "sha256": "0584cb92f3422fd95c4a1d03a2843f3e844cfe5466619885dafbc31ebed1e323"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/glibc.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/openssl_version.stdout.txt",
+      "bytes": 61,
+      "sha256": "09489a37e055e8902bc7759a0ef22cacd7475da802984f2dd29be8bebde766e9"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/openssl_version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace.stdout.txt",
+      "bytes": 7198,
+      "sha256": "3e7d2cdaa3fb92aad7a09ed6fd016e1a3c11da9afad275a37ee92bd6fae1adb4"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/independent_vector_verify.stdout.txt",
+      "bytes": 32,
+      "sha256": "0fd23954193f64e60f5b4b5f381cd1ea9d580aece00a6bbbc98e664302ce6b79"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/independent_vector_verify.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/release_build.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/release_build.stderr.txt",
+      "bytes": 1711,
+      "sha256": "e4065eb6ed02d4a16d6c0817ae3f1cf1d619dd8b7d6f7fd57b8dc8be652837af"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/help.stdout.txt",
+      "bytes": 393,
+      "sha256": "a5c272c82f04550100fb8ddfa0fcaf93ab5e82449b3d858d30cf6230786761d9"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/help.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/version.stdout.txt",
+      "bytes": 19,
+      "sha256": "5a8464c06e22762dfe47b139681ac19733043be767486b6c01ac3602d1396c6e"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/serve.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/serve.stderr.txt",
+      "bytes": 130,
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown.stderr.txt",
+      "bytes": 130,
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown_option.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/unknown_option.stderr.txt",
+      "bytes": 130,
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/empty.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/empty.stderr.txt",
+      "bytes": 130,
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace_tests.stdout.txt",
+      "bytes": 6445,
+      "sha256": "079f48c657d3922fec4a0fe961416fd129ebc0c79340deaf24e7aa161e5a5801"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/workspace_tests.stderr.txt",
+      "bytes": 2842,
+      "sha256": "389a4213429b07f8bac05afc34f2eda8386a3751aac579112744ca35e3265bf6"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_compile.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_compile.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_execute.stdout.txt",
+      "bytes": 568,
+      "sha256": "e65a0d2461870bfdb787bd370ab27a6de61fdf8eb8a3d508babd0e24c137577d"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/probe_execute.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/artifact_verify_cli.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/artifact_verify_cli.stderr.txt",
+      "bytes": 130,
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_compile.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_compile.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_execute.stdout.txt",
+      "bytes": 10553,
+      "sha256": "943eb694d251aa16c0cb40e049cf10aa098cf8458f0e9950d8435493d19fabdf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/final/logs/audit86_execute.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "inherited_baseline_raw_log_digests": [
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/rustc_version.stdout.txt",
+      "bytes": 196,
+      "sha256": "be9e105cd61ce407c0e06d80a25240f93cc48de72942117e1886f09aa08f9a2a"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/rustc_version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/cargo_version.stdout.txt",
+      "bytes": 36,
+      "sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/cargo_version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/linux.stdout.txt",
+      "bytes": 31,
+      "sha256": "09921c63dab6ba938afce5f56345c59a8dcfa13382a44f90277091bfa6487fd8"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/linux.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/glibc.stdout.txt",
+      "bytes": 11,
+      "sha256": "0584cb92f3422fd95c4a1d03a2843f3e844cfe5466619885dafbc31ebed1e323"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/glibc.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/runtime_build.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/runtime_build.stderr.txt",
+      "bytes": 1601,
+      "sha256": "3ccc81e7072b9bd0fd24aeea0e2dfabe7b2904365482c5d3aac53d05f4129656"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_compile.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_compile.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_execute.stdout.txt",
+      "bytes": 10501,
+      "sha256": "ddb607563c606a3aa0bb267a0941526e535aa6393942c3ff84076992e10836d9"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/evidence/baseline/logs/audit86_execute.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "copied_original_audit_fixture_sha256": {
+    "cases.jsonl": "04c8b5d14ec7acca9d639fcd836042a3b22f6de266445ae79444e24992f1c3d3",
+    "probe.rs": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc",
+    "duration_oracle.json": "680dcdf6c868b7b2da06bdf6de133f231e92cbb3aa5aa770adbdf01f5cfe7f9e",
+    "provenance.json": "0711dea1bf2eda6750d9d4fc696bd8290df6c290d7246a25de25ba3f924d1647"
+  },
+  "personally_reproduced_old_rows_equal_original_audit_and_engineering": true,
+  "personally_reexecuted_new_rows_equal_engineering": true,
+  "old63_test_names_actually_passed": true,
+  "total_Rust_tests": 66,
+  "DEV02_vectors": 151,
+  "DEV01_probes": 12,
+  "source_files_rehashed_after_independent_probes": 2185,
+  "new_binary": {
+    "sha256": "60e4b316149e4c58bd998c2b8fd29fd46f75ef0f7c23eb98414ca53bce6898e8",
+    "bytes": 440784
+  },
+  "new_binary_equals_engineering": true,
+  "limits": "Integrity and personally executed qualification only; full acceptance additionally uses code review and independent 106 finite UTC probes."
+}

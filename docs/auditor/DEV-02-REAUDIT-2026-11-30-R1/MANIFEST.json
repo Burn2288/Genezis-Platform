@@ -1,0 +1,554 @@
+{
+  "scope": "Additive DEV02 UTC re-audit only",
+  "parent_commit": "6bd65536a27f46b499aed826e44293950c301d7b",
+  "parent_tree": "6562a9a404515ec1acc8b7f012a7cb7e5cfed1e6",
+  "rule": "This manifest excludes itself; own commit/tree reported after publication",
+  "entries": [
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/AUDIT_REPORT.md",
+      "mode": "100644",
+      "bytes": 16402,
+      "git_blob": "0dcb040e48b0036c9a1d6c7e15c6fc567ded1b46",
+      "sha256": "3ac0d3a686437e9d2ee11bcb1dc4761c8f7b8e078508a569d94378e65a4ca88f"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/CLOSURE.json",
+      "mode": "100644",
+      "bytes": 738,
+      "git_blob": "06399578496fbee27e918f22b0042b1fa7c7b7da",
+      "sha256": "4ad9c3e3916e6a065f39a11cebe5d6045d7b7349d3c91f48da5521734e5f780d"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/RESULT.json",
+      "mode": "100644",
+      "bytes": 2165,
+      "git_blob": "1ada8d407b325cc2cb4ec478147e4ae0caf860d0",
+      "sha256": "970ee2ba9003aadfd89e72a31f0710ebd0e1030c1c8928170abb96ad933140df"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/RESULT.json",
+      "mode": "100644",
+      "bytes": 417804,
+      "git_blob": "1a9deeb787fc4661437d9ae10370a4b9303951bd",
+      "sha256": "8799456386a936dc4876023bf029a101b94287759f2d8fe109453a67e115fc1e"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/audit86_compile.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/audit86_compile.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/audit86_execute.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/audit86_execute.stdout.txt",
+      "mode": "100644",
+      "bytes": 10501,
+      "git_blob": "97a2d0a85fecc28319a2795ca541946b45ff64ad",
+      "sha256": "ddb607563c606a3aa0bb267a0941526e535aa6393942c3ff84076992e10836d9"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/cargo_version.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/cargo_version.stdout.txt",
+      "mode": "100644",
+      "bytes": 36,
+      "git_blob": "32f32ad36b0d3d793d7ee3212fa69b43dce5cc7a",
+      "sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/glibc.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/glibc.stdout.txt",
+      "mode": "100644",
+      "bytes": 11,
+      "git_blob": "9ca6ebd50be92af74015e4d3f70691db4ebafbc6",
+      "sha256": "0584cb92f3422fd95c4a1d03a2843f3e844cfe5466619885dafbc31ebed1e323"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/linux.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/linux.stdout.txt",
+      "mode": "100644",
+      "bytes": 31,
+      "git_blob": "19af2b57a3b4f6c280ec1b4bee29b96a2793724b",
+      "sha256": "09921c63dab6ba938afce5f56345c59a8dcfa13382a44f90277091bfa6487fd8"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/runtime_build.stderr.txt",
+      "mode": "100644",
+      "bytes": 1645,
+      "git_blob": "c009219693cb4eb5f395c2919b56b8c798f212b6",
+      "sha256": "62207d875bc4773ccd84697acc37c318b6f279e5247bfc4c7d31d09dabe14ef4"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/runtime_build.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/rustc_version.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/baseline/logs/rustc_version.stdout.txt",
+      "mode": "100644",
+      "bytes": 196,
+      "git_blob": "7f1ef9510e9efcf7f3b07e9eb97270bd417bf2ae",
+      "sha256": "be9e105cd61ce407c0e06d80a25240f93cc48de72942117e1886f09aa08f9a2a"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/git_integrity.json",
+      "mode": "100644",
+      "bytes": 21523,
+      "git_blob": "afd8e4bcb11ceb82ca8bfd0a3966c76bc7a932be",
+      "sha256": "0469ece98575cdfbc94a68644698d81f86ffc66dfc265c6dca42bac7267ab11f"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/RESULT.json",
+      "mode": "100644",
+      "bytes": 21848,
+      "git_blob": "0bfcdde3f9fbff53fb3176ae66b0b92923204334",
+      "sha256": "64b164acc10875a8525f95f5d83cf3223d29352dc755da1c811852d3b841815f"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/canonical_payload.json",
+      "mode": "100644",
+      "bytes": 777,
+      "git_blob": "749b6b89e0c51bb39c8b59bbe5497b43319c176a",
+      "sha256": "e5f0e6da9a4ed7e707ae55769ec843b3d5c6cd84c17d0a0bedcdd5ef87786480"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/cases.jsonl",
+      "mode": "100644",
+      "bytes": 229078,
+      "git_blob": "3a07a1f106b41e3b14643fda0d94fed4da3f513f",
+      "sha256": "74618998d5344473db8bf4f1c9b4d35977988a768c6622642925f56a57df9aa3"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/generate.mjs",
+      "mode": "100644",
+      "bytes": 5907,
+      "git_blob": "62129dd75102d4bbf269c72a8583a54ba92ecbd4",
+      "sha256": "02611fe67ce7ec2061fec74bafaa78ccfb276874cdac4de2f7cdafcb56d4c3e6"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/leap_sources.json",
+      "mode": "100644",
+      "bytes": 3291,
+      "git_blob": "bf20546bd0b8a85703b640ae6aac34ca1361d656",
+      "sha256": "8531a47a4d651b2029b0643a42da6571a305b28f815c1783835a8543c80ca91e"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/compile.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/compile.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/execute.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/execute.stdout.txt",
+      "mode": "100644",
+      "bytes": 13011,
+      "git_blob": "4ed3bc9ce96eb072abd4f23d4a12eb9864785ca0",
+      "sha256": "713658fcf790e37d98258dda3415429a83fddf478ed5752ae09db4bc8d1f5e08"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/generate.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/generate.stdout.txt",
+      "mode": "100644",
+      "bytes": 59,
+      "git_blob": "4e75433c4c9b9e43712c69c3201203837f75c62c",
+      "sha256": "b0ad5ca7992f2134c60244da40eff0d0573bae75af44b2bbb4d0afa4ba2c48f9"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/openssl_verify.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/logs/openssl_verify.stdout.txt",
+      "mode": "100644",
+      "bytes": 32,
+      "git_blob": "d5f20df25c71264d27dcb73bd15c6ae8e30a7ef1",
+      "sha256": "0fd23954193f64e60f5b4b5f381cd1ea9d580aece00a6bbbc98e664302ce6b79"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/probe.rs",
+      "mode": "100644",
+      "bytes": 2334,
+      "git_blob": "f3dc480b2fb6a24bf3f3e43fe831456ac8bf2fc0",
+      "sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/provenance.json",
+      "mode": "100644",
+      "bytes": 1072,
+      "git_blob": "bf863cf37c9dbc308fd7917d4df1db9b72f7fcbc",
+      "sha256": "965613f73f46c5030f158b41c9e0be2ca8ad1981d55838a23e0f6cd2b64e72b1"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/run.py",
+      "mode": "100644",
+      "bytes": 2793,
+      "git_blob": "fecd00e69466446a5f5ae03dfd43a8f057ba9d7d",
+      "sha256": "f1e9caf0518f908b23316a6958fec2ba2baf3a2562eddd54306f912b7d66748a"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/remote_refs.json",
+      "mode": "100644",
+      "bytes": 213,
+      "git_blob": "5e929f60aa884ec508fb23c0514773652ec81ef6",
+      "sha256": "36135f491ba241ca4d56ad30efb2a107d58d138bc3fac0887d8bcf302af86e9c"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/RESULT.json",
+      "mode": "100644",
+      "bytes": 916614,
+      "git_blob": "fcb2447dc6d3ae2f50e81e8d2e381fe4dcb4776a",
+      "sha256": "c3b45c21b0d8a4cabc11c74889bbc726d326bcf006b4fb1946f7b4d26451d77e"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/artifact_verify_cli.stderr.txt",
+      "mode": "100644",
+      "bytes": 130,
+      "git_blob": "51ccc6e4662096f2d2087534f17af6cb31d0288e",
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/artifact_verify_cli.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/audit86_compile.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/audit86_compile.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/audit86_execute.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/audit86_execute.stdout.txt",
+      "mode": "100644",
+      "bytes": 10553,
+      "git_blob": "8eedf19a42afce2a277001fb46047a4dbeaf4208",
+      "sha256": "943eb694d251aa16c0cb40e049cf10aa098cf8458f0e9950d8435493d19fabdf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/cargo_version.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/cargo_version.stdout.txt",
+      "mode": "100644",
+      "bytes": 36,
+      "git_blob": "32f32ad36b0d3d793d7ee3212fa69b43dce5cc7a",
+      "sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/empty.stderr.txt",
+      "mode": "100644",
+      "bytes": 130,
+      "git_blob": "51ccc6e4662096f2d2087534f17af6cb31d0288e",
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/empty.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/glibc.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/glibc.stdout.txt",
+      "mode": "100644",
+      "bytes": 11,
+      "git_blob": "9ca6ebd50be92af74015e4d3f70691db4ebafbc6",
+      "sha256": "0584cb92f3422fd95c4a1d03a2843f3e844cfe5466619885dafbc31ebed1e323"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/help.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/help.stdout.txt",
+      "mode": "100644",
+      "bytes": 393,
+      "git_blob": "f63e65e325b8acfa9d664cae5e5dd8df85089363",
+      "sha256": "a5c272c82f04550100fb8ddfa0fcaf93ab5e82449b3d858d30cf6230786761d9"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/independent_vector_verify.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/independent_vector_verify.stdout.txt",
+      "mode": "100644",
+      "bytes": 32,
+      "git_blob": "d5f20df25c71264d27dcb73bd15c6ae8e30a7ef1",
+      "sha256": "0fd23954193f64e60f5b4b5f381cd1ea9d580aece00a6bbbc98e664302ce6b79"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/linux.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/linux.stdout.txt",
+      "mode": "100644",
+      "bytes": 31,
+      "git_blob": "19af2b57a3b4f6c280ec1b4bee29b96a2793724b",
+      "sha256": "09921c63dab6ba938afce5f56345c59a8dcfa13382a44f90277091bfa6487fd8"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/openssl_version.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/openssl_version.stdout.txt",
+      "mode": "100644",
+      "bytes": 63,
+      "git_blob": "49209435a3e454bf8cde168664eaa527bc58b203",
+      "sha256": "ce02e695a9cdef937642d2397d874af20e0dbca21e9f43e0395d6809813a0547"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/probe_compile.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/probe_compile.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/probe_execute.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/probe_execute.stdout.txt",
+      "mode": "100644",
+      "bytes": 568,
+      "git_blob": "0ab9aab59fd65fcdcc166f003d2e4a1c29b99bba",
+      "sha256": "e65a0d2461870bfdb787bd370ab27a6de61fdf8eb8a3d508babd0e24c137577d"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/release_build.stderr.txt",
+      "mode": "100644",
+      "bytes": 1780,
+      "git_blob": "f6f0fa4536647fd79b69a6f634b58d6ef9d15cf9",
+      "sha256": "311eb24eebf8da7cde89afb98c17ae4398982531fe3bb1af3bd7a14f79f8f429"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/release_build.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/rustc_version.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/rustc_version.stdout.txt",
+      "mode": "100644",
+      "bytes": 196,
+      "git_blob": "7f1ef9510e9efcf7f3b07e9eb97270bd417bf2ae",
+      "sha256": "be9e105cd61ce407c0e06d80a25240f93cc48de72942117e1886f09aa08f9a2a"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/serve.stderr.txt",
+      "mode": "100644",
+      "bytes": 130,
+      "git_blob": "51ccc6e4662096f2d2087534f17af6cb31d0288e",
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/serve.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/unknown.stderr.txt",
+      "mode": "100644",
+      "bytes": 130,
+      "git_blob": "51ccc6e4662096f2d2087534f17af6cb31d0288e",
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/unknown.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/unknown_option.stderr.txt",
+      "mode": "100644",
+      "bytes": 130,
+      "git_blob": "51ccc6e4662096f2d2087534f17af6cb31d0288e",
+      "sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/unknown_option.stdout.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/version.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/version.stdout.txt",
+      "mode": "100644",
+      "bytes": 19,
+      "git_blob": "7843068557dfba0c23551978b930bc3718db01ea",
+      "sha256": "5a8464c06e22762dfe47b139681ac19733043be767486b6c01ac3602d1396c6e"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/workspace.stderr.txt",
+      "mode": "100644",
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/workspace.stdout.txt",
+      "mode": "100644",
+      "bytes": 7750,
+      "git_blob": "c3712660e315732f33a5f0634ee522818afcb11a",
+      "sha256": "bbd8291790800fa6f34d17e18c625a185f7f46396d6426a9547828ef0bf9d318"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/workspace_tests.stderr.txt",
+      "mode": "100644",
+      "bytes": 3095,
+      "git_blob": "b67b927436339647d05afedd666b214199ac8d4f",
+      "sha256": "72cb8ed9995413c5807347e3383fde66cd257612a55c93c1b0f0b19d321bad34"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/replay/logs/workspace_tests.stdout.txt",
+      "mode": "100644",
+      "bytes": 6445,
+      "git_blob": "63a1d088e298f43203e54493c8e79e13e34268dd",
+      "sha256": "85c975383bf0668a8749ba4ed6896cade255f8c2147345980de5be284446042a"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/verify_integrity.py",
+      "mode": "100644",
+      "bytes": 6713,
+      "git_blob": "0caf6a50a24261fcf523395974e170de89e2cb30",
+      "sha256": "71f98715e144497591878cbc9c2c8954bcb2864101215432b2c443c9eaa9ddf8"
+    }
+  ]
+}

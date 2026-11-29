@@ -1,0 +1,155 @@
+{
+  "source_url": "https://tf.nist.gov/leap-seconds.list",
+  "landing_url": "https://www.nist.gov/pml/time-and-frequency-division/time-realization/leap-seconds",
+  "captured_client_date": "2026-11-30",
+  "source_file_expiry": "2027-06-28",
+  "current_iers": {
+    "number": 72,
+    "date": "2026-07-06",
+    "url": "https://datacenter.iers.org/data/html/bulletinc-072.html",
+    "december_2026_leap": false,
+    "utc_minus_tai_seconds": -37
+  },
+  "rows": [
+    {
+      "ntp_seconds": 2272060800,
+      "tai_minus_utc": 10,
+      "label": "1 Jan 1972"
+    },
+    {
+      "ntp_seconds": 2287785600,
+      "tai_minus_utc": 11,
+      "label": "1 Jul 1972"
+    },
+    {
+      "ntp_seconds": 2303683200,
+      "tai_minus_utc": 12,
+      "label": "1 Jan 1973"
+    },
+    {
+      "ntp_seconds": 2335219200,
+      "tai_minus_utc": 13,
+      "label": "1 Jan 1974"
+    },
+    {
+      "ntp_seconds": 2366755200,
+      "tai_minus_utc": 14,
+      "label": "1 Jan 1975"
+    },
+    {
+      "ntp_seconds": 2398291200,
+      "tai_minus_utc": 15,
+      "label": "1 Jan 1976"
+    },
+    {
+      "ntp_seconds": 2429913600,
+      "tai_minus_utc": 16,
+      "label": "1 Jan 1977"
+    },
+    {
+      "ntp_seconds": 2461449600,
+      "tai_minus_utc": 17,
+      "label": "1 Jan 1978"
+    },
+    {
+      "ntp_seconds": 2492985600,
+      "tai_minus_utc": 18,
+      "label": "1 Jan 1979"
+    },
+    {
+      "ntp_seconds": 2524521600,
+      "tai_minus_utc": 19,
+      "label": "1 Jan 1980"
+    },
+    {
+      "ntp_seconds": 2571782400,
+      "tai_minus_utc": 20,
+      "label": "1 Jul 1981"
+    },
+    {
+      "ntp_seconds": 2603318400,
+      "tai_minus_utc": 21,
+      "label": "1 Jul 1982"
+    },
+    {
+      "ntp_seconds": 2634854400,
+      "tai_minus_utc": 22,
+      "label": "1 Jul 1983"
+    },
+    {
+      "ntp_seconds": 2698012800,
+      "tai_minus_utc": 23,
+      "label": "1 Jul 1985"
+    },
+    {
+      "ntp_seconds": 2776982400,
+      "tai_minus_utc": 24,
+      "label": "1 Jan 1988"
+    },
+    {
+      "ntp_seconds": 2840140800,
+      "tai_minus_utc": 25,
+      "label": "1 Jan 1990"
+    },
+    {
+      "ntp_seconds": 2871676800,
+      "tai_minus_utc": 26,
+      "label": "1 Jan 1991"
+    },
+    {
+      "ntp_seconds": 2918937600,
+      "tai_minus_utc": 27,
+      "label": "1 Jul 1992"
+    },
+    {
+      "ntp_seconds": 2950473600,
+      "tai_minus_utc": 28,
+      "label": "1 Jul 1993"
+    },
+    {
+      "ntp_seconds": 2982009600,
+      "tai_minus_utc": 29,
+      "label": "1 Jul 1994"
+    },
+    {
+      "ntp_seconds": 3029443200,
+      "tai_minus_utc": 30,
+      "label": "1 Jan 1996"
+    },
+    {
+      "ntp_seconds": 3076704000,
+      "tai_minus_utc": 31,
+      "label": "1 Jul 1997"
+    },
+    {
+      "ntp_seconds": 3124137600,
+      "tai_minus_utc": 32,
+      "label": "1 Jan 1999"
+    },
+    {
+      "ntp_seconds": 3345062400,
+      "tai_minus_utc": 33,
+      "label": "1 Jan 2006"
+    },
+    {
+      "ntp_seconds": 3439756800,
+      "tai_minus_utc": 34,
+      "label": "1 Jan 2009"
+    },
+    {
+      "ntp_seconds": 3550089600,
+      "tai_minus_utc": 35,
+      "label": "1 Jul 2012"
+    },
+    {
+      "ntp_seconds": 3644697600,
+      "tai_minus_utc": 36,
+      "label": "1 Jul 2015"
+    },
+    {
+      "ntp_seconds": 3692217600,
+      "tai_minus_utc": 37,
+      "label": "1 Jan 2017"
+    }
+  ]
+}

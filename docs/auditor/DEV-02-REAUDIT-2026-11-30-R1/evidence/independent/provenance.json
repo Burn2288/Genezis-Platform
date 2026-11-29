@@ -1,0 +1,18 @@
+{
+  "purpose": "PUBLIC SYNTHETIC REAUDIT DATA ONLY",
+  "seed_derivation": "SHA256(UTF8(\"GENEZIS DEV02 R1 AUDITOR PUBLIC SYNTHETIC SEED 2026-11-30 NEVER TRUST\"))",
+  "node": "v24.22.3",
+  "openssl": "3.5.9",
+  "cases": 106,
+  "signed_documents": 106,
+  "source_dataset_sha256": "8531a47a4d651b2029b0643a42da6571a305b28f815c1783835a8543c80ca91e",
+  "rust_table_matches_nist": true,
+  "transitions": 27,
+  "master_fixture_sha256": "04c8b5d14ec7acca9d639fcd836042a3b22f6de266445ae79444e24992f1c3d3",
+  "generator_sha256": "02611fe67ce7ec2061fec74bafaa78ccfb276874cdac4de2f7cdafcb56d4c3e6",
+  "cases_sha256": "74618998d5344473db8bf4f1c9b4d35977988a768c6622642925f56a57df9aa3",
+  "canonical_payload_sha256": "e5f0e6da9a4ed7e707ae55769ec843b3d5c6cd84c17d0a0bedcdd5ef87786480",
+  "public_key_base64url": "9-qos6hW9eRrePO-OBausvDNGcMx2ZdcQqB3Lp5oT8c",
+  "fraction_test_digits": 128,
+  "limits": "Finite known positive leap table only; no runtime UTC provider/provisioning/artifact approval; test truth from NIST dates and elapsed second definitions, not the candidate parser."
+}
