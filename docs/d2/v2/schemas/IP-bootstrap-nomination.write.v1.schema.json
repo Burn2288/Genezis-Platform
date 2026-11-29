@@ -571,7 +571,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: Exact signed BootstrapNominationSourceReceipt.receipt_id = final.nomination_receipt_id, unique same context/nomination."
             },
             "version": {
               "type": "object",
@@ -747,7 +747,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified provider identity subject"
+              "description": "Trusted owner computes: Actual reserved/existing InternalIdentity.id = Admission.identity_id = signed nomination.subject_id, not Telegram provider subject."
             },
             "audience": {
               "type": "object",
@@ -967,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: SHA256 canonical verified signed nomination claims"
+              "description": "Trusted owner computes: Exact recomputed closed service nomination digest per12_AUTH_PRIVACY including reviewer fields; compare candidate/context/identity/audience/project/times and final receipt, never caller equality string."
             },
             "reviewer_id": {
               "type": "object",
@@ -1011,7 +1011,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: independent verified control review actor"
+              "description": "Trusted owner computes: Actual signed nomination.reviewer_id assigned current distinct trusted Approver/BootstrapControlReviewer registry actor, frozen identity_ref/registry version and distinct nominee. Assignment only; no completed review is inferred."
             },
             "issued_at": {
               "type": "object",
@@ -1187,7 +1187,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
+              "description": "Trusted owner computes: ISSUED on bootstrap consume. REVIEWED/CONSUMED only later actual independent phishing-resistant staged-project review and existing bootstrap.admit UOW; no early promotion."
             }
           },
           "required": [
@@ -1208,6 +1208,12 @@
             "state"
           ],
           "additionalProperties": false
+        },
+        "bootstrap_source": {
+          "$ref": "bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource"
+        },
+        "bootstrap_receipt": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
         }
       },
       "required": [
@@ -1220,7 +1226,41 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_source",
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_source"
+              ]
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",

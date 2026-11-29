@@ -569,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: Identity port issued identity or independently proved allowed existing identity"
+              "description": "Trusted owner computes: Exact admitted reserved/existing InternalIdentity.id from current BootstrapTelegramAdmission; same source receipt identity and epoch, never client UID. BYOB source uses existing actual verified identity lineage."
             },
             "provider": {
               "type": "object",
@@ -613,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: Constant TELEGRAM only after normal actual verified BYOB initData or S4 nonce-bound RS256/profile.id bootstrap receipt verification; generic service/OIDC subject is not Telegram proof."
+              "description": "Trusted owner computes: TELEGRAM constant only after actual separate bootstrap nonce-bound RS256 verification or existing verified BYOB initData arm."
             },
             "audience": {
               "type": "object",
@@ -657,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: Normal verified ACTIVE application BotBinding.provider_bot_id; bootstrap exact independently provisioned identity client/audience from current signed S4 policy/receipt and nomination, no tenant application BotBinding assumed."
+              "description": "Trusted owner computes: INDEPENDENT_TELEGRAM_BOOTSTRAP: exact current BootstrapTelegramPolicy.bootstrap_audience = final receipt.audience = nomination.bootstrap_audience. No ACTIVE application BotBinding. BYOB: actual selected ACTIVE BotBinding.provider_bot_id matched verified initData."
             },
             "provider_subject": {
               "type": "object",
@@ -701,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: Normal lossless verified initData.user.id; bootstrap lossless positive signed profile.id from current S4 VerifiedTelegramBootstrapReceipt, not OIDC sub/client UID/username/getMe bot ID."
+              "description": "Trusted owner computes: Bootstrap actual verified signed profile.id lossless decimal = Admission.provider_subject = final receipt.provider_subject; not OIDC sub/getMe/username. BYOB actual verified initData.user.id remains separate."
             },
             "verified_at": {
               "type": "object",
@@ -745,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: server verification completion UTC"
+              "description": "Trusted owner computes: Bootstrap actual Admission.verified_at from verifier commit; exact reuse retains same existing ProviderBinding row/version. BYOB actual verified ingress UTC."
             },
             "id": {
               "type": "object",
@@ -984,6 +984,9 @@
         },
         "bootstrap_receipt": {
           "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
+        },
+        "bootstrap_source": {
+          "$ref": "bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource"
         }
       },
       "required": [
@@ -1025,6 +1028,38 @@
             "not": {
               "required": [
                 "bootstrap_receipt"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_source",
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_source"
               ]
             }
           }

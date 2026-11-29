@@ -251,7 +251,15 @@
       ]
     },
     "error": {
-      "$ref": "op-security.schema.json#/$defs/OpError"
+      "anyOf": [
+        {
+          "$ref": "op-security.schema.json#/$defs/OpError"
+        },
+        {
+          "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadError"
+        }
+      ],
+      "$comment": "Dispatcher selects actual child error_schema; reader codes do not extend the four mutation endpoint codecs."
     }
   }
 }

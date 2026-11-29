@@ -570,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: authenticated independent approver subject from current session"
+              "description": "Trusted owner computes: authenticated independent approver subject from current session TENANT_CASE JIT: actual preassigned distinct current OpPrincipal from scoped trusted reviewer Approver registry entry (operator.jit.decide + tenant/resource hashes, tenant-diagnostics if needed); requester is not its own approver."
             },
             "id": {
               "type": "object",
@@ -834,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table"
+              "description": "Trusted owner computes: locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table TENANT_CASE product JIT branch: exactly allocated JitGrant.id, distinct namespace from ordinary approval challenge."
             },
             "expires_at": {
               "type": "object",
@@ -937,6 +937,9 @@
             "state"
           ],
           "additionalProperties": false
+        },
+        "op_case_source": {
+          "$ref": "op-case-source.schema.json#/$defs/OpCaseMutationSource"
         }
       },
       "required": [
@@ -949,7 +952,38 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "CR-14.assurance.jit.request.v1",
+                      "CR-14.assurance.jit.decide.v1",
+                      "CR-14.assurance.jit.close.v1",
+                      "CR-14.assurance.jit.revoke.v1"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "op_case_source"
+            ]
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",

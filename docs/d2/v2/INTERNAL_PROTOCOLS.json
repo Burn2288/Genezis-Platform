@@ -491,7 +491,8 @@
           "server verification completion UTC",
           "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         ],
-        "bootstrap_receipt": "Trusted coordinator passes actual VerifiedTelegramBootstrapReceipt in request.bootstrap_receipt only for bootstrap root; no caller bool or generic issuer subject. Final private definition supplied by S4."
+        "bootstrap_receipt": "Trusted coordinator passes actual VerifiedTelegramBootstrapReceipt in request.bootstrap_receipt only for bootstrap root; no caller bool or generic issuer subject. Final private definition supplied by S4.",
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
       },
       "writes": [
         {
@@ -499,35 +500,35 @@
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/identity_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Identity port issued identity or independently proved allowed existing identity"
+          "assignment": "Exact admitted reserved/existing InternalIdentity.id from current BootstrapTelegramAdmission; same source receipt identity and epoch, never client UID. BYOB source uses existing actual verified identity lineage."
         },
         {
           "field": "provider",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/provider",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Constant TELEGRAM only after normal actual verified BYOB initData or S4 nonce-bound RS256/profile.id bootstrap receipt verification; generic service/OIDC subject is not Telegram proof."
+          "assignment": "TELEGRAM constant only after actual separate bootstrap nonce-bound RS256 verification or existing verified BYOB initData arm."
         },
         {
           "field": "audience",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Normal verified ACTIVE application BotBinding.provider_bot_id; bootstrap exact independently provisioned identity client/audience from current signed S4 policy/receipt and nomination, no tenant application BotBinding assumed."
+          "assignment": "INDEPENDENT_TELEGRAM_BOOTSTRAP: exact current BootstrapTelegramPolicy.bootstrap_audience = final receipt.audience = nomination.bootstrap_audience. No ACTIVE application BotBinding. BYOB: actual selected ACTIVE BotBinding.provider_bot_id matched verified initData."
         },
         {
           "field": "provider_subject",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/provider_subject",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Normal lossless verified initData.user.id; bootstrap lossless positive signed profile.id from current S4 VerifiedTelegramBootstrapReceipt, not OIDC sub/client UID/username/getMe bot ID."
+          "assignment": "Bootstrap actual verified signed profile.id lossless decimal = Admission.provider_subject = final receipt.provider_subject; not OIDC sub/getMe/username. BYOB actual verified initData.user.id remains separate."
         },
         {
           "field": "verified_at",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/verified_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "server verification completion UTC"
+          "assignment": "Bootstrap actual Admission.verified_at from verifier commit; exact reuse retains same existing ProviderBinding row/version. BYOB actual verified ingress UTC."
         },
         {
           "field": "id",
@@ -565,8 +566,8 @@
           "assignment": "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Bootstrap: exact S4 signed current final receipt under input bootstrap_receipt, tuple/identity/admission/nonce/nomination/policy/key/expiry/current revocation equality; separate normal ACTIVE BYOB initData arm, no implicit merge.",
-      "transaction": "Fixed private receipt lookup by input.provider_assertion_receipt_id resolves VerifiedTelegramBootstrapReceipt from S4 begin/verify/bind chain. In one primary PG UOW lock admission/provider tuple/identity/nomination, verify exact current signed nonce/policy/nomination/identity tuple and consume once, create/resolve InternalIdentity + VERIFIED TELEGRAM ProviderBinding + BootstrapNomination + BOOTSTRAP_RESTRICTED Session + audit/dedup. Rollback consumes none; no active Tenant capability or implicit identity merge.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Bootstrap: exact S4 signed current final receipt under input bootstrap_receipt, tuple/identity/admission/nonce/nomination/policy/key/expiry/current revocation equality; separate normal ACTIVE BYOB initData arm, no implicit merge. For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
+      "transaction": "COORD-bootstrap-session.v1 obtains sealed context_handle_id from BOOTSTRAP_PRESESSION_HTTP_GATEWAY cookie/Origin/CSRF middleware (never public JSON), invokes receipt.read then identity.bootstrap.telegram.consume.v1. Lock context→admission→provider tuple→identity→nomination→session/receipt in one primary PG UOW. Validate all current673a987 private signatures/key/policy/nonce/identity/generation/readiness/expiry/nomination joins. Shared once-only consume creates/resolves actual InternalIdentity, VERIFIED ProviderBinding, ISSUED BootstrapNomination, BOOTSTRAP_RESTRICTED Session and actual MutationReceipt/audit/idempotency plus BootstrapSessionConsume; rollback consumes/writes none. Replay returns original currently visible safe refs without new Session/TTL/secret re-emission.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
         "VERSION_CONFLICT for stale visible target or changed authority",
@@ -612,7 +613,8 @@
         ],
         "producer_ports": [
           "identity.bootstrap.telegram.bind.v1",
-          "MOD03.telegram.init_data.verify.v1"
+          "MOD03.telegram.init_data.verify.v1",
+          "identity.bootstrap.telegram.consume.v1"
         ],
         "calls_writer": "IP-provider-binding.write.v1",
         "allowed_actions": [
@@ -926,7 +928,7 @@
           "schema_pointer": "schemas/approval.entity.schema.json#/properties/approver_subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "authenticated independent approver subject from current session"
+          "assignment": "authenticated independent approver subject from current session TENANT_CASE JIT: actual preassigned distinct current OpPrincipal from scoped trusted reviewer Approver registry entry (operator.jit.decide + tenant/resource hashes, tenant-diagnostics if needed); requester is not its own approver."
         },
         {
           "field": "id",
@@ -968,7 +970,7 @@
           "schema_pointer": "schemas/approval.entity.schema.json#/properties/intent_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table"
+          "assignment": "locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table TENANT_CASE product JIT branch: exactly allocated JitGrant.id, distinct namespace from ordinary approval challenge."
         },
         {
           "field": "expires_at",
@@ -985,8 +987,8 @@
           "assignment": "ST-070: CR-14.assurance.approve.v1 PENDING -> APPROVED|DECLINED; ST-071: CR-14.assurance.approval.revoke.v1 PENDING|APPROVED -> REVOKED; ST-186: internal.approval.expired.v1 PENDING|APPROVED -> EXPIRED"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Pendingapproval issuer is CR14evaluate protected-action coordinator resolving persisted AuthChallenge.intent_id+scope snapshot;approve acts on existing approval_id. OPcase/JITapproval uses its explicit storedcase/JIT scopedrequest producer,never fictitious general Intent row.",
-      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Pendingapproval issuer is CR14evaluate protected-action coordinator resolving persisted AuthChallenge.intent_id+scope snapshot;approve acts on existing approval_id. OPcase/JITapproval uses its explicit storedcase/JIT scopedrequest producer,never fictitious general Intent row. Exact OP_SECURITY673a987 tenant-case linkage: request creates PENDING Grant+Approval, no eligible independently preassigned scoped OpPrincipal => APPROVAL_REQUIRED. OpMutationReceipt command=request,target=OperatorCase.id,result_ref=JitGrant.id; one bound LOCAL_MUTATION OpProof OpJitRequest/JIT_REQUEST matches receipt/actor/session/case/version/intent digest. Decision by exact Approval.approver_subject_id under own current scoped source, not requester predicate; decision receipt command=decide,target=result_ref=Grant.id; bound OpJitDecide/JIT_DECIDE predecision target_version+1=ACTIVE Grant.version. No duplicate/missing/mismatched source guessed. Grant/request/decision/reviewer/source epochs+keys+principal/factor/session/approval/current privacy all current; decision never extends original TTL.",
+      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock. TENANT_CASE request/decision: product Approval+Grant, exact OpMutationReceipt/OpProof bind through fixed OP owner ports and redacted audit/idempotency commit in same primary UOW; rollback all on any failure, no query-created rows.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
         "VERSION_CONFLICT for stale visible target or changed authority",
@@ -1027,9 +1029,15 @@
         "input_schema": "schemas/IP-approval.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-approval.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-14.assurance.jit.request.v1",
+          "CR-14.assurance.jit.decide.v1",
+          "CR-14.assurance.jit.close.v1",
+          "CR-14.assurance.jit.revoke.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "COORD-op.tenant-case.v1"
         ],
         "calls_writer": "IP-approval.write.v1",
         "allowed_actions": [
@@ -2150,7 +2158,8 @@
           "trusted verified command AuthorityScope.kind",
           "trusted GLOBAL_OWNER owner_subject_id elseNULL",
           "trusted Registry selected descriptor.contract_version for directchild"
-        ]
+        ],
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
       },
       "writes": [
         {
@@ -2266,7 +2275,7 @@
           "assignment": "trusted Registry selected descriptor.contract_version for directchild"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -2342,12 +2351,14 @@
         "root_commands": [
           "CR-01.resource.register.v1",
           "CR-01.resource.control.verify.v1",
-          "CR-13.export.download.issue.v1"
+          "CR-13.export.download.issue.v1",
+          "CR-02.bootstrap.session.establish.v1"
         ],
         "producer_ports": [
           "MOD-06 verified ingress/application scheduler",
           "COORD-resource.admission.v1",
-          "COORD-export-download-receipt.v1"
+          "COORD-export-download-receipt.v1",
+          "identity.bootstrap.telegram.consume.v1"
         ],
         "calls_writer": "IP-idempotency-record.write.v1",
         "allowed_actions": [
@@ -3144,7 +3155,9 @@
           "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "trusted ingress correlation id validated bounded opaque;server allocates one if absent and propagates unchanged to child events/operations"
-        ]
+        ],
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted.",
+        "op_case_read_audit": "Exact existing OpCaseReadAudit projection in scoped audit_event; actual authorized IDs only, unresolved denied targets NULL; private principal/session IDs not tenant identities. Required commit before response; AUDIT_UNAVAILABLE no body."
       },
       "writes": [
         {
@@ -3225,7 +3238,7 @@
           "assignment": "trusted ingress correlation id validated bounded opaque;server allocates one if absent and propagates unchanged to child events/operations"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence. For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -3267,12 +3280,17 @@
         "root_commands": [
           "CR-01.resource.register.v1",
           "CR-01.resource.control.verify.v1",
-          "CR-13.export.download.issue.v1"
+          "CR-13.export.download.issue.v1",
+          "CR-02.bootstrap.session.establish.v1",
+          "CR-14.assurance.jit.read.v1",
+          "CR-10.op.case.diagnostics.read.v1"
         ],
         "producer_ports": [
           "MOD-06 verified ingress/application scheduler",
           "COORD-resource.admission.v1",
-          "COORD-export-download-receipt.v1"
+          "COORD-export-download-receipt.v1",
+          "identity.bootstrap.telegram.consume.v1",
+          "MOD07.op.case.read.audit.v1"
         ],
         "calls_writer": "IP-audit-event.write.v1",
         "allowed_actions": [
@@ -6460,7 +6478,8 @@
           "server transaction commit UTC",
           "verified session.scope_kind",
           "verified global owner for GLOBAL_OWNER else NULL"
-        ]
+        ],
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
       },
       "writes": [
         {
@@ -6562,7 +6581,7 @@
           "assignment": "verified global owner for GLOBAL_OWNER else NULL"
         }
       ],
-      "guard": "TX-R1-02 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
+      "guard": "TX-R1-02 exact admission/lease/authority/uniqueness checks; client selectors confer no authority For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
       "transaction": "TX-R1-02 complete named atomic write set in09_DATA; expected_version CAS and event/audit/receipt commit together",
       "errors": [
         "NOT_FOUND",
@@ -6602,11 +6621,13 @@
           "CR-01.resource.register.v1",
           "CR-01.resource.control.verify.v1",
           "CR-13.export.download.issue.v1",
-          "CR-01.settings.update.v1"
+          "CR-01.settings.update.v1",
+          "CR-02.bootstrap.session.establish.v1"
         ],
         "producer_ports": [
           "COORD-resource.admission.v1",
-          "COORD-export-download-receipt.v1"
+          "COORD-export-download-receipt.v1",
+          "identity.bootstrap.telegram.consume.v1"
         ],
         "calls_writer": "IP-mutation-receipt.write.v1",
         "allowed_actions": [
@@ -8802,7 +8823,8 @@
           "authoritative server UTC successful commit instant",
           "ST-146: internal.identity.establish.v1 ABSENT -> ESTABLISHED; ST-147: internal.identity.delete.v1 ESTABLISHED -> DELETION_PENDING; ST-148: internal.identity.purge.complete.v1 DELETION_PENDING -> DELETED",
           "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
-        ]
+        ],
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
       },
       "writes": [
         {
@@ -8810,7 +8832,7 @@
           "schema_pointer": "schemas/internal_identity.entity.schema.json#/properties/id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+          "assignment": "CREATE_RESERVED: exact private Admission.identity_id reserved CSPRNG once; create ACTIVE/v1/identity_epoch1. EXISTING_EXACT_BINDING: preserve loaded ACTIVE InternalIdentity and current epoch, no new identity or reset."
         },
         {
           "field": "version",
@@ -8845,11 +8867,11 @@
           "schema_pointer": "schemas/internal_identity.entity.schema.json#/properties/identity_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+          "assignment": "New reserved identity1; exact reuse loaded current epoch unchanged, no implicit merge/recovery/reset."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
+      "transaction": "COORD-bootstrap-session.v1 obtains sealed context_handle_id from BOOTSTRAP_PRESESSION_HTTP_GATEWAY cookie/Origin/CSRF middleware (never public JSON), invokes receipt.read then identity.bootstrap.telegram.consume.v1. Lock context→admission→provider tuple→identity→nomination→session/receipt in one primary PG UOW. Validate all current673a987 private signatures/key/policy/nonce/identity/generation/readiness/expiry/nomination joins. Shared once-only consume creates/resolves actual InternalIdentity, VERIFIED ProviderBinding, ISSUED BootstrapNomination, BOOTSTRAP_RESTRICTED Session and actual MutationReceipt/audit/idempotency plus BootstrapSessionConsume; rollback consumes/writes none. Replay returns original currently visible safe refs without new Session/TTL/secret re-emission.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -8881,7 +8903,9 @@
           "CR-02.session.establish.v1",
           "CR-02.bootstrap.session.establish.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "identity.bootstrap.telegram.consume.v1"
+        ],
         "calls_writer": "IP-internal-identity.write.v1",
         "allowed_actions": [
           "internal.identity.delete.v1",
@@ -8935,7 +8959,8 @@
           "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
           "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         ],
-        "bootstrap_receipt": "For bootstrap root only, exact same verified S4 final receipt supplied to ProviderBinding writer in the same coordinator/UOW; single replay consumption is shared, not a second independent consume."
+        "bootstrap_receipt": "For bootstrap root only, exact same verified S4 final receipt supplied to ProviderBinding writer in the same coordinator/UOW; single replay consumption is shared, not a second independent consume.",
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
       },
       "writes": [
         {
@@ -9128,8 +9153,8 @@
           "assignment": "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Access and refresh require immutable issued identity/binding/privacy equality, current purpose/authority class and exclusive access/idle/hard deadlines. Session ID is never a bearer credential. Successful transport activity touches only last_activity_at; hard lifetime never renews.",
-      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Access and refresh require immutable issued identity/binding/privacy equality, current purpose/authority class and exclusive access/idle/hard deadlines. Session ID is never a bearer credential. Successful transport activity touches only last_activity_at; hard lifetime never renews. For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
+      "transaction": "COORD-bootstrap-session.v1 obtains sealed context_handle_id from BOOTSTRAP_PRESESSION_HTTP_GATEWAY cookie/Origin/CSRF middleware (never public JSON), invokes receipt.read then identity.bootstrap.telegram.consume.v1. Lock context→admission→provider tuple→identity→nomination→session/receipt in one primary PG UOW. Validate all current673a987 private signatures/key/policy/nonce/identity/generation/readiness/expiry/nomination joins. Shared once-only consume creates/resolves actual InternalIdentity, VERIFIED ProviderBinding, ISSUED BootstrapNomination, BOOTSTRAP_RESTRICTED Session and actual MutationReceipt/audit/idempotency plus BootstrapSessionConsume; rollback consumes/writes none. Replay returns original currently visible safe refs without new Session/TTL/secret re-emission.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -9169,7 +9194,8 @@
         ],
         "producer_ports": [
           "MOD02.authenticated.transport.activity.v1",
-          "MOD02.session.restore.invalidate.v1"
+          "MOD02.session.restore.invalidate.v1",
+          "identity.bootstrap.telegram.consume.v1"
         ],
         "calls_writer": "IP-session.write.v1",
         "allowed_actions": [
@@ -9930,14 +9956,14 @@
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/operator_identity_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Current op_private.OpPrincipal.id resolved from private OpSession on op_public_origin through COORD-op.tenant-case.v1; never tenant InternalIdentity/Session/owner/install alias"
+          "assignment": "Actual separate current OpPrincipal.id from authenticated private OpSession/OpInternalContext; request proof source session bound to this principal, no InternalIdentity alias."
         },
         {
           "field": "approval_id",
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/approval_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Resolve the independent current Approval bound to this JIT request/case/intent and operator scope, with distinct authorized reviewer and fresh assurance. Store that Approval.id; do not copy generic approve/revoke HTTP selector unrelated to this JIT. Pending request must reference its declared PENDING approval record, not fabricate APPROVED."
+          "assignment": "Request allocates JitGrant.id once and real PENDING Approval.id in same UOW. Approval.intent_id=actual JitGrant.id, Approval.tenant_id=case tenant and JitGrant.approval_id=that exact row. No supplied unrelated approval or fabricated APPROVED state."
         },
         {
           "field": "scope",
@@ -9961,8 +9987,8 @@
           "assignment": "Use exact target state from authorized action-specific transition ST-059,ST-060,ST-072,ST-073,ST-074,ST-187, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Exact OP_SECURITY673a987 tenant-case linkage: request creates PENDING Grant+Approval, no eligible independently preassigned scoped OpPrincipal => APPROVAL_REQUIRED. OpMutationReceipt command=request,target=OperatorCase.id,result_ref=JitGrant.id; one bound LOCAL_MUTATION OpProof OpJitRequest/JIT_REQUEST matches receipt/actor/session/case/version/intent digest. Decision by exact Approval.approver_subject_id under own current scoped source, not requester predicate; decision receipt command=decide,target=result_ref=Grant.id; bound OpJitDecide/JIT_DECIDE predecision target_version+1=ACTIVE Grant.version. No duplicate/missing/mismatched source guessed. Grant/request/decision/reviewer/source epochs+keys+principal/factor/session/approval/current privacy all current; decision never extends original TTL.",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox TENANT_CASE request/decision: product Approval+Grant, exact OpMutationReceipt/OpProof bind through fixed OP owner ports and redacted audit/idempotency commit in same primary UOW; rollback all on any failure, no query-created rows.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -9999,7 +10025,9 @@
           "CR-14.assurance.jit.decide.v1",
           "CR-14.assurance.jit.revoke.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "COORD-op.tenant-case.v1"
+        ],
         "calls_writer": "IP-jit-grant.write.v1",
         "allowed_actions": [
           "CR-14.assurance.jit.close.v1",
@@ -13431,7 +13459,8 @@
           "signed verified nomination expiry UTC",
           "trusted revocation UTC orNULL",
           "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
-        ]
+        ],
+        "bootstrap_source": "Actual sealed context handle + current private context/admission/candidate/nomination/policy from bootstrap-dispatch-source schema; actual signed final bootstrap_receipt. Owner re-resolves current authoritative rows; no client serialization/flags accepted."
       },
       "writes": [
         {
@@ -13439,7 +13468,7 @@
           "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "CSPRNG opaque id allocated once at aggregate creation"
+          "assignment": "Exact signed BootstrapNominationSourceReceipt.receipt_id = final.nomination_receipt_id, unique same context/nomination."
         },
         {
           "field": "version",
@@ -13467,7 +13496,7 @@
           "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/subject_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "verified provider identity subject"
+          "assignment": "Actual reserved/existing InternalIdentity.id = Admission.identity_id = signed nomination.subject_id, not Telegram provider subject."
         },
         {
           "field": "audience",
@@ -13502,14 +13531,14 @@
           "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/nomination_digest",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "SHA256 canonical verified signed nomination claims"
+          "assignment": "Exact recomputed closed service nomination digest per12_AUTH_PRIVACY including reviewer fields; compare candidate/context/identity/audience/project/times and final receipt, never caller equality string."
         },
         {
           "field": "reviewer_id",
           "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/reviewer_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "independent verified control review actor"
+          "assignment": "Actual signed nomination.reviewer_id assigned current distinct trusted Approver/BootstrapControlReviewer registry actor, frozen identity_ref/registry version and distinct nominee. Assignment only; no completed review is inferred."
         },
         {
           "field": "issued_at",
@@ -13537,11 +13566,11 @@
           "schema_pointer": "schemas/bootstrap_nomination.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
+          "assignment": "ISSUED on bootstrap consume. REVIEWED/CONSUMED only later actual independent phishing-resistant staged-project review and existing bootstrap.admit UOW; no early promotion."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit For bootstrap root apply exact673a987 CURRENT source joins and CREATE_RESERVED/EXISTING_EXACT_BINDING only, EXPLICIT_LINK/generic receipts deny. Body source_value cannot replace actual sealed middleware/store/signature checks. Initial nomination ISSUED assigned reviewer is not completed review.",
+      "transaction": "COORD-bootstrap-session.v1 obtains sealed context_handle_id from BOOTSTRAP_PRESESSION_HTTP_GATEWAY cookie/Origin/CSRF middleware (never public JSON), invokes receipt.read then identity.bootstrap.telegram.consume.v1. Lock context→admission→provider tuple→identity→nomination→session/receipt in one primary PG UOW. Validate all current673a987 private signatures/key/policy/nonce/identity/generation/readiness/expiry/nomination joins. Shared once-only consume creates/resolves actual InternalIdentity, VERIFIED ProviderBinding, ISSUED BootstrapNomination, BOOTSTRAP_RESTRICTED Session and actual MutationReceipt/audit/idempotency plus BootstrapSessionConsume; rollback consumes/writes none. Replay returns original currently visible safe refs without new Session/TTL/secret re-emission.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -13570,7 +13599,9 @@
         "root_commands": [
           "CR-02.bootstrap.session.establish.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "identity.bootstrap.telegram.consume.v1"
+        ],
         "calls_writer": "IP-bootstrap-nomination.write.v1",
         "allowed_actions": [
           "typed field update under expected_version CAS without independent lifecycle state"
@@ -18417,7 +18448,7 @@
     "storage": "COLD_RESTORE_STORAGE.md",
     "schemas": "schemas/cold-restore.schema.json",
     "authority": "Independent current custody DB and same pinned OP roots/head; no local op_private dependency",
-    "readiness": "Current head/control same generation and NORMAL. Genesis fence0/caseNULL/leaseNULL needs no RecoveryReadyAck; after any fence>=1 exact completed-case/current-target/current-generation ACK required. Never reset to genesis."
+    "readiness": "Exact COLD_RESTORE673a987 DOC-P04 predicate for every startup/worker/OP/bootstrap gate: current external roots/head/control generation and common clock/install/config/schema/key/privacy/audit barriers. NORMAL/fence0/NULLcase/NULLlease genesis needs no nonexistent ACK. Post-cold fence>=1 requires retained COMPLETED case/exact target/current-generation signed ACK/final receipt/fence/privacy/consumer/key/UNKNOWN/OP+bootstrap-generation invalidation. Missing/stale/mismatched/locked/reopen/contradictory history denies, never reset fence to genesis."
   },
   "provider_control_ports": [
     {
@@ -18552,46 +18583,63 @@
     "scope": "Service policy derives each row real TENANT/GLOBAL_OWNER scope and actual subject; no sentinel tenant/system owner or impersonated user authorization. No content/grant issued; ordinary current login is separately required."
   },
   "bootstrap_telegram_identity_source": {
-    "source_sha": "3d98f0279461010759d1ccc9b2d27fbe74bf9883",
-    "provider": "Nonce-bound Telegram Login library RS256, exact issuer/JWKS/client/current policy and signed profile.id, not legacy HMAC/OIDC sub",
-    "ports": [
-      "identity.bootstrap.telegram.begin.v1",
-      "identity.bootstrap.telegram.verify.v1",
-      "identity.bootstrap.telegram.bind.v1"
-    ],
+    "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+    "ports": "OP_INTERNAL_PORTS.bootstrap_namespace (eight fixed actual ports)",
+    "private_records": "OP_INVENTORY.bootstrap_namespace (five restricted identity_private records; same primary UOW)",
+    "provider": "Actual nonce-bound RS256 Telegram profile.id/current fixed issuer/JWKS/client/policy, never OIDC sub or legacy HMAC nonce inference",
+    "source_schema": "schemas/bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
     "receipt_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
-    "common_writer_property": "bootstrap_receipt",
-    "uow": "Fixed private receipt lookup by input.provider_assertion_receipt_id resolves VerifiedTelegramBootstrapReceipt from S4 begin/verify/bind chain. In one primary PG UOW lock admission/provider tuple/identity/nomination, verify exact current signed nonce/policy/nomination/identity tuple and consume once, create/resolve InternalIdentity + VERIFIED TELEGRAM ProviderBinding + BootstrapNomination + BOOTSTRAP_RESTRICTED Session + audit/dedup. Rollback consumes none; no active Tenant capability or implicit identity merge.",
-    "status": "FROZEN_COMMON_INTERFACE_AWAITING_COMPLETE_S4_PRIVATE_SCHEMA_STORE_AND_MODELS"
+    "handler": "COORD-bootstrap-session.v1",
+    "middleware": "BOOTSTRAP_PRESESSION_HTTP_GATEWAY exact cookie/Origin/CSRF resolves sealed ContextHandle; never accepts public verified context/UID",
+    "consume_source_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapConsumeSource",
+    "consume_port": "identity.bootstrap.telegram.consume.v1",
+    "uow": "COORD-bootstrap-session.v1 obtains sealed context_handle_id from BOOTSTRAP_PRESESSION_HTTP_GATEWAY cookie/Origin/CSRF middleware (never public JSON), invokes receipt.read then identity.bootstrap.telegram.consume.v1. Lock context→admission→provider tuple→identity→nomination→session/receipt in one primary PG UOW. Validate all current673a987 private signatures/key/policy/nonce/identity/generation/readiness/expiry/nomination joins. Shared once-only consume creates/resolves actual InternalIdentity, VERIFIED ProviderBinding, ISSUED BootstrapNomination, BOOTSTRAP_RESTRICTED Session and actual MutationReceipt/audit/idempotency plus BootstrapSessionConsume; rollback consumes/writes none. Replay returns original currently visible safe refs without new Session/TTL/secret re-emission.",
+    "identity_modes": [
+      "CREATE_RESERVED",
+      "EXISTING_EXACT_BINDING"
+    ],
+    "unsupported_link": "DENY_IDENTITY_CONFLICT",
+    "reviewer": "Assigned distinct actual registry actor; state ISSUED, later independent current control review remains required",
+    "readback": "identity.bootstrap.telegram.status.v1 current same context only, safe stored refs; no bearer/renewal"
   },
   "op_case_reader_ports": [
     {
       "command_id": "CR-14.assurance.jit.read.v1",
       "handler": "MOD02.op.case.jit.status.read.v1",
-      "request_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/request",
-      "result_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/result",
-      "sources": [
-        "Current separate OpPrincipal/OpSession/head/epochs",
-        "Existing MOD07 assigned OperatorCase",
-        "Existing primary product JitGrant request/decision lifecycle",
-        "Existing DiagnosticRecord and Operation through fixed redacted owner reader"
-      ],
-      "guard": "Private current OpSession header only. No tenant/install credential. JIT status requires actual assigned case, not ACTIVE JitGrant; diagnostics additionally exact ACTIVE approved product grant, operation/resource subset/current privacy. No fresh mutation proof consumption for read.",
-      "writes": "No product state write; required safe security read audit only"
+      "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+      "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+      "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "private_request_schema": "schemas/op-case-reader.schema.json#/$defs/PrivateReadRequest",
+      "source": "Actual OperatorCase/JitGrant/Approval/request+decision OpMutationReceipt and bound OpProof→OpSession/Principal/Factor/assertion/key/current epochs; exact OP_SECURITY673a987, no query-created rows",
+      "audit_port": "MOD07.op.case.read.audit.v1",
+      "audit_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadAudit",
+      "effect": "Required redacted existing scoped audit only; failure no response. No product write/proof consume/grant/Operation/outbox."
     },
     {
       "command_id": "CR-10.op.case.diagnostics.read.v1",
       "handler": "MOD06.op.case.diagnostics.read.v1",
-      "request_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request",
-      "result_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result",
-      "sources": [
-        "Current separate OpPrincipal/OpSession/head/epochs",
-        "Existing MOD07 assigned OperatorCase",
-        "Existing primary product JitGrant request/decision lifecycle",
-        "Existing DiagnosticRecord and Operation through fixed redacted owner reader"
-      ],
-      "guard": "Private current OpSession header only. No tenant/install credential. JIT status requires actual assigned case, not ACTIVE JitGrant; diagnostics additionally exact ACTIVE approved product grant, operation/resource subset/current privacy. No fresh mutation proof consumption for read.",
-      "writes": "No product state write; required safe security read audit only"
+      "request_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+      "result_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+      "error_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "private_request_schema": "schemas/op-case-reader.schema.json#/$defs/PrivateReadRequest",
+      "source": "Actual OperatorCase/JitGrant/Approval/request+decision OpMutationReceipt and bound OpProof→OpSession/Principal/Factor/assertion/key/current epochs; exact OP_SECURITY673a987, no query-created rows",
+      "audit_port": "MOD07.op.case.read.audit.v1",
+      "audit_schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadAudit",
+      "effect": "Required redacted existing scoped audit only; failure no response. No product write/proof consume/grant/Operation/outbox."
     }
-  ]
+  ],
+  "op_case_mutation_source": {
+    "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+    "coordinator": "COORD-op.tenant-case.v1",
+    "schema": "schemas/op-case-source.schema.json#/$defs/OpCaseMutationSource",
+    "private_writers": [
+      "OP_INTERNAL_PORTS fixed OpProof writer binds mutation_receipt_id",
+      "OP_INTERNAL_PORTS fixed OpMutationReceipt writer creates actual child target/result lineage"
+    ],
+    "guard": "Exact OP_SECURITY673a987 tenant-case linkage: request creates PENDING Grant+Approval, no eligible independently preassigned scoped OpPrincipal => APPROVAL_REQUIRED. OpMutationReceipt command=request,target=OperatorCase.id,result_ref=JitGrant.id; one bound LOCAL_MUTATION OpProof OpJitRequest/JIT_REQUEST matches receipt/actor/session/case/version/intent digest. Decision by exact Approval.approver_subject_id under own current scoped source, not requester predicate; decision receipt command=decide,target=result_ref=Grant.id; bound OpJitDecide/JIT_DECIDE predecision target_version+1=ACTIVE Grant.version. No duplicate/missing/mismatched source guessed. Grant/request/decision/reviewer/source epochs+keys+principal/factor/session/approval/current privacy all current; decision never extends original TTL.",
+    "readers": [
+      "CR-14.assurance.jit.read.v1",
+      "CR-10.op.case.diagnostics.read.v1"
+    ]
+  }
 }

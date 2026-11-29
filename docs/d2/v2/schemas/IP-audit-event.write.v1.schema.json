@@ -1028,6 +1028,12 @@
             "correlation_id"
           ],
           "additionalProperties": false
+        },
+        "bootstrap_source": {
+          "$ref": "bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource"
+        },
+        "bootstrap_receipt": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
         }
       },
       "required": [
@@ -1040,7 +1046,41 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_source",
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_source"
+              ]
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",
