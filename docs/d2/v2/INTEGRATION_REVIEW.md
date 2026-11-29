@@ -2,6 +2,8 @@
 
 ## Текущий срез 2026-11-29
 
+CE-R1-24 / OP timestamp DDL: S5 обнаружил39 применений string `length(timestamp)` в S4 OP_STORAGE. Chief непосредственно подтвердил все39 строк и заменил их на nullable-safe `isfinite(timestamp)`. Ограничение длины40 остаётся на wire JSON UTC до преобразования; физическое PostgreSQL timestamp не строка. Исправление не меняет field IDs, NULLability, schema DTO или assurance. Контроль точного шаблона выполнен; SQL NOT_RUN. Peer readback итогового source ожидается.
+
 S4 `b32429d07bd99ed9bd5a1184bd885f2258651f5c` интегрирован в chief `76376b5812696178c08ac266d54bc546f69bbe7d`. S1 лично проверил его и опубликовал peer checkpoint `0c655ba2ab57fb8a931accf7c8a7a7bd600a177d`: OP-RECOVERY-01 документарно закрыт в явно ограниченном случае surviving custody/provider/host/verified backup. Это текущее уточнение CE-R1-23; ниже сохранён исходный контрпример до исправления. Canonical S3 joins, resource admission, финальные UX и S5 semantic dispositions остаются на интеграции. General READY не установлен.
 
 Главный инженер отдельно воспроизвёл cold shape/model checker:63 definitions,29 lifecycle shapes,17 bound-trace records,22 execution negatives,7 issuance negatives,5 readiness negatives;18 private ports,16 record/input types. SQL/crypto/runtime NOT_RUN; конечная модель не подтверждает фактическую работу инфраструктуры. Raw Git manifest `76376b5`, tree `0343ca637bff69c201e630ca24d43916f5aa18a7`, проверен:842 payloads,580 baseline entries mode/kind/blob без изменений,0 byte/path-set mismatches.

@@ -261,9 +261,9 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 19923,
-      "sha256": "8ff17b11183ac23cada02655b3142546e714c0fad35dbabb126b1a5a403c0473",
-      "git_blob_sha": "b6649b211f4da8e87b510b048800bcced22cac13"
+      "bytes": 20586,
+      "sha256": "2a8f5dc66513eefbda393d05a88e8310e3c736d9316387364938c24245fa20b3",
+      "git_blob_sha": "11aefece8e30e6272ed8bf8fb656ecc137ea1753"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -333,9 +333,9 @@
     },
     {
       "path": "docs/d2/v2/OP_STORAGE.md",
-      "bytes": 27253,
-      "sha256": "a29a0ebd2a936b26584b0041bb85011fd865f111c0d56a1b55e0e450dded9cb5",
-      "git_blob_sha": "2cd5421cf1e6ab13037803abe71987fa639cbaf0"
+      "bytes": 27531,
+      "sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7",
+      "git_blob_sha": "d36fc6a1d719185e62326d26a0dcedcf836ba5c3"
     },
     {
       "path": "docs/d2/v2/RELEASE_TRUST.md",

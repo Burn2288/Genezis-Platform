@@ -2,6 +2,8 @@
 
 Documentation design DDL only. OP_INVENTORY and op-security schema fix all fields, bounds, verified sources, writers and exact state/CAS or immutable N/A disposition. No SQL was executed.
 
+Timestamp wire bounds apply to the validated canonical UTC string before conversion. Persisted `timestamptz` columns use `isfinite(...)`, never the string function `length(...)`; nullable timestamps remain nullable. This correction preserves the wire schemas, timestamp field IDs and lifecycle semantics. Native SQL compilation/execution remains NOT_RUN.
+
 Local op_private and schema_migrations share the primary PostgreSQL transaction domain. External_op is in the independently current custody database, never application backup authority. No cross-DB FK or transaction. Installation creates empty local tables under trusted signed migration, never OP authority. External root pin/head genesis is independently provisioned.
 
 ```sql
@@ -18,7 +20,7 @@ CREATE TABLE op_private.op_schema_meta (
  deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
  schema_version text NOT NULL,
  release_tree text NOT NULL,
- initialized_at timestamptz NOT NULL CHECK(initialized_at IS NULL OR length(initialized_at)<=40),
+ initialized_at timestamptz NOT NULL CHECK(initialized_at IS NULL OR isfinite(initialized_at)),
  PRIMARY KEY(deployment_id)
  );
 ```
@@ -34,7 +36,7 @@ CREATE TABLE external_op.op_authority_head (
  bundle_version bigint NOT NULL CHECK(bundle_version>=1),
  bundle_sha256 text NOT NULL,
  auth_generation bigint NOT NULL CHECK(auth_generation>=1),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  anchors_sha256 text NOT NULL,
  PRIMARY KEY(deployment_id)
  );
@@ -51,7 +53,7 @@ CREATE TABLE external_op.op_trust_revision (
  parent_sha256 text,
  bundle_sha256 text NOT NULL,
  bundle jsonb NOT NULL,
- imported_at timestamptz NOT NULL CHECK(imported_at IS NULL OR length(imported_at)<=40),
+ imported_at timestamptz NOT NULL CHECK(imported_at IS NULL OR isfinite(imported_at)),
  recovery_evidence_sha256 text,
  PRIMARY KEY(deployment_id,version)
  );
@@ -65,8 +67,8 @@ Writer MOD02. Source verified OpProviderAssertion + current roster tuple; server
 CREATE TABLE op_private.op_principal (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
  issuer_id text NOT NULL CHECK(issuer_id IS NULL OR length(issuer_id)<=128),
  roster_id text NOT NULL CHECK(roster_id IS NULL OR length(roster_id)<=128),
@@ -87,8 +89,8 @@ Writer MOD02. Source verified FIDO2 assertion fingerprint/credential epoch in cu
 CREATE TABLE op_private.op_factor (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
  provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
  method text NOT NULL,
@@ -108,8 +110,8 @@ Writer MOD02. Source validated public purpose/binding plus server random nonce/i
 CREATE TABLE op_private.op_challenge (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
  purpose text NOT NULL CHECK(purpose IN ('LOGIN','STEP_UP')),
  provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
@@ -119,7 +121,7 @@ CREATE TABLE op_private.op_challenge (
  nonce text NOT NULL,
  action_binding jsonb,
  auth_generation bigint NOT NULL CHECK(auth_generation>=1),
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('ISSUED','CONSUMED','EXPIRED','REVOKED')),
  roster_id text NOT NULL CHECK(roster_id IS NULL OR length(roster_id)<=128),
  PRIMARY KEY(id)
@@ -134,13 +136,13 @@ Writer MOD02 broker. Source server signed provider request digest; fixed authent
 CREATE TABLE op_private.op_auth_request (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  challenge_id text NOT NULL CHECK(challenge_id IS NULL OR length(challenge_id)<=128),
  provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
  request_sha256 text NOT NULL,
  provider_request_ref text CHECK(provider_request_ref IS NULL OR length(provider_request_ref)<=128),
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('REGISTERING','REGISTERED','UNKNOWN','CLOSED')),
  signed_request jsonb NOT NULL,
  PRIMARY KEY(id)
@@ -159,8 +161,8 @@ CREATE TABLE op_private.op_assertion_use (
  principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
  factor_id text NOT NULL CHECK(factor_id IS NULL OR length(factor_id)<=128),
  assertion_sha256 text NOT NULL,
- auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR length(auth_time)<=40),
- consumed_at timestamptz NOT NULL CHECK(consumed_at IS NULL OR length(consumed_at)<=40),
+ auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR isfinite(auth_time)),
+ consumed_at timestamptz NOT NULL CHECK(consumed_at IS NULL OR isfinite(consumed_at)),
  outcome_ref text NOT NULL CHECK(outcome_ref IS NULL OR length(outcome_ref)<=128),
  trust_version bigint NOT NULL CHECK(trust_version>=1),
  provider_key_id text NOT NULL CHECK(provider_key_id IS NULL OR length(provider_key_id)<=128),
@@ -178,8 +180,8 @@ Writer MOD02. Source verified local login UOW; server random secret hash, exact 
 CREATE TABLE op_private.op_session (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
  factor_id text NOT NULL CHECK(factor_id IS NULL OR length(factor_id)<=128),
  deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
@@ -190,9 +192,9 @@ CREATE TABLE op_private.op_session (
  role_epoch bigint NOT NULL CHECK(role_epoch>=1),
  issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
  auth_generation bigint NOT NULL CHECK(auth_generation>=1),
- auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR length(auth_time)<=40),
- last_seen_at timestamptz NOT NULL CHECK(last_seen_at IS NULL OR length(last_seen_at)<=40),
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR isfinite(auth_time)),
+ last_seen_at timestamptz NOT NULL CHECK(last_seen_at IS NULL OR isfinite(last_seen_at)),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('ACTIVE','EXPIRED','REVOKED')),
  trust_version bigint NOT NULL CHECK(trust_version>=1),
  source_assertion_id text NOT NULL CHECK(source_assertion_id IS NULL OR length(source_assertion_id)<=128),
@@ -210,8 +212,8 @@ Writer MOD02. Source verified STEP_UP challenge/current session/assertion; targe
 CREATE TABLE op_private.op_proof (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
  session_id text NOT NULL CHECK(session_id IS NULL OR length(session_id)<=128),
  factor_id text NOT NULL CHECK(factor_id IS NULL OR length(factor_id)<=128),
@@ -220,11 +222,11 @@ CREATE TABLE op_private.op_proof (
  identity_epoch bigint NOT NULL CHECK(identity_epoch>=1),
  role_epoch bigint NOT NULL CHECK(role_epoch>=1),
  auth_generation bigint NOT NULL CHECK(auth_generation>=1),
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('ACTIVE','BOUND','EXPIRED','REVOKED')),
  binding_kind text NOT NULL CHECK(binding_kind IN ('UNBOUND','LOCAL_MUTATION')),
  mutation_receipt_id text CHECK(mutation_receipt_id IS NULL OR length(mutation_receipt_id)<=128),
- bound_at timestamptz CHECK(bound_at IS NULL OR length(bound_at)<=40),
+ bound_at timestamptz CHECK(bound_at IS NULL OR isfinite(bound_at)),
  source_assertion_id text NOT NULL CHECK(source_assertion_id IS NULL OR length(source_assertion_id)<=128),
  provider_key_id text NOT NULL CHECK(provider_key_id IS NULL OR length(provider_key_id)<=128),
  issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
@@ -240,14 +242,14 @@ Writer MOD02. Source current roster eligible requester; exact validated immutabl
 CREATE TABLE op_private.op_case (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
  requester_id text NOT NULL CHECK(requester_id IS NULL OR length(requester_id)<=128),
  reason text NOT NULL CHECK(reason IN ('MIGRATION','CONFIGURATION','RESTORE_REVIEW')),
  actions jsonb NOT NULL,
  target jsonb NOT NULL,
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('OPEN','CLOSED','EXPIRED')),
  PRIMARY KEY(id)
  );
@@ -261,8 +263,8 @@ Writer MOD02. Source fresh request proof then independent OpApproval decision; i
 CREATE TABLE op_private.op_jit (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  case_id text NOT NULL CHECK(case_id IS NULL OR length(case_id)<=128),
  requester_id text NOT NULL CHECK(requester_id IS NULL OR length(requester_id)<=128),
  actions jsonb NOT NULL,
@@ -271,13 +273,13 @@ CREATE TABLE op_private.op_jit (
  request_receipt_id text NOT NULL CHECK(request_receipt_id IS NULL OR length(request_receipt_id)<=128),
  approval_id text CHECK(approval_id IS NULL OR length(approval_id)<=128),
  auth_generation bigint NOT NULL CHECK(auth_generation>=1),
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('REQUESTED','ACTIVE','REJECTED','CLOSED','REVOKED','EXPIRED')),
  requester_session_id text NOT NULL CHECK(requester_session_id IS NULL OR length(requester_session_id)<=128),
  requester_identity_epoch bigint NOT NULL CHECK(requester_identity_epoch>=1),
  requester_role_epoch bigint NOT NULL CHECK(requester_role_epoch>=1),
  requested_duration_seconds bigint NOT NULL CHECK(requested_duration_seconds>=1),
- request_expires_at timestamptz NOT NULL CHECK(request_expires_at IS NULL OR length(request_expires_at)<=40),
+ request_expires_at timestamptz NOT NULL CHECK(request_expires_at IS NULL OR isfinite(request_expires_at)),
  PRIMARY KEY(id)
  );
 ```
@@ -290,8 +292,8 @@ Writer MOD02. Source different principal with roster approvable actions and fres
 CREATE TABLE op_private.op_approval (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  jit_id text NOT NULL CHECK(jit_id IS NULL OR length(jit_id)<=128),
  case_id text NOT NULL CHECK(case_id IS NULL OR length(case_id)<=128),
  approver_id text NOT NULL CHECK(approver_id IS NULL OR length(approver_id)<=128),
@@ -300,7 +302,7 @@ CREATE TABLE op_private.op_approval (
  target_digest text NOT NULL,
  actions jsonb NOT NULL,
  decision_receipt_id text NOT NULL CHECK(decision_receipt_id IS NULL OR length(decision_receipt_id)<=128),
- expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR isfinite(expires_at)),
  state text NOT NULL CHECK(state IN ('APPROVED','REJECTED','REVOKED','EXPIRED')),
  approver_session_id text NOT NULL CHECK(approver_session_id IS NULL OR length(approver_session_id)<=128),
  approver_identity_epoch bigint NOT NULL CHECK(approver_identity_epoch>=1),
@@ -324,7 +326,7 @@ CREATE TABLE op_private.op_mutation_receipt (
  idempotency_key_digest text NOT NULL,
  intent_digest text NOT NULL,
  result_ref text NOT NULL CHECK(result_ref IS NULL OR length(result_ref)<=128),
- committed_at timestamptz NOT NULL CHECK(committed_at IS NULL OR length(committed_at)<=40),
+ committed_at timestamptz NOT NULL CHECK(committed_at IS NULL OR isfinite(committed_at)),
  PRIMARY KEY(id)
  );
 ```
@@ -342,7 +344,7 @@ CREATE TABLE op_private.op_audit (
  record_ref text NOT NULL CHECK(record_ref IS NULL OR length(record_ref)<=128),
  receipt_ref text CHECK(receipt_ref IS NULL OR length(receipt_ref)<=128),
  correlation_id text NOT NULL CHECK(correlation_id IS NULL OR length(correlation_id)<=128),
- occurred_at timestamptz NOT NULL CHECK(occurred_at IS NULL OR length(occurred_at)<=40),
+ occurred_at timestamptz NOT NULL CHECK(occurred_at IS NULL OR isfinite(occurred_at)),
  PRIMARY KEY(id)
  );
 ```
@@ -355,8 +357,8 @@ Writer MOD06 migration UOW plus MOD02 proof owner. Source terminal same-PG execu
 CREATE TABLE op_private.op_execution_receipt (
  id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
  version bigint NOT NULL CHECK(version>=1),
- created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
- updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR isfinite(updated_at)),
  case_id text NOT NULL CHECK(case_id IS NULL OR length(case_id)<=128),
  jit_id text NOT NULL CHECK(jit_id IS NULL OR length(jit_id)<=128),
  approval_id text NOT NULL CHECK(approval_id IS NULL OR length(approval_id)<=128),
@@ -383,7 +385,7 @@ Writer OP_ROOT_PROVISIONER external custody installation role, never product Ins
 CREATE TABLE external_op.op_anchor_pin (
  deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
  anchors_sha256 text NOT NULL,
- provisioned_at timestamptz NOT NULL CHECK(provisioned_at IS NULL OR length(provisioned_at)<=40),
+ provisioned_at timestamptz NOT NULL CHECK(provisioned_at IS NULL OR isfinite(provisioned_at)),
  provisioning_evidence_sha256 text NOT NULL,
  PRIMARY KEY(deployment_id)
  );
