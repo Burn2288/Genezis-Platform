@@ -213,15 +213,15 @@
     },
     {
       "path": "docs/d2/v2/CORRECTION_MAP.md",
-      "bytes": 8065,
-      "sha256": "c644c5a38a9181aab0b4bbeb3416c5b5f15ccf7ee0d22fb0e91572ba7d154adb",
-      "git_blob_sha": "3035183cb9099e546ffd3fad4dc739df8058ba5f"
+      "bytes": 8292,
+      "sha256": "62c177311e98b8646e2eb3019465a95075dee224b43b629a6b9a4eea7dfcae8d",
+      "git_blob_sha": "b18032e76e79abfd60e92450a8315707636b52be"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
-      "bytes": 18599,
-      "sha256": "0c96a37f58e8b87b1f0d20491ed15a0a3c3471820a7b6792a725b9f59f9af1cd",
-      "git_blob_sha": "827297079dbeda64d560b83302a2e7ee474c5463"
+      "bytes": 28199,
+      "sha256": "1004fd4280c00ed0878fd606d9b2c8fc4b3a430dfc7af0277c438063cdeb624e",
+      "git_blob_sha": "0fb018430a95374b956f879916f4e52bb4f491f2"
     },
     {
       "path": "docs/d2/v2/CUSTODY_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -273,9 +273,9 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 26509,
-      "sha256": "2e27c5eba2cf35a278a51b8e6bbb00c57a3d7f7dd30dc190365635dd3ab13054",
-      "git_blob_sha": "a6675a48fd3e770546673691347346b0a7e28d70"
+      "bytes": 27586,
+      "sha256": "a77fe0bf710cd3ce17e7477a1ffa5c16bb81f0d31455b811708c1cd9fdb92e01",
+      "git_blob_sha": "a4f435d474ffff3e763554b98d29c9a53c86b5eb"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -291,9 +291,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 59891,
-      "sha256": "79958cd38691e3bc54193d5be3d45aab0fcdc34ea65764eb3ee24d8c597c2950",
-      "git_blob_sha": "b2daf3e58ef8193c24195976fc6be917f28c7691"
+      "bytes": 61222,
+      "sha256": "e2bf469a069afbe6269bb130c98b6e145d56cc1ae6c2130e5e4c68c5c797fdfb",
+      "git_blob_sha": "e4d6288b331f7ba9798c140cfa2662aa49e6bce7"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -1430,6 +1430,96 @@
       "git_blob_sha": "ea66502fd671d123687a144c7fca82059f484d77"
     },
     {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CLEANROOM_PUBLICATION_REVIEW.json",
+      "bytes": 1695,
+      "sha256": "29af95058ebfdf62338c872004fced4464e62f2f8677b34e207f8f73e56d2028",
+      "git_blob_sha": "fcf4d09d351ebddcf0ddd44133e239d0b0c837bd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CLEANROOM_TRACES_4d7cae5.json",
+      "bytes": 217281,
+      "sha256": "313f218604cbaea96fe262a79173051a7604da45c95b32a0e798ac57c1fe2003",
+      "git_blob_sha": "8430f6ec6f38e0d7171d90259095a0764086095c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_GAP_DISPOSITIONS_ba41de7.json",
+      "bytes": 89066,
+      "sha256": "98f37aaa9cfc1b3c58d129fb337c8863ec271a936c924a0545a072ed0a288efd",
+      "git_blob_sha": "b26fdf2ad8addc65ede9e1b05d14a3c255078a7f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_INTERMEDIATE_GAP_PUBLICATION.json",
+      "bytes": 1304,
+      "sha256": "1acb0b3e7466dcd88d275a09f46f21cd47d98afd4f0324083242b1ea507dc067",
+      "git_blob_sha": "ec587c089489c09e4d3d3c808ca7de14806903e7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_LITERAL_RESOURCE_JOINS_4d7cae5.json",
+      "bytes": 6296,
+      "sha256": "49593c9ab9911d256130598eac011eeb321154fa9df94ca1924638f75b6bfdf6",
+      "git_blob_sha": "19fbafacb1c04eb14573c600c0c7312c3fae19f7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_NARRATIVE_ORACLES_ba41de7.json",
+      "bytes": 101025,
+      "sha256": "c04bfb67539471fad1497de836ae1d56654e8a1e03112e35fe55f0f318eff536",
+      "git_blob_sha": "88c1f7a8e52086f2a19ba3363d5b4c96b083b92d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_NARRATIVE_PUBLICATION_REVIEW.json",
+      "bytes": 1729,
+      "sha256": "5aaa3ce7c1a3c11d4d2307040b8bb59bfff4506d82e3ab4d95f0eaef221c11f3",
+      "git_blob_sha": "f30bf9174229c85503b8355c2d28640769a87f6e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_NARRATIVE_SOURCE_QUESTIONS.json",
+      "bytes": 3955,
+      "sha256": "7e836e202dddb5d2ed5c15d8638bf673f8c82e68981f21a2213060852309b515",
+      "git_blob_sha": "5f7890809af905e79dc591fc9745e9cdeb1c38bd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_OP_TENANT_STATUS_READ_4d7cae5.json",
+      "bytes": 4110,
+      "sha256": "e09acc09a657338b9d745af3388560c87e4d5e096b24a50681139cfb3c70ac62",
+      "git_blob_sha": "26d9c0a41133ba9af154900ac9547f482fd6c6bb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_PRODUCT_STORAGE_4d7cae5.csv",
+      "bytes": 356066,
+      "sha256": "44a7f380a738cc413164e4833f9458654e9650e563f01b4da5e81145107fe267",
+      "git_blob_sha": "181866ac3d99b4d9a15795c793d0120e4e79d489"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_PRODUCT_STORAGE_RESULT_4d7cae5.json",
+      "bytes": 4194,
+      "sha256": "ca6a3a193a5ddd0f1fc08b4456bae79f9bc0d8ed6af8297bb8445835de84d0b6",
+      "git_blob_sha": "6a803c5ded102b6a023c96eba1e08dd5419e59d8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_4d7cae5.json",
+      "bytes": 500542,
+      "sha256": "36984dadf0adfbb3a156ed4949d5b2a9ad93c3c15a1c249419528c55142db04d",
+      "git_blob_sha": "0ff56fc9609bcb10db27b2ed918436e1a85c0d1c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_DELTA_4d7cae5.json",
+      "bytes": 9616,
+      "sha256": "dd54d04b963bbf3046e1155cb8ba20eb4ae945ab408e74e595714f251c3c7496",
+      "git_blob_sha": "190d223dc5bc04cc0eb2346c901072618b32e533"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_SOURCE_ba41de7.json",
+      "bytes": 491263,
+      "sha256": "a81c64b9ecd3a35970a41071349a333d5380dd6aac6ebf796b06138c4ae60481",
+      "git_blob_sha": "e728922d8a39c4aaea009fd3dafa2eed8e56cb56"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_STORAGE_PUBLICATION_REVIEW.json",
+      "bytes": 1852,
+      "sha256": "46d6a7419f29b9b37a5d51b4834fbd2343c6dd425b110e4899ddfc2465a0394c",
+      "git_blob_sha": "96834ba791cec48807d74f9db2acf1ea3b42f2a1"
+    },
+    {
       "path": "docs/d2/v2/evidence/stream-5/FINAL_PUBLICATION_MANIFEST.json",
       "bytes": 32714,
       "sha256": "a5d586f4e62ff0c1e9707fcb7cc42bbc9926c24e05f2d38e568b6ef8dc52a71c",
@@ -2294,6 +2384,12 @@
       "git_blob_sha": "c8cf376c13ec6949f027c031a34cdec068ddcec4"
     },
     {
+      "path": "docs/d2/v2/evidence/stream-5/checks/build_finalq_cleanroom_traces.py",
+      "bytes": 48725,
+      "sha256": "70203942abcb5562d7019ac362b2763a88e862d9617c7fab848c2228c1dabe9c",
+      "git_blob_sha": "981f2a2cad883a20da05b732b0db643d5877ef24"
+    },
+    {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_build_document_controls.py",
       "bytes": 5523,
       "sha256": "85f2ac5b9c07bb3398b926ef669d5f33e64e0fa77a337ed5d9e2dd6ee9f9c10d",
@@ -2322,6 +2418,18 @@
       "bytes": 8473,
       "sha256": "cf4aa57ca8ac16b720429ac8fc8e8cd5b15c84c3dc30164347882fc42d6b7079",
       "git_blob_sha": "adc1be45bf2f11273438b753a0a3b6afb105da78"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
+      "bytes": 25515,
+      "sha256": "f4a9c90554ed151a9bed5f813bc0cea5232c1c24afb7d2951dd9d4caf7318295",
+      "git_blob_sha": "0a9d01a61321c5276c2ade00311585cad2d76b91"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_finalq_product_storage.py",
+      "bytes": 5722,
+      "sha256": "16ff3ff16c7e433712c2c1cc0ccd1a441d5ee16ec4a8ea84287185dd90bcd1fe",
+      "git_blob_sha": "5c5b960d1ef3e1443e4f38c495fd97790d205344"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_completeness_guardrails.py",
@@ -2379,9 +2487,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_source_vectors.py",
-      "bytes": 8618,
-      "sha256": "27753db1c5cdc4f9c42c596cf9929709bc6050c94e164a671e61306d45395d4e",
-      "git_blob_sha": "bfe561acf118913f9c32fb2573730c46ec751177"
+      "bytes": 12778,
+      "sha256": "41ab9807d9a868a774d14ed869dffe08c8b37011e7a9a868f43b13532754d3f3",
+      "git_blob_sha": "845349bfd287276aab83663d9d23f1aceddc8fc8"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_stream5_structure.py",
