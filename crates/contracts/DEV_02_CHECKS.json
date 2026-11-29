@@ -1,0 +1,47 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "baseline_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+  "tested_source_sha": "06e019a64593cd6b669d910f4d993fa728b3cc30",
+  "tested_source_tree": "3e33f5541a7436fc840fdf9e71dff9635c59b02b",
+  "inputs_sha256": {
+    "Cargo.toml": "f3b690e4a20a9f6975419fcf4ed504199b513c18fa7278663ffea7ec27b31eab",
+    "Cargo.lock": "dd7610f88eed5ef74dbfb5217f740bf9befc767e96b0ae6ee2e9885533e60a99",
+    "rust-toolchain.toml": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356",
+    "crates/contracts/Cargo.toml": "0438f408212dcfa6c25677bac73d419078d5e5b0125e2045df4bbcc75dd7df4b",
+    "crates/contracts/src/lib.rs": "0bf1babc410d37394689adbfe452e1a25b216ab5cf5d446c2f4189f3aba68219",
+    "crates/contracts/src/positive_integer.rs": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d",
+    "crates/contracts/tests/opaque_id.rs": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044",
+    "crates/contracts/tests/positive_integer.rs": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761",
+    "crates/contracts/tests/positive_integer_minimum.rs": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+  },
+  "seam": "PositiveInteger::is_at_least_u64(&self, minimum:u64) -> bool",
+  "algorithm": "Compare significant length and arbitrary-size exponent against bounded decimal length; inspect <=20 digits with virtual trailing zeros; no expansion, floating point or truncation",
+  "toolchain": "rustc1.85.0 (4d91de4e4 2025-02-17);cargo1.85.0",
+  "commands": [
+    {
+      "command": "cargo fmt -p genezis-contracts -- --check",
+      "exit": 0
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts",
+      "exit": 0,
+      "passed": 17,
+      "failed": 0,
+      "groups": {
+        "opaque_id": 5,
+        "positive_integer": 7,
+        "positive_integer_minimum": 5
+      }
+    },
+    {
+      "command": "cargo build --release --locked -p genezis-contracts",
+      "exit": 0
+    }
+  ],
+  "scope": "Contracts method and tests only; verifier/registry/time/signature/I-O behavior not implemented or claimed",
+  "new_dependencies": [],
+  "blockers": [],
+  "independent_pass": "NOT_ASSIGNED",
+  "overall_ready": "NOT_ASSIGNED",
+  "achieved_level": "NONE"
+}
