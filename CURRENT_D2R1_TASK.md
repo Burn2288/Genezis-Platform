@@ -1,3 +1,7 @@
+# OWNER PAUSE — D2 stopped, no autonomous continuation
+
+Direct owner instruction received through chief: stop current D2 pass. Do not begin further fixes, tests, publishing or sessions until an explicit owner resume command. Current draft is NOT READY. Exact preserved state and outstanding work: docs/d2/v2/evidence/streams/stream-3/OWNER_PAUSE_CHECKPOINT.md and OWNER_PAUSE_FILES.json. Earlier CONTINUE_FROM_BLOCK entries below are historical and overridden by this pause.
+
 # Active personal S3 correction after8b10f93
 Authority owner8f8a08cf593b5a858bf1b907b5c8930bc57c5a71/rootc55cb12. ExactAGENTS/directive imported. NO spawn/resume/delegation/otherAI sessions. Priorfourchildrenhistoricalcomplete.
 One goal finalpublic/internal/data/state/fixture graph plus exact forthcomingS4OPentry. Do not inventOPbootstrap or use tenant/globalowner/install authorityasOP.

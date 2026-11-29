@@ -88,7 +88,7 @@ retention_policy,ENTITY,RetentionPolicy,ACTIVE|RETIRED,ST-179;ST-180,,owning mod
 rule_evaluation,ENTITY,Evaluation,EVALUATING|PLANNED|READY|STOPPED,ST-040;ST-041;ST-042;ST-206,,owning module port; no client authority
 rule_version,ENTITY,RuleVersion,ACTIVE|DISABLED|DRAFT,ST-038;ST-039;ST-115;ST-116;ST-223,,owning module port; no client authority
 sealed_credential,ENTITY,SealedCredential,ACTIVE|EXPIRED|PENDING_VALIDATION|REVOKED|STAGED,ST-236;ST-237;ST-238;ST-239;ST-240;ST-241;ST-242,,owning module port; no client authority
-session,ENTITY,Session,ACTIVE|BOOTSTRAP|REVOKED,ST-007;ST-008;ST-111;ST-183;ST-220;ST-274,,owning module port; no client authority
+session,ENTITY,Session,ACTIVE|BOOTSTRAP|REVOKED,ST-007;ST-008;ST-111;ST-183;ST-220;ST-274;ST-276,,owning module port; no client authority
 step_up_proof,ENTITY,StepUpProof,ACTIVE|BOUND|EXPIRED|REVOKED,ST-028;ST-029;ST-098;ST-119,,owning module port; no client authority
 team_invitation,ENTITY,TeamInvitation,ACCEPTED|EXPIRED|INVITED|REVOKED,ST-194;ST-195;ST-196;ST-197,,owning module port; no client authority
 tenant,ENTITY,Tenant,ACTIVE|STAGED,ST-109;ST-218,,owning module port; no client authority
@@ -285,3 +285,5 @@ RecoveryReadyAck,COLD_OPERATIONAL_RECORD,SEPARATE_OPERATIONAL_REALM,,COLD_RESTOR
 RecoveryBootstrapTrust,COLD_OPERATIONAL_RECORD,SEPARATE_OPERATIONAL_REALM,,COLD_RESTORE_INVENTORY.json#RecoveryBootstrapTrust,Exact operational fields/state/CAS/disposition/ports in referenced inventory; excluded from product dictionary count,Independent current pinned OP/custody authority; no tenant/install inheritance
 session_refresh_use,ENTITY,NO_SEPARATE_MACHINE,,,"Immutable appended private auth/download record; exact typed owner protocol/semantic key, no fake lifecycle","Fixed current owner, never HTTP whole-record replacement"
 export_download_receipt,ENTITY,ExportDownloadReceipt,ISSUED|REDEEMED|EXPIRED|REVOKED,ST-269;ST-270;ST-271;ST-272,,"Fixed current owner, never HTTP whole-record replacement"
+CR-13.export.download.issue.v1,OPERATION,ExportDownloadReceipt,,ST-269,,"Exact current descriptor/source owner, no client authority"
+analytics_projection_head,ENTITY,NO_SEPARATE_MACHINE,,,"Monotonic derived analytics source-version/coverage CAS component, no lifecycle state; exact same-TX input owner source","Fixed current owner, never HTTP whole-record replacement"

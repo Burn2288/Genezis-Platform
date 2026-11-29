@@ -1,0 +1,7 @@
+{
+  "status": "BOUNDED_SECRET_PII_PATTERN_SCAN",
+  "base": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "sources": 7,
+  "hits": [],
+  "limitation": "Pattern review of added lines and untracked text only; no runtime or qualification. No secret values are printed."
+}

@@ -75,6 +75,14 @@ def specialize(record,schema,entity,state):
  if 'state'in props and state!='CURRENT':record['state']=state
  if entity=='resource' and state=='STAGED':record.update(kind='UNVERIFIED_TELEGRAM',provider_chat_id=None,control_evidence_id=None)
  if entity=='resource_control_attempt':record.update(evidence_id='evidence1' if state=='VERIFIED' else None,reason_code='PENDING' if state=='PENDING' else state)
+ if entity=='session':
+  record.update(audience_source_kind='BOT_BINDING',audience_binding_id='binding1',binding_epoch=1,authority_class='PRIVILEGED',inactivity_seconds=900,last_activity_at='2026-11-28T20:00:00Z',hard_expires_at='2026-11-29T04:00:00Z',expires_at='2026-11-28T20:15:00Z',access_token_hash='a'*64,refresh_token_hash='b'*64,credential_hash_key_version=1,refresh_generation=1,identity_epoch=1,privacy_epoch=1)
+  if state=='BOOTSTRAP':record.update(audience_source_kind='INDEPENDENT_BOOTSTRAP',audience_binding_id=None,binding_epoch=None,authority_class='BOOTSTRAP',scope_kind='GLOBAL_OWNER',tenant_id=None,global_owner_id=record['subject_id'],bootstrap_nomination_id='nomination1',purpose='BOOTSTRAP_RESTRICTED')
+ if entity=='session_refresh_use':record.update(generation=1,result_generation=2,token_hash='b'*64,used_at='2026-11-28T20:01:00Z',expires_at='2026-12-06T04:00:00Z')
+ if entity=='export_job':
+  if state=='READY':record.update(artifact_ref='protected-artifact1',artifact_sha256='c'*64,expires_at='2026-11-29T20:00:00Z',failure_code=None)
+  elif state=='FAILED':record.update(artifact_ref=None,artifact_sha256=None,failure_code='BUILD_FAILED')
+ if entity=='export_download_receipt':record.update(redeemed_at='2026-11-28T20:01:00Z' if state=='REDEEMED' else None,expires_at='2026-11-28T20:05:00Z',export_job_version=2,artifact_sha256='c'*64)
  if entity=='mutation_receipt':record['committed_at']='2026-11-28T20:00:00Z'
  if 'scope_kind'in props and 'global_owner_id' in props:record.update(scope_kind='TENANT',tenant_id='t1',global_owner_id=None)
  if entity=='automation_window':record.update(scope_kind='RESOURCE',scope_id='resource1',tenant_id='t1',minute_start='2026-11-28T20:00:00Z')
@@ -158,6 +166,8 @@ for t in transitions:
    try:
     path=schema_root/(entity+'.entity.schema.json');schema,base=get(path.as_uri());schema=copy.deepcopy(schema);schema['$id']=path.as_uri();fixture=value(schema,base)
     fixture=specialize(fixture,schema,entity,target)
+    if entity=='session' and t['transition_id']=='ST-220':fixture.update(audience_source_kind='INDEPENDENT_BOOTSTRAP',audience_binding_id=None,binding_epoch=None,bootstrap_nomination_id='nomination1',purpose='STANDARD',session_epoch=2)
+    if entity=='session' and t['action'] in ['CR-02.session.refresh.v1','internal.session.refresh.reuse.revoke.v1']:fixture.update(refresh_generation=2,access_token_hash='c'*64,refresh_token_hash='d'*64)
     checkpoint_source=None
     if t['transition_id'] in ['ST-249','ST-250']:
      source=copy.deepcopy(fixture);source.update(state='VERIFYING',verification_attestation=None,verified_phase_ref=None,verified_bot_id=None,version=2,updated_at='2026-11-28T20:00:00Z')

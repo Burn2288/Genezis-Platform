@@ -218,6 +218,14 @@
                   "type": "null"
                 }
               ]
+            },
+            "coverage_complete": {
+              "type": "boolean"
+            },
+            "read_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
             }
           },
           "required": [

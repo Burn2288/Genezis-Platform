@@ -484,11 +484,11 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "Identity port issued identity or independently proved allowed existing identity",
-          "constant TELEGRAM for validated adapter",
-          "server selected active BotBinding.provider_bot_id",
-          "cryptographically verified initData.user.id converted losslessly",
-          "server verification completion UTC",
+          "Identity owner atomically resolves actual current tuple(provider,audience,provider_subject). Absent tuple may create only the server-reserved CSPRNG nominee identity authorized by the verified source; existing tuple must match exact current nominee. Existing identity without that tuple requires actual independent identity_link_receipt_id/current proof from Identity owner. No automatic audience/provider/profile-name merge or public chosen owner.",
+          "BOT_INIT_DATA and INDEPENDENT_TELEGRAM_BOOTSTRAP named verified source arms produce constant TELEGRAM only after genuine exact provider verification. Generic issuer subject never coerced into Telegram account.",
+          "BOT_INIT_DATA: actual selected ACTIVE BotBinding.provider_bot_id from verified launch. INDEPENDENT_TELEGRAM_BOOTSTRAP: exact configured independent bootstrap audience in current trusted receipt/nomination/nonce/issuer policy, with operational identity_bot_id; no Tenant BotBinding is assumed or fabricated.",
+          "BOT_INIT_DATA: lossless cryptographically verified initData.user.id. INDEPENDENT_TELEGRAM_BOOTSTRAP: exact positive decimal provider_subject from actual configured independent Telegram Login verifier receipt (signature/current issuer/nonce/identity/audience/expiry checked); never generic issuer identity_id, username, getMe bot ID or caller UID.",
+          "Actual successful provider proof verification DB/server UTC from fixed trusted adapter, checked fresh <=300s on bootstrap import; row remains current only while VERIFIED/current version/identity/issuer revocation allows it.",
           "CSPRNG opaque id allocated once at aggregate creation",
           "1 on create otherwise locked previous version+1 under expected-version CAS",
           "authoritative server UTC creation instant, immutable on update",
@@ -502,35 +502,35 @@
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/identity_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Identity port issued identity or independently proved allowed existing identity"
+          "assignment": "Identity owner atomically resolves actual current tuple(provider,audience,provider_subject). Absent tuple may create only the server-reserved CSPRNG nominee identity authorized by the verified source; existing tuple must match exact current nominee. Existing identity without that tuple requires actual independent identity_link_receipt_id/current proof from Identity owner. No automatic audience/provider/profile-name merge or public chosen owner."
         },
         {
           "field": "provider",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/provider",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "constant TELEGRAM for validated adapter"
+          "assignment": "BOT_INIT_DATA and INDEPENDENT_TELEGRAM_BOOTSTRAP named verified source arms produce constant TELEGRAM only after genuine exact provider verification. Generic issuer subject never coerced into Telegram account."
         },
         {
           "field": "audience",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "server selected active BotBinding.provider_bot_id"
+          "assignment": "BOT_INIT_DATA: actual selected ACTIVE BotBinding.provider_bot_id from verified launch. INDEPENDENT_TELEGRAM_BOOTSTRAP: exact configured independent bootstrap audience in current trusted receipt/nomination/nonce/issuer policy, with operational identity_bot_id; no Tenant BotBinding is assumed or fabricated."
         },
         {
           "field": "provider_subject",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/provider_subject",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "cryptographically verified initData.user.id converted losslessly"
+          "assignment": "BOT_INIT_DATA: lossless cryptographically verified initData.user.id. INDEPENDENT_TELEGRAM_BOOTSTRAP: exact positive decimal provider_subject from actual configured independent Telegram Login verifier receipt (signature/current issuer/nonce/identity/audience/expiry checked); never generic issuer identity_id, username, getMe bot ID or caller UID."
         },
         {
           "field": "verified_at",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/verified_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "server verification completion UTC"
+          "assignment": "Actual successful provider proof verification DB/server UTC from fixed trusted adapter, checked fresh <=300s on bootstrap import; row remains current only while VERIFIED/current version/identity/issuer revocation allows it."
         },
         {
           "field": "id",
@@ -568,7 +568,7 @@
           "assignment": "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Bootstrap branch requires exact closed VerifiedTelegramBootstrapReceipt, current configured issuer/purpose TELEGRAM_BOOTSTRAP_IDENTITY, genuine Telegram proof, same signed nominee/audience/pre-session nonce/trust/version/expiry. Generic provider receipt creates no TELEGRAM binding. Unique(provider,audience,provider_subject), exact no-merge identity rule; identity/provider/session/nomination UOW commits together before first-owner phase.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -596,7 +596,8 @@
       "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
       "owner_module": "MOD-02",
       "callers": [
-        "COORD-provider-binding.v1"
+        "COORD-provider-binding.v1",
+        "COORD-bootstrap.session.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/request",
@@ -609,16 +610,21 @@
         "input_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-02.bootstrap.session.establish.v1",
+          "CR-02.session.establish.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD02.bootstrap.provider_assertion.verify.v1",
+          "MOD03.telegram.init_data.verify.v1"
         ],
         "calls_writer": "IP-provider-binding.write.v1",
         "allowed_actions": [
           "internal.provider.bind.v1",
           "internal.provider.revoke.v1"
         ]
-      }
+      },
+      "bootstrap_source_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
     },
     {
       "protocol_id": "IP-tenant-subject.write.v1",
@@ -2337,11 +2343,13 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [
           "CR-01.resource.register.v1",
-          "CR-01.resource.control.verify.v1"
+          "CR-01.resource.control.verify.v1",
+          "CR-13.export.download.issue.v1"
         ],
         "producer_ports": [
           "MOD-06 verified ingress/application scheduler",
-          "COORD-resource.admission.v1"
+          "COORD-resource.admission.v1",
+          "COORD-export-download-receipt.v1"
         ],
         "calls_writer": "IP-idempotency-record.write.v1",
         "allowed_actions": [
@@ -3260,11 +3268,13 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [
           "CR-01.resource.register.v1",
-          "CR-01.resource.control.verify.v1"
+          "CR-01.resource.control.verify.v1",
+          "CR-13.export.download.issue.v1"
         ],
         "producer_ports": [
           "MOD-06 verified ingress/application scheduler",
-          "COORD-resource.admission.v1"
+          "COORD-resource.admission.v1",
+          "COORD-export-download-receipt.v1"
         ],
         "calls_writer": "IP-audit-event.write.v1",
         "allowed_actions": [
@@ -3760,9 +3770,12 @@
         "input_schema": "schemas/IP-export-job.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-export-job.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-13.export.download.issue.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "COORD-export-download-receipt.v1"
         ],
         "calls_writer": "IP-export-job.write.v1",
         "allowed_actions": [
@@ -6589,10 +6602,13 @@
           "CR-09.rule.rollback.v1",
           "CR-12.owner.transfer.accept.v1",
           "CR-01.resource.register.v1",
-          "CR-01.resource.control.verify.v1"
+          "CR-01.resource.control.verify.v1",
+          "CR-13.export.download.issue.v1",
+          "CR-01.settings.update.v1"
         ],
         "producer_ports": [
-          "COORD-resource.admission.v1"
+          "COORD-resource.admission.v1",
+          "COORD-export-download-receipt.v1"
         ],
         "calls_writer": "IP-mutation-receipt.write.v1",
         "allowed_actions": [
@@ -8907,19 +8923,19 @@
           "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT",
           "BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD",
           "verified persisted bootstrap_nomination.id orNULL",
-          "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata.",
-          "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it.",
+          "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
           "Current server authority class: PRIVILEGED/BOOTSTRAP900 seconds, MEMBER86400; never client clock/profile label.",
           "Current admitted scoped management capabilities and session purpose, server policy only; every request repeats actual authority, stale saved class never widens expiry.",
-          "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft.",
-          "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused.",
-          "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation.",
-          "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation.",
-          "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs.",
-          "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience.",
-          "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke.",
-          "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted.",
-          "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch."
+          "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
+          "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         ]
       },
       "writes": [
@@ -9026,14 +9042,14 @@
           "schema_pointer": "schemas/session.entity.schema.json#/properties/last_activity_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata."
+          "assignment": "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "hard_expires_at",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/hard_expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it."
+          "assignment": "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "inactivity_seconds",
@@ -9054,63 +9070,63 @@
           "schema_pointer": "schemas/session.entity.schema.json#/properties/access_token_hash",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft."
+          "assignment": "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "refresh_token_hash",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/refresh_token_hash",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused."
+          "assignment": "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "credential_hash_key_version",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/credential_hash_key_version",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation."
+          "assignment": "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "refresh_generation",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/refresh_generation",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation."
+          "assignment": "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "identity_epoch",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/identity_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs."
+          "assignment": "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": true,
-          "assignment": "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience."
+          "assignment": "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "privacy_epoch",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke."
+          "assignment": "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "audience_source_kind",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/audience_source_kind",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted."
+          "assignment": "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         },
         {
           "field": "audience_binding_id",
           "schema_pointer": "schemas/session.entity.schema.json#/properties/audience_binding_id",
           "sql_type": "text",
           "nullable": true,
-          "assignment": "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch."
+          "assignment": "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Access and refresh require immutable issued identity/binding/privacy equality, current purpose/authority class and exclusive access/idle/hard deadlines. Session ID is never a bearer credential. Successful transport activity touches only last_activity_at; hard lifetime never renews.",
@@ -9129,7 +9145,8 @@
         "ST-008",
         "ST-111",
         "ST-183",
-        "ST-274"
+        "ST-274",
+        "ST-276"
       ],
       "acceptance_ids": [
         "D2-A03"
@@ -9152,7 +9169,8 @@
           "CR-02.bootstrap.session.establish.v1"
         ],
         "producer_ports": [
-          "MOD02.authenticated.transport.activity.v1"
+          "MOD02.authenticated.transport.activity.v1",
+          "MOD02.session.restore.invalidate.v1"
         ],
         "calls_writer": "IP-session.write.v1",
         "allowed_actions": [
@@ -9160,7 +9178,8 @@
           "CR-02.session.establish.v1",
           "CR-02.session.refresh.v1",
           "CR-02.session.revoke.v1",
-          "internal.session.refresh.reuse.revoke.v1"
+          "internal.session.refresh.reuse.revoke.v1",
+          "internal.session.restore.invalidate.v1"
         ]
       },
       "first_owner_coordinator": {
@@ -9800,10 +9819,13 @@
           "CR-14.assurance.establish.v1",
           "CR-14.assurance.revoke.v1",
           "CR-01.resource.register.v1",
-          "CR-01.resource.control.verify.v1"
+          "CR-01.resource.control.verify.v1",
+          "CR-13.export.download.issue.v1",
+          "CR-01.settings.update.v1"
         ],
         "producer_ports": [
-          "COORD-resource.admission.v1"
+          "COORD-resource.admission.v1",
+          "COORD-export-download-receipt.v1"
         ],
         "calls_writer": "IP-step-up-proof.write.v1",
         "allowed_actions": [
@@ -17553,7 +17575,7 @@
           "MOD03.resource.control.observe.v1",
           "MOD01.resource.control.expire.v1"
         ],
-        "calls_writer": "IP-resource.write.v1",
+        "calls_writer": "IP-resource-control-attempt.write.v1",
         "allowed_actions": [
           "CR-01.resource.control.verify.v1",
           "internal.resource.control.commit.v1",
@@ -17817,7 +17839,7 @@
           "MOD03.resource.control.observe.v1",
           "MOD01.resource.control.expire.v1"
         ],
-        "calls_writer": "IP-resource.write.v1",
+        "calls_writer": "IP-resource-control-evidence.write.v1",
         "allowed_actions": [
           "CR-01.resource.control.verify.v1",
           "internal.resource.control.commit.v1",
@@ -17998,7 +18020,9 @@
         "root_commands": [
           "CR-02.session.refresh.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "MOD02.session.refresh.v1"
+        ],
         "calls_writer": "IP-session-refresh-use.write.v1",
         "allowed_actions": [
           "CR-02.session.refresh.v1"
@@ -18231,6 +18255,150 @@
           "internal.export.download.revoke.v1"
         ]
       }
+    },
+    {
+      "protocol_id": "IP-analytics-projection-head.write.v1",
+      "entity": "analytics_projection_head",
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience and required epochs",
+        "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
+        "source_records": [
+          "CSPRNG server allocation once under immutable semantic unique key",
+          "1 on missing-head create under Community lock; existing previous+1 only with actual source-input change or actual retention-coverage advance, same primary TX as input. Idempotent replay with no source change does not bump.",
+          "DB UTC immutable committed append instant",
+          "DB UTC actual source/coverage commit, not exposed as a small-population activity signal",
+          "Actual input Community.tenant_id from current authorized source mutation or coverage owner, no caller UID/sentinel",
+          "Actual same-tenant Community.id; unique(tenant_id,community_id) under Community lock",
+          "Immutable verified source-capture activation boundary: max(actual Community.created_at, actual APPLIED schema migration.finished_at introducing this capture index). Never guess historical completeness from earliest surviving answer. Initial all105 schema precedes Community creation. Missing proven migration boundary denies complete-history claim; backfill/quarantine explicit.",
+          "Initial capture_start; later monotonic actual committed retention-purge coverage boundary from fixed cleanup owner, never client dates. Individual privacy deletions instead remove authorized records and bump version, do not claim unknown-person count.",
+          "Actual same-UOW redacted source-change/retention audit ID, not an invented EventRecord or public raw answer"
+        ]
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "CSPRNG server allocation once under immutable semantic unique key"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on missing-head create under Community lock; existing previous+1 only with actual source-input change or actual retention-coverage advance, same primary TX as input. Idempotent replay with no source change does not bump."
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC immutable committed append instant"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC actual source/coverage commit, not exposed as a small-population activity signal"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/tenant_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Actual input Community.tenant_id from current authorized source mutation or coverage owner, no caller UID/sentinel"
+        },
+        {
+          "field": "community_id",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/community_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Actual same-tenant Community.id; unique(tenant_id,community_id) under Community lock"
+        },
+        {
+          "field": "capture_start",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/capture_start",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Immutable verified source-capture activation boundary: max(actual Community.created_at, actual APPLIED schema migration.finished_at introducing this capture index). Never guess historical completeness from earliest surviving answer. Initial all105 schema precedes Community creation. Missing proven migration boundary denies complete-history claim; backfill/quarantine explicit."
+        },
+        {
+          "field": "purge_before",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/purge_before",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Initial capture_start; later monotonic actual committed retention-purge coverage boundary from fixed cleanup owner, never client dates. Individual privacy deletions instead remove authorized records and bump version, do not claim unknown-person count."
+        },
+        {
+          "field": "last_source_audit_id",
+          "schema_pointer": "schemas/analytics_projection_head.entity.schema.json#/properties/last_source_audit_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Actual same-UOW redacted source-change/retention audit ID, not an invented EventRecord or public raw answer"
+        }
+      ],
+      "guard": "Only actual named input/retention owner UOW, current scope/current privacy. Head is derived read-index CAS, no business grant or domain event allocation. Version bump atomic with input before ACK, not an asynchronous projection guess. Current source mutation ledger/idempotency determines changed rows; no read/background/refresh bump.",
+      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+      "errors": [
+        "NOT_FOUND for hidden/absent reference",
+        "VERSION_CONFLICT for stale visible target or changed authority",
+        "INVALID_STATE for inactive source",
+        "TEMPORARILY_UNAVAILABLE when authoritative source cannot be verified",
+        "IDEMPOTENCY_CONFLICT for different semantic payload under same key"
+      ],
+      "retry": "Same key and same semantic source snapshot reauthorizes visibility then returns recorded receipt. A changed source version requires fresh intent; no blind overwrite or external resend.",
+      "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
+      "state_transitions": [
+        "N/A_ATOMIC_VALUE_CAS"
+      ],
+      "acceptance_ids": [
+        "A-02",
+        "A-04",
+        "A-22",
+        "A-23",
+        "A-24",
+        "A-25",
+        "A-35",
+        "A-38",
+        "A-49"
+      ],
+      "runtime_status": "NOT_RUN",
+      "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
+      "owner_module": "MOD-04",
+      "callers": [
+        "COORD-analytics-projection-head.v1"
+      ],
+      "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
+      "request_schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/error",
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema.",
+      "coordinator": {
+        "coordinator_id": "COORD-analytics-projection-head.v1",
+        "owner_module": "MOD-04",
+        "input_schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-analytics-projection-head.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-04.onboarding.start.v1",
+          "CR-05.source.submit.v1",
+          "CR-13.submission.correct.v1",
+          "CR-13.submission.delete.v1"
+        ],
+        "producer_ports": [
+          "MOD04.analytics.source.invalidate.v1",
+          "MOD04.analytics.retention.coverage.advance.v1",
+          "MOD04.membership.confirmed-reentry.v1"
+        ],
+        "calls_writer": "IP-analytics-projection-head.write.v1",
+        "allowed_actions": [
+          "internal.analytics.source.invalidate.v1",
+          "internal.analytics.coverage.advance.v1"
+        ]
+      },
+      "no_machine_reason": "Immutable append fact; unique source identity and revision provenance, no mutable lifecycle"
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",
@@ -18355,5 +18523,39 @@
     ],
     "closed_boundary": "No other action/target/challenge/read admitted; current refresh possession identifies actor, not a RoleGrant. Origin/CSRF nonce bound to current session and challenge. Cookie material stripped before DTO/logs. Actual prior active platform FIDO credential is mandatory; no seeded credential or OP/installation fallback.",
     "commit": "Bind proof LOCAL_MUTATION/receipt, rotate generation/hashes+append old hash SessionRefreshUse, last_activity_at now, access<=900s, original hard bound unchanged; changed/revoked source denies before any authority"
+  },
+  "analytics_projection_protocol": {
+    "head": "analytics_projection_head primary PG, exact typed owner schema/key/source-input writers; no lifecycle state",
+    "producer_chain": [
+      "Initial admitted onboarding receipt + touch",
+      "Confirmed reentry new receipt/touch",
+      "Validated source.submit/correction/submission delete visibility",
+      "Actual source retention purge"
+    ],
+    "atomicity": "Input source UOW locks Community/actual membership-submission/touch then Head, bumps once for actual change with actual redacted audit before commit/ACK. Source read never bumps. Privacy immediate hide/consumer barriers remain independently current; no old page after invalidation.",
+    "reader": "Current authorized known local admission cohort, one read-only consistent PG snapshot. TENANT-wide aggregate without resource selector requires actual tenant-wide source.aggregate.read; resource selector resolves exact same Community and permission. No arbitrary first Community or member-wide inference. Count exactly same from/to/asOf population, current authorized corrections/deletions always apply, no reconstructed erased answer history.",
+    "cursor": "First page freezes as_of (input or DB read time) and selected head version vector, authority/privacy snapshot, last key. Next page absent input.as_of inherits cursor value; explicit mismatch/from/to/filter mismatch denies. Recheck current authorization/privacy and same head vector before any count/group/page. Changed source version => VERSION_CONFLICT/new snapshot, never mixed numerator/pages. Opaque random-ID+MAC private transient AnalyticsSnapshotCursor, no publicly exposed data digest; suppressed output has zero groups/no cursor.",
+    "coverage": "coverage_start=max(capture_start,purge_before) for selected coverage, coverage_complete explicitly false if query extends outside proven retained/captured region. Counts then describe known covered population only; unknown_count is unknown source/answer among that population, never a fabricated total for unobserved people. snapshot_watermark is the effective completion cut as_of, not a leaked private activity timestamp.",
+    "privacy": "No individual answer/provider ID, no inferred label merge, whole applicable small-cell/residual suppression before paging, current purge/deletion denies stale cursor. Source/dataset version private in cache, no signal from raw dataset digest in public response."
+  },
+  "session_restore_invalidation": {
+    "id": "MOD02.session.restore.invalidate.v1",
+    "caller": "Fixed trusted cold target adapter, exact current APPLY_CURRENT_BARRIERS step ticket/target/fence/host/profile and isolated slot only; never public Cookie/InstallationIssuer/tenant actor",
+    "schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult",
+    "work": "One bounded target-primary transaction revokes every restored ACTIVE/BOOTSTRAP Session, version/session_epoch+1, invalidates proofs/unsent user work; hashes/generation/hard deadlines are preserved non-authorizing history. Already REVOKED rows no-op. No raw credential key needed from lost primary config.",
+    "marker": "Actual fixed SQL owner verifies remaining ACTIVE/BOOTSTRAP count0 and writes the existing exact RecoveryTargetMarker in the SAME transaction. result_sha256 is canonical SessionRestoreResult of policy SESSION_REVOKE_V1/deployment/target/fence/current auth_generation/remaining_active0, not a client boolean. No success marker on rollback/timeout.",
+    "bound": "Ticket<=60s/current signed profile work limit; no network/file I/O under SQL locks. If work cannot complete within bound, rollback and remain closed; actual load/RTO capacity is future evidence, never promised by a shape check. Lost acknowledgment reads the exact target marker under existing cold protocol, not fresh invalidation or a second generation.",
+    "ready": "Current non-genesis cold barrier evidence/ReadyAck must include this actual target marker/owner result digest alongside existing OP/privacy/consumer/UNKNOWN obligations. Before first NORMAL no active restored user session. After NORMAL legitimate NEW logins allowed; do not rerun blanket invalidation on ordinary restart or genesis fence0. Existing exact RESTORE/sealed consumer ACK quorum is unchanged.",
+    "scope": "Service policy derives each row real TENANT/GLOBAL_OWNER scope and actual subject; no sentinel tenant/system owner or impersonated user authorization. No content/grant issued; ordinary current login is separately required."
+  },
+  "bootstrap_telegram_identity_source": {
+    "id": "MOD02.bootstrap.provider_assertion.verify.v1",
+    "private_verifier": "Configured installed identity issuer/verifier, fixed current bootstrap audience and operational identity_bot_id/credential_ref, independent of any Tenant BYOB BotBinding",
+    "request_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationRequest",
+    "result_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedBootstrapReceipt",
+    "provider_verification": "Selected independent Telegram Login Widget verifier: exact allowed raw fields sorted data_check_string excluding hash, constant-time HMAC-SHA256 check with SHA256 of privately resolved operational identity-bot token; no client token/URL. Exact configured bot identity/audience, auth_date age<=300s/future<=5s, same-origin pre-session secret/nonce/CSRF, verified nominated subject and current provider policy. Raw names/photo URL never fetched/persisted/logged. Generic service signature alone is not Telegram evidence. Actual token/provisioning/genuine provider proof are deployment inputs, NOT_RUN.",
+    "attestation": "Issuer produces purpose BOOTSTRAP_TELEGRAM_IDENTITY_V1 Ed25519 receipt only after real provider verification. Purpose-separated signature codec/current key/policy/trust/nonce/audience/nomination/identity and <=300s expiry verified privately. proof_mac is private keyed MAC of exact provider evidence, no raw data/public guessing digest. Fixed mTLS receipt lookup by opaque ID, no caller URL or result boolean.",
+    "storage": "Protected identity issuer receipt store keyed receipt_id/nonce, validity300s, security replay metadata expiry+7d or required audit/restore horizon; no raw login data/key/token in app DB. App materializes actual Identity/VERIFIED ProviderBinding/nomination/restricted Session and safe audit in one primary UOW. Unique provider tuple and exact no-merge checks serialize races.",
+    "boundary": "If provider cannot genuinely prove TELEGRAM account, refuse TELEGRAM branch/first control instead of inventing a numeric subject. Existing BOT_INIT_DATA path requires its real active BotBinding, never mistaken for this independent issuer branch."
   }
 }

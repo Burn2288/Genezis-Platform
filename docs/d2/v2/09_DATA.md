@@ -174,20 +174,33 @@ CREATE TABLE tenant_subject (
 );
 
 CREATE TABLE session (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- tenant_id varchar(128) CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
- audience text NOT NULL,
- session_epoch bigint NOT NULL,
- expires_at timestamptz NOT NULL,
- state text NOT NULL,
- scope_kind text NOT NULL,
- global_owner_id varchar(128) CHECK(global_owner_id IS NULL OR length(global_owner_id) BETWEEN 1 AND 128),
- purpose text NOT NULL,
- bootstrap_nomination_id varchar(128) CHECK(bootstrap_nomination_id IS NULL OR length(bootstrap_nomination_id) BETWEEN 1 AND 128)
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id varchar(128) CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ subject_id varchar(128) NOT NULL CHECK (subject_id IS NULL OR length(subject_id)<=128),
+ audience text NOT NULL CHECK (audience IS NULL OR length(audience)<=2048),
+ session_epoch bigint NOT NULL CHECK (session_epoch>=1),
+ expires_at timestamptz NOT NULL CHECK (expires_at IS NULL OR isfinite(expires_at)),
+ state text NOT NULL CHECK (state IN ('ACTIVE','BOOTSTRAP','REVOKED')),
+ scope_kind text NOT NULL CHECK (scope_kind IN ('TENANT','GLOBAL_OWNER')),
+ global_owner_id varchar(128) CHECK (global_owner_id IS NULL OR length(global_owner_id)<=128),
+ purpose text NOT NULL CHECK (purpose IS NULL OR length(purpose)<=2048),
+ bootstrap_nomination_id varchar(128) CHECK (bootstrap_nomination_id IS NULL OR length(bootstrap_nomination_id)<=128),
+ last_activity_at timestamptz NOT NULL CHECK (last_activity_at IS NULL OR isfinite(last_activity_at)),
+ hard_expires_at timestamptz NOT NULL CHECK (hard_expires_at IS NULL OR isfinite(hard_expires_at)),
+ inactivity_seconds bigint NOT NULL CHECK (inactivity_seconds IN (900,86400)),
+ authority_class text NOT NULL CHECK (authority_class IN ('PRIVILEGED','MEMBER','BOOTSTRAP')),
+ access_token_hash text NOT NULL,
+ refresh_token_hash text NOT NULL,
+ credential_hash_key_version bigint NOT NULL CHECK (credential_hash_key_version>=1),
+ refresh_generation bigint NOT NULL CHECK (refresh_generation>=1),
+ identity_epoch bigint NOT NULL CHECK (identity_epoch>=1),
+ binding_epoch bigint CHECK (binding_epoch>=1),
+ privacy_epoch bigint NOT NULL CHECK (privacy_epoch>=1),
+ audience_source_kind text NOT NULL CHECK (audience_source_kind IN ('BOT_BINDING','INDEPENDENT_BOOTSTRAP')),
+ audience_binding_id text CHECK (audience_binding_id IS NULL OR length(audience_binding_id)<=128)
 );
 
 CREATE TABLE capability_grant (
@@ -327,35 +340,40 @@ CREATE TABLE form_version (
 );
 
 CREATE TABLE onboarding_submission (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- membership_id varchar(128) NOT NULL CHECK(membership_id IS NULL OR length(membership_id) BETWEEN 1 AND 128),
- form_version_id varchar(128) NOT NULL CHECK(form_version_id IS NULL OR length(form_version_id) BETWEEN 1 AND 128),
- rules_version bigint NOT NULL,
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ membership_id varchar(128) NOT NULL CHECK (membership_id IS NULL OR length(membership_id)<=128),
+ form_version_id varchar(128) NOT NULL CHECK (form_version_id IS NULL OR length(form_version_id)<=128),
+ rules_version bigint NOT NULL CHECK (rules_version>=1),
  answers jsonb,
- submitted_at timestamptz,
- state text NOT NULL,
- initial_space_policy_id varchar(128) NOT NULL CHECK(initial_space_policy_id IS NULL OR length(initial_space_policy_id) BETWEEN 1 AND 128),
- initial_space_policy_revision bigint NOT NULL,
- last_written_at timestamptz NOT NULL,
- draft_expires_at timestamptz NOT NULL
+ submitted_at timestamptz CHECK (submitted_at IS NULL OR isfinite(submitted_at)),
+ state text NOT NULL CHECK (state IN ('DELETED','DELETION_PENDING','EXPIRED','IN_PROGRESS','SUBMITTED')),
+ initial_space_policy_id varchar(128) NOT NULL CHECK (initial_space_policy_id IS NULL OR length(initial_space_policy_id)<=128),
+ initial_space_policy_revision bigint NOT NULL CHECK (initial_space_policy_revision>=0),
+ last_written_at timestamptz NOT NULL CHECK (last_written_at IS NULL OR isfinite(last_written_at)),
+ draft_expires_at timestamptz NOT NULL CHECK (draft_expires_at IS NULL OR isfinite(draft_expires_at)),
+ entry_generation bigint NOT NULL CHECK (entry_generation>=1),
+ reused_from_submission_id text CHECK (reused_from_submission_id IS NULL OR length(reused_from_submission_id)<=128)
 );
 
 CREATE TABLE attribution_touch (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- submission_id varchar(128) NOT NULL CHECK(submission_id IS NULL OR length(submission_id) BETWEEN 1 AND 128),
- observed_invite text,
- campaign_id varchar(128) CHECK(campaign_id IS NULL OR length(campaign_id) BETWEEN 1 AND 128),
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ submission_id varchar(128) NOT NULL CHECK (submission_id IS NULL OR length(submission_id)<=128),
+ observed_invite text CHECK (observed_invite IS NULL OR length(observed_invite)<=2048),
+ campaign_id varchar(128) CHECK (campaign_id IS NULL OR length(campaign_id)<=128),
  self_report jsonb,
- evidence_quality text NOT NULL,
- observed_at timestamptz NOT NULL
+ evidence_quality text NOT NULL CHECK (evidence_quality IS NULL OR length(evidence_quality)<=2048),
+ observed_at timestamptz NOT NULL CHECK (observed_at IS NULL OR isfinite(observed_at)),
+ membership_id text NOT NULL CHECK (membership_id IS NULL OR length(membership_id)<=128),
+ entry_generation bigint NOT NULL CHECK (entry_generation>=1),
+ campaign_revision bigint CHECK (campaign_revision>=1)
 );
 
 CREATE TABLE access_request (
@@ -451,15 +469,15 @@ CREATE TABLE ticket (
 );
 
 CREATE TABLE ticket_message (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- ticket_id varchar(128) NOT NULL CHECK(ticket_id IS NULL OR length(ticket_id) BETWEEN 1 AND 128),
- author_id varchar(128) NOT NULL CHECK(author_id IS NULL OR length(author_id) BETWEEN 1 AND 128),
- body text,
- visibility text NOT NULL
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ ticket_id varchar(128) NOT NULL CHECK (ticket_id IS NULL OR length(ticket_id)<=128),
+ author_id varchar(128) NOT NULL CHECK (author_id IS NULL OR length(author_id)<=128),
+ body text CHECK (body IS NULL OR length(body)<=2048),
+ visibility text NOT NULL CHECK (visibility IN ('PUBLIC','STAFF_ONLY'))
 );
 
 CREATE TABLE profile (
@@ -479,18 +497,20 @@ CREATE TABLE profile (
 );
 
 CREATE TABLE handle_reservation (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- normalized_handle text NOT NULL,
- namespace_version bigint NOT NULL,
- owner_identity_id varchar(128) CHECK(owner_identity_id IS NULL OR length(owner_identity_id) BETWEEN 1 AND 128),
- profile_id varchar(128) CHECK(profile_id IS NULL OR length(profile_id) BETWEEN 1 AND 128),
- generation bigint NOT NULL,
- cooldown_until timestamptz,
- review_state text NOT NULL,
- state text NOT NULL
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ normalized_handle text NOT NULL CHECK (normalized_handle IS NULL OR length(normalized_handle)<=2048),
+ namespace_version bigint NOT NULL CHECK (namespace_version>=0),
+ owner_identity_id varchar(128) CHECK (owner_identity_id IS NULL OR length(owner_identity_id)<=128),
+ profile_id varchar(128) CHECK (profile_id IS NULL OR length(profile_id)<=128),
+ generation bigint NOT NULL CHECK (generation>=1),
+ cooldown_until timestamptz CHECK (cooldown_until IS NULL OR isfinite(cooldown_until)),
+ review_state text NOT NULL CHECK (review_state IS NULL OR length(review_state)<=2048),
+ state text NOT NULL CHECK (state IN ('AVAILABLE','COOLDOWN','REISSUE_ELIGIBLE','RESERVED')),
+ reviewed_by_identity_id text CHECK (reviewed_by_identity_id IS NULL OR length(reviewed_by_identity_id)<=128),
+ reviewed_at timestamptz CHECK (reviewed_at IS NULL OR isfinite(reviewed_at))
 );
 
 CREATE TABLE inbox (
@@ -662,16 +682,18 @@ CREATE TABLE retention_policy (
 );
 
 CREATE TABLE export_job (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ subject_id varchar(128) NOT NULL CHECK (subject_id IS NULL OR length(subject_id)<=128),
  requested_scope jsonb NOT NULL,
- artifact_ref text,
- expires_at timestamptz,
- state text NOT NULL
+ artifact_ref text CHECK (artifact_ref IS NULL OR length(artifact_ref)<=2048),
+ expires_at timestamptz CHECK (expires_at IS NULL OR isfinite(expires_at)),
+ state text NOT NULL CHECK (state IN ('EXPIRED','QUEUED','READY','FAILED')),
+ artifact_sha256 text,
+ failure_code text CHECK (failure_code IN ('BUILD_FAILED','EXPORT_TOO_LARGE','SOURCE_UNAVAILABLE'))
 );
 
 CREATE TABLE plan (
@@ -1087,19 +1109,19 @@ CREATE TABLE initial_space_item (
 );
 
 CREATE TABLE admission_space_grant (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
- created_at timestamptz NOT NULL,
- updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- submission_id varchar(128) NOT NULL CHECK(submission_id IS NULL OR length(submission_id) BETWEEN 1 AND 128),
- policy_id varchar(128) NOT NULL CHECK(policy_id IS NULL OR length(policy_id) BETWEEN 1 AND 128),
- policy_revision bigint NOT NULL,
- resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
- access_grant_id varchar(128) CHECK(access_grant_id IS NULL OR length(access_grant_id) BETWEEN 1 AND 128),
- state text NOT NULL,
- outcome_code text NOT NULL,
- denial_reason text
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id varchar(128) NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ submission_id varchar(128) NOT NULL CHECK (submission_id IS NULL OR length(submission_id)<=128),
+ policy_id varchar(128) NOT NULL CHECK (policy_id IS NULL OR length(policy_id)<=128),
+ policy_revision bigint NOT NULL CHECK (policy_revision>=1),
+ resource_id varchar(128) NOT NULL CHECK (resource_id IS NULL OR length(resource_id)<=128),
+ access_grant_id varchar(128) CHECK (access_grant_id IS NULL OR length(access_grant_id)<=128),
+ state text NOT NULL CHECK (state IN ('RECORDED')),
+ outcome_code text NOT NULL CHECK (outcome_code IN ('GRANTED','DENIED')),
+ denial_reason text CHECK (denial_reason IN ('RESOURCE_REMOVED','INELIGIBLE','UNSUPPORTED_ROUTE'))
 );
 
 CREATE TABLE migration_plan (
@@ -2313,3 +2335,68 @@ CREATE UNIQUE INDEX community_preferences_own_once ON community_preferences(tena
 ```
 
 NO_MATCH/STOPPED EvaluationCommit.completed_event_id is an explicitly named LOCAL_AUDIT_COMPLETION alias to the exact local AuditEvent.id, equal audit_event_id; no EventRecord/outbox/event-budget allocation. MATCH uses actual budgeted domain event. Interests absent virtual1 saves stored2 under exact owner lock, preserving current wire min2. See ALL105_SOURCE_RECONCILIATION.md for current guards and finite document witnesses.
+
+
+```sql
+CREATE TABLE session_refresh_use (
+ id text NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ session_id text NOT NULL CHECK (session_id IS NULL OR length(session_id)<=128),
+ scope_kind text NOT NULL CHECK (scope_kind IN ('TENANT','GLOBAL_OWNER')),
+ tenant_id text CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ global_owner_id text CHECK (global_owner_id IS NULL OR length(global_owner_id)<=128),
+ generation bigint NOT NULL CHECK (generation>=1),
+ token_hash text NOT NULL,
+ hash_key_version bigint NOT NULL CHECK (hash_key_version>=1),
+ request_key_digest text NOT NULL,
+ request_payload_digest text NOT NULL,
+ result_generation bigint NOT NULL CHECK (result_generation>=1),
+ used_at timestamptz NOT NULL CHECK (used_at IS NULL OR isfinite(used_at)),
+ expires_at timestamptz NOT NULL CHECK (expires_at IS NULL OR isfinite(expires_at))
+);
+```
+
+
+```sql
+CREATE TABLE export_download_receipt (
+ id text NOT NULL PRIMARY KEY CHECK (id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL CHECK (created_at IS NULL OR isfinite(created_at)),
+ updated_at timestamptz NOT NULL CHECK (updated_at IS NULL OR isfinite(updated_at)),
+ tenant_id text NOT NULL CHECK (tenant_id IS NULL OR length(tenant_id)<=128),
+ subject_id text NOT NULL CHECK (subject_id IS NULL OR length(subject_id)<=128),
+ session_id text NOT NULL CHECK (session_id IS NULL OR length(session_id)<=128),
+ session_epoch bigint NOT NULL CHECK (session_epoch>=1),
+ identity_epoch bigint NOT NULL CHECK (identity_epoch>=1),
+ privacy_epoch bigint NOT NULL CHECK (privacy_epoch>=1),
+ export_job_id text NOT NULL CHECK (export_job_id IS NULL OR length(export_job_id)<=128),
+ export_job_version bigint NOT NULL CHECK (export_job_version>=1),
+ artifact_sha256 text NOT NULL,
+ expires_at timestamptz NOT NULL CHECK (expires_at IS NULL OR isfinite(expires_at)),
+ state text NOT NULL CHECK (state IN ('ISSUED','REDEEMED','EXPIRED','REVOKED')),
+ redeemed_at timestamptz CHECK (redeemed_at IS NULL OR isfinite(redeemed_at))
+);
+```
+
+
+## Current all105 exact source keys and private data
+
+ALL105_SOURCE_RECONCILIATION.md and exact owner protocols define the new source/transform/read/phase guards. Current product counts derive bytes; operational source inputs remain SOURCE_INPUT_INVENTORY/STORAGE, OP/COLD realms separate. No SQL executed. Closed nested JSONB is validated by named owner schema, not arbitrary client replacement. Auth hashes and session-refresh ledger are SECURITY_PRIVATE and excluded from exports/logs/public read DTOs. Receipt consumption never proves delivered export bytes.
+
+```sql
+CREATE UNIQUE INDEX session_refresh_generation_once ON session_refresh_use(session_id,generation);
+CREATE UNIQUE INDEX session_refresh_hash_once ON session_refresh_use(hash_key_version,token_hash);
+ALTER TABLE session_refresh_use ADD FOREIGN KEY(session_id) REFERENCES session(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE session_refresh_use ADD CONSTRAINT refresh_use_scope_xor CHECK ((scope_kind='TENANT' AND tenant_id IS NOT NULL AND global_owner_id IS NULL) OR (scope_kind='GLOBAL_OWNER' AND tenant_id IS NULL AND global_owner_id IS NOT NULL));
+CREATE UNIQUE INDEX admission_episode_once ON onboarding_submission(membership_id,entry_generation);
+CREATE UNIQUE INDEX attribution_episode_once ON attribution_touch(membership_id,entry_generation);
+ALTER TABLE onboarding_submission ADD FOREIGN KEY(reused_from_submission_id) REFERENCES onboarding_submission(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE attribution_touch ADD FOREIGN KEY(membership_id) REFERENCES community_membership(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE export_download_receipt ADD FOREIGN KEY(export_job_id) REFERENCES export_job(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE export_download_receipt ADD FOREIGN KEY(session_id) REFERENCES session(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE export_download_receipt ADD CONSTRAINT download_redeemed_time CHECK ((state='REDEEMED' AND redeemed_at IS NOT NULL) OR (state<>'REDEEMED' AND redeemed_at IS NULL));
+```
+
+Same-tenant/subject/Community/episode, current target owner, exact immutable predecessor and current privacy/fence predicates additionally checked by named owner in same transaction; FK alone does not authorize cross-owner action. Existing source rows require explicit verified backfill/quarantine before any future migration; no guessed epoch, ancestry, active owner or grant is seeded. Session authentication uses actual private source/epochs and credential generation; initial bootstrap authority remains separate300s despite8h bounded restricted authentication. Reentry is LEFT->PENDING and receipt completion, never inferred external membership or automatic grant.

@@ -1,9 +1,9 @@
 {
-  "checked_at_utc": "2026-11-29T09:06:56.175137Z",
+  "checked_at_utc": "2026-11-29T10:04:08.956069Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",
-  "transition_count": 265,
+  "transition_count": 274,
   "alias_count": 1,
   "aliases": [
     {
@@ -656,12 +656,25 @@
         "subject_id": "x",
         "audience": "x",
         "session_epoch": 1,
-        "expires_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
         "state": "ACTIVE",
         "scope_kind": "TENANT",
         "global_owner_id": null,
         "purpose": "x",
-        "bootstrap_nomination_id": null
+        "bootstrap_nomination_id": null,
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "PRIVILEGED",
+        "access_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "refresh_token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 1,
+        "identity_epoch": 1,
+        "binding_epoch": 1,
+        "privacy_epoch": 1,
+        "audience_source_kind": "BOT_BINDING",
+        "audience_binding_id": "binding1"
       },
       "errors": [],
       "guard_review": "verified audience and fresh assertion",
@@ -784,12 +797,25 @@
         "subject_id": "x",
         "audience": "x",
         "session_epoch": 1,
-        "expires_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
         "state": "REVOKED",
         "scope_kind": "TENANT",
         "global_owner_id": null,
         "purpose": "x",
-        "bootstrap_nomination_id": null
+        "bootstrap_nomination_id": null,
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "PRIVILEGED",
+        "access_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "refresh_token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 1,
+        "identity_epoch": 1,
+        "binding_epoch": 1,
+        "privacy_epoch": 1,
+        "audience_source_kind": "BOT_BINDING",
+        "audience_binding_id": "binding1"
       },
       "errors": [],
       "guard_review": "expiry/revoke/epoch mismatch",
@@ -914,7 +940,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "local subject; current policy",
@@ -1049,7 +1077,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "choices valid in pinned version",
@@ -1179,7 +1209,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "deadline passed or incompatible policy",
@@ -1244,7 +1276,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "own record or scoped processor; policy allows correction",
@@ -1372,7 +1406,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "authorized deletion",
@@ -1497,7 +1533,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "primary/cache/jobs purged; restore ledger durable",
@@ -3939,7 +3977,9 @@
         "generation": 1,
         "cooldown_until": null,
         "review_state": "x",
-        "state": "RESERVED"
+        "state": "RESERVED",
+        "reviewed_by_identity_id": null,
+        "reviewed_at": null
       },
       "errors": [],
       "guard_review": "normalized key unique in primary; current owner; cooldown/review passed",
@@ -4060,7 +4100,9 @@
         "generation": 1,
         "cooldown_until": null,
         "review_state": "x",
-        "state": "COOLDOWN"
+        "state": "COOLDOWN",
+        "reviewed_by_identity_id": null,
+        "reviewed_at": null
       },
       "errors": [],
       "guard_review": "authenticated owner or linked profile delete",
@@ -4182,7 +4224,9 @@
         "generation": 1,
         "cooldown_until": null,
         "review_state": "x",
-        "state": "REISSUE_ELIGIBLE"
+        "state": "REISSUE_ELIGIBLE",
+        "reviewed_by_identity_id": null,
+        "reviewed_at": null
       },
       "errors": [],
       "guard_review": "cooldown elapsed AND impersonation review approved",
@@ -9723,7 +9767,9 @@
         "generation": 1,
         "cooldown_until": null,
         "review_state": "x",
-        "state": "COOLDOWN"
+        "state": "COOLDOWN",
+        "reviewed_by_identity_id": null,
+        "reviewed_at": null
       },
       "errors": [],
       "guard_review": "independent security reviewer; scoped capability/strong assurance; no owner self review",
@@ -10702,9 +10748,11 @@
           "from": "2026-11-28T20:00:00Z",
           "to": "2026-11-28T20:00:00Z"
         },
-        "artifact_ref": null,
-        "expires_at": null,
-        "state": "READY"
+        "artifact_ref": "protected-artifact1",
+        "expires_at": "2026-11-29T20:00:00Z",
+        "state": "READY",
+        "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "failure_code": null
       },
       "errors": [],
       "guard_review": "fresh export capability; scoped rows; privacy ledger available",
@@ -10766,7 +10814,9 @@
         },
         "artifact_ref": null,
         "expires_at": null,
-        "state": "EXPIRED"
+        "state": "EXPIRED",
+        "artifact_sha256": null,
+        "failure_code": null
       },
       "errors": [],
       "guard_review": "deadline/deletion/revoke invalidates artifact",
@@ -11964,12 +12014,25 @@
         "subject_id": "x",
         "audience": "x",
         "session_epoch": 1,
-        "expires_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
         "state": "ACTIVE",
         "scope_kind": "TENANT",
         "global_owner_id": null,
         "purpose": "x",
-        "bootstrap_nomination_id": null
+        "bootstrap_nomination_id": null,
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "PRIVILEGED",
+        "access_token_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "refresh_token_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 2,
+        "identity_epoch": 1,
+        "binding_epoch": 1,
+        "privacy_epoch": 1,
+        "audience_source_kind": "BOT_BINDING",
+        "audience_binding_id": "binding1"
       },
       "errors": [],
       "guard_review": "refresh valid unused; session epochs current",
@@ -12891,7 +12954,9 @@
         },
         "artifact_ref": null,
         "expires_at": null,
-        "state": "QUEUED"
+        "state": "QUEUED",
+        "artifact_sha256": null,
+        "failure_code": null
       },
       "errors": [],
       "guard_review": "export-specific capability; allowed scope",
@@ -14074,7 +14139,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": [],
       "guard_review": "current owner/scoped subject; expected version; no implicit grants",
@@ -18352,12 +18419,25 @@
         "subject_id": "x",
         "audience": "x",
         "session_epoch": 1,
-        "expires_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
         "state": "BOOTSTRAP",
         "scope_kind": "TENANT",
         "global_owner_id": null,
-        "purpose": "x",
-        "bootstrap_nomination_id": null
+        "purpose": "BOOTSTRAP_RESTRICTED",
+        "bootstrap_nomination_id": "nomination1",
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "BOOTSTRAP",
+        "access_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "refresh_token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 1,
+        "identity_epoch": 1,
+        "binding_epoch": null,
+        "privacy_epoch": 1,
+        "audience_source_kind": "INDEPENDENT_BOOTSTRAP",
+        "audience_binding_id": null
       },
       "errors": [],
       "guard_review": "verified provider subject plus valid deployment nomination; bootstrap audience only; no active bot prerequisite",
@@ -21402,13 +21482,26 @@
         "tenant_id": "t1",
         "subject_id": "x",
         "audience": "x",
-        "session_epoch": 1,
-        "expires_at": "2026-11-28T20:00:00Z",
+        "session_epoch": 2,
+        "expires_at": "2026-11-28T20:15:00Z",
         "state": "ACTIVE",
         "scope_kind": "TENANT",
         "global_owner_id": null,
-        "purpose": "x",
-        "bootstrap_nomination_id": null
+        "purpose": "STANDARD",
+        "bootstrap_nomination_id": "nomination1",
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "PRIVILEGED",
+        "access_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "refresh_token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 1,
+        "identity_epoch": 1,
+        "binding_epoch": null,
+        "privacy_epoch": 1,
+        "audience_source_kind": "INDEPENDENT_BOOTSTRAP",
+        "audience_binding_id": null
       },
       "errors": [],
       "guard_review": "intent FIRST_OWNER only; exact nomination/control review/permit/verified firstenrollment; fresh LocalMutation proof and independentapproval; current restricted session; no ordinary tenantcapability assumed",
@@ -25928,6 +26021,584 @@
       }
     },
     {
+      "transition_id": "ST-267",
+      "entity": "onboarding_submission",
+      "target_state": "SUBMITTED",
+      "status": "PASS",
+      "schema": "schemas/onboarding_submission.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "membership_id": "x",
+        "form_version_id": "x",
+        "rules_version": 1,
+        "answers": {
+          "source": {
+            "choice_id": "x"
+          },
+          "rules_accepted": true
+        },
+        "submitted_at": null,
+        "state": "SUBMITTED",
+        "initial_space_policy_id": "x",
+        "initial_space_policy_revision": 1,
+        "last_written_at": "2026-11-28T20:00:00Z",
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
+      },
+      "errors": [],
+      "guard_review": "Current verified confirmed reentry episode; IF_RULES_CHANGED and exact unchanged form/rules; previous same-owner/Community SUBMITTED source with current privacy/consent; no duplicate episode receipt; no new form answer invented",
+      "atomic_review": "New distinct SUBMITTED admission v1/frozen entry_generation/reuse ancestry + new touch + normal pending request candidate/audit/event/idempotency same TX; no automatic main membership or grants. Initial-space reducer runs only after separately current authorized main admission, preserving sanctions/revocations.",
+      "event_schema": "EVENT_CATALOG.json OnboardingReentryReused.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "OnboardingReentryReused.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "SUBMITTED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.onboarding.reentry.reuse.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-268",
+      "entity": "detector_policy",
+      "target_state": "ACTIVE",
+      "status": "PASS",
+      "schema": "schemas/detector_policy.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "window_ms": 10000,
+        "threshold": 5,
+        "clock": "OBSERVED_RECEIVE_TIME",
+        "max_items": 128,
+        "active_key_limit": 10000,
+        "notice_type": "FLOOD",
+        "exceptions": [],
+        "limits_version": 2,
+        "state": "ACTIVE"
+      },
+      "errors": [],
+      "guard_review": "Registered settings.update DETECTOR_EXCEPTIONS root; current settings.configure AND rule.publish plus fresh exact proof/approval; same ACTIVE Resource/DetectorPolicy expected_version, typed exception selectors",
+      "atomic_review": "DetectorPolicy.exceptions/version+1 + LOCAL_MUTATION proof/receipt + redacted event/audit/idempotency in same owner PG TX; pending old-policy effect rechecks/fences, possible prior effectUNKNOWN",
+      "event_schema": "EVENT_CATALOG.json DetectorExceptionsConfigured.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "DetectorExceptionsConfigured.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ACTIVE",
+            "state": "ACTIVE",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.detector_policy.exceptions.configure.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-269",
+      "entity": "export_download_receipt",
+      "target_state": "ISSUED",
+      "status": "BLOCKED",
+      "schema": "schemas/export_download_receipt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "export_job_id": "x",
+        "export_job_version": 2,
+        "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "ISSUED",
+        "redeemed_at": null
+      },
+      "errors": [],
+      "guard_review": "Current own export/session/scope/identity/privacy, exact current job version/artifact digest/deadline; only fixed issue/redeem/denial owner. No receipt ID alone or raw path authority.",
+      "atomic_review": "Guarded receipt state/version and actual local receipt/audit/idempotency atomic before any file/network stream. ISSUED binding immutable; REDEEMED means admission consumed, not byte delivery. No SQL lock spans I/O.",
+      "event_schema": "EVENT_CATALOG.json ExportDownloadReceiptIssued.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ExportDownloadReceiptIssued.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "ISSUED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "operation_id": "CR-13.export.download.issue.v1",
+        "request_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "BLOCKED",
+          "reason": "no exact public fixture"
+        },
+        "result": {
+          "status": "BLOCKED",
+          "reason": "no exact public fixture"
+        },
+        "error": {
+          "status": "BLOCKED",
+          "reason": "no exact public fixture"
+        }
+      },
+      "result_state_mapping": "IDENTITY"
+    },
+    {
+      "transition_id": "ST-270",
+      "entity": "export_download_receipt",
+      "target_state": "REDEEMED",
+      "status": "PASS",
+      "schema": "schemas/export_download_receipt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "export_job_id": "x",
+        "export_job_version": 2,
+        "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "REDEEMED",
+        "redeemed_at": "2026-11-28T20:01:00Z"
+      },
+      "errors": [],
+      "guard_review": "Current own export/session/scope/identity/privacy, exact current job version/artifact digest/deadline; only fixed issue/redeem/denial owner. No receipt ID alone or raw path authority.",
+      "atomic_review": "Guarded receipt state/version and actual local receipt/audit/idempotency atomic before any file/network stream. ISSUED binding immutable; REDEEMED means admission consumed, not byte delivery. No SQL lock spans I/O.",
+      "event_schema": "EVENT_CATALOG.json ExportDownloadReceiptRedeemed.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ExportDownloadReceiptRedeemed.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ISSUED",
+            "state": "REDEEMED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.export.download.consume.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-271",
+      "entity": "export_download_receipt",
+      "target_state": "EXPIRED",
+      "status": "PASS",
+      "schema": "schemas/export_download_receipt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "export_job_id": "x",
+        "export_job_version": 2,
+        "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "EXPIRED",
+        "redeemed_at": null
+      },
+      "errors": [],
+      "guard_review": "Current own export/session/scope/identity/privacy, exact current job version/artifact digest/deadline; only fixed issue/redeem/denial owner. No receipt ID alone or raw path authority.",
+      "atomic_review": "Guarded receipt state/version and actual local receipt/audit/idempotency atomic before any file/network stream. ISSUED binding immutable; REDEEMED means admission consumed, not byte delivery. No SQL lock spans I/O.",
+      "event_schema": "EVENT_CATALOG.json ExportDownloadReceiptExpired.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ExportDownloadReceiptExpired.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ISSUED",
+            "state": "EXPIRED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.export.download.expire.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-272",
+      "entity": "export_download_receipt",
+      "target_state": "REVOKED",
+      "status": "PASS",
+      "schema": "schemas/export_download_receipt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "export_job_id": "x",
+        "export_job_version": 2,
+        "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "REVOKED",
+        "redeemed_at": null
+      },
+      "errors": [],
+      "guard_review": "Current own export/session/scope/identity/privacy, exact current job version/artifact digest/deadline; only fixed issue/redeem/denial owner. No receipt ID alone or raw path authority.",
+      "atomic_review": "Guarded receipt state/version and actual local receipt/audit/idempotency atomic before any file/network stream. ISSUED binding immutable; REDEEMED means admission consumed, not byte delivery. No SQL lock spans I/O.",
+      "event_schema": "EVENT_CATALOG.json ExportDownloadReceiptRevoked.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ExportDownloadReceiptRevoked.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ISSUED",
+            "state": "REVOKED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.export.download.revoke.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-273",
+      "entity": "export_job",
+      "target_state": "FAILED",
+      "status": "PASS",
+      "schema": "schemas/export_job.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "requested_scope": {
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "from": "2026-11-28T20:00:00Z",
+          "to": "2026-11-28T20:00:00Z"
+        },
+        "artifact_ref": null,
+        "expires_at": null,
+        "state": "FAILED",
+        "artifact_sha256": null,
+        "failure_code": "BUILD_FAILED"
+      },
+      "errors": [],
+      "guard_review": "Fixed export worker actual build failure/unavailable source/oversize after current job/epoch checks, no raw error",
+      "atomic_review": "ExportJob FAILED/version+1/failure_code + safe audit/status; no artifact or download receipt",
+      "event_schema": "EVENT_CATALOG.json ExportJobFailed.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ExportJobFailed.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "QUEUED",
+            "state": "FAILED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.export.fail.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-274",
+      "entity": "session",
+      "target_state": "REVOKED",
+      "status": "PASS",
+      "schema": "schemas/session.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "t1",
+        "subject_id": "x",
+        "audience": "x",
+        "session_epoch": 1,
+        "expires_at": "2026-11-28T20:15:00Z",
+        "state": "REVOKED",
+        "scope_kind": "TENANT",
+        "global_owner_id": null,
+        "purpose": "x",
+        "bootstrap_nomination_id": null,
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "PRIVILEGED",
+        "access_token_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "refresh_token_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 2,
+        "identity_epoch": 1,
+        "binding_epoch": 1,
+        "privacy_epoch": 1,
+        "audience_source_kind": "BOT_BINDING",
+        "audience_binding_id": "binding1"
+      },
+      "errors": [],
+      "guard_review": "Actual private refresh token HMAC matches previously consumed SessionRefreshUse under current trusted key/epoch; different semantic key/payload; no guessed session ID can revoke",
+      "atomic_review": "Session REVOKED/session_epoch+1/version+1, both credentials invalidated, descendant proof/unsent work fence, safe event/audit/idempotency denial; possible prior effect remainsUNKNOWN",
+      "event_schema": "EVENT_CATALOG.json SessionRefreshReuseDetected.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "SessionRefreshReuseDetected.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ACTIVE",
+            "state": "REVOKED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.session.refresh.reuse.revoke.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-275",
+      "entity": "community_membership",
+      "target_state": "PENDING",
+      "status": "PASS",
+      "schema": "schemas/community_membership.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "subject_id": "x",
+        "entry_generation": 1,
+        "state": "PENDING"
+      },
+      "errors": [],
+      "guard_review": "Prior authoritative external ABSENT/LEFT plus fresh verified current PRESENT query, current actor/subject/Community/binding/privacy/observation fences; local LEFT only, not REVOKED; no ambiguous episode or App-open inference",
+      "atomic_review": "CommunityMembership.version+1/entry_generation+1/PENDING + distinct new admission/touch/current frozen policy/audit/idempotency. No local ACTIVE/member grant or sanction removal from provider observation alone.",
+      "event_schema": "EVENT_CATALOG.json MembershipReentryAdmitted.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "MembershipReentryAdmitted.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "LEFT",
+            "state": "PENDING",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.membership.reentry.begin.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
       "transition_id": "ST-029",
       "entity": "step_up_proof",
       "target_state": "REVOKED",
@@ -27097,7 +27768,7 @@
         "policy_revision": 1,
         "resource_id": "x",
         "access_grant_id": "grant1",
-        "state": "x",
+        "state": "RECORDED",
         "outcome_code": "GRANTED",
         "denial_reason": null
       },
@@ -27133,7 +27804,10 @@
         "campaign_id": null,
         "self_report": null,
         "evidence_quality": "x",
-        "observed_at": "2026-11-28T20:00:00Z"
+        "observed_at": "2026-11-28T20:00:00Z",
+        "membership_id": "x",
+        "entry_generation": 1,
+        "campaign_revision": null
       },
       "errors": []
     },
@@ -27773,6 +28447,29 @@
       "errors": []
     },
     {
+      "entity": "export_download_receipt",
+      "status": "PASS",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "export_job_id": "x",
+        "export_job_version": 2,
+        "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "expires_at": "2026-11-28T20:05:00Z",
+        "state": "ISSUED",
+        "redeemed_at": null
+      },
+      "errors": []
+    },
+    {
       "entity": "export_job",
       "status": "PASS",
       "fixture": {
@@ -27792,7 +28489,9 @@
         },
         "artifact_ref": null,
         "expires_at": null,
-        "state": "EXPIRED"
+        "state": "EXPIRED",
+        "artifact_sha256": null,
+        "failure_code": null
       },
       "errors": []
     },
@@ -27911,7 +28610,9 @@
         "generation": 1,
         "cooldown_until": null,
         "review_state": "x",
-        "state": "AVAILABLE"
+        "state": "AVAILABLE",
+        "reviewed_by_identity_id": null,
+        "reviewed_at": null
       },
       "errors": []
     },
@@ -28235,7 +28936,8 @@
         "kind": "x",
         "notification_eligible": false,
         "episode_id": null,
-        "causal_root_id": "x"
+        "causal_root_id": "x",
+        "telegram_is_bot": null
       },
       "errors": []
     },
@@ -28404,7 +29106,9 @@
         "initial_space_policy_id": "x",
         "initial_space_policy_revision": 1,
         "last_written_at": "2026-11-28T20:00:00Z",
-        "draft_expires_at": "2026-11-28T20:00:00Z"
+        "draft_expires_at": "2026-11-28T20:00:00Z",
+        "entry_generation": 1,
+        "reused_from_submission_id": null
       },
       "errors": []
     },
@@ -29054,12 +29758,48 @@
         "subject_id": "x",
         "audience": "x",
         "session_epoch": 1,
-        "expires_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:15:00Z",
         "state": "ACTIVE",
         "scope_kind": "TENANT",
         "global_owner_id": null,
         "purpose": "x",
-        "bootstrap_nomination_id": null
+        "bootstrap_nomination_id": null,
+        "last_activity_at": "2026-11-28T20:00:00Z",
+        "hard_expires_at": "2026-11-29T04:00:00Z",
+        "inactivity_seconds": 900,
+        "authority_class": "PRIVILEGED",
+        "access_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "refresh_token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "credential_hash_key_version": 1,
+        "refresh_generation": 1,
+        "identity_epoch": 1,
+        "binding_epoch": 1,
+        "privacy_epoch": 1,
+        "audience_source_kind": "BOT_BINDING",
+        "audience_binding_id": "binding1"
+      },
+      "errors": []
+    },
+    {
+      "entity": "session_refresh_use",
+      "status": "PASS",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "session_id": "x",
+        "scope_kind": "TENANT",
+        "tenant_id": "t1",
+        "global_owner_id": null,
+        "generation": 1,
+        "token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "hash_key_version": 1,
+        "request_key_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "request_payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result_generation": 2,
+        "used_at": "2026-11-28T20:01:00Z",
+        "expires_at": "2026-12-06T04:00:00Z"
       },
       "errors": []
     },
@@ -29215,7 +29955,7 @@
         "ticket_id": "x",
         "author_id": "x",
         "body": null,
-        "visibility": "x"
+        "visibility": "PUBLIC"
       },
       "errors": []
     },
@@ -29636,6 +30376,16 @@
       "rejected": true
     },
     {
+      "entity": "export_download_receipt",
+      "case": "closed full record rejects undeclared field",
+      "rejected": true
+    },
+    {
+      "entity": "export_download_receipt",
+      "case": "full record rejects impossible UTC date",
+      "rejected": true
+    },
+    {
       "entity": "export_job",
       "case": "closed full record rejects undeclared field",
       "rejected": true
@@ -30212,6 +30962,16 @@
     },
     {
       "entity": "session",
+      "case": "full record rejects impossible UTC date",
+      "rejected": true
+    },
+    {
+      "entity": "session_refresh_use",
+      "case": "closed full record rejects undeclared field",
+      "rejected": true
+    },
+    {
+      "entity": "session_refresh_use",
       "case": "full record rejects impossible UTC date",
       "rejected": true
     },
@@ -30456,10 +31216,10 @@
     }
   ],
   "summary": {
-    "transition_PASS": 286,
+    "transition_PASS": 294,
     "transition_FAIL": 0,
-    "transition_BLOCKED": 0,
-    "entity_PASS": 99,
+    "transition_BLOCKED": 1,
+    "entity_PASS": 101,
     "entity_FAIL": 0,
     "entity_BLOCKED": 0
   }

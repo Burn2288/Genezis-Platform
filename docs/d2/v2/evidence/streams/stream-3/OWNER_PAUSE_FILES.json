@@ -1,0 +1,180 @@
+{
+  "status": "OWNER_PAUSED_D2_NOT_READY",
+  "last_published_S3": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "unpublished_checked_metadata_checkpoints": [
+    "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+    "593fc6adaa9581222a973f7e76024677a6a9715c",
+    "72ec7965956ac482e6b8ce332289bfa52e6435de"
+  ],
+  "dirty_files_before_pause_save": [
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/09_DATA.md",
+      "bytes": 198830,
+      "sha256": "2f9c92e9273d5b5eb2ceed148fc29ea478d0fb42c39d788890a02f6c4233b584"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "bytes": 49252,
+      "sha256": "984f0456661bf6e38c438d8986327f9721c103f3fcee95f06b19363b5cb781f4"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "bytes": 1041942,
+      "sha256": "5436bd1c6a5bc8bb370106c5b2ff2513c9f282ce7eafac74e8a3f63ef2f53f02"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "bytes": 429834,
+      "sha256": "24f4fbe8a8740b81d90ccb7bd383787fa49fab6737ed1942f4af34cc140cbac5"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "bytes": 1438624,
+      "sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 1010266,
+      "sha256": "8c2c558a6614f6b879b9d46662ce89045b2731daa834909e97d0dcbf61860161"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "bytes": 70051,
+      "sha256": "9339b909236840ead15d3cf4bb27ea5ec906f872e17f18d01d49fdf5fe4c0eba"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "bytes": 18433,
+      "sha256": "8de974cf5fe0bb5151368c3d3e3b1b7632e895ccca982dcec031ae405b2c982e"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "bytes": 239710,
+      "sha256": "a631a1aa370a924d75749f56ffee0dfa1282c6720be747d167c4fb25b1e9586b"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "bytes": 56201,
+      "sha256": "148e06466c5ad28c4aea5eeca7d773d006811d643f88354d2d66be37aba8c503"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+      "bytes": 1052748,
+      "sha256": "8bfb1b3a36510ffc81b913aedb59e65438a856670770099ea97aa4d78b4f0d8b"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_full_state_records.py",
+      "bytes": 35895,
+      "sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+      "bytes": 6664,
+      "sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
+      "bytes": 22086,
+      "sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
+      "bytes": 7821,
+      "sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "bytes": 9908,
+      "sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "bytes": 37703,
+      "sha256": "28eed69c939ef93e05d3a3b799617effe6168e628d28e0afcf8fe93986d504e2"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "bytes": 67469,
+      "sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8"
+    },
+    {
+      "status_before_pause_commit": " M",
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "bytes": 29911,
+      "sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10"
+    },
+    {
+      "status_before_pause_commit": "??",
+      "path": "docs/d2/v2/schemas/IP-analytics-projection-head.write.v1.schema.json",
+      "bytes": 35907,
+      "sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f"
+    },
+    {
+      "status_before_pause_commit": "??",
+      "path": "docs/d2/v2/schemas/analytics-cursor.schema.json",
+      "bytes": 4048,
+      "sha256": "63f853d3790e964d0d2a659d17e01dcc7fab88002e5e444b83a8ff35fdf4e99a"
+    },
+    {
+      "status_before_pause_commit": "??",
+      "path": "docs/d2/v2/schemas/analytics_projection_head.entity.schema.json",
+      "bytes": 1251,
+      "sha256": "c2b12982c8acb88134604e9d20a705fe20efe84f96b0e4952d25d08661914550"
+    },
+    {
+      "status_before_pause_commit": "??",
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "bytes": 12616,
+      "sha256": "a7e3a63b2567f2a75a3be726db733cf539c772e0485ddbc490ff8f49c3508c19"
+    },
+    {
+      "status_before_pause_commit": "??",
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "bytes": 952,
+      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046"
+    }
+  ],
+  "changed_text_pattern_hits": [],
+  "changed_JSON_parse_errors": [],
+  "draft_counts": {
+    "public_operations": 144,
+    "product_fields": 1397,
+    "product_entities": 102,
+    "schema_files": 364,
+    "transition_rows": 276,
+    "canonical_events": 280
+  },
+  "last_full_state_check_not_current_after_later_edits": {
+    "transition_PASS": 294,
+    "transition_FAIL": 0,
+    "transition_BLOCKED": 1,
+    "entity_PASS": 101,
+    "entity_FAIL": 0,
+    "entity_BLOCKED": 0
+  },
+  "validation_boundary": "Latest drafts were not fully regenerated or regressed. Existing reports/manifests are source-pinned/stale where noted. No current whole-graph PASS/READY. Pause scan is bounded text patterns/JSON syntax only.",
+  "publication": "Owner authorized emergency WIP publication to existing docs/d2-r1-stream-3 only; commit/tree and actual push outcome are recorded in the stop report. NOT READY / PAUSED_NOT_VALIDATED.",
+  "local_archive": "/tmp/s3-paused-20261129",
+  "other_AI_sessions_started_or_resumed": 0,
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto_verification": "NOT_RUN"
+}

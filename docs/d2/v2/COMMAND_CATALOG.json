@@ -1709,7 +1709,7 @@
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
       "source_correction": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance.",
-      "all105_source_semantics": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance. Fresh Home.rules resolves current same-Community PUBLISHED FormVersion body/locale under public rules visibility, before onboarding.start with no submission_id. No current publication => rulesNULL and START unavailable, no fabricated revision/body. Top rules_version matches selected publication. Current personal projection remains session scoped; no grant inferred from reading public rules.",
+      "all105_source_semantics": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance. Fresh Home.rules resolves current same-Community PUBLISHED FormVersion body/locale under public rules visibility, before onboarding.start with no submission_id. No current publication => rulesNULL and START unavailable, no fabricated revision/body. Top rules_version matches selected publication. Current personal projection remains session scoped; no grant inferred from reading public rules. No current publication is a CLOSED publication_state UNCONFIGURED branch with rules_versionNULL/rulesNULL and no START; it retains actual own grant/onboarding/observation snapshots, never revokes existing rights or invents rules revision1. Existing published result keeps nonnull rules_version; old generic null without explicit branch remains invalid.",
       "session_activity_class": "BUSINESS"
     },
     {
@@ -1841,7 +1841,7 @@
       "owner": "MOD-04",
       "capability": "onboarding.self",
       "assurance": "SESSION",
-      "allowed_state": "CURRENT",
+      "allowed_state": "Initial own admission or current same episode; explicit REUSED_FORM submitted receipt only from actual confirmed reentry/policy/source ancestry, never a generic no-current-submission condition",
       "request_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-04.onboarding.start.v1.schema.json#/$defs/error",
@@ -2312,7 +2312,7 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions.",
+      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions. Exact S2 candidate codec STANDARD->canonical KNOWN, UNKNOWN/OTHER unchanged; no raw alias accepted. Candidate UI both locales nonempty choice labels1..100 and2..12 entries are supported stricter editor subset of wire Unicode2048/API50. Normalize NFC/ASCII-edge trim, reject forbidden controls/markup, preserve full stored maps on reopen; legacy scalar ru remains valid with explicitly marked en fallback. Published choice meaning always resolves frozen form/version, no inferred cross-version merge by equal text/ID alone.",
       "session_activity_class": "BUSINESS"
     },
     {
@@ -2694,7 +2694,7 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Population=known local admission episodes (membership_id,entry_generation), initial authenticated attempt or later confirmed reentry whose FIRST admission receipt.created_at is in [from,to). Require from<to<=as_of; absent as_of freezes DB UTC read time, snapshot_watermark<=as_of. eligible_count=count cohort; answered_count=count SAME cohort with authorized SUBMITTED receipt.submitted_at<=as_of, including explicit policy reuse; unknown_count disjoint unavailable evidence category, never submissions from before cohort window. Suppression protects whole population/residuals; suppressed cells return zero placeholders. Late correction/deletion invalidates projection before read. A starts before window/submits inside and B starts inside/unfinished => completion0/1, not1/1. Optional new output metadata mandatory fresh; old receipts historical. Fresh source_groups are versioned frozen form/choice/campaign-revision aggregates of the same cohort/asOf. No individual answer/provider subject or inferred cross-version label merge; missing route/answer is explicit unknown. Stable immutable choice IDs/order and frozen labels define the version crosswalk, different IDs never silently coalesce by equal text. Whole small-cell/residual suppression policy applies before page/count; suppressed cells/whole projection zero placeholders. MAC cursor binds actor/scope/from/to/asOf/snapshot watermark/last key/expiry15min, max100 groups per page; expired/stale privacy watermark requires a fresh snapshot, not a mixed numerator.",
+      "all105_source_semantics": "Population=known local admission episodes (membership_id,entry_generation), initial authenticated attempt or later confirmed reentry whose FIRST admission receipt.created_at is in [from,to). Require from<to<=as_of; absent as_of freezes DB UTC read time, snapshot_watermark<=as_of. eligible_count=count cohort; answered_count=count SAME cohort with authorized SUBMITTED receipt.submitted_at<=as_of, including explicit policy reuse; unknown_count disjoint unavailable evidence category, never submissions from before cohort window. Suppression protects whole population/residuals; suppressed cells return zero placeholders. Late correction/deletion invalidates projection before read. A starts before window/submits inside and B starts inside/unfinished => completion0/1, not1/1. Optional new output metadata mandatory fresh; old receipts historical. Fresh source_groups are versioned frozen form/choice/campaign-revision aggregates of the same cohort/asOf. No individual answer/provider subject or inferred cross-version label merge; missing route/answer is explicit unknown. Stable immutable choice IDs/order and frozen labels define the version crosswalk, different IDs never silently coalesce by equal text. Whole small-cell/residual suppression policy applies before page/count; suppressed cells/whole projection zero placeholders. MAC cursor binds actor/scope/from/to/asOf/snapshot watermark/last key/expiry15min, max100 groups per page; expired/stale privacy watermark requires a fresh snapshot, not a mixed numerator. Actual analytics_projection_head is the authoritative same-TX source revision/coverage index. Cursor is private transient opaque ID+MAC; current head/authority/privacy changes deny next page. No fake timestamp-as-version or public small-population dataset digest. as_of is completion cutoff; current privacy/corrected authorized revisions still apply, no erased historic reconstruction. coverage_complete/read_at make known covered-only boundaries explicit.",
       "session_activity_class": "BUSINESS"
     },
     {
@@ -9469,7 +9469,13 @@
         "version_field": "version",
         "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
         "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
-        "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN.",
+        "all105_target_branch": {
+          "intent": "DETECTOR_EXCEPTIONS",
+          "target": "DetectorPolicy",
+          "result_pointer": "/result/version",
+          "rule": "locked expected_version+1; no Tenant/Community implicit increment"
+        }
       },
       "scope_policy": {
         "allowed_kinds": [
@@ -9480,7 +9486,10 @@
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
       "all105_source_semantics": "DETECTOR_EXCEPTIONS is protected current settings.configure AND rule.publish scoped preflight, fresh exact proof/approval; expected_version selects ACTIVE DetectorPolicy.version, exact resource match. MOD01 typed handler -> MOD05 COORD-settings.detector.v1 -> IP-detector-policy.write.v1 in same PG UOW; policyCAS+1/event/audit/LOCAL_MUTATION receipt/idempotency. Fixed >5/10s clock/ceilings unchanged. No arbitrary numeric threshold/window override. Old pending facts keep provenance but dispatch rechecks current exception/policy version; definitely unsent cancels on mismatch, possible prior send remains UNKNOWN.",
-      "session_activity_class": "BUSINESS"
+      "session_activity_class": "BUSINESS",
+      "branch_contracts": {
+        "DETECTOR_EXCEPTIONS": "settings.configure+rule.publish, fresh proof/approval, target ACTIVE DetectorPolicy expected_version/version+1, not Tenant/Community version; fixed defaults unchanged."
+      }
     },
     {
       "id": "CR-02.preferences.read.v1",
@@ -9946,7 +9955,7 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions.",
+      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions. Exact S2 candidate codec STANDARD->canonical KNOWN, UNKNOWN/OTHER unchanged; no raw alias accepted. Candidate UI both locales nonempty choice labels1..100 and2..12 entries are supported stricter editor subset of wire Unicode2048/API50. Normalize NFC/ASCII-edge trim, reject forbidden controls/markup, preserve full stored maps on reopen; legacy scalar ru remains valid with explicitly marked en fallback. Published choice meaning always resolves frozen form/version, no inferred cross-version merge by equal text/ID alone.",
       "session_activity_class": "BUSINESS"
     },
     {
@@ -10063,7 +10072,7 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules.",
+      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules. Owner editor preview additionally returns full stored rules_i18n/label_i18n maps so edit/reopen cannot discard unselected translations. Member form.read receives selected strings/fallback only.",
       "session_activity_class": "BUSINESS"
     },
     {
@@ -15175,7 +15184,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "session_activity_class": "BUSINESS"
+      "session_activity_class": "BUSINESS",
+      "all105_source_semantics": "Actual private provider_assertion_receipt_id is resolved from fixed configured identity issuer, same pre-session cookie/nonce/origin+CSRF/current signed nomination/audience. Genuine closed INDEPENDENT_TELEGRAM_BOOTSTRAP receipt -> Identity owner + COORD-provider-binding.v1 -> IP-provider-binding.write.v1 VERIFIED tuple/current identity, and restricted Session/nomination/audit/receipt in same primary UOW. No active Tenant BotBinding/resource required. GENERIC_VERIFIED_IDENTITY can authenticate only its restricted subject, emits telegram_identity_verified=false and creates no invented Telegram binding/control. First-resource control remains denied until actual existing verified Telegram source completes; ordinary active-BYOB initData arm remains separate. No new public route, automatic identity merge, role/grant or token-as-ownership proof."
     },
     {
       "id": "CR-14.bootstrap.admit.v1",
@@ -17429,7 +17439,7 @@
       "owner": "MOD-04",
       "capability": "data.export",
       "assurance": "SESSION",
-      "allowed_state": "CURRENT",
+      "allowed_state": "Own ExportJob READY/unexpired/current policy; same current Session and privacy, no arbitrary artifact path",
       "request_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",

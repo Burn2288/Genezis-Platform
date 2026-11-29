@@ -913,6 +913,9 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/278/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/279/schema/properties/payload"
         }
       ]
     }
