@@ -1,5 +1,5 @@
 {
-  "base": "cd4096ba08bf4c8bb325a7682feb438eb55160f8",
+  "base": "b32429d07bd99ed9bd5a1184bd885f2258651f5c",
   "source_sha": "8b10f93e7a70821935ba14e14ba66d98f5b1431d",
   "self_excluded": true,
   "scope": "Exact bytes of owned documentation; cold source S1a02373d; S3 resource source readback pending; runtime/crypto/SQL NOT_RUN",
@@ -46,13 +46,13 @@
     },
     {
       "path": "COLD_RESTORE.md",
-      "bytes": 28879,
-      "sha256": "0fbed5bb8c9e09b03cdbb2317ebbb141eaf51221ce7275e954bc6048bee8f762"
+      "bytes": 30405,
+      "sha256": "a917f8a06a0f109ee758775610ac950b4bebc9f11fd9302e281c117cab14edbc"
     },
     {
       "path": "COLD_RESTORE_INVENTORY.json",
-      "bytes": 97518,
-      "sha256": "63d443335195201e83a24032a7b3f72ea14baf8a073289c76e68742507902527"
+      "bytes": 126851,
+      "sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647"
     },
     {
       "path": "COLD_RESTORE_PORTS.json",
@@ -91,8 +91,8 @@
     },
     {
       "path": "OP_S3_DELTA.md",
-      "bytes": 11341,
-      "sha256": "de8e420a3967df6fd67569f6c6d2139346e6081d4ddf284aa8ef55386c239f27"
+      "bytes": 12243,
+      "sha256": "f56b4c6fb10ac8d7f311fc359722471973f303d8c0a3d7abb199246463f1839f"
     },
     {
       "path": "OP_SECURITY.md",
@@ -131,18 +131,18 @@
     },
     {
       "path": "evidence/stream-4/COLD_PUBLICATION_REVIEW.json",
-      "bytes": 720,
-      "sha256": "107e6e031c759fd27edf02fbea97326df1ff7205448c3cf036fc2aafcc3a6822"
+      "bytes": 719,
+      "sha256": "b1245f01b5d5ff5fef8f2ee74d7eb3a861043ad3b44f1edbb89ed9cc6eef7b4f"
     },
     {
       "path": "evidence/stream-4/COLD_RESTORE_CHECK.json",
-      "bytes": 566,
-      "sha256": "ffb7374be3d5f56aaf686881638618a5283484e057f625a71f8b8abd467f6a5c"
+      "bytes": 634,
+      "sha256": "effe771154cf9b5af5ba126a1c4e5945c742d0d5e554136be6f36b099d506352"
     },
     {
       "path": "evidence/stream-4/COLD_RESTORE_VECTORS.json",
-      "bytes": 495218,
-      "sha256": "064d795a8f929af84ea883d18c0a5a76c882d091a5c1bc48edcb291c4850dc0c"
+      "bytes": 495603,
+      "sha256": "a0c96b2daf212d573512962f9115dcd5c51d16b27865df1a3868bcdb032b02af"
     },
     {
       "path": "evidence/stream-4/CONTINUATION_SECURITY_REVIEW.md",
@@ -241,8 +241,8 @@
     },
     {
       "path": "evidence/stream-4/checks/check_cold_restore.py",
-      "bytes": 6187,
-      "sha256": "d26c8facb859fe9dcf794c4e01c70bfb1bd8d6a9d47b62f590871872fece6146"
+      "bytes": 6985,
+      "sha256": "895d819d46157aba496aaabb5ed2c96f645496e765254bb97c0ff12ef306f075"
     },
     {
       "path": "evidence/stream-4/checks/check_op_boundary.py",
@@ -323,8 +323,8 @@
     },
     {
       "path": "CURRENT_D2R1_RECOVERY_TASK.md",
-      "bytes": 2898,
-      "sha256": "348d88c81eb1a94c8e34c9b03d64448293e59174e1e230ac79f4ec0a70c498f4"
+      "bytes": 3961,
+      "sha256": "58aa01392f96ccf36e5ef8599ed6f1e46ebcb49ee679f62d5e4474a54ce85350"
     },
     {
       "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",

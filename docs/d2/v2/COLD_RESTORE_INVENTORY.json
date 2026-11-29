@@ -3135,5 +3135,935 @@
     "RecoveryStep(case_id,fence,sequence,attempt)",
     "RecoveryReceipt(case_id,command_id,idempotency_sha256)",
     "RecoveryControl(deployment_id)"
+  ],
+  "transient_codecs": [
+    {
+      "record": "RecoveryTarget",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryTarget",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "fixed trusted owner projection/verification under COLD_RESTORE.md",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "backup_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "backup_manifest_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "backup_ciphertext_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "backup_consistency_cut_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "backup_schema_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "backup_config_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "release_tree",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "release_manifest_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "release_authorization_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "target_schema_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "config_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "config_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "profile_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "target_slot_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "permission_profile_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "ColdBinding",
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdBinding",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "fixed trusted owner projection/verification under COLD_RESTORE.md",
+      "fields": [
+        {
+          "name": "purpose",
+          "schema": {
+            "enum": [
+              "CASE_OPEN",
+              "LEASE_APPROVE",
+              "READ",
+              "REVOKE"
+            ]
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "target",
+          "schema": {
+            "$ref": "#/$defs/RecoveryTarget"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "case_version",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "control_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "next_fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "requested_seconds",
+          "schema": {
+            "const": 900
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "ColdProviderRequest",
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdProviderRequest",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "trusted recovery broker, exact body persisted inside RecoveryChallenge",
+      "fields": [
+        {
+          "name": "protocol_id",
+          "schema": {
+            "const": "COLD_REQUEST_V1"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "request_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "nonce",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "expected_subject",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "audience",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "client_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "rp_policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "op_head_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "binding",
+          "schema": {
+            "$ref": "#/$defs/ColdBinding"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "binding_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "ColdProviderAssertion",
+      "schema": "schemas/cold-restore.schema.json#/$defs/ColdProviderAssertion",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "fixed provider FIDO2 verifier/signing adapter",
+      "fields": [
+        {
+          "name": "protocol_id",
+          "schema": {
+            "const": "COLD_ASSERTION_V1"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "nonce",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "issuer_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "subject",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "fingerprint",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "credential_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "method",
+          "schema": {
+            "const": "FIDO2"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "uv",
+          "schema": {
+            "const": true
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "audience",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "rp_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "fido_policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "binding_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "op_head_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "auth_time",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "RecoveryStepTicket",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryStepTicket",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "trusted custodian step admission signer",
+      "fields": [
+        {
+          "name": "protocol_id",
+          "schema": {
+            "const": "COLD_STEP_V1"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "step",
+          "schema": {
+            "$ref": "#/$defs/RecoveryStep"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "target",
+          "schema": {
+            "$ref": "#/$defs/RecoveryTarget"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "RecoveryProofHandle",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryProofHandle",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "trusted proof coordinator, secret emitted private FD once",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "const": 1
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "proof_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "proof_secret",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "RecoveryInitHandle",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryInitHandle",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "trusted challenge coordinator, secret emitted private FD once",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "const": 1
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "init_secret",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "RecoveryChunkIndexEntry",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryChunkIndexEntry",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "fixed trusted owner projection/verification under COLD_RESTORE.md",
+      "fields": [
+        {
+          "name": "sequence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "offset_bytes",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "length_bytes",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 67108864
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "ciphertext_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "RecoveryChunkIndex",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryChunkIndex",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "trusted backup index verifier",
+      "fields": [
+        {
+          "name": "items",
+          "schema": {
+            "$ref": "#/$defs/RecoveryChunkIndexEntry"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    },
+    {
+      "record": "Signature",
+      "schema": "schemas/cold-restore.schema.json#/$defs/Signature",
+      "persistence": "TRANSIENT_OR_EMBEDDED_ONLY_NOT_A_SEPARATE_TABLE",
+      "writer": "fixed trusted owner projection/verification under COLD_RESTORE.md",
+      "fields": [
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "key_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "algorithm",
+          "schema": {
+            "const": "Ed25519"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "source": "named trusted producer; reject client claims as authority"
+        }
+      ],
+      "state_disposition": "NA_CODEC_NOT_AUTHORITY_LIFECYCLE",
+      "retention": "no raw provider assertion/handle secret persistence; exact signed request embedded in challenge, digest/verified tuple only elsewhere"
+    }
   ]
 }
