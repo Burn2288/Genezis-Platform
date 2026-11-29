@@ -3730,5 +3730,986 @@
     }
   ],
   "cold_recovery_inventory": "COLD_RESTORE_INVENTORY.json",
-  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md"
+  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md",
+  "bootstrap_namespace": {
+    "name": "PRESESSION_TELEGRAM_IDENTITY_NOT_OP",
+    "schema": "schemas/bootstrap-telegram-identity-source.schema.json",
+    "records": [
+      {
+        "record": "BootstrapTelegramContext",
+        "table": "identity_private.bootstrap_telegram_context",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
+        "key": "id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "owning service CSPRNG once, immutable; receipt record ID equals its signed service-generated receipt_id"
+          },
+          {
+            "field": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "1 on create; otherwise exact locked previous+1 owner CAS"
+          },
+          {
+            "field": "created_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "DB UTC initial create commit, immutable"
+          },
+          {
+            "field": "updated_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual DB UTC owner mutation commit, never read time"
+          },
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "state",
+            "schema": {
+              "enum": [
+                "ISSUED",
+                "VERIFIED",
+                "BOUND",
+                "CONSUMED",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            },
+            "assignment": "exact fixed owning port transition from locked source state, never caller enum"
+          },
+          {
+            "field": "bootstrap_audience",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "client_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "identity_bot_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "policy_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "policy_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "trust_registry_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "verified immutable issuer registry revision; current scopes/revocations remain authoritative"
+          },
+          {
+            "field": "nonce_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 exact CSPRNG256 server nonce, actual signed provider nonce must match"
+          },
+          {
+            "field": "initiator_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "domain BOOT_INIT_V1 HMAC of CSPRNG context cookie, raw cookie never stored"
+          },
+          {
+            "field": "csrf_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "domain BOOT_CSRF_V1 HMAC of server CSRF token"
+          },
+          {
+            "field": "mac_key_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual private policy MAC key version"
+          },
+          {
+            "field": "expires_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "min applicable context300s/provider JWT exp/policy/key/nomination/reviewer deadlines; never replay time"
+          },
+          {
+            "field": "admission_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual BootstrapTelegramAdmission.id created once by atomic verifier result"
+          },
+          {
+            "field": "candidate_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "final_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "consume_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual same-UOW CR-02.bootstrap.session.establish product MutationReceipt ID; preserve after consume"
+          },
+          {
+            "field": "auth_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "independently current normal external head/control generation, frozen and rechecked before consume"
+          }
+        ],
+        "lifecycle": "ISSUED>VERIFIED>BOUND>CONSUMED or EXPIRED/REVOKED; admission begins VERIFIED",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapTelegramAdmission",
+        "table": "identity_private.bootstrap_telegram_admission",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramAdmission",
+        "key": "id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "owning service CSPRNG once, immutable; receipt record ID equals its signed service-generated receipt_id"
+          },
+          {
+            "field": "version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "1 on create; otherwise exact locked previous+1 owner CAS"
+          },
+          {
+            "field": "created_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "DB UTC initial create commit, immutable"
+          },
+          {
+            "field": "updated_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual DB UTC owner mutation commit, never read time"
+          },
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "state",
+            "schema": {
+              "enum": [
+                "VERIFIED",
+                "BOUND",
+                "CONSUMED",
+                "EXPIRED",
+                "REVOKED"
+              ]
+            },
+            "assignment": "exact fixed owning port transition from locked source state, never caller enum"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "identity_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "reserved CSPRNG new tuple identity or actual current exact VERIFIED ProviderBinding.identity_id"
+          },
+          {
+            "field": "identity_admission",
+            "schema": {
+              "enum": [
+                "CREATE_RESERVED",
+                "EXISTING_EXACT_BINDING"
+              ]
+            },
+            "assignment": "actual locked CREATE_RESERVED or EXISTING_EXACT_BINDING verifier branch; no merge/link mode"
+          },
+          {
+            "field": "identity_link_receipt_id",
+            "schema": {
+              "type": "null"
+            },
+            "assignment": "NULL, unsupported explicit-link branch never emitted"
+          },
+          {
+            "field": "identity_epoch",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "new reserved identity1 or actual current existing identity epoch, frozen and rechecked"
+          },
+          {
+            "field": "existing_provider_binding_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "loaded current exact provider tuple ID/version only for EXISTING_EXACT_BINDING, else NULL"
+          },
+          {
+            "field": "existing_provider_binding_version",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "loaded current exact provider tuple ID/version only for EXISTING_EXACT_BINDING, else NULL"
+          },
+          {
+            "field": "provider",
+            "schema": {
+              "const": "TELEGRAM"
+            },
+            "assignment": "TELEGRAM constant only after actual provider verification"
+          },
+          {
+            "field": "provider_subject",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "lossless decimal of actual verified signed Telegram profile.id, never OIDC sub/client UID"
+          },
+          {
+            "field": "oidc_subject_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "private SHA256 of verified OIDC sub for provenance; not provider_subject or identity ID"
+          },
+          {
+            "field": "audience",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "client_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "nonce_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 exact CSPRNG256 server nonce, actual signed provider nonce must match"
+          },
+          {
+            "field": "assertion_mac",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "BOOT_ASSERT_V1 HMAC of actual verified raw JWT; raw JWT never persists"
+          },
+          {
+            "field": "mac_key_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual private policy MAC key version"
+          },
+          {
+            "field": "jwks_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "actual selected provider JWKS/key verification result; current key still required, no caller key"
+          },
+          {
+            "field": "policy_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "policy_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "trust_registry_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "verified immutable issuer registry revision; current scopes/revocations remain authoritative"
+          },
+          {
+            "field": "provider_issued_at",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual verified JWT iat/exp and actual signature verification UTC respectively"
+          },
+          {
+            "field": "verified_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual verified JWT iat/exp and actual signature verification UTC respectively"
+          },
+          {
+            "field": "expires_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "min applicable context300s/provider JWT exp/policy/key/nomination/reviewer deadlines; never replay time"
+          },
+          {
+            "field": "nomination_digest",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "NULL before bind; exact verified signed nomination canonical digest/service-generated addressed project after bind"
+          },
+          {
+            "field": "prospective_project_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "NULL before bind; exact verified signed nomination canonical digest/service-generated addressed project after bind"
+          },
+          {
+            "field": "final_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "consume_receipt_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignment": "actual same-UOW CR-02.bootstrap.session.establish product MutationReceipt ID; preserve after consume"
+          },
+          {
+            "field": "auth_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "independently current normal external head/control generation, frozen and rechecked before consume"
+          },
+          {
+            "field": "provider_key_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual selected provider JWKS/key verification result; current key still required, no caller key"
+          },
+          {
+            "field": "provider_key_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "actual selected provider JWKS/key verification result; current key still required, no caller key"
+          },
+          {
+            "field": "provider_expires_at",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual verified JWT iat/exp and actual signature verification UTC respectively"
+          }
+        ],
+        "lifecycle": "ISSUED>VERIFIED>BOUND>CONSUMED or EXPIRED/REVOKED; admission begins VERIFIED",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapReceiptRecord",
+        "table": "identity_private.bootstrap_receipt",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapReceiptRecord",
+        "key": "id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "owning service CSPRNG once, immutable; receipt record ID equals its signed service-generated receipt_id"
+          },
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "kind",
+            "schema": {
+              "enum": [
+                "CANDIDATE",
+                "NOMINATION",
+                "FINAL"
+              ]
+            },
+            "assignment": "actual fixed service CANDIDATE/NOMINATION/FINAL discriminator, body must match"
+          },
+          {
+            "field": "body",
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/VerifiedTelegramCandidateReceipt"
+                },
+                {
+                  "$ref": "#/$defs/BootstrapNominationSourceReceipt"
+                },
+                {
+                  "$ref": "#/$defs/VerifiedTelegramBootstrapReceipt"
+                }
+              ]
+            },
+            "assignment": "exact immutable matching closed signed receipt, never raw provider JWT/profile"
+          },
+          {
+            "field": "body_sha256",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 canonical complete signed receipt body"
+          },
+          {
+            "field": "created_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "DB UTC initial create commit, immutable"
+          }
+        ],
+        "lifecycle": "IMMUTABLE_APPEND_NA",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapAssertionUse",
+        "table": "identity_private.bootstrap_assertion_use",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapAssertionUse",
+        "key": "deployment_id,provider_issuer,client_id,nonce_hash",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "provider_issuer",
+            "schema": {
+              "const": "https://oauth.telegram.org"
+            },
+            "assignment": "fixed verified JWT issuer https://oauth.telegram.org"
+          },
+          {
+            "field": "client_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,19}$",
+              "maxLength": 20
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "nonce_hash",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "SHA256 exact CSPRNG256 server nonce, actual signed provider nonce must match"
+          },
+          {
+            "field": "assertion_mac",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "assignment": "BOOT_ASSERT_V1 HMAC of actual verified raw JWT; raw JWT never persists"
+          },
+          {
+            "field": "mac_key_version",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "assignment": "actual private policy MAC key version"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "admission_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual BootstrapTelegramAdmission.id created once by atomic verifier result"
+          },
+          {
+            "field": "identity_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "reserved CSPRNG new tuple identity or actual current exact VERIFIED ProviderBinding.identity_id"
+          },
+          {
+            "field": "consumed_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual atomic provider assertion-to-candidate verify TX UTC"
+          },
+          {
+            "field": "expires_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "min applicable context300s/provider JWT exp/policy/key/nomination/reviewer deadlines; never replay time"
+          }
+        ],
+        "lifecycle": "IMMUTABLE_APPEND_NA",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      },
+      {
+        "record": "BootstrapSessionConsume",
+        "table": "identity_private.bootstrap_session_consume",
+        "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapSessionConsume",
+        "key": "final_receipt_id",
+        "writer": "MOD02 bootstrap fixed owner ports; consume joins existing session/identity UOW",
+        "source": "verified provider claims/current policy/nonce/context/identity/nomination snapshots, never client UID",
+        "fields": [
+          {
+            "field": "deployment_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "exact current approved BootstrapTelegramPolicy field; policy_sha256 matches approved configuration bytes"
+          },
+          {
+            "field": "context_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual current private BootstrapTelegramContext.id"
+          },
+          {
+            "field": "admission_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual BootstrapTelegramAdmission.id created once by atomic verifier result"
+          },
+          {
+            "field": "final_receipt_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "nomination_receipt_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual immutable CANDIDATE/FINAL/NOMINATION record ID from owning fixed service, not a guessed reference"
+          },
+          {
+            "field": "identity_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "reserved CSPRNG new tuple identity or actual current exact VERIFIED ProviderBinding.identity_id"
+          },
+          {
+            "field": "provider_binding_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual inserted/reused same-UOW restricted Session/verified provider tuple/addressed nomination ID respectively"
+          },
+          {
+            "field": "session_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual inserted/reused same-UOW restricted Session/verified provider tuple/addressed nomination ID respectively"
+          },
+          {
+            "field": "bootstrap_nomination_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual inserted/reused same-UOW restricted Session/verified provider tuple/addressed nomination ID respectively"
+          },
+          {
+            "field": "mutation_receipt_id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "assignment": "actual same-UOW CR-02.bootstrap.session.establish product MutationReceipt ID; preserve after consume"
+          },
+          {
+            "field": "command_id",
+            "schema": {
+              "const": "CR-02.bootstrap.session.establish.v1"
+            },
+            "assignment": "actual trusted CR-02.bootstrap.session.establish.v1 dispatcher child"
+          },
+          {
+            "field": "committed_at",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$",
+              "maxLength": 40
+            },
+            "assignment": "actual final bootstrap owner UOW commit UTC"
+          }
+        ],
+        "lifecycle": "IMMUTABLE_APPEND_NA",
+        "retention": "hashes until expiry+7d; redacted receipts/consume90d plus references/backups; no raw JWT/profile",
+        "restore": "never reuse old-generation context/receipt; preserve consumed binding; current external normal readiness mandatory"
+      }
+    ],
+    "input_records": [
+      "BootstrapTelegramPolicy",
+      "TelegramVerifiedClaims",
+      "VerifiedTelegramCandidateReceipt",
+      "BootstrapNominationSourceReceipt",
+      "VerifiedTelegramBootstrapReceipt"
+    ],
+    "unique_constraints": [
+      "Context(id)",
+      "Admission(context_id)",
+      "Admission(provider,audience,provider_subject) WHERE state in VERIFIED,BOUND",
+      "ProviderBinding(provider,audience,provider_subject)",
+      "Receipt(id)",
+      "Receipt(context_id,kind)",
+      "AssertionUse(deployment_id,provider_issuer,client_id,nonce_hash)",
+      "SessionConsume(final_receipt_id)",
+      "SessionConsume(context_id)",
+      "SessionConsume(session_id)"
+    ],
+    "locks": "context>admission>provider tuple>identity>nomination>session/receipt",
+    "transaction": "primary same-PG with existing InternalIdentity/ProviderBinding/BootstrapNomination/Session/MutationReceipt/audit/idempotency; no network locks",
+    "schema_gate": "initial signed primary migration creates empty private tables; installed schema owner verifies exact schema before begin, no user seed"
+  },
+  "op_case_read_namespace": {
+    "schema": "schemas/op-case-reader.schema.json",
+    "records": [],
+    "projection_sources": [
+      "actual OperatorCase",
+      "actual product JitGrant and Approval",
+      "current separate OpPrincipal/Factor/Session/head",
+      "actual Operation and redacted DiagnosticRecord"
+    ],
+    "audit": {
+      "codec": "OpCaseReadAudit",
+      "writer": "MOD07.op.case.read.audit.v1",
+      "table": "existing scoped audit_event, no new product table",
+      "retention": "existing security audit90d plus reference/privacy policy"
+    },
+    "new_grants_or_tables": false
+  }
 }

@@ -1,0 +1,2148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bootstrap-telegram-identity-source.schema.json",
+  "$defs": {
+    "Signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "required": [
+        "issuer_id",
+        "key_id",
+        "key_version",
+        "algorithm",
+        "value"
+      ]
+    },
+    "BootstrapTelegramPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bootstrap_audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "origin": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "identity_bot_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "provider_issuer": {
+          "const": "https://oauth.telegram.org"
+        },
+        "jwks_uri": {
+          "const": "https://oauth.telegram.org/.well-known/jwks.json"
+        },
+        "jwt_algorithm": {
+          "const": "RS256"
+        },
+        "provider_scopes": {
+          "const": [
+            "profile"
+          ]
+        },
+        "context_seconds": {
+          "const": 300
+        },
+        "jwt_max_age_seconds": {
+          "const": 300
+        },
+        "jwks_cache_seconds": {
+          "const": 60
+        },
+        "signing_issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signing_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signing_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "signing_key_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "mac_key_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "mac_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "trusted_issuer_registry_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "not_before": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "nomination_signing_issuer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_signing_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_signing_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "nomination_signing_key_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "trusted_reviewer_registry_ref": {
+          "type": "string",
+          "pattern": "^file:///[A-Za-z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+          "maxLength": 256
+        },
+        "nomination_authorization": {
+          "const": "CURRENT_SCOPED_INSTALLED_NOMINATION_ISSUER"
+        }
+      },
+      "required": [
+        "version",
+        "deployment_id",
+        "bootstrap_audience",
+        "origin",
+        "client_id",
+        "identity_bot_id",
+        "provider_issuer",
+        "jwks_uri",
+        "jwt_algorithm",
+        "provider_scopes",
+        "context_seconds",
+        "jwt_max_age_seconds",
+        "jwks_cache_seconds",
+        "signing_issuer_id",
+        "signing_key_id",
+        "signing_key_version",
+        "signing_key_ref",
+        "mac_key_ref",
+        "mac_key_version",
+        "trusted_issuer_registry_ref",
+        "not_before",
+        "expires_at",
+        "nomination_signing_issuer_id",
+        "nomination_signing_key_id",
+        "nomination_signing_key_version",
+        "nomination_signing_key_ref",
+        "trusted_reviewer_registry_ref",
+        "nomination_authorization"
+      ]
+    },
+    "TelegramVerifiedClaims": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuer": {
+          "const": "https://oauth.telegram.org"
+        },
+        "audience": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "oidc_subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "telegram_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "issued_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expires_at": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "algorithm": {
+          "const": "RS256"
+        },
+        "jwks_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "jwks_checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "issuer",
+        "audience",
+        "oidc_subject",
+        "telegram_id",
+        "nonce",
+        "issued_at",
+        "expires_at",
+        "key_id",
+        "algorithm",
+        "jwks_sha256",
+        "jwks_checked_at"
+      ]
+    },
+    "BootstrapTelegramContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "ISSUED",
+            "VERIFIED",
+            "BOUND",
+            "CONSUMED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "bootstrap_audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "identity_bot_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_registry_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "nonce_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "initiator_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "csrf_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mac_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "admission_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consume_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "deployment_id",
+        "state",
+        "bootstrap_audience",
+        "client_id",
+        "identity_bot_id",
+        "policy_version",
+        "policy_sha256",
+        "trust_registry_version",
+        "nonce_hash",
+        "initiator_hash",
+        "csrf_hash",
+        "mac_key_version",
+        "expires_at",
+        "admission_id",
+        "candidate_receipt_id",
+        "final_receipt_id",
+        "consume_receipt_id",
+        "auth_generation"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ISSUED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "admission_id": {
+                "type": "null"
+              },
+              "candidate_receipt_id": {
+                "type": "null"
+              },
+              "final_receipt_id": {
+                "type": "null"
+              },
+              "consume_receipt_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "admission_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "candidate_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "final_receipt_id": {
+                "type": "null"
+              },
+              "consume_receipt_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "BOUND"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "admission_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "candidate_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "final_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "consume_receipt_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "CONSUMED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "admission_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "candidate_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "final_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "consume_receipt_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        }
+      ]
+    },
+    "BootstrapTelegramAdmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "VERIFIED",
+            "BOUND",
+            "CONSUMED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_admission": {
+          "enum": [
+            "CREATE_RESERVED",
+            "EXISTING_EXACT_BINDING"
+          ]
+        },
+        "identity_link_receipt_id": {
+          "type": "null"
+        },
+        "identity_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "existing_provider_binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "existing_provider_binding_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "const": "TELEGRAM"
+        },
+        "provider_subject": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "oidc_subject_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "nonce_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assertion_mac": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mac_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "jwks_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_registry_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "provider_issued_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "nomination_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prospective_project_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consume_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "provider_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_key_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provider_expires_at": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "created_at",
+        "updated_at",
+        "deployment_id",
+        "state",
+        "context_id",
+        "identity_id",
+        "identity_admission",
+        "identity_link_receipt_id",
+        "identity_epoch",
+        "existing_provider_binding_id",
+        "existing_provider_binding_version",
+        "provider",
+        "provider_subject",
+        "oidc_subject_sha256",
+        "audience",
+        "client_id",
+        "nonce_hash",
+        "assertion_mac",
+        "mac_key_version",
+        "jwks_sha256",
+        "policy_version",
+        "policy_sha256",
+        "trust_registry_version",
+        "provider_issued_at",
+        "verified_at",
+        "expires_at",
+        "nomination_digest",
+        "prospective_project_id",
+        "final_receipt_id",
+        "consume_receipt_id",
+        "auth_generation",
+        "provider_key_id",
+        "provider_key_sha256",
+        "provider_expires_at"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identity_admission": {
+                "const": "CREATE_RESERVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "existing_provider_binding_id": {
+                "type": "null"
+              },
+              "existing_provider_binding_version": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "existing_provider_binding_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "existing_provider_binding_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      ]
+    },
+    "VerifiedTelegramCandidateReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "const": "VERIFIED_TELEGRAM_CANDIDATE"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "admission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_admission": {
+          "enum": [
+            "CREATE_RESERVED",
+            "EXISTING_EXACT_BINDING"
+          ]
+        },
+        "identity_link_receipt_id": {
+          "type": "null"
+        },
+        "identity_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "provider": {
+          "const": "TELEGRAM"
+        },
+        "provider_subject": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_bot_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "nonce_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "proof_mac": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mac_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_registry_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "receipt_id",
+        "kind",
+        "deployment_id",
+        "context_id",
+        "admission_id",
+        "identity_id",
+        "identity_admission",
+        "identity_link_receipt_id",
+        "identity_epoch",
+        "provider",
+        "provider_subject",
+        "audience",
+        "identity_bot_id",
+        "client_id",
+        "nonce_hash",
+        "proof_mac",
+        "mac_key_version",
+        "policy_version",
+        "policy_sha256",
+        "trust_registry_version",
+        "verified_at",
+        "expires_at",
+        "signature",
+        "auth_generation"
+      ]
+    },
+    "VerifiedTelegramBootstrapReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "const": "INDEPENDENT_TELEGRAM_BOOTSTRAP"
+        },
+        "nomination_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "prospective_project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "admission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_admission": {
+          "enum": [
+            "CREATE_RESERVED",
+            "EXISTING_EXACT_BINDING"
+          ]
+        },
+        "identity_link_receipt_id": {
+          "type": "null"
+        },
+        "identity_epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "provider": {
+          "const": "TELEGRAM"
+        },
+        "provider_subject": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_bot_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "nonce_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "proof_mac": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mac_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_registry_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reviewer_identity_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reviewer_registry_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "receipt_id",
+        "kind",
+        "nomination_receipt_id",
+        "nomination_digest",
+        "prospective_project_id",
+        "deployment_id",
+        "context_id",
+        "admission_id",
+        "identity_id",
+        "identity_admission",
+        "identity_link_receipt_id",
+        "identity_epoch",
+        "provider",
+        "provider_subject",
+        "audience",
+        "identity_bot_id",
+        "client_id",
+        "nonce_hash",
+        "proof_mac",
+        "mac_key_version",
+        "policy_version",
+        "policy_sha256",
+        "trust_registry_version",
+        "verified_at",
+        "expires_at",
+        "signature",
+        "auth_generation",
+        "reviewer_id",
+        "reviewer_identity_ref",
+        "reviewer_registry_version"
+      ]
+    },
+    "BootstrapNominationSourceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "const": "BOOTSTRAP_NOMINATION"
+        },
+        "candidate_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bootstrap_audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "prospective_project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "signature": {
+          "$ref": "#/$defs/Signature"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reviewer_identity_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reviewer_registry_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "receipt_id",
+        "kind",
+        "candidate_receipt_id",
+        "context_id",
+        "subject_id",
+        "bootstrap_audience",
+        "prospective_project_id",
+        "nomination_digest",
+        "issued_at",
+        "expires_at",
+        "signature",
+        "reviewer_id",
+        "reviewer_identity_ref",
+        "reviewer_registry_version"
+      ]
+    },
+    "BootstrapReceiptRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "CANDIDATE",
+            "NOMINATION",
+            "FINAL"
+          ]
+        },
+        "body": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/VerifiedTelegramCandidateReceipt"
+            },
+            {
+              "$ref": "#/$defs/BootstrapNominationSourceReceipt"
+            },
+            {
+              "$ref": "#/$defs/VerifiedTelegramBootstrapReceipt"
+            }
+          ]
+        },
+        "body_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "id",
+        "deployment_id",
+        "context_id",
+        "kind",
+        "body",
+        "body_sha256",
+        "created_at"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "CANDIDATE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/VerifiedTelegramCandidateReceipt"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "NOMINATION"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/BootstrapNominationSourceReceipt"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "FINAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/VerifiedTelegramBootstrapReceipt"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "BootstrapAssertionUse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_issuer": {
+          "const": "https://oauth.telegram.org"
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "nonce_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assertion_mac": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mac_key_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "admission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "consumed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "deployment_id",
+        "provider_issuer",
+        "client_id",
+        "nonce_hash",
+        "assertion_mac",
+        "mac_key_version",
+        "context_id",
+        "admission_id",
+        "identity_id",
+        "consumed_at",
+        "expires_at"
+      ]
+    },
+    "BootstrapSessionConsume": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "admission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "final_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "identity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_binding_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bootstrap_nomination_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mutation_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "command_id": {
+          "const": "CR-02.bootstrap.session.establish.v1"
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "deployment_id",
+        "context_id",
+        "admission_id",
+        "final_receipt_id",
+        "nomination_receipt_id",
+        "identity_id",
+        "provider_binding_id",
+        "session_id",
+        "bootstrap_nomination_id",
+        "mutation_receipt_id",
+        "command_id",
+        "committed_at"
+      ]
+    },
+    "BootstrapBeginRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bootstrap_audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "bootstrap_audience"
+      ]
+    },
+    "BootstrapBeginResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "pre_session_context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "maxLength": 20
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "csrf_token": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "request_id",
+        "pre_session_context_ref",
+        "client_id",
+        "nonce",
+        "csrf_token",
+        "expires_at"
+      ]
+    },
+    "TelegramLoginVerificationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "pre_session_context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "id_token": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 16384,
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        }
+      },
+      "required": [
+        "request_id",
+        "pre_session_context_ref",
+        "id_token"
+      ]
+    },
+    "TelegramLoginVerificationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "candidate_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "request_id",
+        "candidate_receipt_id",
+        "expires_at"
+      ]
+    },
+    "BootstrapNominationIssueRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "candidate_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_admission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "candidate_receipt_id",
+        "expected_admission_version"
+      ]
+    },
+    "BootstrapNominationIssueResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nomination_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "nomination_receipt_id",
+        "expires_at"
+      ]
+    },
+    "BootstrapBindRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "pre_session_context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "candidate_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "pre_session_context_ref",
+        "candidate_receipt_id",
+        "nomination_receipt_id"
+      ]
+    },
+    "BootstrapBindResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_assertion_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bootstrap_audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "request_id",
+        "provider_assertion_receipt_id",
+        "nomination_receipt_id",
+        "bootstrap_audience",
+        "expires_at"
+      ]
+    },
+    "BootstrapConsumeSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caller_id": {
+          "const": "CR-02.bootstrap.session.establish.v1"
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "final_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nomination_receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bootstrap_audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_handle_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "caller_id",
+        "context_id",
+        "final_receipt_id",
+        "nomination_receipt_id",
+        "bootstrap_audience",
+        "idempotency_key",
+        "context_handle_id"
+      ]
+    },
+    "VerifiedBootstrapReceipt": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/VerifiedTelegramBootstrapReceipt"
+        },
+        {
+          "$ref": "#/$defs/GenericVerifiedIdentityReceipt"
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "FORBIDDEN",
+            "VERIFICATION_UNAVAILABLE",
+            "INVALID_PROVIDER_ASSERTION",
+            "EXPIRED",
+            "REVOKED",
+            "NONCE_MISMATCH",
+            "POLICY_CHANGED",
+            "NOMINATION_MISMATCH",
+            "IDENTITY_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "RATE_LIMITED",
+            "TEMPORARILY_UNAVAILABLE"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ]
+    },
+    "GenericVerifiedIdentityReceipt": {
+      "type": "object",
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "const": "GENERIC_VERIFIED_IDENTITY"
+        },
+        "identity_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nonce_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "nomination_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "trust_registry_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "issuer_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "key_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "key_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "algorithm": {
+              "const": "Ed25519"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 86,
+              "maxLength": 86,
+              "pattern": "^[A-Za-z0-9_-]{86}$"
+            }
+          },
+          "required": [
+            "issuer_id",
+            "key_id",
+            "key_version",
+            "algorithm",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "receipt_id",
+        "kind",
+        "identity_id",
+        "audience",
+        "nonce_hash",
+        "nomination_digest",
+        "verified_at",
+        "expires_at",
+        "trust_registry_version",
+        "signature"
+      ],
+      "additionalProperties": false
+    },
+    "BootstrapRevokeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reason": {
+          "enum": [
+            "SUBJECT_WITHDRAWN",
+            "ISSUER_REVOKED",
+            "POLICY_REVOKED",
+            "EXPIRED",
+            "RESTORE_GENERATION_CHANGED"
+          ]
+        }
+      },
+      "required": [
+        "context_id",
+        "expected_version",
+        "reason"
+      ]
+    },
+    "BootstrapRevokeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "REVOKED",
+            "EXPIRED",
+            "CONSUMED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "context_id",
+        "state",
+        "version"
+      ]
+    },
+    "BootstrapStatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "pre_session_context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "request_id",
+        "pre_session_context_ref"
+      ]
+    },
+    "BootstrapStatusResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "pre_session_context_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "state": {
+          "enum": [
+            "ISSUED",
+            "VERIFIED",
+            "BOUND",
+            "CONSUMED",
+            "EXPIRED",
+            "REVOKED"
+          ]
+        },
+        "candidate_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nomination_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_assertion_receipt_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "request_id",
+        "pre_session_context_ref",
+        "state",
+        "candidate_receipt_id",
+        "nomination_receipt_id",
+        "provider_assertion_receipt_id",
+        "session_id",
+        "expires_at"
+      ]
+    },
+    "BootstrapPrivateReceiptReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "receipt_id",
+        "context_id"
+      ]
+    },
+    "BootstrapPrivateReceiptReadResult": {
+      "$ref": "#/$defs/BootstrapReceiptRecord"
+    }
+  }
+}
