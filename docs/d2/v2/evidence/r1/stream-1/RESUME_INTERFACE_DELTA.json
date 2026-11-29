@@ -1,0 +1,138 @@
+{
+  "status": "PREVIEW_INTERFACES_INPUT_REQUIRED_NOT_FINAL",
+  "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "central_registry": "CORRECTION_MAP.md DOC-P03/P04/P05/P07 (chief sole editor)",
+  "owner": "S1 build/architecture; exact security changes requested from S4 through chief",
+  "items": [
+    {
+      "doc_p": [
+        "DOC-P03",
+        "DOC-P07"
+      ],
+      "id": "S1-CONFIG-AUTH",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/schemas/op-security.schema.json",
+          "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OP_SECURITY.md",
+          "sha256": "0c3cc257b659edbaa223bb8b0e606487882aa987ae92866f9206ddbe7b781731",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+          "sha256": "3b2264abb470fd52e8e04120b5e87309b71fd6c2a14339a71672a25ee51b5a77",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "witness": "OpAuthFdEnvelope.command const ConfigMigrate/phase PLAN|APPLY_STEP|STATUS; config table requires ConfigRead/Propose/Apply but names only --auth-fd. ActionBinding enum alone is not a native codec.",
+      "required_result": "S4 publish exact native request/private FD/output/receipt mapping for ConfigRead/Propose/Apply, current case/JIT/proof/independent approval/action digest, authenticated original request_id/replay and activation restart authority. Preserve ConfigMigrate frame and proof/DDL/receipt atomicity. No tenant/install fallback.",
+      "consumer": "BUILD_RUN_CONFIG sections9/10 and OPERATIONAL_STORAGE config command table",
+      "proposed_minimal_binding": "Current signed config digest/version/expected parent + exact existing OpTarget release/plan/config tuple and current OP case/version; choose exact action/phase codec in S4-owned schema. S1 does not broaden command const."
+    },
+    {
+      "doc_p": [
+        "DOC-P03",
+        "DOC-P07"
+      ],
+      "id": "S1-PROCESS-MODE",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+          "sha256": "665f7f92cccacef6221ef643fc8807f6a01a327b11e2a68daad800a5f8501d93",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/schemas/operational-records.schema.json",
+          "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+          "sha256": "5b20e6d90711561076a96902c2d5762379b6fbf581d848976aef9678df32f2f0",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "witness": "ProcessConfigApplication.mode DDL allows op-auth; schema/inventory enum has ingress|worker|all only.",
+      "required_result": "S4 align record schema and inventory with already documented op-auth mode, preserve keys/retention/owner. No new table or recovery mode inferred.",
+      "consumer": "BUILD_RUN_CONFIG OP-only process readback"
+    },
+    {
+      "doc_p": [
+        "DOC-P03",
+        "DOC-P07"
+      ],
+      "id": "S1-RELEASE-SWITCH",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/RELEASE_TRUST.md",
+          "sha256": "931955cbd083ac15388514f9832bea106df72d894f80adc4cd5ad1ca41fb0835",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OP_SECURITY.md",
+          "sha256": "0c3cc257b659edbaa223bb8b0e606487882aa987ae92866f9206ddbe7b781731",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "witness": "Build flow calls audited controlled host pointer switch; current exact native execution frame is ConfigMigrate and represents SQL step, not host switch.",
+      "required_result": "S4 identify accepted fixed release-activation action/authority and existing audit/receipt producer or publish exact bounded private interface binding candidate/old release/config/schema/case and lost-reply readback. Host pointer is not atomic with SQL; retain schema-compatible rollback only. Do not introduce generic shell command or deployment JIT→tenant right.",
+      "consumer": "BUILD_RUN_CONFIG sections6/10 host procedure"
+    },
+    {
+      "doc_p": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P05"
+      ],
+      "id": "S1-FIRST-CONTROL",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/RESOURCE_ADMISSION.md",
+          "sha256": "420ed4242e1293365af9329587402c1f3bb8b7c53d1a23a557c745f47b6d91c8",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+          "sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "required_result": "Chief supplies S4-approved independent TELEGRAM bootstrap receipt/writer and S3 exact canonical inclusion. No S1 substitute; verify first Resource/control/custody and R2 against it.",
+      "consumer": "BUILD_RUN_CONFIG clean walk step5/6 and architecture edges"
+    },
+    {
+      "doc_p": [
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P05"
+      ],
+      "id": "S1-OPCASE-COLD",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/OP_INTEGRATION.md",
+          "sha256": "d7550cbe74c0cc9640dcff99c492081e7d9cbd71aee9934502aa5dbea6698e58",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/08_CONTRACTS.md",
+          "sha256": "20cd14ccebbcda893799c74230012b3cc1bfdbbffc0dae642b7caf059b61dc2d",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+          "sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "required_result": "Chief supplies S4/S3 accepted private OP_CASE status/diagnostics and canonical genesis/post-lease predicates including current head mirror/readiness. Retain CE26/27/28 and existing closed cold protocol.",
+      "consumer": "OP mode/readiness and clean walk step9"
+    }
+  ],
+  "INPUT_REQUIRED_SHA": "chief to provide exact integrated source_sha and paths for these interfaces; final readback not performed yet",
+  "no_new_central_backlog": true,
+  "runtime": "NOT_RUN",
+  "authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+}
