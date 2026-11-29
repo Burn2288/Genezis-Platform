@@ -1,9 +1,8 @@
 {
-  "source_sha": "9c89d83d7708ea303274be99ff2c93da91119c8c",
-  "status": "NOT_RUN_BLOCKED_BY_SOURCE_GRAPH",
-  "executed": false,
-  "blocker": "111 NAMED_INTERNAL_NEGATIVE_NOT_PROVEN in frozen own JIT/bootstrap negative annotations",
-  "cases": [],
-  "runtime": "NOT_RUN",
-  "independent_acceptance": "NOT_ASSIGNED"
+  "source_sha": "fde19bb45007a91afefead3e53cd10fddaa49a4c",
+  "status": "NOT_RUN",
+  "reason": "Dependent step9 was not reached after native step3 mismatch",
+  "failed_input_finding": "S5-X1-CURRENT-SESSION-STATE-01",
+  "probes_executed": 0,
+  "runtime": "NOT_RUN"
 }
