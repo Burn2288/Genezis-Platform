@@ -1,0 +1,32 @@
+[
+  {
+    "token": "1e20",
+    "should_parse": true,
+    "blob": "62121b8f42a57244cf852285e1e8cb3dc397d07b306ab041e1750f79fea0c37a"
+  },
+  {
+    "token": "9007199254740993",
+    "should_parse": false,
+    "blob": "8ae8803f5e51b0a37aa6e13a6aeaf20dfb7d057e9b6477c4f4d8fb0a85c1365a"
+  },
+  {
+    "token": "1e400",
+    "should_parse": false,
+    "blob": "0dc74b40fd9d7f1692a54d51a462294fafb732da8f56574ef946eb479ec6e430"
+  },
+  {
+    "token": "0",
+    "should_parse": false,
+    "blob": "78e483f5f7544b863f0214300ea587ff2920e4f5d1e8071c0b35985de75144f5"
+  },
+  {
+    "token": "1.5",
+    "should_parse": false,
+    "blob": "ffb87bc2b830e057b40671f0b6a381727697d800c8c81b7eb95941504a0023e2"
+  },
+  {
+    "token": "true",
+    "should_parse": false,
+    "blob": "0f67a95957f581c44983e5fe0a532d3b5479a6b5c3ef5a484fa557347c894876"
+  }
+]
