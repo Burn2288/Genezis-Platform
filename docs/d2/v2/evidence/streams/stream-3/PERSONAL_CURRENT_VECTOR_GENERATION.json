@@ -1,0 +1,23 @@
+{
+  "new_public_ids": [
+    "CR-02.op.challenge.begin.v1",
+    "CR-02.op.session.establish.v1",
+    "CR-02.op.session.read.v1",
+    "CR-02.op.session.revoke.v1",
+    "CR-14.op.proof.establish.v1",
+    "CR-14.op.case.open.v1",
+    "CR-14.op.jit.request.v1",
+    "CR-14.op.jit.decide.v1",
+    "CR-14.op.jit.read.v1",
+    "CR-14.op.jit.revoke.v1",
+    "CR-01.resource.register.v1",
+    "CR-01.resource.control.verify.v1",
+    "CR-01.resource.read.v1",
+    "CR-15.profile.deletion.read.v1"
+  ],
+  "public_total": 143,
+  "internal_product_total": 99,
+  "old_to_current_changes": 5,
+  "source": "74aee17\u2192current; exact OP source envelopes and closed resource/deletion current fixtures",
+  "runtime": "NOT_RUN"
+}

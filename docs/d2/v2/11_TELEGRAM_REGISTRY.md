@@ -1,6 +1,6 @@
 # 11. Telegram adapter registry
 
-D2-S3-04. Candidate built on accepted D1 v2 cff2e1bce49084af8aed615217e292dd752ca9ed. Telegram transport is outside the Core transaction. All listed effects use the common Operation runner, current capability and binding epoch, independent sanctions and required StepUpProof. IDs in external DTOs select a resource; the adapter resolves tenant, bot and credential reference from the authoritative binding. Only CR-01.custody.intake.v1 accepts a write-only secret in its isolated SECRET_INTAKE body lane. Ordinary browser DTOs, examples, results and audit carry no credentials.
+D2-S3-04. Candidate built on accepted D1 v2 cff2e1bce49084af8aed615217e292dd752ca9ed. Telegram transport is outside the Core transaction. All listed effects use the common Operation runner, current capability and binding epoch, independent sanctions and required StepUpProof. IDs in external DTOs select a resource; the adapter resolves tenant, bot and credential reference from the authoritative binding. Exactly CR-01.custody.intake.v1 and CR-01.resource.control.verify.v1 accept bounded write-only secrets in their separately closed SECRET_INTAKE lanes. Resource verification is ephemeral-only; it never persists/forwards custody material. Ordinary browser DTOs, examples, results and audit carry no credentials.
 
 ## Source baseline and evidence
 
@@ -98,3 +98,10 @@ Integration baseline is S2 `2a81dbc0646182ad1cc8b0e25cb61e8d1942b041` CE_R1_16_C
 ## Stage-B manual protection and observation boundary
 
 Manual protection uses the typed PROTECTION_START/PROTECTION_STOP branches of CR-01.resource.update.v1 and the PROTECTION view of CR-01.settings.read.v1. It is review-only and never an inferred automatic raid detector. A verified Telegram join transition or verified admission observation may create a durable newcomer membership episode; absent history is UNKNOWN. Duplicate/edit/redelivered inputs cannot create a fresh episode or extend its24h eligibility. Protection facts require the current active mode generation and both exclusive expiry bounds, and enter the same bounded evaluator/runner as other trusted facts. Token possession, getMe success and the mere presence of a mode/fact grant no resource access or sanction authority. Stop/expiry blocks proven-unsent work; any possibly sent Telegram mutation retains its own Operation UNKNOWN.
+
+
+## Current personal CE22 / OP / source integration
+
+Current manifest contains143 public IDs:129 prior children,10 exact OP children,3 resource admission/read children and1 GLOBAL_OWNER profile deletion status read. RESOURCE_ADMISSION.md owns the reachable logical first-primary/same-tenant R2 setup→independent provider control protocol, exact schemas/writers/CAS/receipt/read/UNKNOWN/restore boundaries. OP_INTEGRATION.md imports exact S4 b32429d healthy-entry and separate cold-restore sources, with a closed OP_AUTH/OP_CASE transport and no tenant/install inheritance. SEMANTIC_SOURCE_CORRECTIONS.md names all14 S5 dispositions and the S2 projection/UX deltas. Current data/state/event inventories supersede historical count statements. No105-feature scope expansion, runtime/SQL/provider/crypto/live/deploy/independent acceptance is claimed.
+
+Ordinary startup, OP login/proof, product reads/mutations and workers require current external RecoveryControl NORMAL and exact target current-generation RecoveryReadyAck; RESTORE_LOCKED/REOPEN_PENDING, missing current head or stale acknowledgment closes use. Cold records/leases/proofs are distinct and outside application backup; no restored local OP/tenant token grants recovery authority.

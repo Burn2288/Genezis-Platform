@@ -130,6 +130,9 @@
                     "CR-01.project.create.v1",
                     "CR-01.project.list.v1",
                     "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
                     "CR-01.resource.update.v1",
                     "CR-01.settings.read.v1",
                     "CR-01.settings.update.v1",
@@ -233,6 +236,7 @@
                     "CR-14.bootstrap.admit.v1",
                     "CR-15.profile.create.v1",
                     "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
                     "CR-15.profile.lookup.v1",
                     "CR-15.profile.publish.v1",
                     "CR-15.profile.read.v1",
@@ -367,6 +371,9 @@
                       "CR-01.project.create.v1",
                       "CR-01.project.list.v1",
                       "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
                       "CR-01.resource.update.v1",
                       "CR-01.settings.read.v1",
                       "CR-01.settings.update.v1",
@@ -470,6 +477,7 @@
                       "CR-14.bootstrap.admit.v1",
                       "CR-15.profile.create.v1",
                       "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
                       "CR-15.profile.lookup.v1",
                       "CR-15.profile.publish.v1",
                       "CR-15.profile.read.v1",
@@ -559,8 +567,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "additionalProperties": false
             },
             "version": {
               "type": "object",
@@ -603,8 +610,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "additionalProperties": false
             },
             "created_at": {
               "type": "object",
@@ -647,8 +653,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "additionalProperties": false
             },
             "updated_at": {
               "type": "object",
@@ -691,8 +696,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "additionalProperties": false
             },
             "tenant_id": {
               "type": "object",
@@ -735,8 +739,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified staff context tenant"
+              "additionalProperties": false
             },
             "resource_id": {
               "type": "object",
@@ -779,8 +782,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authorized selected Resource.id"
+              "additionalProperties": false
             },
             "policy_revision": {
               "type": "object",
@@ -823,8 +825,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: current published protection policy revision"
+              "additionalProperties": false
             },
             "activated_by": {
               "type": "object",
@@ -867,8 +868,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified scoped staff subject"
+              "additionalProperties": false
             },
             "starts_at": {
               "type": "object",
@@ -911,8 +911,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: activation commit UTC"
+              "additionalProperties": false
             },
             "expires_at": {
               "type": "object",
@@ -955,8 +954,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(active mode.expires_at,newcomer_until)"
+              "additionalProperties": false
             },
             "state": {
               "type": "object",
@@ -999,8 +997,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop"
+              "additionalProperties": false
             },
             "generation": {
               "type": "object",
@@ -1043,8 +1040,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked resource prior protection generation+1 onSTART;unchangedonfact"
+              "additionalProperties": false
             },
             "activation_mutation_receipt_id": {
               "type": "object",
@@ -1087,8 +1083,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: START samecommit localmutationreceipt.id"
+              "additionalProperties": false
             },
             "reason_code": {
               "type": "object",
@@ -1131,8 +1126,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated START MANUAL_RAID/NEWCOMER_REVIEW"
+              "additionalProperties": false
             },
             "coverage": {
               "type": "object",
@@ -1175,8 +1169,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
+              "additionalProperties": false
             },
             "stopped_at": {
               "type": "object",
@@ -1219,8 +1212,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: DBUTC protectedSTOP otherwiseNULL"
+              "additionalProperties": false
             },
             "fact_count": {
               "type": "object",
@@ -1263,8 +1255,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: oldcount+1 onlynew unique episodefact accepted"
+              "additionalProperties": false
             },
             "current_minute_start": {
               "type": "object",
@@ -1307,8 +1298,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: UTCfloor DBnow minute underresource lock"
+              "additionalProperties": false
             },
             "current_minute_fact_count": {
               "type": "object",
@@ -1351,8 +1341,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: 0onnewminute then+1onlyacceptedfact bounded100"
+              "additionalProperties": false
             },
             "last_diagnostic_minute": {
               "type": "object",
@@ -1395,8 +1384,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: currentUTCminute onlyaggregatequota diagnostic committed elseprior"
+              "additionalProperties": false
             }
           },
           "required": [

@@ -81,6 +81,12 @@
     },
     "limitsVersion": {
       "const": 2
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "default": 0
     }
   },
   "required": [

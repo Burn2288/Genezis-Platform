@@ -12,15 +12,15 @@ store={p.resolve().as_uri():json.loads(p.read_text())for p in S.glob('*.json')};
 def validate(path,value,want,definition=None):
  path=R/path if not path.is_absolute()else path;doc=json.loads(path.read_text());sub=doc['$defs'][definition]if definition else doc;es=list(Draft202012Validator(sub,resolver=RefResolver(path.resolve().as_uri(),doc,store=store),format_checker=checker).iter_errors(value));assert(not es)==want,(str(path),definition,[e.message for e in es])
 for p in S.glob('*.json'):Draft202012Validator.check_schema(json.loads(p.read_text()));counts['schemas']+=1
-catalog=json.loads((R/'COMMAND_CATALOG.json').read_text());assert len({o['id']for o in catalog['operations']})==len(catalog['operations'])==129
+catalog=json.loads((R/'COMMAND_CATALOG.json').read_text());assert len({o['id']for o in catalog['operations']})==len(catalog['operations'])
+public_vectors={v['operation_id']:v for v in json.loads((E/'R1_PUBLIC_VECTORS.json').read_text())['vectors']}
+assert set(public_vectors)=={o['id'] for o in catalog['operations']}
 for o in catalog['operations']:
- path=pathlib.Path(o['request_schema'].split('#')[0]);doc=json.loads((R/path).read_text())
  for typ in ['request','result','error']:
-  value=o['examples']['valid_'+typ];validate(path,value,True,typ);counts['public_positive']+=1;bad=copy.deepcopy(value)
-  if typ=='error':bad['code']='UNDECLARED_ERROR'
-  else:bad.pop(doc['$defs'][typ]['required'][0])
-  validate(path,bad,False,typ);counts['public_negative']+=1
-source=json.loads((R/'INTERNAL_PROTOCOLS.json').read_text());assignments={p['protocol_id']:p for p in source['protocols']};iv=json.loads((E/'R1_INTERNAL_VECTORS.json').read_text());assert len(iv['vectors'])==len(assignments)==97
+  ref=o[typ+'_schema'];path=pathlib.Path(ref.split('#')[0]);definition=ref.split('#/$defs/')[1]
+  pair=public_vectors[o['id']]['examples'][typ]
+  for label,want in [('positive',True),('negative',False)]:validate(path,pair[label],want,definition);counts['public_'+label]+=1
+source=json.loads((R/'INTERNAL_PROTOCOLS.json').read_text());assignments={p['protocol_id']:p for p in source['protocols']};iv=json.loads((E/'R1_INTERNAL_VECTORS.json').read_text());assert len(iv['vectors'])==len(assignments)
 for v in iv['vectors']:
  assert v['literal_assignments_sha256']==hashlib.sha256(json.dumps(assignments[v['protocol_id']]['writes'],sort_keys=True).encode()).hexdigest()
  for typ,pair in v['cases'].items():
@@ -39,5 +39,5 @@ for v in phase['semantic_vectors']:
   assert ok==want,(v['phase'],label)
 # Calendar must reject a syntactically plausible impossible date in a complete record.
 record=copy.deepcopy(iv['vectors'][0]['cases']['result']['positive']);record['write_set']['created_at']='2026-02-30T20:00:00Z';validate(pathlib.Path(iv['vectors'][0]['schema']),record,False,'result');counts['calendar_negative']+=1
-report={'scope':'Full public/internal/entity records plus explicit branch/phase vectors; calendar check independent of optional RFC3339 packages','counts':counts,'public_operations':129,'internal_protocols':97,'dictionary_fields':iv['typed_write_field_count'],'errors':errors,'runtime':'NOT_RUN','sql':'NOT_RUN','external_prepare_boundary':'S4 adopted specification at7a8c8d4; exact local continuation checked in PostB. Runtime custodian and final common-SHA peer review remain unexecuted.'}
+report={'scope':'Full public/internal/entity records plus explicit branch/phase vectors; calendar check independent of optional RFC3339 packages','counts':counts,'public_operations':len(catalog['operations']),'internal_protocols':len(assignments),'dictionary_fields':iv['typed_write_field_count'],'errors':errors,'runtime':'NOT_RUN','sql':'NOT_RUN','external_prepare_boundary':'S4 adopted specification at7a8c8d4; exact local continuation checked in PostB. Runtime custodian and final common-SHA peer review remain unexecuted.'}
 print(json.dumps(report,indent=2))

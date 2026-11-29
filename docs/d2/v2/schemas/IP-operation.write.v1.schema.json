@@ -128,6 +128,9 @@
                     "CR-01.project.create.v1",
                     "CR-01.project.list.v1",
                     "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
                     "CR-01.resource.update.v1",
                     "CR-01.settings.read.v1",
                     "CR-01.settings.update.v1",
@@ -231,6 +234,7 @@
                     "CR-14.bootstrap.admit.v1",
                     "CR-15.profile.create.v1",
                     "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
                     "CR-15.profile.lookup.v1",
                     "CR-15.profile.publish.v1",
                     "CR-15.profile.read.v1",
@@ -365,6 +369,9 @@
                       "CR-01.project.create.v1",
                       "CR-01.project.list.v1",
                       "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
                       "CR-01.resource.update.v1",
                       "CR-01.settings.read.v1",
                       "CR-01.settings.update.v1",
@@ -468,6 +475,7 @@
                       "CR-14.bootstrap.admit.v1",
                       "CR-15.profile.create.v1",
                       "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
                       "CR-15.profile.lookup.v1",
                       "CR-15.profile.publish.v1",
                       "CR-15.profile.read.v1",
@@ -1130,7 +1138,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+              "description": "Computed inside trusted owner: Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "reason_code": {
               "type": "object",

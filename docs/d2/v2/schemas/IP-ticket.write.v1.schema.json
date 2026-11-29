@@ -143,6 +143,9 @@
                     "CR-01.project.create.v1",
                     "CR-01.project.list.v1",
                     "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
                     "CR-01.resource.update.v1",
                     "CR-01.settings.read.v1",
                     "CR-01.settings.update.v1",
@@ -246,6 +249,7 @@
                     "CR-14.bootstrap.admit.v1",
                     "CR-15.profile.create.v1",
                     "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
                     "CR-15.profile.lookup.v1",
                     "CR-15.profile.publish.v1",
                     "CR-15.profile.read.v1",
@@ -380,6 +384,9 @@
                       "CR-01.project.create.v1",
                       "CR-01.project.list.v1",
                       "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
                       "CR-01.resource.update.v1",
                       "CR-01.settings.read.v1",
                       "CR-01.settings.update.v1",
@@ -483,6 +490,7 @@
                       "CR-14.bootstrap.admit.v1",
                       "CR-15.profile.create.v1",
                       "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
                       "CR-15.profile.lookup.v1",
                       "CR-15.profile.publish.v1",
                       "CR-15.profile.read.v1",
@@ -572,8 +580,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "additionalProperties": false
             },
             "version": {
               "type": "object",
@@ -616,8 +623,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "additionalProperties": false
             },
             "created_at": {
               "type": "object",
@@ -660,8 +666,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "additionalProperties": false
             },
             "updated_at": {
               "type": "object",
@@ -704,8 +709,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "additionalProperties": false
             },
             "tenant_id": {
               "type": "object",
@@ -748,8 +752,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "additionalProperties": false
             },
             "subject_id": {
               "type": "object",
@@ -792,8 +795,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified requester subject of ticket.create or authorized scoped existing ticket; never assignee"
+              "additionalProperties": false
             },
             "resource_id": {
               "type": "object",
@@ -836,8 +838,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated create resource belongs to ticket tenant and requester context; preserve on other mutations"
+              "additionalProperties": false
             },
             "assignee_id": {
               "type": "object",
@@ -880,8 +881,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-11.ticket.assign.v1#/$defs/request/properties/input/properties/assignee_id"
+              "additionalProperties": false
             },
             "related_restriction_id": {
               "type": "object",
@@ -924,8 +924,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: optional restriction lookup same tenant/resource/subject and appeal permission; preserve when unrelated"
+              "additionalProperties": false
             },
             "state": {
               "type": "object",
@@ -968,8 +967,437 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "additionalProperties": false
+            },
+            "kind": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/kind"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "target_queue_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/target_queue_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "review_decision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/review_decision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "review_reason": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/review_reason"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "participant_outcome": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/participant_outcome"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "resolution_outcome": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/resolution_outcome"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "resolved_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/resolved_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "closed_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/closed_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "operation_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/operation_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
+            },
+            "diagnostic_links": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "ticket.entity.schema.json#/properties/diagnostic_links"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -982,7 +1410,17 @@
             "resource_id",
             "assignee_id",
             "related_restriction_id",
-            "state"
+            "state",
+            "kind",
+            "target_queue_id",
+            "review_decision",
+            "review_reason",
+            "participant_outcome",
+            "resolution_outcome",
+            "resolved_at",
+            "closed_at",
+            "operation_id",
+            "diagnostic_links"
           ],
           "additionalProperties": false
         }
@@ -1015,57 +1453,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "ticket.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "ticket.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "ticket.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "ticket.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "ticket.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "ticket.entity.schema.json#/properties/subject_id"
-            },
-            "resource_id": {
-              "$ref": "ticket.entity.schema.json#/properties/resource_id"
-            },
-            "assignee_id": {
-              "$ref": "ticket.entity.schema.json#/properties/assignee_id"
-            },
-            "related_restriction_id": {
-              "$ref": "ticket.entity.schema.json#/properties/related_restriction_id"
-            },
-            "state": {
-              "$ref": "ticket.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "resource_id",
-            "assignee_id",
-            "related_restriction_id",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "ticket.entity.schema.json"
-            }
-          ]
+          "$ref": "ticket.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -73,7 +73,11 @@
               "minimum": 1
             },
             "fields": {
-              "$ref": "common.schema.json#/$defs/ProfileFields"
+              "$ref": "common.schema.json#/$defs/PublishedProfileFields"
+            },
+            "lookup_generation": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [

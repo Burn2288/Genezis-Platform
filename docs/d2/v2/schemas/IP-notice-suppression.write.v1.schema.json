@@ -129,6 +129,9 @@
                     "CR-01.project.create.v1",
                     "CR-01.project.list.v1",
                     "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
                     "CR-01.resource.update.v1",
                     "CR-01.settings.read.v1",
                     "CR-01.settings.update.v1",
@@ -232,6 +235,7 @@
                     "CR-14.bootstrap.admit.v1",
                     "CR-15.profile.create.v1",
                     "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
                     "CR-15.profile.lookup.v1",
                     "CR-15.profile.publish.v1",
                     "CR-15.profile.read.v1",
@@ -366,6 +370,9 @@
                       "CR-01.project.create.v1",
                       "CR-01.project.list.v1",
                       "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
                       "CR-01.resource.update.v1",
                       "CR-01.settings.read.v1",
                       "CR-01.settings.update.v1",
@@ -469,6 +476,7 @@
                       "CR-14.bootstrap.admit.v1",
                       "CR-15.profile.create.v1",
                       "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
                       "CR-15.profile.lookup.v1",
                       "CR-15.profile.publish.v1",
                       "CR-15.profile.read.v1",
@@ -558,8 +566,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "additionalProperties": false
             },
             "version": {
               "type": "object",
@@ -602,8 +609,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "additionalProperties": false
             },
             "created_at": {
               "type": "object",
@@ -646,8 +652,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "additionalProperties": false
             },
             "updated_at": {
               "type": "object",
@@ -690,8 +695,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "additionalProperties": false
             },
             "tenant_id": {
               "type": "object",
@@ -734,8 +738,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified tenant_id from active binding and membership context"
+              "additionalProperties": false
             },
             "community_id": {
               "type": "object",
@@ -778,8 +781,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified community_id from active binding and membership context"
+              "additionalProperties": false
             },
             "subject_id": {
               "type": "object",
@@ -822,8 +824,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified subject_id from active binding and membership context"
+              "additionalProperties": false
             },
             "notice_type": {
               "type": "object",
@@ -866,8 +867,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: FLOOD"
+              "additionalProperties": false
             },
             "utc_date": {
               "type": "object",
@@ -910,8 +910,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: UTC date of fact watermark"
+              "additionalProperties": false
             },
             "claimed_fact_id": {
               "type": "object",
@@ -954,8 +953,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: first eligible moderation_fact.id under unique daily claim"
+              "additionalProperties": false
             },
             "expires_at": {
               "type": "object",
@@ -998,8 +996,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(active mode.expires_at,newcomer_until)"
+              "additionalProperties": false
             },
             "last_accepted_at": {
               "type": "object",
@@ -1042,8 +1039,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: DBUTC successfulnoticeintent admission"
+              "additionalProperties": false
             },
             "next_eligible_at": {
               "type": "object",
@@ -1086,8 +1082,7 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false,
-              "description": "Computed inside trusted owner: last_accepted_at+86400seconds"
+              "additionalProperties": false
             }
           },
           "required": [

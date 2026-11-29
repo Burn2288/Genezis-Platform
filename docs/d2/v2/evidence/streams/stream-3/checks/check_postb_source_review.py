@@ -9,6 +9,10 @@ for file,count in [('POSTB_ASSIGNMENTS_DATA.csv',65),('POSTB_ASSIGNMENTS_CONTRAC
   if x['field_id'] in merged:errors.append([x['field_id'],'duplicate disposition'])
   merged[x['field_id']]=dict(x,review_file=file)
 if set(merged)!={x['field_id'] for x in source}:errors.append(['assignment FIELD-ID coverage mismatch'])
+overrides={x['field_id']:x for x in json.loads((e/'PERSONAL_SOURCE_ASSIGNMENT_OVERRIDES.json').read_text())['overrides']}
+for fid,x in overrides.items():
+ assert merged[fid]['current_assignment']==x['historical_assignment']
+ merged[fid].update({k:x[k] for k in ['current_assignment','controlling_source','rationale','disposition']})
 result=[]
 for old in source:
  x=merged[old['field_id']];entity,field=old['entity_field'].split('.',1);p=ips[old['protocol_id']];w=next(w for w in p['writes'] if w['field']==field)

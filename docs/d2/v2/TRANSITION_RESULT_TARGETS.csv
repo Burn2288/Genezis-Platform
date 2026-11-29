@@ -249,3 +249,19 @@ ST-247,ACTIVE,,CustodyReceipt,internal.custody.receipt.revoke.v1,ISSUED,REVOKED,
 ST-248,ACTIVE,,ProtectionMode,internal.protection.limit.v1,ACTIVE,ACTIVE,ProtectionMode,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal producer commit only,NONE_INTERNAL,INTERNAL_COMMIT,DEFAULT
 ST-249,ACTIVE,,CustodyIntake,internal.custody.validation.attestation.persist.v1,VERIFYING,VERIFYING,CustodyIntake,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal fenced metadata CAS; no public mutation or secret/event body,NONE_INTERNAL,INTERNAL_COMMIT,CUSTODY_CONTINUATION
 ST-250,ACTIVE,,CustodyIntake,internal.custody.validation.phase.persist.v1,VERIFYING,VERIFYING,CustodyIntake,INTERNAL_OWNER_COMMIT,NONE_INTERNAL,internal fenced metadata CAS; no public mutation or secret/event body,NONE_INTERNAL,INTERNAL_COMMIT,CUSTODY_CONTINUATION
+ST-251,ACTIVE,,Resource,internal.resource.initialize.v1,ABSENT,STAGED,Resource,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-252,ACTIVE,,Resource,CR-01.resource.register.v1,ABSENT,STAGED,Resource,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
+ST-253,ACTIVE,,Resource,internal.resource.control.commit.v1,STAGED,ACTIVE,Resource,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-254,ACTIVE,,Resource,internal.resource.control.commit.v1,ACTIVE,ACTIVE,Resource,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-255,ACTIVE,,ResourceControlAttempt,CR-01.resource.control.verify.v1,ABSENT,PENDING,ResourceControlAttempt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-256,ACTIVE,,ResourceControlAttempt,internal.resource.control.finish.v1,PENDING,VERIFIED,ResourceControlAttempt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-257,ACTIVE,,ResourceControlAttempt,internal.resource.control.finish.v1,PENDING,REJECTED,ResourceControlAttempt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-258,ACTIVE,,ResourceControlAttempt,internal.resource.control.finish.v1,PENDING,UNKNOWN,ResourceControlAttempt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-259,ACTIVE,,ResourceControlAttempt,internal.resource.control.finish.v1,PENDING,EXPIRED,ResourceControlAttempt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-260,ACTIVE,,ResourceControlAttempt,internal.resource.control.finish.v1,PENDING,REVOKED,ResourceControlAttempt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-261,ACTIVE,,ResourceControlEvidence,internal.resource.control.commit.v1,ABSENT,VERIFIED,ResourceControlEvidence,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-262,ACTIVE,,ResourceControlEvidence,internal.resource.control.finish.v1,VERIFIED,EXPIRED,ResourceControlEvidence,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-263,ACTIVE,,ResourceControlEvidence,internal.resource.control.finish.v1,VERIFIED,REVOKED,ResourceControlEvidence,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-264,ACTIVE,,Ticket,CR-11.ticket.assign.v1,ASSIGNED,ASSIGNED,Ticket,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
+ST-265,ACTIVE,,Ticket,CR-11.ticket.assign.v1,IN_REVIEW,IN_REVIEW,Ticket,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
+ST-266,ACTIVE,,Community,internal.community.resource.register.v1,ACTIVE,ACTIVE,Community,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT

@@ -78,7 +78,7 @@
             },
             "version": {
               "type": "integer",
-              "minimum": 2
+              "minimum": 1
             }
           },
           "required": [

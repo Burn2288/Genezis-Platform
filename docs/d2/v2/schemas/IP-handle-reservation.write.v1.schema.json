@@ -132,6 +132,9 @@
                     "CR-01.project.create.v1",
                     "CR-01.project.list.v1",
                     "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
                     "CR-01.resource.update.v1",
                     "CR-01.settings.read.v1",
                     "CR-01.settings.update.v1",
@@ -235,6 +238,7 @@
                     "CR-14.bootstrap.admit.v1",
                     "CR-15.profile.create.v1",
                     "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
                     "CR-15.profile.lookup.v1",
                     "CR-15.profile.publish.v1",
                     "CR-15.profile.read.v1",
@@ -369,6 +373,9 @@
                       "CR-01.project.create.v1",
                       "CR-01.project.list.v1",
                       "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
                       "CR-01.resource.update.v1",
                       "CR-01.settings.read.v1",
                       "CR-01.settings.update.v1",
@@ -472,6 +479,7 @@
                       "CR-14.bootstrap.admit.v1",
                       "CR-15.profile.create.v1",
                       "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
                       "CR-15.profile.lookup.v1",
                       "CR-15.profile.publish.v1",
                       "CR-15.profile.read.v1",
@@ -1002,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: release requires independent review; trusted scoped nonowner review decision APPROVE\u2192APPROVED / REJECT\u2192REJECTED; no immediate claim"
+              "description": "Computed inside trusted owner: release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
             },
             "state": {
               "type": "object",

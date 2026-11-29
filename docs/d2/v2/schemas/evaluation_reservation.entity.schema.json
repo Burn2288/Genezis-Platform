@@ -38,8 +38,7 @@
       "maxLength": 128
     },
     "compute_units": {
-      "type": "integer",
-      "minimum": 0
+      "const": 10000
     },
     "action_units": {
       "type": "integer",
@@ -107,8 +106,7 @@
       "minimum": 0
     },
     "compute_upper_bound": {
-      "type": "integer",
-      "minimum": 0
+      "const": 10000
     },
     "actual_compute_units": {
       "anyOf": [

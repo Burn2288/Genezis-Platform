@@ -1,0 +1,3139 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "record": "RecoveryPolicy",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryPolicy",
+      "table": "external_cold.recovery_policy",
+      "primary_key": "deployment_id,version",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "trust_bundle_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "anchors_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "action",
+          "schema": {
+            "const": "COLD_RESTORE"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "requester_roster_ids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "authorizer_roster_ids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "lease_seconds",
+          "schema": {
+            "const": 900
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "case_seconds",
+          "schema": {
+            "const": 604800
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "signatures",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Signature"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryProfile",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryProfile",
+      "table": "external_cold.recovery_profile",
+      "primary_key": "deployment_id,version",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "anchors_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "issued_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "recovery_origin",
+          "schema": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "recovery_bind",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "host_tls_pin_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "custody_database_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "backup_index_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "backup_key_service_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "controller_signing_key_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "controller_public_key",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "client_mtls_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "server_tls_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "privacy_ledger_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "key_nonce_ledger_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_slot_ids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "permission_profile_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "support_profile",
+          "schema": {
+            "const": "OPS-DAILY-UTC-1"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "recovery_schema_version",
+          "schema": {
+            "const": 1
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "signatures",
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Signature"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "session_hash_key_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "host_public_key",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "provider_client_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "independently provisioned provider cold-client identity/credential ref; threshold profile binding"
+        },
+        {
+          "name": "provider_client_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "independently provisioned provider cold-client identity/credential ref; threshold profile binding"
+        }
+      ],
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryControl",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryControl",
+      "table": "external_cold.recovery_control",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "profile_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "policy_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "profile_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "anchors_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "op_head_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "NORMAL",
+              "RESTORE_LOCKED",
+              "REOPEN_PENDING"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "lease_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "EXACT_CAS_TRANSITIONS",
+      "transitions": [
+        "NORMAL>RESTORE_LOCKED",
+        "RESTORE_LOCKED>RESTORE_LOCKED",
+        "RESTORE_LOCKED>REOPEN_PENDING",
+        "REOPEN_PENDING>NORMAL",
+        "REOPEN_PENDING>RESTORE_LOCKED on explicit resumed authorization"
+      ],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryChallenge",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryChallenge",
+      "table": "external_cold.recovery_challenge",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ISSUED",
+              "CONSUMED",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "device_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "initiator_hash",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "hash_key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "binding",
+          "schema": {
+            "$ref": "#/$defs/ColdBinding"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "binding_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "nonce",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "signed_request",
+          "schema": {
+            "$ref": "#/$defs/ColdProviderRequest"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "request_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "provider_request_ref",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "registration_state",
+          "schema": {
+            "enum": [
+              "REGISTERING",
+              "REGISTERED",
+              "UNKNOWN",
+              "DENIED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "outcome_proof_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "EXACT_CAS_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ISSUED",
+        "ISSUED>CONSUMED|EXPIRED|REVOKED"
+      ],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryProof",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryProof",
+      "table": "external_cold.recovery_proof",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ACTIVE",
+              "BOUND",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "challenge_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "issuer_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "assertion_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "assertion_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "subject",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "fingerprint",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "credential_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "identity_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "role_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "provider_key_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "issuer_epoch",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "binding",
+          "schema": {
+            "$ref": "#/$defs/ColdBinding"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "binding_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "op_head_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "proof_hash",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "hash_key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "consume_receipt_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "bound_at",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        }
+      ],
+      "state_disposition": "EXACT_CAS_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE",
+        "ACTIVE>BOUND|EXPIRED|REVOKED",
+        "BOUND>EXPIRED|REVOKED preserve consume receipt"
+      ],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryCase",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryCase",
+      "table": "external_cold.recovery_case",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "OPEN",
+              "FINALIZING",
+              "COMPLETED",
+              "STOPPED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target",
+          "schema": {
+            "$ref": "#/$defs/RecoveryTarget"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "requester_roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "requester_subject",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "incident_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "open_receipt_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "progress_sequence",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "progress_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "unresolved_step_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "switch_evidence_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "barrier_evidence_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "rpo_breached",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "rto_work_seconds",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "rto_breached",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "EXACT_CAS_TRANSITIONS",
+      "transitions": [
+        "ABSENT>OPEN",
+        "OPEN>FINALIZING|STOPPED|REVOKED|EXPIRED",
+        "FINALIZING>COMPLETED|STOPPED|REVOKED|EXPIRED"
+      ],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryLease",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryLease",
+      "table": "external_cold.recovery_lease",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "ACTIVE",
+              "EXPIRED",
+              "REVOKED",
+              "COMPLETED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "case_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "requester_proof_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "authorizer_proof_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "requester_roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "authorizer_roster_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "policy_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "profile_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "op_head_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "issue_receipt_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "parent_auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "EXACT_CAS_TRANSITIONS",
+      "transitions": [
+        "ABSENT>ACTIVE",
+        "ACTIVE>EXPIRED|REVOKED|COMPLETED"
+      ],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryStep",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryStep",
+      "table": "external_cold.recovery_step",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "created_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "updated_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "PREPARED",
+              "COMPLETED",
+              "ROLLED_BACK",
+              "UNKNOWN",
+              "STOPPED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "lease_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "sequence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "attempt",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "action",
+          "schema": {
+            "enum": [
+              "FENCE",
+              "VERIFY_BACKUP",
+              "RESTORE_CHUNK",
+              "VERIFY_RESTORED",
+              "APPLY_CURRENT_BARRIERS",
+              "RECONCILE_UNKNOWN",
+              "SWITCH_TARGET",
+              "FINALIZE",
+              "INSPECT_UNKNOWN",
+              "RESET_ISOLATED_SLOT"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "offset_bytes",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "length_bytes",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "expected_progress_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "expected_unit_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "ticket_expires_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "ticket_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_marker_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "result_sha256",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "receipt_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "EXACT_CAS_TRANSITIONS",
+      "transitions": [
+        "ABSENT>PREPARED",
+        "PREPARED>COMPLETED|ROLLED_BACK|UNKNOWN|STOPPED",
+        "UNKNOWN>COMPLETED|ROLLED_BACK|STOPPED only trusted exact readback/reset"
+      ],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryReceipt",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryReceipt",
+      "table": "external_cold.recovery_receipt",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "lease_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "step_id",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "command_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "actor_roster_ids",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "minItems": 0,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "intent_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "idempotency_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "result",
+          "schema": {
+            "enum": [
+              "COMPLETED",
+              "DENIED",
+              "UNKNOWN",
+              "STOPPED"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "result_ref",
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "committed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryBarrierEvidence",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryBarrierEvidence",
+      "table": "external_cold.recovery_barrier_evidence",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "op_head_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "key_nonce_head_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "privacy_manifest_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "consumer_checkpoints_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "op_invalidation_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "unknown_quarantine_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_verification_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "old_host_fence_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "observed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoverySwitchEvidence",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoverySwitchEvidence",
+      "table": "external_cold.recovery_switch_evidence",
+      "primary_key": "id",
+      "writer": "TRUSTED_RECOVERY_CONTROLLER via fixed custody ports; policy/profile only threshold authority import",
+      "source": "current independently pinned trust/profile/provider/verified target, never restored primary/client roles",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "step_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "target_slot_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "barrier_evidence_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "routing_marker_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "completed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ],
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus unresolved/reference/backup horizon; current control indefinite; challenge/proof secret hash expiry+7d",
+      "restore": "outside product snapshot; current external head/fence wins"
+    },
+    {
+      "record": "RecoveryBackupManifest",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryBackupManifest",
+      "table": "external_cold.recovery_backup_manifest",
+      "primary_key": "backup_id",
+      "writer": "BACKUP_VERIFIER/independent BackupSigner",
+      "source": "fixed verified signed provider/host/backup/profile source, not native client body",
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus reference/backup horizon",
+      "restore": "outside product snapshot; current external head wins",
+      "fields": [
+        {
+          "name": "backup_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "status",
+          "schema": {
+            "const": "VERIFIED"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "scheduled_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "consistency_cut_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "completed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "verified_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "ciphertext_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "ciphertext_bytes",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "chunk_bytes",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 67108864
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "chunk_index_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "schema_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "config_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "key_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "key_version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "current independently signed provider/roster tuple"
+        },
+        {
+          "name": "nonce_head_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "encryption",
+          "schema": {
+            "const": "AES256_GCM"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "aad_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "object_locator_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ]
+    },
+    {
+      "record": "RecoveryTargetSlot",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryTargetSlot",
+      "table": "external_cold.recovery_target_slot",
+      "primary_key": "slot_id",
+      "writer": "OP_TRUST_AUTHORITY_PROFILE_PROVISIONER",
+      "source": "fixed verified signed provider/host/backup/profile source, not native client body",
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus reference/backup horizon",
+      "restore": "outside product snapshot; current external head wins",
+      "fields": [
+        {
+          "name": "slot_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "database_instance_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "connection_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "permission_profile_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "permission_profile_id",
+          "schema": {
+            "const": "COLD_ISOLATED_TARGET_V1"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "fence_actuator_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "routing_actuator_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "isolated",
+          "schema": {
+            "const": true
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ]
+    },
+    {
+      "record": "RecoveryHostResult",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryHostResult",
+      "table": "external_cold.recovery_host_result",
+      "primary_key": "step_id",
+      "writer": "TRUSTED_RECOVERY_HOST_ACTUATOR",
+      "source": "fixed verified signed provider/host/backup/profile source, not native client body",
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus reference/backup horizon",
+      "restore": "outside product snapshot; current external head wins",
+      "fields": [
+        {
+          "name": "step_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "sequence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "attempt",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "action",
+          "schema": {
+            "enum": [
+              "FENCE",
+              "VERIFY_BACKUP",
+              "RESTORE_CHUNK",
+              "VERIFY_RESTORED",
+              "APPLY_CURRENT_BARRIERS",
+              "RECONCILE_UNKNOWN",
+              "SWITCH_TARGET",
+              "FINALIZE",
+              "INSPECT_UNKNOWN",
+              "RESET_ISOLATED_SLOT"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "state",
+          "schema": {
+            "enum": [
+              "COMPLETED",
+              "ROLLED_BACK",
+              "UNKNOWN"
+            ]
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "target_marker_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "result_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "observed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ]
+    },
+    {
+      "record": "RecoveryReadyAck",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryReadyAck",
+      "table": "external_cold.recovery_ready_ack",
+      "primary_key": "id",
+      "writer": "TRUSTED_TARGET_BARRIER_ADAPTER",
+      "source": "fixed verified signed provider/host/backup/profile source, not native client body",
+      "state_disposition": "IMMUTABLE_APPEND_NA",
+      "transitions": [],
+      "retention": "90d plus reference/backup horizon",
+      "restore": "outside product snapshot; current external head wins",
+      "fields": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "case_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "host_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "target_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "verified immutable RecoveryTarget/profile/policy projection"
+        },
+        {
+          "name": "final_receipt_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "auth_generation",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "fence",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "custody CAS monotonic value"
+        },
+        {
+          "name": "op_invalidation_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "privacy_checkpoint_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "unknown_quarantine_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "effects_enabled",
+          "schema": {
+            "const": false
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        },
+        {
+          "name": "observed_at",
+          "schema": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 40
+          },
+          "required": true,
+          "assignment": "authoritative UTC"
+        },
+        {
+          "name": "signature",
+          "schema": {
+            "$ref": "#/$defs/Signature"
+          },
+          "required": true,
+          "assignment": "exact named owner port projection; see COLD_RESTORE.md and closed schema"
+        }
+      ]
+    },
+    {
+      "record": "RecoveryBootstrapTrust",
+      "schema": "schemas/cold-restore.schema.json#/$defs/RecoveryBootstrapTrust",
+      "table": "HOST_PINNED_INPUT_NOT_PRODUCT_TABLE",
+      "primary_key": "deployment_id,version",
+      "writer": "independent OP_ROOT_PROVISIONER host/custody provisioning",
+      "source": "protected trusted-host digest pin and same external OpAnchorPin, never installation receipt/profile/client file",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "custody_connection_descriptor_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "custody_instance_identity",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "custody_tls_pin_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "op_trust_anchors_ref",
+          "schema": {
+            "type": "string",
+            "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+            "maxLength": 256
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "op_anchors_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "provisioning_evidence_sha256",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "required": true,
+          "assignment": "independently provisioned protected host/custody identity input"
+        }
+      ],
+      "state_disposition": "IMMUTABLE_INPUT_NA",
+      "transitions": [],
+      "retention": "current protected pin indefinite plus provisioning evidence",
+      "restore": "outside product snapshot; no runtime pin rotation"
+    }
+  ],
+  "unique_keys": [
+    "one nonterminal case/deployment",
+    "one active lease/deployment",
+    "one unresolved target step/deployment",
+    "RecoveryProof(issuer_id,assertion_id)",
+    "RecoveryStep(case_id,fence,sequence,attempt)",
+    "RecoveryReceipt(case_id,command_id,idempotency_sha256)",
+    "RecoveryControl(deployment_id)"
+  ]
+}

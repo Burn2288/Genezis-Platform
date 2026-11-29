@@ -19,7 +19,7 @@
     },
     {
       "path": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
-      "sha256": "2ed71e49fbecce78df25d853615e6c4dbb8af29612c256c313890b5e651b9bfb"
+      "sha256": "b025da773c84abdaaa9b355a821dbba7602e8f117a82ea34df9bcb1edfa697dc"
     },
     {
       "path": "evidence/streams/stream-3/R1_LIFECYCLE_VECTORS.json",
@@ -27,7 +27,7 @@
     },
     {
       "path": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
-      "sha256": "f53ea9b40811d4ff94b5e53d92023feb4a2c58d632c93518c0f7f1ec0731d8b6"
+      "sha256": "154badcef525b5fb7da459b26ae57c5b8204fb88a607a24d1953af596c797443"
     },
     {
       "path": "evidence/streams/stream-3/R1_RETRY_VECTORS.json",
@@ -40,8 +40,8 @@
   ],
   "counts": {
     "corpora": 9,
-    "cases": 1477,
-    "matched": 1477,
+    "cases": 1573,
+    "matched": 1573,
     "mismatches": 0,
     "gaps": 0
   },
@@ -1384,7 +1384,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "651d039934c53e4309f0faf0664b669486fb6bd0443c302262abab90025618bb",
+      "value_sha256": "fc11f7bcdc68dadfeb97fefcc786c195e0ae56053490cccad02f1058001400a3",
       "errors": []
     },
     {
@@ -1400,6 +1400,10 @@
         {
           "pointer": "/source_records/community_id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'control_evidence_id' is a required property"
         }
       ]
     },
@@ -1411,7 +1415,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "a9e85e8ce2b3f1897a3ff0a9bcf60dddde42db6ca819d9c09256cf78dd9a7c91",
+      "value_sha256": "aad5dd394d0d0a03c38a4227aaf3ad691a3eb8192c4baa68ccc546e1bf706645",
       "errors": []
     },
     {
@@ -1430,7 +1434,7 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'control_evidence_id' is a required property"
         }
       ]
     },
@@ -6654,7 +6658,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "19beec9882ba968e52c8dbb2d5178c141188883560fe6c0fa447236af6404da2",
+      "value_sha256": "61a1daf578ace25c806e7ab72b035f860c4b6da3691080386b9c977186b88120",
       "errors": []
     },
     {
@@ -6670,6 +6674,46 @@
         {
           "pointer": "/source_records/id",
           "message": "'source_value' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'kind' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'target_queue_id' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'review_decision' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'review_reason' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'participant_outcome' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'resolution_outcome' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'resolved_at' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'closed_at' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'operation_id' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'diagnostic_links' is a required property"
         }
       ]
     },
@@ -6681,7 +6725,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "f29e4508070afdaf5755eac3abb416b75044809fa6f8919167aeac7dbfb85d9a",
+      "value_sha256": "b5e8d46bbacb47b8de2701f595d2fdbc4f6384217646b65a50fa31f8373e7f78",
       "errors": []
     },
     {
@@ -6700,7 +6744,43 @@
         },
         {
           "pointer": "/write_set",
-          "message": "'id' is a required property"
+          "message": "'kind' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'target_queue_id' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'review_decision' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'review_reason' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'participant_outcome' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'resolution_outcome' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'resolved_at' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'closed_at' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'operation_id' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'diagnostic_links' is a required property"
         }
       ]
     },
@@ -9537,6 +9617,208 @@
       ]
     },
     {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/97/cases/request/positive",
+      "label": "IP-resource-control-attempt.write.v1::request:positive",
+      "schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "db154254fd41dc0c3e6e363a04a5af7cd1b1c5b5e6b03ae8392cdfe2db700868",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/97/cases/request/negative",
+      "label": "IP-resource-control-attempt.write.v1::request:negative",
+      "schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "fb765164af831863fab058e2eaa22f97cc8d62175eef94d748798a2f82867eb4",
+      "errors": [
+        {
+          "pointer": "/trusted_context/command_id",
+          "message": "None is not one of ['CR-01.binding.activate.v1', 'CR-01.binding.disconnect.v1', 'CR-01.binding.list.v1', 'CR-01.binding.read.v1', 'CR-01.binding.rotate.v1', 'CR-01.binding.stage.v1', 'CR-01.binding.transfer.v1', 'CR-01.custody.intake.v1', 'CR-01.custody.status.v1', 'CR-01.initial_spaces.publish.v1', 'CR-01.initial_spaces.read.v1', 'CR-01.project.create.v1', 'CR-01.project.list.v1', 'CR-01.project.read.v1', 'CR-01.resource.control.verify.v1', 'CR-01.resource.read.v1', 'CR-01.resource.register.v1', 'CR-01.resource.update.v1', 'CR-01.settings.read.v1', 'CR-01.settings.update.v1', 'CR-02.bootstrap.session.establish.v1', 'CR-02.preferences.read.v1', 'CR-02.preferences.update.v1', 'CR-02.session.establish.v1', 'CR-02.session.read.v1', 'CR-02.session.refresh.v1', 'CR-02.session.revoke.v1', 'CR-03.entitlements.read.v1', 'CR-03.home.read.v1', 'CR-03.interests.read.v1', 'CR-03.interests.update.v1', 'CR-03.spaces.list.v1', 'CR-04.form.draft.save.v1', 'CR-04.form.preview.v1', 'CR-04.form.publish.v1', 'CR-04.form.read.v1', 'CR-04.form.versions.list.v1', 'CR-04.onboarding.draft.save.v1', 'CR-04.onboarding.resume.v1', 'CR-04.onboarding.start.v1', 'CR-05.analytics.read.v1', 'CR-05.source.read.v1', 'CR-05.source.submit.v1', 'CR-06.access.cancel.v1', 'CR-06.access.list.v1', 'CR-06.access.request.v1', 'CR-06.migration.cancel.v1', 'CR-06.migration.finish.v1', 'CR-06.migration.pause.v1', 'CR-06.migration.plan.v1', 'CR-06.migration.read.v1', 'CR-06.migration.resume.v1', 'CR-06.migration.start.v1', 'CR-07.request.decide.v1', 'CR-07.request.override.v1', 'CR-08.grant.expire.v1', 'CR-08.grant.grant.v1', 'CR-08.grant.list.v1', 'CR-08.grant.read.v1', 'CR-08.grant.revoke.v1', 'CR-08.restriction.apply.v1', 'CR-08.restriction.lift.v1', 'CR-09.rule.disable.v1', 'CR-09.rule.draft.save.v1', 'CR-09.rule.list.v1', 'CR-09.rule.preview.v1', 'CR-09.rule.publish.v1', 'CR-09.rule.rollback.v1', 'CR-10.diagnostics.read.v1', 'CR-10.operation.cancel.v1', 'CR-10.operation.list.v1', 'CR-10.operation.read.v1', 'CR-10.operation.reconcile.v1', 'CR-11.appeal.review.v1', 'CR-11.ticket.assign.v1', 'CR-11.ticket.close.v1', 'CR-11.ticket.create.v1', 'CR-11.ticket.escalate.v1', 'CR-11.ticket.get_availability.v1', 'CR-11.ticket.link_diagnostic.v1', 'CR-11.ticket.list.v1', 'CR-11.ticket.list_assignees.v1', 'CR-11.ticket.list_messages.v1', 'CR-11.ticket.read.v1', 'CR-11.ticket.reopen.v1', 'CR-11.ticket.reply.v1', 'CR-11.ticket.resolve.v1', 'CR-11.ticket.start_review.v1', 'CR-12.capability.accept.v1', 'CR-12.capability.invite.v1', 'CR-12.capability.revoke.v1', 'CR-12.owner.transfer.accept.v1', 'CR-12.owner.transfer.v1', 'CR-12.team.list.v1', 'CR-13.correction.read.v1', 'CR-13.export.read.v1', 'CR-13.export.request.v1', 'CR-13.submission.correct.v1', 'CR-13.submission.delete.v1', 'CR-14.assurance.approval.revoke.v1', 'CR-14.assurance.approve.v1', 'CR-14.assurance.browser.complete.v1', 'CR-14.assurance.browser.start.v1', 'CR-14.assurance.establish.v1', 'CR-14.assurance.evaluate.v1', 'CR-14.assurance.factor.enroll.v1', 'CR-14.assurance.factor.enrollment.begin.v1', 'CR-14.assurance.factor.revoke.v1', 'CR-14.assurance.jit.close.v1', 'CR-14.assurance.jit.decide.v1', 'CR-14.assurance.jit.request.v1', 'CR-14.assurance.jit.revoke.v1', 'CR-14.assurance.read.v1', 'CR-14.assurance.recovery.authorization.read.v1', 'CR-14.assurance.recovery.decide.v1', 'CR-14.assurance.recovery.start.v1', 'CR-14.assurance.revoke.v1', 'CR-14.bootstrap.admit.v1', 'CR-15.profile.create.v1', 'CR-15.profile.delete.v1', 'CR-15.profile.deletion.read.v1', 'CR-15.profile.lookup.v1', 'CR-15.profile.publish.v1', 'CR-15.profile.read.v1', 'CR-15.profile.unpublish.v1', 'CR-15.profile.update.v1', 'CR-16.handle.availability.v1', 'CR-16.handle.claim.v1', 'CR-16.handle.reissue.review.v1', 'CR-16.handle.release.v1', 'CR-17.registry.dispatch.v1', 'CR-17.registry.register.v1', 'CR-18.rule.evaluate.v1']"
+        },
+        {
+          "pointer": "/trusted_context/contract_version",
+          "message": "1 was expected"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'provider_binding_version' is a required property"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'actor_provider_id' is a required property"
+        },
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/97/cases/result/positive",
+      "label": "IP-resource-control-attempt.write.v1::result:positive",
+      "schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "a5e101ad2a2625d08b8d43097a4860a23a3dcbd1ebab54d40778b9bfdc364e6c",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/97/cases/result/negative",
+      "label": "IP-resource-control-attempt.write.v1::result:negative",
+      "schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "5b6ea007d761dd39f967db3eeabff9a903243243a72e0dfb1d54376d811cb7e1",
+      "errors": [
+        {
+          "pointer": "/write_set",
+          "message": "'provider_binding_version' is a required property"
+        },
+        {
+          "pointer": "/write_set",
+          "message": "'actor_provider_id' is a required property"
+        },
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/97/cases/error/positive",
+      "label": "IP-resource-control-attempt.write.v1::error:positive",
+      "schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/97/cases/error/negative",
+      "label": "IP-resource-control-attempt.write.v1::error:negative",
+      "schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/98/cases/request/positive",
+      "label": "IP-resource-control-evidence.write.v1::request:positive",
+      "schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "ac0111005c648c310b56201ba0c4ff90dd60f209db4c2775d7c8e95811a223f4",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/98/cases/request/negative",
+      "label": "IP-resource-control-evidence.write.v1::request:negative",
+      "schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "f6c721e57389ea63f1435577c14d290e0eaebf9da748b8286e99676a26843c08",
+      "errors": [
+        {
+          "pointer": "/trusted_context/command_id",
+          "message": "None is not one of ['CR-01.binding.activate.v1', 'CR-01.binding.disconnect.v1', 'CR-01.binding.list.v1', 'CR-01.binding.read.v1', 'CR-01.binding.rotate.v1', 'CR-01.binding.stage.v1', 'CR-01.binding.transfer.v1', 'CR-01.custody.intake.v1', 'CR-01.custody.status.v1', 'CR-01.initial_spaces.publish.v1', 'CR-01.initial_spaces.read.v1', 'CR-01.project.create.v1', 'CR-01.project.list.v1', 'CR-01.project.read.v1', 'CR-01.resource.control.verify.v1', 'CR-01.resource.read.v1', 'CR-01.resource.register.v1', 'CR-01.resource.update.v1', 'CR-01.settings.read.v1', 'CR-01.settings.update.v1', 'CR-02.bootstrap.session.establish.v1', 'CR-02.preferences.read.v1', 'CR-02.preferences.update.v1', 'CR-02.session.establish.v1', 'CR-02.session.read.v1', 'CR-02.session.refresh.v1', 'CR-02.session.revoke.v1', 'CR-03.entitlements.read.v1', 'CR-03.home.read.v1', 'CR-03.interests.read.v1', 'CR-03.interests.update.v1', 'CR-03.spaces.list.v1', 'CR-04.form.draft.save.v1', 'CR-04.form.preview.v1', 'CR-04.form.publish.v1', 'CR-04.form.read.v1', 'CR-04.form.versions.list.v1', 'CR-04.onboarding.draft.save.v1', 'CR-04.onboarding.resume.v1', 'CR-04.onboarding.start.v1', 'CR-05.analytics.read.v1', 'CR-05.source.read.v1', 'CR-05.source.submit.v1', 'CR-06.access.cancel.v1', 'CR-06.access.list.v1', 'CR-06.access.request.v1', 'CR-06.migration.cancel.v1', 'CR-06.migration.finish.v1', 'CR-06.migration.pause.v1', 'CR-06.migration.plan.v1', 'CR-06.migration.read.v1', 'CR-06.migration.resume.v1', 'CR-06.migration.start.v1', 'CR-07.request.decide.v1', 'CR-07.request.override.v1', 'CR-08.grant.expire.v1', 'CR-08.grant.grant.v1', 'CR-08.grant.list.v1', 'CR-08.grant.read.v1', 'CR-08.grant.revoke.v1', 'CR-08.restriction.apply.v1', 'CR-08.restriction.lift.v1', 'CR-09.rule.disable.v1', 'CR-09.rule.draft.save.v1', 'CR-09.rule.list.v1', 'CR-09.rule.preview.v1', 'CR-09.rule.publish.v1', 'CR-09.rule.rollback.v1', 'CR-10.diagnostics.read.v1', 'CR-10.operation.cancel.v1', 'CR-10.operation.list.v1', 'CR-10.operation.read.v1', 'CR-10.operation.reconcile.v1', 'CR-11.appeal.review.v1', 'CR-11.ticket.assign.v1', 'CR-11.ticket.close.v1', 'CR-11.ticket.create.v1', 'CR-11.ticket.escalate.v1', 'CR-11.ticket.get_availability.v1', 'CR-11.ticket.link_diagnostic.v1', 'CR-11.ticket.list.v1', 'CR-11.ticket.list_assignees.v1', 'CR-11.ticket.list_messages.v1', 'CR-11.ticket.read.v1', 'CR-11.ticket.reopen.v1', 'CR-11.ticket.reply.v1', 'CR-11.ticket.resolve.v1', 'CR-11.ticket.start_review.v1', 'CR-12.capability.accept.v1', 'CR-12.capability.invite.v1', 'CR-12.capability.revoke.v1', 'CR-12.owner.transfer.accept.v1', 'CR-12.owner.transfer.v1', 'CR-12.team.list.v1', 'CR-13.correction.read.v1', 'CR-13.export.read.v1', 'CR-13.export.request.v1', 'CR-13.submission.correct.v1', 'CR-13.submission.delete.v1', 'CR-14.assurance.approval.revoke.v1', 'CR-14.assurance.approve.v1', 'CR-14.assurance.browser.complete.v1', 'CR-14.assurance.browser.start.v1', 'CR-14.assurance.establish.v1', 'CR-14.assurance.evaluate.v1', 'CR-14.assurance.factor.enroll.v1', 'CR-14.assurance.factor.enrollment.begin.v1', 'CR-14.assurance.factor.revoke.v1', 'CR-14.assurance.jit.close.v1', 'CR-14.assurance.jit.decide.v1', 'CR-14.assurance.jit.request.v1', 'CR-14.assurance.jit.revoke.v1', 'CR-14.assurance.read.v1', 'CR-14.assurance.recovery.authorization.read.v1', 'CR-14.assurance.recovery.decide.v1', 'CR-14.assurance.recovery.start.v1', 'CR-14.assurance.revoke.v1', 'CR-14.bootstrap.admit.v1', 'CR-15.profile.create.v1', 'CR-15.profile.delete.v1', 'CR-15.profile.deletion.read.v1', 'CR-15.profile.lookup.v1', 'CR-15.profile.publish.v1', 'CR-15.profile.read.v1', 'CR-15.profile.unpublish.v1', 'CR-15.profile.update.v1', 'CR-16.handle.availability.v1', 'CR-16.handle.claim.v1', 'CR-16.handle.reissue.review.v1', 'CR-16.handle.release.v1', 'CR-17.registry.dispatch.v1', 'CR-17.registry.register.v1', 'CR-18.rule.evaluate.v1']"
+        },
+        {
+          "pointer": "/trusted_context/contract_version",
+          "message": "1 was expected"
+        },
+        {
+          "pointer": "/source_records",
+          "message": "'provider_binding_version' is a required property"
+        },
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/98/cases/result/positive",
+      "label": "IP-resource-control-evidence.write.v1::result:positive",
+      "schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "1689be68658e33cb0730236cead0f7438d037e52848e30a9f2f683b8f43c74b5",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/98/cases/result/negative",
+      "label": "IP-resource-control-evidence.write.v1::result:negative",
+      "schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "0aac10164309158243906beead833f5d2326d82931bad7dfc25418ed84cc33e2",
+      "errors": [
+        {
+          "pointer": "/write_set",
+          "message": "'provider_binding_version' is a required property"
+        },
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/98/cases/error/positive",
+      "label": "IP-resource-control-evidence.write.v1::error:positive",
+      "schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "pointer": "/vectors/98/cases/error/negative",
+      "label": "IP-resource-control-evidence.write.v1::error:negative",
+      "schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
       "file": "evidence/streams/stream-3/R1_LIFECYCLE_VECTORS.json",
       "pointer": "/vectors/0",
       "label": "CR-01.binding.activate.v1:FIRST_OWNER reachable restricted session",
@@ -9698,7 +9980,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "8763dcdd038d0e6fc3288f1dccb32094c45b225b2f942d3a9077ce6195d618e6",
+      "value_sha256": "facec692d735508fa988e2d7f5fb1aeca637c0426ad2ef216dfacd7652505add",
       "errors": []
     },
     {
@@ -20117,6 +20399,1140 @@
       ]
     },
     {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/129/examples/request/positive",
+      "label": "CR-02.op.challenge.begin.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "fbece64baa4ab83246741ca786694eb95bca9144ec2cce28b6e19b4ed707f3bd",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/129/examples/request/negative",
+      "label": "CR-02.op.challenge.begin.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "2fe64f241f568df3414713d6270630c9d6bb2c3cdb7a2f7362a96d3b5e2cb64a",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/129/examples/result/positive",
+      "label": "CR-02.op.challenge.begin.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "c0a32243f2d7cc2755a93c9b636c57a07bc7be7f2715d9a72f5a41dcc9b31bfe",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/129/examples/result/negative",
+      "label": "CR-02.op.challenge.begin.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "163d46c76c9025002f6c540150823134df8fe7ebf96d72a97fbe18a17a379ea1",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/129/examples/error/positive",
+      "label": "CR-02.op.challenge.begin.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/129/examples/error/negative",
+      "label": "CR-02.op.challenge.begin.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/130/examples/request/positive",
+      "label": "CR-02.op.session.establish.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "9778cc7bc2e7a663c8d9191b15c69a85099d95da2f60b0bcb01630587fe0f8f6",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/130/examples/request/negative",
+      "label": "CR-02.op.session.establish.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "98c22bb6a4968e53a3079e65ee70f33245192e6e752ff261ef7040c26670c6ea",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/130/examples/result/positive",
+      "label": "CR-02.op.session.establish.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "9a39ff36198a485e8b8c9b844c65fbdbcee363d778b843dc89ed7ac1f31ebc78",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/130/examples/result/negative",
+      "label": "CR-02.op.session.establish.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "f0076fea7ac6c8ed7060410e9a0282cd4e3d73cb19af5916d78c068adcbdc1ab",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/130/examples/error/positive",
+      "label": "CR-02.op.session.establish.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/130/examples/error/negative",
+      "label": "CR-02.op.session.establish.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/131/examples/request/positive",
+      "label": "CR-02.op.session.read.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "8042eb19a4b4624d3c325e7c38ba9f169d47edfba423ed76518d9ec39736c62b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/131/examples/request/negative",
+      "label": "CR-02.op.session.read.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "93418df02d55b5c64c9d63f4c99bb003c13118998fb2af02e358cfa09318c93f",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/131/examples/result/positive",
+      "label": "CR-02.op.session.read.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionReadResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "06335742e655ef4e98f2bb87dd72b70d7da2af059d137c097b9f8e1307d79f10",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/131/examples/result/negative",
+      "label": "CR-02.op.session.read.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionReadResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "e1e291aff6bab5f50b5c07a66237b48a811025a27c6a2142e8d1e419c8bea448",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/131/examples/error/positive",
+      "label": "CR-02.op.session.read.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/131/examples/error/negative",
+      "label": "CR-02.op.session.read.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/132/examples/request/positive",
+      "label": "CR-02.op.session.revoke.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "4229913691dc5bb051d13d5465c02e777e82740dae8f3c4c6e4c3b48f655f6d7",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/132/examples/request/negative",
+      "label": "CR-02.op.session.revoke.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "d63d9d6ead4110cd52156f78119fb9ac94792ba6375fb3870fcbddd07b60404b",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/132/examples/result/positive",
+      "label": "CR-02.op.session.revoke.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "031209a47e0685852b03cd7ac72c42b0057f40503d0da4c2b9fa57c0b1d756b2",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/132/examples/result/negative",
+      "label": "CR-02.op.session.revoke.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "5a131c4b53a89ded13694392983ef4c4d651334f701bfaf1cdd6e584e23b2099",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/132/examples/error/positive",
+      "label": "CR-02.op.session.revoke.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/132/examples/error/negative",
+      "label": "CR-02.op.session.revoke.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/133/examples/request/positive",
+      "label": "CR-14.op.proof.establish.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "9778cc7bc2e7a663c8d9191b15c69a85099d95da2f60b0bcb01630587fe0f8f6",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/133/examples/request/negative",
+      "label": "CR-14.op.proof.establish.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "98c22bb6a4968e53a3079e65ee70f33245192e6e752ff261ef7040c26670c6ea",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/133/examples/result/positive",
+      "label": "CR-14.op.proof.establish.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "f281d025b2b022600759cba0feab3c992be5fafef72550d2fd411f73123290b1",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/133/examples/result/negative",
+      "label": "CR-14.op.proof.establish.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "91f920c1a5d1b31275e6794562ce19df4c53b48564de635bd0c25a44238a1e5f",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/133/examples/error/positive",
+      "label": "CR-14.op.proof.establish.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/133/examples/error/negative",
+      "label": "CR-14.op.proof.establish.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/134/examples/request/positive",
+      "label": "CR-14.op.case.open.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "f68aae26e51bd423fb57d554cd31fd45a0761d6e3dbe808b03c37eb8f6260253",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/134/examples/request/negative",
+      "label": "CR-14.op.case.open.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "5f13728351cce07a27b6406b03390f541afdbde296c7bfbd5fdcc6374dde45f4",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/134/examples/result/positive",
+      "label": "CR-14.op.case.open.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "3f90bca70f1e4964babca805a47e95ab478392c0f8db76727df1000315556d45",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/134/examples/result/negative",
+      "label": "CR-14.op.case.open.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "c9aa1a0073d30b9db2d0924b14e4b92c6d2d39f79028c4fc70e5e6aea9657fed",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/134/examples/error/positive",
+      "label": "CR-14.op.case.open.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/134/examples/error/negative",
+      "label": "CR-14.op.case.open.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/135/examples/request/positive",
+      "label": "CR-14.op.jit.request.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "995196946d950a088b4c18e4f711fff83a566306dc3d75360718ac75c5f4d344",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/135/examples/request/negative",
+      "label": "CR-14.op.jit.request.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "e3815d060b00da7fd4f4b6eb7baefbb0e7a5ad66dd99b045f05d1be75a65c7b0",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/135/examples/result/positive",
+      "label": "CR-14.op.jit.request.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRequestResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "63aac4941c874eb0c44aed5fe13b466f10a8231b691a7620dc76cfda5650b43d",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/135/examples/result/negative",
+      "label": "CR-14.op.jit.request.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRequestResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "9e00900040e73c293279d43ebbd17ac6116e433223105ed77833f490fc20975a",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/135/examples/error/positive",
+      "label": "CR-14.op.jit.request.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/135/examples/error/negative",
+      "label": "CR-14.op.jit.request.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/136/examples/request/positive",
+      "label": "CR-14.op.jit.decide.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "b202d35ca8a1ce4fb3f431ee512c75ee204c1d4901eeac0282f2639ddeeb9627",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/136/examples/request/negative",
+      "label": "CR-14.op.jit.decide.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "4f38bb2e62f6e65297c82e6b96075d74f7315c68f6d5e20ab0487e3b93240d0f",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/136/examples/result/positive",
+      "label": "CR-14.op.jit.decide.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitDecideResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d5c421f688de821a1c8a8c094fecc52b8dfb86aaafe6175cfc8c4532f7d190e9",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/136/examples/result/negative",
+      "label": "CR-14.op.jit.decide.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitDecideResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "f987ba3dd8c20e0eecca3a6eb5a28334f0eba44089585bebc8e564a2ff267706",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/136/examples/error/positive",
+      "label": "CR-14.op.jit.decide.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/136/examples/error/negative",
+      "label": "CR-14.op.jit.decide.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/137/examples/request/positive",
+      "label": "CR-14.op.jit.read.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "ce9721421d6a2379e532b0872268f385fbe78ac3408f97907515962118694d90",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/137/examples/request/negative",
+      "label": "CR-14.op.jit.read.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "ed2b714b004ea246c437e951bf90a1bbb59f63e5e3feaf75b19621aa0274044e",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/137/examples/result/positive",
+      "label": "CR-14.op.jit.read.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitReadResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "84f43b21977868b3b57879903da06938646cd9895f76111ded65c563f96eecaa",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/137/examples/result/negative",
+      "label": "CR-14.op.jit.read.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitReadResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "eb9d0b5c02813c0059e99e5fcfe9c91aa71ed6a07b6ffbbf12b2ba54afbd5b59",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/137/examples/error/positive",
+      "label": "CR-14.op.jit.read.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/137/examples/error/negative",
+      "label": "CR-14.op.jit.read.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/138/examples/request/positive",
+      "label": "CR-14.op.jit.revoke.v1::request:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "60c8f92664ee0c737c379e3721b4792c37a80f9b3e264c4b31d52e3618f2de61",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/138/examples/request/negative",
+      "label": "CR-14.op.jit.revoke.v1::request:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "052cfeb5eb7bc5ae71bc697299ab8e4b48c3d6ec139d18f6ddda017e1c514f50",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/138/examples/result/positive",
+      "label": "CR-14.op.jit.revoke.v1::result:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "3abc4dc09e355c534d57af2af09b86155e1333cd13644d560842b3ccb1a203e2",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/138/examples/result/negative",
+      "label": "CR-14.op.jit.revoke.v1::result:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "3fa3f7c1cf0c1c65081ea5182f68c941adf4a4e70ecaaf4101dfc75bfce66564",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/138/examples/error/positive",
+      "label": "CR-14.op.jit.revoke.v1::error:positive",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/138/examples/error/negative",
+      "label": "CR-14.op.jit.revoke.v1::error:negative",
+      "schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/139/examples/request/positive",
+      "label": "CR-01.resource.register.v1::request:positive",
+      "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "e9d076b398f41e3b588f88b429b815282bdde350b7c06c73c828c9af1bec873f",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/139/examples/request/negative",
+      "label": "CR-01.resource.register.v1::request:negative",
+      "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "b989d28f06d2d4dce7eebd3ab876a19d2465ccb9d7070704aea74aa4f8d5d10a",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/139/examples/result/positive",
+      "label": "CR-01.resource.register.v1::result:positive",
+      "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "124cd31386c6278cb9fa72e2b482cbb6c71f386506c024da9504fccfc5256809",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/139/examples/result/negative",
+      "label": "CR-01.resource.register.v1::result:negative",
+      "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "fbcd8585707cff9eb525aca6bee609d6299198f2b4aad9c4a7113a31441fcfa5",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/139/examples/error/positive",
+      "label": "CR-01.resource.register.v1::error:positive",
+      "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/139/examples/error/negative",
+      "label": "CR-01.resource.register.v1::error:negative",
+      "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/140/examples/request/positive",
+      "label": "CR-01.resource.control.verify.v1::request:positive",
+      "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "f49bd9eb2c5a1aa96e39bfc4c2f6238e41781fa30ddde65fceef379b22180b1c",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/140/examples/request/negative",
+      "label": "CR-01.resource.control.verify.v1::request:negative",
+      "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "6de3040ddf32380486cbf1db5986ac3bd506cc6041b5cf222b4423fb88efac89",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/140/examples/result/positive",
+      "label": "CR-01.resource.control.verify.v1::result:positive",
+      "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "06eb33111be110aaba1afb84817fb234df07c01bd0b841b4a7d82eac9919d05a",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/140/examples/result/negative",
+      "label": "CR-01.resource.control.verify.v1::result:negative",
+      "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "57b0162fa0960a7b6800d7fc1971f7ad4309ac58e3f4f66eb01a8f4eb3b5c8ee",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/140/examples/error/positive",
+      "label": "CR-01.resource.control.verify.v1::error:positive",
+      "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/140/examples/error/negative",
+      "label": "CR-01.resource.control.verify.v1::error:negative",
+      "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/141/examples/request/positive",
+      "label": "CR-01.resource.read.v1::request:positive",
+      "schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "641171621f5a6ce4c2f5008a1e278aeae836df201c34b7153241da6a5fe3fa25",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/141/examples/request/negative",
+      "label": "CR-01.resource.read.v1::request:negative",
+      "schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "e21456fa2209b812514466d551953452fc2371db43e0238f393f9e763ef476b1",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/141/examples/result/positive",
+      "label": "CR-01.resource.read.v1::result:positive",
+      "schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "2aa70f618188fec5d110ba61795333b91f0513d365861746698b907af51ecf3b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/141/examples/result/negative",
+      "label": "CR-01.resource.read.v1::result:negative",
+      "schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "722bd8c44157bba6dfad6c10ee044995083bce8158ca62a1a42e229b59498056",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/141/examples/error/positive",
+      "label": "CR-01.resource.read.v1::error:positive",
+      "schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/141/examples/error/negative",
+      "label": "CR-01.resource.read.v1::error:negative",
+      "schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/142/examples/request/positive",
+      "label": "CR-15.profile.deletion.read.v1::request:positive",
+      "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "dcede1f093b3161afa8fee788ec8c1559bedad79bbd46d0acb9c6ad6da2ba90b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/142/examples/request/negative",
+      "label": "CR-15.profile.deletion.read.v1::request:negative",
+      "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "dab73eaa0c71be3cfab8869c446902b1e218dc513564987d7e6b931577b1d608",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/142/examples/result/positive",
+      "label": "CR-15.profile.deletion.read.v1::result:positive",
+      "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/result",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "fcba53ec1277b79cec2673a54f1c1ed8f8c4e7cc4bd06946cc79ed52ba968b56",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/142/examples/result/negative",
+      "label": "CR-15.profile.deletion.read.v1::result:negative",
+      "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/result",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbc4bca8cfa3b10d32f0ce3953645adf4446921c7e091ad207ecdc78a50c576b",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/142/examples/error/positive",
+      "label": "CR-15.profile.deletion.read.v1::error:positive",
+      "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/error",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d85d772d8d7cbe9115b13c2e928981f0dcc5b48db361a5ffd0cabf0a1549507b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "pointer": "/vectors/142/examples/error/negative",
+      "label": "CR-15.profile.deletion.read.v1::error:negative",
+      "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/error",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "cbbc08715944b04ecf1d7fa2bffd650231e8b2f436591d247f3573dcc31cafdf",
+      "errors": [
+        {
+          "pointer": "/",
+          "message": "Additional properties are not allowed ('unexpected' was unexpected)"
+        }
+      ]
+    },
+    {
       "file": "evidence/streams/stream-3/R1_RETRY_VECTORS.json",
       "pointer": "/positive_policy",
       "label": "positive retry policy",
@@ -20630,6 +22046,14 @@
       "matched": true,
       "value_sha256": "37d9a442c3e96d8ebc6aa3207d87d3c3bd8898fbb5f93563fe94d1eb579e9f2e",
       "errors": [
+        {
+          "pointer": "/compute_units",
+          "message": "10000 was expected"
+        },
+        {
+          "pointer": "/compute_upper_bound",
+          "message": "10000 was expected"
+        },
         {
           "pointer": "/action_units",
           "message": "0 was expected"

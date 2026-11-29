@@ -35,7 +35,15 @@
             "result": {
               "id": "demo_id",
               "version": 1,
-              "state": "STAGED"
+              "state": "STAGED",
+              "resource_setup": {
+                "community_id": "setup-community",
+                "community_version": 1,
+                "primary_resource_id": "setup-primary",
+                "resource_version": 1,
+                "state": "STAGED",
+                "kind": "UNVERIFIED_TELEGRAM"
+              }
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -9234,6 +9242,1168 @@
             "code": "__INVALID_ERROR__",
             "correlation_id": "correlation_demo",
             "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-02.op.challenge.begin.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "purpose": "LOGIN",
+              "provider_id": "synthetic-provider_id",
+              "action_binding": null,
+              "roster_id": "roster-0"
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "purpose": "LOGIN",
+              "provider_id": "synthetic-provider_id",
+              "action_binding": null,
+              "roster_id": "roster-0"
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "challenge_id": "synthetic-challenge_id",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "authorize_url": "https://op.synthetic.invalid",
+              "init_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "challenge_id": "synthetic-challenge_id",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "authorize_url": "https://op.synthetic.invalid",
+              "init_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-02.op.session.establish.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "challenge_id": "synthetic-challenge_id"
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "challenge_id": "synthetic-challenge_id"
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "state": "PENDING",
+              "session_id": null,
+              "principal_id": null,
+              "factor_id": null,
+              "expires_at": null,
+              "session_secret": null,
+              "session_version": null
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "state": "PENDING",
+              "session_id": null,
+              "principal_id": null,
+              "factor_id": null,
+              "expires_at": null,
+              "session_secret": null,
+              "session_version": null
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-02.op.session.read.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {},
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {},
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "session_id": "synthetic-session_id",
+              "principal_id": "synthetic-principal_id",
+              "factor_id": "synthetic-factor_id",
+              "state": "ACTIVE",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "roles": [
+                "REQUESTER"
+              ],
+              "identity_epoch": 1,
+              "role_epoch": 1,
+              "auth_generation": 1,
+              "version": 1,
+              "principal_version": 1,
+              "principal_state": "ACTIVE",
+              "factor_version": 1,
+              "factor_state": "ACTIVE",
+              "factor_method": "EXTERNAL_FIDO2",
+              "factor_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+              "credential_epoch": 1,
+              "trust_version": 1,
+              "active_sessions": []
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "session_id": "synthetic-session_id",
+              "principal_id": "synthetic-principal_id",
+              "factor_id": "synthetic-factor_id",
+              "state": "ACTIVE",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "roles": [
+                "REQUESTER"
+              ],
+              "identity_epoch": 1,
+              "role_epoch": 1,
+              "auth_generation": 1,
+              "version": 1,
+              "principal_version": 1,
+              "principal_state": "ACTIVE",
+              "factor_version": 1,
+              "factor_state": "ACTIVE",
+              "factor_method": "EXTERNAL_FIDO2",
+              "factor_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+              "credential_epoch": 1,
+              "trust_version": 1,
+              "active_sessions": []
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-02.op.session.revoke.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "session_id": "synthetic-session_id",
+              "expected_version": 1
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "session_id": "synthetic-session_id",
+              "expected_version": 1
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "session_id": "synthetic-session_id",
+              "state": "REVOKED",
+              "version": 1,
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "session_id": "synthetic-session_id",
+              "state": "REVOKED",
+              "version": 1,
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-14.op.proof.establish.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "challenge_id": "synthetic-challenge_id"
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "challenge_id": "synthetic-challenge_id"
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "proof_id": "synthetic-proof_id",
+              "state": "ACTIVE",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "action_binding": {
+                "action": "ConfigRead",
+                "case_id": null,
+                "target_id": "synthetic-target_id",
+                "target_version": 1,
+                "intent_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "phase": "JIT_REQUEST",
+                "step_schema_version": null
+              }
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "proof_id": "synthetic-proof_id",
+              "state": "ACTIVE",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "action_binding": {
+                "action": "ConfigRead",
+                "case_id": null,
+                "target_id": "synthetic-target_id",
+                "target_version": 1,
+                "intent_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "phase": "JIT_REQUEST",
+                "step_schema_version": null
+              }
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-14.op.case.open.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "reason": "MIGRATION",
+              "actions": [
+                "ConfigRead"
+              ],
+              "target": {
+                "release_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "release_authorization_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_plan_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_from": 1,
+                "migration_target": 1,
+                "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "config_version": 1
+              },
+              "duration_seconds": 60
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "reason": "MIGRATION",
+              "actions": [
+                "ConfigRead"
+              ],
+              "target": {
+                "release_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "release_authorization_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_plan_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_from": 1,
+                "migration_target": 1,
+                "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "config_version": 1
+              },
+              "duration_seconds": 60
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "case_id": "synthetic-case_id",
+              "version": 1,
+              "state": "OPEN",
+              "expires_at": "2026-11-28T12:00:00Z"
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "case_id": "synthetic-case_id",
+              "version": 1,
+              "state": "OPEN",
+              "expires_at": "2026-11-28T12:00:00Z"
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-14.op.jit.request.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "case_id": "synthetic-case_id",
+              "expected_case_version": 1,
+              "actions": [
+                "ConfigRead"
+              ],
+              "duration_seconds": 1
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "case_id": "synthetic-case_id",
+              "expected_case_version": 1,
+              "actions": [
+                "ConfigRead"
+              ],
+              "duration_seconds": 1
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "state": "REQUESTED",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "state": "REQUESTED",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-14.op.jit.decide.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "jit_id": "synthetic-jit_id",
+              "expected_version": 1,
+              "decision": "APPROVE"
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "jit_id": "synthetic-jit_id",
+              "expected_version": 1,
+              "decision": "APPROVE"
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "state": "ACTIVE",
+              "approval_id": "synthetic-approval_id",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "state": "ACTIVE",
+              "approval_id": "synthetic-approval_id",
+              "expires_at": "2026-11-28T12:00:00Z",
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-14.op.jit.read.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "jit_id": "synthetic-jit_id"
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "jit_id": "synthetic-jit_id"
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "case_id": "synthetic-case_id",
+              "state": "REQUESTED",
+              "approval_id": null,
+              "expires_at": "2026-11-28T12:00:00Z",
+              "target": {
+                "release_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "release_authorization_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_plan_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_from": 1,
+                "migration_target": 1,
+                "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "config_version": 1
+              },
+              "actions": [
+                "ConfigRead"
+              ],
+              "case_version": 1,
+              "case_state": "OPEN",
+              "execution_receipts": [],
+              "next_cursor": null
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "case_id": "synthetic-case_id",
+              "state": "REQUESTED",
+              "approval_id": null,
+              "expires_at": "2026-11-28T12:00:00Z",
+              "target": {
+                "release_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "release_authorization_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_plan_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "migration_from": 1,
+                "migration_target": 1,
+                "config_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+                "config_version": 1
+              },
+              "actions": [
+                "ConfigRead"
+              ],
+              "case_version": 1,
+              "case_state": "OPEN",
+              "execution_receipts": [],
+              "next_cursor": null
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-14.op.jit.revoke.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "jit_id": "synthetic-jit_id",
+              "expected_version": 1,
+              "close_case": false,
+              "reason": "USER_REQUEST"
+            },
+            "idempotency_key": "synthetic-idempotency_key"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "scope": {
+              "kind": "OP_DEPLOYMENT",
+              "deployment_id": "synthetic-deployment_id"
+            },
+            "input": {
+              "jit_id": "synthetic-jit_id",
+              "expected_version": 1,
+              "close_case": false,
+              "reason": "USER_REQUEST"
+            },
+            "idempotency_key": "synthetic-idempotency_key",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "state": "CLOSED",
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id"
+          },
+          "negative": {
+            "request_id": "synthetic-request_id",
+            "result": {
+              "jit_id": "synthetic-jit_id",
+              "version": 1,
+              "state": "CLOSED",
+              "receipt_id": "synthetic-receipt_id"
+            },
+            "correlation_id": "synthetic-correlation_id",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-01.resource.register.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "community_id": "x",
+              "name": "x"
+            },
+            "idempotency_key": "x",
+            "expected_version": 1
+          },
+          "negative": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "community_id": "x",
+              "name": "x"
+            },
+            "idempotency_key": "x",
+            "expected_version": 1,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "x",
+            "result": {
+              "resource_id": "x",
+              "version": 1,
+              "community_id": "x",
+              "community_version": 1,
+              "state": "STAGED",
+              "kind": "UNVERIFIED_TELEGRAM",
+              "role": "SECONDARY"
+            },
+            "correlation_id": "x"
+          },
+          "negative": {
+            "request_id": "x",
+            "result": {
+              "resource_id": "x",
+              "version": 1,
+              "community_id": "x",
+              "community_version": 1,
+              "state": "STAGED",
+              "kind": "UNVERIFIED_TELEGRAM",
+              "role": "SECONDARY"
+            },
+            "correlation_id": "x",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-01.resource.control.verify.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "resource_id": "x",
+              "provider_chat_id": "1",
+              "source": {
+                "kind": "CANDIDATE_TOKEN",
+                "token": "x"
+              }
+            },
+            "idempotency_key": "x",
+            "expected_version": 1
+          },
+          "negative": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "resource_id": "x",
+              "provider_chat_id": "1",
+              "source": {
+                "kind": "CANDIDATE_TOKEN",
+                "token": "x"
+              }
+            },
+            "idempotency_key": "x",
+            "expected_version": 1,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "x",
+            "result": {
+              "attempt_id": "x",
+              "resource_id": "x",
+              "state": "PENDING",
+              "reason_code": "x",
+              "evidence_id": null
+            },
+            "correlation_id": "x"
+          },
+          "negative": {
+            "request_id": "x",
+            "result": {
+              "attempt_id": "x",
+              "resource_id": "x",
+              "state": "PENDING",
+              "reason_code": "x",
+              "evidence_id": null
+            },
+            "correlation_id": "x",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-01.resource.read.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "resource_id": "x"
+            }
+          },
+          "negative": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "resource_id": "x"
+            },
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "x",
+            "result": {
+              "resource_id": "x",
+              "version": 1,
+              "community_id": "x",
+              "community_version": 1,
+              "role": "PRIMARY",
+              "state": "ACTIVE",
+              "kind": "APP_SECTION",
+              "provider_chat_id": null,
+              "control_current": false,
+              "control_expires_at": null,
+              "binding_id": null,
+              "latest_attempt": null
+            },
+            "correlation_id": "x"
+          },
+          "negative": {
+            "request_id": "x",
+            "result": {
+              "resource_id": "x",
+              "version": 1,
+              "community_id": "x",
+              "community_version": 1,
+              "role": "PRIMARY",
+              "state": "ACTIVE",
+              "kind": "APP_SECTION",
+              "provider_chat_id": null,
+              "control_current": false,
+              "control_expires_at": null,
+              "binding_id": null,
+              "latest_attempt": null
+            },
+            "correlation_id": "x",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-15.profile.deletion.read.v1",
+      "runtime": "NOT_RUN",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "x",
+            "scope": {
+              "kind": "GLOBAL_OWNER"
+            },
+            "input": {
+              "operation_id": "x"
+            }
+          },
+          "negative": {
+            "request_id": "x",
+            "scope": {
+              "kind": "GLOBAL_OWNER"
+            },
+            "input": {
+              "operation_id": "x"
+            },
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "x",
+            "result": {
+              "operation_id": "x",
+              "state": "PENDING",
+              "visibility_denied": true,
+              "completed_at": null
+            },
+            "correlation_id": "x"
+          },
+          "negative": {
+            "request_id": "x",
+            "result": {
+              "operation_id": "x",
+              "state": "PENDING",
+              "visibility_denied": true,
+              "completed_at": null
+            },
+            "correlation_id": "x",
+            "unexpected": true
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false,
+            "unexpected": true
           },
           "expected_negative": "SCHEMA_INVALID"
         }

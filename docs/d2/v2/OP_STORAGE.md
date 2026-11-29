@@ -1,0 +1,447 @@
+# OP-ENTRY-V1 persistence, keys and writer transactions
+
+Documentation design DDL only. OP_INVENTORY and op-security schema fix all fields, bounds, verified sources, writers and exact state/CAS or immutable N/A disposition. No SQL was executed.
+
+Local op_private and schema_migrations share the primary PostgreSQL transaction domain. External_op is in the independently current custody database, never application backup authority. No cross-DB FK or transaction. Installation creates empty local tables under trusted signed migration, never OP authority. External root pin/head genesis is independently provisioned.
+
+```sql
+CREATE SCHEMA op_private; -- primary DB, signed initial migration
+CREATE SCHEMA external_op; -- independent custody DB, OP root provisioner
+```
+
+## OpSchemaMeta
+
+Writer MOD06 signed installation migration. Source signed verified initial migration only; no principal/grant.
+
+```sql
+CREATE TABLE op_private.op_schema_meta (
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ schema_version text NOT NULL,
+ release_tree text NOT NULL,
+ initialized_at timestamptz NOT NULL CHECK(initialized_at IS NULL OR length(initialized_at)<=40),
+ PRIMARY KEY(deployment_id)
+ );
+```
+
+## OpAuthorityHead
+
+Writer MOD03 OP authority custodian. Source threshold-verified OpTrustRevision; CAS and monotonic bundle/auth generation; never snapshot authority.
+
+```sql
+CREATE TABLE external_op.op_authority_head (
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ bundle_version bigint NOT NULL CHECK(bundle_version>=1),
+ bundle_sha256 text NOT NULL,
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ anchors_sha256 text NOT NULL,
+ PRIMARY KEY(deployment_id)
+ );
+```
+
+## OpTrustRevision
+
+Writer MOD03 OP authority custodian. Source OpTrustImportRequest bundle/recovery signatures under pinned external anchors.
+
+```sql
+CREATE TABLE external_op.op_trust_revision (
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ parent_sha256 text,
+ bundle_sha256 text NOT NULL,
+ bundle jsonb NOT NULL,
+ imported_at timestamptz NOT NULL CHECK(imported_at IS NULL OR length(imported_at)<=40),
+ recovery_evidence_sha256 text,
+ PRIMARY KEY(deployment_id,version)
+ );
+```
+
+## OpPrincipal
+
+Writer MOD02. Source verified OpProviderAssertion + current roster tuple; server ID; identity/role epochs exact.
+
+```sql
+CREATE TABLE op_private.op_principal (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ issuer_id text NOT NULL CHECK(issuer_id IS NULL OR length(issuer_id)<=128),
+ roster_id text NOT NULL CHECK(roster_id IS NULL OR length(roster_id)<=128),
+ subject text NOT NULL,
+ identity_epoch bigint NOT NULL CHECK(identity_epoch>=1),
+ role_epoch bigint NOT NULL CHECK(role_epoch>=1),
+ trust_version bigint NOT NULL CHECK(trust_version>=1),
+ state text NOT NULL CHECK(state IN ('ACTIVE','DISABLED')),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpFactor
+
+Writer MOD02. Source verified FIDO2 assertion fingerprint/credential epoch in current roster; no private credential import.
+
+```sql
+CREATE TABLE op_private.op_factor (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
+ provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
+ method text NOT NULL,
+ fingerprint text NOT NULL,
+ credential_epoch bigint NOT NULL CHECK(credential_epoch>=1),
+ source_assertion_id text NOT NULL CHECK(source_assertion_id IS NULL OR length(source_assertion_id)<=128),
+ state text NOT NULL CHECK(state IN ('ACTIVE','REVOKED')),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpChallenge
+
+Writer MOD02. Source validated public purpose/binding plus server random nonce/initiator hash/current generation and exact deadline.
+
+```sql
+CREATE TABLE op_private.op_challenge (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ purpose text NOT NULL CHECK(purpose IN ('LOGIN','STEP_UP')),
+ provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
+ principal_id text CHECK(principal_id IS NULL OR length(principal_id)<=128),
+ session_id text CHECK(session_id IS NULL OR length(session_id)<=128),
+ initiator_hash text NOT NULL,
+ nonce text NOT NULL,
+ action_binding jsonb,
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('ISSUED','CONSUMED','EXPIRED','REVOKED')),
+ roster_id text NOT NULL CHECK(roster_id IS NULL OR length(roster_id)<=128),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpAuthRequest
+
+Writer MOD02 broker. Source server signed provider request digest; fixed authenticated provider register/status result only.
+
+```sql
+CREATE TABLE op_private.op_auth_request (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ challenge_id text NOT NULL CHECK(challenge_id IS NULL OR length(challenge_id)<=128),
+ provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
+ request_sha256 text NOT NULL,
+ provider_request_ref text CHECK(provider_request_ref IS NULL OR length(provider_request_ref)<=128),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('REGISTERING','REGISTERED','UNKNOWN','CLOSED')),
+ signed_request jsonb NOT NULL,
+ PRIMARY KEY(id)
+ );
+```
+
+## OpAssertionUse
+
+Writer MOD02 assertion verifier. Source verified issuer/assertion/challenge and committed session/proof outcome; unique replay identity.
+
+```sql
+CREATE TABLE op_private.op_assertion_use (
+ issuer_id text NOT NULL CHECK(issuer_id IS NULL OR length(issuer_id)<=128),
+ assertion_id text NOT NULL CHECK(assertion_id IS NULL OR length(assertion_id)<=128),
+ challenge_id text NOT NULL CHECK(challenge_id IS NULL OR length(challenge_id)<=128),
+ principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
+ factor_id text NOT NULL CHECK(factor_id IS NULL OR length(factor_id)<=128),
+ assertion_sha256 text NOT NULL,
+ auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR length(auth_time)<=40),
+ consumed_at timestamptz NOT NULL CHECK(consumed_at IS NULL OR length(consumed_at)<=40),
+ outcome_ref text NOT NULL CHECK(outcome_ref IS NULL OR length(outcome_ref)<=128),
+ trust_version bigint NOT NULL CHECK(trust_version>=1),
+ provider_key_id text NOT NULL CHECK(provider_key_id IS NULL OR length(provider_key_id)<=128),
+ issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
+ key_version bigint NOT NULL CHECK(key_version>=1),
+ PRIMARY KEY(issuer_id,assertion_id)
+ );
+```
+
+## OpSession
+
+Writer MOD02. Source verified local login UOW; server random secret hash, exact principal/factor/roster epochs, deadline8h/idle30m.
+
+```sql
+CREATE TABLE op_private.op_session (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
+ factor_id text NOT NULL CHECK(factor_id IS NULL OR length(factor_id)<=128),
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ audience text NOT NULL CHECK(audience IS NULL OR length(audience)<=128),
+ token_hash text NOT NULL,
+ hash_key_version bigint NOT NULL CHECK(hash_key_version>=1),
+ identity_epoch bigint NOT NULL CHECK(identity_epoch>=1),
+ role_epoch bigint NOT NULL CHECK(role_epoch>=1),
+ issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ auth_time timestamptz NOT NULL CHECK(auth_time IS NULL OR length(auth_time)<=40),
+ last_seen_at timestamptz NOT NULL CHECK(last_seen_at IS NULL OR length(last_seen_at)<=40),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('ACTIVE','EXPIRED','REVOKED')),
+ trust_version bigint NOT NULL CHECK(trust_version>=1),
+ source_assertion_id text NOT NULL CHECK(source_assertion_id IS NULL OR length(source_assertion_id)<=128),
+ provider_id text NOT NULL CHECK(provider_id IS NULL OR length(provider_id)<=128),
+ provider_key_id text NOT NULL CHECK(provider_key_id IS NULL OR length(provider_key_id)<=128),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpProof
+
+Writer MOD02. Source verified STEP_UP challenge/current session/assertion; target digest frozen; LOCAL_MUTATION receipt assigned by protected UOW only.
+
+```sql
+CREATE TABLE op_private.op_proof (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
+ session_id text NOT NULL CHECK(session_id IS NULL OR length(session_id)<=128),
+ factor_id text NOT NULL CHECK(factor_id IS NULL OR length(factor_id)<=128),
+ challenge_id text NOT NULL CHECK(challenge_id IS NULL OR length(challenge_id)<=128),
+ action_binding jsonb NOT NULL,
+ identity_epoch bigint NOT NULL CHECK(identity_epoch>=1),
+ role_epoch bigint NOT NULL CHECK(role_epoch>=1),
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('ACTIVE','BOUND','EXPIRED','REVOKED')),
+ binding_kind text NOT NULL CHECK(binding_kind IN ('UNBOUND','LOCAL_MUTATION')),
+ mutation_receipt_id text CHECK(mutation_receipt_id IS NULL OR length(mutation_receipt_id)<=128),
+ bound_at timestamptz CHECK(bound_at IS NULL OR length(bound_at)<=40),
+ source_assertion_id text NOT NULL CHECK(source_assertion_id IS NULL OR length(source_assertion_id)<=128),
+ provider_key_id text NOT NULL CHECK(provider_key_id IS NULL OR length(provider_key_id)<=128),
+ issuer_epoch bigint NOT NULL CHECK(issuer_epoch>=1),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpCase
+
+Writer MOD02. Source current roster eligible requester; exact validated immutable release/config/plan target/actions; no execution grant.
+
+```sql
+CREATE TABLE op_private.op_case (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ requester_id text NOT NULL CHECK(requester_id IS NULL OR length(requester_id)<=128),
+ reason text NOT NULL CHECK(reason IN ('MIGRATION','CONFIGURATION','RESTORE_REVIEW')),
+ actions jsonb NOT NULL,
+ target jsonb NOT NULL,
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('OPEN','CLOSED','EXPIRED')),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpJit
+
+Writer MOD02. Source fresh request proof then independent OpApproval decision; immutable case/action/target and current generation.
+
+```sql
+CREATE TABLE op_private.op_jit (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ case_id text NOT NULL CHECK(case_id IS NULL OR length(case_id)<=128),
+ requester_id text NOT NULL CHECK(requester_id IS NULL OR length(requester_id)<=128),
+ actions jsonb NOT NULL,
+ case_version bigint NOT NULL CHECK(case_version>=1),
+ target_digest text NOT NULL,
+ request_receipt_id text NOT NULL CHECK(request_receipt_id IS NULL OR length(request_receipt_id)<=128),
+ approval_id text CHECK(approval_id IS NULL OR length(approval_id)<=128),
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('REQUESTED','ACTIVE','REJECTED','CLOSED','REVOKED','EXPIRED')),
+ requester_session_id text NOT NULL CHECK(requester_session_id IS NULL OR length(requester_session_id)<=128),
+ requester_identity_epoch bigint NOT NULL CHECK(requester_identity_epoch>=1),
+ requester_role_epoch bigint NOT NULL CHECK(requester_role_epoch>=1),
+ requested_duration_seconds bigint NOT NULL CHECK(requested_duration_seconds>=1),
+ request_expires_at timestamptz NOT NULL CHECK(request_expires_at IS NULL OR length(request_expires_at)<=40),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpApproval
+
+Writer MOD02. Source different principal with roster approvable actions and fresh decision proof; no self decision.
+
+```sql
+CREATE TABLE op_private.op_approval (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ jit_id text NOT NULL CHECK(jit_id IS NULL OR length(jit_id)<=128),
+ case_id text NOT NULL CHECK(case_id IS NULL OR length(case_id)<=128),
+ approver_id text NOT NULL CHECK(approver_id IS NULL OR length(approver_id)<=128),
+ requester_id text NOT NULL CHECK(requester_id IS NULL OR length(requester_id)<=128),
+ case_version bigint NOT NULL CHECK(case_version>=1),
+ target_digest text NOT NULL,
+ actions jsonb NOT NULL,
+ decision_receipt_id text NOT NULL CHECK(decision_receipt_id IS NULL OR length(decision_receipt_id)<=128),
+ expires_at timestamptz NOT NULL CHECK(expires_at IS NULL OR length(expires_at)<=40),
+ state text NOT NULL CHECK(state IN ('APPROVED','REJECTED','REVOKED','EXPIRED')),
+ approver_session_id text NOT NULL CHECK(approver_session_id IS NULL OR length(approver_session_id)<=128),
+ approver_identity_epoch bigint NOT NULL CHECK(approver_identity_epoch>=1),
+ approver_role_epoch bigint NOT NULL CHECK(approver_role_epoch>=1),
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpMutationReceipt
+
+Writer MOD02 plus same UOW MOD06. Source committed owner UOW actual command/actor/target/payload digest; not caller claims.
+
+```sql
+CREATE TABLE op_private.op_mutation_receipt (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ actor_id text NOT NULL CHECK(actor_id IS NULL OR length(actor_id)<=128),
+ command_id text NOT NULL CHECK(command_id IS NULL OR length(command_id)<=128),
+ target_id text NOT NULL CHECK(target_id IS NULL OR length(target_id)<=128),
+ idempotency_key_digest text NOT NULL,
+ intent_digest text NOT NULL,
+ result_ref text NOT NULL CHECK(result_ref IS NULL OR length(result_ref)<=128),
+ committed_at timestamptz NOT NULL CHECK(committed_at IS NULL OR length(committed_at)<=40),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpAudit
+
+Writer MOD07. Source redacted closed event projection from actual admitted/denied owner phase.
+
+```sql
+CREATE TABLE op_private.op_audit (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ actor_id text CHECK(actor_id IS NULL OR length(actor_id)<=128),
+ code text NOT NULL CHECK(code IN ('OP_LOGIN','OP_LOGIN_DENIED','OP_SESSION_REVOKED','OP_PROOF_ISSUED','OP_CASE_OPENED','OP_JIT_REQUESTED','OP_JIT_DECIDED','OP_JIT_REVOKED','OP_EXECUTION','OP_TRUST_CHANGED')),
+ record_ref text NOT NULL CHECK(record_ref IS NULL OR length(record_ref)<=128),
+ receipt_ref text CHECK(receipt_ref IS NULL OR length(receipt_ref)<=128),
+ correlation_id text NOT NULL CHECK(correlation_id IS NULL OR length(correlation_id)<=128),
+ occurred_at timestamptz NOT NULL CHECK(occurred_at IS NULL OR length(occurred_at)<=40),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpExecutionReceipt
+
+Writer MOD06 migration UOW plus MOD02 proof owner. Source terminal same-PG execution commit or safe STOPPED refusal; actual proof/plan/prefix/current resulting schema; no SQL/token payload.
+
+```sql
+CREATE TABLE op_private.op_execution_receipt (
+ id text NOT NULL CHECK(id IS NULL OR length(id)<=128),
+ version bigint NOT NULL CHECK(version>=1),
+ created_at timestamptz NOT NULL CHECK(created_at IS NULL OR length(created_at)<=40),
+ updated_at timestamptz NOT NULL CHECK(updated_at IS NULL OR length(updated_at)<=40),
+ case_id text NOT NULL CHECK(case_id IS NULL OR length(case_id)<=128),
+ jit_id text NOT NULL CHECK(jit_id IS NULL OR length(jit_id)<=128),
+ approval_id text NOT NULL CHECK(approval_id IS NULL OR length(approval_id)<=128),
+ principal_id text NOT NULL CHECK(principal_id IS NULL OR length(principal_id)<=128),
+ proof_id text NOT NULL CHECK(proof_id IS NULL OR length(proof_id)<=128),
+ intent_digest text NOT NULL,
+ migration_plan_sha256 text NOT NULL,
+ expected_schema_version bigint NOT NULL CHECK(expected_schema_version>=0),
+ step_target_version bigint NOT NULL CHECK(step_target_version>=1),
+ phase text NOT NULL CHECK(phase IN ('PLAN','APPLY_STEP','STATUS')),
+ auth_generation bigint NOT NULL CHECK(auth_generation>=1),
+ state text NOT NULL CHECK(state IN ('COMPLETED','STOPPED')),
+ resulting_schema_version bigint NOT NULL CHECK(resulting_schema_version>=0),
+ mutation_receipt_id text NOT NULL CHECK(mutation_receipt_id IS NULL OR length(mutation_receipt_id)<=128),
+ PRIMARY KEY(id)
+ );
+```
+
+## OpAnchorPin
+
+Writer OP_ROOT_PROVISIONER external custody installation role, never product InstallationIssuer or OP session. Source independently provisioned owner-approved OP root fingerprints; immutable genesis input.
+
+```sql
+CREATE TABLE external_op.op_anchor_pin (
+ deployment_id text NOT NULL CHECK(deployment_id IS NULL OR length(deployment_id)<=128),
+ anchors_sha256 text NOT NULL,
+ provisioned_at timestamptz NOT NULL CHECK(provisioned_at IS NULL OR length(provisioned_at)<=40),
+ provisioning_evidence_sha256 text NOT NULL,
+ PRIMARY KEY(deployment_id)
+ );
+```
+
+## Exact uniqueness and local reference graph
+
+```sql
+CREATE UNIQUE INDEX op_subject_once ON op_private.op_principal(deployment_id,issuer_id,subject);
+CREATE UNIQUE INDEX op_factor_once ON op_private.op_factor(principal_id,fingerprint,credential_epoch);
+CREATE UNIQUE INDEX op_nonce_once ON op_private.op_challenge(provider_id,nonce);
+CREATE UNIQUE INDEX op_provider_request_once ON op_private.op_auth_request(challenge_id);
+CREATE UNIQUE INDEX op_assertion_challenge_once ON op_private.op_assertion_use(challenge_id);
+CREATE UNIQUE INDEX op_session_secret_once ON op_private.op_session(hash_key_version,token_hash);
+CREATE UNIQUE INDEX op_proof_receipt_once ON op_private.op_proof(mutation_receipt_id) WHERE mutation_receipt_id IS NOT NULL;
+CREATE UNIQUE INDEX op_live_jit_once ON op_private.op_jit(case_id,requester_id) WHERE state IN ('REQUESTED','ACTIVE');
+CREATE UNIQUE INDEX op_approval_jit_once ON op_private.op_approval(jit_id);
+CREATE UNIQUE INDEX op_receipt_semantic_once ON op_private.op_mutation_receipt(deployment_id,actor_id,command_id,target_id,idempotency_key_digest);
+CREATE UNIQUE INDEX op_execution_completed_proof ON op_private.op_execution_receipt(proof_id) WHERE state='COMPLETED';
+CREATE INDEX op_challenge_quota ON op_private.op_challenge(deployment_id,created_at,initiator_hash);
+ALTER TABLE op_private.op_factor ADD FOREIGN KEY(principal_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_session ADD FOREIGN KEY(principal_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_session ADD FOREIGN KEY(factor_id) REFERENCES op_private.op_factor(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_proof ADD FOREIGN KEY(principal_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_proof ADD FOREIGN KEY(session_id) REFERENCES op_private.op_session(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_proof ADD FOREIGN KEY(factor_id) REFERENCES op_private.op_factor(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_proof ADD FOREIGN KEY(challenge_id) REFERENCES op_private.op_challenge(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_proof ADD FOREIGN KEY(mutation_receipt_id) REFERENCES op_private.op_mutation_receipt(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_case ADD FOREIGN KEY(requester_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_jit ADD FOREIGN KEY(case_id) REFERENCES op_private.op_case(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_jit ADD FOREIGN KEY(requester_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_jit ADD FOREIGN KEY(requester_session_id) REFERENCES op_private.op_session(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_jit ADD FOREIGN KEY(approval_id) REFERENCES op_private.op_approval(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_jit ADD FOREIGN KEY(request_receipt_id) REFERENCES op_private.op_mutation_receipt(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_approval ADD FOREIGN KEY(jit_id) REFERENCES op_private.op_jit(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_approval ADD FOREIGN KEY(case_id) REFERENCES op_private.op_case(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_approval ADD FOREIGN KEY(approver_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_approval ADD FOREIGN KEY(requester_id) REFERENCES op_private.op_principal(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_approval ADD FOREIGN KEY(approver_session_id) REFERENCES op_private.op_session(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_approval ADD FOREIGN KEY(decision_receipt_id) REFERENCES op_private.op_mutation_receipt(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_execution_receipt ADD FOREIGN KEY(case_id) REFERENCES op_private.op_case(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_execution_receipt ADD FOREIGN KEY(jit_id) REFERENCES op_private.op_jit(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_execution_receipt ADD FOREIGN KEY(approval_id) REFERENCES op_private.op_approval(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_execution_receipt ADD FOREIGN KEY(proof_id) REFERENCES op_private.op_proof(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE op_private.op_execution_receipt ADD FOREIGN KEY(mutation_receipt_id) REFERENCES op_private.op_mutation_receipt(id) DEFERRABLE INITIALLY DEFERRED;
+```
+
+Cross-record owner predicates additionally require same deployment/principal/factor/epochs and exact immutable case target/digest. A FK alone never authorizes. Mutable snapshots compare expected_version/current row lock; source tuple, issuance epochs and bound proof receipt never switch. Assertion issuer+assertion_id is a PK; same challenge import resolves one committed session/proof outcome. Query limits/cursors do not grant capabilities.
+
+Lock order for local operational mutations: principal→session→case→JIT→approval→proof→execution/idempotency. Challenge/assertion replay locks precede first principal import; all named coordinators use the same order. External trust/head read is outside the primary transaction, current state is rechecked at admission/commit without a distributed-atomicity claim. Network/provider calls occur outside SQL locks. Monotonic revocation denies later actions; committed earlier SQL is history, never rolled back by assertion.
+
+OpTrustRevision, OpAssertionUse, OpMutationReceipt, OpAudit, OpExecutionReceipt and OpAnchorPin are immutable append/input records: N/A subsequent lifecycle transitions. OpSchemaMeta is immutable schema1 in this release. OpAuthorityHead is monotonic CAS component, not a fake state machine. External OpTrustRevision is the authoritative trust-update audit; local OP_TRUST_CHANGED audit may be a later redacted projection and never grants trust. Terminal ExecutionReceipt is COMPLETED or STOPPED only; SQL/proof/migration row/COMPLETED receipt commit together. Rolled-back SQL has no completed proof receipt; later refusal audit cannot claim successful DDL.
+
+OP_INTERNAL_PORTS lists every actual coordinator/adapter/scheduler caller and request/result/error schema. Record inputs are server-built typed projections revalidated from named sources; no public whole-record replacement or generic SQL handler exists. MOD02 owns auth/principal/factor/session/proof/case/JIT, MOD07 appends redacted audit, MOD06 participates only in approved migration UOW. Interactive OP never receives DB credential or service signing key. Maintenance DDL grants exclude op_private and external_op; fixed owner ports perform their own guarded writes. Root pin only OP_ROOT_PROVISIONER, current signed bundle import only its narrow authority port.
+
+Empty local schema installation under release trust grants no OP identity. Root pin/head are outside product snapshot; every OP use resolves current bundle/revocation/auth_generation. Missing current authority closes authentication/execution. A configuration ref may resolve only current pinned root bytes; pin rotation is not exposed by this revision. Restored old local session/JIT/proof cannot match the advanced restore generation. Retention follows OP_SECURITY:90d audit/receipts plus references, secret hashes expiry+7d, immutable trust history90d+, head/pin current indefinite. No actual personal values/credentials are provided; synthetic vectors do not establish live trust.
+
+
+## Independent cold recovery — OP-RECOVERY-01
+
+Cold recovery uses COLD_RESTORE_STORAGE.md and COLD_RESTORE_INVENTORY.json in independent external_cold custody tables, no lost op_private dependency. New provider challenge/proof/case/lease/progress/receipt are separate types/realm, not aliases or restored OP grants. Normal tables/keys remain unchanged.

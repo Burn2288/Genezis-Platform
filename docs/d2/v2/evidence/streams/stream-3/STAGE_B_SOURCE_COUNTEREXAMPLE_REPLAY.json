@@ -3,7 +3,7 @@
   "s5_source": "72a3b22c875ca9cb9267df55b41933c11cbd9eb6",
   "s4_source": "6d2d6ad60631ff7bc96a93e3e0f53b43e4bebbae",
   "s4_reconciliation_source": "2bf8cbb9a533a0acb091c08fec9721b115ad2231",
-  "current_writer_source_sha256": "ed69a5e53e05bae1916e51f74a9ee822e3f1fe430c9d7c4e3912a48a07361820",
+  "current_writer_source_sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225",
   "state_writer_cases": [
     {
       "writer": "IP-factor-enrollment.write.v1",

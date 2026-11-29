@@ -126,7 +126,8 @@
       "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
       "state_transitions": [
         "ST-167",
-        "ST-168"
+        "ST-168",
+        "ST-266"
       ],
       "acceptance_ids": [
         "A-01",
@@ -142,7 +143,8 @@
         "CR-01.project.create.v1",
         "CR-01.binding.stage.v1",
         "CR-01.resource.update.v1",
-        "COORD-community.v1"
+        "COORD-community.v1",
+        "COORD-resource.admission.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "coordinator_call_chain": "CR-01.project.create.v1 or CR-01.binding.stage.v1 configuration coordinator invokes internal.community.configure.v1 only after protected project/resource setup validation. Interest updates never initialize or replace Community configuration.",
@@ -159,13 +161,18 @@
         "root_commands": [
           "CR-01.project.create.v1",
           "CR-01.binding.stage.v1",
-          "CR-01.resource.update.v1"
+          "CR-01.resource.update.v1",
+          "CR-01.resource.register.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "COORD-resource.admission.v1"
+        ],
         "calls_writer": "IP-community.write.v1",
         "allowed_actions": [
           "internal.community.create.v1",
-          "internal.community.disable.v1"
+          "internal.community.disable.v1",
+          "CR-01.resource.register.v1",
+          "internal.community.resource.register.v1"
         ]
       }
     },
@@ -177,11 +184,16 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "authorized same-tenant Community.id",
-          "validated resource-type discriminator from verified Telegram getChat.type or APP_SECTION declaration",
-          "lossless signed decimal getChat.id from trusted adapter",
+          "Initial project/create and resource.register: UNVERIFIED_TELEGRAM; control T1: verified getChat.type mapped BASIC_GROUP/SUPERGROUP/CHANNEL; immutable confirmed coordinate on reverify",
+          "NULL on logical setup; exact selected lossless signed decimal getChat.id at successful fenced T1 only; immutable afterwards",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
-          "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE",
-          "validated resource.update input.name within owner resource capability"
+          "STAGED on logical create; ACTIVE only fenced positive control T1; existing ACTIVE->ACTIVE CONFIGURE preserves control history",
+          "Validated project.create name at primary logical setup, resource.register name at secondary setup; authorized CONFIGURE may rename",
+          "NULL at logical create; exact newly committed resource_control_evidence.id from same resource/tenant and attempt T1"
         ]
       },
       "writes": [
@@ -197,14 +209,14 @@
           "schema_pointer": "schemas/resource.entity.schema.json#/properties/kind",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "validated resource-type discriminator from verified Telegram getChat.type or APP_SECTION declaration"
+          "assignment": "Initial project/create and resource.register: UNVERIFIED_TELEGRAM; control T1: verified getChat.type mapped BASIC_GROUP/SUPERGROUP/CHANNEL; immutable confirmed coordinate on reverify"
         },
         {
           "field": "provider_chat_id",
           "schema_pointer": "schemas/resource.entity.schema.json#/properties/provider_chat_id",
           "sql_type": "text",
           "nullable": true,
-          "assignment": "lossless signed decimal getChat.id from trusted adapter"
+          "assignment": "NULL on logical setup; exact selected lossless signed decimal getChat.id at successful fenced T1 only; immutable afterwards"
         },
         {
           "field": "id",
@@ -246,14 +258,21 @@
           "schema_pointer": "schemas/resource.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE"
+          "assignment": "STAGED on logical create; ACTIVE only fenced positive control T1; existing ACTIVE->ACTIVE CONFIGURE preserves control history"
         },
         {
           "field": "name",
           "schema_pointer": "schemas/resource.entity.schema.json#/properties/name",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "validated resource.update input.name within owner resource capability"
+          "assignment": "Validated project.create name at primary logical setup, resource.register name at secondary setup; authorized CONFIGURE may rename"
+        },
+        {
+          "field": "control_evidence_id",
+          "schema_pointer": "schemas/resource.entity.schema.json#/properties/control_evidence_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "NULL at logical create; exact newly committed resource_control_evidence.id from same resource/tenant and attempt T1"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -268,7 +287,11 @@
       "retry": "Same key and same semantic source snapshot reauthorizes visibility then returns recorded receipt. A changed source version requires fresh intent; no blind overwrite or external resend.",
       "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
       "state_transitions": [
-        "ST-122"
+        "ST-122",
+        "ST-251",
+        "ST-252",
+        "ST-253",
+        "ST-254"
       ],
       "acceptance_ids": [
         "A-04",
@@ -279,7 +302,8 @@
       "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
       "owner_module": "MOD-01",
       "callers": [
-        "COORD-resource.v1"
+        "COORD-resource.v1",
+        "COORD-resource.admission.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
@@ -292,13 +316,24 @@
         "input_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-resource.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-01.project.create.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1",
+          "CR-01.resource.update.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD01.project.initialize.v1",
+          "COORD-resource.admission.v1"
         ],
         "calls_writer": "IP-resource.write.v1",
         "allowed_actions": [
-          "CR-01.resource.update.v1"
+          "CR-01.resource.update.v1",
+          "CR-01.resource.register.v1",
+          "internal.resource.initialize.v1",
+          "internal.resource.control.commit.v1",
+          "CR-01.project.create.v1",
+          "CR-01.resource.control.verify.v1"
         ]
       }
     },
@@ -404,7 +439,8 @@
       "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
       "owner_module": "MOD-03",
       "callers": [
-        "COORD-binding-resource.v1"
+        "COORD-binding-resource.v1",
+        "COORD-resource.admission.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-binding-resource.write.v1.schema.json#/$defs/request",
@@ -417,13 +453,18 @@
         "input_schema": "schemas/IP-binding-resource.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-binding-resource.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "COORD-resource.admission.v1"
         ],
         "calls_writer": "IP-binding-resource.write.v1",
         "allowed_actions": [
-          "typed field update under expected_version CAS without independent lifecycle state"
+          "typed field update under expected_version CAS without independent lifecycle state",
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1"
         ]
       },
       "no_machine_reason": "Value/configuration aggregate; only field CAS within parent command transaction, no independent state transition"
@@ -576,7 +617,7 @@
         "source_records": [
           "Identity port verified identity for current audience and permitted linking policy",
           "verified trusted context tenant after exact owner-port scope check",
-          "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
           "ST-151: internal.tenant_subject.establish.v1 ABSENT -> ACTIVE; ST-152: internal.tenant_subject.revoke.v1 ACTIVE -> REVOKED"
         ]
       },
@@ -628,7 +669,7 @@
           "schema_pointer": "schemas/tenant_subject.entity.schema.json#/properties/subject_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "state",
@@ -1532,7 +1573,7 @@
           "COMPLETE_EVENT or POINT_LOOKUP or GAP according to trusted adapter evidence",
           "PRESENT or ABSENT from explicit member status otherwise UNKNOWN",
           "verified trusted context tenant after exact owner-port scope check",
-          "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         ]
       },
       "writes": [
@@ -1618,7 +1659,7 @@
           "schema_pointer": "schemas/membership_observation.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
@@ -1821,7 +1862,7 @@
           "validated supported update DTO with prohibited secret fields removed",
           "verified trusted context tenant after exact owner-port scope check",
           "current BotBinding.id selected by authenticated webhook/poll ingress bot identity;never update payload selector",
-          "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
           "ST-080: internal.inbox.receive.v1 ABSENT -> RECEIVED; ST-081: internal.inbox.apply.v1 RECEIVED -> APPLIED; ST-082: internal.inbox.quarantine.v1 RECEIVED -> QUARANTINED"
         ]
       },
@@ -1887,7 +1928,7 @@
           "schema_pointer": "schemas/inbox.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "state",
@@ -2186,7 +2227,8 @@
       "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
       "owner_module": "MOD-06",
       "callers": [
-        "COORD-idempotency-record.v1"
+        "COORD-idempotency-record.v1",
+        "COORD-resource.admission.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-idempotency-record.write.v1.schema.json#/$defs/request",
@@ -2199,13 +2241,19 @@
         "input_schema": "schemas/IP-idempotency-record.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-idempotency-record.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "COORD-resource.admission.v1"
         ],
         "calls_writer": "IP-idempotency-record.write.v1",
         "allowed_actions": [
-          "internal.idempotency.commit.v1"
+          "internal.idempotency.commit.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ]
       }
     },
@@ -2225,7 +2273,7 @@
           "minimum of policy operation deadline and applicable proof approval JIT deadlines",
           "verified trusted context tenant after exact owner-port scope check",
           "typed authorized effect plan target Resource.id locked in same tenant,verified bot-binding association",
-          "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
           "safe enumerated adapter/authorization/state transition reason from exact Operation outcome,never raw provider exception or secret",
           "ST-043: internal.operation.queued.v1 ABSENT -> QUEUED; ST-044: internal.operation.running.v1 QUEUED -> RUNNING; ST-045: internal.operation.expired.v1 QUEUED -> EXPIRED; ST-046: CR-10.operation.cancel.v1 QUEUED -> CANCELLED; ST-047: internal.operation.confirmed.v1 RUNNING -> CONFIRMED; ST-048: internal.operation.failed.v1 RUNNING -> FAILED; ST-049: internal.operation.unknown.v1 RUNNING -> UNKNOWN; ST-050: internal.operation.queued.v1 RUNNING -> QUEUED; ST-051: CR-10.operation.reconcile.v1 UNKNOWN -> CONFIRMED; ST-052: CR-10.operation.reconcile.v1 UNKNOWN -> FAILED; ST-191: internal.operation.superseded.v1 QUEUED -> SUPERSEDED"
         ]
@@ -2327,7 +2375,7 @@
           "schema_pointer": "schemas/operation.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "reason_code",
@@ -2582,7 +2630,8 @@
       "owner_module": "MOD-06",
       "callers": [
         "COORD-outbox.v1",
-        "worker.delivery.lease.v1"
+        "worker.delivery.lease.v1",
+        "COORD-resource.admission.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-outbox.write.v1.schema.json#/$defs/request",
@@ -2595,14 +2644,20 @@
         "input_schema": "schemas/IP-outbox.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-outbox.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
+        ],
         "producer_ports": [
-          "worker.delivery.lease.v1"
+          "worker.delivery.lease.v1",
+          "COORD-resource.admission.v1"
         ],
         "calls_writer": "IP-outbox.write.v1",
         "allowed_actions": [
           "internal.outbox.close.v1",
-          "internal.outbox.lease.v1"
+          "internal.outbox.lease.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ],
         "producer_contract": {
           "port_id": "worker.delivery.lease.v1",
@@ -3075,7 +3130,8 @@
       "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
       "owner_module": "MOD-07",
       "callers": [
-        "COORD-audit-event.v1"
+        "COORD-audit-event.v1",
+        "COORD-resource.admission.v1"
       ],
       "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
       "request_schema": "schemas/IP-audit-event.write.v1.schema.json#/$defs/request",
@@ -3088,13 +3144,19 @@
         "input_schema": "schemas/IP-audit-event.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-audit-event.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "COORD-resource.admission.v1"
         ],
         "calls_writer": "IP-audit-event.write.v1",
         "allowed_actions": [
-          "append unique immutable source fact with duplicate digest check"
+          "append unique immutable source fact with duplicate digest check",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ]
       },
       "no_machine_reason": "Immutable append fact; unique source identity and revision provenance, no mutable lifecycle"
@@ -3687,14 +3749,16 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD06.config.entitlement.publish.v1"
         ],
         "calls_writer": "IP-plan.write.v1",
         "allowed_actions": [
           "internal.plan_policy.publish.v1",
           "internal.plan_policy.retire.v1"
         ]
-      }
+      },
+      "producer_source_schema": "schemas/plan-policy-source.schema.json#/$defs/PublishRequest",
+      "producer_authority": "SEMANTIC_SOURCE_CORRECTIONS.md#Trusted-Plan/default/manual-producer"
     },
     {
       "protocol_id": "IP-entitlement-grant.write.v1",
@@ -3848,14 +3912,17 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD06.config.entitlement.publish.v1",
+          "MOD01.entitlement.expire.v1"
         ],
         "calls_writer": "IP-entitlement-grant.write.v1",
         "allowed_actions": [
           "internal.entitlement.issue.v1",
           "internal.entitlement.revoke.v1"
         ]
-      }
+      },
+      "producer_source_schema": "schemas/plan-policy-source.schema.json#/$defs/PublishRequest",
+      "producer_authority": "SEMANTIC_SOURCE_CORRECTIONS.md#Trusted-Plan/default/manual-producer"
     },
     {
       "protocol_id": "IP-quota-counter.write.v1",
@@ -4323,7 +4390,7 @@
           "source event committed aggregate version",
           "allowlisted projection fields after current privacy watermark filter",
           "verified trusted context tenant after exact owner-port scope check",
-          "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
+          "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
           "ST-096: internal.projection.invalidate.v1 CURRENT -> STALE; ST-097: internal.projection.rebuild.v1 STALE -> CURRENT"
         ]
       },
@@ -4396,7 +4463,7 @@
           "schema_pointer": "schemas/read_projection.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "state",
@@ -4769,9 +4836,9 @@
           "verified addressed owner transfer recipient on accepted CAS or approved bootstrap subject",
           "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name;settings.update TENANT_PRESENTATION changes locale only,never project name;no current rename route",
           "ST-109: CR-01.project.create.v1 ABSENT -> STAGED; ST-218: CR-01.binding.activate.v1 STAGED -> ACTIVE",
-          "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
-          "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore",
-          "validated wire ru\u2192storedRU,en\u2192storedEN;read inverse RU\u2192ru,EN\u2192en;create defaultRU;no otherlocale accepted"
+          "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "validated wire ru→storedRU,en→storedEN;read inverse RU→ru,EN→en;create defaultRU;no otherlocale accepted"
         ]
       },
       "writes": [
@@ -4829,21 +4896,21 @@
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/policy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "ownership_epoch",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/ownership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative tenant.ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "default_locale",
           "schema_pointer": "schemas/tenant.entity.schema.json#/properties/default_locale",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "validated wire ru\u2192storedRU,en\u2192storedEN;read inverse RU\u2192ru,EN\u2192en;create defaultRU;no otherlocale accepted"
+          "assignment": "validated wire ru→storedRU,en→storedEN;read inverse RU→ru,EN→en;create defaultRU;no otherlocale accepted"
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -6088,7 +6155,8 @@
         "COORD-mutation-receipt.v1",
         "CR-09.rule.publish.v1",
         "CR-09.rule.rollback.v1",
-        "CR-12.owner.transfer.accept.v1"
+        "CR-12.owner.transfer.accept.v1",
+        "COORD-resource.admission.v1"
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
@@ -6230,12 +6298,18 @@
         "root_commands": [
           "CR-09.rule.publish.v1",
           "CR-09.rule.rollback.v1",
-          "CR-12.owner.transfer.accept.v1"
+          "CR-12.owner.transfer.accept.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "COORD-resource.admission.v1"
+        ],
         "calls_writer": "IP-mutation-receipt.write.v1",
         "allowed_actions": [
-          "internal.mutation.commit.v1"
+          "internal.mutation.commit.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ]
       },
       "first_owner_coordinator": {
@@ -6622,7 +6696,7 @@
         }
       ],
       "guard": "TX-R1-03 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Root lock BEFORE remainingcheck+reservation+countercommit beforecompute; insuffbudget evaluationSTOPPED reservation_idNULL/no row/zerocharge/nocompute. Fixed10000 uppercharge mustnotexceedconfiguredruleceiling;insufficientlockedwindow/rootcapacity produceszeroreservationSTOPPED/noCPU.",
-      "transaction": "E1 locks tenantAutomationWindow\u2192resourceAutomationWindow\u2192root\u2192evaluation/reservation;uppercomputehold commit beforework. E2/R sameorder settles original persistedwindows then complete action/eventplan or zeroactions with EvaluationCommit outcome. Canonical reservation COMMITTED for all terminalaccounting.",
+      "transaction": "E1 locks tenantAutomationWindow→resourceAutomationWindow→root→evaluation/reservation;uppercomputehold commit beforework. E2/R sameorder settles original persistedwindows then complete action/eventplan or zeroactions with EvaluationCommit outcome. Canonical reservation COMMITTED for all terminalaccounting.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -8142,14 +8216,14 @@
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/binding_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "credential_epoch",
           "schema_pointer": "schemas/bot_binding.entity.schema.json#/properties/credential_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "state",
@@ -8268,7 +8342,7 @@
           "schema_pointer": "schemas/internal_identity.entity.schema.json#/properties/identity_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -8385,7 +8459,7 @@
           "schema_pointer": "schemas/session.entity.schema.json#/properties/session_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "expires_at",
@@ -8815,7 +8889,8 @@
         "COORD-first-owner.activate.v1",
         "COORD-step-up-proof.v1",
         "CR-14.assurance.establish.v1",
-        "CR-14.assurance.revoke.v1"
+        "CR-14.assurance.revoke.v1",
+        "COORD-resource.admission.v1"
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
@@ -9051,15 +9126,21 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [
           "CR-14.assurance.establish.v1",
-          "CR-14.assurance.revoke.v1"
+          "CR-14.assurance.revoke.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "COORD-resource.admission.v1"
+        ],
         "calls_writer": "IP-step-up-proof.write.v1",
         "allowed_actions": [
           "CR-14.assurance.revoke.v1",
           "internal.proof.bind.v1",
           "internal.proof.expire.v1",
-          "internal.proof.revoke.v1"
+          "internal.proof.revoke.v1",
+          "CR-01.resource.register.v1",
+          "CR-01.resource.control.verify.v1"
         ]
       },
       "first_owner_coordinator": {
@@ -9144,7 +9225,7 @@
           "schema_pointer": "schemas/jit_grant.entity.schema.json#/properties/operator_identity_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "Copy current separately verified OP InternalIdentity.id and require equality to operator_case.operator_identity_id; ordinary tenant actor/session cannot nominate an OP identity."
+          "assignment": "Current op_private.OpPrincipal.id resolved from private OpSession on op_public_origin through COORD-op.tenant-case.v1; never tenant InternalIdentity/Session/owner/install alias"
         },
         {
           "field": "approval_id",
@@ -9296,7 +9377,7 @@
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/rules_version",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "At start freeze Community.entry_policy_id\u2192PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
+          "assignment": "At start freeze Community.entry_policy_id→PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
         },
         {
           "field": "answers",
@@ -9310,7 +9391,7 @@
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/submitted_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "NULL for new/draft submission; set commit_at only on first accepted submit DRAFT\u2192SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
+          "assignment": "NULL for new/draft submission; set commit_at only on first accepted submit DRAFT→SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
         },
         {
           "field": "state",
@@ -9686,7 +9767,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Draft save resolves RuleSpec.resourceId to current same-tenant Resource and requires equality to selected RuleVersion resource on UPDATE. Publish/disable/rollback copy selected current RuleVersion.resource_id; rollback source must match target rule/tenant/resource.",
+          "On draft save validate input.rule_id equals RuleSpec.ruleId and same-tenant stable rule identity; CREATE requires absent draft identity, UPDATE same current DRAFT. Publish/disable use selected existing rule identity; rollback selected historical source must share it.",
+          "CREATE/UPDATE draft stores exact normalized schema-valid bounded RuleSpec from input.rule (OTHER plaintext data never executable code), with tenant/resource/rule/version set from validated authoritative target. Publish freezes selected DRAFT.spec; rollback clones authorized historical spec into new target revision and recomputes version/digest, never mutates history. Normalize optional legacy priority to0, otherwise validated integer0..1000; store in spec before digest, evaluation order priority DESC/ruleId ASC/version ASC.",
+          "Compute SHA256(UTF8(\"D2-RULESPEC-2\\u0000\") || RFC8785(canonical normalized validated RuleSpec)) after deterministic static validation/compile under selected grammar+limitsVersion2; prefix pins interpreter contract. Verify produced bounded compiler artifact carries same spec identity. No caller digest or unhashed mutable source accepted.",
+          "Use exact target state from authorized action-specific transition ST-038,ST-039,ST-115,ST-116, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        ]
       },
       "writes": [
         {
@@ -9743,7 +9836,7 @@
           "schema_pointer": "schemas/rule_version.entity.schema.json#/properties/spec",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "CREATE/UPDATE draft stores exact normalized schema-valid bounded RuleSpec from input.rule (OTHER plaintext data never executable code), with tenant/resource/rule/version set from validated authoritative target. Publish freezes selected DRAFT.spec; rollback clones authorized historical spec into new target revision and recomputes version/digest, never mutates history."
+          "assignment": "CREATE/UPDATE draft stores exact normalized schema-valid bounded RuleSpec from input.rule (OTHER plaintext data never executable code), with tenant/resource/rule/version set from validated authoritative target. Publish freezes selected DRAFT.spec; rollback clones authorized historical spec into new target revision and recomputes version/digest, never mutates history. Normalize optional legacy priority to0, otherwise validated integer0..1000; store in spec before digest, evaluation order priority DESC/ruleId ASC/version ASC."
         },
         {
           "field": "compiled_digest",
@@ -9872,7 +9965,7 @@
           "schema_pointer": "schemas/moderation_restriction.entity.schema.json#/properties/rule_version_id",
           "sql_type": "varchar(128)",
           "nullable": true,
-          "assignment": "Rule-derived restriction follows locked EvaluationPlan.evaluation_id\u2192RuleEvaluation.rule_version_id;verify same tenant/resource/current committed plan and scope. Manual/ONBOARDING nonrule cause storesNULL;no caller rule ref"
+          "assignment": "Rule-derived restriction follows locked EvaluationPlan.evaluation_id→RuleEvaluation.rule_version_id;verify same tenant/resource/current committed plan and scope. Manual/ONBOARDING nonrule cause storesNULL;no caller rule ref"
         },
         {
           "field": "reason_class",
@@ -9967,7 +10060,29 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "verified requester subject of ticket.create or authorized scoped existing ticket; never assignee",
+          "validated create resource belongs to ticket tenant and requester context; preserve on other mutations",
+          "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-11.ticket.assign.v1#/$defs/request/properties/input/properties/assignee_id",
+          "optional restriction lookup same tenant/resource/subject and appeal permission; preserve when unrelated",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row",
+          "Validated ticket.create input.kind, immutable; related restriction required same tenant/resource/subject for APPEAL",
+          "ticket.escalate validated current same-tenant eligible queue target, preserve otherwise",
+          "appeal.review input.decision after scoped reviewer authority and exact ticket/restriction version; preserve through resolve/reopen",
+          "appeal.review validated reason_code max128; preserve history in audit and current row",
+          "ticket.resolve validated participant_reason max500, retained separate from private review reason",
+          "ticket.resolve input.outcome, must match saved latest review decision for APPEAL (UPHOLD->UPHELD, CHANGE->MODIFY, LIFT->REVOKE)",
+          "DB commit UTC on resolve, preserved on close/reopen as prior outcome history",
+          "DB commit UTC on close, used by reopen policy; nullable before first close, retained after reopen",
+          "Actual separately authorized moderation operation ID only on MODIFY/REVOKE; same tenant/resource/restriction, never create effect from ticket close alone",
+          "ticket.link_diagnostic allocates CSPRNG link_id once, validates separately diagnostic read authority and same-tenant actual Operation, appends unique operation_id tuple with DB UTC/actor; no raw diagnostic content"
+        ]
       },
       "writes": [
         {
@@ -10039,6 +10154,76 @@
           "sql_type": "text",
           "nullable": false,
           "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        },
+        {
+          "field": "kind",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Validated ticket.create input.kind, immutable; related restriction required same tenant/resource/subject for APPEAL"
+        },
+        {
+          "field": "target_queue_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/target_queue_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "ticket.escalate validated current same-tenant eligible queue target, preserve otherwise"
+        },
+        {
+          "field": "review_decision",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/review_decision",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "appeal.review input.decision after scoped reviewer authority and exact ticket/restriction version; preserve through resolve/reopen"
+        },
+        {
+          "field": "review_reason",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/review_reason",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "appeal.review validated reason_code max128; preserve history in audit and current row"
+        },
+        {
+          "field": "participant_outcome",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/participant_outcome",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "ticket.resolve validated participant_reason max500, retained separate from private review reason"
+        },
+        {
+          "field": "resolution_outcome",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/resolution_outcome",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "ticket.resolve input.outcome, must match saved latest review decision for APPEAL (UPHOLD->UPHELD, CHANGE->MODIFY, LIFT->REVOKE)"
+        },
+        {
+          "field": "resolved_at",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/resolved_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "DB commit UTC on resolve, preserved on close/reopen as prior outcome history"
+        },
+        {
+          "field": "closed_at",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/closed_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "DB commit UTC on close, used by reopen policy; nullable before first close, retained after reopen"
+        },
+        {
+          "field": "operation_id",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/operation_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Actual separately authorized moderation operation ID only on MODIFY/REVOKE; same tenant/resource/restriction, never create effect from ticket close alone"
+        },
+        {
+          "field": "diagnostic_links",
+          "schema_pointer": "schemas/ticket.entity.schema.json#/properties/diagnostic_links",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "assignment": "ticket.link_diagnostic allocates CSPRNG link_id once, validates separately diagnostic read authority and same-tenant actual Operation, appends unique operation_id tuple with DB UTC/actor; no raw diagnostic content"
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -10062,7 +10247,9 @@
         "ST-062",
         "ST-063",
         "ST-064",
-        "ST-066"
+        "ST-066",
+        "ST-264",
+        "ST-265"
       ],
       "acceptance_ids": [
         "D2-A03"
@@ -10126,7 +10313,22 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "authenticated current owner InternalIdentity.id via trusted identity port; profile remains owned by it",
+          "PATCH merge into locked fields: omitted key preserves, explicit null removes display_name/bio key; valid string replaces. Persist normalized nonnullable ProfileFields keys only. handle never stored here; derived projection joins authorized current ACTIVE HandleReservation.",
+          "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/visibility",
+          "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.create.v1#/$defs/request/properties/input/properties/notice_version",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row",
+          "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "DB commit time of first profile.delete admission; replay preserves original timestamp",
+          "DB time only in atomic completion after exact current SOURCE/PROJECTION/JOBS/CACHE/RESTORE ACK quorum; null before completion",
+          "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/published_fields"
+        ]
       },
       "writes": [
         {
@@ -10169,7 +10371,7 @@
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/fields",
           "sql_type": "jsonb",
           "nullable": true,
-          "assignment": "Validated client data copied only through scoped owning operation; exact matches=CR-15.profile.update.v1#/$defs/request/properties/input/properties/fields"
+          "assignment": "PATCH merge into locked fields: omitted key preserves, explicit null removes display_name/bio key; valid string replaces. Persist normalized nonnullable ProfileFields keys only. handle never stored here; derived projection joins authorized current ACTIVE HandleReservation."
         },
         {
           "field": "visibility",
@@ -10197,7 +10399,7 @@
           "schema_pointer": "schemas/profile.entity.schema.json#/properties/privacy_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Create1; changed update/publication/visibility/unpublish/delete/reissue privacy event increments locked profile.privacy_epoch+1; no-op/replay preserves. Fresh read/publish.lookup_generation equals this epoch, including no HandleReservation; stale epoch/context never redirects."
         },
         {
           "field": "deletion_requested_at",
@@ -10365,7 +10567,7 @@
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/review_state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "release requires independent review; trusted scoped nonowner review decision APPROVE\u2192APPROVED / REJECT\u2192REJECTED; no immediate claim"
+          "assignment": "release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
         },
         {
           "field": "state",
@@ -10737,13 +10939,16 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD06.config.entitlement.publish.v1",
+          "MOD01.entitlement.expire.v1"
         ],
         "calls_writer": "IP-entitlement.write.v1",
         "allowed_actions": [
           "internal.entitlement.change.v1"
         ]
-      }
+      },
+      "producer_source_schema": "schemas/plan-policy-source.schema.json#/$defs/PublishRequest",
+      "producer_authority": "SEMANTIC_SOURCE_CORRECTIONS.md#Trusted-Plan/default/manual-producer"
     },
     {
       "protocol_id": "IP-community-preferences.write.v1",
@@ -10922,7 +11127,7 @@
           "schema_pointer": "schemas/owner_transfer.entity.schema.json#/properties/source_ownership_epoch",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under \u00a708security_reference_semantics and \u00a710restore"
+          "assignment": "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         },
         {
           "field": "intent_id",
@@ -11743,7 +11948,7 @@
           "schema_pointer": "schemas/presentation_preferences.entity.schema.json#/properties/locale",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "validated wire ru\u2192storedRU,en\u2192storedEN;read inverse RU\u2192ru,EN\u2192en;create defaultRU;no otherlocale accepted"
+          "assignment": "validated wire ru→storedRU,en→storedEN;read inverse RU→ru,EN→en;create defaultRU;no otherlocale accepted"
         },
         {
           "field": "reduced_motion",
@@ -12001,7 +12206,29 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified staff context tenant",
+          "authorized selected Resource.id",
+          "current published protection policy revision",
+          "verified scoped staff subject",
+          "activation commit UTC",
+          "START locked DB starts_at + validated duration_seconds (default900, range60..3600), never mode/fact/newcomer self-reference",
+          "ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop",
+          "locked resource prior protection generation+1 onSTART;unchangedonfact",
+          "START samecommit localmutationreceipt.id",
+          "validated START MANUAL_RAID/NEWCOMER_REVIEW",
+          "OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached",
+          "DBUTC protectedSTOP otherwiseNULL",
+          "oldcount+1 onlynew unique episodefact accepted",
+          "UTCfloor DBnow minute underresource lock",
+          "0onnewminute then+1onlyacceptedfact bounded100",
+          "currentUTCminute onlyaggregatequota diagnostic committed elseprior"
+        ]
       },
       "writes": [
         {
@@ -12072,7 +12299,7 @@
           "schema_pointer": "schemas/protection_mode.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "min(active mode.expires_at,newcomer_until)"
+          "assignment": "START locked DB starts_at + validated duration_seconds (default900, range60..3600), never mode/fact/newcomer self-reference"
         },
         {
           "field": "state",
@@ -12146,7 +12373,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "STARTprotectedlocalproof underresourcelock:checknoACTIVEandstart/minute;allocate nextgeneration;createACTIVEv1 mode+counters0+coverageOBSERVED_ONLY+mutationreceipt/proofLOCALbinding+audit/event. STOPexpectedversion+generationCAS ACTIVE\u2192STOPPED stopped_atnow+generationrevoke fence+receipt/audit/event. EXPIREservernow>=expires CASACTIVE\u2192EXPIRED samefence. OBSERVE ST222 onlycounter/coverage updates samefactcommit,neverextendsmodeexpiry.",
+      "transaction": "STARTprotectedlocalproof underresourcelock:checknoACTIVEandstart/minute;allocate nextgeneration;createACTIVEv1 mode+counters0+coverageOBSERVED_ONLY+mutationreceipt/proofLOCALbinding+audit/event. STOPexpectedversion+generationCAS ACTIVE→STOPPED stopped_atnow+generationrevoke fence+receipt/audit/event. EXPIREservernow>=expires CASACTIVE→EXPIRED samefence. OBSERVE ST222 onlycounter/coverage updates samefactcommit,neverextendsmodeexpiry.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -12649,7 +12876,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -12786,7 +13013,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -12958,7 +13185,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -13013,7 +13240,22 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "trusted normalizer verified community_id from active binding and membership context",
+          "trusted normalizer verified subject_id from active binding and membership context",
+          "trusted admitted notice kind FLOOD or PROTECTION from actual detector/protection source, never literal FLOOD for both",
+          "UTC date of fact watermark",
+          "first eligible moderation_fact.id under unique daily claim",
+          "retention deadline >= next_eligible_at (last_accepted_at+86400 seconds) and unresolved replay/restore reference horizon; ordinary FLOOD needs no ProtectionMode; eligibility uses next_eligible_at, not retention expiry",
+          "DBUTC successfulnoticeintent admission",
+          "last_accepted_at+86400seconds"
+        ]
       },
       "writes": [
         {
@@ -13070,7 +13312,7 @@
           "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/notice_type",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "FLOOD"
+          "assignment": "trusted admitted notice kind FLOOD or PROTECTION from actual detector/protection source, never literal FLOOD for both"
         },
         {
           "field": "utc_date",
@@ -13091,7 +13333,7 @@
           "schema_pointer": "schemas/notice_suppression.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "min(active mode.expires_at,newcomer_until)"
+          "assignment": "retention deadline >= next_eligible_at (last_accepted_at+86400 seconds) and unresolved replay/restore reference horizon; ordinary FLOOD needs no ProtectionMode; eligibility uses next_eligible_at, not retention expiry"
         },
         {
           "field": "last_accepted_at",
@@ -13316,7 +13558,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -13439,7 +13681,7 @@
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
-      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 \u00a709 normative bounds/overflow/clock/restart.",
+      "transaction": "F exact UnitOfWork: messageidentity dedup;resourcecursor orderedhead lock;subjectwindow eviction/insert/countCAS;fact+daily suppression+audit+outbox commit atomically. AF-RECEIVE-SLIDING-2 §09 normative bounds/overflow/clock/restart.",
       "errors": [
         "NOT_FOUND",
         "VERSION_CONFLICT",
@@ -14517,7 +14759,7 @@
           "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareRequest",
           "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareResult",
           "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
-          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation\u2192one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
+          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation→one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
         }
       ]
     },
@@ -14795,7 +15037,7 @@
           "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareRequest",
           "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareResult",
           "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
-          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation\u2192one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
+          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation→one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
         }
       ]
     },
@@ -15042,7 +15284,7 @@
           "request_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareRequest",
           "result_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareResult",
           "error_schema": "schemas/custody-preparation-continuation.schema.json#/$defs/CustodyVerifiedPrepareError",
-          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation\u2192one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
+          "binding": "PUBLISHEDparent+T0receipt+verifiedbot+currentattestation→one VERIFIED_RESEAL phase samecredential version2;no version3 ambiguityfallback;source_operation_ref exactphase;externalreserve/encrypt/seal outsideSQL"
         }
       ]
     },
@@ -15702,8 +15944,627 @@
       "request_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/request",
       "result_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/result",
       "error_schema": "schemas/IP-protection-mode-item.write.v1.schema.json#/$defs/error"
+    },
+    {
+      "protocol_id": "IP-resource-control-attempt.write.v1",
+      "entity": "resource_control_attempt",
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience and required epochs",
+        "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
+        "source_records": [
+          "Server CSPRNG allocated once on absent-create, never caller ID",
+          "1 on insert; terminal CAS changes locked previous+1; replay no increment",
+          "Immutable DB UTC creation commit timestamp",
+          "DB UTC successful create/terminal commit timestamp",
+          "Locked Resource.tenant_id equals trusted TENANT scope and current ACTIVE Tenant.id",
+          "Exact locked same-tenant Resource.id selected by admitted root request",
+          "Current Session.subject_id resolves ACTIVE InternalIdentity.id and current tenant-wide binding.manage",
+          "Locked VERIFIED TELEGRAM ProviderBinding.id for current actor identity and Session.audience",
+          "Validated admitted resource.control.verify request.request_id after semantic key claim",
+          "Validated tagged input.source.kind selects exactly CANDIDATE_TOKEN or EXISTING_BINDING",
+          "EXISTING_BINDING: locked same-tenant ACTIVE BotBinding.id; CANDIDATE_TOKEN: NULL",
+          "EXISTING_BINDING locked BotBinding.version from input expected_binding_version; candidate NULL",
+          "EXISTING_BINDING: locked BotBinding.binding_epoch, immutable T0 snapshot/current at T1; candidate NULL",
+          "EXISTING_BINDING: locked BotBinding.credential_epoch/current external credential head at T0/T1; candidate NULL",
+          "Locked Resource.version equals control.verify request.expected_version; T1 rejects changed version",
+          "Locked current Tenant.policy_epoch at admission/commit; changed snapshot denies T1",
+          "Authenticated current platform Session.id, never public actor selector",
+          "Locked Session.session_epoch, frozen T0; current exact same Session at T1",
+          "Locked InternalIdentity.identity_epoch of exact admitted actor, unchanged through T1",
+          "Authoritative actor/scope privacy generation from current deletion/revocation barrier, frozen T0 and checked T1",
+          "Exact admitted current StepUpProof.id for root child/scope/target/version/intent, not raw caller reference",
+          "Actual T0 committed MutationReceipt.id atomically binds admitted proof LOCAL_MUTATION",
+          "Private versioned HMAC over command/version/tenant/actor/resource/expected version/normalized input and candidate token bytes; no token storage",
+          "Private HMAC key service selected current key version; retained for bounded replay comparison",
+          "Validated control.verify input.provider_chat_id selector, not a provider fact",
+          "T0 DB commit time +30 seconds, capped by admission/source deadlines; exclusive",
+          "Server monotonic per-attempt lease fence, initially1; fenced close cannot publish after deadline",
+          "Exact named transition outcome in STATE_TRANSITIONS, no direct caller replacement",
+          "PENDING at admission; trusted fenced terminal safe allowlisted outcome code, never raw provider message",
+          "NULL until successful same-TX T1 ResourceControlEvidence.id, only state VERIFIED",
+          "Exact locked ProviderBinding.version frozen T0; T1 requires same version and VERIFIED state; Evidence copies admitted current T1 version",
+          "Lossless decimal verified ProviderBinding.provider_subject for TELEGRAM/current audience, never caller input"
+        ]
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server CSPRNG allocated once on absent-create, never caller ID"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on insert; terminal CAS changes locked previous+1; replay no increment"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Immutable DB UTC creation commit timestamp"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC successful create/terminal commit timestamp"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/tenant_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked Resource.tenant_id equals trusted TENANT scope and current ACTIVE Tenant.id"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/resource_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact locked same-tenant Resource.id selected by admitted root request"
+        },
+        {
+          "field": "actor_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/actor_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Current Session.subject_id resolves ACTIVE InternalIdentity.id and current tenant-wide binding.manage"
+        },
+        {
+          "field": "provider_binding_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/provider_binding_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked VERIFIED TELEGRAM ProviderBinding.id for current actor identity and Session.audience"
+        },
+        {
+          "field": "original_request_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/original_request_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Validated admitted resource.control.verify request.request_id after semantic key claim"
+        },
+        {
+          "field": "source_kind",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/source_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Validated tagged input.source.kind selects exactly CANDIDATE_TOKEN or EXISTING_BINDING"
+        },
+        {
+          "field": "binding_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/binding_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING: locked same-tenant ACTIVE BotBinding.id; CANDIDATE_TOKEN: NULL"
+        },
+        {
+          "field": "binding_version",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/binding_version",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING locked BotBinding.version from input expected_binding_version; candidate NULL"
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING: locked BotBinding.binding_epoch, immutable T0 snapshot/current at T1; candidate NULL"
+        },
+        {
+          "field": "credential_epoch",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/credential_epoch",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING: locked BotBinding.credential_epoch/current external credential head at T0/T1; candidate NULL"
+        },
+        {
+          "field": "expected_resource_version",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/expected_resource_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked Resource.version equals control.verify request.expected_version; T1 rejects changed version"
+        },
+        {
+          "field": "policy_epoch",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/policy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked current Tenant.policy_epoch at admission/commit; changed snapshot denies T1"
+        },
+        {
+          "field": "session_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/session_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Authenticated current platform Session.id, never public actor selector"
+        },
+        {
+          "field": "session_epoch",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/session_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked Session.session_epoch, frozen T0; current exact same Session at T1"
+        },
+        {
+          "field": "identity_epoch",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/identity_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked InternalIdentity.identity_epoch of exact admitted actor, unchanged through T1"
+        },
+        {
+          "field": "privacy_epoch",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/privacy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Authoritative actor/scope privacy generation from current deletion/revocation barrier, frozen T0 and checked T1"
+        },
+        {
+          "field": "proof_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/proof_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact admitted current StepUpProof.id for root child/scope/target/version/intent, not raw caller reference"
+        },
+        {
+          "field": "mutation_receipt_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/mutation_receipt_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Actual T0 committed MutationReceipt.id atomically binds admitted proof LOCAL_MUTATION"
+        },
+        {
+          "field": "semantic_mac",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/semantic_mac",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Private versioned HMAC over command/version/tenant/actor/resource/expected version/normalized input and candidate token bytes; no token storage"
+        },
+        {
+          "field": "mac_key_version",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/mac_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Private HMAC key service selected current key version; retained for bounded replay comparison"
+        },
+        {
+          "field": "selected_chat_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/selected_chat_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Validated control.verify input.provider_chat_id selector, not a provider fact"
+        },
+        {
+          "field": "deadline",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/deadline",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "T0 DB commit time +30 seconds, capped by admission/source deadlines; exclusive"
+        },
+        {
+          "field": "fencing_token",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/fencing_token",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Server monotonic per-attempt lease fence, initially1; fenced close cannot publish after deadline"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact named transition outcome in STATE_TRANSITIONS, no direct caller replacement"
+        },
+        {
+          "field": "reason_code",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/reason_code",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "PENDING at admission; trusted fenced terminal safe allowlisted outcome code, never raw provider message"
+        },
+        {
+          "field": "evidence_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/evidence_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "NULL until successful same-TX T1 ResourceControlEvidence.id, only state VERIFIED"
+        },
+        {
+          "field": "provider_binding_version",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/provider_binding_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Exact locked ProviderBinding.version frozen T0; T1 requires same version and VERIFIED state; Evidence copies admitted current T1 version"
+        },
+        {
+          "field": "actor_provider_id",
+          "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/actor_provider_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Lossless decimal verified ProviderBinding.provider_subject for TELEGRAM/current audience, never caller input"
+        }
+      ],
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+      "errors": [
+        "NOT_FOUND for hidden/absent reference",
+        "VERSION_CONFLICT for stale visible target or changed authority",
+        "INVALID_STATE for inactive source",
+        "TEMPORARILY_UNAVAILABLE when authoritative source cannot be verified",
+        "IDEMPOTENCY_CONFLICT for different semantic payload under same key"
+      ],
+      "retry": "Same key and same semantic source snapshot reauthorizes visibility then returns recorded receipt. A changed source version requires fresh intent; no blind overwrite or external resend.",
+      "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
+      "state_transitions": [
+        "ST-255",
+        "ST-256",
+        "ST-257",
+        "ST-258",
+        "ST-259",
+        "ST-260"
+      ],
+      "acceptance_ids": [
+        "A-04",
+        "A-05",
+        "A-31"
+      ],
+      "runtime_status": "NOT_RUN",
+      "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
+      "owner_module": "MOD-01",
+      "callers": [
+        "COORD-resource.admission.v1"
+      ],
+      "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
+      "request_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/error",
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema.",
+      "coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      }
+    },
+    {
+      "protocol_id": "IP-resource-control-evidence.write.v1",
+      "entity": "resource_control_evidence",
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience and required epochs",
+        "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
+        "source_records": [
+          "Server CSPRNG allocated once on absent-create, never caller ID",
+          "1 on insert; terminal CAS changes locked previous+1; replay no increment",
+          "Immutable DB UTC creation commit timestamp",
+          "DB UTC successful create/terminal commit timestamp",
+          "Locked Resource.tenant_id equals trusted TENANT scope and current ACTIVE Tenant.id",
+          "Exact locked same-tenant Resource.id selected by admitted root request",
+          "Exact locked PENDING ResourceControlAttempt.id completing the same fenced T1, unique once",
+          "Locked VERIFIED TELEGRAM ProviderBinding.id for current actor identity and Session.audience",
+          "Lossless decimal verified ProviderBinding.provider_subject for TELEGRAM/current audience, never caller input",
+          "Normalized complete MOD03 getMe.bot_id; EXISTING_BINDING must equal current BotBinding.provider_bot_id",
+          "Normalized MOD03 getChat.chat_id equals frozen selected_chat_id and immutable prior confirmed coordinate",
+          "Normalized MOD03 getChat.kind in BASIC_GROUP/SUPERGROUP/CHANNEL; no client inferred kind",
+          "EXISTING_BINDING: locked same-tenant ACTIVE BotBinding.id; CANDIDATE_TOKEN: NULL",
+          "EXISTING_BINDING: locked BotBinding.binding_epoch, immutable T0 snapshot/current at T1; candidate NULL",
+          "EXISTING_BINDING: locked BotBinding.credential_epoch/current external credential head at T0/T1; candidate NULL",
+          "Locked current Tenant.policy_epoch at admission/commit; changed snapshot denies T1",
+          "Locked InternalIdentity.identity_epoch of exact admitted actor, unchanged through T1",
+          "Authoritative actor/scope privacy generation from current deletion/revocation barrier, frozen T0 and checked T1",
+          "Actual complete fixed MOD03 observation UTC, strictly before attempt deadline and T1 freshness deadline",
+          "min(observed_at+300 seconds, applicable current source deadlines), never commit time+fresh renewed TTL",
+          "Exact named transition outcome in STATE_TRANSITIONS, no direct caller replacement",
+          "CREATOR if exact actor getChatMember.status creator; otherwise ADMIN_MANAGE_AND_INVITE only administrator with both trusted booleans true",
+          "Closed nullable MOD03 bot-member observations; is_administrator derives status administrator; unknown rights remain NULL, dispatch projection false",
+          "SHA256 canonical closed normalized MOD03 response under authenticated fixed adapter context/attempt/fence, not public evidence",
+          "Exact locked ProviderBinding.version frozen T0; T1 requires same version and VERIFIED state; Evidence copies admitted current T1 version"
+        ]
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server CSPRNG allocated once on absent-create, never caller ID"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 on insert; terminal CAS changes locked previous+1; replay no increment"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Immutable DB UTC creation commit timestamp"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC successful create/terminal commit timestamp"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/tenant_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked Resource.tenant_id equals trusted TENANT scope and current ACTIVE Tenant.id"
+        },
+        {
+          "field": "resource_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/resource_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact locked same-tenant Resource.id selected by admitted root request"
+        },
+        {
+          "field": "attempt_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/attempt_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact locked PENDING ResourceControlAttempt.id completing the same fenced T1, unique once"
+        },
+        {
+          "field": "provider_binding_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/provider_binding_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked VERIFIED TELEGRAM ProviderBinding.id for current actor identity and Session.audience"
+        },
+        {
+          "field": "actor_provider_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/actor_provider_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Lossless decimal verified ProviderBinding.provider_subject for TELEGRAM/current audience, never caller input"
+        },
+        {
+          "field": "provider_bot_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/provider_bot_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Normalized complete MOD03 getMe.bot_id; EXISTING_BINDING must equal current BotBinding.provider_bot_id"
+        },
+        {
+          "field": "provider_chat_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/provider_chat_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Normalized MOD03 getChat.chat_id equals frozen selected_chat_id and immutable prior confirmed coordinate"
+        },
+        {
+          "field": "kind",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Normalized MOD03 getChat.kind in BASIC_GROUP/SUPERGROUP/CHANNEL; no client inferred kind"
+        },
+        {
+          "field": "binding_id",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/binding_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING: locked same-tenant ACTIVE BotBinding.id; CANDIDATE_TOKEN: NULL"
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING: locked BotBinding.binding_epoch, immutable T0 snapshot/current at T1; candidate NULL"
+        },
+        {
+          "field": "credential_epoch",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/credential_epoch",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "EXISTING_BINDING: locked BotBinding.credential_epoch/current external credential head at T0/T1; candidate NULL"
+        },
+        {
+          "field": "policy_epoch",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/policy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked current Tenant.policy_epoch at admission/commit; changed snapshot denies T1"
+        },
+        {
+          "field": "identity_epoch",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/identity_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked InternalIdentity.identity_epoch of exact admitted actor, unchanged through T1"
+        },
+        {
+          "field": "privacy_epoch",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/privacy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Authoritative actor/scope privacy generation from current deletion/revocation barrier, frozen T0 and checked T1"
+        },
+        {
+          "field": "observed_at",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/observed_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Actual complete fixed MOD03 observation UTC, strictly before attempt deadline and T1 freshness deadline"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(observed_at+300 seconds, applicable current source deadlines), never commit time+fresh renewed TTL"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact named transition outcome in STATE_TRANSITIONS, no direct caller replacement"
+        },
+        {
+          "field": "actor_control",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/actor_control",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "CREATOR if exact actor getChatMember.status creator; otherwise ADMIN_MANAGE_AND_INVITE only administrator with both trusted booleans true"
+        },
+        {
+          "field": "bot_rights",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/bot_rights",
+          "sql_type": "jsonb",
+          "nullable": false,
+          "assignment": "Closed nullable MOD03 bot-member observations; is_administrator derives status administrator; unknown rights remain NULL, dispatch projection false"
+        },
+        {
+          "field": "adapter_receipt_digest",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/adapter_receipt_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "SHA256 canonical closed normalized MOD03 response under authenticated fixed adapter context/attempt/fence, not public evidence"
+        },
+        {
+          "field": "provider_binding_version",
+          "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/provider_binding_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Exact locked ProviderBinding.version frozen T0; T1 requires same version and VERIFIED state; Evidence copies admitted current T1 version"
+        }
+      ],
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
+      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+      "errors": [
+        "NOT_FOUND for hidden/absent reference",
+        "VERSION_CONFLICT for stale visible target or changed authority",
+        "INVALID_STATE for inactive source",
+        "TEMPORARILY_UNAVAILABLE when authoritative source cannot be verified",
+        "IDEMPOTENCY_CONFLICT for different semantic payload under same key"
+      ],
+      "retry": "Same key and same semantic source snapshot reauthorizes visibility then returns recorded receipt. A changed source version requires fresh intent; no blind overwrite or external resend.",
+      "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
+      "state_transitions": [
+        "ST-261",
+        "ST-262",
+        "ST-263"
+      ],
+      "acceptance_ids": [
+        "A-04",
+        "A-05",
+        "A-31"
+      ],
+      "runtime_status": "NOT_RUN",
+      "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
+      "owner_module": "MOD-01",
+      "callers": [
+        "COORD-resource.admission.v1"
+      ],
+      "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
+      "request_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/error",
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema.",
+      "coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      }
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",
-  "source_ledger": "S5 6849824 FIELD_SEMANTIC_JOINS"
+  "source_ledger": "S5 6849824 FIELD_SEMANTIC_JOINS",
+  "operational_namespace": {
+    "inventory": "OP_INVENTORY.json",
+    "ports": "OP_INTERNAL_PORTS.json",
+    "schemas": "schemas/op-security.schema.json",
+    "storage": "OP_STORAGE.md",
+    "realm": "OP_DEPLOYMENT separate from AuthorityScope; product actor joins only through OP_INTEGRATION.md exact adapter",
+    "tenant_case_adapter": "OP_CASE_PORTS.json"
+  },
+  "cold_restore_namespace": {
+    "realm": "COLD_RESTORE",
+    "inventory": "COLD_RESTORE_INVENTORY.json",
+    "ports": "COLD_RESTORE_PORTS.json",
+    "storage": "COLD_RESTORE_STORAGE.md",
+    "schemas": "schemas/cold-restore.schema.json",
+    "authority": "Independent current custody DB and same pinned OP roots/head; no local op_private dependency",
+    "readiness": "Current RecoveryControl NORMAL and exact current-generation RecoveryReadyAck before ordinary OP/product/worker use"
+  },
+  "provider_control_ports": [
+    {
+      "id": "MOD03.resource.control.observe.v1",
+      "owner": "MOD-03",
+      "callers": [
+        "COORD-resource.admission.v1"
+      ],
+      "request_schema": "schemas/resource-control-provider.schema.json#/$defs/request",
+      "result_schema": "schemas/resource-control-provider.schema.json#/$defs/result",
+      "error_schema": "schemas/resource-control-provider.schema.json#/$defs/error",
+      "authority": "Fixed authenticated service adapter; ephemeral handle lookup requires matching attempt/fence/current credential resolver; trusted provider bytes strictly normalized, never public supplied fact",
+      "io": "getMe/getChat/getChatMember(actor)/getChatMember(bot), 3s each outside SQL, no retry/mutation",
+      "publication": "Fenced T1 rereads authority/source/version/deadline before any positive fact"
+    }
+  ]
 }

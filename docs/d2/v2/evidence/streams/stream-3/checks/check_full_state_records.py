@@ -68,11 +68,13 @@ def value(s,base,name='',depth=0):
  if 'digest'in name:return 'a'*64
  if name in ('normalized_key','normalized_handle','handle'):return 'alpha'
  if name=='locale':return 'en'
- if '^[0-9]'in pattern:return '1'
+ if '^[0-9]'in pattern or pattern.startswith('^-?'):return '1'
  return 'x'*max(1,s.get('minLength',1))
 def specialize(record,schema,entity,state):
  props=schema.get('properties',{})
  if 'state'in props and state!='CURRENT':record['state']=state
+ if entity=='resource' and state=='STAGED':record.update(kind='UNVERIFIED_TELEGRAM',provider_chat_id=None,control_evidence_id=None)
+ if entity=='resource_control_attempt':record.update(evidence_id='evidence1' if state=='VERIFIED' else None,reason_code='PENDING' if state=='PENDING' else state)
  if entity=='mutation_receipt':record['committed_at']='2026-11-28T20:00:00Z'
  if 'scope_kind'in props and 'global_owner_id' in props:record.update(scope_kind='TENANT',tenant_id='t1',global_owner_id=None)
  if entity=='automation_window':record.update(scope_kind='RESOURCE',scope_id='resource1',tenant_id='t1',minute_start='2026-11-28T20:00:00Z')

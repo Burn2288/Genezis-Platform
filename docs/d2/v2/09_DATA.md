@@ -39,16 +39,80 @@ CREATE TABLE community (
 );
 
 CREATE TABLE resource (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
  created_at timestamptz NOT NULL,
  updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- community_id varchar(128) NOT NULL CHECK(community_id IS NULL OR length(community_id) BETWEEN 1 AND 128),
- kind text NOT NULL,
- provider_chat_id text,
- state text NOT NULL,
- name text NOT NULL
+ tenant_id varchar(128) NOT NULL CHECK (length(tenant_id)<=128),
+ community_id varchar(128) NOT NULL CHECK (length(community_id)<=128),
+ kind text NOT NULL CHECK (kind IN ('APP_SECTION','BASIC_GROUP','SUPERGROUP','FORUM_TOPIC','PRIVATE_CHAT','CHANNEL','DISCUSSION','UNVERIFIED_TELEGRAM')),
+ provider_chat_id text CHECK (length(provider_chat_id)<=2048),
+ state text NOT NULL CHECK (state IN ('ACTIVE','DISABLED','STAGED')),
+ name text NOT NULL CHECK (length(name)<=2048),
+ control_evidence_id text CHECK (length(control_evidence_id)<=128)
+);
+
+CREATE TABLE resource_control_attempt (
+ id text NOT NULL PRIMARY KEY CHECK (length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id text NOT NULL CHECK (length(tenant_id)<=128),
+ resource_id text NOT NULL CHECK (length(resource_id)<=128),
+ actor_id text NOT NULL CHECK (length(actor_id)<=128),
+ provider_binding_id text NOT NULL CHECK (length(provider_binding_id)<=128),
+ original_request_id text NOT NULL CHECK (length(original_request_id)<=128),
+ source_kind text NOT NULL CHECK (source_kind IN ('CANDIDATE_TOKEN','EXISTING_BINDING')),
+ binding_id text CHECK (length(binding_id)<=128),
+ binding_version text CHECK (binding_version>=1),
+ binding_epoch text CHECK (binding_epoch>=1),
+ credential_epoch text CHECK (credential_epoch>=1),
+ expected_resource_version bigint NOT NULL CHECK (expected_resource_version>=1),
+ policy_epoch bigint NOT NULL CHECK (policy_epoch>=1),
+ session_id text NOT NULL CHECK (length(session_id)<=128),
+ session_epoch bigint NOT NULL CHECK (session_epoch>=1),
+ identity_epoch bigint NOT NULL CHECK (identity_epoch>=1),
+ privacy_epoch bigint NOT NULL CHECK (privacy_epoch>=1),
+ proof_id text NOT NULL CHECK (length(proof_id)<=128),
+ mutation_receipt_id text NOT NULL CHECK (length(mutation_receipt_id)<=128),
+ semantic_mac text NOT NULL,
+ mac_key_version bigint NOT NULL CHECK (mac_key_version>=1),
+ selected_chat_id text NOT NULL CHECK (length(selected_chat_id)<=21),
+ deadline timestamptz NOT NULL,
+ fencing_token bigint NOT NULL CHECK (fencing_token>=1),
+ state text NOT NULL CHECK (state IN ('PENDING','VERIFIED','REJECTED','UNKNOWN','EXPIRED','REVOKED')),
+ reason_code text NOT NULL CHECK (length(reason_code)<=128),
+ evidence_id text CHECK (length(evidence_id)<=128),
+ provider_binding_version bigint NOT NULL CHECK (provider_binding_version>=1),
+ actor_provider_id text NOT NULL CHECK (length(actor_provider_id)<=21)
+);
+
+CREATE TABLE resource_control_evidence (
+ id text NOT NULL PRIMARY KEY CHECK (length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
+ created_at timestamptz NOT NULL,
+ updated_at timestamptz NOT NULL,
+ tenant_id text NOT NULL CHECK (length(tenant_id)<=128),
+ resource_id text NOT NULL CHECK (length(resource_id)<=128),
+ attempt_id text NOT NULL CHECK (length(attempt_id)<=128),
+ provider_binding_id text NOT NULL CHECK (length(provider_binding_id)<=128),
+ actor_provider_id text NOT NULL CHECK (length(actor_provider_id)<=21),
+ provider_bot_id text NOT NULL CHECK (length(provider_bot_id)<=21),
+ provider_chat_id text NOT NULL CHECK (length(provider_chat_id)<=21),
+ kind text NOT NULL CHECK (kind IN ('BASIC_GROUP','SUPERGROUP','CHANNEL')),
+ binding_id text CHECK (length(binding_id)<=128),
+ binding_epoch text CHECK (binding_epoch>=1),
+ credential_epoch text CHECK (credential_epoch>=1),
+ policy_epoch bigint NOT NULL CHECK (policy_epoch>=1),
+ identity_epoch bigint NOT NULL CHECK (identity_epoch>=1),
+ privacy_epoch bigint NOT NULL CHECK (privacy_epoch>=1),
+ observed_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL,
+ state text NOT NULL CHECK (state IN ('VERIFIED','EXPIRED','REVOKED')),
+ actor_control text NOT NULL CHECK (actor_control IN ('CREATOR','ADMIN_MANAGE_AND_INVITE')),
+ bot_rights jsonb NOT NULL,
+ adapter_receipt_digest text NOT NULL,
+ provider_binding_version bigint NOT NULL CHECK (provider_binding_version>=1)
 );
 
 CREATE TABLE bot_binding (
@@ -364,16 +428,26 @@ CREATE TABLE moderation_restriction (
 );
 
 CREATE TABLE ticket (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
  created_at timestamptz NOT NULL,
  updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- subject_id varchar(128) NOT NULL CHECK(subject_id IS NULL OR length(subject_id) BETWEEN 1 AND 128),
- resource_id varchar(128) NOT NULL CHECK(resource_id IS NULL OR length(resource_id) BETWEEN 1 AND 128),
- assignee_id varchar(128) CHECK(assignee_id IS NULL OR length(assignee_id) BETWEEN 1 AND 128),
- related_restriction_id varchar(128) CHECK(related_restriction_id IS NULL OR length(related_restriction_id) BETWEEN 1 AND 128),
- state text NOT NULL
+ tenant_id varchar(128) NOT NULL CHECK (length(tenant_id)<=128),
+ subject_id varchar(128) NOT NULL CHECK (length(subject_id)<=128),
+ resource_id varchar(128) NOT NULL CHECK (length(resource_id)<=128),
+ assignee_id varchar(128) CHECK (length(assignee_id)<=128),
+ related_restriction_id varchar(128) CHECK (length(related_restriction_id)<=128),
+ state text NOT NULL CHECK (state IN ('ASSIGNED','CLOSED','IN_REVIEW','OPEN','RESOLVED')),
+ kind text NOT NULL CHECK (kind IN ('HELP','COMPLAINT','APPEAL')),
+ target_queue_id text CHECK (length(target_queue_id)<=128),
+ review_decision text CHECK (review_decision IN ('UPHOLD','CHANGE','LIFT')),
+ review_reason text CHECK (length(review_reason)<=128),
+ participant_outcome text CHECK (length(participant_outcome)<=500),
+ resolution_outcome text CHECK (resolution_outcome IN ('ANSWERED','UPHELD','MODIFY','REVOKE')),
+ resolved_at timestamptz,
+ closed_at timestamptz,
+ operation_id text CHECK (length(operation_id)<=128),
+ diagnostic_links jsonb NOT NULL
 );
 
 CREATE TABLE ticket_message (
@@ -882,7 +956,8 @@ CREATE TABLE factor_enrollment (
  factor_id varchar(128) CHECK(factor_id IS NULL OR length(factor_id) BETWEEN 1 AND 128),
  expires_at timestamptz NOT NULL,
  state text NOT NULL,
- admission_kind text NOT NULL
+ admission_kind text NOT NULL,
+ invited_permit_id varchar(128)
 );
 
 CREATE TABLE recovery_authorization (
@@ -937,29 +1012,29 @@ CREATE TABLE consumer_application (
 );
 
 CREATE TABLE evaluation_reservation (
- id varchar(128) NOT NULL PRIMARY KEY CHECK(id IS NULL OR length(id) BETWEEN 1 AND 128),
- version bigint NOT NULL CHECK(version>0),
+ id varchar(128) NOT NULL PRIMARY KEY CHECK (length(id)<=128),
+ version bigint NOT NULL CHECK (version>=1),
  created_at timestamptz NOT NULL,
  updated_at timestamptz NOT NULL,
- tenant_id varchar(128) NOT NULL CHECK(tenant_id IS NULL OR length(tenant_id) BETWEEN 1 AND 128),
- root_id varchar(128) NOT NULL CHECK(root_id IS NULL OR length(root_id) BETWEEN 1 AND 128),
- evaluation_id varchar(128) NOT NULL CHECK(evaluation_id IS NULL OR length(evaluation_id) BETWEEN 1 AND 128),
- compute_units bigint NOT NULL,
- action_units bigint NOT NULL,
- state text NOT NULL,
- lease_owner varchar(128) CHECK(lease_owner IS NULL OR length(lease_owner) BETWEEN 1 AND 128),
+ tenant_id varchar(128) NOT NULL CHECK (length(tenant_id)<=128),
+ root_id varchar(128) NOT NULL CHECK (length(root_id)<=128),
+ evaluation_id varchar(128) NOT NULL CHECK (length(evaluation_id)<=128),
+ compute_units bigint NOT NULL CHECK (compute_units=10000),
+ action_units bigint NOT NULL CHECK (action_units>=0),
+ state text NOT NULL CHECK (state IN ('CLOSED','COMMITTED','RESERVED')),
+ lease_owner varchar(128) CHECK (length(lease_owner)<=128),
  lease_until timestamptz,
- fencing_token bigint NOT NULL,
- committed_plan_id varchar(128) CHECK(committed_plan_id IS NULL OR length(committed_plan_id) BETWEEN 1 AND 128),
+ fencing_token bigint NOT NULL CHECK (fencing_token>=0),
+ committed_plan_id varchar(128) CHECK (length(committed_plan_id)<=128),
  expires_at timestamptz NOT NULL,
- event_units bigint NOT NULL,
- compute_debited bigint NOT NULL,
- compute_upper_bound bigint NOT NULL,
- actual_compute_units bigint,
- compute_refunded bigint NOT NULL,
+ event_units bigint NOT NULL CHECK (event_units>=0),
+ compute_debited bigint NOT NULL CHECK (compute_debited>=0),
+ compute_upper_bound bigint NOT NULL CHECK (compute_upper_bound=10000),
+ actual_compute_units bigint CHECK (actual_compute_units>=0),
+ compute_refunded bigint NOT NULL CHECK (compute_refunded>=0),
  completion_proven boolean NOT NULL,
- tenant_window_id varchar(128) NOT NULL,
- resource_window_id varchar(128) NOT NULL
+ tenant_window_id varchar(128) NOT NULL CHECK (length(tenant_window_id)<=128),
+ resource_window_id varchar(128) NOT NULL CHECK (length(resource_window_id)<=128)
 );
 
 CREATE TABLE evaluation_plan (
@@ -1191,7 +1266,16 @@ CREATE TABLE protection_mode (
  activated_by varchar(128) NOT NULL CHECK(activated_by IS NULL OR length(activated_by) BETWEEN 1 AND 128),
  starts_at timestamptz NOT NULL,
  expires_at timestamptz NOT NULL,
- state text NOT NULL
+ state text NOT NULL,
+ generation bigint NOT NULL CHECK (generation>=1),
+ activation_mutation_receipt_id varchar(128) NOT NULL,
+ reason_code text NOT NULL CHECK (reason_code IN ('MANUAL_RAID','NEWCOMER_REVIEW')),
+ coverage text NOT NULL CHECK (coverage IN ('OBSERVED_ONLY','LIMITED')),
+ stopped_at timestamptz,
+ fact_count bigint NOT NULL CHECK (fact_count>=0),
+ current_minute_start timestamptz NOT NULL,
+ current_minute_fact_count bigint NOT NULL CHECK (current_minute_fact_count>=0),
+ last_diagnostic_minute timestamptz
 );
 
 CREATE TABLE bootstrap_nomination (
@@ -1293,7 +1377,9 @@ CREATE TABLE notice_suppression (
  notice_type text NOT NULL,
  utc_date text NOT NULL,
  claimed_fact_id varchar(128) NOT NULL CHECK(claimed_fact_id IS NULL OR length(claimed_fact_id) BETWEEN 1 AND 128),
- expires_at timestamptz NOT NULL
+ expires_at timestamptz NOT NULL,
+ last_accepted_at timestamptz NOT NULL,
+ next_eligible_at timestamptz NOT NULL
 );
 
 CREATE TABLE moderation_fact (
@@ -1403,7 +1489,6 @@ CREATE TABLE invited_factor_permit (
  revoked_at timestamptz,
  state text NOT NULL
 );
-ALTER TABLE factor_enrollment ADD COLUMN invited_permit_id varchar(128);
 ```
 
 ### Keys, scope and canonical lifecycle
@@ -2068,17 +2153,6 @@ CREATE TABLE protection_mode_item (
  fact_id varchar(128) NOT NULL,
  review_kind text NOT NULL
 );
-ALTER TABLE protection_mode ADD COLUMN generation bigint NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN activation_mutation_receipt_id varchar(128) NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN reason_code text NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN coverage text NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN stopped_at timestamptz;
-ALTER TABLE protection_mode ADD COLUMN fact_count bigint NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN current_minute_start timestamptz NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN current_minute_fact_count bigint NOT NULL;
-ALTER TABLE protection_mode ADD COLUMN last_diagnostic_minute timestamptz;
-ALTER TABLE notice_suppression ADD COLUMN last_accepted_at timestamptz NOT NULL;
-ALTER TABLE notice_suppression ADD COLUMN next_eligible_at timestamptz NOT NULL;
 ```
 
 ### Stage-B phase-specific writer assignments
@@ -2200,3 +2274,27 @@ T0 persists required custody_intake.prepare_ref from the verified signed parent 
 verified.admit uses persisted prepare_ref and stored verification_attestation.attestation_ref plus the actual T0 mutation receipt. After its signed reply, CAS-persist verified_phase_ref under the same current lease/fence BEFORE any phase ReserveNonce/Encrypt/Seal. Crash between external phase creation and local ref persistence replays the exact verified.admit request from stored parent/body/receipt; its unique(parent,VERIFIED_RESEAL) returns that same phase. No new attestation, version or payload is allocated. T1 publication/confirmation recovery reads persisted phase_ref and actual custody_receipt.id. Missing required persisted reference closes continuation/status rather than inventing a lookup by tuple.
 
 Unbound STAGE uses the explicitly tagged CREATE/absent-binding target branch: expected absent version1 and a server-reserved prospective initial BotBinding.binding_epoch1 normalize the external prepare context's required binding_epoch. This is a prospective value, not a claim that an existing binding row was read. Existing-binding STAGE/ROTATE uses the actual locked BotBinding.binding_epoch. The proof's own binding_epoch snapshot stays NULL in a genuinely inapplicable CREATE branch; it is not rewritten to fabricate an existing authority row. Parent/phase source request records CREATE mode and current target/control evidence so a value1 cannot cross into an existing-binding branch.
+
+
+## Current personal resource, OP and semantic reconciliation
+
+Current product inventory99 entities/1333 fields; public143 IDs; operational OP26 and cold16 records remain separately enumerated, not product-field inflation. Current source graph is RESOURCE_ADMISSION.md, OP_INTEGRATION.md and SEMANTIC_SOURCE_CORRECTIONS.md; these selected definitions supersede ancestor prose/counts. The complete CREATE blocks above include all current product columns. RESOURCE_STORAGE.sql.md/SEMANTIC_STORAGE.sql.md explain provenance and future migration choices, not competing execution scripts. Existing support rows need proven authoritative backfill/quarantine, never guessed kinds. OP_STORAGE/COLD_RESTORE_STORAGE define their own separate operational SQL domains and exact current inventory/ports.
+
+```sql
+CREATE UNIQUE INDEX resource_confirmed_chat ON resource(provider_chat_id) WHERE provider_chat_id IS NOT NULL AND kind IN ('BASIC_GROUP','SUPERGROUP','CHANNEL');
+CREATE UNIQUE INDEX binding_resource_once ON binding_resource(binding_id,resource_id);
+CREATE UNIQUE INDEX resource_control_one_pending ON resource_control_attempt(resource_id) WHERE state='PENDING';
+CREATE UNIQUE INDEX resource_control_request ON resource_control_attempt(tenant_id,actor_id,original_request_id);
+CREATE UNIQUE INDEX resource_control_evidence_attempt ON resource_control_evidence(attempt_id);
+ALTER TABLE resource_control_attempt ADD FOREIGN KEY(tenant_id,resource_id) REFERENCES resource(tenant_id,id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE resource_control_evidence ADD FOREIGN KEY(tenant_id,resource_id) REFERENCES resource(tenant_id,id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE resource_control_evidence ADD FOREIGN KEY(attempt_id) REFERENCES resource_control_attempt(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE resource ADD FOREIGN KEY(control_evidence_id) REFERENCES resource_control_evidence(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE resource_control_attempt ADD FOREIGN KEY(provider_binding_id) REFERENCES provider_binding(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE resource_control_evidence ADD FOREIGN KEY(provider_binding_id) REFERENCES provider_binding(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE resource ADD CONSTRAINT resource_logical_setup CHECK ((state='STAGED' AND kind='UNVERIFIED_TELEGRAM' AND provider_chat_id IS NULL AND control_evidence_id IS NULL) OR (state<>'STAGED' AND kind<>'UNVERIFIED_TELEGRAM'));
+```
+
+Same-tenant Resource/Community keys already defined above support all new composite FKs. Owner checks additionally match evidence/attempt/resource/actor/provider/binding tuple and immutable confirmed coordinate; FK alone never authorizes. Resource count stock is serialized under Tenant/policy/Community lock, including STAGED/DISABLED, no fake quota window. Independent current RecoveryControl NORMAL/current-generation ready acknowledgment gates ordinary OP/product/worker admission before any restored authority or possible effect.
+
+Current CREATE consolidation also moves already-declared invited_permit_id, protection mode counters/generation and notice rolling timestamps from their former ADD COLUMN fragments into the exact table blocks. This clarifies the existing schema, adds no new dictionary fields or behavior. No migration was executed.

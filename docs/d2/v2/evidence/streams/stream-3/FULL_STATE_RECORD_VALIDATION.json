@@ -1,9 +1,9 @@
 {
-  "checked_at_utc": "2026-11-28T22:06:29.409163Z",
+  "checked_at_utc": "2026-11-29T09:06:56.175137Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",
-  "transition_count": 249,
+  "transition_count": 265,
   "alias_count": 1,
   "aliases": [
     {
@@ -2864,7 +2864,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -3020,7 +3020,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -3166,7 +3166,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -3261,7 +3261,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -5588,7 +5588,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "OPEN"
+        "state": "OPEN",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "scoped applicant/member; allowed attachments",
@@ -5709,7 +5719,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "ASSIGNED"
+        "state": "ASSIGNED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "current scoped actor; expected version; reopen policy if applicable",
@@ -5830,7 +5850,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "OPEN"
+        "state": "OPEN",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "own author or authorized scoped staff; visible ticket; expected version",
@@ -5951,7 +5981,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "ASSIGNED"
+        "state": "ASSIGNED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "own author or authorized scoped staff; visible ticket; expected version",
@@ -6072,7 +6112,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "IN_REVIEW"
+        "state": "IN_REVIEW",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "own author or authorized scoped staff; visible ticket; expected version",
@@ -6193,7 +6243,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "RESOLVED"
+        "state": "RESOLVED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "own author or authorized scoped staff; visible ticket; expected version",
@@ -6314,7 +6374,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "IN_REVIEW"
+        "state": "IN_REVIEW",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "current assignee reviewer or scoped supervisor; expected version",
@@ -6433,7 +6503,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "CLOSED"
+        "state": "CLOSED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "authorized scoped actor; expected version; visible resolution",
@@ -6552,7 +6632,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "OPEN"
+        "state": "OPEN",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "author or scoped supervisor; expected version; within PROPOSED 7-day reopen window; required message",
@@ -6990,7 +7080,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "RESOLVED"
+        "state": "RESOLVED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "reviewer current; expected ticket version; outcome compatible with kind; moderation capability/proof and restriction version for MODIFY/REVOKE",
@@ -7112,7 +7212,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "OPEN"
+        "state": "OPEN",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "same tenant target queue; scoped escalation right; expected version",
@@ -7233,7 +7343,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "OPEN"
+        "state": "OPEN",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "current independent diagnostic read right at link and dereference; expected version",
@@ -7354,7 +7474,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "ASSIGNED"
+        "state": "ASSIGNED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "current independent diagnostic read right at link and dereference; expected version",
@@ -7475,7 +7605,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "IN_REVIEW"
+        "state": "IN_REVIEW",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "current independent diagnostic read right at link and dereference; expected version",
@@ -7715,7 +7855,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "IN_REVIEW"
+        "state": "IN_REVIEW",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": [],
       "guard_review": "assigned APPEAL reviewer; scoped review right; expected ticket version; bounded reason",
@@ -10808,7 +10958,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -11629,7 +11779,15 @@
             "result": {
               "id": "demo_id",
               "version": 1,
-              "state": "STAGED"
+              "state": "STAGED",
+              "resource_setup": {
+                "community_id": "setup-community",
+                "community_version": 1,
+                "primary_resource_id": "setup-primary",
+                "resource_version": 1,
+                "state": "STAGED",
+                "kind": "UNVERIFIED_TELEGRAM"
+              }
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -12863,7 +13021,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -13408,7 +13566,8 @@
         "kind": "APP_SECTION",
         "provider_chat_id": null,
         "state": "ACTIVE",
-        "name": "x"
+        "name": "x",
+        "control_evidence_id": null
       },
       "errors": [],
       "guard_review": "current owner/scoped subject; expected version; no implicit grants",
@@ -15848,7 +16007,7 @@
         "tenant_id": "x",
         "root_id": "x",
         "evaluation_id": "x",
-        "compute_units": 1,
+        "compute_units": 10000,
         "action_units": 1,
         "state": "COMMITTED",
         "lease_owner": null,
@@ -15916,7 +16075,7 @@
         "tenant_id": "x",
         "root_id": "x",
         "evaluation_id": "x",
-        "compute_units": 1,
+        "compute_units": 10000,
         "action_units": 0,
         "state": "CLOSED",
         "lease_owner": null,
@@ -18332,7 +18491,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -18408,7 +18567,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -18823,7 +18982,7 @@
         "tenant_id": "x",
         "root_id": "x",
         "evaluation_id": "x",
-        "compute_units": 1,
+        "compute_units": 10000,
         "action_units": 1,
         "state": "COMMITTED",
         "lease_owner": null,
@@ -18891,7 +19050,7 @@
         "tenant_id": "x",
         "root_id": "x",
         "evaluation_id": "x",
-        "compute_units": 1,
+        "compute_units": 10000,
         "action_units": 1,
         "state": "COMMITTED",
         "lease_owner": null,
@@ -24404,6 +24563,1371 @@
       }
     },
     {
+      "transition_id": "ST-251",
+      "entity": "resource",
+      "target_state": "STAGED",
+      "status": "PASS",
+      "schema": "schemas/resource.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "kind": "UNVERIFIED_TELEGRAM",
+        "provider_chat_id": null,
+        "state": "STAGED",
+        "name": "x",
+        "control_evidence_id": null
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceInitialized.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceInitialized.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "STAGED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.initialize.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-252",
+      "entity": "resource",
+      "target_state": "STAGED",
+      "status": "PASS",
+      "schema": "schemas/resource.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "kind": "UNVERIFIED_TELEGRAM",
+        "provider_chat_id": null,
+        "state": "STAGED",
+        "name": "x",
+        "control_evidence_id": null
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceRegistered.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceRegistered.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "STAGED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "operation_id": "CR-01.resource.register.v1",
+        "request_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "community_id": "x",
+              "name": "x"
+            },
+            "idempotency_key": "x",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "x",
+            "result": {
+              "resource_id": "x",
+              "version": 1,
+              "community_id": "x",
+              "community_version": 1,
+              "state": "STAGED",
+              "kind": "UNVERIFIED_TELEGRAM",
+              "role": "SECONDARY"
+            },
+            "correlation_id": "x"
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "Resource",
+        "result_target_role": "SAME_AGGREGATE",
+        "result_state_pointer": "/result/state",
+        "result_projection": "IDENTITY",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT"
+      },
+      "resolved_result_target": {
+        "state": {
+          "pointer": "/result/state",
+          "value": "STAGED"
+        },
+        "version": {
+          "pointer": "/result/version",
+          "value": 1
+        }
+      },
+      "result_state_mapping": "IDENTITY"
+    },
+    {
+      "transition_id": "ST-253",
+      "entity": "resource",
+      "target_state": "ACTIVE",
+      "status": "PASS",
+      "schema": "schemas/resource.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "kind": "APP_SECTION",
+        "provider_chat_id": null,
+        "state": "ACTIVE",
+        "name": "x",
+        "control_evidence_id": null
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlActivated.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlActivated.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "STAGED",
+            "state": "ACTIVE",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.commit.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-254",
+      "entity": "resource",
+      "target_state": "ACTIVE",
+      "status": "PASS",
+      "schema": "schemas/resource.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "community_id": "x",
+        "kind": "APP_SECTION",
+        "provider_chat_id": null,
+        "state": "ACTIVE",
+        "name": "x",
+        "control_evidence_id": null
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlRefreshed.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlRefreshed.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ACTIVE",
+            "state": "ACTIVE",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.commit.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-255",
+      "entity": "resource_control_attempt",
+      "target_state": "PENDING",
+      "status": "PASS",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "PENDING",
+        "reason_code": "PENDING",
+        "evidence_id": null,
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlAdmitted.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlAdmitted.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "PENDING",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "operation_id": "CR-01.resource.control.verify.v1",
+        "request_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "x",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "input": {
+              "resource_id": "x",
+              "provider_chat_id": "1",
+              "source": {
+                "kind": "CANDIDATE_TOKEN",
+                "token": "x"
+              }
+            },
+            "idempotency_key": "x",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "x",
+            "result": {
+              "attempt_id": "x",
+              "resource_id": "x",
+              "state": "PENDING",
+              "reason_code": "x",
+              "evidence_id": null
+            },
+            "correlation_id": "x"
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "INVALID_REQUEST",
+            "correlation_id": "x",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "ResourceControlAttempt",
+        "result_target_role": "INTERNAL_RECORD",
+        "result_state_pointer": "",
+        "result_projection": "INTERNAL_ONLY",
+        "result_version_pointer": "",
+        "result_timing": "SAME_COMMIT"
+      },
+      "resolved_result_target": {},
+      "result_state_mapping": "INTERNAL_ONLY"
+    },
+    {
+      "transition_id": "ST-256",
+      "entity": "resource_control_attempt",
+      "target_state": "VERIFIED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "VERIFIED",
+        "reason_code": "VERIFIED",
+        "evidence_id": "evidence1",
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlAttemptVerified.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlAttemptVerified.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "PENDING",
+            "state": "VERIFIED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-257",
+      "entity": "resource_control_attempt",
+      "target_state": "REJECTED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "REJECTED",
+        "reason_code": "REJECTED",
+        "evidence_id": null,
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlAttemptRejected.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlAttemptRejected.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "PENDING",
+            "state": "REJECTED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-258",
+      "entity": "resource_control_attempt",
+      "target_state": "UNKNOWN",
+      "status": "PASS",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "UNKNOWN",
+        "reason_code": "UNKNOWN",
+        "evidence_id": null,
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlAttemptUnknown.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlAttemptUnknown.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "PENDING",
+            "state": "UNKNOWN",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-259",
+      "entity": "resource_control_attempt",
+      "target_state": "EXPIRED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "EXPIRED",
+        "reason_code": "EXPIRED",
+        "evidence_id": null,
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlAttemptExpired.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlAttemptExpired.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "PENDING",
+            "state": "EXPIRED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-260",
+      "entity": "resource_control_attempt",
+      "target_state": "REVOKED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "REVOKED",
+        "reason_code": "REVOKED",
+        "evidence_id": null,
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlAttemptRevoked.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlAttemptRevoked.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "PENDING",
+            "state": "REVOKED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-261",
+      "entity": "resource_control_evidence",
+      "target_state": "VERIFIED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_evidence.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "attempt_id": "x",
+        "provider_binding_id": "x",
+        "actor_provider_id": "1",
+        "provider_bot_id": "1",
+        "provider_chat_id": "1",
+        "kind": "BASIC_GROUP",
+        "binding_id": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "policy_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "observed_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "VERIFIED",
+        "actor_control": "CREATOR",
+        "bot_rights": {
+          "is_administrator": null,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provider_binding_version": 1
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlEvidenceCreated.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlEvidenceCreated.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "VERIFIED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.commit.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-262",
+      "entity": "resource_control_evidence",
+      "target_state": "EXPIRED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_evidence.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "attempt_id": "x",
+        "provider_binding_id": "x",
+        "actor_provider_id": "1",
+        "provider_bot_id": "1",
+        "provider_chat_id": "1",
+        "kind": "BASIC_GROUP",
+        "binding_id": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "policy_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "observed_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "EXPIRED",
+        "actor_control": "CREATOR",
+        "bot_rights": {
+          "is_administrator": null,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provider_binding_version": 1
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlEvidenceExpired.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlEvidenceExpired.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "VERIFIED",
+            "state": "EXPIRED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-263",
+      "entity": "resource_control_evidence",
+      "target_state": "REVOKED",
+      "status": "PASS",
+      "schema": "schemas/resource_control_evidence.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "attempt_id": "x",
+        "provider_binding_id": "x",
+        "actor_provider_id": "1",
+        "provider_bot_id": "1",
+        "provider_chat_id": "1",
+        "kind": "BASIC_GROUP",
+        "binding_id": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "policy_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "observed_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "REVOKED",
+        "actor_control": "CREATOR",
+        "bot_rights": {
+          "is_administrator": null,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provider_binding_version": 1
+      },
+      "errors": [],
+      "guard_review": "RESOURCE_ADMISSION.md exact current admission/source/epoch/fence/deadline and same-tenant predicates",
+      "atomic_review": "RESOURCE_ADMISSION.md exact T0/T1/terminal local record+event/audit/idempotency UOW; no provider I/O inside SQL",
+      "event_schema": "EVENT_CATALOG.json ResourceControlEvidenceRevoked.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "ResourceControlEvidenceRevoked.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "VERIFIED",
+            "state": "REVOKED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.resource.control.finish.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-264",
+      "entity": "ticket",
+      "target_state": "ASSIGNED",
+      "status": "PASS",
+      "schema": "schemas/ticket.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": null,
+        "related_restriction_id": null,
+        "state": "ASSIGNED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
+      },
+      "errors": [],
+      "guard_review": "Current scoped assign authority; same-tenant eligible assignee; expected Ticket.version CAS. Reassignment preserves review/resolution data and state; no new restriction effect.",
+      "atomic_review": "Ticket.assignee_id+version/updated_at + exact redacted event/audit/idempotency result, same TX",
+      "event_schema": "EVENT_CATALOG.json TicketReassigned.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "TicketReassigned.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ASSIGNED",
+            "state": "ASSIGNED",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "operation_id": "CR-11.ticket.assign.v1",
+        "request_schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "ticket_id": "demo_ticket_id",
+              "assignee_id": "demo_assignee_id",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "ticket_id": "demo_ticket_id",
+              "version": 2,
+              "state": "ASSIGNED"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "Ticket",
+        "result_target_role": "SAME_AGGREGATE",
+        "result_state_pointer": "/result/state",
+        "result_projection": "IDENTITY",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT"
+      },
+      "resolved_result_target": {
+        "state": {
+          "pointer": "/result/state",
+          "value": "ASSIGNED"
+        },
+        "version": {
+          "pointer": "/result/version",
+          "value": 2
+        }
+      },
+      "result_state_mapping": "IDENTITY"
+    },
+    {
+      "transition_id": "ST-265",
+      "entity": "ticket",
+      "target_state": "IN_REVIEW",
+      "status": "PASS",
+      "schema": "schemas/ticket.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "subject_id": "x",
+        "resource_id": "x",
+        "assignee_id": null,
+        "related_restriction_id": null,
+        "state": "IN_REVIEW",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
+      },
+      "errors": [],
+      "guard_review": "Current scoped assign authority; same-tenant eligible assignee; expected Ticket.version CAS. Reassignment preserves review/resolution data and state; no new restriction effect.",
+      "atomic_review": "Ticket.assignee_id+version/updated_at + exact redacted event/audit/idempotency result, same TX",
+      "event_schema": "EVENT_CATALOG.json TicketReviewReassigned.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "TicketReviewReassigned.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "IN_REVIEW",
+            "state": "IN_REVIEW",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "operation_id": "CR-11.ticket.assign.v1",
+        "request_schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/error"
+      },
+      "linked_public_schema_checks": {
+        "request": {
+          "status": "PASS",
+          "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/request",
+          "fixture": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "ticket_id": "demo_ticket_id",
+              "assignee_id": "demo_assignee_id",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "errors": []
+        },
+        "result": {
+          "status": "PASS",
+          "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/result",
+          "fixture": {
+            "request_id": "fixture_request_id",
+            "result": {
+              "ticket_id": "demo_ticket_id",
+              "version": 2,
+              "state": "IN_REVIEW"
+            },
+            "correlation_id": "fixture_correlation_id"
+          },
+          "errors": []
+        },
+        "error": {
+          "status": "PASS",
+          "schema": "schemas/CR-11.ticket.assign.v1.schema.json#/$defs/error",
+          "fixture": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_demo",
+            "retryable": false
+          },
+          "errors": []
+        }
+      },
+      "exact_result_target": {
+        "result_target_entity": "Ticket",
+        "result_target_role": "SAME_AGGREGATE",
+        "result_state_pointer": "/result/state",
+        "result_projection": "IDENTITY",
+        "result_version_pointer": "/result/version",
+        "result_timing": "SAME_COMMIT"
+      },
+      "resolved_result_target": {
+        "state": {
+          "pointer": "/result/state",
+          "value": "IN_REVIEW"
+        },
+        "version": {
+          "pointer": "/result/version",
+          "value": 2
+        }
+      },
+      "result_state_mapping": "IDENTITY"
+    },
+    {
+      "transition_id": "ST-266",
+      "entity": "community",
+      "target_state": "ACTIVE",
+      "status": "PASS",
+      "schema": "schemas/community.entity.schema.json",
+      "fixture": {
+        "id": "x",
+        "version": 2,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "name": "x",
+        "state": "ACTIVE",
+        "primary_resource_id": "x",
+        "entry_policy_id": "x",
+        "entry_policy_revision": 1,
+        "initial_space_policy_id": "x",
+        "initial_space_policy_revision": 1,
+        "description": "x"
+      },
+      "errors": [],
+      "guard_review": "Same-Tenant ACTIVE Community locked expected Community.version; resource.register protected tenant-wide admission and serialized quota succeeds",
+      "atomic_review": "Community.version+1, primary/policy pointers preserved; new SECONDARY Resource and local receipt/proof/event/audit/idempotency same TX",
+      "event_schema": "EVENT_CATALOG.json CommunityResourceRegistered.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "CommunityResourceRegistered.v1",
+          "schema_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ACTIVE",
+            "state": "ACTIVE",
+            "reason_code": "x"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.community.resource.register.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
       "transition_id": "ST-029",
       "entity": "step_up_proof",
       "target_state": "REVOKED",
@@ -24428,7 +25952,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -24525,7 +26049,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -24622,7 +26146,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -24719,7 +26243,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -24816,7 +26340,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -24978,7 +26502,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -25653,7 +27177,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -26205,7 +27729,7 @@
         "tenant_id": "x",
         "root_id": "x",
         "evaluation_id": "x",
-        "compute_units": 1,
+        "compute_units": 10000,
         "action_units": 0,
         "state": "CLOSED",
         "lease_owner": null,
@@ -27325,7 +28849,85 @@
         "kind": "APP_SECTION",
         "provider_chat_id": null,
         "state": "ACTIVE",
-        "name": "x"
+        "name": "x",
+        "control_evidence_id": null
+      },
+      "errors": []
+    },
+    {
+      "entity": "resource_control_attempt",
+      "status": "PASS",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "actor_id": "x",
+        "provider_binding_id": "x",
+        "original_request_id": "x",
+        "source_kind": "CANDIDATE_TOKEN",
+        "binding_id": null,
+        "binding_version": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "expected_resource_version": 1,
+        "policy_epoch": 1,
+        "session_id": "x",
+        "session_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "proof_id": "x",
+        "mutation_receipt_id": "x",
+        "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mac_key_version": 1,
+        "selected_chat_id": "1",
+        "deadline": "2026-11-28T20:00:00Z",
+        "fencing_token": 1,
+        "state": "PENDING",
+        "reason_code": "PENDING",
+        "evidence_id": null,
+        "provider_binding_version": 1,
+        "actor_provider_id": "1"
+      },
+      "errors": []
+    },
+    {
+      "entity": "resource_control_evidence",
+      "status": "PASS",
+      "fixture": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "resource_id": "x",
+        "attempt_id": "x",
+        "provider_binding_id": "x",
+        "actor_provider_id": "1",
+        "provider_bot_id": "1",
+        "provider_chat_id": "1",
+        "kind": "BASIC_GROUP",
+        "binding_id": null,
+        "binding_epoch": null,
+        "credential_epoch": null,
+        "policy_epoch": 1,
+        "identity_epoch": 1,
+        "privacy_epoch": 1,
+        "observed_at": "2026-11-28T20:00:00Z",
+        "expires_at": "2026-11-28T20:00:00Z",
+        "state": "VERIFIED",
+        "actor_control": "CREATOR",
+        "bot_rights": {
+          "is_administrator": null,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provider_binding_version": 1
       },
       "errors": []
     },
@@ -27483,7 +29085,7 @@
           "target_mode": "EXISTING",
           "target_id": "x",
           "target_version": 1,
-          "target_command": "CR-01.project.create.v1",
+          "target_command": "CR-01.binding.activate.v1",
           "contract_version": 1,
           "manifest_version": 2,
           "intent_id": "x",
@@ -27587,7 +29189,17 @@
         "resource_id": "x",
         "assignee_id": null,
         "related_restriction_id": null,
-        "state": "ASSIGNED"
+        "state": "ASSIGNED",
+        "kind": "HELP",
+        "target_queue_id": null,
+        "review_decision": null,
+        "review_reason": null,
+        "participant_outcome": null,
+        "resolution_outcome": null,
+        "resolved_at": null,
+        "closed_at": null,
+        "operation_id": null,
+        "diagnostic_links": []
       },
       "errors": []
     },
@@ -28534,6 +30146,26 @@
       "rejected": true
     },
     {
+      "entity": "resource_control_attempt",
+      "case": "closed full record rejects undeclared field",
+      "rejected": true
+    },
+    {
+      "entity": "resource_control_attempt",
+      "case": "full record rejects impossible UTC date",
+      "rejected": true
+    },
+    {
+      "entity": "resource_control_evidence",
+      "case": "closed full record rejects undeclared field",
+      "rejected": true
+    },
+    {
+      "entity": "resource_control_evidence",
+      "case": "full record rejects impossible UTC date",
+      "rejected": true
+    },
+    {
       "entity": "retention_policy",
       "case": "closed full record rejects undeclared field",
       "rejected": true
@@ -28824,10 +30456,10 @@
     }
   ],
   "summary": {
-    "transition_PASS": 270,
+    "transition_PASS": 286,
     "transition_FAIL": 0,
     "transition_BLOCKED": 0,
-    "entity_PASS": 97,
+    "entity_PASS": 99,
     "entity_FAIL": 0,
     "entity_BLOCKED": 0
   }

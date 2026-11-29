@@ -1,11 +1,11 @@
 {
-  "status": "WAITING_FOR_SELECTED_S4_OP_ENTRY_PUBLICATION",
-  "checked_at_utc": "2026-11-28T22:26:13.917375+00:00",
-  "branch": "docs/d2-r1-stream-4",
-  "published_head": "7a8c8d4daec600afb48b1dab4c146dda4eba5fb6",
-  "root_source": "c55cb12",
-  "root_finding": "CE-R1-21 / OP-ENTRY-01 OPEN",
-  "watch": "Bounded read-only10minute watch,30s interval; no new publication. Final fetch confirms same source.",
-  "decision": "Do not invent an alternative OP bootstrap or promote tenant/global-owner/installation authority. Main assignment remains pending exact selected S4 contracts.",
-  "AI_sessions_started_or_resumed": 0
+  "status": "SELECTED_SOURCE_IMPORTED_AND_CURRENT_DOCUMENT_CHECKED",
+  "healthy_sha": "cd4096ba08bf4c8bb325a7682feb438eb55160f8",
+  "recovery_sha": "b32429d07bd99ed9bd5a1184bd885f2258651f5c",
+  "normal_descriptors": 10,
+  "local_tenant_case_adapter_descriptors": 4,
+  "OP_operational_records": 26,
+  "cold_operational_records": 16,
+  "runtime": "NOT_RUN",
+  "other_AI_sessions_started_or_resumed": 0
 }

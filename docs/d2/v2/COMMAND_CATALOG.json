@@ -25,8 +25,8 @@
       "request_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/error",
-      "transaction": "Nomination CAS NOMINATED→PROJECT_STAGED + STAGED Tenant using prospective ID + provisional ownership metadata + audit+receipt; no active owner grant or outbox effect",
-      "semantics": "BOOTSTRAP_RESTRICTED session resolves active signed bootstrap_nomination whose nominated subject/audience matches. Resolve prospective_project_id from persisted signed claims, never client authority. Create STAGED tenant/project once and mark nomination PROJECT_STAGED in one transaction. No ACTIVE owner CapabilityGrant, tenant-content read, bot effect or StepUpProof is issued by preparation. Ordinary session path also creates staged project only under project.create capability; owner activation later requires first ACTIVE factor, fresh proof and independent review/approval. No owner-decision wait remains.",
+      "transaction": "Revalidate live ISSUED/REVIEWED nomination under lock; create STAGED Tenant using frozen prospective ID + provisional ownership metadata + audit/receipt atomically; nomination state is unchanged at this step; no active owner grant or outbox effect",
+      "semantics": "BOOTSTRAP_RESTRICTED session resolves active signed bootstrap_nomination whose nominated subject/audience matches. Resolve prospective_project_id from persisted signed claims, never client authority. Create STAGED tenant/project once and retain its current ISSUED/REVIEWED nomination state in that transaction; later bootstrap.admit owns nomination consumption. No ACTIVE owner CapabilityGrant, tenant-content read, bot effect or StepUpProof is issued by preparation. Ordinary session path also creates staged project only under project.create capability; owner activation later requires first ACTIVE factor, fresh proof and independent review/approval. No owner-decision wait remains.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -60,7 +60,15 @@
           "result": {
             "id": "demo_id",
             "version": 1,
-            "state": "STAGED"
+            "state": "STAGED",
+            "resource_setup": {
+              "community_id": "setup-community",
+              "community_version": 1,
+              "primary_resource_id": "setup-primary",
+              "resource_version": 1,
+              "state": "STAGED",
+              "kind": "UNVERIFIED_TELEGRAM"
+            }
           },
           "correlation_id": "fixture_correlation_id"
         },
@@ -117,7 +125,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "resource_setup_semantics": "Fresh preparation returns resource_setup; historical receipts predating CE22 may omit. project.read includes setup for an unverified primary; current registered ACTIVE primary uses resource.read. Initial logical primary is STAGED, UNVERIFIED_TELEGRAM, null provider_chat_id/control_evidence_id; no provider/control prerequisite."
     },
     {
       "id": "CR-01.project.read.v1",
@@ -231,7 +240,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "resource_setup_semantics": "Fresh preparation returns resource_setup; historical receipts predating CE22 may omit. project.read includes setup for an unverified primary; current registered ACTIVE primary uses resource.read. Initial logical primary is STAGED, UNVERIFIED_TELEGRAM, null provider_chat_id/control_evidence_id; no provider/control prerequisite."
     },
     {
       "id": "CR-01.project.list.v1",
@@ -1680,7 +1690,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance."
     },
     {
       "id": "CR-03.spaces.list.v1",
@@ -3782,7 +3793,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position."
     },
     {
       "id": "CR-09.rule.preview.v1",
@@ -4030,7 +4042,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position."
     },
     {
       "id": "CR-09.rule.rollback.v1",
@@ -4156,7 +4169,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position."
     },
     {
       "id": "CR-09.rule.disable.v1",
@@ -7098,11 +7112,14 @@
         "method": "POST",
         "path": "/v2/contracts/CR-14.assurance.jit.request.v1",
         "content_type": "application/json",
-        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "authentication": "Private current OpSession header on OP origin, no ambient tenant/install cookie; header stripped before handler",
         "headers": {
           "X-Contract-Manifest": "2",
           "Content-Type": "application/json"
-        }
+        },
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "max_body_bytes": 8192
       },
       "owner": "MOD-02",
       "capability": "operator.jit",
@@ -7223,7 +7240,43 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "actor_policy": {
+        "namespace": "OP",
+        "principal": "op_private.op_principal",
+        "session": "op_private.op_session",
+        "factor": "op_private.op_factor",
+        "target": "MOD07 tenant OperatorCase assignment and exact target-only scope; never deployment OpCase permission",
+        "proof": "op_private.op_proof via COORD-op.tenant-case.v1; no tenant StepUpProof"
+      },
+      "registry_descriptor": {
+        "command_id": "CR-14.assurance.jit.request.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-02.op.tenant-case.resolve.v1",
+        "capability": "operator.jit",
+        "assurance_policy": "CURRENT_OP_SESSION_AND_EXACT_CASE_PROOF",
+        "port_ids": [
+          "COORD-op.tenant-case.v1"
+        ],
+        "handler_reference": "COORD-op.tenant-case.v1",
+        "dispatch_lane": "OP_CASE",
+        "op_case_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "tenant_scope_role": "TARGET_SELECTOR_ONLY",
+          "actor_source": "CURRENT_OP_SESSION_PRINCIPAL",
+          "proof_source": "OP_PROOF_EXACT_TENANT_CASE_DIGEST",
+          "ambient_cookie_auth": "DENIED",
+          "request_capture": "DISABLED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "max_request_bytes": 8192
+        }
+      },
+      "op_case_semantics": "OP_INTEGRATION.md exact fixed adapter; generic scope selects tenant case only, OP roster/session and case assignment supply actor authority; proof is namespace-separated OpProof. No deployment ConfigMigrate authorization."
     },
     {
       "id": "CR-14.assurance.jit.close.v1",
@@ -7233,11 +7286,14 @@
         "method": "POST",
         "path": "/v2/contracts/CR-14.assurance.jit.close.v1",
         "content_type": "application/json",
-        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "authentication": "Private current OpSession header on OP origin, no ambient tenant/install cookie; header stripped before handler",
         "headers": {
           "X-Contract-Manifest": "2",
           "Content-Type": "application/json"
-        }
+        },
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "max_body_bytes": 8192
       },
       "owner": "MOD-02",
       "capability": "operator.jit",
@@ -7342,7 +7398,43 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "actor_policy": {
+        "namespace": "OP",
+        "principal": "op_private.op_principal",
+        "session": "op_private.op_session",
+        "factor": "op_private.op_factor",
+        "target": "MOD07 tenant OperatorCase assignment and exact target-only scope; never deployment OpCase permission",
+        "proof": "op_private.op_proof via COORD-op.tenant-case.v1; no tenant StepUpProof"
+      },
+      "registry_descriptor": {
+        "command_id": "CR-14.assurance.jit.close.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-02.op.tenant-case.resolve.v1",
+        "capability": "operator.jit",
+        "assurance_policy": "CURRENT_OP_SESSION_AND_EXACT_CASE_PROOF",
+        "port_ids": [
+          "COORD-op.tenant-case.v1"
+        ],
+        "handler_reference": "COORD-op.tenant-case.v1",
+        "dispatch_lane": "OP_CASE",
+        "op_case_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "tenant_scope_role": "TARGET_SELECTOR_ONLY",
+          "actor_source": "CURRENT_OP_SESSION_PRINCIPAL",
+          "proof_source": "OP_PROOF_EXACT_TENANT_CASE_DIGEST",
+          "ambient_cookie_auth": "DENIED",
+          "request_capture": "DISABLED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "max_request_bytes": 8192
+        }
+      },
+      "op_case_semantics": "OP_INTEGRATION.md exact fixed adapter; generic scope selects tenant case only, OP roster/session and case assignment supply actor authority; proof is namespace-separated OpProof. No deployment ConfigMigrate authorization."
     },
     {
       "id": "CR-15.profile.create.v1",
@@ -7573,7 +7665,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only."
     },
     {
       "id": "CR-15.profile.update.v1",
@@ -7835,7 +7928,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only."
     },
     {
       "id": "CR-15.profile.unpublish.v1",
@@ -8067,7 +8161,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "result.operation_id is durable ProfileDeletionJob.id, not DeliveryOperation. Read via CR-15.profile.deletion.read.v1 GLOBAL_OWNER current owner identity. Exact store ACK quorum unchanged."
     },
     {
       "id": "CR-15.profile.lookup.v1",
@@ -8179,7 +8274,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only."
     },
     {
       "id": "CR-16.handle.availability.v1",
@@ -9489,9 +9585,9 @@
         "fresh_result_state": {
           "description": "No lifecycle state in this result; typed decision/status fields retain own meaning."
         },
-        "version_class": "EXISTING_CAS",
+        "version_class": "CREATE_OR_EXISTING_CAS",
         "version_field": "version",
-        "fresh_commit_rule": "Fresh successful change of existing aggregate commits result.version=expected_version+1 (registry uses registry_generation). CAS mismatch VERSION_CONFLICT and zero new local/outbox effect. Explicit no-op must be returned as authorized saved outcome without mutation; never claim a fresh changed result.",
+        "fresh_commit_rule": "Absent row under unique(scope_kind,scope_owner,subject_id), expected_version1 creates stored version1; existing current row writes previous+1. Virtual default revision1 is not a persisted row. Replay never increments.",
         "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
         "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
       },
@@ -9503,7 +9599,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "Absent row under unique(scope_kind,scope_owner,subject_id), expected_version1 creates stored version1; existing current row writes previous+1. Virtual default revision1 is not a persisted row. Replay never increments."
     },
     {
       "id": "CR-03.entitlements.read.v1",
@@ -9611,7 +9708,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "source_correction": "usage.limit finite nonnegative integer or NULL for currently approved MANUAL unbounded grant only. NULL never0; independent technical/security ceilings remain. resets_at is actual window end for windowed quota or NULL for concurrent/nonwindowed stock; no invented midnight reset. Current signed Plan/default/manual authority producer selected in SEMANTIC_SOURCE_CORRECTIONS.md."
     },
     {
       "id": "CR-04.form.draft.save.v1",
@@ -14205,11 +14303,14 @@
         "method": "POST",
         "path": "/v2/contracts/CR-14.assurance.jit.decide.v1",
         "content_type": "application/json",
-        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "authentication": "Private current OpSession header on OP origin, no ambient tenant/install cookie; header stripped before handler",
         "headers": {
           "X-Contract-Manifest": "2",
           "Content-Type": "application/json"
-        }
+        },
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "max_body_bytes": 8192
       },
       "owner": "MOD-02",
       "capability": "operator.jit.decide",
@@ -14324,7 +14425,43 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "actor_policy": {
+        "namespace": "OP",
+        "principal": "op_private.op_principal",
+        "session": "op_private.op_session",
+        "factor": "op_private.op_factor",
+        "target": "MOD07 tenant OperatorCase assignment and exact target-only scope; never deployment OpCase permission",
+        "proof": "op_private.op_proof via COORD-op.tenant-case.v1; no tenant StepUpProof"
+      },
+      "registry_descriptor": {
+        "command_id": "CR-14.assurance.jit.decide.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-02.op.tenant-case.resolve.v1",
+        "capability": "operator.jit.decide",
+        "assurance_policy": "CURRENT_OP_SESSION_AND_EXACT_CASE_PROOF",
+        "port_ids": [
+          "COORD-op.tenant-case.v1"
+        ],
+        "handler_reference": "COORD-op.tenant-case.v1",
+        "dispatch_lane": "OP_CASE",
+        "op_case_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "tenant_scope_role": "TARGET_SELECTOR_ONLY",
+          "actor_source": "CURRENT_OP_SESSION_PRINCIPAL",
+          "proof_source": "OP_PROOF_EXACT_TENANT_CASE_DIGEST",
+          "ambient_cookie_auth": "DENIED",
+          "request_capture": "DISABLED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "max_request_bytes": 8192
+        }
+      },
+      "op_case_semantics": "OP_INTEGRATION.md exact fixed adapter; generic scope selects tenant case only, OP roster/session and case assignment supply actor authority; proof is namespace-separated OpProof. No deployment ConfigMigrate authorization."
     },
     {
       "id": "CR-14.assurance.jit.revoke.v1",
@@ -14334,11 +14471,14 @@
         "method": "POST",
         "path": "/v2/contracts/CR-14.assurance.jit.revoke.v1",
         "content_type": "application/json",
-        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "authentication": "Private current OpSession header on OP origin, no ambient tenant/install cookie; header stripped before handler",
         "headers": {
           "X-Contract-Manifest": "2",
           "Content-Type": "application/json"
-        }
+        },
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "max_body_bytes": 8192
       },
       "owner": "MOD-02",
       "capability": "operator.jit.revoke",
@@ -14448,7 +14588,43 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "actor_policy": {
+        "namespace": "OP",
+        "principal": "op_private.op_principal",
+        "session": "op_private.op_session",
+        "factor": "op_private.op_factor",
+        "target": "MOD07 tenant OperatorCase assignment and exact target-only scope; never deployment OpCase permission",
+        "proof": "op_private.op_proof via COORD-op.tenant-case.v1; no tenant StepUpProof"
+      },
+      "registry_descriptor": {
+        "command_id": "CR-14.assurance.jit.revoke.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-02.op.tenant-case.resolve.v1",
+        "capability": "operator.jit.revoke",
+        "assurance_policy": "CURRENT_OP_SESSION_AND_EXACT_CASE_PROOF",
+        "port_ids": [
+          "COORD-op.tenant-case.v1"
+        ],
+        "handler_reference": "COORD-op.tenant-case.v1",
+        "dispatch_lane": "OP_CASE",
+        "op_case_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "tenant_scope_role": "TARGET_SELECTOR_ONLY",
+          "actor_source": "CURRENT_OP_SESSION_PRINCIPAL",
+          "proof_source": "OP_PROOF_EXACT_TENANT_CASE_DIGEST",
+          "ambient_cookie_auth": "DENIED",
+          "request_capture": "DISABLED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "max_request_bytes": 8192
+        }
+      },
+      "op_case_semantics": "OP_INTEGRATION.md exact fixed adapter; generic scope selects tenant case only, OP roster/session and case assignment supply actor authority; proof is namespace-separated OpProof. No deployment ConfigMigrate authorization."
     },
     {
       "id": "CR-14.assurance.recovery.decide.v1",
@@ -16090,6 +16266,960 @@
         ],
         "handler_reference": "MOD-01.custody.status.v1",
         "dispatch_lane": "NORMAL"
+      }
+    },
+    {
+      "id": "CR-02.op.challenge.begin.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.challenge.begin.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpChallengeBegin",
+      "assurance": "NONE_LOGIN_OR_OP_SESSION_STEPUP",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.challenge.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.challenge.begin.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpChallengeBeginResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpChallengeBegin",
+        "assurance_policy": "NONE_LOGIN_OR_OP_SESSION_STEPUP",
+        "port_ids": [
+          "COORD-op.challenge.v1"
+        ],
+        "handler_reference": "COORD-op.challenge.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-02.op.session.establish.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.session.establish.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpLogin",
+      "assurance": "OP_INIT_HANDLE_AND_VERIFIED_PROVIDER_ASSERTION",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.login.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.session.establish.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionEstablishResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpLogin",
+        "assurance_policy": "OP_INIT_HANDLE_AND_VERIFIED_PROVIDER_ASSERTION",
+        "port_ids": [
+          "COORD-op.login.v1"
+        ],
+        "handler_reference": "COORD-op.login.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-02.op.session.read.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.session.read.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpSessionRead",
+      "assurance": "CURRENT_OWN_OP_SESSION",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.session.read.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.session.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionReadResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpSessionRead",
+        "assurance_policy": "CURRENT_OWN_OP_SESSION",
+        "port_ids": [
+          "COORD-op.session.read.v1"
+        ],
+        "handler_reference": "COORD-op.session.read.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-02.op.session.revoke.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-02.op.session.revoke.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpSessionSelfRevoke",
+      "assurance": "CURRENT_OWN_OP_SESSION",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.session.revoke.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-02.op.session.revoke.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpSessionRevokeResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpSessionSelfRevoke",
+        "assurance_policy": "CURRENT_OWN_OP_SESSION",
+        "port_ids": [
+          "COORD-op.session.revoke.v1"
+        ],
+        "handler_reference": "COORD-op.session.revoke.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.proof.establish.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.proof.establish.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpStepUp",
+      "assurance": "OP_SESSION_AND_INIT_HANDLE_FRESH_PROVIDER_FIDO2",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.proof.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.proof.establish.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpProofEstablishResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpStepUp",
+        "assurance_policy": "OP_SESSION_AND_INIT_HANDLE_FRESH_PROVIDER_FIDO2",
+        "port_ids": [
+          "COORD-op.proof.v1"
+        ],
+        "handler_reference": "COORD-op.proof.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.case.open.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.case.open.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpCaseOpen",
+      "assurance": "OP_SESSION_ELIGIBLE_REQUESTER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.case.open.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.case.open.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpCaseOpenResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpCaseOpen",
+        "assurance_policy": "OP_SESSION_ELIGIBLE_REQUESTER",
+        "port_ids": [
+          "COORD-op.case.open.v1"
+        ],
+        "handler_reference": "COORD-op.case.open.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.request.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.request.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitRequest",
+      "assurance": "OP_REQUESTER_FRESH_INTENT_PROOF",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.request.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.request.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRequestResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitRequest",
+        "assurance_policy": "OP_REQUESTER_FRESH_INTENT_PROOF",
+        "port_ids": [
+          "COORD-op.jit.request.v1"
+        ],
+        "handler_reference": "COORD-op.jit.request.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.decide.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.decide.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitDecide",
+      "assurance": "INDEPENDENT_OP_AUTHORIZER_FRESH_PROOF",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.decide.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.decide.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitDecideResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitDecide",
+        "assurance_policy": "INDEPENDENT_OP_AUTHORIZER_FRESH_PROOF",
+        "port_ids": [
+          "COORD-op.jit.decide.v1"
+        ],
+        "handler_reference": "COORD-op.jit.decide.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.read.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.read.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitRead",
+      "assurance": "OP_REQUESTER_OR_SCOPED_AUTHORIZER",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitReadResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.read.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitReadRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitReadResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitRead",
+        "assurance_policy": "OP_REQUESTER_OR_SCOPED_AUTHORIZER",
+        "port_ids": [
+          "COORD-op.jit.read.v1"
+        ],
+        "handler_reference": "COORD-op.jit.read.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-14.op.jit.revoke.v1",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.op.jit.revoke.v1",
+        "origin": "op_public_origin",
+        "headers": {
+          "X-Contract-Manifest": "2"
+        },
+        "lane": "OP_AUTH",
+        "max_body_bytes": 8192,
+        "auth": "private OpInit/OpSession bearer headers stripped before handler; no tenant credential"
+      },
+      "owner": "MOD-02",
+      "capability": "OpJitSelfOrAuthorizerRevoke",
+      "assurance": "OP_SELF_OR_INDEPENDENT_AUTHORIZER_FRESH_PROOF",
+      "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest",
+      "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult",
+      "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+      "coordinator": "COORD-op.jit.revoke.v1",
+      "source": "OP-ENTRY-V1 under chief delegation",
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "registry_descriptor": {
+        "command_id": "CR-14.op.jit.revoke.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeRequest",
+        "result_schema": "schemas/op-security.schema.json#/$defs/OpJitRevokeResult",
+        "error_schema": "schemas/op-security.schema.json#/$defs/OpError",
+        "selector_resolver": "MOD-02.op.scope.resolve.v1",
+        "capability": "OpJitSelfOrAuthorizerRevoke",
+        "assurance_policy": "OP_SELF_OR_INDEPENDENT_AUTHORIZER_FRESH_PROOF",
+        "port_ids": [
+          "COORD-op.jit.revoke.v1"
+        ],
+        "handler_reference": "COORD-op.jit.revoke.v1",
+        "dispatch_lane": "OP_AUTH",
+        "op_auth_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "scope_schema": "schemas/op-security.schema.json#/$defs/OpScope",
+          "request_capture": "DISABLED",
+          "response_capture": "DISABLED",
+          "ambient_cookie_auth": "DENIED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "csrf_policy": "OP_ORIGIN_AND_NON_AMBIENT_PRIVATE_HANDLES",
+          "tenant_installation_inheritance": "DENIED",
+          "max_request_bytes": 8192,
+          "max_response_bytes": 8192
+        }
+      }
+    },
+    {
+      "id": "CR-01.resource.register.v1",
+      "family": "CR-01",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-01.resource.register.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "owner": "MOD-01",
+      "capability": "binding.manage",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "Tenant ACTIVE, Community ACTIVE",
+      "request_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/error",
+      "transaction": "RESOURCE_ADMISSION.md exact T0/T1 or registration UOW; no provider I/O inside SQL",
+      "semantics": "Register logical SECONDARY only in existing ACTIVE Tenant; TENANT-wide authority, Community expected_version, locked entitlement resources_per_tenant and count including STAGED. No Telegram creation/control/grant.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT",
+        "STEP_UP_REQUIRED",
+        "APPROVAL_REQUIRED",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "ENTITLEMENT_LIMIT"
+      ],
+      "source": [
+        "CE22",
+        "Q-SOURCE-RESOURCE-01",
+        "RESOURCE_ADMISSION.md"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
+      "concurrency": "expected_version=Community.version; serialized Tenant resource stock and shared Community CAS. Create Resource.version1; Community.version=old+1; replay no increment.",
+      "pagination": null,
+      "delivery": "Provider read-only observations only. No Telegram/ membership/permission effect or DeliveryOperation. Admission/terminal outcome uses resource.read; lost secret never resumes.",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "version_class": "CREATE_WITH_RELATED_CAS",
+        "fresh_commit_rule": "Resource v1 STAGED UNVERIFIED_TELEGRAM, secondary; Community old+1, primary unchanged; actual LOCAL_MUTATION receipt/proof/event/audit/idempotency same TX",
+        "result_target": "NEW Resource",
+        "related_target": "Community",
+        "version_field": "version",
+        "related_version_field": "community_version"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "registry_descriptor": {
+        "command_id": "CR-01.resource.register.v1",
+        "contract_version": 1,
+        "module_id": "MOD-01",
+        "request_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-01.resource.setup.scope.resolve.v1",
+        "capability": "binding.manage",
+        "assurance_policy": "STEP_UP_AND_APPLICABLE_APPROVAL",
+        "port_ids": [
+          "COORD-resource.admission.v1"
+        ],
+        "handler_reference": "COORD-resource.admission.v1",
+        "dispatch_lane": "NORMAL"
+      },
+      "examples": {
+        "valid_request": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "community_id": "x",
+            "name": "x"
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "x",
+          "result": {
+            "resource_id": "x",
+            "version": 1,
+            "community_id": "x",
+            "community_version": 1,
+            "state": "STAGED",
+            "kind": "UNVERIFIED_TELEGRAM",
+            "role": "SECONDARY"
+          },
+          "correlation_id": "x"
+        },
+        "valid_error": {
+          "code": "INVALID_REQUEST",
+          "correlation_id": "x",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "CR-01.resource.control.verify.v1",
+      "family": "CR-01",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-01.resource.control.verify.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "owner": "MOD-01",
+      "capability": "binding.manage",
+      "assurance": "STEP_UP_AND_APPLICABLE_APPROVAL",
+      "allowed_state": "Tenant ACTIVE; Resource STAGED or ACTIVE same immutable confirmed coordinate",
+      "request_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/error",
+      "transaction": "RESOURCE_ADMISSION.md exact T0/T1 or registration UOW; no provider I/O inside SQL",
+      "semantics": "Admit resource control attempt before four bounded Telegram read calls. Candidate token ephemeral; exact same-tenant existing ACTIVE binding alternatively. Current verified ProviderBinding actor, actual creator/admin+manage+invite and bot admin required; T1 fences and positive evidence before ACTIVE. See RESOURCE_ADMISSION.md.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT",
+        "STEP_UP_REQUIRED",
+        "APPROVAL_REQUIRED",
+        "EXPIRED",
+        "RATE_LIMITED",
+        "ENTITLEMENT_LIMIT"
+      ],
+      "source": [
+        "CE22",
+        "Q-SOURCE-RESOURCE-01",
+        "RESOURCE_ADMISSION.md"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
+      "concurrency": "expected_version=Resource.version snapshot at T0 and T1. T0 new Attempt PENDING v1 and real receipt; T1 terminal Attempt old+1. Positive T1 Resource old+1 plus new Evidence v1, existing binding tuple read-locked. No SQL held during four bounded reads.",
+      "pagination": null,
+      "delivery": "Provider read-only observations only. No Telegram/ membership/permission effect or DeliveryOperation. Admission/terminal outcome uses resource.read; lost secret never resumes.",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "version_class": "ASYNC_READ_ONLY_PROVIDER_OBSERVATION",
+        "fresh_commit_rule": "T0 returns admitted Attempt PENDING; resource.read resolves outcome. Positive T1 alone commits Resource ACTIVE/evidence; rejection/unknown leaves Resource unchanged",
+        "result_target": "ResourceControlAttempt",
+        "result_state_field": "state"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "registry_descriptor": {
+        "command_id": "CR-01.resource.control.verify.v1",
+        "contract_version": 1,
+        "module_id": "MOD-01",
+        "request_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-01.resource.setup.scope.resolve.v1",
+        "capability": "binding.manage",
+        "assurance_policy": "STEP_UP_AND_APPLICABLE_APPROVAL",
+        "port_ids": [
+          "COORD-resource.admission.v1"
+        ],
+        "handler_reference": "COORD-resource.admission.v1",
+        "dispatch_lane": "SECRET_INTAKE",
+        "secret_intake_policy": {
+          "max_body_bytes": 4096,
+          "raw_secret_paths": [
+            "/input/source/token"
+          ],
+          "request_capture": "DISABLED",
+          "response_capture": "SAFE_SCHEMA_ONLY",
+          "normal_handler_input": "EPHEMERAL_HANDLE_ONLY",
+          "admission_before_provider_io": true,
+          "provider_access": "TELEGRAM_CONTROL_READS_ONLY",
+          "duplicate_json_keys": "REJECT",
+          "request_compression": "REJECT"
+        }
+      },
+      "examples": {
+        "valid_request": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "x",
+            "provider_chat_id": "1",
+            "source": {
+              "kind": "CANDIDATE_TOKEN",
+              "token": "x"
+            }
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "x",
+          "result": {
+            "attempt_id": "x",
+            "resource_id": "x",
+            "state": "PENDING",
+            "reason_code": "x",
+            "evidence_id": null
+          },
+          "correlation_id": "x"
+        },
+        "valid_error": {
+          "code": "INVALID_REQUEST",
+          "correlation_id": "x",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "CR-01.resource.read.v1",
+      "family": "CR-01",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-01.resource.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "owner": "MOD-01",
+      "capability": "binding.read",
+      "assurance": "SESSION",
+      "allowed_state": "Current visible same-tenant resource/own request locator",
+      "request_schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/error",
+      "transaction": "RESOURCE_ADMISSION.md exact T0/T1 or registration UOW; no provider I/O inside SQL",
+      "semantics": "Current same-tenant resource setup/control and own lost-response attempt read; IDs never confer access; evidence expiry/epochs checked at read.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "CE22",
+        "Q-SOURCE-RESOURCE-01",
+        "RESOURCE_ADMISSION.md"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "Read only; no idempotency key or proof consumption",
+      "concurrency": "Read current visible snapshot and control expiry/current fences; no CAS or mutation",
+      "pagination": null,
+      "delivery": "Provider read-only observations only. No Telegram/ membership/permission effect or DeliveryOperation. Admission/terminal outcome uses resource.read; lost secret never resumes.",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "version_class": "READ_SNAPSHOT",
+        "fresh_commit_rule": "No write; Resource.version/Community.version current; control_current derived from verified nonexpired exact-fence evidence",
+        "result_target": "Resource"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "registry_descriptor": {
+        "command_id": "CR-01.resource.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-01",
+        "request_schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-01.resource.read.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD-01.resource.setup.scope.resolve.v1",
+        "capability": "binding.read",
+        "assurance_policy": "SESSION",
+        "port_ids": [
+          "COORD-resource.admission.v1"
+        ],
+        "handler_reference": "COORD-resource.admission.v1",
+        "dispatch_lane": "NORMAL"
+      },
+      "examples": {
+        "valid_request": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "x"
+          }
+        },
+        "valid_result": {
+          "request_id": "x",
+          "result": {
+            "resource_id": "x",
+            "version": 1,
+            "community_id": "x",
+            "community_version": 1,
+            "role": "PRIMARY",
+            "state": "ACTIVE",
+            "kind": "APP_SECTION",
+            "provider_chat_id": null,
+            "control_current": false,
+            "control_expires_at": null,
+            "binding_id": null,
+            "latest_attempt": null
+          },
+          "correlation_id": "x"
+        },
+        "valid_error": {
+          "code": "INVALID_REQUEST",
+          "correlation_id": "x",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "id": "CR-15.profile.deletion.read.v1",
+      "family": "CR-15",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-15.profile.deletion.read.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "owner": "MOD-02",
+      "capability": "profile.self",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/error",
+      "transaction": "Read current own deletion job/watermark and exact store ACK quorum; no mutation",
+      "semantics": "GLOBAL_OWNER server owner reads own ProfileDeletionJob by operation_id alias=job.id; no Tenant/Resource/DeliveryOperation. Current authenticated identity survives profile deletion; privacy visibility denied immediately; job completion requires exact SOURCE/PROJECTION/JOBS/CACHE/RESTORE ACK quorum.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "D1-v2 CR-15",
+        "U-01…U-11",
+        "B-08",
+        "ea3167e7b4751532341fb3df81c72e1861ae2130 correction delegated decision"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "Read only; durable operation_id aliases own ProfileDeletionJob.id",
+      "concurrency": "Read current own deletion job/watermark; no CAS write or tenant membership requirement",
+      "pagination": null,
+      "delivery": "No external action or content restoration; read is current safe cleanup status after immediate visibility denial",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "version_class": "READ_SNAPSHOT",
+        "fresh_commit_rule": "Own ProfileDeletionJob state PENDING/RUNNING/COMPLETED; visibility_denied always true; completed_at=job.updated_at only after exact ACK-quorum ST093 COMPLETED, else NULL"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "GLOBAL_OWNER"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "examples": {
+        "valid_request": {
+          "request_id": "x",
+          "scope": {
+            "kind": "GLOBAL_OWNER"
+          },
+          "input": {
+            "operation_id": "x"
+          }
+        },
+        "valid_result": {
+          "request_id": "x",
+          "result": {
+            "operation_id": "x",
+            "state": "PENDING",
+            "visibility_denied": true,
+            "completed_at": null
+          },
+          "correlation_id": "x"
+        },
+        "valid_error": {
+          "code": "INVALID_REQUEST",
+          "correlation_id": "x",
+          "retryable": false
+        }
       }
     }
   ],
