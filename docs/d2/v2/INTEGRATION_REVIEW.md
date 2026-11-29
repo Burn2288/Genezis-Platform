@@ -2,6 +2,8 @@
 
 ## Текущий срез 2026-11-29
 
+CE-R1-27 / narrative source dispositions: по замечанию S5 chief исправил `R1-A01-ADDITIONAL-RECOVERY` (product Identity local recovery, не OP/provider) и `R1-A02-LOCAL-CONSUME` (нет fabricated external Operation/effect-outbox при local commit, но ST-038 RulePublished domain event допустим/обязателен по current protocol). В examples/STATE_PROTOCOL_VECTORS.json сохранены `historical_source_steps` / `historical_source_expected` и предметные source_disposition с существующими нормативными references. Условия не ослаблены ради shape PASS: уточнены неверный realm и чрезмерно широкое отрицание, противоречившие уже выбранному source. Конечные S5 модели должны быть повторно сверены на новом source; runtime NOT_RUN.
+
 CE-R1-26 / SECRET_INTAKE allowlist: S1 `7afde5e` обнаружил stale §08, разрешавший только custody child, при уже двух отдельных policy в canonical catalog/registry schema/§11. Chief привёл §08 к этим точным IDs: custody.intake с persistent sealed input и resource.control.verify с EPHEMERAL_HANDLE_ONLY; подмена policy/другие IDs запрещены. Это редакционное согласование уже выбранных source contracts, не новая secret capability или общий intake. Общий peer readback итогового SHA остаётся обязательным.
 
 [Конечные descriptor controls](evidence/chief/SECRET_LANE_CONTROLS_d8cd637.json) принимают оба точных descriptor и отклоняют восемь вариантов с foreign policy, NORMAL lane, отсутствующей policy или другим child ID. [Checker](evidence/chief/check_secret_intake_descriptors.py) проверяет только schema/allowlist, не выполнение redaction/crypto/handler; input hashes указаны отдельно от caller source label.

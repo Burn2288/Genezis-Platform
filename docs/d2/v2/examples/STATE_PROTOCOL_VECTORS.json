@@ -28,7 +28,7 @@
       },
       "steps": [
         "ADDITIONAL enrollment requires independent existing proof",
-        "loss of all OP factors requires two distinct authorized reviews",
+        "loss of all product Identity factors requires two distinct authorized reviews; this local RecoveryAuthorization never recovers OP/provider identity",
         "APPROVED recovery creates authorization-1 ISSUED",
         "RECOVERY begin consumes authorization-1 once"
       ],
@@ -38,7 +38,23 @@
         "second consumption and claimant-only recovery denied"
       ],
       "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "historical_source_steps": [
+        "ADDITIONAL enrollment requires independent existing proof",
+        "loss of all OP factors requires two distinct authorized reviews",
+        "APPROVED recovery creates authorization-1 ISSUED",
+        "RECOVERY begin consumes authorization-1 once"
+      ],
+      "source_disposition": {
+        "status": "CORRECTED_REALM_LABEL",
+        "reason": "Current OP-ENTRY-V1 and COLD-RESTORE-V1 keep independent external OP/provider authority. Product local enrollment/recovery records cannot grant OP authority. Original steps remain above as history.",
+        "normative_refs": [
+          "12_AUTH_PRIVACY.md",
+          "OP_SECURITY.md",
+          "COLD_RESTORE.md",
+          "decisions/CE-R1-AUTH-01.md"
+        ]
+      }
     },
     {
       "id": "R1-A02-LOCAL-CONSUME",
@@ -52,12 +68,26 @@
         "repeat keyk1 then new keyk2 same proof"
       ],
       "expected": [
-        "first receipt success; no Operation or outbox",
+        "first receipt success; operation_id NULL and no fabricated external-effect Operation/outbox item in this local publish commit; RulePublished.v1 domain event and its domain-event delivery remain atomic with the local receipt/rule/proof",
         "replay returns original permitted version4",
         "keyk2 denied proof already bound; revoke/read visibility rechecked"
       ],
       "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
-      "runtime_status": "NOT_RUN"
+      "runtime_status": "NOT_RUN",
+      "historical_source_expected": [
+        "first receipt success; no Operation or outbox",
+        "replay returns original permitted version4",
+        "keyk2 denied proof already bound; revoke/read visibility rechecked"
+      ],
+      "source_disposition": {
+        "status": "CORRECTED_OVERBROAD_OUTBOX_WORDING",
+        "reason": "ST-038 already declares RulePublished.v1 with external_effect none; current local mutation contract permits its atomic domain event. The corrected oracle forbids fabricated external operations, not legitimate domain-event persistence/delivery. Original expected text is preserved above.",
+        "normative_refs": [
+          "08_CONTRACTS.md",
+          "10_DELIVERY_STATES.md",
+          "STATE_TRANSITIONS.csv#ST-038"
+        ]
+      }
     },
     {
       "id": "R1-A03-ENUMS",

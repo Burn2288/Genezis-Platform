@@ -93,9 +93,9 @@
     },
     {
       "path": "docs/d2/v2/08_CONTRACTS.md",
-      "bytes": 53234,
-      "sha256": "eaa0b60b5f0f76e0b82531d62df694e024ecab66ad9f37c374b5d2382a4abd0e",
-      "git_blob_sha": "7272e25a3f73f82e169283ac4060e725f2aa2faa"
+      "bytes": 53956,
+      "sha256": "20cd14ccebbcda893799c74230012b3cc1bfdbbffc0dae642b7caf059b61dc2d",
+      "git_blob_sha": "7dcd030f1c9a9609070c741f7ba64f3e7d1d6e26"
     },
     {
       "path": "docs/d2/v2/09_DATA.md",
@@ -267,9 +267,9 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 24619,
-      "sha256": "8d164a1778688d28c1322ad4cbb28e612a83b5d3310173250ff7bc4be63ca2af",
-      "git_blob_sha": "bfe15a1378c393617d3dfceef3311ed0871ef99c"
+      "bytes": 25571,
+      "sha256": "599456aca05c0dd5b09267851094e220850966f5dd45f085d14e9558b83ebd32",
+      "git_blob_sha": "b8842db355a4a3692c3f5d95cfad78a2fd83a365"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -3441,9 +3441,9 @@
     },
     {
       "path": "docs/d2/v2/examples/STATE_PROTOCOL_VECTORS.json",
-      "bytes": 9752,
-      "sha256": "86825d4a4defaba5734858936f1fb3d1d65ecf517ac2770cc7945ae7c8d76445",
-      "git_blob_sha": "d046c7e85023c8b777f28700a99099f396aa9caf"
+      "bytes": 11576,
+      "sha256": "214e63bc9aa83a7582108b7a380fe8ea11b0af7e538174362eda24d864356a8d",
+      "git_blob_sha": "2ac8e99e224dfb48ec0c694da21de3ed0e5070a8"
     },
     {
       "path": "docs/d2/v2/examples/X-01.json",
