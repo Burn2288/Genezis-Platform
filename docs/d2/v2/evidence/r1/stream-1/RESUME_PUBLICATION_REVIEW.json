@@ -1,69 +1,54 @@
 {
-  "status": "PERSONALLY_REVIEWED_ANONYMOUS_PREVIEW_PAYLOAD",
-  "checked_at_utc": "2026-11-29T11:36:40.360442+00:00",
+  "status": "PERSONALLY_REVIEWED_ADDRESSED_STORAGE_PAYLOAD",
+  "checked_at_utc": "2026-11-29T11:58:48.132325+00:00",
   "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-resume-01-stream-1",
-  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
-  "check_source_sha": "56e38bab624d670df2f1f0ce51beedb45d492680",
-  "review": "Normative docs, exact public source refs, synthetic finite support-time witnesses, scoped interface requests; no real people/contacts, credentials, private tenant contents or live facts. Secret-pattern scan supplements personal review, not proof.",
+  "check_source_sha": "75ac625da64000869474573d0255b8e3fc3727e2",
+  "base_for_delivery_diff": "1beb1fae5dd1f7db66b76e183bde9ddf0abfa441",
+  "review": "Reviewed normative text/design DDL/scoped owner deltas/public source references and synthetic opaque fixtures only; no real credentials/PII/private content. Secret heuristic scan no findings.",
   "payload": [
     {
-      "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 49045,
-      "sha256": "3d9288b228f8bc0789820f6e132cf45dea2f8d3b5cdb030c30d1ebf026de60cf"
-    },
-    {
       "path": "docs/d2/v2/14_OPERATIONS.md",
-      "bytes": 25509,
-      "sha256": "efe237901d4f87c01aa4ce53a04cc87b1c917671983ec2c132fd2eaedccd6f1c"
+      "bytes": 26386,
+      "sha256": "95e6c2db1e970dce38f08316c3e82852377ad27b0c343b11fe265cbf8ebb7e8e"
     },
     {
       "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
-      "bytes": 38737,
-      "sha256": "cb41c5c3f36ccadafbce464d8c72e10bfef2a35cf2f393d738d16b90b61f92a2"
+      "bytes": 40316,
+      "sha256": "9c3818e96b4a38c79db47e2a524ee0ec4986fa16ac7fd51d20beda1538f913fe"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
-      "bytes": 64449,
-      "sha256": "74262dd0ae56205ce5b447a03cfcf950b53d2ab9818bc2deaa2fcec960f2e619"
-    },
-    {
-      "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 23205,
-      "sha256": "17be726cceef424527bff7dd0a9a92c08497cc61404399dfa57e8f521a771a00"
-    },
-    {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_ARCHITECTURE_EDGES.json",
-      "bytes": 5038,
-      "sha256": "fc8e97fbe236da443082650b3e3e730dd92c7559223771a6547d7596447c512b"
+      "bytes": 72714,
+      "sha256": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_BUILD_CHECK.json",
       "bytes": 9756,
-      "sha256": "1102959a63ef1717bf20462caf36c8436e6dd77b0b79328ac7f9371fef7d3f53"
+      "sha256": "bffd7bfd8875eb97eeabf132db90f23ad7d37d0d08b43c5dc5e18f21956d8577"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_CHECKPOINT.json",
-      "bytes": 1974,
-      "sha256": "da7a466515b6a208f9f51a21068efcc48447b57c29edc967a23517b03327de8e"
+      "bytes": 2407,
+      "sha256": "556644291b1bb8446413fcefd23ea753802d787ade0cbcc4d8010f369f9d39c6"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INPUTS.json",
-      "bytes": 3650,
-      "sha256": "b6933a169c308a6116357eb46c09968aaa3ee8dc1ec6a9fb2dabae5d87a38d98"
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_CHECK.json",
+      "bytes": 7328,
+      "sha256": "8889deb5f05be4855ee666ff471fbf88c04e9f844d8bb53eb2c1a26368d04ce1"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INTERFACE_DELTA.json",
-      "bytes": 6803,
-      "sha256": "f822ce20267c9b9399369616a368e21a8f74b8ebd004a5e2a3e3e4b74979e471"
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
+      "bytes": 5902,
+      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_build_edges.py",
-      "bytes": 4524,
-      "sha256": "54001a28380259f9d0ebdcd7b9c9826246e3ed1e3e0d21a9dfa57edb97c1cd38"
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_source_storage.py",
+      "bytes": 7187,
+      "sha256": "80fe3ba1ea10753a5847f67bc412b6ff07287ecb823eb9480c745b4792aa620c"
     }
   ],
-  "self_exclusion": "This publication review excluded to avoid self-hash; final Git tree binds it. Chief alone packages MANIFEST/index.",
-  "input_applicability": "Every checker input SHA256 reverified unchanged after report/checkpoint addition. Delivery differs only by own report/publication/checkpoint materials excluded from checker inputs.",
-  "completion": "PREVIEW_INPUT_REQUIRED_NOT_FINAL; no source readback from future chief integration claimed",
+  "self_exclusion": "This publication review excluded; final Git tree binds it. Root MANIFEST/index unchanged, chief owns packaging.",
+  "applicability": "All used source blobs and checker/local inputs matched recorded SHA256 against exact Git objects. Only own report/checkpoint/publication materials added after source75ac625; no checker input changed. Prior build checks rerun only because owned input docs changed; no full105/WIP regression claimed.",
+  "completion": "Addressed source storage readback only; final S1 requires full S4/integrated source.",
   "runtime": "NOT_RUN"
 }

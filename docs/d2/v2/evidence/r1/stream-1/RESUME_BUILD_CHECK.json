@@ -1,6 +1,6 @@
 {
   "status": "TARGETED_LOCAL_DOCUMENT_ASSERTIONS_MATCHED_INPUTS_STILL_REQUIRED",
-  "source_sha": "56e38bab624d670df2f1f0ce51beedb45d492680",
+  "source_sha": "75ac625da64000869474573d0255b8e3fc3727e2",
   "checks": [
     "All deployment config keys classified exactly once",
     "Phase0/vendor output and trusted pre-candidate verifier",
@@ -159,18 +159,18 @@
   "inputs": [
     {
       "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
-      "bytes": 38737,
-      "sha256": "cb41c5c3f36ccadafbce464d8c72e10bfef2a35cf2f393d738d16b90b61f92a2"
+      "bytes": 40316,
+      "sha256": "9c3818e96b4a38c79db47e2a524ee0ec4986fa16ac7fd51d20beda1538f913fe"
     },
     {
       "path": "docs/d2/v2/14_OPERATIONS.md",
-      "bytes": 25509,
-      "sha256": "efe237901d4f87c01aa4ce53a04cc87b1c917671983ec2c132fd2eaedccd6f1c"
+      "bytes": 26386,
+      "sha256": "95e6c2db1e970dce38f08316c3e82852377ad27b0c343b11fe265cbf8ebb7e8e"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
-      "bytes": 64449,
-      "sha256": "74262dd0ae56205ce5b447a03cfcf950b53d2ab9818bc2deaa2fcec960f2e619"
+      "bytes": 72714,
+      "sha256": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24"
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
