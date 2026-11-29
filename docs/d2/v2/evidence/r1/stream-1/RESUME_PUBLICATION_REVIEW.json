@@ -1,54 +1,55 @@
 {
-  "status": "PERSONALLY_REVIEWED_ADDRESSED_STORAGE_PAYLOAD",
-  "checked_at_utc": "2026-11-29T11:58:48.132325+00:00",
+  "status": "PERSONALLY_REVIEWED_ACTUAL_S4_BUILD_READINESS_PAYLOAD",
+  "checked_at_utc": "2026-11-29T12:18:49.054077+00:00",
   "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-resume-01-stream-1",
-  "check_source_sha": "75ac625da64000869474573d0255b8e3fc3727e2",
-  "base_for_delivery_diff": "1beb1fae5dd1f7db66b76e183bde9ddf0abfa441",
-  "review": "Reviewed normative text/design DDL/scoped owner deltas/public source references and synthetic opaque fixtures only; no real credentials/PII/private content. Secret heuristic scan no findings.",
+  "document_source_sha": "41bf4b678613ebe764b8507af6bf57a8914f2726",
+  "checker_source_sha": "af9755c75aa36a6b5d5e11c09c6a6636bdbb7a03",
+  "S4_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+  "review": "Normative policy/issuer/port names, exact public Git source refs and synthetic documentary readiness booleans only; no real identity, key, raw JWT/provider response, tenant contents or contacts. Secret heuristic no findings, supplements personal review.",
   "payload": [
     {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 50527,
+      "sha256": "c4a396d413370f98fcbdd18040de8e5e0014867898f5de3a1b2d0043544108a1"
+    },
+    {
       "path": "docs/d2/v2/14_OPERATIONS.md",
-      "bytes": 26386,
-      "sha256": "95e6c2db1e970dce38f08316c3e82852377ad27b0c343b11fe265cbf8ebb7e8e"
+      "bytes": 29047,
+      "sha256": "25e794a89f8e07d7e21963bba3bbb84ffafd24a45a33cb5fc6539dbdbcb30e61"
     },
     {
       "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
-      "bytes": 40316,
-      "sha256": "9c3818e96b4a38c79db47e2a524ee0ec4986fa16ac7fd51d20beda1538f913fe"
+      "bytes": 46305,
+      "sha256": "2cc2e6c848914fbb8dfc68902287a5eccafb5820a03d91673db3bb6b0c9967bd"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
-      "bytes": 72714,
-      "sha256": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24"
-    },
-    {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_BUILD_CHECK.json",
-      "bytes": 9756,
-      "sha256": "bffd7bfd8875eb97eeabf132db90f23ad7d37d0d08b43c5dc5e18f21956d8577"
+      "bytes": 76656,
+      "sha256": "fb46cdf0ea30f5c323e1ffed722dce59ecdd1ade379db2a9a8738960ff5c4c37"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_CHECKPOINT.json",
-      "bytes": 2407,
-      "sha256": "556644291b1bb8446413fcefd23ea753802d787ade0cbcc4d8010f369f9d39c6"
+      "bytes": 2796,
+      "sha256": "0c15f143cb6d74d9b7d6e499ce3483392f74554f4013541ff8620ab1445fbf01"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_CHECK.json",
-      "bytes": 7328,
-      "sha256": "8889deb5f05be4855ee666ff471fbf88c04e9f844d8bb53eb2c1a26368d04ce1"
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_CHECK.json",
+      "bytes": 39132,
+      "sha256": "c9eff625b19c14a3a145166285cb4d508cc1dd5ef2bd6206965d11bdbc8c2089"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
-      "bytes": 5902,
-      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_READBACK.json",
+      "bytes": 5249,
+      "sha256": "b5704ce3696ed541fc0a991a51c7fefe343c085d72121db65752bec782af8c0a"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_source_storage.py",
-      "bytes": 7187,
-      "sha256": "80fe3ba1ea10753a5847f67bc412b6ff07287ecb823eb9480c745b4792aa620c"
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
+      "bytes": 6610,
+      "sha256": "3be88e24973c3c7b064bebac16e259e8bcd9447c1589d44ef41dd1a614ffd702"
     }
   ],
-  "self_exclusion": "This publication review excluded; final Git tree binds it. Root MANIFEST/index unchanged, chief owns packaging.",
-  "applicability": "All used source blobs and checker/local inputs matched recorded SHA256 against exact Git objects. Only own report/checkpoint/publication materials added after source75ac625; no checker input changed. Prior build checks rerun only because owned input docs changed; no full105/WIP regression claimed.",
-  "completion": "Addressed source storage readback only; final S1 requires full S4/integrated source.",
+  "self_exclusion": "Publication review self excluded; Git delivery tree binds it. Chief-owned root package/index/manifest untouched.",
+  "applicability": "Exact Git object bytes/SHA256 of every report input verified; since document source41bf4b6 only checker/report/checkpoint/publication own evidence added. Since checker sourceaf9755c only own output reports/checkpoint/publication changed, no used input changed. Prior source-cut reports not relabelled as current.",
+  "completion": "NOT_DONE; S4 reverse readback and integrated common/private interface sources still required",
   "runtime": "NOT_RUN"
 }
