@@ -1,0 +1,405 @@
+{
+  "scope": "TARGETED_CAMPAIGN_SOURCE_AND_PRESERVATION_BOUNDARY_ONLY",
+  "semantic_source_sha": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+  "source_sha": null,
+  "source_parent_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+  "all_inputs_identical_to_source_commit": false,
+  "inputs": [
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_campaign_followup.py",
+      "sha256": "4ac793bfe14d7201efe0989e518546a78477b911f44e871c99363874324fdd1a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/preservation_boundary.py",
+      "sha256": "9e976f05f26749a60bef7dbfd98ee530f9a43e768d38feb7269d12044888941d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_sources.py",
+      "sha256": "d116dab860500bbc902e79a71fa80895838ce840f209080e71998023b7ca3323"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CAMPAIGN_FINITE_CASES.json",
+      "sha256": "cc623ac4dcae990988d752672a76384ffdc82074a4ddb2bb8ab90df0da5d2551"
+    },
+    {
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "sha256": "ab4e3baa429cf20b43a4e1a2b42d35b6d44d559d8eea11ce71d91fb0685f6697"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "sha256": "315536eecde84883496f96dd00d8c56b19041b6d675fcab82998a423758b9e0a"
+    },
+    {
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "22c7a110ff12ce3316297c6c85876b1460ee97df2d88d42fdfa8d2a26fdbdc43"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+      "sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
+    },
+    {
+      "path": "CURRENT_D2R1_TASK.md",
+      "sha256": "efeac0f96ededcb4fe280453eaa1690aa490f2eb46a545e3be5585f0056a6de5"
+    },
+    {
+      "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "sha256": "649e25501e274cf6d1ce5c0573819a1442bbf824b0fa1ebd69555c5e80530c25"
+    }
+  ],
+  "dependencies": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0"
+  },
+  "summary": {
+    "checks": 79,
+    "failures": 0
+  },
+  "checks": [
+    {
+      "check": "closed current operational record",
+      "valid": true
+    },
+    {
+      "check": "publish request fixture",
+      "valid": true
+    },
+    {
+      "check": "deployment is derived not client authority field",
+      "valid": true
+    },
+    {
+      "check": "result branch STAGED",
+      "valid": true
+    },
+    {
+      "check": "result branch ACTIVE",
+      "valid": true
+    },
+    {
+      "check": "result branch UNCHANGED",
+      "valid": true
+    },
+    {
+      "check": "unknown result branch rejected",
+      "valid": true
+    },
+    {
+      "check": "fresh inert candidate",
+      "valid": true
+    },
+    {
+      "check": "fresh selected current own READY",
+      "valid": true
+    },
+    {
+      "check": "another READY process cannot substitute",
+      "valid": true
+    },
+    {
+      "check": "same key replay not current",
+      "valid": true
+    },
+    {
+      "check": "same bytes selected by later approved config",
+      "valid": true
+    },
+    {
+      "check": "forged equal digest different canonical bytes",
+      "valid": true
+    },
+    {
+      "check": "same key changed digest",
+      "valid": true
+    },
+    {
+      "check": "reject authorized_config",
+      "valid": true
+    },
+    {
+      "check": "reject deployment_matches",
+      "valid": true
+    },
+    {
+      "check": "reject community_matches",
+      "valid": true
+    },
+    {
+      "check": "reject input_valid",
+      "valid": true
+    },
+    {
+      "check": "current gate selected_ref_digest",
+      "valid": true
+    },
+    {
+      "check": "current gate own_applied_current",
+      "valid": true
+    },
+    {
+      "check": "current gate own_release_mode_current",
+      "valid": true
+    },
+    {
+      "check": "current gate effective",
+      "valid": true
+    },
+    {
+      "check": "stale own heartbeat",
+      "valid": true
+    },
+    {
+      "check": "no trusted observed route",
+      "valid": true
+    },
+    {
+      "check": "mapping absent",
+      "valid": true
+    },
+    {
+      "check": "configured invalid closes admission",
+      "valid": true
+    },
+    {
+      "check": "writer exact deployment composite key",
+      "valid": true
+    },
+    {
+      "check": "protocol current vs replay state branch",
+      "valid": true
+    },
+    {
+      "check": "pinned owner/task bytes AGENTS.md",
+      "valid": true
+    },
+    {
+      "check": "pinned owner/task bytes docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+      "valid": true
+    },
+    {
+      "check": "pinned owner/task bytes docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "valid": true
+    },
+    {
+      "check": "pinned owner/task bytes CURRENT_D2R1_TASK.md",
+      "valid": true
+    },
+    {
+      "check": "pinned owner/task bytes docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "valid": true
+    },
+    {
+      "check": "source identifies 39 prior finite timestamp columns",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability external_op.op_anchor_pin.provisioned_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability external_op.op_authority_head.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability external_op.op_trust_revision.imported_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_approval.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_approval.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_approval.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_assertion_use.auth_time",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_assertion_use.consumed_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_audit.occurred_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_auth_request.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_auth_request.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_auth_request.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_case.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_case.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_case.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_challenge.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_challenge.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_challenge.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_execution_receipt.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_execution_receipt.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_factor.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_factor.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.request_expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_mutation_receipt.committed_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_principal.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_principal.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.bound_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_schema_meta.initialized_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.auth_time",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.last_seen_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.updated_at",
+      "valid": true
+    },
+    {
+      "check": "exactly mutable chief packaging excluded",
+      "valid": true
+    },
+    {
+      "check": "exclusions point to chief delivery checkers",
+      "valid": true
+    },
+    {
+      "check": "metadata changes cannot cause old-base byte assertion",
+      "valid": true
+    },
+    {
+      "check": "OP_STORAGE later additions allowed while prior fixes hold",
+      "valid": true
+    },
+    {
+      "check": "timestamp length regression rejected",
+      "valid": true
+    },
+    {
+      "check": "actual task pin change rejected",
+      "valid": true
+    }
+  ],
+  "declared_exclusions": [
+    {
+      "path": "docs/d2/v2/MANIFEST.json",
+      "reason": "Chief-owned packaging metadata legitimately changes with integration; byte equality to initial base is not a product invariant. Verify at actual delivery using chief manifest/applicability checkers, not an obsolete source cut.",
+      "owner": "chief",
+      "verification": "docs/d2/v2/evidence/chief/check_delivery_manifest.py + check_delivery_applicability.py",
+      "verification_status": "DEFERRED_TO_CHIEF_ACTUAL_DELIVERY_NOT_CLAIMED_PASS"
+    },
+    {
+      "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "reason": "Chief-owned packaging metadata legitimately changes with integration; byte equality to initial base is not a product invariant. Verify at actual delivery using chief manifest/applicability checkers, not an obsolete source cut.",
+      "owner": "chief",
+      "verification": "docs/d2/v2/evidence/chief/check_delivery_manifest.py + check_delivery_applicability.py",
+      "verification_status": "DEFERRED_TO_CHIEF_ACTUAL_DELIVERY_NOT_CLAIMED_PASS"
+    }
+  ],
+  "full146_schema_regression": "NOT_RUN_REQUIRED_S4_PRIVATE_DEFINITIONS_ABSENT",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "achieved_level": "NONE"
+}
