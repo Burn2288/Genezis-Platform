@@ -1,3 +1,31 @@
+# DOC-P05 — published private-source readback checkpoint
+
+Status PRIVATE_UX_DEFINITION_READBACK_COMPLETE / FINAL_COMMON_PRODUCER_INPUT_REQUIRED. Source673a987ed51926452e4e9a107049bc1e5fb7e191/tree3a40a67b1235ad0ff4c605b8553575a7bf17741d was fetched and verified. This section supersedes the older missing-private-definitions statements below. Chief-provided source fa09dda remains the current common input until the next actual S3 integration SHA is supplied; no later ref is silently substituted.
+
+## Concrete result
+
+Read actual12_AUTH_PRIVACY/OP_SECURITY/COLD_RESTORE/current D2-RESUME OP_S3_DELTA, bootstrap namespace ports/inventory and complete two private schemas. UX now binds nonce/RS256/signed Telegram profile.id, private candidate reservation before service nomination, sealed final receipt before existing restricted-session root and exact once-only same-primary consume boundary. Only CREATE_RESERVED/EXISTING_EXACT_BINDING is selected. EXISTING_EXPLICIT_LINK has no actual producer and denies, no identity merge/clientUID/getMe inference. reviewer_id is assigned independent reviewer, not completed control review; existing staged-project review remains separately required before REVIEWED/admission/first factor.
+
+Two OP_CASE reader action rows now pin actual S4 request/result/error definitions directly; evidence retains fa09dda common wrapper provenance. Status accepts required nullable jit_grant_id and reaches ABSENT/PENDING without ACTIVE grant. Diagnostic input operation_id and cursor are required-but-nullable; limit1..10. Content requires exact current independent approval/product grant/scope intersection/current case/source/readiness/privacy, never deployment JIT or Cookie alias. Null Operation stays null, no fake DeliveryOperation. Source audit failure releases no body. Cursor/page/source-change rules and safe native FD output are explicit. Eight private bootstrap adapters are mapped in own evidence outside the product Registry count; existing146 product action IDs are retained.
+
+Cold meaning is now read: exact genesis NORMAL/fence0/NULLcase+lease needs no nonexistent ACK; post-cold fence>=1 requires retained completed case/current target/current-generation ready ACK and all barriers. Old session/pre-session context/admission/receipt generations cannot issue new authority after restore. Separate source files session-cookie-private.schema.json and session-restore-result.schema.json are absent at both673a987 and fa09dda; PRIVATE_INPUTS records this fact. Source meaning is known, but those candidate codec/restore definitions are not falsely declared published. Next S3 integration must give the actual selected codec/restore disposition/paths.
+
+Campaign storage dependency is CLOSED: S1 8a9427856dc5ded821d5bd3460635331a5e9a437 OPERATIONAL_STORAGE.md plus chief-accepted common STAGED correction1c3677e. Absence of a separate SOURCE_INPUT_STORAGE.md is not a missing contract. Inert mapping publication, current verified activation/process/ref/digest and immutable touch provenance remain distinct; no runtime activation claimed.
+
+Every59 original gap text/source verdict is retained; relevant private pending rows now say PRIVATE_DEFINITIONS_BOUND_COMMON_PRODUCER_READBACK_PENDING rather than missing schema. All105 original requirement/positive/negative/retry/a11y/acceptance fields remain preserved. Migration and unchanged common20 bindings are not reworked. Only sole-editor UX/evidence paths changed; process/manifest/index/common/private owner files remain untouched.
+
+## Exact continuation input
+
+INPUT_REQUIRED_NEXT_S3_INTEGRATION_SHA, to be addressed by chief after actual S4 adoption. Read back changed common provider/session/nomination request/source/caller/coordinator/UOW and exact restricted-session→first-control/R2 producer, existing four OP_CASE mutations→real pending Approval/JitGrant/OpProof/receipt/current assignment joins→two readers/audit, and common cold/restore readiness gates. Confirm bootstrap_receipt/context handle is private middleware data, not an added public trusted boolean. Confirm current operator status before approval and nullable diagnostics from actual owner source. Recheck only changed UX bindings/dispositions against that exact source, then give final result. This checkpoint is not final Stream2 completion or independent PASS.
+
+## Applicable evidence
+
+PRIVATE_BINDINGS.json: exact2 reader definitions+8 private bootstrap adapter contracts. PRIVATE_INPUTS.json: all used exact sources/authoring scripts and hashes, explicit unavailable candidate paths. PRIVATE_CHECKS.json: nine finite schema witnesses,15 recursively resolved private referenced definitions, required-nullable/omitted-filter/page/client-boolean/ABSENT/PENDING checks, bootstrap no-link admission enum and preserved59/105 fields. No provider/signature/UOW/handler/runtime execution. Earlier CURRENT_CHECKS applies only to its pinned common delivery and is historical for the two now re-bound rows. VALIDATOR_DEPENDENCIES retains checker dependency byte inventory.
+
+Observed authoring failure: attempted reads of standalone session-cookie/private restore candidate schemas failed because those files are absent at both checked sources; no definition was fabricated or promoted from WIP. This is a source availability fact, not a demonstrated network fault. Exact absent paths and required readback are published. Actual package is synthetic specification only; limited key/token signatures checked before payload, not universal proof of data absence. Runtime/live/deploy/main NOT_RUN, levels NONE.
+
+---
+
 # DOC-P05 — current actual-source checkpoint
 
 Status PARTIAL / COMMON_UX_BOUND / PRIVATE_SECURITY_INPUT_REQUIRED. Current source fa09ddae28765d35133a52ce5e535752a380c003/tree65c50584264133ca6fafc9f08e4887f056bf4ccc was fetched and verified. Prior delivery96337d9 remains history. This section supersedes the provisional-only continuation instructions below for product/common contracts; migration correction is retained without rework.
