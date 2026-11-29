@@ -220,3 +220,43 @@ FUNCTIONAL_TEST допускает именованный deterministic Telegram
 A-01…78,24 gates и105 scope сохранены. Все57 исходных positive cases имеют полные связанные контексты при неизменных FIELD ID/field/value; три named negatives доказаны по const в нужном поле. Старые14 source payloads и diagnostics сохранены отдельно от исправленных instances; два event joins однозначны.630 baseline identities и исходные constraints сохранены, ошибочные FIELD-263/264 остаются историческими ошибками. Подробности и ограничения — [текущий delivery](evidence/stream-5/QUALIFICATION_DELIVERY.md).
 
 Общий результат CHANGES_REQUIRED до канонической интеграции OP/resource/cold и dispositions смысловых source cases. Полная schema instance проверка не означает SQL/crypto/procedure/runtime PASS. Независимую оценку S5 не назначает. Обязательные30 автономных AI-задач отменены распоряжением8f8a; это только historical checklist. Текущая работа выполнена лично, без создания/возобновления/делегирования дочерних AI-сессий. После полной независимой приёмки документации действует DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND.
+
+## D2-RESUME-01 — residual acceptance on actual source
+
+Normative acceptance preparation source `9d36d2e157225dceb39103c9ef66e8134c117481`; final integrated source X qualification remains required. These current residual criteria supersede old missing-contract claims only where actual accepted source now provides the named interface; historical source-cut results remain unchanged. Decisions about documentary check scope are under CHIEF_ENGINEER_UNDER_OWNER_DELEGATION, not personal owner approval. No product execution/independent PASS/achieved level.
+
+### A-79 · DOC-P01
+
+Bootstrap uses exact nonce-bound verified Telegram signed profile.id/current identity-client audience before ACTIVE application BotBinding. Sealed pre-session handle resolves context/admission/candidate/nomination/policy/final receipt; validate issuer/key/nonce/expiry/generation/identity reservation/reviewer. Exact seven owner writers InternalIdentity/ProviderBinding/BootstrapNomination/Session/MutationReceipt/audit/idempotency join private consume records in one primary UOW. Every precommit failure rolls back all; same-key replay returns original visible safe refs with no new session/TTL/secrets; EXPLICIT_LINK/clientUID/token/getMe cannot establish identity. Continue FIRST_OWNER then exact first-control/R2 without seeds.
+
+Source refs: RESOURCE_ADMISSION.md; 12_AUTH_PRIVACY.md; INTERNAL_PROTOCOLS.json#bootstrap_telegram_identity_source; OP_INTERNAL_PORTS.json#bootstrap_namespace; schemas/bootstrap-dispatch-source.schema.json.
+
+### A-80 · DOC-P02
+
+Private OP_CASE reads use actual CR-14.assurance.jit.read.v1 and CR-10.op.case.diagnostics.read.v1, separate OpSession/op_public_origin/fixed dispatcher and actual OperatorCase/product JitGrant/Approval joins. PENDING/expired grant status stays readable under current authorized case/session; diagnostics additionally require exact active approved action/resource/operation subset and closed redaction. Request receipt target=case/result=grant and bound LOCAL_MUTATION proof receipt must join. Assigned independent Approval approver may differ from requester; decision receipt targets/results grant and proof target_version+1=ACTIVE grant.version, no TTL extension. Reject stale/foreign/missing joins, tenant cookie promotion and deployment-JIT widening. Keep normal owner reads.
+
+Source refs: OP_SECURITY.md; OP_INTERNAL_PORTS.json#op_case_read_namespace; INTERNAL_PROTOCOLS.json#op_case_mutation_source; schemas/op-case-source.schema.json; schemas/op-case-reader.schema.json.
+
+### A-81 · DOC-P04
+
+Every startup/worker/OP/bootstrap gate selects identical current roots/head/control/generation plus common install/config/schema/key/privacy/audit/clock barriers. Exact genesis NORMAL/fence0/caseNULL/leaseNULL with no previous cold lease needs no nonexistent ACK. Post-cold nonzero fence retains completed case/exact target/current-generation signed ACK/final receipt and privacy/consumer/key/UNKNOWN/OP+bootstrap invalidation barriers. Missing/stale/mismatched/locked/reopened history denies; no reset to genesis.
+
+Source refs: COLD_RESTORE.md; OP_INTEGRATION.md; INTERNAL_PROTOCOLS.json#cold_restore_namespace; BUILD_RUN_CONFIG.md.
+
+### A-82 · DOC-P03,DOC-P05
+
+Each accepted residual changed path resolves actual actor/capability/input/DTO -> producer/writer/store/key/TX -> transition/event/result -> permitted readback. Check export.download.issue full fixture/redemption/TTL; session activity/refresh-use/reuse/expiry; localized forms/nested answers/self-report/reentry; analytics cohort/cursor/asOf/privacy; queue actions/candidates/grant-skip receipts; detector exception publisher/message-author bot; ticket visibility/absent profile create/handle reviewer authority/zero-plan event witness. No invented seed, UI-only producer, schema-only authority or silent expectation replacement.
+
+Source refs: ALL105_SOURCE_RECONCILIATION.md; COMMAND_CATALOG.json; INTERNAL_PROTOCOLS.json; 09_DATA.md; UX_ACTIONS.csv.
+
+### A-83 · DOC-P06,DOC-P08
+
+Before qualification freeze published source X containing every consumed norm/schema/script/imported helper/full generated fixture/model/peer evidence/input-selection/dependency. Record raw Git mode/kind/blob/size/SHA256 plus dynamic discovery memberships and external Python/package versions/hashes. Source-to-delivery Y may add only explicitly listed unconsumed reports with used-input equality. Changed input/dependency requires affected rerun. Preserve630 baseline identities/constraints,263/264 history,57+3,14payload/2event dispositions. Strict gaps remain failures; no blanket PASS from shape counts.
+
+Source refs: FIELD_ACCEPTANCE_MATRIX.csv; OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv; CUSTODY_FIELD_ACCEPTANCE_MATRIX.csv; evidence/stream-5/checks/check_resume_input_set.py.
+
+### A-84 · DOC-P07,DOC-P08
+
+Chief alone integrates current DOC8 registry and final process/applicability/handoff. Supply precise dispositions A01..A10/O01/GOV01/DOC8 with source evidence,24 gates and30 legacy requirements rows, not30 AI processes. Keep105notes/315criteria/59gaps/15initialroutes/19latertraces distinct. Evidence uses original12 DOC-area weights without selfpercentage. No overallREADY until all actual assigned results/readbacks integrated; achievedNONE/runtimeNOT_RUN/independentPASS not assigned.
+
+Source refs: CORRECTION_MAP.md; evidence/stream-5/GATES_24_SEED.csv; evidence/stream-5/CLOSURE_30_SEED.csv; IMPLEMENTATION_LEVEL_MATRIX.csv.

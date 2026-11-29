@@ -1,0 +1,213 @@
+{
+  "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+  "norm_source_tree": "991fee508801f7ace320d7c92ede93647991e632",
+  "destination": "origin/docs/d2-resume-01-stream-5",
+  "status": "SOURCE_PREPARATION_ONLY_FINAL_SOURCE_X_REQUIRED",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 117599,
+      "sha256": "dadcca5546a4606d7eed5c248711a9b52c7fd51af9583a3c72d18a4838fd26d1"
+    },
+    {
+      "path": "docs/d2/v2/CUSTODY_FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 151090,
+      "sha256": "3abc26507b407a1f4822956fdd20b7966443f00d57d4fca45eadfa27ace88c59"
+    },
+    {
+      "path": "docs/d2/v2/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 7132826,
+      "sha256": "78da2268830cc84376ee36e891d18e00bc1aebe248910b91400d3ce1d2d17e0c"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1899738,
+      "sha256": "9381bcb9caa3189c019cb921c8629a26140d61ec2a3b4772d2540d821188934b"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 562751,
+      "sha256": "431c5fa47541944fece0ba488af7d82aef7faac1d4a7b7de4a9ab3ad0fd5f58c"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 2983084,
+      "sha256": "0dfaefe46ad10e858fdabefc9ad6599d3667230e39d10281c7dd0b898fd930a9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv",
+      "bytes": 46962,
+      "sha256": "dec6c60e9f5b0a58ad482884788026bafff9fa452de04ea3442f5e95d94deac6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
+      "bytes": 34088,
+      "sha256": "d6062e1cb5363057c8c70456687ef15017eab8b8bb830fce33f145b776e6610c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/PROGRESS_12_AREAS_PROPOSAL.csv",
+      "bytes": 7011,
+      "sha256": "5fa1199c1fbc3f1213d7ae2bd1940a5305b8469e96d8fdcee3c43a1115114fc2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_ACCEPTANCE_BINDINGS.json",
+      "bytes": 6141,
+      "sha256": "593acd69ea2fdd3b069b2fa5b847508dbc0ebb96c84d1abbabae5730f5b95455"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CHANGED_INPUT_DEPENDENCIES.json",
+      "bytes": 2987,
+      "sha256": "5068424c994beb08b2158ed58db3fa7ba86c3627323df98bb26c24ceef861d35"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json",
+      "bytes": 14473,
+      "sha256": "f133fa82755bf53e80bb9dc4368c16d8b2176d7bb102036601c07386930252f9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_FROZEN_INPUT_PREPARATION.json",
+      "bytes": 1277,
+      "sha256": "f2af1862c12545245145ad21b1e77457bef58f71694d391d97c96387afa8e15d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_GENERATION_PREPARATION.json",
+      "bytes": 1156,
+      "sha256": "39d3f01231ac5a68b7e9301cf5385fc17c53a43e48c0379255a80906cdab8c3d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+      "bytes": 2729,
+      "sha256": "daab4fedb1c7a888ce112f0a13dcb31103486770061c7304a7d403b2d3a19614"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NARRATIVE_PREPARATION.json",
+      "bytes": 102514,
+      "sha256": "176619e96c659f4cc47a62e4add03808caddfa8aeb64bb2cf83206ad8568e4eb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_OPERATIONAL_PREPARATION.json",
+      "bytes": 135326,
+      "sha256": "33614526ed4d69979cf9605afe5564d4d16aa88fe79fbceae2c2ea0bfc1ea18b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_OPERATIONAL_SCOPE_PREPARATION.json",
+      "bytes": 128383,
+      "sha256": "d05bdc22293d13edd5a78b9f8c3d86b2ed800eed31711404662a6679c5d35460"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_PREPARATION_DEPENDENCY_CAPTURE.json",
+      "bytes": 392720,
+      "sha256": "e3df0bdb4cf28ab41017cd48299b59e863c642775b380cfda6d078856f51d56e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_SEMANTIC_PREPARATION.json",
+      "bytes": 14198,
+      "sha256": "cbbb624695d3d988fd2b9f4184d4d33b58153214a7d197e79a73a7b4f62da818"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_SOURCE_PREPARATION.md",
+      "bytes": 9661,
+      "sha256": "8a221954f901fbba5b781be9d95822be1895af450a372ac0b8a05ce91d971190"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_document_conformance.py",
+      "bytes": 38205,
+      "sha256": "1b1c9c3a7012e3a6b1a6c2f13af4cf6318503c44a5440a402403a6473cdf1ccf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_finalq_narrative_oracles.py",
+      "bytes": 26389,
+      "sha256": "ebad438a1ec735d6095fab23b2acacb3b673edbd34c6a4cada9d493fc3bcd3ac"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py",
+      "bytes": 16512,
+      "sha256": "cace5910c32eed5ad7de166cfdef4cab3e2d4bb9900432aec948893b83907805"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_guardrails.py",
+      "bytes": 3034,
+      "sha256": "de7ab4d6f6d9c7bcfedf17452579e8911fd24dc73fc965711f02390442b3741f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_fields.py",
+      "bytes": 3678,
+      "sha256": "da09b70d8887050adba4cab33e4844c13da950e94722c58bc1c2d84f481120de"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_scope.py",
+      "bytes": 6207,
+      "sha256": "8a092cefac9881e04740209a7634bbfa8fdabf3ebe2b888ef42aec9f69989b00"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_input_set.py",
+      "bytes": 6430,
+      "sha256": "181ca1c2edc5e85d6bc1143db06902b2aef62da31c4913a000f6232608de9e54"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_semantic_witnesses.py",
+      "bytes": 5725,
+      "sha256": "98e919222391a663b8b4a64233bdee371499819d66726a4a86c969e32d7be26c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_source_vectors.py",
+      "bytes": 13707,
+      "sha256": "398d04fa132ddf3d8d001424aa767d89c66101808eaceb6e3932a87bf750c85e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/field_positive_contexts.py",
+      "bytes": 11522,
+      "sha256": "b37b15b78565f5b0ddf419b460b6f16cb2226a6bd6fad54044c88157222bd557"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/frozen_operational_inputs.py",
+      "bytes": 3801,
+      "sha256": "f31e33911e7f08a7ac5660c9f8756a85b8ec7e49212ebc7c0f45dcb2aa41bb83"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/inventory_namespaces.py",
+      "bytes": 2212,
+      "sha256": "b9eda2f60bac33de98e56c8b05a8486792d0a5671ccb20d3947949b49adfe33f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/m1_product_validation.py",
+      "bytes": 24843,
+      "sha256": "94a418afb7eebe6c9c5898fe3e72e88630458b670a3059f0314c3bca68e3eb73"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_FIELD_INPUTS.json",
+      "bytes": 8905157,
+      "sha256": "1996bfa3534c966277477414c5a4b070b44f42302666b74ae0e632471991ab2c"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_INTERNAL_INPUTS.json",
+      "bytes": 1147696,
+      "sha256": "94bf9488e491c88a2e94c31e5d5518075461a2d8612c93a68e7561bdce757c2e"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_OPERATIONAL_INPUTS.json",
+      "bytes": 5366787,
+      "sha256": "c8e1750a6d3474219a1d11567462d0ee8da4c2a32c172dbfa05509934b3a90dd"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_SEMANTIC_INPUTS.json",
+      "bytes": 64345,
+      "sha256": "b76773f74476fa4a211139426712019c04f63bfc1cb11c66f5e2bc2feb901d51"
+    }
+  ],
+  "review": {
+    "manual": "Authored acceptance criteria, matrix additions, semantic models, checker diffs and bounded generated report scopes reviewed. Source/synthetic fixtures and provenance/dependency hashes only; no credentials/private person data introduced.",
+    "secret_pattern_hits": {
+      "private_key": 0,
+      "github_token": 0,
+      "openai_key": 0,
+      "aws_key": 0,
+      "telegram_token": 0
+    },
+    "preservation": "All preceding matrix identities/baseline constraints checked separately;420 levelsNONE; old finite criteria retained;105notes/59gap/15original/19later source-cut bytes unchanged.",
+    "boundary": "No rootmetadata/registry/manifests/indices/foreign normative files edited; no full current graph qualification performed; native strict failures retained as exact dependencies.",
+    "other_AI_sessions": 0
+  },
+  "self_excluded": true,
+  "runtime": "NOT_RUN"
+}

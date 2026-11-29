@@ -2,13 +2,14 @@
 import argparse,hashlib,json,runpy,sys
 from pathlib import Path
 from source_provenance import verify
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--source-manifest',type=Path);p.add_argument('--field-fixtures',type=Path);p.add_argument('--internal-fixtures',type=Path);p.add_argument('--full-state-fixtures',type=Path);p.add_argument('--internal-bindings',type=Path);p.add_argument('--result-bindings',type=Path);p.add_argument('--narrative-oracles',type=Path,help='Source-pinned documentary model/typed witness report; unresolved source expectations remain strict gaps');p.add_argument('--m1',action='store_true',help='Forward current integrated M1 scope to base checker');p.add_argument('--operational-report',type=Path,help='Mandatory control-plane subreport for M1 base scope');p.add_argument('--output',type=Path,required=True);p.add_argument('--strict',action='store_true',help='Reject own gaps plus invoked base failures/gaps; source-byte mismatches always reject');a=p.parse_args()
-if a.m1 and (a.operational_report is None or a.field_fixtures is None or a.internal_fixtures is None):
- p.error('--m1 requires explicit --operational-report, --field-fixtures and --internal-fixtures')
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--source-manifest',type=Path);p.add_argument('--field-fixtures',type=Path);p.add_argument('--internal-fixtures',type=Path);p.add_argument('--full-state-fixtures',type=Path);p.add_argument('--internal-bindings',type=Path);p.add_argument('--result-bindings',type=Path);p.add_argument('--evaluate-narratives',action='store_true',help='Execute source-pinned documentary model in process; emits report but consumes no prior report');p.add_argument('--narrative-oracles',type=Path,help='Source-pinned documentary model/typed witness report; unresolved source expectations remain strict gaps');p.add_argument('--m1',action='store_true',help='Forward current integrated M1 scope to base checker');p.add_argument('--operational-fixtures',type=Path);p.add_argument('--operational-report',type=Path,help='Mandatory control-plane subreport for M1 base scope');p.add_argument('--output',type=Path,required=True);p.add_argument('--strict',action='store_true',help='Reject own gaps plus invoked base failures/gaps; source-byte mismatches always reject');a=p.parse_args()
+if a.m1 and ((a.operational_report is None and a.operational_fixtures is None) or a.field_fixtures is None or a.internal_fixtures is None):
+ p.error('--m1 requires explicit --operational-report or --operational-fixtures, --field-fixtures and --internal-fixtures')
 sys.argv=['base','--root',str(a.root),'--source-sha',a.source_sha,'--verify-source','--output',str(a.output.with_suffix('.base.json'))]
 
 if a.strict:sys.argv.append('--strict')
 if a.m1:sys.argv.append('--m1')
+if a.operational_fixtures:sys.argv.extend(['--operational-fixtures',str(a.operational_fixtures)])
 if a.operational_report:sys.argv.extend(['--operational-report',str(a.operational_report)])
 for option,value in [('--full-state-fixtures',a.full_state_fixtures),('--internal-bindings',a.internal_bindings),('--result-bindings',a.result_bindings)]:
  if value is not None:sys.argv.extend([option,str(value)])
@@ -70,6 +71,12 @@ if path.exists():
  data=path.read_bytes();inventory.append({'path':str(path.relative_to(a.root)),'sha256':hashlib.sha256(data).hexdigest()})
  narrative_rows=json.loads(data).get('vectors',[])
  oracle_document=json.loads(a.narrative_oracles.read_text()) if a.narrative_oracles else None
+ if a.evaluate_narratives:
+  if a.narrative_oracles:p.error('Select in-process narrative evaluation or prior report, not both')
+  saved_argv=sys.argv
+  sys.argv=['narrative','--root',str(a.root),'--source-sha',a.source_sha,'--output',str(a.output.with_suffix('.narratives.json'))]
+  try:oracle_document=runpy.run_path(str(Path(__file__).with_name('check_finalq_narrative_oracles.py')))['report']
+  finally:sys.argv=saved_argv
  narrative_oracle_summary={'provided':bool(oracle_document),'typed_checks':0,'vectors_bound':0,'source_conflict_vectors':0,'runtime':'NOT_RUN'}
  if oracle_document is None:
   for row in narrative_rows:gaps.append({'kind':'SEMANTIC_NARRATIVE_NOT_EXECUTABLE_SCHEMA_VECTOR','id':row.get('id')})
@@ -121,8 +128,9 @@ report['base_result_scope']=e['result'].get('scope')
 report['base_result_mode']=e['result'].get('mode')
 report['base_result_counts']=e['result'].get('counts')
 report['base_result_strict']=e['result'].get('strict')
+report['operational_frozen_fixture_input']=str(a.operational_fixtures) if a.operational_fixtures else None
 report['operational_report_input']=str(a.operational_report) if a.operational_report else None
-report['generated_fixture_inputs']={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [a.field_fixtures,a.internal_fixtures,a.full_state_fixtures,a.internal_bindings,a.result_bindings] if p is not None}
+report['generated_fixture_inputs']={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [a.field_fixtures,a.internal_fixtures,a.full_state_fixtures,a.internal_bindings,a.result_bindings,a.operational_fixtures] if p is not None}
 report['exit_reasons']=[]
 if report['counts']['mismatches']:report['exit_reasons'].append('SOURCE_VECTOR_EXPECTATION_MISMATCH')
 if vector_provenance['failures']:report['exit_reasons'].append('SOURCE_VECTOR_PROVENANCE_FAILURE')

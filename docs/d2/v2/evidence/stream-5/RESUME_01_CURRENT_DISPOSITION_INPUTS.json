@@ -1,0 +1,363 @@
+{
+  "kind": "PER_ITEM_EVIDENCE_FOR_CHIEF_CORRECTION_MAP_NOT_A_SECOND_CURRENT_REGISTRY",
+  "rows": [
+    {
+      "registry_id": "DOC-P01",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "EXACT_NORMATIVE_BRIDGE_PRESENT_SEVEN_OWNER_AND_RELATIONAL_PREPARATION_CHECKED_FULL_RECORD_READBACK_PENDING",
+      "original_counterexample": "CE25(a): literal provider writer requires active application BotBinding/initData before first owner control.",
+      "acceptance_refs": [
+        "A-79"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P02",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "EXACT_PRIVATE_READERS_AND_APPROVAL_JOINS_PRESENT_RELATIONAL_PREPARATION_CHECKED_FULL_RECORD_READBACK_PENDING",
+      "original_counterexample": "CE29: OP_CASE adapter has four mutation branches; status/diagnostics readers use tenant cookie. Deployment OP_JIT read is a separate scope.",
+      "acceptance_refs": [
+        "A-80"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P03",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "24 preserved WIP drafts and ancestors are not qualified by source3b7047d; missing download.issue fixture and further producer/read joins.",
+      "acceptance_refs": [
+        "A-82"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P04",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "CANONICAL_GENESIS_AND_POST_COLD_BRANCH_PRESENT_FINITE_PREPARATION_CHECKED_CONFIG_RELEASE_DELTA_PENDING",
+      "original_counterexample": "Canonical readiness unconditionally requires restore ACK although accepted genesis NORMAL/fence0/NULLcase has no restore lease.",
+      "acceptance_refs": [
+        "A-81"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P05",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "UX paths and59 gap dispositions are tied to earlier catalog; backend gaps cannot be replaced by buttons.",
+      "acceptance_refs": [
+        "A-82"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P06",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "Prior12430/1593/2871 results apply only to named source/dependencies; final source/checkers/generated inputs not yet frozen.",
+      "acceptance_refs": [
+        "A-83"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P07",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "Historical A01..A10/O-01/GOV-01,24gates/30checklist rows require current evidence; chief owns sole registry.",
+      "acceptance_refs": [
+        "A-84"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    },
+    {
+      "registry_id": "DOC-P08",
+      "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "S5_preparation_observation": "OWNED_ACCEPTANCE_INPUT_PREPARATION_COMPLETE_FINAL_SOURCE_QUALIFICATION_PENDING",
+      "original_counterexample": "Final delivery/applicability/five-stream completion is chief-owned, not inferable from S5 preview.",
+      "acceptance_refs": [
+        "A-83",
+        "A-84"
+      ],
+      "final_disposition": "NOT_ASSIGNED_UNTIL_FINAL_SOURCE_X_READBACK"
+    }
+  ],
+  "historical_findings": [
+    {
+      "id": "D2-A01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A02",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A03",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A04",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A05",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A06",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A07",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A08",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A09",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A10",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P06",
+        "DOC-P08"
+      ]
+    },
+    {
+      "id": "O-01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ]
+    },
+    {
+      "id": "GOV-01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ]
+    }
+  ],
+  "doc_areas": [
+    {
+      "area_id": "DOC-01",
+      "area": "\u041d\u043e\u0440\u043c\u0430\u0442\u0438\u0432\u043d\u0430\u044f \u0431\u0430\u0437\u0430 \u0438 \u0441\u043e\u0441\u0442\u0430\u0432",
+      "weight": 7,
+      "applicable_checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-02",
+      "area": "\u0410\u0440\u0445\u0438\u0442\u0435\u043a\u0442\u0443\u0440\u0430 \u0438 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P04"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-03",
+      "area": "\u0414\u0430\u043d\u043d\u044b\u0435 \u0438 \u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435",
+      "weight": 12,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-04",
+      "area": "\u041a\u043e\u043c\u0430\u043d\u0434\u044b API \u0441\u043e\u0431\u044b\u0442\u0438\u044f",
+      "weight": 14,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-05",
+      "area": "\u0421\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f \u0438 \u0430\u043b\u0433\u043e\u0440\u0438\u0442\u043c\u044b",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-06",
+      "area": "\u041a\u043e\u043d\u043a\u0443\u0440\u0435\u043d\u0446\u0438\u044f \u0438 \u0434\u043e\u0441\u0442\u0430\u0432\u043a\u0430",
+      "weight": 10,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-07",
+      "area": "Identity auth permissions",
+      "weight": 10,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-08",
+      "area": "Telegram \u0438 \u0438\u043d\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-09",
+      "area": "Mini App \u0438 \u043f\u0443\u0442\u0438",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-10",
+      "area": "\u041f\u0440\u0430\u0432\u0438\u043b\u0430 \u0438 \u043c\u043e\u0434\u0435\u0440\u0430\u0446\u0438\u044f",
+      "weight": 5,
+      "applicable_checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-11",
+      "area": "\u0421\u0431\u043e\u0440\u043a\u0430 \u0438 \u044d\u043a\u0441\u043f\u043b\u0443\u0430\u0442\u0430\u0446\u0438\u044f",
+      "weight": 6,
+      "applicable_checks": [
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P06",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-12",
+      "area": "NFR \u0438 \u043f\u0440\u0438\u0451\u043c\u043a\u0430",
+      "weight": 4,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06",
+        "DOC-P07",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}

@@ -1,6 +1,7 @@
 """Full-record positive and intended field-negative controls for inventory fields; shape only."""
 import argparse,copy,hashlib,json
 from pathlib import Path
+from inventory_namespaces import inventory_records
 from jsonschema import Draft202012Validator,FormatChecker
 from referencing import Registry,Resource
 from referencing.jsonschema import DRAFT202012
@@ -18,10 +19,10 @@ def flatten(es):
   yield from flatten(e.context)
 for name in a.inventory:
  document=json.loads((a.root/name).read_text())
- for r in document['records']+document.get('transient_codecs',[]):
+ for r in inventory_records(document,a.root):
   ref=r['schema'];base=bases.get(ref)
   for f in r['fields']:
-   key=name+':'+r['record']+':'+f['name'];entry=dict(field_key=key,record_schema=ref,field=f['name']);fields.append(entry)
+   key=name+':'+r['inventory_key']+':'+f['name'];entry=dict(field_key=key,record_schema=ref,field=f['name']);fields.append(entry)
    array_item=isinstance(base,list) and f['name']=='items'
    if base is None or (not array_item and f['name']not in base):gaps.append(dict(field_key=key,reason='No full source-backed baseline value; explicit context required'));continue
    assert not errors(ref,base)

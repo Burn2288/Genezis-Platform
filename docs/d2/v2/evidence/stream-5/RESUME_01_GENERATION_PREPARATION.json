@@ -1,0 +1,32 @@
+{
+  "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+  "fields": 1397,
+  "dictionary_fields": 1397,
+  "entities": 102,
+  "generation_gaps": [],
+  "entity_base_gaps": {},
+  "cases": 8389,
+  "blocked_fields": 0,
+  "mismatches": 0,
+  "runtime": "NOT_RUN",
+  "full_positive_context_gaps": [],
+  "full_positive_cases": 3435,
+  "supplementary_property_positive_cases": 0,
+  "fixture_sha256": "1996bfa3534c966277477414c5a4b070b44f42302666b74ae0e632471991ab2c",
+  "generator_sha256": "0e9a2c3b2a7e5a8c88a7cef7264ed659d9ebd9a19f5d8d76c80836541ef1015c",
+  "internal_protocols": 102,
+  "internal_controls": 100,
+  "internal_gaps": [
+    {
+      "procedure_id": "IP-jit-grant.write.v1",
+      "kind": "UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR",
+      "error": "request: 'op_case_source' is a required property"
+    },
+    {
+      "procedure_id": "IP-bootstrap-nomination.write.v1",
+      "kind": "UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR",
+      "error": "request: 'bootstrap_source' is a required property; 'bootstrap_receipt' is a required property"
+    }
+  ],
+  "internal_fixture_sha256": "94bf9488e491c88a2e94c31e5d5518075461a2d8612c93a68e7561bdce757c2e"
+}
