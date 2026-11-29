@@ -618,3 +618,73 @@ fn registry_ids_are_individually_unique_and_lookup_retains_the_pair() {
         VerificationError::UnknownIssuer
     );
 }
+
+#[test]
+fn invalid_leap_seconds_fail_in_all_five_time_inputs() {
+    for (field, value) in [
+        ("issued_at", "2026-11-29T11:00:60Z"),
+        ("expires_at", "2026-11-30T11:00:60Z"),
+    ] {
+        let mut d = document();
+        d[field] = json!(value);
+        assert_eq!(
+            check(&d, &registry_value(), NOW).unwrap_err(),
+            VerificationError::InvalidDocument
+        );
+    }
+    assert_eq!(
+        check(&document(), &registry_value(), "2026-11-29T12:00:60Z").unwrap_err(),
+        VerificationError::InvalidTime
+    );
+    for (field, value) in [
+        ("not_before", "2026-11-01T00:00:60Z"),
+        ("expires_at", "2026-12-31T12:00:60Z"),
+    ] {
+        let mut r = registry_value();
+        r["issuers"][0][field] = json!(value);
+        assert_eq!(
+            TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&r).unwrap()).unwrap_err(),
+            VerificationError::InvalidRegistry
+        );
+    }
+}
+
+#[test]
+fn known_leap_second_counts_toward_exact_elapsed_lifetime() {
+    let mut r = registry_value();
+    r["issuers"][0]["not_before"] = json!("1990-01-01T00:00:00Z");
+    r["issuers"][0]["expires_at"] = json!("1992-01-01T00:00:00Z");
+    let mut d = document();
+    d["issued_at"] = json!("1990-12-25T00:00:00Z");
+    d["expires_at"] = json!("1990-12-31T23:59:60Z");
+    assert!(check(&d, &r, "1990-12-25T00:00:01Z").is_ok());
+    for expiry in ["1990-12-31T23:59:60.0000000001Z", "1991-01-01T00:00:00Z"] {
+        d["expires_at"] = json!(expiry);
+        assert_eq!(
+            check(&d, &r, "1990-12-25T00:00:01Z").unwrap_err(),
+            VerificationError::InvalidDocument
+        );
+    }
+    d["issued_at"] = json!("1990-12-31T23:59:60Z");
+    d["expires_at"] = json!("1991-01-01T00:00:01Z");
+    assert!(check(&d, &r, "1991-01-01T00:00:00Z").is_ok());
+    assert!(check(&d, &r, "1990-12-31T23:59:60.0000000001Z").is_ok());
+    assert_eq!(
+        check(&d, &r, "1991-01-01T00:00:01Z").unwrap_err(),
+        VerificationError::AuthorizationNotCurrent
+    );
+}
+
+#[test]
+fn leap_elapsed_arithmetic_and_decimal_padding_are_exact() {
+    let parse = |s| time::UtcTime::parse(s).unwrap();
+    let before = parse("1990-12-31T23:59:59.12345678901Z");
+    let leap = parse("1990-12-31T23:59:60.1234567890100Z");
+    let midnight = parse("1991-01-01T00:00:00.12345678901Z");
+    assert!(before < leap && leap < midnight);
+    assert!(before.plus_seconds(1).unwrap() == leap);
+    assert!(leap.plus_seconds(1).unwrap() == midnight);
+    assert!(before.plus_seconds(2).unwrap() == midnight);
+    assert!(time::UtcTime::parse("1990-12-30T23:59:60Z").is_none());
+    assert!(time::UtcTime::parse("2030-12-31T23:59:60Z").is_none());
+}
