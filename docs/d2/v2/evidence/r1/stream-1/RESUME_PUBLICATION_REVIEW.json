@@ -1,67 +1,45 @@
 {
-  "status": "PERSONALLY_REVIEWED_ACTUAL_NATIVE_COMPONENT_PAYLOAD",
-  "checked_at_utc": "2026-11-29T12:56:08.307158+00:00",
+  "status": "PERSONALLY_REVIEWED_EXACT_TWO_FOLLOWUP_PAYLOAD",
+  "checked_at_utc": "2026-11-29T12:59:57.389542+00:00",
   "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-resume-01-stream-1",
-  "document_source_sha": "f7f49dd51487bd89c9efd2e808bb4e9a7ead641a",
-  "checker_source_sha": "d095a2492a44024f7cbb3b16fbd2afb44ca6d783",
-  "S4_source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
-  "S3_common_source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+  "document_source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
+  "checker_source_sha": "286f036ad9f25fd273b9d58b51d6982a5365c42a",
+  "review": "Only normative channel/lock clarifications, public Git source refs and abstract serial schedule witnesses; no actual secret, person/contact, tenant content, host/SQL/live state. Secret-pattern scan no findings, supplements personal review.",
   "payload": [
     {
-      "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 51923,
-      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
-    },
-    {
       "path": "docs/d2/v2/14_OPERATIONS.md",
-      "bytes": 30559,
-      "sha256": "72b5819e2e39d8eac78df322f5fcbc5d954b41d08499edd4d6a758245b9b4bf5"
+      "bytes": 31352,
+      "sha256": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
     },
     {
       "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
-      "bytes": 53605,
-      "sha256": "de9ccfbbf8b9cf05bbdb2ee5d964d753757f34f563dade34946bef5c490509a3"
+      "bytes": 54555,
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
-      "bytes": 79798,
-      "sha256": "ab97a92990ee5150dfb8c7666c899f22c1ed8c4f070a015d05365de369f77dae"
-    },
-    {
-      "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 24679,
-      "sha256": "5be007dc58ce839ea50828693195e5e8c1b621d2ff48e7d5e9f815c8a1ca7034"
-    },
-    {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_ARCHITECTURE_EDGES.json",
-      "bytes": 5663,
-      "sha256": "a9f4e52036c477e9c33ec1435cf222f6f4b8b0d0ebddc8ecd8a8d6f387188bd5"
+      "bytes": 80591,
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_CHECKPOINT.json",
-      "bytes": 3506,
-      "sha256": "5ae34f0d78bdbbf293a80355771713c2328d7f5d9283c79749c9e2852cba2771"
+      "bytes": 3846,
+      "sha256": "e9cec5b001a4d4037ee62762bb687efb3cf069d58c9bac7d53c618f2b6b85f1b"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_NATIVE_CHECK.json",
-      "bytes": 33767,
-      "sha256": "8a4236fcfd2b7c385d483199e5c4eff1958e3d1b102204c2961396e5f6b1b684"
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_REVERSE_TWO_CHECK.json",
+      "bytes": 8267,
+      "sha256": "2defbc6695d050288bbf96c07612e28140ca48212ec1e09a359ed472adc3935d"
     },
     {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_NATIVE_READBACK.json",
-      "bytes": 5397,
-      "sha256": "9590853e9e7d236b000e2e18ed84964e3d7ec4ca8be4ef653caf98333e402bcf"
-    },
-    {
-      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_native_build.py",
-      "bytes": 13017,
-      "sha256": "b4b1cb5d6259b1989f52abff2ef0adf536dd603db3fc628aef6d25f65c214030"
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_reverse_two_clarifications.py",
+      "bytes": 5636,
+      "sha256": "95a21e5cfc37fe5ba73808f705871e50660bcac36f2c87411961e75e8df3e411"
     }
   ],
-  "review": "Normative docs/design interface refs, public Git provenance and explicitly synthetic test requests/FDs only. FD secret A*43 is a non-live schema fixture; no actual account/credential/JWT/private tenant data/contact. Secret heuristic no findings, supplements personal review. No other-owner/root metadata/manifest edits.",
-  "self_exclusion": "This review excluded from its own payload; Git delivery tree binds it.",
-  "applicability": "Every consumed source/checker Git blob verified exact bytes and SHA256. After document source only own checker/evidence and source-register reporting added; after checker source only own reports/checkpoint/edge disposition/source-register reporting changed, none is a consumed input. Installed dependency source inventory included; no full regression repeated for delivery metadata.",
-  "component_boundary": "Own S1 actual integration/affected readback complete, ready for reverse peer; no overall READY or independent PASS. Await concrete S4 reverse verdict/S3 full-fixture source through chief rather than claiming them accepted.",
+  "self_exclusion": "Publication review excluded from own hash; delivery Git tree binds it. Chief-owned package manifests/metadata untouched.",
+  "applicability": "Every consumed input/script byte hash checked against exact Git objects. Since document76d976a only own checker/report/checkpoint/publication evidence added; after checker286f036 only output evidence changed, no consumed inputs modified. Old38/58 reports not requalified, no repeated unaffected group.",
+  "component_completion": "Own S1 prescribed followups complete. Exact corrected source sent through GitHub for chief/S4 narrow final confirmation; no overall READY/independent PASS or S3/S5 completion inferred.",
   "runtime": "NOT_RUN",
   "achieved_level": "NONE"
 }
