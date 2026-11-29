@@ -1,16 +1,410 @@
 {
-  "status": "PENDING_S4_SOURCE_REVIEW_NOT_FINAL_READY",
-  "scope": "S5 reviews S4-owned Rust assertions and records exact executed test names; no new harness unless an actual coverage gap is established",
+  "status": "REVIEWED_AGAINST_S4_SOURCE",
+  "review_kind": "S5 personally read real Rust assertions; no tests executed in this mapping checkpoint",
+  "s4_source_sha": "dc1c0e0de5994465657564484296c2f68e42aaa4",
+  "module_name_basis": "config/mod.rs declares #[cfg(test)] mod tests; approved S3 runtime composition pub mod config; cargo libtest names config::tests::<function>",
   "requirements": {
-    "valid_defaults": {},
-    "duplicate_key": {},
-    "unknown_key": {},
-    "missing_required": {},
-    "wrong_type": {},
-    "oversize": {},
-    "invalid_utf8": {},
-    "enum": {},
-    "bounds": {},
-    "static_combination": {}
-  }
+    "valid_defaults": {
+      "tests": [
+        "config::tests::defaults_and_reader_port_are_real_static_results",
+        "config::tests::closed_required_surface_and_all_schema_defaults"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "from_reader(VALID).unwrap() checks static fields, all listed defaults and File/Default provenance; schema properties.default loop checks every declared default. Synthetic fixture load must succeed."
+    },
+    "duplicate_key": {
+      "tests": [
+        "config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Appends duplicate deployment_id, escaped decoded deployment_\\u0069d, and nested x duplicates; unwrap_err().code must equal DuplicateKey. Trailing second document must be InvalidJson."
+    },
+    "unknown_key": {
+      "tests": [
+        "config::tests::closed_required_surface_and_all_schema_defaults"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Inserts direct_password with sentinel; unwrap_err().code equals UnknownField and Debug/Display must not disclose sentinel."
+    },
+    "missing_required": {
+      "tests": [
+        "config::tests::closed_required_surface_and_all_schema_defaults"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Iterates actual frozen deployment schema.required; independently removes each key from the otherwise valid fixture; every load must return Err."
+    },
+    "wrong_type": {
+      "tests": [
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked",
+        "config::tests::json_schema_integer_semantics_do_not_round_through_f64"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Sets every declared property to null and requires Err. Numeric controls reject strings and booleans; integer controls reject fractional/overflow values without f64 rounding while accepting mathematically integral JSON numbers."
+    },
+    "oversize": {
+      "tests": [
+        "config::tests::reader_stops_after_one_byte_over_limit"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Infinite Read must stop at MAX_CONFIG_BYTES+1 and return TooLarge. Exact 65536-byte padded valid JSON succeeds; one additional byte returns TooLarge."
+    },
+    "invalid_utf8": {
+      "tests": [
+        "config::tests::io_and_utf8_fail_without_retaining_errors"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "from_bytes([0xff]).unwrap_err().code equals InvalidUtf8. Broken reader returns Io and diagnostics omit private sentinel."
+    },
+    "enum": {
+      "tests": [
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Rejects environment production, process_mode op-auth, log_level DEBUG and invalid fixed profiles; changes are applied independently to the valid synthetic fixture."
+    },
+    "bounds": {
+      "tests": [
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked",
+        "config::tests::json_schema_integer_semantics_do_not_round_through_f64"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "For queue_per_tenant, worker_concurrency, ingress_max_bytes and max_attempts rejects min-1/max+1 and accepts min/max. Also rejects empty provider,129-character operator and invalid config_version, preserving exact 9007199254740993.0 without rounding."
+    },
+    "static_combination": {
+      "tests": [
+        "config::tests::static_profile_pair_and_separate_op_origin_constraints"
+      ],
+      "source_refs": [
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+        },
+        {
+          "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+          "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+        },
+        {
+          "path": "docs/d2/v2/schemas/common.schema.json",
+          "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+        }
+      ],
+      "assertion_review": "Rejects effects enabled in synthetic, campaign ref/digest present alone, and pilot lacking required provider/operator/TLS fields. Completed pilot-shaped fixture succeeds only statically; equivalent tenant/OP origins after case/default-port normalization reject."
+    }
+  },
+  "supplemental_review": {
+    "tests": [
+      "config::tests::references_paths_hashes_and_origins_do_not_resolve_files"
+    ],
+    "source_refs": [
+      {
+        "path": "crates/runtime/src/config/tests.rs",
+        "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+      },
+      {
+        "path": "crates/runtime/src/config/mod.rs",
+        "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+      },
+      {
+        "path": "crates/runtime/src/config/parse.rs",
+        "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+      },
+      {
+        "path": "crates/runtime/src/config/validate.rs",
+        "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+      },
+      {
+        "path": "crates/runtime/src/config/fixtures/synthetic.json",
+        "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+      },
+      {
+        "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+        "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+      },
+      {
+        "path": "docs/d2/v2/schemas/common.schema.json",
+        "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+      }
+    ],
+    "assertion_review": "Rejects malformed raw versioned references, relative directories, bad hashes and origins; accepts IPv6 origin and protected segmented profile locator. No file resolution or launch-readiness proof is inferred."
+  },
+  "harness_decision": "No extra S5 harness needed: required cases are covered by assertions in existing S4 Rust tests. Final runner executes cargo test --workspace --locked and checks exact required test successes.",
+  "execution": "NOT_RUN_PENDING_CHIEF_EXACT_X",
+  "independent_acceptance": "NOT_ASSIGNED"
 }
