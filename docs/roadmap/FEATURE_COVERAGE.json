@@ -1,7 +1,7 @@
 {
   "version": 1,
   "date_utc": "2026-11-29",
-  "status": "PROPOSED_NAVIGATION_ONLY_WAITING_OWNER_DEVELOPMENT_COMMAND",
+  "status": "PLANNED_DEVELOPMENT_AUTHORIZED_DEV_01",
   "accepted_delivery": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
   "audit_commit": "5b4cd341bfb829abb09da851877c41a6587d1d2e",
   "task_numbering": "1..36 stable; append new accepted tasks after36; never renumber existing tasks",
@@ -1953,5 +1953,7 @@
       "feature_operation_refs": "CR-17.registry.register.v1;CR-17.registry.dispatch.v1",
       "achieved_level": "NONE"
     }
-  ]
+  ],
+  "active_assignment": "DEV-01",
+  "implementation_authorization": "Direct owner command 2026-11-29; controlled packages only; current scope in docs/development/DEV-01/ENGINEER_PROMPT.txt"
 }

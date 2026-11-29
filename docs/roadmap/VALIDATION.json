@@ -19,10 +19,22 @@
     "15_ACCEPTANCE.md": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
   },
   "product_runtime": "NOT_RUN",
-  "implementation_authorized": false,
+  "implementation_authorized": true,
   "all_achieved_levels": "NONE",
   "limitations": "Structural/link/coverage checks establish a navigable proposed plan, not implementation completion, effort estimates or a new D2 acceptance.",
   "local_links_and_task_anchors_checked": 114,
   "pinned_document_link_occurrences_checked": 71,
-  "link_errors": []
+  "link_errors": [],
+  "authorization_scope": "DEV-01 preparation task1 and initial subset of task2 only; this metadata update runs no product code",
+  "owner_directive": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_START_DEVELOPMENT_DEV_01.md",
+  "last_organisational_update": "2026-11-29 DEV-01",
+  "dev01_organisational_checks": {
+    "source_base": "f5d6354ae68cce1761c0a5cdf8662a84f752a7b7",
+    "task_numbers_contiguous": true,
+    "accepted_features_retained": 105,
+    "all_achieved_levels": "NONE",
+    "local_links_checked_in_updated_markdown": 127,
+    "link_errors": [],
+    "product_runtime": "NOT_RUN"
+  }
 }
