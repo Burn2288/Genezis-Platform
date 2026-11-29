@@ -1,0 +1,42 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "minimum_integration_source_sha": "f9e15b62a7618400acb2ba32379ffabc48e746f9",
+  "source_tree": "78f5bd0cb0a8ac29d49985885d1f83f0040243cf",
+  "prior_delivery": "ceaf41cd143a2bc69268dfc0206766f6a938dc91",
+  "actual_lock_source": "1c091f67d174c181ae2555d110ee3ca8ba9686eb",
+  "inputs_sha256": {
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:Cargo.toml": "dc3219181e96040ae0c21be7a90524db936c48b4d8572f27dae580e40e4239f2",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:rust-toolchain.toml": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/Cargo.toml": "2b69173d6c4564473732bee885b0cdc557215c9ffba7ab6df3a32e91844d99c4",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/src/lib.rs": "3f26426379e1eb77b7ab5b50195457fa3b66a90e2d286e761a5e8a3dfa496a9d",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/src/release_manifest/mod.rs": "9e9df999d7c8f403ad2a36b243ac0ffb943e5d8d37c65d22ed6f75396de51b7a",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/src/release_manifest/json.rs": "7f147c2daedd3ac30055a249337568829fab92dcc8b1ba77182b5bf22eb0f0fe",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/tests/release_manifest.rs": "d5a5e5aa2037c8f0320ca76940312ccb0f59b9cdfd0d18e09a13ff6bb6ef4676",
+    "1c091f67d174c181ae2555d110ee3ca8ba9686eb:Cargo.lock": "79da0dc2ead0561bc1a94c6c8608ca0380cedf215c3ad498bcdd396610c0c32a",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/src/positive_integer.rs": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/tests/opaque_id.rs": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/tests/positive_integer.rs": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761",
+    "f9e15b62a7618400acb2ba32379ffabc48e746f9:crates/contracts/tests/positive_integer_minimum.rs": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+  },
+  "toolchain": "rustc/cargo1.85.0",
+  "commands": [
+    {
+      "command": "cargo fmt -p genezis-contracts -- --check",
+      "exit": 0
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts --test release_manifest",
+      "exit": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "command": "cargo build --release --locked -p genezis-contracts",
+      "exit": 0
+    }
+  ],
+  "scope": "Two exactness equalities and fixed closed-schema structural depth only; primitive bytes unchanged",
+  "blockers": [],
+  "independent_pass": "NOT_ASSIGNED",
+  "overall_ready": "NOT_ASSIGNED"
+}
