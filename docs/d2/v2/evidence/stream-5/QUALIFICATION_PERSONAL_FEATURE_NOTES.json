@@ -1591,6 +1591,379 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-FACTOR",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 requires strong MFA in protected admin/OP scope; primary enrollment, additional factor and lost-factor recovery have distinct admission authority.",
+      "actor_assurance": "Verified own session; FIRST_FACTOR nominated restricted subject plus one independent authorized reviewer; INVITED addressed recipient; ADDITIONAL fresh proof; RECOVERY two distinct reviewers, neither claimant. OP factor phishing-resistant.",
+      "reachable_input": "ASSURANCE setup -> enrollment.begin factor_kind/admission closed four-arm union -> returned server creation options -> browser raw registration -> factor.enroll. Recovery.start/decide/authorization.read produce the recovery arm.",
+      "exact_producer": "Identity enrollment owner consumes exact bootstrap/invited permit or recovery authorization; additional arm binds current proof. Trusted WebAuthn adapter verifies RP/origin/challenge/UV/credential owner before factor publication.",
+      "authoritative_storage": "factor_enrollment admission_kind and XOR source IDs, subject/session/audience/challenge, factor_id, expiry/state; factor_registration credential_ref/provider_ref/assurance; durable permit lineage and reviewer IDs.",
+      "state_TX_outcome": "Begin consumes once with PENDING enrollment; completion CAS VERIFIED and ACTIVE factor atomically with challenge/audit/receipt. First recovery approval stays pending; second creates authorization and revokes affected credentials. Factor alone grants no tenant capability.",
+      "read_projection": "assurance.read returns permitted automaton state; recovery.authorization.read returns own one-use authorization. Restart resumes durable enrollment, never client success assertion.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Exercise all four legal admission arms with their actual producer receipts; completion publishes exactly one own factor and no capability.",
+        "STANDARD": "Wrong admission tag/source XOR, revoked parent, expired approval and replay cannot issue a factor; claimant cannot supply reviewer list or replace established identity using bootstrap.",
+        "HIGH_PRODUCTION": "Race begin/completion/revocation and restart around both commits; at most one factor per enrollment, current parent approval checked at completion; failed adapter/audit leaves no verified enrollment."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Persistent admission and assurance",
+        "12_AUTH_PRIVACY.md#Browser ceremony",
+        "COMMAND_CATALOG.json#CR-14",
+        "INTERNAL_PROTOCOLS.json#IP-factor-enrollment.write.v1;IP-factor-registration.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-STEP-UP",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 stronger proof is exact intent-bound authentication and one protected mutation authorization, not a reusable role.",
+      "actor_assurance": "Authenticated subject with current epochs and scoped capability; trusted factor verification; independent approval remains separate.",
+      "reachable_input": "assurance.evaluate admits server-resolved ChallengeIntentScope and returns challenge/options; establish accepts challenge_id plus verified receipt or bounded raw assertion. Protected child receives proof selector.",
+      "exact_producer": "AuthChallenge owner derives target/action/version/payload commitment; adapter produces receipt; StepUpProof writer copies admitted digest and epochs, not client intent_hash as authority.",
+      "authoritative_storage": "auth_challenge subject/session/intent/audience/action/scope/expiry; step_up_proof immutable target/scope/digest/epochs plus binding_kind,operation_id,mutation_receipt_id,bound_at.",
+      "state_TX_outcome": "ACTIVE is unbound; successful local TX binds LOCAL_MUTATION receipt, external TX binds EXTERNAL_OPERATION; XOR maintained through EXPIRED/REVOKED. Failed TX leaves ACTIVE. Worker checks original bound Operation and current fences.",
+      "read_projection": "assurance.read normalizes historical CONSUMED alias to BOUND; display never permits second use. Operation/receipt read resolves timeout without new send.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Publish a local rule with one proof/MutationReceipt and no fictitious external Operation; external restriction binds its actual Operation.",
+        "STANDARD": "Changed payload/target/version/audience/epoch and second intent deny use; terminal proof preserves original binding tuple.",
+        "HIGH_PRODUCTION": "Race duplicate keys, revoke/expiry and possible send: definitely unsent expires/cancels, possible prior send UNKNOWN; new proof cannot resend UNKNOWN."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Proof consume and terminal invariants",
+        "08_CONTRACTS.md#Post-B root corrections CE17–19",
+        "INTERNAL_PROTOCOLS.json#IP-step-up-proof.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-DUAL",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 owner-sensitive actions require independent current approval for the exact intent/scope/version.",
+      "actor_assurance": "Initiator strong proof plus distinct authorized approver; nominee/reviewer bootstrap differs from lost-factor two-reviewer recovery.",
+      "reachable_input": "evaluate CREATE_APPROVAL continuation returns approval_reference_id/PENDING/REQUEST_APPROVAL; assurance.approve takes approval_id and intent_id; revoke is protected separate child.",
+      "exact_producer": "Approval owner resolves authoritative pending record and verifies intent match, approver independence/current rights; protected coordinator rechecks approval at commit/use.",
+      "authoritative_storage": "approval intent_id/approver_subject_id/expires_at/state with tenant/version; immutable target snapshot is admitted challenge/proof scope, not an invented Intent table.",
+      "state_TX_outcome": "Pending approval alone issues no authority; APPROVE/DECLINE canonical decisions, draft REJECT alias only. Revocation fences unsent dependent effects; possible prior send remains UNKNOWN.",
+      "read_projection": "assurance.read exposes authorized metadata; invitation/transfer accept rechecks current parent approval rather than trusting visible pending parent.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Create pending approval then independently approve the same exact owner-sensitive intent; self approval and wrong intent cannot complete it.",
+        "STANDARD": "Expiration <=900s and parent caps, revoke and changed version deny mutation even when old approval result is replayed.",
+        "HIGH_PRODUCTION": "Concurrent approve/revoke/owner transfer cannot activate two owners or restore revoked scope after restart/restore."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "COMMAND_CATALOG.json#CR-14.assurance.evaluate.v1;CR-14.assurance.approve.v1;CR-14.assurance.approval.revoke.v1",
+        "INTERNAL_PROTOCOLS.json#IP-approval.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-BROWSER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 unsupported WebView uses verified browser ceremony on the same backend without weakening audience or intent.",
+      "actor_assurance": "Original verified session/subject/audience; allowlisted backend and trusted factor adapter, no callback actor override.",
+      "reachable_input": "browser.start for live challenge -> one-use state -> browser ceremony -> browser.complete(state_nonce,browser_receipt_id) -> establish with factor receipt.",
+      "exact_producer": "IP-browser-flow copies initiating session/challenge/intent/audience and stores SHA256 state digest; adapter callback validates exact frozen tuple.",
+      "authoritative_storage": "browser_flow subject_id/session_id/challenge_id/intent_id/audience/state_digest/completion_ref/expires_at/state.",
+      "state_TX_outcome": "ST128 PENDING -> ST129 CONSUMED once; expiry min(now+120s,challenge,session). Complete returns factor receipt only; challenge stays ISSUED until establish produces proof.",
+      "read_projection": "UI resumes original intent from server receipt; no proof or cross-audience session credential returned by complete.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Unsupported WebView handoff completes same original challenge through establish; complete alone has no proof.",
+        "STANDARD": "Wrong state/session/audience/intent, malformed response and expired handoff deny without consuming another challenge.",
+        "HIGH_PRODUCTION": "Race browser completion/session revoke and replay: one receipt, no transferable proof and no second action."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Browser ceremony",
+        "INTERNAL_PROTOCOLS.json#IP-browser-flow.write.v1",
+        "STATE_TRANSITIONS.csv#ST-128;ST-129;ST-188;ST-189"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-OP-JIT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 OP is separate identity, phishing-resistant MFA and case-bound time-limited scope; no automatic tenant ownership/content right.",
+      "actor_assurance": "Separate verified OP identity and independent approver; open assigned case and mandatory audit. Installation authority cannot substitute for this principal.",
+      "reachable_input": "ASSURANCE case access -> jit.request case/purpose/action/resource arrays -> independent jit.decide -> typed approved ports; revoke/close immediately fences use.",
+      "exact_producer": "IP-operator-case resolves separate auth context; IP-jit-grant locks case, approval and candidate subset. Singular resource_id must belong to resource_ids.",
+      "authoritative_storage": "operator_case operator_identity_id/purpose/scope/expires_at/state; jit_grant operator_case_id/operator_identity_id/approval_id/scope/expires_at/state and versions.",
+      "state_TX_outcome": "PENDING -> ACTIVE or REJECTED; reject expires null; active <=1800s and upstream bounds, no extension at decision. Revoke/expiry/case close fences queued effects and reads; audit failure denies.",
+      "read_projection": "Only explicitly approved diagnostic/procedure projection; current case/approval/epochs checked on each use and replay.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Separate OP principal obtains one scoped approved case/JIT and can perform only listed action/resource.",
+        "STANDARD": "Tenant session, wrong case, self approval, expanded arrays, expired/revoked JIT and audit failure deny.",
+        "HIGH_PRODUCTION": "Race case close/JIT revoke/restore with read and effect; no resurrected access or tenant ownership. Planned migration and app-DB restore must remain reachable through an independent OP trust path."
+      },
+      "concrete_gaps": [
+        "Q-PENDING-OP-ENTRY: c55 describes separate OP identity but exact initial OP authentication/procedure path is pending published S4/S3 integration; do not treat an installation credential or preseeded OP row as clean-room success."
+      ],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "COMMAND_CATALOG.json#CR-14.assurance.jit.request.v1;CR-14.assurance.jit.decide.v1",
+        "INTERNAL_PROTOCOLS.json#IP-operator-case.write.v1;IP-jit-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-FAIL-CLOSED",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "AUTH-01 missing MFA verification or mandatory audit blocks protected admission and use.",
+      "actor_assurance": "Current ordinary/OP identity, scoped capability and required proof/approval/JIT; coarse SESSION descriptor is not permission to omit child policy.",
+      "reachable_input": "Protected direct child or Registry dispatch enters common admission; failure exposed as bounded error/status continuation, not a success receipt.",
+      "exact_producer": "Dispatcher derives trusted context; UOW commits authoritative mutation, proof binding, receipt and mandatory audit together; effect gate repeats current checks.",
+      "authoritative_storage": "Current session/capability/binding/privacy epochs, proof/approval/JIT state and committed receipt/audit; external Attempt records distinguish possible send.",
+      "state_TX_outcome": "Proven precommit failure leaves no mutation; uncertain commit resolved via receipt/status. Possible external send is UNKNOWN, never retried as a new authorized intent.",
+      "read_projection": "Authorized current receipt/status read, not missing dependency interpreted as NOT_REQUIRED or successful action.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Unavailable MFA verifier or mandatory audit rejects protected action with no committed mutation/effect.",
+        "STANDARD": "Inject timeout before/after local commit and resolve original receipt; hide revoked results and never fabricate proof.",
+        "HIGH_PRODUCTION": "Fault/replay at audit, factor, epoch and runner boundaries preserves fail-closed behavior even after restore."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "13_RULESPEC.md#Commands, failures and events",
+        "08_CONTRACTS.md#Registry и владельцы портов"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-REG-REGISTER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "REG-01 stable versioned command registration with exact schemas and module-owned scoped ports.",
+      "actor_assurance": "SYSTEM_TRUSTED_CONFIGURATION deployment registration, never tenant plugin code or arbitrary client handler.",
+      "reachable_input": "registry.register module_id/descriptor_ids selects trusted static descriptors; IDs resolve installed descriptors rather than uploading executable code.",
+      "exact_producer": "MOD06 Registry validates complete candidate generation key(manifest,child ID,version), schema/resolver/capability/assurance/port ownership and digest.",
+      "authoritative_storage": "command_registration command_name/contract_version/module_id/descriptor/descriptor_digest/state/version; ST121 ABSENT->ACTIVE.",
+      "state_TX_outcome": "Duplicate/conflicting key rejects entire candidate; activation atomic, no partially installed command set. SECRET_INTAKE only custody intake with closed policy.",
+      "read_projection": "Active Registry resolves exact selected schema and descriptor generation; manifest index enumerates supported children.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Register trusted synthetic descriptor and dispatch it through its linked schema without dispatcher changes.",
+        "STANDARD": "Duplicate/conflicting descriptor, foreign module port or illegal SECRET_INTAKE lane rejects whole candidate.",
+        "HIGH_PRODUCTION": "Concurrent generation activation keeps each draining request on selected manifest/schema while current revocations remain live."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "08_CONTRACTS.md#8. Registry и владельцы портов",
+        "schemas/CR-17.registry.register.v1.schema.json",
+        "schemas/CR-17.registry.dispatch.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-command-registration.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-REG-DISPATCH",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "REG-02 uniform routing/admission with immutable server context and no direct-send or raw SQL escape.",
+      "actor_assurance": "Verified session or authenticated internal source; selected child capability/assurance remains mandatory.",
+      "reachable_input": "Direct POST canonical child and registry.dispatch command_id/version/request_reference_id converge on common dispatcher; reference denotes server-validated request, not client actor evidence.",
+      "exact_producer": "Registry resolves exact descriptor then builds authority/actor/child/version; handler gets validated DTO and owner ports; idempotency writer copies selected descriptor, not input.command_id.",
+      "authoritative_storage": "Immutable selected descriptor and validated request reference; idempotency command_id/contract_version/target_key/digest; owner records through UOW.",
+      "state_TX_outcome": "Unknown child/version no handler; child transaction owns CAS/events/receipt/outbox; absent-create target null uniqueness reserved before allocation.",
+      "read_projection": "Exact child result/error schema, current visibility checked on replay; unknown version gives bounded error rather than fallback handler.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Same legal request via direct child and server request reference reaches same validated child and outcome.",
+        "STANDARD": "Unknown key/version, client-context forgery and mismatched reference cannot bypass child capability/schema/effect gate.",
+        "HIGH_PRODUCTION": "Concurrent replay/generation switch retains selected schema and one semantic commit while rechecking current revocation."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "08_CONTRACTS.md#8. Registry и владельцы портов",
+        "schemas/CR-17.registry.register.v1.schema.json",
+        "schemas/CR-17.registry.dispatch.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-command-registration.write.v1",
+        "08_CONTRACTS.md#Post-B root corrections CE17–19"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-REG-EXTEND",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "REG-03 extend command catalog with descriptors and scoped ports without editing central dispatcher.",
+      "actor_assurance": "Trusted module/deployment authority; module ownership and capability policy verified before registration.",
+      "reachable_input": "New static descriptor uses existing register/dispatch; no tenant-supplied code, endpoint or global database connection.",
+      "exact_producer": "Registry candidate loader validates declared request/result/error and selector resolver; MOD owner exports typed port, MOD06 supplies UOW/effect gate.",
+      "authoritative_storage": "Versioned descriptor/digest/module ID and immutable selected manifest; aggregate state remains owned by its module.",
+      "state_TX_outcome": "Candidate activation all-or-nothing; draining old descriptor cannot freeze security revocations or broaden ports.",
+      "read_projection": "Catalog/schema enumeration and actual child result provide observable extension, not name presence alone.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Install one synthetic descriptor and demonstrate its scoped owner write/result through unchanged dispatcher in future functional contour.",
+        "STANDARD": "Reject descriptor requesting another module raw SQL/secrets/direct send or incompatible duplicate key.",
+        "HIGH_PRODUCTION": "Generation rollback/drain preserves deterministic schema selection and current authority across in-flight calls."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "08_CONTRACTS.md#8. Registry и владельцы портов",
+        "schemas/CR-17.registry.register.v1.schema.json",
+        "schemas/CR-17.registry.dispatch.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-command-registration.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-GRAMMAR",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "RULES-01 closed bounded declarative language, no arbitrary code/network/secrets.",
+      "actor_assurance": "Scoped draft/preview user; publish needs protected authority; event/fact fields only from verified producer.",
+      "reachable_input": "SIMPLE/ADVANCED -> canonical nine-field RuleSpec -> draft.save/preview; compiler verifies trigger/field types, RE2 subset and whole-tree limits beyond JSON shape.",
+      "exact_producer": "MOD05 compiler accepts only allowlisted predicate fields/actions; missing leaf false, not applied afterward, exact case-sensitive Unicode, no numeric string coercion.",
+      "authoritative_storage": "Immutable published RuleVersion spec/limitsVersion and draft aggregate pointer; trusted event snapshot supplies subject/fact, never message-selected tenant.",
+      "state_TX_outcome": "Invalid AST rejects before execution; PREVIEW is local-only; publish CAS creates immutable version and local receipt.",
+      "read_projection": "Rule list/preview returns authorized selected spec and typed semantic outcome; diagnostics contain path/limit category, no sample secret.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Run finite AST truth table including missing leaf/not and typed comparisons; SIMPLE and ADVANCED encode identical canonical semantics.",
+        "STANDARD": "Reject unknown keys/operators, lookaround/backrefs, invalid trigger-field pair, byte/tree/depth/action limit violations and text-selected targets.",
+        "HIGH_PRODUCTION": "Adversarial Unicode/pattern inputs stay inside instrumented CPU/memory limits and cannot acquire network/global profile ports."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-BUDGET",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "RULES-02 compute and whole-plan action/event budgets are durable admission, not after-the-fact counters.",
+      "actor_assurance": "Trusted EXECUTE ingress and current rule/authority; PREVIEW has same interpreter ceilings but no plan/effect.",
+      "reachable_input": "rule.evaluate selectors resolve trusted event/root; E1 holds 10000 compute before interpreter, E2 settles measured cost and reserves entire action/event plan.",
+      "exact_producer": "MOD06 coordinator locks TENANT minute -> RESOURCE minute -> root -> reservation, persists lease/fence; MOD05 interpreter measures compute; R burns uncertain full hold.",
+      "authoritative_storage": "EvaluationReservation original compute_units=10000, lease/fence; root 100000/8 intents/32 events; tenant/resource windows, EvaluationCommit debits/refunds/outcome.",
+      "state_TX_outcome": "E1 no action/event hold; E2 MATCH atomic plan or zero-plan terminal refusal. Proven actual cost refunds unused compute; uncertain crash costs10000 STOPPED, no auto rerun.",
+      "read_projection": "Terminal receipt/status separates NO_MATCH/STOPPED from MATCH plan; selected minute settlement does not refund into a later minute.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Verify hold10000 -> actual300/debit300/refund9700 and full MATCH allocation; zero-proven compute -> zero-plan STOPPED/refund10000.",
+        "STANDARD": "Race last budget unit, whole-plan quota refusal, stale lease and duplicate: no partial plan, second worker or negative counters.",
+        "HIGH_PRODUCTION": "Crash every E1/E2/R boundary; restore expired lease burns full hold and retained37d barriers prevent replay under new minute/root."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-EVAL-POSITIVE-DOMAIN-01: generic compute_units schema permits1 while selected current E1 writer fixes10000; explicit current-write versus historical-read domain mapping is required."
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-CAUSAL",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "RULES-03 callbacks retain causal root; no quota reset from own or ambiguously own effects.",
+      "actor_assurance": "Verified independent ingress or explicitly reviewed manual intent can allocate a root; untrusted new provider ID/text similarity does not prove independence.",
+      "reachable_input": "Adapter inbox correlation resolves Operation/Attempt -> existing root; uncertain own correlation quarantines from effect-producing automation.",
+      "exact_producer": "IP-rule-evaluation root_id from verified event; MOD06 causal-root allocator and path guard enforce depth<=4 and repeated(rule,version) rejection.",
+      "authoritative_storage": "CausalRoot identity/expiry/budgets/state, evaluation dedup key, Operation correlations and37d closed-root/commit tombstones.",
+      "state_TX_outcome": "Root lifetime24h never extended by child; callback uses same budgets. GC only after descendants resolved; restore applies barriers before admission, missing completeness closes automation.",
+      "read_projection": "Quarantine/read-model diagnostic may show observation without a new plan; authorized terminal receipt does not create a new root.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Own callback stays on original root and consumes its remaining budgets; proven independent ingress creates a distinct root.",
+        "STANDARD": "Ambiguous correlation/new provider event ID cannot reset quota; depth/repeated-rule/tombstone checks reject loops and late replay.",
+        "HIGH_PRODUCTION": "Restore30d backup plus7d replay retains closed barriers, no resurrected plan or old event root under fresh epoch."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1",
+        "11_TELEGRAM_REGISTRY.md#BYOB, fallback and causal callbacks"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-ATOMIC-PLAN",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "RULES-04 one rule evaluation commits its complete action plan atomically; other previously committed Operations are not rolled back.",
+      "actor_assurance": "Current trusted EXECUTE source, rule version/kill epochs, lease fence and scope; evaluator cannot directly send.",
+      "reachable_input": "rule.evaluate -> durable E1 -> compute -> E2 all action intents/PlanItems/correlations/outbox in one UOW; PREVIEW never enters effect path.",
+      "exact_producer": "MOD05 computes allowlisted plan, MOD06 E2 owns atomic admission/receipt/plan and scoped Delivery port; exact plan reference returned only for committed nonempty MATCH.",
+      "authoritative_storage": "EvaluationCommit outcome/debits/refunds/plan_id/completed_event_id/audit_event_id; Plan/PlanItems and Operation admission receipts; independent event budget32 distinct from intents8.",
+      "state_TX_outcome": "Quota failure/NO_MATCH/STOPPED: terminal cost receipt, zero action/event allocation, no plan/domain-effect outbox. MATCH reserves whole plan and its generated events; stale E2 cannot commit.",
+      "read_projection": "Read evaluation outcome and committed PlanItems; external effect status belongs to Operation/Attempt and may be UNKNOWN despite local MATCH.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Two-action plan either commits both intents with receipt or commits zero-plan terminal outcome; no external effect during PREVIEW.",
+        "STANDARD": "Inject quota/authority/lease failure between compute and commit; no partial PlanItem/outbox or duplicated successful terminal event.",
+        "HIGH_PRODUCTION": "Race E2/recovery and crash around commit; exactly one terminal receipt/plan, previous independent Operations retain their actual status."
+      },
+      "concrete_gaps": [
+        "Current IP-evaluation-commit assigns completed_event_id to same-tx registered terminal event.id while norm allows NO_MATCH/STOPPED only minimal local audit and zero domain outbox. Require explicit named local non-domain witness/nullability mapping; a field name alone does not prove runtime emission or event-budget bypass."
+      ],
+      "source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-KILL",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "RULES-05 disable/kill watermark prevents new unsent effects and does not pretend to undo possible prior sends.",
+      "actor_assurance": "Scoped protected publisher with fresh exact proof; OP additionally separate MFA/JIT/case.",
+      "reachable_input": "rule.disable with current aggregate version; evaluator and Delivery worker recheck current rule/version/kill epoch before terminal admission and immediate I/O.",
+      "exact_producer": "MOD05 advances disable watermark/version and emits RuleDisabled; MOD06 E2/runner validates current fence and immutable admitted rule version.",
+      "authoritative_storage": "Rule aggregate enabled/current version/watermark, immutable RuleVersion, evaluation lease/root and Operation/Attempt send evidence.",
+      "state_TX_outcome": "Disable CAS + audit/receipt/outbox atomic; unsent queued work blocked/cancelled, possible prior send UNKNOWN and reconciled. Rollback is new version, never erases old watermark history.",
+      "read_projection": "Rule list shows effective disabled configuration; Operation status distinguishes cancellation from possible remote success.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Disable published rule and show subsequent evaluation/unsent plan cannot issue an effect.",
+        "STANDARD": "Stale cached enabled flag, version, proof or replay cannot reopen disabled rule; missing audit denies protected disable commit.",
+        "HIGH_PRODUCTION": "Race disable against E2/send/restore: no unsent stale effect, possible prior send remains UNKNOWN until method-specific evidence resolves it."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1",
+        "13_RULESPEC.md#Commands, failures and events"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }
