@@ -1,0 +1,17 @@
+{
+  "types": [
+    {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a",
+      "disposition": "ADOPT_EXACT_EXISTING_COMMON_SESSION_TYPE; guards remain existing current source protocols, no new authority; included in actual S4 readback request"
+    },
+    {
+      "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
+      "disposition": "ADOPT_EXACT_EXISTING_COMMON_SESSION_TYPE; guards remain existing current source protocols, no new authority; included in actual S4 readback request"
+    }
+  ],
+  "reason": "Close existing common protocol schema links to preserved closed frame/result types; no new producer or cold/OP privilege. Restore type fence>=1 cannot be invoked at genesis; cookie shape is not authentication."
+}

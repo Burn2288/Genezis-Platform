@@ -1031,6 +1031,43 @@
               "op_case_source"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "CR-14.assurance.jit.request.v1",
+                      "CR-14.assurance.jit.decide.v1",
+                      "CR-14.assurance.jit.revoke.v1"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "properties": {
+              "op_case_source": {
+                "properties": {
+                  "admitted_proof": {
+                    "$ref": "op-security.schema.json#/$defs/OpProof"
+                  }
+                },
+                "required": [
+                  "admitted_proof"
+                ]
+              }
+            }
+          }
         }
       ]
     },

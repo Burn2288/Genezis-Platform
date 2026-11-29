@@ -1,0 +1,97 @@
+"""Finite documentary cross-record guard models; no provider/crypto/SQL/handlers."""
+from pathlib import Path
+import json,copy,hashlib,subprocess,sys,importlib.metadata
+from datetime import datetime
+R=Path('docs/d2/v2');O=R/'evidence/streams/stream-3/resume-01';fixture=json.loads((O/'SECURITY_CROSS_RECORD_FIXTURE.json').read_text());checks=[]
+def check(name,actual,expected=True):checks.append({'case':name,'expected':expected,'actual':actual,'matches':actual==expected})
+def bootstrap(x):
+ s=x['source'];c=s['context'];a=s['admission'];n=s['nomination'];p=s['policy'];f=x['final'];b=x['binding'];i=x['identity'];nom=x['nomination'];session=x['session'];m=x['mutation_receipt'];consume=x['consume']
+ return all([
+  c['state']=='BOUND',a['state']=='BOUND',s['consume_source']['context_handle_id']!='',s['consume_source']['caller_id']=='CR-02.bootstrap.session.establish.v1',
+  c['id']==a['context_id']==n['context_id']==f['context_id']==s['consume_source']['context_id']==consume['context_id'],
+  a['id']==f['admission_id']==consume['admission_id'],c['admission_id']==a['id'],c['final_receipt_id']==f['receipt_id']==consume['final_receipt_id']==s['consume_source']['final_receipt_id'],
+  f['identity_admission']in ['CREATE_RESERVED','EXISTING_EXACT_BINDING'],a['identity_admission']==f['identity_admission'],f['identity_link_receipt_id']is None,a['identity_link_receipt_id']is None,
+  p['bootstrap_audience']==c['bootstrap_audience']==a['audience']==f['audience']==b['audience']==n['bootstrap_audience'],
+  a['provider_subject']==f['provider_subject']==b['provider_subject'],b['provider']=='TELEGRAM',a['provider']==f['provider']=='TELEGRAM',
+  i['id']==a['identity_id']==f['identity_id']==n['subject_id']==nom['subject_id']==b['identity_id']==session['subject_id']==session['global_owner_id']==consume['identity_id'],
+  i['state']=='ESTABLISHED',i['identity_epoch']==a['identity_epoch']==f['identity_epoch'],
+  n['receipt_id']==f['nomination_receipt_id']==nom['id']==session['bootstrap_nomination_id']==consume['nomination_receipt_id']==consume['bootstrap_nomination_id'],
+  n['nomination_digest']==f['nomination_digest']==a['nomination_digest']==nom['nomination_digest'],
+  n['reviewer_id']==f['reviewer_id']==nom['reviewer_id'],n['reviewer_identity_ref']!=i['id'],nom['state']=='ISSUED',
+  c['auth_generation']==a['auth_generation']==f['auth_generation'],c['nonce_hash']==a['nonce_hash']==f['nonce_hash'],c['policy_sha256']==a['policy_sha256']==f['policy_sha256'],
+  session['tenant_id']is None,session['scope_kind']=='GLOBAL_OWNER',session['state']=='BOOTSTRAP',session['purpose']=='BOOTSTRAP_RESTRICTED',session['audience_source_kind']=='INDEPENDENT_BOOTSTRAP',session['audience_binding_id']is None,session['binding_epoch']is None,
+  consume['provider_binding_id']==b['id'],consume['session_id']==session['id']==m['aggregate_id'],consume['mutation_receipt_id']==m['id'],m['aggregate_version']==session['version']==1,m['tenant_id']is None,m['actor_id']==i['id'],m['intent_id']==f['receipt_id']])
+b=fixture['bootstrap'];check('complete actual bootstrap source chain, no application binding',bootstrap(b))
+for label,path,value in [('wrong context',['source','consume_source','context_id'],'other'),('missing middleware handle',['source','consume_source','context_handle_id'],''),('implicit link',['final','identity_admission'],'EXISTING_EXPLICIT_LINK'),('wrong verified provider subject',['binding','provider_subject'],'other'),('generic provider receipt',['binding','provider'],'GENERIC'),('identity mismatch',['identity','id'],'other'),('completed review invented',['nomination','state'],'REVIEWED'),('assigned reviewer self',['source','nomination','reviewer_identity_ref'],'identity1'),('nomination digest mismatch',['source','nomination','nomination_digest'],'0'*64),('stale auth generation',['source','context','auth_generation'],2),('wrong session target receipt',['mutation_receipt','aggregate_id'],'other'),('synthetic tenant',['session','tenant_id'],'fake-tenant')]:
+ x=copy.deepcopy(b);z=x
+ for k in path[:-1]:z=z[k]
+ z[path[-1]]=value;check('bootstrap denies '+label,bootstrap(x),False)
+x=copy.deepcopy(b)
+for v in [x['source']['admission'],x['final']]:v['identity_admission']='EXISTING_EXACT_BINDING'
+x['source']['existing_identity']=copy.deepcopy(x['identity']);x['source']['existing_provider_binding']=copy.deepcopy(x['binding']);check('exact existing tuple reuses actual identity/binding not merge',bootstrap(x))
+# One UOW either publishes the complete record tuple or none; this is a formal model, not SQL verification.
+before={'context':'BOUND','admission':'BOUND','session':None,'consume':None}
+for audit_ok,source_ok in [(True,True),(False,True),(True,False)]:
+ after={'context':'CONSUMED','admission':'CONSUMED','session':b['session']['id'],'consume':b['consume']['mutation_receipt_id']}if audit_ok and source_ok else copy.deepcopy(before)
+ check('atomic bootstrap source/audit '+str((audit_ok,source_ok)),after!=before,audit_ok and source_ok)
+check('bootstrap replay keeps exact session/receipt/expiry',(b['consume']['session_id'],b['consume']['mutation_receipt_id'],b['session']['expires_at']),('session1','mutation1','2026-11-29T12:05:00Z'))
+NOW='2026-11-29T12:01:00Z'
+def status_allowed(o):return o['principal']['state']=='ACTIVE'and o['session']['state']=='ACTIVE'and o['session']['expires_at']>NOW and o['session']['principal_id']==o['principal']['id']==o['case']['operator_identity_id']and o['status_request']['scope']['tenant_id']==o['case']['tenant_id']==o['case']['scope']['scope']['tenant_id']and o['status_request']['input']['operator_case_id']==o['case']['id']and (o['status_request']['input']['jit_grant_id']is None or (o['status_request']['input']['jit_grant_id']==o['pending_grant']['id']and o['pending_grant']['operator_case_id']==o['case']['id']and o['pending_grant']['operator_identity_id']==o['principal']['id']))
+def chain(o):
+ p=o['principal'];a=o['approver'];s=o['session'];aps=o['approver_session'];g=o['active_grant'];ap=o['approved_approval'];case=o['case'];rp=o['request_proof'];rr=o['request_receipt'];dp=o['decision_proof'];dr=o['decision_receipt'];fac=o['factor'];afac=o['approver_factor'];registry=o['reviewer_registry_entry'];key=o['provider_key']
+ if not status_allowed(o):return False
+ required=['operator.jit.decide','tenant-sha256:'+hashlib.sha256(case['tenant_id'].encode()).hexdigest()]+['resource-sha256:'+hashlib.sha256(x.encode()).hexdigest()for x in g['scope']['resource_ids']]
+ assertions={x['assertion_id']:x for x in o['assertions']}
+ source_ok=True
+ for proof,session,principal,factor in [(rp,s,p,fac),(dp,aps,a,afac)]:
+  assertion=assertions.get(proof['source_assertion_id']);login=assertions.get(session['source_assertion_id'])
+  source_ok &= bool(assertion and login and assertion['issuer_id']==principal['issuer_id']==login['issuer_id']and assertion['subject']==principal['subject']==login['subject']and assertion['fingerprint']==factor['fingerprint']==login['fingerprint']and factor['state']=='ACTIVE'and factor['principal_id']==principal['id']and session['factor_id']==factor['id']and proof['provider_key_id']==session['provider_key_id']==key['key_id']and proof['identity_epoch']==session['identity_epoch']==principal['identity_epoch']and session['role_epoch']==principal['role_epoch']and session['principal_id']==principal['id']and session['state']=='ACTIVE'and session['expires_at']>NOW)
+ return all([source_ok,not key['revoked'],key['expires_at']>NOW,p['id']!=a['id'],(p['issuer_id'],p['subject'])!=(a['issuer_id'],a['subject']),fac['fingerprint']!=afac['fingerprint'],g['state']=='ACTIVE',ap['state']=='APPROVED',g['expires_at']>NOW,ap['expires_at']>NOW,case['state']=='OPEN',case['expires_at']>NOW,g['operator_identity_id']==p['id'],g['operator_case_id']==case['id'],g['approval_id']==ap['id'],ap['intent_id']==g['id'],ap['tenant_id']==case['tenant_id'],ap['approver_subject_id']==a['id'],registry['identity_ref']==a['id'],'Approver'in registry['roles'],not registry['revoked'],registry['not_before']<=NOW<registry['expires_at'],all(x in registry['scopes']for x in required),rr['command_id']=='CR-14.assurance.jit.request.v1',rr['actor_id']==p['id'],rr['target_id']==case['id'],rr['result_ref']==g['id'],rp['mutation_receipt_id']==rr['id'],rp['binding_kind']=='LOCAL_MUTATION',rp['action_binding']['action']=='OpJitRequest',rp['action_binding']['phase']=='JIT_REQUEST',rp['action_binding']['case_id']==case['id'],rp['action_binding']['target_id']==case['id'],rp['action_binding']['intent_digest']==rr['intent_digest'],rp['session_id']==s['id'],dr['command_id']=='CR-14.assurance.jit.decide.v1',dr['actor_id']==a['id'],dr['target_id']==dr['result_ref']==g['id'],dp['mutation_receipt_id']==dr['id'],dp['binding_kind']=='LOCAL_MUTATION',dp['principal_id']==a['id'],dp['session_id']==aps['id'],dp['action_binding']['action']=='OpJitDecide',dp['action_binding']['phase']=='JIT_DECIDE',dp['action_binding']['target_id']==g['id'],dp['action_binding']['intent_digest']==dr['intent_digest'],dp['action_binding']['target_version']+1==g['version']])
+def diagnostics(o):
+ if not chain(o):return False
+ g=o['active_grant'];case=o['case'];req=o['diagnostic_request'];result=o['diagnostic_result']
+ if req['input']['operator_case_id']!=case['id']or req['input']['jit_grant_id']!=g['id']:return False
+ if req['scope']['tenant_id']!=case['tenant_id']or g['scope']['scope']['tenant_id']!=case['tenant_id']:return False
+ if any('diagnostics.read'not in scope['actions']for scope in [g['scope'],case['scope']]):return False
+ if result['result']['operation_id']!=req['input']['operation_id']:return False
+ for row in result['result']['rows']:
+  if row['resource_id']is None:
+   if not all(sc['scope']['kind']=='TENANT'for sc in [g['scope'],case['scope']])or 'tenant-diagnostics'not in o['reviewer_registry_entry']['scopes']:return False
+  elif any(row['resource_id']not in sc['resource_ids']for sc in [g['scope'],case['scope']]):return False
+  if row['operation_id']is None:
+   if row['operation_state']is not None or row['attempt_state']is not None:return False
+  elif req['input']['operation_id']is not None and row['operation_id']!=req['input']['operation_id']:return False
+ return True
+o=fixture['op_case'];check('own PENDING status reachable without ACTIVE grant/approved approval',status_allowed(o));check('complete current approved grant/Approval/private source chains',chain(o));check('resource diagnostics with NULL filter/Operation is reachable',diagnostics(o))
+for label,path,value in [('foreign case',['case','operator_identity_id'],'other'),('tenant mismatch',['diagnostic_request','scope','tenant_id'],'other'),('revoked grant',['active_grant','state'],'REVOKED'),('pending grant',['active_grant','state'],'PENDING'),('missing independent approval',['approved_approval','state'],'PENDING'),('wrong Approval intent',['approved_approval','intent_id'],'other'),('self assigned approver',['approved_approval','approver_subject_id'],'op-requester1'),('wrong request receipt target',['request_receipt','target_id'],'grant1'),('wrong decision result',['decision_receipt','result_ref'],'other'),('wrong decision admitted version',['decision_proof','action_binding','target_version'],2),('new login cannot revive session-bound grant',['session','id'],'new-login1'),('revoked provider key',['provider_key','revoked'],True),('shared credential',['approver_factor','fingerprint'],'1'*64),('shared provider subject',['approver','subject'],'requester-subject1'),('unscoped reviewer',['reviewer_registry_entry','scopes'],['operator.jit.decide']),('empty grant resources',['active_grant','scope','resource_ids'],[])]:
+ x=copy.deepcopy(o);z=x
+ for k in path[:-1]:z=z[k]
+ z[path[-1]]=value;check('diagnostics denies '+label,diagnostics(x),False)
+x=copy.deepcopy(o);x['case']['state']='CLOSED';check('own closed case still safe status',status_allowed(x));check('closed case no diagnostics',diagnostics(x),False)
+x=copy.deepcopy(o);x['session']['id']='new-login1';check('new authenticated session can see own safe status',status_allowed(x))
+x=copy.deepcopy(o);x['diagnostic_result']['result']['rows'][0]['resource_id']=None;check('tenant metadata needs explicit tenant-diagnostics scope',diagnostics(x),False);x['reviewer_registry_entry']['scopes'].append('tenant-diagnostics');check('explicit scoped tenant metadata reachable',diagnostics(x))
+x=copy.deepcopy(o);x['status_request']['input']['operator_case_id']='foreign-case';check('status neutral deny mismatched case selector',status_allowed(x),False)
+x=copy.deepcopy(o);x['status_request']['input']['jit_grant_id']='foreign-grant';check('status neutral deny explicit foreign grant',status_allowed(x),False)
+# With NULL selection and no grant row, source snapshot produces ABSENT without a prerequisite grant/approval.
+check('ABSENT status projection has no fabricated grant/approval',o['absent_status']['result']['effective_state']=='ABSENT'and o['absent_status']['result']['jit_grant_id']is None and not o['absent_status']['result']['diagnostics_ready'])
+# Read audit fail closes response; no query-created grant/Operation in either outcome.
+for audit in [True,False]:check('required read audit gates body '+str(audit),bool(diagnostics(o)and audit),audit)
+for row in o['diagnostic_result']['result']['rows']:check('safe diagnostic row no user payload',not any(k in row for k in ['details','message','token','uid','provider_subject','body']))
+# Finite exact genesis/post-cold guard; external facts are model inputs, never client flags.
+def ready(c):
+ if not(c['roots']and c['common_gates']and c['state']=='NORMAL'and c['head_generation']==c['generation']and c['fence']>=c['minimum_fence']):return False
+ if c['fence']==0:return c['case']is None and c['lease']is None
+ return c['fence']>=1 and c['case']=='COMPLETED'and c['lease']is None and all(c[k]for k in ['ack_current','target_exact','final_receipt','privacy','consumers','keys','unknown','op_invalidated','bootstrap_invalidated'])
+genesis={'roots':True,'common_gates':True,'state':'NORMAL','head_generation':1,'generation':1,'fence':0,'minimum_fence':0,'case':None,'lease':None,'ack_current':False,'target_exact':False,'final_receipt':False,'privacy':True,'consumers':True,'keys':True,'unknown':True,'op_invalidated':True,'bootstrap_invalidated':True}
+check('genesis requires no nonexistent restore ACK',ready(genesis));post=dict(genesis,fence=1,minimum_fence=1,case='COMPLETED',ack_current=True,target_exact=True,final_receipt=True);check('exact post-cold current ACK',ready(post))
+for key,value in [('roots',False),('common_gates',False),('state','REOPEN_PENDING'),('head_generation',2),('ack_current',False),('target_exact',False),('final_receipt',False),('privacy',False),('consumers',False),('keys',False),('unknown',False),('op_invalidated',False),('bootstrap_invalidated',False),('fence',0)]:check('post-cold denies '+key,ready(dict(post,**{key:value})),False)
+check('contradictory genesis case denies',ready(dict(genesis,case='COMPLETED')),False)
+# Current source and source-pinned reports distinguish producer proof from shape/model evidence.
+paths=[Path(__file__).resolve().relative_to(Path.cwd()),O/'SECURITY_CROSS_RECORD_FIXTURE.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'08_CONTRACTS.md',R/'09_DATA.md',R/'10_DELIVERY_STATES.md',R/'RESOURCE_ADMISSION.md',O/'S4_DEPENDENCIES.json']
+paths+=sorted((R/'schemas').glob('*.json'));paths+=sorted((R/'evidence/streams/stream-3').glob('R1_*VECTORS.json'))
+sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();inputs=[];exact=True
+for p in paths:
+ data=p.read_bytes();inputs.append({'path':str(p),'sha256':hashlib.sha256(data).hexdigest()});old=subprocess.run(['git','show',sha+':'+str(p)],capture_output=True)
+ if old.returncode or old.stdout!=data:exact=False
+report={'scope':'FINITE_DOCUMENTARY_SECURITY_CROSS_RECORD_GUARDS_NOT_CRYPTO_SQL_OR_PRODUCT','semantic_source_sha':fixture['semantic_source_sha'],'source_sha':sha if exact else None,'source_parent_sha':sha,'all_inputs_identical_to_source_commit':exact,'inputs':inputs,'dependencies':{'python':sys.version,'jsonschema':importlib.metadata.version('jsonschema'),'referencing':importlib.metadata.version('referencing')},'summary':{'cases':len(checks),'mismatches':sum(not x['matches']for x in checks)},'checks':checks,'runtime':'NOT_RUN','SQL':'NOT_RUN','crypto':'NOT_RUN','achieved_level':'NONE'}
+(O/'SECURITY_JOIN_CHECK.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(report['summary']);print([x for x in checks if not x['matches']]);sys.exit(bool(report['summary']['mismatches']))

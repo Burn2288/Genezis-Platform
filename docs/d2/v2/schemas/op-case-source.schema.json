@@ -15,7 +15,14 @@
           "$ref": "op-security.schema.json#/$defs/OpPrincipal"
         },
         "admitted_proof": {
-          "$ref": "op-security.schema.json#/$defs/OpProof"
+          "anyOf": [
+            {
+              "$ref": "op-security.schema.json#/$defs/OpProof"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "request_proof": {
           "anyOf": [
@@ -95,5 +102,5 @@
       "additionalProperties": false
     }
   },
-  "$comment": "Fixed COORD-op.tenant-case.v1 resolves current private principal/session/proof and scoped reviewer entry. Request allocates actual IDs once; decision requires existing request receipt/proof/Approval/Grant. Public fields unchanged. Trusted source snapshot, not a caller-supplied credential. Exact OP_SECURITY request/decision/source-chain equality and current authorization remain mandatory."
+  "$comment": "Fixed COORD-op.tenant-case.v1 resolves current private principal/session/proof and scoped reviewer entry. Request allocates actual IDs once; decision requires existing request receipt/proof/Approval/Grant. Public fields unchanged. Trusted source snapshot, not a caller-supplied credential. Exact OP_SECURITY request/decision/source-chain equality and current authorization remain mandatory. Existing own-close path permits admitted_proof=NULL under current assigned private OpSession and actual own Grant, deny-only. Request/decide/different-principal revoke require exact strong OpProof via root-specific owner guards."
 }

@@ -12,7 +12,8 @@
         "caller_id": {
           "enum": [
             "COORD-audit-event.v1",
-            "COORD-resource.admission.v1"
+            "COORD-resource.admission.v1",
+            "MOD07.op.case.read.audit.v1"
           ]
         },
         "target_id": {
@@ -571,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: trusted context actor or NULL for approved system event"
+              "description": "Trusted owner computes: Actual authenticated actor or NULL for fixed denied/system audit. Bootstrap actual admitted InternalIdentity.id; OP_CASE actual separate OpPrincipal.id or NULL before authentication, no tenant identity alias."
             },
             "event_type": {
               "type": "object",
@@ -659,7 +660,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: changed aggregate.id"
+              "description": "Trusted owner computes: Actual changed aggregate ID. Bootstrap actual committed restricted Session.id; OP_CASE actual authorized case ID after resolution. Before authorized target resolution use this actual allocated AuditEvent.id as self-audit aggregate, never NULL/placeholder/client selector; safe_metadata.op_case_read case/version remain NULL."
             },
             "aggregate_version": {
               "type": "object",
@@ -703,7 +704,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: committed changed aggregate.version"
+              "description": "Trusted owner computes: Actual changed aggregate version; bootstrap Session.version1. OP_CASE actual authorized case version; preauthorization self-audit uses existing allowed aggregate_version=0, never fabricated case version."
             },
             "safe_metadata": {
               "type": "object",
@@ -747,7 +748,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: closed redacted reason and policy version DTO without payload secrets"
+              "description": "Trusted owner computes: Ordinary existing closed redacted metadata branch unchanged. OP_CASE read stores {op_case_read: exact OpCaseReadAudit} under closed source schema; actual IDs only, unresolved denied case/version NULL. No raw body/selectors/token/user content. Bootstrap safe request/result code only, no JWT/context secrets."
             },
             "id": {
               "type": "object",
@@ -967,7 +968,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: Actual authorized tenant for TENANT/OP_CASE assigned scope; GLOBAL_OWNER/bootstrap NULL; unresolved denied scope NULL."
             },
             "correlation_id": {
               "type": "object",
@@ -1034,17 +1035,92 @@
         },
         "bootstrap_receipt": {
           "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
+        },
+        "op_case_read_source": {
+          "type": "object",
+          "properties": {
+            "context": {
+              "anyOf": [
+                {
+                  "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "audit": {
+              "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadAudit"
+            }
+          },
+          "required": [
+            "context",
+            "audit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "context": {
+                    "type": "null"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "audit": {
+                    "properties": {
+                      "result": {
+                        "const": "DENIED"
+                      },
+                      "op_principal_id": {
+                        "type": "null"
+                      },
+                      "op_session_id": {
+                        "type": "null"
+                      },
+                      "operator_case_id": {
+                        "type": "null"
+                      },
+                      "case_version": {
+                        "type": "null"
+                      },
+                      "jit_grant_id": {
+                        "type": "null"
+                      },
+                      "jit_version": {
+                        "type": "null"
+                      },
+                      "target_operation_id": {
+                        "type": "null"
+                      },
+                      "safe_code": {
+                        "enum": [
+                          "INVALID_REQUEST",
+                          "UNAUTHENTICATED",
+                          "NOT_FOUND",
+                          "JIT_REQUIRED",
+                          "JIT_EXPIRED",
+                          "JIT_REVOKED",
+                          "APPROVAL_REQUIRED",
+                          "AUDIT_UNAVAILABLE",
+                          "CURSOR_INVALID",
+                          "CURSOR_EXPIRED",
+                          "TEMPORARILY_UNAVAILABLE"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "required": [
         "procedure_id",
-        "caller_id",
-        "target_id",
-        "expected_version",
-        "idempotency_key",
-        "trusted_context",
-        "old_target",
-        "source_records"
+        "caller_id"
       ],
       "additionalProperties": false,
       "allOf": [
@@ -1079,8 +1155,114 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "CR-14.assurance.jit.read.v1",
+                      "CR-10.op.case.diagnostics.read.v1"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "op_case_read_source"
+            ]
+          }
         }
-      ]
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "procedure_id",
+            "caller_id",
+            "target_id",
+            "expected_version",
+            "idempotency_key",
+            "trusted_context",
+            "old_target",
+            "source_records"
+          ],
+          "properties": {
+            "caller_id": {
+              "enum": [
+                "COORD-audit-event.v1",
+                "COORD-resource.admission.v1"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "procedure_id",
+            "caller_id",
+            "op_case_read_source"
+          ],
+          "properties": {
+            "caller_id": {
+              "const": "MOD07.op.case.read.audit.v1"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "trusted_context"
+                ]
+              },
+              {
+                "required": [
+                  "target_id"
+                ]
+              },
+              {
+                "required": [
+                  "expected_version"
+                ]
+              },
+              {
+                "required": [
+                  "idempotency_key"
+                ]
+              },
+              {
+                "required": [
+                  "old_target"
+                ]
+              },
+              {
+                "required": [
+                  "source_records"
+                ]
+              },
+              {
+                "required": [
+                  "bootstrap_source"
+                ]
+              },
+              {
+                "required": [
+                  "bootstrap_receipt"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "$comment": "Ordinary typed writer request unchanged. Fixed MOD07 read-audit branch receives only the exact closed private context/audit source through authenticated sealed module call, not HTTP. It has no fabricated tenant/GLOBAL_OWNER/system-owner scope; preauth DENIED actor/case remain NULL. Caller string/body shape is not authentication."
     },
     "result": {
       "type": "object",

@@ -1498,8 +1498,9 @@
               "tenant_id": "fixture_tenant_id"
             },
             "input": {
-              "from": "2026-11-28T12:00:00Z",
-              "to": "2026-11-28T12:00:00Z"
+              "from": "2026-11-29T12:00:00Z",
+              "to": "2026-11-29T12:01:00Z",
+              "as_of": "2026-11-29T12:02:00Z"
             }
           },
           "negative": {
@@ -1518,11 +1519,18 @@
           "positive": {
             "request_id": "fixture_request_id",
             "result": {
-              "eligible_count": 1,
-              "answered_count": 1,
-              "unknown_count": 1,
+              "eligible_count": 10,
+              "answered_count": 5,
+              "unknown_count": 5,
               "suppressed": false,
-              "coverage_start": "2026-11-28T00:00:00Z"
+              "coverage_start": "2026-11-29T12:00:00Z",
+              "as_of": "2026-11-29T12:02:00Z",
+              "snapshot_watermark": "2026-11-29T12:02:00Z",
+              "population": "FIRST_ADMISSION_ATTEMPT_COHORT",
+              "source_groups": [],
+              "next_cursor": null,
+              "coverage_complete": true,
+              "read_at": "2026-11-29T12:02:00Z"
             },
             "correlation_id": "fixture_correlation_id"
           },
@@ -4131,24 +4139,27 @@
       "examples": {
         "request": {
           "positive": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.request.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "case_id": "demo_case_id",
+              "case_id": "case1",
               "purpose": "demo_purpose",
-              "resource_id": "demo_resource_id",
+              "resource_id": "resource1",
               "actions": [
                 "diagnostics.read"
               ],
               "resource_ids": [
-                "resource_demo"
+                "resource1"
               ]
             },
-            "idempotency_key": "demo_idempotency_key",
-            "expected_version": 1
+            "idempotency_key": "CR-14.assurance.jit.request.v1-key",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "op-request-proof1"
+            }
           },
           "negative": {
             "scope": {
@@ -4173,14 +4184,14 @@
         },
         "result": {
           "positive": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.request.v1-request",
             "result": {
-              "reference_id": "demo_reference_id",
+              "reference_id": "grant1",
               "state": "PENDING",
-              "expires_at": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-11-29T12:10:00Z",
               "version": 1
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "negative": {
             "request_id": "fixture_request_id",
@@ -4215,16 +4226,16 @@
       "examples": {
         "request": {
           "positive": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.close.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id"
+              "jit_id": "grant1"
             },
-            "idempotency_key": "demo_idempotency_key",
-            "expected_version": 1
+            "idempotency_key": "CR-14.assurance.jit.close.v1-key",
+            "expected_version": 2
           },
           "negative": {
             "scope": {
@@ -4241,14 +4252,14 @@
         },
         "result": {
           "positive": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.close.v1-request",
             "result": {
-              "reference_id": "demo_reference_id",
+              "reference_id": "grant1",
               "state": "CLOSED",
-              "expires_at": "2026-11-28T00:00:00Z",
-              "version": 2
+              "expires_at": "2026-11-29T12:10:00Z",
+              "version": 3
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "negative": {
             "request_id": "fixture_request_id",
@@ -8140,19 +8151,19 @@
       "examples": {
         "request": {
           "positive": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.decide.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "decision": "APPROVE"
             },
-            "idempotency_key": "demo_idempotency_key",
+            "idempotency_key": "CR-14.assurance.jit.decide.v1-key",
             "expected_version": 1,
             "security_references": {
-              "proof_id": "proof_demo"
+              "proof_id": "op-decision-proof1"
             }
           },
           "negative": {
@@ -8174,14 +8185,14 @@
         },
         "result": {
           "positive": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.decide.v1-request",
             "result": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "version": 2,
               "state": "ACTIVE",
-              "expires_at": "2026-11-28T20:30:00Z"
+              "expires_at": "2026-11-29T12:10:00Z"
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "negative": {
             "request_id": "fixture_request_id",
@@ -8216,19 +8227,19 @@
       "examples": {
         "request": {
           "positive": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.revoke.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "reason_code": "demo_reason_code"
             },
-            "idempotency_key": "demo_idempotency_key",
-            "expected_version": 1,
+            "idempotency_key": "CR-14.assurance.jit.revoke.v1-key",
+            "expected_version": 2,
             "security_references": {
-              "proof_id": "proof_demo"
+              "proof_id": "op-revoke-proof1"
             }
           },
           "negative": {
@@ -8250,13 +8261,13 @@
         },
         "result": {
           "positive": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.revoke.v1-request",
             "result": {
-              "jit_id": "demo_jit_id",
-              "version": 2,
+              "jit_id": "grant1",
+              "version": 3,
               "state": "REVOKED"
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "negative": {
             "request_id": "fixture_request_id",
@@ -10499,6 +10510,204 @@
         "expected_error": "VERSION_CONFLICT",
         "expected_effect_count": 0,
         "runtime_status": "NOT_RUN"
+      }
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.read.v1",
+      "runtime": "NOT_RUN",
+      "source": "S4 actual673a987 closed final DTO",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "status-request1",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant1"
+            },
+            "input": {
+              "operator_case_id": "case1",
+              "jit_grant_id": null
+            }
+          },
+          "negative": {
+            "request_id": "status-request1",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant1"
+            },
+            "input": {
+              "operator_case_id": "case1",
+              "jit_grant_id": null
+            },
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "status-request1",
+            "result": {
+              "operator_case_id": "case1",
+              "case_version": 1,
+              "case_state": "OPEN",
+              "case_expires_at": "2026-11-29T12:30:00Z",
+              "jit_grant_id": "grant1",
+              "jit_version": 1,
+              "stored_state": "PENDING",
+              "effective_state": "PENDING",
+              "expires_at": "2026-11-29T12:10:00Z",
+              "actions": [],
+              "resource_ids": [],
+              "diagnostics_ready": false
+            },
+            "correlation_id": "correlation1"
+          },
+          "negative": {
+            "request_id": "status-request1",
+            "result": {
+              "operator_case_id": "case1",
+              "case_version": 1,
+              "case_state": "OPEN",
+              "case_expires_at": "2026-11-29T12:30:00Z",
+              "jit_grant_id": "grant1",
+              "jit_version": 1,
+              "stored_state": "PENDING",
+              "effective_state": "PENDING",
+              "expires_at": "2026-11-29T12:10:00Z",
+              "actions": [],
+              "resource_ids": [],
+              "diagnostics_ready": false
+            },
+            "correlation_id": "correlation1",
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "NOT_FOUND",
+            "correlation_id": "correlation1",
+            "retryable": false
+          },
+          "negative": {
+            "code": "NOT_FOUND",
+            "correlation_id": "correlation1",
+            "retryable": false,
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "operation_id": "CR-10.op.case.diagnostics.read.v1",
+      "runtime": "NOT_RUN",
+      "source": "S4 actual673a987 closed final DTO",
+      "examples": {
+        "request": {
+          "positive": {
+            "request_id": "diagnostic-request1",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant1"
+            },
+            "input": {
+              "operator_case_id": "case1",
+              "jit_grant_id": "grant1",
+              "operation_id": null,
+              "limit": 10,
+              "cursor": null
+            }
+          },
+          "negative": {
+            "request_id": "diagnostic-request1",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant1"
+            },
+            "input": {
+              "operator_case_id": "case1",
+              "jit_grant_id": "grant1",
+              "operation_id": null,
+              "limit": 10,
+              "cursor": null
+            },
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "request_id": "diagnostic-request1",
+            "result": {
+              "operator_case_id": "case1",
+              "case_version": 1,
+              "jit_grant_id": "grant1",
+              "jit_version": 2,
+              "operation_id": null,
+              "rows": [
+                {
+                  "diagnostic_id": "diagnostic1",
+                  "occurred_at": "2026-11-29T12:00:10Z",
+                  "component": "BOT_ADAPTER",
+                  "code": "CONFIG_INVALID",
+                  "severity": "WARN",
+                  "result": "DENIED",
+                  "resource_id": "resource1",
+                  "operation_id": null,
+                  "operation_state": null,
+                  "attempt_state": null,
+                  "error_class": "RIGHTS"
+                }
+              ],
+              "next_cursor": null
+            },
+            "correlation_id": "correlation1"
+          },
+          "negative": {
+            "request_id": "diagnostic-request1",
+            "result": {
+              "operator_case_id": "case1",
+              "case_version": 1,
+              "jit_grant_id": "grant1",
+              "jit_version": 2,
+              "operation_id": null,
+              "rows": [
+                {
+                  "diagnostic_id": "diagnostic1",
+                  "occurred_at": "2026-11-29T12:00:10Z",
+                  "component": "BOT_ADAPTER",
+                  "code": "CONFIG_INVALID",
+                  "severity": "WARN",
+                  "result": "DENIED",
+                  "resource_id": "resource1",
+                  "operation_id": null,
+                  "operation_state": null,
+                  "attempt_state": null,
+                  "error_class": "RIGHTS"
+                }
+              ],
+              "next_cursor": null
+            },
+            "correlation_id": "correlation1",
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "NOT_FOUND",
+            "correlation_id": "correlation1",
+            "retryable": false
+          },
+          "negative": {
+            "code": "NOT_FOUND",
+            "correlation_id": "correlation1",
+            "retryable": false,
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
       }
     }
   ]

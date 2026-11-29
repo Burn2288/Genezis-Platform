@@ -65,34 +65,51 @@
       "maxLength": 128
     },
     "safe_metadata": {
-      "type": "object",
-      "properties": {
-        "reason_code": {
-          "type": "string",
-          "maxLength": 64
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "reason_code": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "operation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "rule_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result_code": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         },
-        "operation_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "rule_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "request_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "result_code": {
-          "type": "string",
-          "maxLength": 64
+        {
+          "type": "object",
+          "properties": {
+            "op_case_read": {
+              "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadAudit"
+            }
+          },
+          "required": [
+            "op_case_read"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [],
-      "additionalProperties": false
+      ],
+      "$comment": "Existing ordinary metadata unchanged. OP_CASE read audit stores exact S4 closed projection in existing JSONB field, no dropped actual source IDs or arbitrary details."
     }
   },
   "required": [

@@ -1,7 +1,23 @@
 {
+  "declared_exclusions": [
+    {
+      "path": "docs/d2/v2/MANIFEST.json",
+      "reason": "Chief-owned packaging metadata legitimately changes with integration; byte equality to initial base is not a product invariant. Verify at actual delivery using chief manifest/applicability checkers, not an obsolete source cut.",
+      "owner": "chief",
+      "verification": "docs/d2/v2/evidence/chief/check_delivery_manifest.py + check_delivery_applicability.py",
+      "verification_status": "DEFERRED_TO_CHIEF_ACTUAL_DELIVERY_NOT_CLAIMED_PASS"
+    },
+    {
+      "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "reason": "Chief-owned packaging metadata legitimately changes with integration; byte equality to initial base is not a product invariant. Verify at actual delivery using chief manifest/applicability checkers, not an obsolete source cut.",
+      "owner": "chief",
+      "verification": "docs/d2/v2/evidence/chief/check_delivery_manifest.py + check_delivery_applicability.py",
+      "verification_status": "DEFERRED_TO_CHIEF_ACTUAL_DELIVERY_NOT_CLAIMED_PASS"
+    }
+  ],
   "scope": "DOCUMENTARY_PRODUCT_SOURCE_COHERENCE_NOT_SQL_OR_RUNTIME",
   "source_sha": null,
-  "source_parent_sha": "05009698988e9e2f078a76a223e44a94505319e9",
+  "source_parent_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
   "all_inputs_identical_to_source_commit": false,
   "inputs": [
     {
@@ -13,16 +29,20 @@
       "sha256": "efeac0f96ededcb4fe280453eaa1690aa490f2eb46a545e3be5585f0056a6de5"
     },
     {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
+    },
+    {
       "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
       "sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d"
     },
     {
       "path": "docs/d2/v2/09_DATA.md",
-      "sha256": "50d165a619a0d81bdae9f2750c91f767ff0d0957b42e1195f02fb82fe519c32f"
+      "sha256": "6dc468903802f88729c1cbdd2faa9e5dfe846d4965e7cf634358c98d3e5e65d6"
     },
     {
       "path": "docs/d2/v2/COMMAND_CATALOG.json",
-      "sha256": "eb9d81f0421bf67fb29b164443450be7f11dd7ab3044e955a0741a09ca7a6d32"
+      "sha256": "8e0f73cf90b7b62046bba078c44a17f56f3940fefd466d9ec28dfbd4a4fae06f"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
@@ -30,7 +50,7 @@
     },
     {
       "path": "docs/d2/v2/DATA_DICTIONARY.csv",
-      "sha256": "d0b9032156fba18ec6b6466d50baacba6d70973288494bc0580dc0e6d4effb0d"
+      "sha256": "621061030717df880fc310489c1aebb3ad9663ea74f8bec36588cd2e2f8a7206"
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
@@ -38,23 +58,19 @@
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "sha256": "99e4b51cae358c98f80be0165365cf4d33f2f91f96a9e0313fbad2e8b9321e6d"
-    },
-    {
-      "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "sha256": "8a24be89ff28f665a758699a6713bb461358aee7031c290b1bce908cf8922c02"
-    },
-    {
-      "path": "docs/d2/v2/MANIFEST.json",
-      "sha256": "55a1cb76dfb14d8d3cccc3aa4557df6d54cee4947b2b136b6039316716debf65"
+      "sha256": "0b2ee120ce021d94df30689b89d25db1e1a45a42e19c7ac7e605f4842b8297e7"
     },
     {
       "path": "docs/d2/v2/OP_STORAGE.md",
-      "sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7"
+      "sha256": "781b940bfd0adfc18ca5c6977ec28966d825fee05f25fb1568e4889fb3699981"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_sources.py",
-      "sha256": "449e1e44a7b54b0ffd1fe2dfef037cb26a4217f80a0e89e1acad2b33f2de69e0"
+      "sha256": "d116dab860500bbc902e79a71fa80895838ce840f209080e71998023b7ca3323"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/preservation_boundary.py",
+      "sha256": "9e976f05f26749a60bef7dbfd98ee530f9a43e768d38feb7269d12044888941d"
     },
     {
       "path": "docs/d2/v2/schemas/CR-01.binding.activate.v1.schema.json",
@@ -333,6 +349,10 @@
       "sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e"
     },
     {
+      "path": "docs/d2/v2/schemas/CR-10.op.case.diagnostics.read.v1.schema.json",
+      "sha256": "a6dbfb6139db39b396b2c676acaea11c9b437212d3c19f1ee602fb79d351a5ed"
+    },
+    {
       "path": "docs/d2/v2/schemas/CR-10.operation.cancel.v1.schema.json",
       "sha256": "17ada955b198aea942cf541f88e9e069406e8d23b184c5b81dfa2028a4358fe1"
     },
@@ -501,6 +521,10 @@
       "sha256": "2ae2a629befaa5036eb583e75c59ddece82d26b5e2edcfd017f1732e09ff980c"
     },
     {
+      "path": "docs/d2/v2/schemas/CR-14.assurance.jit.read.v1.schema.json",
+      "sha256": "beceaee434b4577071195391210e69d45a50a60750f1d1fa4679ebf17685f105"
+    },
+    {
       "path": "docs/d2/v2/schemas/CR-14.assurance.jit.request.v1.schema.json",
       "sha256": "01dbeda110e9986842fb4537c93478c53bd076dae1ed75b3866724cc7fad9f57"
     },
@@ -594,411 +618,411 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
-      "sha256": "9d506e4141c3a60a91e30300307fdec4567de0a011236261a59c131f7d5576d4"
+      "sha256": "cb808375033839fd9e136529045e0460eab3cfee14ed3a7b5e1b0e42633d2173"
     },
     {
       "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
-      "sha256": "7e97ad49b32c104df3e5eff0028abe7832bd942cde3369f13faf68c2178a5b07"
+      "sha256": "f504956675b58d4c4c8090c5b80d475a7f0dd5cbb08b8fc550efe18720bb5067"
     },
     {
       "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
-      "sha256": "da33a0afd2e2b2e7422ad47eb30e9ad0cf01adb0004e351ce42db55a5db6dab9"
+      "sha256": "60291817da143d81b98a58131feb592e755266c000fac0ef4f96b9cb8377411c"
     },
     {
       "path": "docs/d2/v2/schemas/IP-analytics-projection-head.write.v1.schema.json",
-      "sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f"
+      "sha256": "c1b7f7e202c34aab4a3cec81511d5e4c78bf19592164b6d26b4c2d4a827ddf04"
     },
     {
       "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
-      "sha256": "4040952181b7f422c5dd84ca39af90992c84485a220cd8a58a3891f51d9fa1be"
+      "sha256": "1189d616947147a821466d9cae5f11bf532378b9ec1ad02ada03043f75335eb9"
     },
     {
       "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
-      "sha256": "b150670ceeb0fbcede9ec756bcbe4ab0f5aa525d82ec56f99cf2d4eaa7747900"
+      "sha256": "722717b813fa37f26567e6a15741b525ff001ccd2a08b577afbb58bd72d21c2a"
     },
     {
       "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
-      "sha256": "40db8fecc107af20ea07958cdd7291a696f86f201a585bcde47d189ddc7c7738"
+      "sha256": "965aa5f8c9fecc8924eb41b2da1fe33990bbbbee18f402d4cd291289c9c875de"
     },
     {
       "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
-      "sha256": "d6bc0db0b707fb989b561d333ae807b9e943d466a17d8850bc033a929888cb4c"
+      "sha256": "34bc2ac47e1624339562f36833426c473aca355686f470cc03e9304531824972"
     },
     {
       "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
-      "sha256": "29a16001fdb3f3b864056e466a9eeb906528b8671782de3f4114ebbe79398a70"
+      "sha256": "01bcac88626f5a1a6d4b01ee2a3413b7c988c1373425ceca8acd39a1a863f85b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
-      "sha256": "d47afab57f3b13c60d1fb9bb032e856f3086b51a80090a37fcbb0f032a6e25b2"
+      "sha256": "9dff4fbc15b3a641ada53cc5e3750e0e8525a86d6925302360cbfb1faf6039b5"
     },
     {
       "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
-      "sha256": "3d9a812f19501b649d8c7a4a90675a16c65e8152ea4b181e111a75825ea835f7"
+      "sha256": "f5ab4eb472125e4a71ee1bd49547a39d02090daa83bc33069aa8f134b84c8741"
     },
     {
       "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
-      "sha256": "6d772278565116efe46fb2166c9a4e450d4e4fa46831954c97ebe67739dd0ae3"
+      "sha256": "7d7a8b48e159743fbac7919d6faa14fdc3f5e6efa94e09ce9e8660d3e0653890"
     },
     {
       "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
-      "sha256": "014a71ab88caecdbeb2662172e29522615304308488386e543224314e29dc747"
+      "sha256": "f9aaec4ddd9d13831ae5fd8e0aa67eb76aae96511c0574b9b0f3471a053af035"
     },
     {
       "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
-      "sha256": "31841c6a881f8d467467efb56f12924223f101a4f6df5493648a9b2d9dc1616a"
+      "sha256": "fce6124d40ae09d65769b1bc8208cedc67571b0b850cd502798cfc3d0631d3e6"
     },
     {
       "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
-      "sha256": "a10f1718284689d3acc4288c81242490603361263619e5f216772aba42416aaa"
+      "sha256": "c0964ac9e5430b91ce549aec2da6f7ba4042dee8fde6fbc81e8a1f26b3daa16b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
-      "sha256": "1bcb75059ee8e8399b083d033652aec1fb13851143851d4d668a975096a163ab"
+      "sha256": "03bb56ece1f6ae6dfff32f35a055f9b741a5b7ad3ddb7fe6e94d6519c1620cf8"
     },
     {
       "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
-      "sha256": "14ef58bb39ea2cc7e88bf27716091958ff39159a7b413bf0b1ef660f7abf6043"
+      "sha256": "9ee77538c93630ff7ed03f4a0423e9c6d4772f88c314c45056a7da04b3e64196"
     },
     {
       "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
-      "sha256": "490b23ebe9fc224307101014741200fafad595d70dac0d01fedb1f155838c454"
+      "sha256": "9b5436d377551ef5cac04865b0bd5a939900848485995e90745a2d1a1f1947e9"
     },
     {
       "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
-      "sha256": "c092119688b0c347ebcf8ea522673f703c89749a70e42883b360227cbfc32077"
+      "sha256": "a5462799d72e1934955b28a4cdbb096d91f3a3c77a8f1e3b9e720a2febe914ce"
     },
     {
       "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
-      "sha256": "31d2fe47c3e279c4e0d632c67178b5798881362c642a3452ee77a2d00ea5a8ff"
+      "sha256": "daedc0c3c774cf66e9baf4d8e0611f3b9b3e17c56b033c62767f4c53b9d3753a"
     },
     {
       "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
-      "sha256": "2990f27d38b1eac853aa2a0183aac8e8bb2f58812a6da902075557c310dcd316"
+      "sha256": "80c6f97ef6074cf5f7f83beb23e173268e4aed7dd23af58de3e6a6e76195921e"
     },
     {
       "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
-      "sha256": "e3934ba1acc6b1ced31cd4075cc16673221139ce5f5c3caf111e79ac5f7544cf"
+      "sha256": "e0c9bf6eb622984a2a7123d3bc18fb9bc630ff7466a89ea14df57e37a885b07d"
     },
     {
       "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
-      "sha256": "8cd3fb89a2f158a7de891cb6ba108eca7146cf8ca4953271fbbf978980914807"
+      "sha256": "3195ae7ad586233c1371ca0712a45c8ea10141aa1126d11b2b9af06ee3a904c0"
     },
     {
       "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
-      "sha256": "246c72d437da8ca9be526ec7cae9882a6cdab6044da4ccd639c7c75ff39cc154"
+      "sha256": "55fc4fd321f0e99ba8071167b64174d11833c00d7b8febd548acf2390e9c73ee"
     },
     {
       "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
-      "sha256": "c55a9781340b1ffb7f1ca72633a5bc57495aca4212ce8643f6b5c258dcb0ba81"
+      "sha256": "258f68f7d16ae433140d882d50aa9b0975202874bf3af88bd9c567002a2261ec"
     },
     {
       "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
-      "sha256": "d520ce34df9f21174261de616428ad3a8ad15ab9a17b328a05965db81fe72274"
+      "sha256": "9a87c0c531a053e52025174ce967e992eb631f2f15858dc55484e721c092d68b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
-      "sha256": "11e57d5e5e29f58ecbaf350bb6af4fc16f234b3f7d81286c59feb1e439642460"
+      "sha256": "526f5210b91ebf09f4b204ab1c3d35db73d197cc7e10b951a7953e1c089b6817"
     },
     {
       "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
-      "sha256": "3348baea43439d648d34d0b2cc115bda6c5e8315d61863c39eae4983ab0bc44f"
+      "sha256": "2f6b70942599db12202a6b2277a280317a31172054f78486643498668a4b3fd4"
     },
     {
       "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
-      "sha256": "f098a0666721dce3c492e8a23b23a763836cdcb32fef50481de436e926aad1aa"
+      "sha256": "1b0d05bb29a3c11d6936cdb3952aaca4a8381267d2cbf9ed44414b9289db8d7a"
     },
     {
       "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
-      "sha256": "2d08bf5854edf12b4a51174879e5686ff8f430d4f1cc79b0eddb526c171a2b60"
+      "sha256": "cac2c44ce13cf8e6ae52a0eae5dcf56fd323e7d21465f358ab9ab7869c0512a6"
     },
     {
       "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
-      "sha256": "77b16756e1b5bc60045d9aea9f38fc4b075972eb23f476f3ed755c025520ca85"
+      "sha256": "f37de55d802e093deb7528be88ea6e9832eeaeea6fc0edd07af7c6aaca9f8917"
     },
     {
       "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
-      "sha256": "3257ae1754b103122034533760c05955b221dda021bf8bfab43dc6e2adbff646"
+      "sha256": "44d16862b66768a265cafd671d05a062cc52f8fe3e8f8fbe9cce01ef06d76721"
     },
     {
       "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
-      "sha256": "870834ec21b15e2fa7e13654adc4e3157d450bddca3e6ed706de5db1004f1bc4"
+      "sha256": "d40a1d0c223351e6176e2e8817902c7d0cae22c7f861d12cb8ab72d9a29df728"
     },
     {
       "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
-      "sha256": "084ff1234d877d95c82e4e355b91edabd0631ce0a8cba0c101a0a059bd17ba5f"
+      "sha256": "4cc41a5b889dc96438808e73e5c91103db0dd60efff60c5dd8b8d3c3f321b9fb"
     },
     {
       "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
-      "sha256": "b97f591dd41b4fc0a7411a022f9cfe6178276441e7d94158f69e9ac2fcc3d261"
+      "sha256": "6e527cdb501beb7d5f74de7acca01cf45701423c742a111d6483c2afce31bacd"
     },
     {
       "path": "docs/d2/v2/schemas/IP-export-download-receipt.write.v1.schema.json",
-      "sha256": "13a26ba791920b4aaa6dbcc96f4422ccfdbbc2fefac35b98df82b95e512a8ea0"
+      "sha256": "e5d34aaed382da53a4b028e3fd2f5cb6450c0dc47ea561ad9f20d416ee6be707"
     },
     {
       "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
-      "sha256": "d8498d1aaf99023bdd4c84bed450b7eae7561fb3ad7253887412a67e55ad7fe4"
+      "sha256": "ac3a0a4e02f886d3104638896ccf3b2bf7bfa0d7c211b270228a886591c8b8ce"
     },
     {
       "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
-      "sha256": "bcb28d9e9a26054a6419ba8a13c78f980fca1fd423d4dac2b2fdacd3b41ccef2"
+      "sha256": "2d77c57bcd0df7da731fadae02ff8ae6446efe027539a99e388e4f174ad83edd"
     },
     {
       "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
-      "sha256": "4cfb5967dc5536cce40ea75f58d4d12a3164ee0119de0804e0655af76c2c788f"
+      "sha256": "ffaad72c7d04e1c707e342eff3f9a811273547a3da002badf401d8044aa7a7ef"
     },
     {
       "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
-      "sha256": "8543e9173bad1d51ff8ea59d4d1772e100a93cf184356ceab9e086ae949b1562"
+      "sha256": "058d95b4839d22370ef984a682b549773b229ae4f116b6e1fb3adddedc885e79"
     },
     {
       "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
-      "sha256": "d0757925bc2409b18d4b2a50ca8e7584d00aa3193d4ece85ea50edb58bc0c7ce"
+      "sha256": "80cfca5c14bd0c96aab4d586df29706434b0b8cf33e874b4b1f30773f8749722"
     },
     {
       "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
-      "sha256": "505fb4f80091d395f6470f5cef4d524a878fa6a791613f5e4f5c92265e946450"
+      "sha256": "c6363282a060f4627fa8154e52a2785a65b7490164911e1e0132bf9c6b1744ca"
     },
     {
       "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
-      "sha256": "efd42a10b00646f6147fb4b68c56cc6856340e30a59d361b013d79376810c50c"
+      "sha256": "3cb133f61c92ddafca430c75de504a11ebd7d5a1d5c8bb9d1af4500552ab587d"
     },
     {
       "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
-      "sha256": "0d0700621197bc50472130073048d658391fbfec1a57628ab56469a9079da9a8"
+      "sha256": "56d61abc62dfd4902e4aee4b870dfc79dec57bc1f2fb0b65df860ebfb57be303"
     },
     {
       "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
-      "sha256": "f8f06606e761db5654ecaa010abd4c01287e08c695f65ce60bb8fbb633b7d78a"
+      "sha256": "8899b13ed634ae5b66d48f4215e9712e186dafbaac51298632cf02f0aa697780"
     },
     {
       "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
-      "sha256": "a1fb5a3d2a23b8649e4db78eace341e8a71ff049e5cfd7e1caf986b831cb2449"
+      "sha256": "3e2f4263967c87336c9a52b9a3a1651767e99721079d4803dbb49f9f115357c4"
     },
     {
       "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
-      "sha256": "1907feefc8b152319aa081c1b025c4ea8314295bf002b4afe98f0b55c6aa9dfe"
+      "sha256": "349dd3b43fce53f2a336f31d25022acd5e8beeffb3d20d1f28d4f835d2c62c0e"
     },
     {
       "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
-      "sha256": "f020b305413c563f1e402b587c9faabd869653123b318ce12f0b8fa7ad4adf99"
+      "sha256": "d7d7896f8142c3b1e9116b5423e49aed76893159a4bcf0aa2bc146951c1ff97c"
     },
     {
       "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
-      "sha256": "9789b49c97954d8cbb4f995353d80cd69dd835abe2854335e074d0b1fb5d62ff"
+      "sha256": "b279177024925ef32684c8df10271fba6104ba7579051eae6704c4b4c00fbbf8"
     },
     {
       "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
-      "sha256": "606408eec0e4907131c2205c9270d68d63c8602fb455ea2ac65189ae6a059685"
+      "sha256": "2c1101a13b2406d40356e271c84926325b475475f8f34c68aa4c8583b942f403"
     },
     {
       "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
-      "sha256": "405f238a73505ad5089e13d90672888d93fcbe451c86d6528188e63c8e1bb4c0"
+      "sha256": "ebc396f6b31a11ae3cbb3b18c9e4c755efa3e753553cff702a3fa62f1dab85ff"
     },
     {
       "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
-      "sha256": "0a9b370e2385fd3dcdc258d36c7d8d9de2d55fb1f3bd179d8ac66d568861e27b"
+      "sha256": "a6ab507205ecd51985ff172c0206a52499bdeb115fd8bc84b154912e834caa4e"
     },
     {
       "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
-      "sha256": "14061120d1b39586244d18d4f2bd0622562e9b0d2e0dc0f791e4041b92fec34f"
+      "sha256": "10cb39f824a82a0c7237f4b2ac6242e047543d824c028823d6d4582e68565b74"
     },
     {
       "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
-      "sha256": "877d8fc62bcc75a5b40f54c47388e8a8d66e449ed2e491e50485c7b8983ec38d"
+      "sha256": "e278925310d56303e3f9f5a3bdf779cd656e729b30f74c46a09dc79bfe3295a0"
     },
     {
       "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
-      "sha256": "ef322723397bd933c64a1e08d915f196cc11e671583d65b00188659cbccc34fc"
+      "sha256": "067823a08d12e4376f24784a5178c49232865c168507284cc229d29b214361a2"
     },
     {
       "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
-      "sha256": "15230399ccaa5cdcc931c0d839c5a2eeacdf6fffc4fd10cbbbc2ee51e16bc0d9"
+      "sha256": "b73ba0bb02bb4212acc483ba4f0f16014a14a0d15ff932e09b8885195d6546e0"
     },
     {
       "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
-      "sha256": "af2b5f9d92499e84e1e4ce0d8c2af7907febd1b76af912af7363ff67445efbac"
+      "sha256": "5c6db614d61db1165c9e97dadce8a3c2679918da1a042d9ff608df99c4f97d71"
     },
     {
       "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
-      "sha256": "e754c1ff996eeb481fc60330c1c015c4a267fcb0e163ffe90bbc687b68f79422"
+      "sha256": "ec42a94fc6f84889a84c407ac4bb9f302d975c877f2b1fdceeeb3d75773031a8"
     },
     {
       "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
-      "sha256": "0b43d8262a0d6c157737e4ee57fd9c1af7cfe7204c447024708da809ae779763"
+      "sha256": "3637d2090273ae74e84b3c4e5ebb0dfe614e20892b8913cda43f60e1debfd4a1"
     },
     {
       "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
-      "sha256": "cd40f7949dddcad0a26445436f727cd9a9e8d1c9296a1cfdff502e9ec474b169"
+      "sha256": "180c966f1a43fdf39412c23e96d9de5d149ddd7e9ef2f3d3baaf33406901a2a7"
     },
     {
       "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
-      "sha256": "eb5f3a4e6fda4a192e4e0ab320e42fbe57758e27507235f6c44cd0f5319ec6b7"
+      "sha256": "af372e4c684401d81a598ae3dc7abd08f766f2512d22fb8261b2f26089d7cfc0"
     },
     {
       "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
-      "sha256": "b80e33833e728aac94aba08559e8966202d4a56bc0c8b6e7439633dba737ce8b"
+      "sha256": "e1735bd6c67cc32ef86ee49fdbdb893f0ea29e11309b66f5f933731df1678ad5"
     },
     {
       "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
-      "sha256": "af80afefd38ddc768dd38785da2a605e35d0eeb4b7a41e87c45c3814edee96ae"
+      "sha256": "f4a7c5559b26835ac5426b2240d1c2fba7a05f894af14c26f8b0825d1437099f"
     },
     {
       "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
-      "sha256": "f7b9567ac7b07afa492649134472888d69f75fe5cdf5af887234a75a5f693091"
+      "sha256": "2bc8feff3b0b290548c37df80265c86e0e9e7aff29291e307b9b996e8562a859"
     },
     {
       "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
-      "sha256": "01ac05e0ac38db98d9d5336f13dc08ad062ede76f474c35ce265f61d0054fbdb"
+      "sha256": "e042344887e4e9ca004fa8f13e5756cccc02321c63a243a71f1e4480fa7622cc"
     },
     {
       "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
-      "sha256": "10ad7c6433b4a25fdfdc9b697e03e2a5dfc9ea281e9932e8bc2baf1d846ef005"
+      "sha256": "accd39b49a63f62073c0545f8b112e310f7cf22247dcbe3f194f60368f853566"
     },
     {
       "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
-      "sha256": "f92417deca3273cf0c9bf3c0e389346aa06f22b326a914f463d0ed7c1323f2c5"
+      "sha256": "8a3d4d722f5024a2087f3818a4c9a8bba2cd92c9cc7f83977e9108ffdd417235"
     },
     {
       "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
-      "sha256": "ed22bdb0202be30d58eecaa6e472b649c04c064057a2575ac786a745be513ef7"
+      "sha256": "cb2f8cfa45522e0b999589b0799a114ae711876abe9639125c0e915cf1ebaee1"
     },
     {
       "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
-      "sha256": "d837f6067c00b33dffad81b8e80f7e71a09fb8ec29cb562b4b0220f6a1000979"
+      "sha256": "1daa8aa3cf40ddd052590af820172e197f11a732ab81d0c523051da3cbce0a25"
     },
     {
       "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
-      "sha256": "1e51cff10d552a44cdc6c6ca0070ca3913af7cd58f1fff3c513a6482087e6a08"
+      "sha256": "2d9cbeed0d49cdb96020188d8d9ef2677a6cecc2abf95030e4b4a7432572db62"
     },
     {
       "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
-      "sha256": "7fecff3d4f0efcd0da9ce410dee258966f48b9697c0bc9c3f3c7cab732bbc33d"
+      "sha256": "9ed74b188e4a1c4836703ea2301107cca77b75265cac266d07c75bc9f344009c"
     },
     {
       "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
-      "sha256": "8d89a816afce03d927c9050cdcf73751016a4a60bc55791619ba6791fa902cbb"
+      "sha256": "2058d2ada9500617b73d2ec102fb462473b1e74d580e80378648c85c61335fa4"
     },
     {
       "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
-      "sha256": "24df95d5996a01e1abfd422f47f7885e20728f37aa2603e313c232c85963acb4"
+      "sha256": "f4aabdd6b46e80ef29d22802229968fe76d2e6722567c16ba213ef751542d54e"
     },
     {
       "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
-      "sha256": "0d642b940b303e05073e7acb8a3b0978d666ebdd805f27ba09e9da150b003669"
+      "sha256": "6578c826a30fa6463d9d657cacca398f7f1cc1e57d89789f0864be06933d0f50"
     },
     {
       "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
-      "sha256": "372aabfc37947013db240464bd7baf9f84f22a50d1b0f7bfccfb002786fb18bb"
+      "sha256": "4bb17e7ee7c9b198a08a35fb6a0208a553e8918253cd16ebb7cfbb00fa81dfbe"
     },
     {
       "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
-      "sha256": "0002049fc0374939a2994a21ed72aaac9b173f2dafeca9aed353f905b8194cd2"
+      "sha256": "a79b3e1e6abf642faabeccd5d3ec1106e28ba5327680458c01d36062156641ab"
     },
     {
       "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
-      "sha256": "20f075ea6cfaf1438ea9f083a0f14bb218661b95422b86ec328f9772082cdde1"
+      "sha256": "b136d062358de118c2e6ceec7626d13893ace794e53b44da109ba8a54c63217c"
     },
     {
       "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
-      "sha256": "068551001ef15e8f186835c077b2dc5d5f85a39b2e5b9024ea47e4a7aa448d04"
+      "sha256": "e5ef43d347a02e009d3a718366c463952784f6ec5e858ef65f1280acb765f46e"
     },
     {
       "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
-      "sha256": "b42ccdc40c8a6ae75c6e58ee8852c84efdd960c7b12a3b32034c3f7b9b3a5af9"
+      "sha256": "128b15245ecbed05145f7a94d0b68a1d87354ff9b05cf17fd3341e49109525ab"
     },
     {
       "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
-      "sha256": "602480549b904dc22704092486bc18c6c1334eb5051b9a57da6520b9c7015c61"
+      "sha256": "ad90ca5bf1565f598d97c1da33e1d7128e5384623b8f3c43fa4b1b9b86b0ca7c"
     },
     {
       "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
-      "sha256": "49a5c27bf96838c72b59e41844b7ed486284eb6bfe13d53d222c50e2514b7164"
+      "sha256": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670"
     },
     {
       "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
-      "sha256": "4c30f60f5b6652980687af15cf31b05a832b877772d544417a82440def29a81b"
+      "sha256": "d09599339aaf208c0319dac51f9bd5b0c0f86c027a54409c065062fb1c7695eb"
     },
     {
       "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
-      "sha256": "7c159ce91e301da5916f4be12340378ba1c91c077f2b751d2c7a3d6b3975410f"
+      "sha256": "1ac71fe4d440f4ef3b15da94afb7915f259ca5f279e49fc3555ff2a5fa038b81"
     },
     {
       "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
-      "sha256": "0da43180c50045af6adc56648787fd088675484d51067532ac6b6f7b7ed4403e"
+      "sha256": "c39ac681e4257c63f2605c48eed4bdbe34b460cb4759e81ffa9825e6052f5930"
     },
     {
       "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
-      "sha256": "59acf0443df53f5f37c654a1659a24b780f5ddc87f116a97663dd3a9e3d7b107"
+      "sha256": "81f48db136ad4864405a45221d82fbcdf2d2a4bfc8a3d4ce058cd014a18f44e9"
     },
     {
       "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
-      "sha256": "0851a4d1087880b80d02a7a5ff1766393aa2d7237280316332281f64a6587506"
+      "sha256": "74e55ee79c488cb162352427395c0eafe66ba5dcbcf1abea0de7f92bc3d44d9b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
-      "sha256": "8b952ce1a0aacdb4508585584145911081ca09628c995d5c4404ed4eadcacfe8"
+      "sha256": "34e2723eb453e0bf96c38169c095740d1948bea13f774278f10763a495d9aee1"
     },
     {
       "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
-      "sha256": "cbf7cf39dabb4de318e22d6f66679ca2c301afb2cb7eb15efeb63144437258b4"
+      "sha256": "45b9ea06472ea37399ccf68efd632a6011f3448c2402822b7efe8874fffcc96e"
     },
     {
       "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
-      "sha256": "b9ca501578a565364dc9ce9b33a4cb8820765334556743462e28495c2855680a"
+      "sha256": "5c416bf6ead1b2750a325e07fdf96b5e80e71bf7d679313c249ffdff40f6c369"
     },
     {
       "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
-      "sha256": "46ea3be29366b9eca846f117c26259b1065d3b4798823ea4b37dcd521b7bd799"
+      "sha256": "f8a944db021cdaf761216865c36ef5b2323c447bd9492dc9dafbf2d304cbf343"
     },
     {
       "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
-      "sha256": "4c3b5f012ceb4572da0254007ef1d15cab3449bfb96cccaf108df445e22afd6c"
+      "sha256": "7b9c01f17d65d303b2d95b040356cce68cee7edccbe89cd560f8cd11d4fcf472"
     },
     {
       "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
-      "sha256": "f6d4303ad8eeea46d44a2f332179a41ee214388ca83cdbc6a50bdcb4c5f3d3d1"
+      "sha256": "4e0a447328b34f028b955985337ab5373fd475ea97f7cbe1b83c38a46231e894"
     },
     {
       "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
-      "sha256": "5a39dbd70316df469893f76bff64be09bda40ca3d467df72d853695aba49db06"
+      "sha256": "00d0ee7c6c21e7386d4f3d274268bc0de8b9411c144cb7d278f7f49cb67e4a8b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
-      "sha256": "af0b6a89f00c64c8660c51e2cff14c5b5c6e148cd130623891b06372ff2e18f7"
+      "sha256": "2ae92d7af105750c6089d23b5da1c77665fc85efc74f54ffa06bbb7b38dff369"
     },
     {
       "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
-      "sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8"
+      "sha256": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231"
     },
     {
       "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
-      "sha256": "f91b21cbf82d6c4febf68fc8d8ffbfd2634188f5847ec8b585d198fa8eb25c21"
+      "sha256": "f2d04b3844e0681fbe1f56ba7ab8d524a30265191062c212726c2f7af162d2c2"
     },
     {
       "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
-      "sha256": "ff5d51b1f405886f644dec7a678bdc7ca60a65b57e2c8e5ff2fe997c910e9fd4"
+      "sha256": "5ad3efd1a132c34aa91eac180b028b117af1f09b60043e0b8bfea468b7cae953"
     },
     {
       "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
-      "sha256": "b89063d5c250f411954628505cc72fe0f97e53cec5e3f38f6c5aa26a2d67029e"
+      "sha256": "b61f6568286e40f27ae5c53cec9dcf3c7396b2bf6cc4a3f68590eea513649ed2"
     },
     {
       "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
-      "sha256": "c3a82e3531dcab02cdcde13cec9bd4277063228d05781082d96155c55b89867b"
+      "sha256": "af0029eebcb642dc841407a156c5c4de60a38e1614e603625fcbca40e100603d"
     },
     {
       "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
-      "sha256": "6870a4434e40391e1d99bd25e648bbe4709b07d71d9d649fa58500a00a1a28ff"
+      "sha256": "e85be82cbce14b7062561f89d1b72d49c4fcdc0db9452cf999bf9c5e5ce4221f"
     },
     {
       "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
-      "sha256": "0e830cf12e578320976bd6d6222c71c19a493dc7cdce6c6d2c924de0976648b3"
+      "sha256": "7434d95a5af9481b567fc1ce6a37c6c3909c011be40e5f2bd2a1eb05ab0a3709"
     },
     {
       "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
-      "sha256": "df1abad5dc0568441c5be1bc7c8ee9ceb2cd3b24e47223e1112814ecb299a356"
+      "sha256": "a55f7a02046e5f8a4c08fbc28435531a0b858bb45a9d020a9dc5634add4043d8"
     },
     {
       "path": "docs/d2/v2/schemas/access_grant.entity.schema.json",
@@ -1030,7 +1054,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/audit_event.entity.schema.json",
-      "sha256": "c972daca62b5f9077147fe2e041fc92a6cb1a90cface5dba71f736c24452efef"
+      "sha256": "974c1222de533463598aaade0ce7a5c8f3f0ec8e395dc6856435dc2477f29cdf"
     },
     {
       "path": "docs/d2/v2/schemas/auth_challenge.entity.schema.json",
@@ -1043,6 +1067,14 @@
     {
       "path": "docs/d2/v2/schemas/binding_resource.entity.schema.json",
       "sha256": "1180e453661ddfe8b672ed6e6e82172f74e8ca2ae395627625aa651e60639133"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+      "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
     },
     {
       "path": "docs/d2/v2/schemas/bootstrap_nomination.entity.schema.json",
@@ -1062,7 +1094,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
-      "sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0"
+      "sha256": "ab4e3baa429cf20b43a4e1a2b42d35b6d44d559d8eea11ce71d91fb0685f6697"
     },
     {
       "path": "docs/d2/v2/schemas/capability_grant.entity.schema.json",
@@ -1130,7 +1162,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/deployment-config.schema.json",
-      "sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee"
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
     },
     {
       "path": "docs/d2/v2/schemas/detector_cursor.entity.schema.json",
@@ -1313,8 +1345,16 @@
       "sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf"
     },
     {
+      "path": "docs/d2/v2/schemas/op-case-reader.schema.json",
+      "sha256": "b2c36b152525783255610e8cf63dc61fc71214c48f7631b59b8ae31bfdbe3b5a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-case-source.schema.json",
+      "sha256": "218ba63a999de90b61e618a913d5b78f0907c0a6be6f095e8d0b68c4a437cc35"
+    },
+    {
       "path": "docs/d2/v2/schemas/op-registry-descriptor.schema.json",
-      "sha256": "17898027dcf4b48a90310d8298331f68b3209472ad83281d3ec9a744140b61a9"
+      "sha256": "eababaf5c9219965feb807ca316988dfe01c6d41361f4cf1cdf697003ccab638"
     },
     {
       "path": "docs/d2/v2/schemas/op-security.schema.json",
@@ -1322,7 +1362,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/op-tenant-case-adapter.schema.json",
-      "sha256": "7d3c286cc9e9033920adef92355756a16fb0187aa698135a5e24ee3775a94b36"
+      "sha256": "88851d77d3de2dd4d6f2a767a0b3b9ccb2a8d4fcd356a44eb495f6de96e66433"
     },
     {
       "path": "docs/d2/v2/schemas/operation.entity.schema.json",
@@ -1414,7 +1454,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
-      "sha256": "cdaedbec41dc541790d8ff09aadfae723c8d6e0ee5e39b57e8ca953a985bb1e8"
+      "sha256": "21be4767853aed1a3f1acfd49b1e3bc366806b8aec491f52c83f9892471a1bf0"
     },
     {
       "path": "docs/d2/v2/schemas/release-authorization.schema.json",
@@ -1467,6 +1507,14 @@
     {
       "path": "docs/d2/v2/schemas/session-activity.schema.json",
       "sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046"
     },
     {
       "path": "docs/d2/v2/schemas/session.entity.schema.json",
@@ -1523,7 +1571,7 @@
     "referencing": "0.37.0"
   },
   "summary": {
-    "checks": 7095,
+    "checks": 7211,
     "failures": 0
   },
   "checks": [
@@ -3163,6 +3211,26 @@
       "details": null
     },
     {
+      "check": "schema meta CR-10.op.case.diagnostics.read.v1.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref CR-10.op.case.diagnostics.read.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref CR-10.op.case.diagnostics.read.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref CR-10.op.case.diagnostics.read.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseReadError",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "schema meta CR-10.operation.cancel.v1.schema.json",
       "valid": true,
       "details": null
@@ -4189,6 +4257,26 @@
     },
     {
       "check": "local ref CR-14.assurance.jit.decide.v1.schema.json #/$defs/error",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "schema meta CR-14.assurance.jit.read.v1.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref CR-14.assurance.jit.read.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref CR-14.assurance.jit.read.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref CR-14.assurance.jit.read.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseReadError",
       "valid": true,
       "details": null
     },
@@ -5223,6 +5311,11 @@
       "details": null
     },
     {
+      "check": "local ref IP-approval.write.v1.schema.json op-case-source.schema.json#/$defs/OpCaseMutationSource",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref IP-approval.write.v1.schema.json approval.entity.schema.json",
       "valid": true,
       "details": null
@@ -5424,6 +5517,16 @@
     },
     {
       "check": "local ref IP-audit-event.write.v1.schema.json audit_event.entity.schema.json#/properties/correlation_id",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-audit-event.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-audit-event.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
       "valid": true,
       "details": null
     },
@@ -5829,6 +5932,16 @@
     },
     {
       "check": "local ref IP-bootstrap-nomination.write.v1.schema.json bootstrap_nomination.entity.schema.json#/properties/state",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-bootstrap-nomination.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-bootstrap-nomination.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
       "valid": true,
       "details": null
     },
@@ -9388,6 +9501,16 @@
       "details": null
     },
     {
+      "check": "local ref IP-idempotency-record.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-idempotency-record.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref IP-idempotency-record.write.v1.schema.json idempotency_record.entity.schema.json",
       "valid": true,
       "details": null
@@ -9788,6 +9911,16 @@
       "details": null
     },
     {
+      "check": "local ref IP-internal-identity.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-internal-identity.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref IP-internal-identity.write.v1.schema.json internal_identity.entity.schema.json",
       "valid": true,
       "details": null
@@ -10004,6 +10137,11 @@
     },
     {
       "check": "local ref IP-jit-grant.write.v1.schema.json jit_grant.entity.schema.json#/properties/state",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-jit-grant.write.v1.schema.json op-case-source.schema.json#/$defs/OpCaseMutationSource",
       "valid": true,
       "details": null
     },
@@ -11189,6 +11327,16 @@
     },
     {
       "check": "local ref IP-mutation-receipt.write.v1.schema.json mutation_receipt.entity.schema.json#/properties/global_owner_id",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-mutation-receipt.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-mutation-receipt.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
       "valid": true,
       "details": null
     },
@@ -13363,6 +13511,16 @@
       "details": null
     },
     {
+      "check": "local ref IP-provider-binding.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-provider-binding.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref IP-provider-binding.write.v1.schema.json provider_binding.entity.schema.json#/properties/identity_id",
       "valid": true,
       "details": null
@@ -15118,6 +15276,16 @@
       "details": null
     },
     {
+      "check": "local ref IP-session.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-session.write.v1.schema.json bootstrap-dispatch-source.schema.json#/$defs/BootstrapDispatchSource",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref IP-session.write.v1.schema.json session.entity.schema.json",
       "valid": true,
       "details": null
@@ -15958,6 +16126,11 @@
       "details": null
     },
     {
+      "check": "local ref audit_event.entity.schema.json op-case-reader.schema.json#/$defs/OpCaseReadAudit",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "schema meta auth_challenge.entity.schema.json",
       "valid": true,
       "details": null
@@ -15974,6 +16147,116 @@
     },
     {
       "check": "schema meta binding_resource.entity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "schema meta bootstrap-dispatch-source.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapConsumeSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramAdmission",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramCandidateReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationSourceReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramPolicy",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json internal_identity.entity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-dispatch-source.schema.json provider_binding.entity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "schema meta bootstrap-telegram-identity-source.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/Signature",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/Signature",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/Signature",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/VerifiedTelegramCandidateReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/BootstrapNominationSourceReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/VerifiedTelegramCandidateReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/BootstrapNominationSourceReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/GenericVerifiedIdentityReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref bootstrap-telegram-identity-source.schema.json #/$defs/BootstrapReceiptRecord",
       "valid": true,
       "details": null
     },
@@ -18778,6 +19061,111 @@
       "details": null
     },
     {
+      "check": "schema meta op-case-reader.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json #/$defs/TenantTarget",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json #/$defs/OpCaseJitStatus",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json #/$defs/TenantTarget",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json diagnostic-record.schema.json#/properties/code",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json operation.entity.schema.json#/properties/state",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json operation_attempt.entity.schema.json#/properties/state",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json #/$defs/OpDiagnosticRow",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json op-security.schema.json#/$defs/OpInternalContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json #/$defs/OpCaseJitReadRequest",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json op-security.schema.json#/$defs/OpInternalContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-reader.schema.json #/$defs/OpCaseDiagnosticsReadRequest",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "schema meta op-case-source.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json op-security.schema.json#/$defs/OpInternalContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json operator_case.entity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json op-security.schema.json#/$defs/OpPrincipal",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json op-security.schema.json#/$defs/OpProof",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json op-security.schema.json#/$defs/OpProof",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json op-security.schema.json#/$defs/OpMutationReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json approval.entity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-case-source.schema.json jit_grant.entity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "schema meta op-registry-descriptor.schema.json",
       "valid": true,
       "details": null
@@ -19298,6 +19686,26 @@
       "details": null
     },
     {
+      "check": "local ref op-tenant-case-adapter.schema.json op-security.schema.json#/$defs/OpInternalContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-tenant-case-adapter.schema.json CR-14.assurance.jit.read.v1.schema.json#/$defs/request",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-tenant-case-adapter.schema.json op-security.schema.json#/$defs/OpInternalContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-tenant-case-adapter.schema.json CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref op-tenant-case-adapter.schema.json CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
       "valid": true,
       "details": null
@@ -19318,7 +19726,22 @@
       "details": null
     },
     {
+      "check": "local ref op-tenant-case-adapter.schema.json CR-14.assurance.jit.read.v1.schema.json#/$defs/result",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-tenant-case-adapter.schema.json CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref op-tenant-case-adapter.schema.json op-security.schema.json#/$defs/OpError",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-tenant-case-adapter.schema.json op-case-reader.schema.json#/$defs/OpCaseReadError",
       "valid": true,
       "details": null
     },
@@ -20238,6 +20661,11 @@
       "details": null
     },
     {
+      "check": "local ref registry-descriptor.schema.json op-registry-descriptor.schema.json#/$defs/OpCaseReadDescriptor",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "schema meta release-authorization.schema.json",
       "valid": true,
       "details": null
@@ -20319,6 +20747,16 @@
     },
     {
       "check": "schema meta session-activity.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "schema meta session-cookie-private.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "schema meta session-restore-result.schema.json",
       "valid": true,
       "details": null
     },
@@ -36943,39 +37381,184 @@
       "details": null
     },
     {
-      "check": "preserved chief/other editor bytes AGENTS.md",
-      "valid": true,
-      "details": null
+      "check": "pinned owner/task bytes AGENTS.md",
+      "valid": true
     },
     {
-      "check": "preserved chief/other editor bytes docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
-      "valid": true,
-      "details": null
+      "check": "pinned owner/task bytes docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+      "valid": true
     },
     {
-      "check": "preserved chief/other editor bytes CURRENT_D2R1_TASK.md",
-      "valid": true,
-      "details": null
+      "check": "pinned owner/task bytes docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
+      "valid": true
     },
     {
-      "check": "preserved chief/other editor bytes docs/d2/v2/CURRENT_D2R1_TASK.md",
-      "valid": true,
-      "details": null
+      "check": "pinned owner/task bytes CURRENT_D2R1_TASK.md",
+      "valid": true
     },
     {
-      "check": "preserved chief/other editor bytes docs/d2/v2/MANIFEST.json",
-      "valid": true,
-      "details": null
+      "check": "pinned owner/task bytes docs/d2/v2/CURRENT_D2R1_TASK.md",
+      "valid": true
     },
     {
-      "check": "preserved chief/other editor bytes docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "valid": true,
-      "details": null
+      "check": "source identifies 39 prior finite timestamp columns",
+      "valid": true
     },
     {
-      "check": "preserved chief/other editor bytes docs/d2/v2/OP_STORAGE.md",
-      "valid": true,
-      "details": null
+      "check": "preserve finite timestamp and nullability external_op.op_anchor_pin.provisioned_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability external_op.op_authority_head.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability external_op.op_trust_revision.imported_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_approval.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_approval.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_approval.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_assertion_use.auth_time",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_assertion_use.consumed_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_audit.occurred_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_auth_request.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_auth_request.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_auth_request.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_case.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_case.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_case.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_challenge.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_challenge.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_challenge.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_execution_receipt.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_execution_receipt.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_factor.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_factor.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.request_expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_jit.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_mutation_receipt.committed_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_principal.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_principal.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.bound_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_proof.updated_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_schema_meta.initialized_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.auth_time",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.created_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.expires_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.last_seen_at",
+      "valid": true
+    },
+    {
+      "check": "preserve finite timestamp and nullability op_private.op_session.updated_at",
+      "valid": true
     },
     {
       "check": "download issue has complete examples",

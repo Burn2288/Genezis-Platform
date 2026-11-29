@@ -2,7 +2,7 @@ record_or_operation,kind,machine,states,transitions,non_machine_reason,authority
 access_grant,ENTITY,AccessGrant,EXPIRED|GRANTED|REVOKED,ST-019;ST-020;ST-021,,owning module port; no client authority
 access_request,ENTITY,AccessRequest,APPROVED|CANCELLED|DECLINED|EXPIRED|PENDING,ST-015;ST-016;ST-017;ST-018;ST-113;ST-114,,owning module port; no client authority
 admission_space_grant,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
-approval,ENTITY,Approval,APPROVED|DECLINED|EXPIRED|PENDING|REVOKED,ST-070;ST-071;ST-186,,owning module port; no client authority
+approval,ENTITY,Approval,APPROVED|DECLINED|EXPIRED|PENDING|REVOKED,ST-070;ST-071;ST-186;ST-277;ST-278,,owning module port; no client authority
 attribution_touch,ENTITY,NO_SEPARATE_MACHINE,,,"Immutable observation tuple, mutable self_report projection CAS in exact Submission owner transaction; no independent lifecycle",owning module port; no client authority
 audit_event,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 auth_challenge,ENTITY,Challenge,EXPIRED|ISSUED|REVOKED|VERIFIED,ST-026;ST-027;ST-184;ST-185,,owning module port; no client authority

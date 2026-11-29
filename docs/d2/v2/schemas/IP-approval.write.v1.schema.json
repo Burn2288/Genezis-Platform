@@ -614,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: Ordinary existing approval owner allocation; TENANT_CASE request preallocates exactly one real Approval.id alongside JitGrant.id under root semantic-key claim, same UOW."
             },
             "version": {
               "type": "object",
@@ -878,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: min(approvalissuecommitUTC+900seconds,matched persisted AuthChallenge.expires_at);approval target snapshot resolved by challenge.intent_id;no undeclared intentdeadline"
+              "description": "Trusted owner computes: Ordinary approval policy unchanged. TENANT_CASE request caps expiry<=request DB UTC+900s/current independently assigned reviewer registry expiry/case/requester Session. Decision never extends original expiry and current source authority remains mandatory."
             },
             "state": {
               "type": "object",
@@ -922,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: ST-070: CR-14.assurance.approve.v1 PENDING -> APPROVED|DECLINED; ST-071: CR-14.assurance.approval.revoke.v1 PENDING|APPROVED -> REVOKED; ST-186: internal.approval.expired.v1 PENDING|APPROVED -> EXPIRED"
+              "description": "Trusted owner computes: Ordinary selected lifecycle unchanged. TENANT_CASE ST-277 creates PENDING, ST-278 maps APPROVE to APPROVED and REJECT to canonical DECLINED; Grant separately maps rejection to REJECTED. No preapproved row, no query/own-close mutation."
             }
           },
           "required": [
@@ -981,6 +981,43 @@
             "required": [
               "op_case_source"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "CR-14.assurance.jit.request.v1",
+                      "CR-14.assurance.jit.decide.v1",
+                      "CR-14.assurance.jit.revoke.v1"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "properties": {
+              "op_case_source": {
+                "properties": {
+                  "admitted_proof": {
+                    "$ref": "op-security.schema.json#/$defs/OpProof"
+                  }
+                },
+                "required": [
+                  "admitted_proof"
+                ]
+              }
+            }
           }
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-11-29T11:34:46.582528Z",
+  "checked_at_utc": "2026-11-29T12:18:59.891727Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",

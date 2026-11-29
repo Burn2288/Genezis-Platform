@@ -1,3 +1,7 @@
+# Current source status — product candidate, reverse readback pending
+
+The earlier block narrative below is preserved WIP/source history. Actual endpoint disposition is evidence/streams/stream-3/resume-01/WIP_FILE_DISPOSITIONS.json and WIP_ANCESTOR_DISPOSITIONS.json; current private authority is S4 673a987, not the legacy verifier candidate. Current validation is source-pinned separately; no historical PASS/READY is inherited. No second DOC-P backlog or new acceptance percentage is created.
+
 # Current all105 source graph — personal pass in progress
 
 Authority is the chief's continuation after d8cd637, complete S5 source5acf723624e5aa087a3987da270ae97b48f3dc4a and S2 published53d4195903cb84f51984b552f3cb277785612ff9. One existing S3 session acts personally; no child/other AI sessions, product/SQL/crypto/provider execution or deployment. The fourteen central cases already source-corrected in d8 remain history; this pass addresses every105 note and every concrete observation, including composite notes and15 clean-room routes. Current work is IN_PROGRESS until all dispositions and full graph/checks are complete.

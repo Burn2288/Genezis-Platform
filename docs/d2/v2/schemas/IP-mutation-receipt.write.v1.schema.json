@@ -751,7 +751,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified context tenant or NULL for global"
+              "description": "Trusted owner computes: Actual TENANT scope tenant; GLOBAL_OWNER/bootstrap NULL, never fabricated Tenant."
             },
             "actor_id": {
               "type": "object",
@@ -795,7 +795,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified session actor"
+              "description": "Trusted owner computes: Ordinary verified Session actor. Bootstrap: actual reserved/existing InternalIdentity.id from current sealed verified source; no tenant/session is assumed before UOW."
             },
             "command_id": {
               "type": "object",
@@ -883,7 +883,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: accepted immutable intent.id"
+              "description": "Trusted owner computes: Ordinary accepted immutable admitted intent. Bootstrap namespace: actual final VerifiedTelegramBootstrapReceipt.receipt_id, unique context/final receipt consume; no invented Intent row."
             },
             "payload_digest": {
               "type": "object",
@@ -971,7 +971,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: changed local aggregate.id"
+              "description": "Trusted owner computes: Actual changed local aggregate ID. Bootstrap: actual new restricted Session.id recorded in same BootstrapSessionConsume."
             },
             "aggregate_version": {
               "type": "object",
@@ -1015,7 +1015,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: committed local aggregate.version"
+              "description": "Trusted owner computes: Actual committed aggregate version. Bootstrap new restricted Session.version=1."
             },
             "committed_at": {
               "type": "object",
@@ -1103,7 +1103,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified session.scope_kind"
+              "description": "Trusted owner computes: Verified actual authority scope. Bootstrap GLOBAL_OWNER, derived solely from actual verified identity source; no owner grant yet."
             },
             "global_owner_id": {
               "type": "object",
@@ -1147,7 +1147,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified global owner for GLOBAL_OWNER else NULL"
+              "description": "Trusted owner computes: GLOBAL_OWNER actual admitted InternalIdentity.id; TENANT NULL. Bootstrap verified reserved/existing identity, not client UID."
             }
           },
           "required": [
