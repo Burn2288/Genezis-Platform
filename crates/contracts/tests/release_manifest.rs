@@ -324,3 +324,38 @@ fn canonical_plan_accepts_safe_max_empty_history_without_range_iteration() {
     };
     assert_eq!(canonical_plan(&plan), Err(ManifestError::Schema));
 }
+
+#[test]
+fn binary64_integer_and_jcs_spelling_must_both_equal_original() {
+    for token in [
+        "1000000000000000100",
+        "1000000000000000128",
+        "9007199254740993",
+    ] {
+        assert_eq!(
+            number(token).err(),
+            Some(ManifestError::InexactNumber),
+            "{token}"
+        );
+    }
+    assert!(number("9007199254740992").is_ok());
+    assert!(number("1e20").is_ok());
+}
+
+#[test]
+fn structural_nesting_is_schema_bounded_before_raw_decoding() {
+    let deep = format!("{}0{}", "[".repeat(20_000), "]".repeat(20_000));
+    for input in [
+        deep.clone(),
+        format!("{{\"unknown\":{deep}}}"),
+        text().replace("\"bytes\":0", &format!("\"bytes\":{deep}")),
+        text().replace("\"bytes\":0", "\"bytes\":{}"),
+        text().replace("\"files\":[", "\"files\":[["),
+    ] {
+        assert_eq!(error(input.as_bytes()), ManifestError::Schema);
+    }
+    // Structural-looking content in a valid string is not nesting.
+    let mut v = fixture();
+    v["files"][0]["path"] = json!(format!("web/{}", "[{\"a\":\"b\"}]".repeat(1000)));
+    assert!(ReleaseManifest::parse(v.to_string().as_bytes()).is_ok());
+}
