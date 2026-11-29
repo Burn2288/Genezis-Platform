@@ -1,6 +1,7 @@
 # genezis-contracts — DEV-01 Stream 2
 
-Status: source and local tests authored; Rust execution blocked in this environment.
+Status: S2 component implemented and tested; verification update below supersedes
+the historical toolchain-blocked attempts.
 No independent audit, implementation level or global readiness is assigned.
 
 ## Approved seam
@@ -35,7 +36,7 @@ Only `crates/contracts/**` is edited. Historical D2 worktrees/commits are retain
 No frozen D2 file, main, live service, DB, listener or deployment is changed.
 Work performed personally in the existing Stream2 chat without additional AI.
 
-## Local verification facts
+## Initial authoring checks (historical)
 
 The following commands were attempted after authoring the tests:
 
@@ -53,8 +54,8 @@ publication checks, not substitutes for Rust execution.
 Five Rust integration tests exercise constructor and serde boundaries0/1/128/129,
 multibyte/supplementary characters and combining sequences, exact whitespace and
 control/normalization preservation, JSON type and unpaired-surrogate rejection,
-round trip and bounded validation errors. Test source is present; results are
-NOT_RUN until the approved toolchain and composed workspace are available.
+round trip and bounded validation errors. At initial authoring these Rust results were NOT_RUN. The verified continuation
+below records the subsequent real execution with the approved toolchain.
 
 Required next checks from the composed workspace with Rust1.85.0 and root lock:
 
@@ -67,3 +68,43 @@ cargo build --release --locked -p genezis-contracts
 S5/chief handles final clean workspace/CLI/config verification. Passing this
 package alone will not establish the static loader, complete Core, authority,
 readiness or either required independent implementation audit.
+
+
+## Verified continuation on integrated source
+
+Tested source `bdef197fc5dc6cfd9e797370d9aedbab789a414c`, tree
+`08d7941104c54a335b1d1e866330cd842d5caaea`, in a detached scratch worktree.
+It contains the real Stream1-owned root Cargo.lock and workspace. No source or
+lock changes were needed. The package manifest, library and integration-test
+bytes are identical to the published Stream2 source `bf76eb98126fa8088144d0e97074911bea3e6594`.
+
+Installed rustup-init from the official
+`https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init`,
+verified using that URL's official `.sha256` (`sha256sum --check`: exit0), then
+installed with `--no-modify-path --profile minimal --default-toolchain 1.85.0`.
+Task-specific CARGO_HOME `/tmp/genezis-s2-cargo` and RUSTUP_HOME
+`/tmp/genezis-s2-rustup` avoid modifying the user's toolchain/PATH startup files.
+Added official rustfmt component for that toolchain. Actual versions:
+
+- rustc1.85.0 (`4d91de4e4`,2025-02-17)
+- cargo1.85.0 (`d73d2caf9`,2024-12-31)
+
+From the exact scratch source, with those environment paths selected:
+
+| Command | Actual result |
+| --- | --- |
+| `cargo test --locked -p genezis-contracts` | exit0; five integration tests passed, zero failed; no unit/doc tests defined |
+| `cargo fmt -p genezis-contracts -- --check` | exit0; formatting unchanged |
+
+No defect was found and no Rust source fix was made. This README update is
+report-only; it does not change tested manifest/library/test/lock inputs. The
+main workspace/CLI/config/release build and clean reproduction remain with
+chief/S1/S5. This is component engineering verification, not independent audit,
+full Core readiness or an achieved implementation level. S2 component COMPLETE;
+no remaining S2 blocker in the approved seam.
+
+Exact tested component input SHA256:
+
+- `crates/contracts/Cargo.toml`: `9468bc975aae1c6a10a0357e2df9812fca02c903403822f549e958338754a86b`
+- `crates/contracts/src/lib.rs`: `f2677fcc37e15fe7ff7116b9f641f5c36098f36d5fa57138df9f439febcbbc5d`
+- `crates/contracts/tests/opaque_id.rs`: `01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044`
