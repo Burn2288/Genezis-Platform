@@ -1,0 +1,36 @@
+{
+  "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "affected_field_ids": [
+    "FIELD-282",
+    "FIELD-335"
+  ],
+  "affected_internal_ids": [
+    "IP-approval.write.v1",
+    "IP-idempotency-record.write.v1",
+    "IP-audit-event.write.v1",
+    "IP-command-registration.write.v1",
+    "IP-event-record.write.v1",
+    "IP-mutation-receipt.write.v1",
+    "IP-internal-identity.write.v1",
+    "IP-jit-grant.write.v1",
+    "IP-bootstrap-nomination.write.v1"
+  ],
+  "fields": 2,
+  "dictionary_fields": 1397,
+  "entities": 102,
+  "generation_gaps": [],
+  "entity_base_gaps": {},
+  "cases": 6,
+  "blocked_fields": 0,
+  "mismatches": 0,
+  "runtime": "NOT_RUN",
+  "full_positive_context_gaps": [],
+  "full_positive_cases": 2,
+  "supplementary_property_positive_cases": 0,
+  "fixture_sha256": "e8916826c01970315352e5012d7b8e6199cc2b5bcfa20f379190ea691e8c7400",
+  "generator_sha256": "83088a5ac6c3a63af2e1259e913c6f5d91bfea1aa4d000f3b67aaaea6b34e321",
+  "internal_protocols": 102,
+  "internal_controls": 9,
+  "internal_gaps": [],
+  "internal_fixture_sha256": "a29688b22c844703499b1000ae14369aa3bcef13b2e3d5b54b2d71863d81dd8c"
+}

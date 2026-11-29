@@ -1,6 +1,6 @@
 {
-  "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
-  "scope": "SYNTHETIC_SCHEMA_CONTROLS_ONLY_NOT_AUTHORITATIVE_SOURCE_RELATIONS",
+  "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "scope": "AFFECTED9 regenerated on f636;93 untouched controls retain original source-tagged vectors with unchanged schema dependencies; not full final qualification",
   "vectors": [
     {
       "procedure_id": "IP-community.write.v1",
@@ -1728,7 +1728,7 @@
     {
       "procedure_id": "IP-approval.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/6",
       "request": {
         "procedure_id": "IP-approval.write.v1",
@@ -4015,7 +4015,7 @@
     {
       "procedure_id": "IP-idempotency-record.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/14",
       "request": {
         "procedure_id": "IP-idempotency-record.write.v1",
@@ -5749,7 +5749,7 @@
     {
       "procedure_id": "IP-audit-event.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/19",
       "request": {
         "procedure_id": "IP-audit-event.write.v1",
@@ -7869,7 +7869,7 @@
     {
       "procedure_id": "IP-command-registration.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/26",
       "request": {
         "procedure_id": "IP-command-registration.write.v1",
@@ -8191,7 +8191,7 @@
     {
       "procedure_id": "IP-event-record.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/27",
       "request": {
         "procedure_id": "IP-event-record.write.v1",
@@ -12035,7 +12035,7 @@
     {
       "procedure_id": "IP-mutation-receipt.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/39",
       "request": {
         "procedure_id": "IP-mutation-receipt.write.v1",
@@ -16291,7 +16291,7 @@
     {
       "procedure_id": "IP-internal-identity.write.v1",
       "runtime": "NOT_RUN",
-      "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
       "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/52",
       "request": {
         "procedure_id": "IP-internal-identity.write.v1",
@@ -18312,6 +18312,666 @@
             "operation": "remove",
             "pointer": "/write_set/id",
             "expectedValidator": "required"
+          }
+        ],
+        "expectedSchemaValid": false
+      },
+      "error": {
+        "code": "FORBIDDEN",
+        "correlation_id": "correlation_fixture",
+        "retryable": false
+      },
+      "negative_error": {
+        "value": {
+          "code": "INVALID_UNDECLARED_ERROR",
+          "correlation_id": "correlation_fixture",
+          "retryable": false
+        },
+        "mutations": [
+          {
+            "operation": "replace",
+            "pointer": "/code",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          }
+        ],
+        "expectedSchemaValid": false
+      }
+    },
+    {
+      "procedure_id": "IP-jit-grant.write.v1",
+      "runtime": "NOT_RUN",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/57",
+      "request": {
+        "procedure_id": "IP-jit-grant.write.v1",
+        "caller_id": "CR-14.assurance.jit.request.v1",
+        "target_id": "grant1",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "op-requester1",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          },
+          "module_id": "MOD-02",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "REGISTRY",
+          "command_id": "CR-14.assurance.jit.request.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": "op-session1",
+          "subject_id": null,
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "grant1",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "operator_case_id": {
+            "source_value": "case1",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "operator_identity_id": {
+            "source_value": "op-requester1",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "approval_id": {
+            "source_value": "approval1",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "scope": {
+            "source_value": {
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "tenant1"
+              },
+              "actions": [
+                "diagnostics.read"
+              ],
+              "resource_ids": [
+                "resource1"
+              ]
+            },
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "expires_at": {
+            "source_value": "2026-11-29T12:10:00Z",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "state": {
+            "source_value": "PENDING",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-29T12:00:10Z"
+          }
+        },
+        "op_case_source": {
+          "context": {
+            "deployment_id": "deployment1",
+            "principal_id": "op-requester1",
+            "session_id": "op-session1",
+            "verified_assertion_id": "op-login-assert1",
+            "trust_version": 1,
+            "auth_generation": 1,
+            "source_receipt_ids": []
+          },
+          "operator_case": {
+            "id": "case1",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "operator_identity_id": "op-requester1",
+            "tenant_id": "tenant1",
+            "purpose": "x",
+            "scope": {
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "tenant1"
+              },
+              "actions": [
+                "diagnostics.read"
+              ],
+              "resource_ids": [
+                "resource1"
+              ]
+            },
+            "expires_at": "2026-11-29T12:30:00Z",
+            "state": "OPEN"
+          },
+          "assigned_approver": {
+            "id": "op-approver1",
+            "version": 1,
+            "created_at": "2026-11-29T12:00:00Z",
+            "updated_at": "2026-11-29T12:00:00Z",
+            "deployment_id": "deployment1",
+            "issuer_id": "provider1",
+            "roster_id": "roster2",
+            "subject": "approver-subject1",
+            "identity_epoch": 1,
+            "role_epoch": 1,
+            "trust_version": 1,
+            "state": "ACTIVE"
+          },
+          "admitted_proof": {
+            "id": "op-request-proof1",
+            "version": 1,
+            "created_at": "2026-11-29T12:00:00Z",
+            "updated_at": "2026-11-29T12:00:00Z",
+            "principal_id": "op-requester1",
+            "session_id": "op-session1",
+            "factor_id": "op-factor1",
+            "challenge_id": "fixture",
+            "action_binding": {
+              "action": "OpJitRequest",
+              "case_id": "case1",
+              "target_id": "case1",
+              "target_version": 1,
+              "intent_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "phase": "JIT_REQUEST",
+              "step_schema_version": null
+            },
+            "identity_epoch": 1,
+            "role_epoch": 1,
+            "auth_generation": 1,
+            "expires_at": "2026-11-29T12:02:00Z",
+            "state": "ACTIVE",
+            "binding_kind": "UNBOUND",
+            "mutation_receipt_id": null,
+            "bound_at": null,
+            "source_assertion_id": "op-request-assert1",
+            "provider_key_id": "provider-key1",
+            "issuer_epoch": 1
+          },
+          "request_proof": null,
+          "request_receipt": null,
+          "approval": null,
+          "jit_grant": null,
+          "allocated_jit_grant_id": "grant1",
+          "allocated_approval_id": "approval1",
+          "mutation_receipt_id": "op-request-receipt1",
+          "reviewer_registry_entry_id": "reviewer-entry1"
+        }
+      },
+      "negative_request": {
+        "value": {
+          "procedure_id": "IP-jit-grant.write.v1",
+          "caller_id": "CR-14.assurance.jit.request.v1",
+          "target_id": "x",
+          "expected_version": 1,
+          "idempotency_key": "internal_key_fixture",
+          "trusted_context": {
+            "actor_id": "actor_fixture",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant_fixture"
+            },
+            "module_id": "MOD-02",
+            "audience": "audience_fixture",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "trusted_ingress_id": null,
+            "dispatch_origin": "REGISTRY",
+            "command_id": "CR-14.assurance.jit.request.v1",
+            "contract_version": 1,
+            "manifest_version": 2,
+            "target_key": null,
+            "session_id": null,
+            "subject_id": null,
+            "identity_epoch": 1,
+            "membership_epoch": null
+          },
+          "old_target": null,
+          "source_records": {
+            "id": {
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "operator_case_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "operator_identity_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "approval_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "scope": {
+              "source_value": {
+                "scope": {
+                  "kind": "TENANT",
+                  "tenant_id": "x"
+                },
+                "actions": [
+                  "x0"
+                ],
+                "resource_ids": []
+              },
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "expires_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "state": {
+              "source_value": "ACTIVE",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            }
+          }
+        },
+        "mutations": [
+          {
+            "operation": "remove",
+            "pointer": "/op_case_source",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/scope/tenant_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/session_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/actor_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/target_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/scope/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/scope/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/scope/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/scope/source_value/scope/tenant_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/scope/source_value/resource_ids",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/scope/source_value/actions",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/created_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/created_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/created_at/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_identity_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_identity_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_identity_id/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_identity_id/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/updated_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/updated_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/updated_at/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "remove",
+            "pointer": "/source_records/id/source_value",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/id/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/approval_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/approval_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/approval_id/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/approval_id/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/version/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/version/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/version/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_case_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_case_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_case_id/authority_record_version",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/operator_case_id/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          }
+        ],
+        "expectedSchemaValid": false
+      },
+      "result": {
+        "procedure_id": "IP-jit-grant.write.v1",
+        "target_id": "grant1",
+        "committed_version": 1,
+        "write_set": {
+          "id": "grant1",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "operator_case_id": "case1",
+          "operator_identity_id": "op-requester1",
+          "approval_id": "approval1",
+          "scope": {
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant1"
+            },
+            "actions": [
+              "diagnostics.read"
+            ],
+            "resource_ids": [
+              "resource1"
+            ]
+          },
+          "expires_at": "2026-11-29T12:10:00Z",
+          "state": "PENDING"
+        },
+        "committed_at": "2026-11-28T20:00:00Z",
+        "correlation_id": "correlation_fixture",
+        "external_effect_count": 0
+      },
+      "negative_result": {
+        "value": {
+          "procedure_id": "IP-jit-grant.write.v1",
+          "target_id": "x",
+          "committed_version": 1,
+          "write_set": {
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "operator_case_id": "x",
+            "operator_identity_id": "x",
+            "approval_id": "x",
+            "scope": {
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "x"
+              },
+              "actions": [
+                "x0"
+              ],
+              "resource_ids": []
+            },
+            "expires_at": "2026-11-28T20:00:00Z",
+            "state": "ACTIVE"
+          },
+          "committed_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "external_effect_count": 0
+        },
+        "mutations": [
+          {
+            "operation": "remove",
+            "pointer": "/write_set/id",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/scope/scope/tenant_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/scope/resource_ids",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/scope/actions",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/expires_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/state",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/operator_identity_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/approval_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/operator_case_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/target_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
           }
         ],
         "expectedSchemaValid": false
@@ -24766,6 +25426,859 @@
             "operation": "remove",
             "pointer": "/write_set/id",
             "expectedValidator": "required"
+          }
+        ],
+        "expectedSchemaValid": false
+      },
+      "error": {
+        "code": "FORBIDDEN",
+        "correlation_id": "correlation_fixture",
+        "retryable": false
+      },
+      "negative_error": {
+        "value": {
+          "code": "INVALID_UNDECLARED_ERROR",
+          "correlation_id": "correlation_fixture",
+          "retryable": false
+        },
+        "mutations": [
+          {
+            "operation": "replace",
+            "pointer": "/code",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          }
+        ],
+        "expectedSchemaValid": false
+      }
+    },
+    {
+      "procedure_id": "IP-bootstrap-nomination.write.v1",
+      "runtime": "NOT_RUN",
+      "source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "sourceFixture": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/78",
+      "request": {
+        "procedure_id": "IP-bootstrap-nomination.write.v1",
+        "caller_id": "CR-02.bootstrap.session.establish.v1",
+        "target_id": "nomination1",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "identity1",
+          "scope": {
+            "kind": "GLOBAL_OWNER",
+            "owner_subject_id": "identity1"
+          },
+          "module_id": "MOD-02",
+          "audience": "bootstrap-audience1",
+          "session_epoch": 1,
+          "binding_epoch": null,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-29T12:00:10Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "REGISTRY",
+          "command_id": "CR-02.bootstrap.session.establish.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": "identity1",
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "nomination1",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-29T12:00:10Z",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-29T12:00:10Z",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "subject_id": {
+            "source_value": "identity1",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "audience": {
+            "source_value": "bootstrap-audience1",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "prospective_project_id": {
+            "source_value": "project1",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "issuer_id": {
+            "source_value": "x",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "issuer_key_version": {
+            "source_value": 1,
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "nomination_digest": {
+            "source_value": "82abd83bf2e3114c5509188642fc72d93773d23a2071581519079fea23497884",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "reviewer_id": {
+            "source_value": "reviewer1",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "issued_at": {
+            "source_value": "2026-11-29T12:00:10Z",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "expires_at": {
+            "source_value": "2026-11-29T12:05:00Z",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "revoked_at": {
+            "source_value": null,
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          },
+          "state": {
+            "source_value": "ISSUED",
+            "authority_record_id": "admission1",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-29T12:00:10Z"
+          }
+        },
+        "bootstrap_source": {
+          "consume_source": {
+            "caller_id": "CR-02.bootstrap.session.establish.v1",
+            "context_id": "context1",
+            "final_receipt_id": "final1",
+            "nomination_receipt_id": "nomination1",
+            "bootstrap_audience": "bootstrap-audience1",
+            "idempotency_key": "bootstrap-key1",
+            "context_handle_id": "sealed-handle1"
+          },
+          "context": {
+            "id": "context1",
+            "version": 1,
+            "created_at": "2026-11-29T12:00:00Z",
+            "updated_at": "2026-11-29T12:00:00Z",
+            "deployment_id": "deployment1",
+            "state": "BOUND",
+            "bootstrap_audience": "bootstrap-audience1",
+            "client_id": "9001",
+            "identity_bot_id": "9001",
+            "policy_version": 1,
+            "policy_sha256": "ddeefb70ce674f46daae77c2f9a0f57005326a37eac440d7f1fe55dbeeaa8490",
+            "trust_registry_version": 1,
+            "nonce_hash": "0f007385b6f9d4b7eeb2748605afe1a984a0a3bfa3f014d09e2a784ce9e5cd1a",
+            "initiator_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "csrf_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "mac_key_version": 1,
+            "expires_at": "2026-11-29T12:05:00Z",
+            "admission_id": "admission1",
+            "candidate_receipt_id": "candidate1",
+            "final_receipt_id": "final1",
+            "consume_receipt_id": null,
+            "auth_generation": 1
+          },
+          "admission": {
+            "id": "admission1",
+            "version": 1,
+            "created_at": "2026-11-29T12:00:00Z",
+            "updated_at": "2026-11-29T12:00:00Z",
+            "deployment_id": "deployment1",
+            "state": "BOUND",
+            "context_id": "context1",
+            "identity_id": "identity1",
+            "identity_admission": "CREATE_RESERVED",
+            "identity_link_receipt_id": null,
+            "identity_epoch": 1,
+            "existing_provider_binding_id": null,
+            "existing_provider_binding_version": null,
+            "provider": "TELEGRAM",
+            "provider_subject": "90001",
+            "oidc_subject_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "audience": "bootstrap-audience1",
+            "client_id": "9001",
+            "nonce_hash": "0f007385b6f9d4b7eeb2748605afe1a984a0a3bfa3f014d09e2a784ce9e5cd1a",
+            "assertion_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "mac_key_version": 1,
+            "jwks_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "policy_version": 1,
+            "policy_sha256": "ddeefb70ce674f46daae77c2f9a0f57005326a37eac440d7f1fe55dbeeaa8490",
+            "trust_registry_version": 1,
+            "provider_issued_at": 1795953600,
+            "verified_at": "2026-11-29T12:00:10Z",
+            "expires_at": "2026-11-29T12:05:00Z",
+            "nomination_digest": "82abd83bf2e3114c5509188642fc72d93773d23a2071581519079fea23497884",
+            "prospective_project_id": "project1",
+            "final_receipt_id": "final1",
+            "consume_receipt_id": null,
+            "auth_generation": 1,
+            "provider_key_id": "fixture",
+            "provider_key_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "provider_expires_at": 1795953900
+          },
+          "candidate": {
+            "receipt_id": "candidate1",
+            "kind": "VERIFIED_TELEGRAM_CANDIDATE",
+            "deployment_id": "deployment1",
+            "context_id": "context1",
+            "admission_id": "admission1",
+            "identity_id": "identity1",
+            "identity_admission": "CREATE_RESERVED",
+            "identity_link_receipt_id": null,
+            "identity_epoch": 1,
+            "provider": "TELEGRAM",
+            "provider_subject": "90001",
+            "audience": "bootstrap-audience1",
+            "identity_bot_id": "9001",
+            "client_id": "9001",
+            "nonce_hash": "0f007385b6f9d4b7eeb2748605afe1a984a0a3bfa3f014d09e2a784ce9e5cd1a",
+            "proof_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "mac_key_version": 1,
+            "policy_version": 1,
+            "policy_sha256": "ddeefb70ce674f46daae77c2f9a0f57005326a37eac440d7f1fe55dbeeaa8490",
+            "trust_registry_version": 1,
+            "verified_at": "2026-11-29T12:00:10Z",
+            "expires_at": "2026-11-29T12:05:00Z",
+            "signature": {
+              "issuer_id": "fixture",
+              "key_id": "fixture",
+              "key_version": 1,
+              "algorithm": "Ed25519",
+              "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "auth_generation": 1
+          },
+          "nomination": {
+            "receipt_id": "nomination1",
+            "kind": "BOOTSTRAP_NOMINATION",
+            "candidate_receipt_id": "candidate1",
+            "context_id": "context1",
+            "subject_id": "identity1",
+            "bootstrap_audience": "bootstrap-audience1",
+            "prospective_project_id": "project1",
+            "nomination_digest": "82abd83bf2e3114c5509188642fc72d93773d23a2071581519079fea23497884",
+            "issued_at": "2026-11-29T12:00:10Z",
+            "expires_at": "2026-11-29T12:05:00Z",
+            "signature": {
+              "issuer_id": "fixture",
+              "key_id": "fixture",
+              "key_version": 1,
+              "algorithm": "Ed25519",
+              "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "reviewer_id": "reviewer1",
+            "reviewer_identity_ref": "reviewer-identity1",
+            "reviewer_registry_version": 1
+          },
+          "policy": {
+            "version": 1,
+            "deployment_id": "deployment1",
+            "bootstrap_audience": "bootstrap-audience1",
+            "origin": "https://example.invalid",
+            "client_id": "9001",
+            "identity_bot_id": "9001",
+            "provider_issuer": "https://oauth.telegram.org",
+            "jwks_uri": "https://oauth.telegram.org/.well-known/jwks.json",
+            "jwt_algorithm": "RS256",
+            "provider_scopes": [
+              "profile"
+            ],
+            "context_seconds": 300,
+            "jwt_max_age_seconds": 300,
+            "jwks_cache_seconds": 60,
+            "signing_issuer_id": "fixture",
+            "signing_key_id": "fixture",
+            "signing_key_version": 1,
+            "signing_key_ref": "file:///fixture?version=1",
+            "mac_key_ref": "file:///fixture?version=1",
+            "mac_key_version": 1,
+            "trusted_issuer_registry_ref": "file:///fixture?version=1",
+            "not_before": "2026-11-29T12:00:00Z",
+            "expires_at": "2026-11-30T12:00:00Z",
+            "nomination_signing_issuer_id": "fixture",
+            "nomination_signing_key_id": "fixture",
+            "nomination_signing_key_version": 1,
+            "nomination_signing_key_ref": "file:///fixture?version=1",
+            "trusted_reviewer_registry_ref": "file:///fixture?version=1",
+            "nomination_authorization": "CURRENT_SCOPED_INSTALLED_NOMINATION_ISSUER"
+          },
+          "existing_identity": null,
+          "existing_provider_binding": null
+        },
+        "bootstrap_receipt": {
+          "receipt_id": "final1",
+          "kind": "INDEPENDENT_TELEGRAM_BOOTSTRAP",
+          "nomination_receipt_id": "nomination1",
+          "nomination_digest": "82abd83bf2e3114c5509188642fc72d93773d23a2071581519079fea23497884",
+          "prospective_project_id": "project1",
+          "deployment_id": "deployment1",
+          "context_id": "context1",
+          "admission_id": "admission1",
+          "identity_id": "identity1",
+          "identity_admission": "CREATE_RESERVED",
+          "identity_link_receipt_id": null,
+          "identity_epoch": 1,
+          "provider": "TELEGRAM",
+          "provider_subject": "90001",
+          "audience": "bootstrap-audience1",
+          "identity_bot_id": "9001",
+          "client_id": "9001",
+          "nonce_hash": "0f007385b6f9d4b7eeb2748605afe1a984a0a3bfa3f014d09e2a784ce9e5cd1a",
+          "proof_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "policy_version": 1,
+          "policy_sha256": "ddeefb70ce674f46daae77c2f9a0f57005326a37eac440d7f1fe55dbeeaa8490",
+          "trust_registry_version": 1,
+          "verified_at": "2026-11-29T12:00:10Z",
+          "expires_at": "2026-11-29T12:05:00Z",
+          "signature": {
+            "issuer_id": "fixture",
+            "key_id": "fixture",
+            "key_version": 1,
+            "algorithm": "Ed25519",
+            "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "auth_generation": 1,
+          "reviewer_id": "reviewer1",
+          "reviewer_identity_ref": "reviewer-identity1",
+          "reviewer_registry_version": 1
+        }
+      },
+      "negative_request": {
+        "value": {
+          "procedure_id": "IP-bootstrap-nomination.write.v1",
+          "caller_id": "CR-02.bootstrap.session.establish.v1",
+          "target_id": "x",
+          "expected_version": 1,
+          "idempotency_key": "internal_key_fixture",
+          "trusted_context": {
+            "actor_id": "actor_fixture",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "tenant_fixture"
+            },
+            "module_id": "MOD-02",
+            "audience": "audience_fixture",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "trusted_ingress_id": null,
+            "dispatch_origin": "REGISTRY",
+            "command_id": "CR-02.bootstrap.session.establish.v1",
+            "contract_version": 1,
+            "manifest_version": 2,
+            "target_key": null,
+            "session_id": null,
+            "subject_id": "x",
+            "identity_epoch": 1,
+            "membership_epoch": null
+          },
+          "old_target": null,
+          "source_records": {
+            "id": {
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "subject_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "audience": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "prospective_project_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "issuer_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "issuer_key_version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "nomination_digest": {
+              "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "reviewer_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "issued_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "expires_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "revoked_at": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "state": {
+              "source_value": "CONSUMED",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            }
+          }
+        },
+        "mutations": [
+          {
+            "operation": "remove",
+            "pointer": "/bootstrap_receipt",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "remove",
+            "pointer": "/bootstrap_source",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "remove",
+            "pointer": "/trusted_context/scope/owner_subject_id",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "add",
+            "pointer": "/trusted_context/scope/tenant_id",
+            "expectedValidator": "additionalProperties"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/scope/kind",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/audience",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/subject_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/actor_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/binding_epoch",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/trusted_context/commit_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/target_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issued_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issued_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issued_at/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/expires_at/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issuer_key_version/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issuer_key_version/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/prospective_project_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/prospective_project_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/prospective_project_id/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/audience/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/audience/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/audience/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/nomination_digest/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/nomination_digest/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/nomination_digest/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/state/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/subject_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/subject_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/subject_id/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/created_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/created_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/created_at/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/updated_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/updated_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/updated_at/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "remove",
+            "pointer": "/source_records/id/source_value",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issuer_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/issuer_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/revoked_at/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/revoked_at/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/reviewer_id/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/reviewer_id/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/reviewer_id/source_value",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/version/authority_record_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/source_records/version/observed_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          }
+        ],
+        "expectedSchemaValid": false
+      },
+      "result": {
+        "procedure_id": "IP-bootstrap-nomination.write.v1",
+        "target_id": "nomination1",
+        "committed_version": 1,
+        "write_set": {
+          "id": "nomination1",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:10Z",
+          "updated_at": "2026-11-29T12:00:10Z",
+          "subject_id": "identity1",
+          "audience": "bootstrap-audience1",
+          "prospective_project_id": "project1",
+          "issuer_id": "x",
+          "issuer_key_version": 1,
+          "nomination_digest": "82abd83bf2e3114c5509188642fc72d93773d23a2071581519079fea23497884",
+          "reviewer_id": "reviewer1",
+          "issued_at": "2026-11-29T12:00:10Z",
+          "expires_at": "2026-11-29T12:05:00Z",
+          "revoked_at": null,
+          "state": "ISSUED"
+        },
+        "committed_at": "2026-11-28T20:00:00Z",
+        "correlation_id": "correlation_fixture",
+        "external_effect_count": 0
+      },
+      "negative_result": {
+        "value": {
+          "procedure_id": "IP-bootstrap-nomination.write.v1",
+          "target_id": "x",
+          "committed_version": 1,
+          "write_set": {
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "subject_id": "x",
+            "audience": "x",
+            "prospective_project_id": "x",
+            "issuer_id": "x",
+            "issuer_key_version": 1,
+            "nomination_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reviewer_id": "x",
+            "issued_at": "2026-11-28T20:00:00Z",
+            "expires_at": "2026-11-28T20:00:00Z",
+            "revoked_at": null,
+            "state": "CONSUMED"
+          },
+          "committed_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "external_effect_count": 0
+        },
+        "mutations": [
+          {
+            "operation": "remove",
+            "pointer": "/write_set/id",
+            "expectedValidator": "required"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/issued_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/expires_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/prospective_project_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/audience",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/nomination_digest",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/state",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/subject_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/created_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/updated_at",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/write_set/reviewer_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
+          },
+          {
+            "operation": "replace",
+            "pointer": "/target_id",
+            "expectedValidator": "enum_or_type_at_changed_pointer"
           }
         ],
         "expectedSchemaValid": false
@@ -33384,16 +34897,5 @@
       }
     }
   ],
-  "gaps": [
-    {
-      "procedure_id": "IP-jit-grant.write.v1",
-      "kind": "UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR",
-      "error": "request: 'op_case_source' is a required property"
-    },
-    {
-      "procedure_id": "IP-bootstrap-nomination.write.v1",
-      "kind": "UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR",
-      "error": "request: 'bootstrap_source' is a required property; 'bootstrap_receipt' is a required property"
-    }
-  ]
+  "gaps": []
 }

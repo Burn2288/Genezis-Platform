@@ -97,35 +97,13 @@ def inventory(sha, selection):
 
 
 def environment():
-    packages = sorted((d.metadata['Name'], d.version) for d in importlib.metadata.distributions())
-    dependencies = []
-    for name in ['jsonschema', 'jsonschema-specifications', 'referencing', 'rpds-py', 'attrs', 'typing-extensions', 'packaging']:
-        try:
-            distribution = importlib.metadata.distribution(name)
-        except importlib.metadata.PackageNotFoundError:
-            dependencies.append(dict(name=name, installed=False))
-            continue
-        files = []
-        for item in distribution.files or []:
-            if '__pycache__' in item.parts or item.suffix == '.pyc':
-                continue
-            path = distribution.locate_file(item)
-            if path.is_file():
-                files.append(dict(path=str(item), bytes=path.stat().st_size, sha256=digest(path.read_bytes())))
-        dependencies.append(dict(name=name, version=distribution.version, files=files))
-    stdlib = Path(sysconfig.get_path('stdlib')).resolve()
-    stdlib_files = {}
-    for module in list(sys.modules.values()):
-        filename = getattr(module, '__file__', None)
-        if filename:
-            path = Path(filename).resolve()
-            if path.is_file() and stdlib in path.parents and 'site-packages' not in path.parts:
-                stdlib_files[path.relative_to(stdlib).as_posix()] = digest(path.read_bytes())
-    return dict(python=sys.version, implementation=platform.python_implementation(),
-                executable_sha256=digest(Path(sys.executable).read_bytes()),
-                installed_python_distributions=packages, validator_dependency_files=dependencies, loaded_stdlib_files_sha256=stdlib_files,
-                scope='Versions of entire installed distribution set; no product imported. '
-                      'Semantic validators must additionally list actual imported helpers/fixtures in selection.')
+    # This collector is not the semantic runner. Never call its import snapshot
+    # proof of the validator's optional-import/stdlib closure.
+    return dict(kind='COLLECTOR_METADATA_ONLY_NOT_SEMANTIC_DEPENDENCY_PROOF',
+                python=sys.version, executable_sha256=digest(Path(sys.executable).read_bytes()),
+                installed_python_distributions=sorted((d.metadata['Name'],d.version) for d in importlib.metadata.distributions()),
+                actual_runner_capture_required='run_validator_with_closure.py executes actual validator with executed_dependency_closure.py; capture byte/resource/import closure there and verify it separately for reuse.',
+                scope='Version census only; explicitly insufficient for semantic environment applicability.')
 
 
 def main():
@@ -155,7 +133,7 @@ def main():
                       applicable_unchanged_selected_inputs=selection_pinned and report['execution_checker_in_source_selection'] and not missing and delta['semantic_inputs_unchanged'],
                       packaging_verification='NOT_TRANSFERRED_FROM_SOURCE; chief must rerun byte/path/manifest/index checks on delivery Y. Source raw-Git proof is about X only.',
                       whole_git_guard='Additional chief guard required: unchanged selected semantic inputs alone does not classify every repository change.',
-                      environment_comparison='Recorded current environment only; later reuse requires environment comparison.')
+                      environment_comparison='NOT_EVALUATED_BY_COLLECTOR; actual same-process execution closure and its byte/resource/import verification are additionally required.')
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
     print(json.dumps(dict(inputs=len(source['inputs']), missing=len(missing),
                           changed=len(report.get('changed_inputs', [])),

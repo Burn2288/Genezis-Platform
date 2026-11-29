@@ -67503,38 +67503,55 @@
     "entity": "audit_event",
     "field": "safe_metadata",
     "mappedField": "safe_metadata",
-    "canonicalSchemaCommit": "9d36d2e157225dceb39103c9ef66e8134c117481",
+    "canonicalSchemaCommit": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
     "schema": "schemas/audit_event.entity.schema.json",
     "fieldSchemaPointer": "/properties/safe_metadata",
     "fieldConstraints": {
-      "type": "object",
-      "properties": {
-        "reason_code": {
-          "type": "string",
-          "maxLength": 64
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "reason_code": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "operation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "rule_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result_code": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         },
-        "operation_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "rule_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "request_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "result_code": {
-          "type": "string",
-          "maxLength": 64
+        {
+          "type": "object",
+          "properties": {
+            "op_case_read": {
+              "$ref": "op-case-reader.schema.json#/$defs/OpCaseReadAudit"
+            }
+          },
+          "required": [
+            "op_case_read"
+          ],
+          "additionalProperties": false
         }
-      },
-      "required": [],
-      "additionalProperties": false
+      ],
+      "$comment": "Existing ordinary metadata unchanged. OP_CASE read audit stores exact S4 closed projection in existing JSONB field, no dropped actual source IDs or arbitrary details."
     },
     "runtimeStatus": "NOT_RUN",
     "tests": [
@@ -67599,6 +67616,88 @@
             "message": "'safe_metadata' is a required property"
           }
         ]
+      },
+      {
+        "fullInstance": null,
+        "contextSelection": null,
+        "expectedValidators": null,
+        "mutation": "enum_non_member_type",
+        "replacement": {
+          "unexpected": true
+        },
+        "expectedSchemaValid": false,
+        "observedSchemaValid": false,
+        "fieldConstraintExpectedValid": false,
+        "wholeEntityObservedValid": false,
+        "supplementaryPropertyOnly": false,
+        "validationScope": "FULL_ENTITY",
+        "fullContextErrors": [],
+        "crossFieldConstraintAffectsExpectation": false,
+        "errors": [
+          {
+            "instancePointer": "/safe_metadata",
+            "schemaPointer": "/properties/safe_metadata/oneOf",
+            "validator": "oneOf",
+            "message": "{'unexpected': True} is not valid under any of the given schemas"
+          }
+        ]
+      },
+      {
+        "mutation": "private_op_case_audit_metadata_full",
+        "replacement": {
+          "op_case_read": {
+            "id": "synthetic-id",
+            "occurred_at": "2026-11-29T12:00:00Z",
+            "deployment_id": "synthetic-deployment_id",
+            "op_principal_id": "op-requester",
+            "op_session_id": "op-session",
+            "operator_case_id": "case-1",
+            "case_version": 1,
+            "jit_grant_id": null,
+            "jit_version": null,
+            "command_id": "CR-14.assurance.jit.read.v1",
+            "target_operation_id": null,
+            "result": "ALLOWED",
+            "safe_code": "READ_ALLOWED"
+          }
+        },
+        "expectedSchemaValid": true,
+        "observedSchemaValid": true,
+        "fieldConstraintExpectedValid": true,
+        "wholeEntityObservedValid": true,
+        "validationScope": "FULL_ENTITY",
+        "supplementaryPropertyOnly": false,
+        "fullInstance": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "actor_id": null,
+          "event_type": "x",
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "correlation_id": "x",
+          "safe_metadata": {
+            "op_case_read": {
+              "id": "synthetic-id",
+              "occurred_at": "2026-11-29T12:00:00Z",
+              "deployment_id": "synthetic-deployment_id",
+              "op_principal_id": "op-requester",
+              "op_session_id": "op-session",
+              "operator_case_id": "case-1",
+              "case_version": 1,
+              "jit_grant_id": null,
+              "jit_version": null,
+              "command_id": "CR-14.assurance.jit.read.v1",
+              "target_operation_id": null,
+              "result": "ALLOWED",
+              "safe_code": "READ_ALLOWED"
+            }
+          }
+        },
+        "contextSelection": "Exact current closed OpCaseReadAudit codec in actual audit_event carrier; synthetic shape only, no authority/SQL claim",
+        "errors": []
       }
     ],
     "baseSource": "published entity_cases fixture",
@@ -83068,7 +83167,7 @@
     "entity": "event_record",
     "field": "payload",
     "mappedField": "payload",
-    "canonicalSchemaCommit": "9d36d2e157225dceb39103c9ef66e8134c117481",
+    "canonicalSchemaCommit": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
     "schema": "schemas/event_record.entity.schema.json",
     "fieldSchemaPointer": "/properties/payload",
     "fieldConstraints": {
@@ -83912,6 +84011,12 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/279/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/280/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/281/schema/properties/payload"
         }
       ]
     },

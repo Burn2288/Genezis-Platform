@@ -6,7 +6,7 @@ from jsonschema import Draft202012Validator,FormatChecker
 from referencing import Registry,Resource
 from referencing.jsonschema import DRAFT202012
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--report',type=Path);p.add_argument('--strict',action='store_true');p.add_argument('--internal-output',type=Path);p.add_argument('--root',type=Path,required=True);p.add_argument('--matrix',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--source-sha',required=True);a=p.parse_args()
+p.add_argument('--field-id',action='append',default=[]);p.add_argument('--internal-id',action='append',default=[]);p.add_argument('--report',type=Path);p.add_argument('--strict',action='store_true');p.add_argument('--internal-output',type=Path);p.add_argument('--root',type=Path,required=True);p.add_argument('--matrix',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--source-sha',required=True);a=p.parse_args()
 root=a.root;checker=FormatChecker()
 @checker.checks('date-time')
 def timestamp(v):
@@ -81,6 +81,7 @@ published_records=json.loads(owner_base_path.read_text()).get('entity_cases',[])
 owner_bases={r['entity']:r['fixture'] for r in json.loads(owner_base_path.read_text()).get('entity_cases',[]) if 'fixture' in r} if owner_base_path.exists() else {}
 
 for row in rows:
+ if a.field_id and ids.get((row['entity'],row['field']))not in a.field_id:continue
  entity,field=row['entity'],row['field'];path=root/'schemas'/f'{entity}.entity.schema.json';schema=json.loads(path.read_text());resolver=registry.resolver(path.name);fs=schema['properties'][field]
  if entity not in base_by_entity and entity not in base_gaps:
   try:
@@ -148,7 +149,7 @@ for row in rows:
  record['semanticGaps']=['Schema evidence does not execute authority, CAS, unique constraints, state transition, replay or transaction.']
  vectors.append(record)
 a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(vectors,ensure_ascii=False,indent=2)+'\n')
-summary={'source_sha':a.source_sha,'fields':len(vectors),'dictionary_fields':len(rows),'entities':len({r['entity']for r in rows}),'generation_gaps':generation_gaps,'entity_base_gaps':base_gaps,'cases':sum(len(x['tests'])for x in vectors),'blocked_fields':sum(not x['tests']for x in vectors),'mismatches':sum(t.get('observedSchemaValid')!=t.get('expectedSchemaValid')for v in vectors for t in v['tests']if 'expectedSchemaValid'in t),'runtime':'NOT_RUN'}
+summary={'source_sha':a.source_sha,'affected_field_ids':a.field_id,'affected_internal_ids':a.internal_id,'fields':len(vectors),'dictionary_fields':len(rows),'entities':len({r['entity']for r in rows}),'generation_gaps':generation_gaps,'entity_base_gaps':base_gaps,'cases':sum(len(x['tests'])for x in vectors),'blocked_fields':sum(not x['tests']for x in vectors),'mismatches':sum(t.get('observedSchemaValid')!=t.get('expectedSchemaValid')for v in vectors for t in v['tests']if 'expectedSchemaValid'in t),'runtime':'NOT_RUN'}
 print(json.dumps({'fields':len(vectors),'entities_with_complete_valid_base':len(base_by_entity),'entity_base_gaps':base_gaps,'cases':sum(len(x['tests']) for x in vectors),'blocked_fields':sum(not x['tests'] for x in vectors)}))
 
 if a.internal_output:
@@ -166,6 +167,7 @@ if a.internal_output:
   return []
  protocols=json.loads((root/'INTERNAL_PROTOCOLS.json').read_text())['protocols'];internal=[];internal_gaps=[]
  for protocol in protocols:
+  if a.internal_id and protocol['protocol_id']not in a.internal_id:continue
   row={'procedure_id':protocol['protocol_id'],'runtime':'NOT_RUN','source_sha':a.source_sha}
   try:
    for part in ['request','result','error']:

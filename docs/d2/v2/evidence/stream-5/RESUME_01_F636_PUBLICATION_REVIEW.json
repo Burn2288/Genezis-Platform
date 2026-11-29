@@ -1,0 +1,141 @@
+{
+  "norm_source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "norm_source_tree": "49326ec8957912bb5ceb2eb920a8ff0c1ae1c9e2",
+  "destination": "origin/docs/d2-resume-01-stream-5",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 120431,
+      "sha256": "4ec2b35292d8d65bb1862cba733499f6781d1707376deab6b63b351a3023efd7"
+    },
+    {
+      "path": "docs/d2/v2/FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 7158202,
+      "sha256": "12ac676cf2fba04b5acc47eeac91e237f077b18da65e36aa884279b435c1b039"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1933165,
+      "sha256": "c5af68475422f3881db875c0e5f60642102d63c6c8fdf02b95be36b4477a3186"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 2985580,
+      "sha256": "dc4aa846646b6425882a84b5f599c7b65ccb6238aa5d1ad9a1c8831d4b665c43"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CHANGED_INPUT_DEPENDENCIES.json",
+      "bytes": 977,
+      "sha256": "c59e22fd7e74c00196601f7000b556c9ad93d63b3394096ee97ee71c3ac91d8f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_EXECUTED_CLOSURE_CONTROLS.json",
+      "bytes": 1539,
+      "sha256": "42deb26ea0b7b8f313ccc044a72acac0196f91d7b1d95fbd19c2d34fce3684a3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_AFFECTED_CHECK.json",
+      "bytes": 144303,
+      "sha256": "891907329ca3c8eab0cbec47e4f29081aad24de5fd308f495556754e167f364e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_AFFECTED_INPUTS.json",
+      "bytes": 1179,
+      "sha256": "501de37fba20953aa0277c76c3978792924c03f84f183de650cfd34c12b242a3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_CLOSURE_REUSE_CHECK.json",
+      "bytes": 199,
+      "sha256": "6b8b34e5a267a02cbc039b28017ccc849de2c585b0541e6e6e94e2a87ba6caaa"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_EXECUTED_CLOSURE.json",
+      "bytes": 408697,
+      "sha256": "cdf384300084f4d87507c0e613c3872e02e5637afad0cce2431c516e8f5118cd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_FIELD_HISTORY.json",
+      "bytes": 40161,
+      "sha256": "3515a4f50f708d5c743d6f35e0bd1d4342f7dae01f93aaa4928d20393aa9bcf5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_GENERATION.json",
+      "bytes": 1128,
+      "sha256": "5d583af6853fbdd0d7a5a9bbcc153a9f76e8f66b80ba930bfe833ab0086b16f1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_INPUT_CONTINUATION.md",
+      "bytes": 8699,
+      "sha256": "5988e0dca14cfceff0d2ec33d772ff11b3937bad1713b407ebab5d54bf350971"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_F636_PREPARATION_HASHES.json",
+      "bytes": 372600,
+      "sha256": "89155afa54bb2f37a4ebed0f641fe9a13f6b02dc5a1afecc3edac1a68bc0803c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+      "bytes": 11817,
+      "sha256": "adb8fc68b6293466eea5df5ed17e16279c71baca900ea665dbc1a16ec501ef37"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SPLIT_CONTROLS.json",
+      "bytes": 3647,
+      "sha256": "40d25d8a9685a1207061dddcc3e87495696b11d515c093ad2e097ddfedfd80d9"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_guardrails.py",
+      "bytes": 3293,
+      "sha256": "df5089a3fcd78d2ca7e8d1d96272a0b860e0fb9157ae1b36137b7d5178497f9f"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_input_set.py",
+      "bytes": 8523,
+      "sha256": "b7da2eb9ff2914aad2576b5639132b224ba4399734fcf951149414bab35dc142"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_private_facts.py",
+      "bytes": 5734,
+      "sha256": "5d1d3d1002f97079f0aad90899af1d2aa79b6ab949458001df931fd321dd2754"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/executed_dependency_closure.py",
+      "bytes": 7961,
+      "sha256": "dd5b26263a6cf1c9973579c0632cb9bafc8e012786e90d39b87b889a763accf2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/generate_field_controls.py",
+      "bytes": 16734,
+      "sha256": "83088a5ac6c3a63af2e1259e913c6f5d91bfea1aa4d000f3b67aaaea6b34e321"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/run_validator_with_closure.py",
+      "bytes": 2653,
+      "sha256": "ebd3be461238e5863756e4a7e8cba4fc47a8556e4640023d89105f78ce1febe4"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/test_executed_dependency_closure.py",
+      "bytes": 4261,
+      "sha256": "5ffdea97f485c62fbcecf3bb251124135b988b4ebe743211fe45223072e5fd40"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_FIELD_INPUTS.json",
+      "bytes": 8909001,
+      "sha256": "01b5a6f792a5974ab730558efd57ddfc9c1d2ea74bd29b982b2696c6acd61196"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_INTERNAL_INPUTS.json",
+      "bytes": 1204217,
+      "sha256": "05307ce878d4606b7fa5410138c2b3d71a0952d1f3a96fb78707d86354c7a9e9"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_PRIVATE_APPROVAL_INPUTS.json",
+      "bytes": 9602,
+      "sha256": "7c2e73a94fd2a9fd45c9691becdd3697c86de9bde4edbfb3ceece83a74070484"
+    }
+  ],
+  "review": "Manually reviewed affected two-field/nine-internal/private-fact changes, previous tested-value preservation, actual-run dependency helper and13controls/17split controls. Source/synthetic inputs and normalized package/source paths plus hashes only;0credential signature hits; no env values/credentials/PII introduced. Actual validator exit1/four source gaps retained; dependency reuse comparison separately true. No unchanged320 native/936field requalification or whole final qualification. No root/common/private-owner files edited; exact12output policy unchanged.",
+  "self_excluded": true,
+  "runtime": "NOT_RUN",
+  "other_AI_sessions": 0
+}
