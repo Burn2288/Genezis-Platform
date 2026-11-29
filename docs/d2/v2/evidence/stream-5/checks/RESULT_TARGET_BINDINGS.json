@@ -1,8 +1,8 @@
 {
-  "source_subject": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
-  "status": "M1_EXACT_SOURCE_ROWS_NO_LEGACY_CURRENT_OVERLAY",
+  "source_subject": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "status": "QUALIFICATION_EXACT_SOURCE_ROWS_NO_HISTORICAL_OVERLAY",
   "source_file": "TRANSITION_RESULT_TARGETS.csv",
-  "source_file_sha256": "b4fc7306392ea51b6bb3c82fe42b262f424811d19df57bb9e40fde6ea870e156",
+  "source_file_sha256": "cf0cafe3cdcb4fffe8cdb2c804199b4c21833cf3dcab4106232bd5d58d56873d",
   "bindings": {},
   "source_rows": [
     {
@@ -3972,7 +3972,38 @@
       "result_version_pointer": "NONE_INTERNAL",
       "result_timing": "INTERNAL_COMMIT",
       "result_fixture_branch": "DEFAULT"
+    },
+    {
+      "transition_id": "ST-249",
+      "transition_kind": "ACTIVE",
+      "alias_of_transition": "",
+      "machine": "CustodyIntake",
+      "action": "internal.custody.validation.attestation.persist.v1",
+      "from_state": "VERIFYING",
+      "to_state": "VERIFYING",
+      "result_target_entity": "CustodyIntake",
+      "result_target_role": "INTERNAL_OWNER_COMMIT",
+      "result_state_pointer": "NONE_INTERNAL",
+      "result_projection": "internal fenced metadata CAS; no public mutation or secret/event body",
+      "result_version_pointer": "NONE_INTERNAL",
+      "result_timing": "INTERNAL_COMMIT",
+      "result_fixture_branch": "CUSTODY_CONTINUATION"
+    },
+    {
+      "transition_id": "ST-250",
+      "transition_kind": "ACTIVE",
+      "alias_of_transition": "",
+      "machine": "CustodyIntake",
+      "action": "internal.custody.validation.phase.persist.v1",
+      "from_state": "VERIFYING",
+      "to_state": "VERIFYING",
+      "result_target_entity": "CustodyIntake",
+      "result_target_role": "INTERNAL_OWNER_COMMIT",
+      "result_state_pointer": "NONE_INTERNAL",
+      "result_projection": "internal fenced metadata CAS; no public mutation or secret/event body",
+      "result_version_pointer": "NONE_INTERNAL",
+      "result_timing": "INTERNAL_COMMIT",
+      "result_fixture_branch": "CUSTODY_CONTINUATION"
     }
-  ],
-  "scope": "Pointers/projection/target declared by source; no inferred legacy response_states. M1 checker consumes source CSV. A59 map is historical only."
+  ]
 }

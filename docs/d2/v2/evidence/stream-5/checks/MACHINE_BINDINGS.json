@@ -1,8 +1,8 @@
 {
-  "source_subject": "fdaed342252a3ea2b382304b9e1ba84c1c9fbb54",
-  "status": "M1_EXACT_SOURCE_ROWS_NOT_INFERRED_SEMANTIC_MAPPING",
+  "source_subject": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "status": "QUALIFICATION_EXACT_SOURCE_ROWS_NOT_INFERRED_SEMANTIC_MAPPING",
   "source_file": "STATE_SCHEMA_BINDINGS.csv",
-  "source_file_sha256": "28376536dbadc27b1ea07571eb029d61edcadf15b62a6d238b30a174880e08a8",
+  "source_file_sha256": "9aee33feaa73cfc08f798d3aea6cbc7ce424109b9f45e6b511c2b9d2b2d466aa",
   "bindings": {
     "AccessGrant": {
       "entity_schema": "access_grant.entity.schema.json",
@@ -222,7 +222,7 @@
         "state_schema": "schemas/custody_intake.entity.schema.json#/properties/state",
         "allowed_states": "EXPIRED|PENDING_VALIDATION|REJECTED|RETRYABLE_VALIDATION|REVOKED|VERIFIED|VERIFYING",
         "status_read": "CR-01.custody.status.v1 /result/state and /result/intake_version; original_request_id locator",
-        "transition_ids": "ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235"
+        "transition_ids": "ST-229;ST-230;ST-231;ST-232;ST-233;ST-234;ST-235;ST-249;ST-250"
       }
     },
     "CustodyReceipt": {

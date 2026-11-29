@@ -1,0 +1,139 @@
+{
+  "source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "runtime": "NOT_RUN",
+  "scope": "Top-level inventory fields, exact schema/port refs and documented physical column mapping only; no SQL type/constraint/transaction/authority PASS.",
+  "counts": {
+    "records": 42,
+    "fields": 581,
+    "ports": 50,
+    "mapping_gaps": 0,
+    "static_sql_findings": 0
+  },
+  "gaps": [],
+  "static_sql_findings": [],
+  "canonical_integration": [
+    {
+      "kind": "OP_PUBLIC_CHILDREN_NOT_YET_CANONICAL",
+      "count": 10,
+      "ids": [
+        "CR-02.op.challenge.begin.v1",
+        "CR-02.op.session.establish.v1",
+        "CR-02.op.session.read.v1",
+        "CR-02.op.session.revoke.v1",
+        "CR-14.op.case.open.v1",
+        "CR-14.op.jit.decide.v1",
+        "CR-14.op.jit.read.v1",
+        "CR-14.op.jit.request.v1",
+        "CR-14.op.jit.revoke.v1",
+        "CR-14.op.proof.establish.v1"
+      ]
+    }
+  ],
+  "omission_probes": [
+    {
+      "kind": "REALM_RECORD",
+      "removed": "COLD_RESTORE_INVENTORY.json:RecoveryBackupManifest",
+      "detected": [
+        "COLD_RESTORE_INVENTORY.json:RecoveryBackupManifest"
+      ],
+      "status": "OMISSION_DETECTED"
+    },
+    {
+      "kind": "REALM_FIELD",
+      "removed": "COLD_RESTORE_INVENTORY.json:RecoveryBackupManifest:aad_sha256",
+      "detected": [
+        "COLD_RESTORE_INVENTORY.json:RecoveryBackupManifest:aad_sha256"
+      ],
+      "status": "OMISSION_DETECTED"
+    },
+    {
+      "kind": "REALM_PORT",
+      "removed": "COLD_RESTORE_PORTS.json:cold.apply.v1",
+      "detected": [
+        "COLD_RESTORE_PORTS.json:cold.apply.v1"
+      ],
+      "status": "OMISSION_DETECTED"
+    }
+  ],
+  "provenance": {
+    "source_set": [
+      "2a5d004c4b100bc5e67499431502dd14ac34c953"
+    ],
+    "inventory": [
+      {
+        "path": "COLD_RESTORE_INVENTORY.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+        "sha256": "63d443335195201e83a24032a7b3f72ea14baf8a073289c76e68742507902527",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_PORTS.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/COLD_RESTORE_PORTS.json",
+        "sha256": "0546ace741d1c02870244d17ca2b098afd55bbda5c2788b71c6e7d5478edc02f",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_STORAGE.md",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/COLD_RESTORE_STORAGE.md",
+        "sha256": "6f934c4d74d3e2d734aceaaef52ef9c50c416e8664d10ee5feaf26dfb9d7f223",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COMMAND_CATALOG.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/COMMAND_CATALOG.json",
+        "sha256": "7c1f78f258d1a9092b528c16e124b6314ba2e7cb77dd1b30ce285314c9cf9602",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_CONTRACTS.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/OP_CONTRACTS.json",
+        "sha256": "8635b22dc2fbf176b366c19d24bb1bb0b6eb134c154cec293147aaaaef9f01e3",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INTERNAL_PORTS.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+        "sha256": "91736e4d7f04a07525b990357ac94496e4798d8ed246902a95f31f9dc473886d",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INVENTORY.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/OP_INVENTORY.json",
+        "sha256": "8e7784d3297863fe2de11e5f84a23ff4e74637f5f90a85faf88ebd4ba7c3d7a0",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_STORAGE.md",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/OP_STORAGE.md",
+        "sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/cold-restore.schema.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/schemas/cold-restore.schema.json",
+        "sha256": "d27e227614e2331d1674a9298fc853d1bf157bdfe35e93edfe1013894c3f0b23",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-security.schema.json",
+        "source_sha": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+        "git_path": "docs/d2/v2/schemas/op-security.schema.json",
+        "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "fields_sha256": "d59f36ec62f116e22fb87e2cf21e7b3def43864c382533e9d0ccf6d621b52b92",
+  "checker_sha256": "1f9237015a8be7dfe3eedb7f81dadf2a45dfca4664742a6bcc818020100ef678"
+}

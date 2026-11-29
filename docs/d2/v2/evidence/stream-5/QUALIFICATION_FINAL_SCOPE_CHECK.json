@@ -1,0 +1,29 @@
+{
+  "status": "PERSONAL_DOCUMENTARY_SCOPE_VERIFIED_WITH_EXPLICIT_SOURCE_BLOCKERS",
+  "root_source": "2a5d004c4b100bc5e67499431502dd14ac34c953",
+  "source_blobs_equal": 842,
+  "personal_features": 105,
+  "authored_level_criteria": 315,
+  "all420achievedNONE": true,
+  "baseline630identities_and_original_constraints_preserved": true,
+  "history263_264_never_rebound": true,
+  "product_checks": 11769,
+  "product_failures": 0,
+  "product_scope_gaps": 0,
+  "source_vector_checks": 1477,
+  "source_vector_mismatches": 0,
+  "narrative_strict_gaps": 12,
+  "operational_targets": 225,
+  "operational_full_instances": 2755,
+  "realm_field_positive_negative": [
+    581,
+    581
+  ],
+  "product_omission_probes": 5,
+  "realm_omission_probes": 3,
+  "scope": "Exact checks above; no generic semantic PASS. Canonical OP/resource/latestcold integration and source-case dispositions remain.",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}
