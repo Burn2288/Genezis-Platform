@@ -52812,7 +52812,7 @@
         "aggregate_id": "opaque string1..128",
         "previous_state": "ABSENT",
         "state": "PENDING",
-        "reason_code": "safe code<=64"
+        "reason_code": "fixed private control code, not request purpose/text"
       },
       "sensitive_payload": "Only scoped control aggregate/state/safe code; not ordinary tenant event/rule/export/log input, no OP principal/session/proof/provider identifiers or user content",
       "schema": {
@@ -52933,51 +52933,27 @@
                 ]
               },
               "reason_code": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
+                "const": "OP_CASE_APPROVAL_PENDING"
               }
             }
           },
           "scope": {
-            "oneOf": [
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "kind",
-                  "tenant_id"
-                ],
-                "properties": {
-                  "kind": {
-                    "const": "TENANT"
-                  },
-                  "tenant_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                }
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
               },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "kind",
-                  "owner_subject_id"
-                ],
-                "properties": {
-                  "kind": {
-                    "const": "GLOBAL_OWNER"
-                  },
-                  "owner_subject_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                }
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
               }
-            ]
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
           }
         }
       },
@@ -52997,7 +52973,7 @@
         "aggregate_id": "opaque string1..128",
         "previous_state": "PENDING",
         "state": "APPROVED|DECLINED",
-        "reason_code": "safe code<=64"
+        "reason_code": "fixed private control code, not request purpose/text"
       },
       "sensitive_payload": "Only scoped control aggregate/state/safe code; not ordinary tenant event/rule/export/log input, no OP principal/session/proof/provider identifiers or user content",
       "schema": {
@@ -53119,51 +53095,27 @@
                 ]
               },
               "reason_code": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
+                "const": "OP_CASE_APPROVAL_DECIDED"
               }
             }
           },
           "scope": {
-            "oneOf": [
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "kind",
-                  "tenant_id"
-                ],
-                "properties": {
-                  "kind": {
-                    "const": "TENANT"
-                  },
-                  "tenant_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                }
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "TENANT"
               },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "kind",
-                  "owner_subject_id"
-                ],
-                "properties": {
-                  "kind": {
-                    "const": "GLOBAL_OWNER"
-                  },
-                  "owner_subject_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                }
+              "tenant_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
               }
-            ]
+            },
+            "required": [
+              "kind",
+              "tenant_id"
+            ],
+            "additionalProperties": false
           }
         }
       },

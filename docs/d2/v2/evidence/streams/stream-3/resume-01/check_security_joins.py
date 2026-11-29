@@ -86,8 +86,33 @@ genesis={'roots':True,'common_gates':True,'state':'NORMAL','head_generation':1,'
 check('genesis requires no nonexistent restore ACK',ready(genesis));post=dict(genesis,fence=1,minimum_fence=1,case='COMPLETED',ack_current=True,target_exact=True,final_receipt=True);check('exact post-cold current ACK',ready(post))
 for key,value in [('roots',False),('common_gates',False),('state','REOPEN_PENDING'),('head_generation',2),('ack_current',False),('target_exact',False),('final_receipt',False),('privacy',False),('consumers',False),('keys',False),('unknown',False),('op_invalidated',False),('bootstrap_invalidated',False),('fence',0)]:check('post-cold denies '+key,ready(dict(post,**{key:value})),False)
 check('contradictory genesis case denies',ready(dict(genesis,case='COMPLETED')),False)
+# Exact actual intent preimages are modeled for this ASCII/safe-integer set (not signature verification).
+for label,receipt,proof in [('request',o['request_receipt'],o['request_proof']),('decision',o['decision_receipt'],o['decision_proof'])]:
+ digest=hashlib.sha256(json.dumps(o['intent_digest_preimages'][label],sort_keys=True,separators=(',',':')).encode()).hexdigest();check('actual TENANT_CASE digest join '+label,digest==receipt['intent_digest']==proof['action_binding']['intent_digest'])
+# Real first-control joins the verified bootstrap tuple after accepted independent FIRST_OWNER gates.
+bridge=json.loads((O/'FIRST_CONTROL_BOOTSTRAP_BRIDGE.json').read_text());binding=bridge['bootstrap_binding'];session=bridge['after_accepted_first_owner']['session'];first=bridge['first_resource']
+for name in ['T0_attempt','T1_attempt','T1_evidence']:
+ row=first[name];linked=first['T1_attempt']if name=='T1_evidence'else row;check('first-control actual source '+name,row['provider_binding_id']==binding['id']and row['actor_provider_id']==binding['provider_subject']and linked['actor_id']==binding['identity_id']and linked['session_id']==session['id']and linked['session_epoch']==session['session_epoch']and (name!='T1_evidence'or row['attempt_id']==linked['id']))
+check('first-control no customer BotBinding prerequisite',first['T0_attempt']['source_kind']=='CANDIDATE_TOKEN'and first['T0_attempt']['binding_id']is None and session['audience_source_kind']=='INDEPENDENT_BOOTSTRAP'and session['audience_binding_id']is None)
+check('provider bot is not actor identity',bridge['provider_observation']['provider_bot_id']!=binding['provider_subject']==bridge['provider_observation']['actor_member_user_id'])
+check('candidate proof creates no BindingResource',first['T1_binding_resource']is None)
+# Frame/enum boundaries are the actual canonical product fields, not a new ACTIVE/REJECTED vocabulary.
+check('canonical initial Identity state preserved',b['identity']['state']=='ESTABLISHED')
+cat=json.loads((R/'COMMAND_CATALOG.json').read_text());ops={v['id']:v for v in cat['operations']};bp=ops['CR-02.bootstrap.session.establish.v1'];private_codes=json.loads((R/'schemas/bootstrap-telegram-identity-source.schema.json').read_text())['$defs']['error']['properties']['code']['enum'];public_codes=json.loads((R/'schemas/common.schema.json').read_text())['$defs']['Error']['properties']['code']['enum']
+check('every private bootstrap error has closed public mapping',set(bp['dispatch_binding']['private_to_public_error_codes'])==set(private_codes)and all(v in public_codes for v in bp['dispatch_binding']['private_to_public_error_codes'].values()))
+check('bootstrap transport does not require an existing Session',bp['transport'].get('authentication_profile')=='BOOTSTRAP_CONTEXT_COOKIE_AND_VERIFIED_SOURCE')
+check('own close no fresh-proof requirement',ops['CR-14.assurance.jit.close.v1']['assurance']=='CURRENT_OP_SESSION_OWN_GRANT_DENIAL_ONLY')
+from jsonschema import Draft202012Validator
+read_doc=json.loads((R/'schemas/op-case-reader.schema.json').read_text());reader_body=Draft202012Validator(dict(read_doc['$defs']['OpCaseJitReadRequest'],**{'$defs':read_doc['$defs']}))
+check('actual closed public reader baseline shape',reader_body.is_valid(o['status_request']))
+for field,value in [('tenant_session_id','same-shaped-id'),('installation_role','admin'),('verified_context',{'principal_id':'op-requester1'})]:
+ bad=copy.deepcopy(o['status_request']);bad[field]=value;check('public reader body cannot supply authority field '+field,reader_body.is_valid(bad),False)
+ip=json.loads((R/'INTERNAL_PROTOCOLS.json').read_text());check('no ordinary projection of OP audit even actor-ID collision',ip['audit_read_projection_policy']['event_type']=='OP_CASE_READ'and 'opaque actor_id equality'in ip['audit_read_projection_policy']['identity_boundary'])
+events=json.loads((R/'EVENT_CATALOG.json').read_text())['events']
+for eid in ['OpCaseApprovalRequested.v1','OpCaseApprovalDecided.v1']:
+ event=next(v for v in events if v['event_id']==eid);check('private control consumers only '+eid,event['consumers']==['op_case_private_read_models','redacted_security_audit'])
 # Current source and source-pinned reports distinguish producer proof from shape/model evidence.
-paths=[Path(__file__).resolve().relative_to(Path.cwd()),O/'SECURITY_CROSS_RECORD_FIXTURE.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'08_CONTRACTS.md',R/'09_DATA.md',R/'10_DELIVERY_STATES.md',R/'RESOURCE_ADMISSION.md',O/'S4_DEPENDENCIES.json']
+paths=[Path(__file__).resolve().relative_to(Path.cwd()),O/'SECURITY_CROSS_RECORD_FIXTURE.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'08_CONTRACTS.md',R/'09_DATA.md',R/'10_DELIVERY_STATES.md',R/'RESOURCE_ADMISSION.md',O/'S4_DEPENDENCIES.json',O/'FIRST_CONTROL_BOOTSTRAP_BRIDGE.json',R/'EVENT_CATALOG.json']
 paths+=sorted((R/'schemas').glob('*.json'));paths+=sorted((R/'evidence/streams/stream-3').glob('R1_*VECTORS.json'))
 sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();inputs=[];exact=True
 for p in paths:

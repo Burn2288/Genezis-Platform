@@ -18723,5 +18723,18 @@
       "OpCaseApprovalDecided.v1"
     ],
     "event_consumers": "Only registered private case read models/redacted security audit, never ordinary tenant rules/export/log subscribers; pending facts cannot grant authority or create Operation."
+  },
+  "private_event_delivery_policy": {
+    "types": [
+      "OpCaseApprovalRequested.v1",
+      "OpCaseApprovalDecided.v1"
+    ],
+    "consumers": [
+      "op_case_private_read_models",
+      "redacted_security_audit"
+    ],
+    "scope": "actual TENANT case only; no GLOBAL_OWNER event or normal user rule/export/log fanout",
+    "authority": "Fixed actual OP_CASE owner after committed source UOW; typed event/cause/root/aggregate values never confer current permission. Query rechecks authoritative Grant/Approval/source, never accepts cached event as authority.",
+    "effects": "No automatic approval, JIT, proof, Operation/outbox effect or reset causal root. Fixed private control-event persistence/delivery is not an external effect."
   }
 }

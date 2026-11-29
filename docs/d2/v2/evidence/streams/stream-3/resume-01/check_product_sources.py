@@ -54,6 +54,25 @@ from preservation_boundary import evaluate
 used.add(Path(__file__).with_name('preservation_boundary.py'))
 boundary_checks,declared_exclusions=evaluate(read)
 checks.extend(boundary_checks)
+matrix=rows(R/'CAPABILITY_MATRIX.csv');by_matrix={v['operation_id']:v for v in matrix}
+check('capability matrix exact current IDs',len(matrix)==len(ops)and set(by_matrix)==set(ops))
+for cid,o in ops.items():
+ m=by_matrix.get(cid,{})
+ for field in ['owner','assurance','request_schema','result_schema','error_schema']:check('matrix '+cid+' '+field,m.get(field)==o[field])
+ check('matrix '+cid+' capability',m.get('capability','').split(';')[0]==o['capability'])
+ check('shared exact readiness bound '+cid,o.get('ordinary_readiness_ref')=='INTERNAL_PROTOCOLS.json#/ordinary_readiness_guard')
+# The semantic-owner byte inputs are exact dependencies, never silently edited.
+for depfile in ['S4_DEPENDENCIES.json','S1_DEPENDENCIES.json']:
+ d=js(O/depfile)
+ for row in d['byte_exact_dependencies']:check('exact owner dependency '+row['path'],hashlib.sha256(read(row['path'])).hexdigest()==row['sha256'])
+baseline_cat=json.loads(subprocess.check_output(['git','show','7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/COMMAND_CATALOG.json']))
+for cid in ['CR-01.custody.intake.v1','CR-01.resource.control.verify.v1']:
+ base=next(o for o in baseline_cat['operations']if o['id']==cid)
+ check('preserve exact isolated secret policy '+cid,ops[cid]['registry_descriptor']['secret_intake_policy']==base['registry_descriptor']['secret_intake_policy'])
+text=read(R/'08_CONTRACTS.md').decode();base_text=subprocess.check_output(['git','show','7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/08_CONTRACTS.md']).decode()
+paragraph=next(p for p in base_text.split('\n\n')if p.startswith('Narrative-vector source disposition:'))
+check('preserve two narrative source dispositions',paragraph in text)
+check('preserve original narrative-vector payload bytes',read(R/'evidence/streams/stream-3/R1_SEMANTIC_TRACES.json')==subprocess.check_output(['git','show','7000614147ee37b1b3ea297880a5f8a4b232acf3:docs/d2/v2/evidence/streams/stream-3/R1_SEMANTIC_TRACES.json']))
 # These prevent the formerly missing fixture and stale copy metadata from returning.
 export=ops['CR-13.export.download.issue.v1'];check('download issue has complete examples',all('valid_'+z in export.get('examples',{})for z in ['request','result','error']))
 check('download source not pure read',export['kind']=='mutation'and export['registry_descriptor']['handler_reference']=='COORD-export-download-receipt.v1')
