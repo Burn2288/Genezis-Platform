@@ -1,14 +1,15 @@
 {
-  "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
-  "source_tree": "856bb75d4530806ea47c1d626e2f57983df5ef78",
-  "checked_input_count": 33,
+  "source_sha": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
+  "source_tree": "812440b919c6566f045580803f7b9055d7e6f0c3",
+  "checked_input_count": 15,
   "all_checked_input_bytes_unchanged": true,
   "delivery_only_paths": [
-    "evidence/stream-4/resume-01/FINITE_CHECK_REPORT.json",
+    "evidence/stream-4/resume-01/CURRENT_SESSION_CHECK_REPORT.json",
     "evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
     "evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
     "evidence/stream-4/resume-01/PUBLICATION_REVIEW.json"
   ],
-  "scope": "S4_FINITE_DOCUMENT_MODELS_ONLY; current native/cookie/host and prior bootstrap/OP_CASE/cold cases, not global graph/auditor acceptance",
+  "scope": "AFFECTED_BOOTSTRAP_FULL_RECORDS_AND_CURRENT_SESSION_ONLY",
+  "prior_reports": "Historical source cuts only; not current full Session qualification.",
   "runtime": "NOT_RUN"
 }

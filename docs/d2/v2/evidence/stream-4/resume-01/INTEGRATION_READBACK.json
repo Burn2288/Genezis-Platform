@@ -1,5 +1,5 @@
 {
-  "status": "PARTIAL_NEW_OWNED_INTERFACES_PUBLISHED_ACTUAL_REVERSE_READBACK_PENDING",
+  "status": "PARTIAL_S1_REVERSE_CLOSED_S3_ACTUAL_INTEGRATION_PENDING",
   "author": "STREAM_4_PERSONAL_DOCUMENT_REVIEW",
   "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
   "achieved_level": "NONE",
@@ -39,6 +39,15 @@
         "OPERATIONAL_STORAGE.md": "ab97a92990ee5150dfb8c7666c899f22c1ed8c4f070a015d05365de369f77dae",
         "14_OPERATIONS.md": "72b5819e2e39d8eac78df322f5fcbc5d954b41d08499edd4d6a758245b9b4bf5",
         "03_ARCHITECTURE.md": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+      }
+    },
+    "S1_reverse_two": {
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "tree": "3dc8f14d8f9a1c382d971aeb74a313780063fff0",
+      "input_sha256": {
+        "BUILD_RUN_CONFIG.md": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30",
+        "OPERATIONAL_STORAGE.md": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
+        "14_OPERATIONS.md": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
       }
     }
   },
@@ -83,7 +92,7 @@
     "No independent auditor PASS, implementation/runtime/SQL/provider/JWKS/crypto/deploy/live verification.",
     "Finite models exercise declared predicates and synthetic trusted-verifier prerequisites; they do not validate real signatures or service behavior."
   ],
-  "next_input": "Corrected S3 integration SHA plus S1 two-line/source-lock follow-up SHA; read only affected new changes/joins. No all-DONE wait or blanket completion.",
+  "next_input": "Addressable corrected actual S3 integration SHA and affected paths. S1 two reverse follow-ups closed on d0d1db8. No all-DONE wait.",
   "native_source": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
   "validation_input_source": "3473285f40152fa8d718f02ba48c5e27cd08451e",
   "addressed_continuation": {
@@ -99,7 +108,6 @@
     "not_closed": "Actual S1/S3 reverse readback after inclusion of latest owned source and prior exact catalog/identity/diagnostic deltas; not component completion"
   },
   "INPUT_REQUIRED_SHA": {
-    "S1": "Addressable follow-up to actual f7f49dd with these two bounded output/host-lock clarifications from latest source3473285; substantive native/receipt/config/bridge mappings personally read back and accepted in the declared document scope.",
     "S3": "New exact commit importing latest owned codecs/private schema/inventory/ports, missing cookie/restore ref dependencies, prior TENANT-only reader policy/generic concrete-producer corrections/ESTABLISHED/diagnostic nullable Operation relation/RS256 exact-byte precision.",
     "readback_policy": "Read actual affected files and source joins personally; do not wait all-stream DONE or claim final closure from recommendation/source publication alone."
   },
@@ -124,18 +132,10 @@
     "STATIC activation is new admitted ACTIVATE UOW, not startup/old receipt authority; exact original replay no reconsume/secret/renewal. Same primary Config/OpMutationReceipt/ConfigNativeReceipt/proof/audit and original four record keys/writers preserved.",
     "Fixed RELEASE_SWITCH prepares authorization in SQL, then independently durable journal/single-file pointer+generation CAS, then evidence-only SQL confirmation;5s/source expiry cap and no SQL-host atomicity.",
     "New selected target current authorization vs old provenance and signed bridge-compatible migration/rollback path explicitly included.",
-    "Native additive schema/table/constraint gate with existing version1 and unchanged original OP login/ConfigMigrate closes migration bootstrap cycle."
+    "Native additive schema/table/constraint gate with existing version1 and unchanged original OP login/ConfigMigrate closes migration bootstrap cycle.",
+    "Actual d0d1db8 follow-up personally read: three runbooks share exact STATUS/EXECUTE exclusive lock and evidence-before-unlock/no SQL lock across file IO. Native outputs restricted to protected --out-fd; stdout rule limited to artifact/install/migration compatibility."
   ],
-  "required_S1_followup_after_actual_f7f49dd": [
-    {
-      "path": "BUILD_RUN_CONFIG.md",
-      "selector": "Each native command failure... stdout is one bounded redacted result",
-      "change": "Limit that stdout sentence to existing artifact/install/migration compatibility commands; native config/release results go only protected --out-fd as the preceding native contracts require. Avoid two output channels for the same native command."
-    },
-    {
-      "path": "BUILD_RUN_CONFIG.md and operational release runbook",
-      "selector": "RELEASE_SWITCH EXECUTE/STATUS host lock",
-      "change": "Include latest source3473285 RELEASE_TRUST final paragraph: STATUS and EXECUTE share same exclusive host lock; EXECUTE rereads PREPARED/current authority under lock, STATUS commits terminal/UNKNOWN SQL evidence before unlock. No late execution after NOT_SWITCHED, and no SQL transaction/row lock spans file IO."
-    }
-  ]
+  "required_S1_followup_after_actual_f7f49dd": [],
+  "current_session_source": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
+  "historical_report_applicability": "FINITE_CHECK_REPORT source3473285 and earlier28b remain historical pinned reports. Their old full Session shape is NOT current Session qualification. CURRENT_SESSION_CHECK_REPORT applies only declared affected records/groups on imported byte-exact110ad669 dependencies."
 }
