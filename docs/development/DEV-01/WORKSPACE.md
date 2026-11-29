@@ -63,3 +63,44 @@ Observed: rustc1.85.0 (`4d91de4e48198da2e33413efdcd9cd2cc0c46688`,2025-02-17), c
 Read actual S3 manifests at `2d813cf7a93f2a346f79d7bf73835512ba9f177e`: core→runtime; runtime→contracts plus workspace serde/serde_json, no additional package request. No S3 files were copied into the published S1 branch. Still required before lock generation: actual contracts member manifest and config implementation/dependency requests from their owners, followed by temporary composition and real locked release build. No fake members or fabricated lock. Source-tree byte hashes/build result will be recorded when that composition exists.
 
 Publication review: root TOML, toolchain pin and structure/installation facts only; no actual credentials, personal/tenant data or downloaded executable included. Pending S1 completion is explicit; no overall READY, independent PASS or achieved product level assigned.
+
+
+## Real lockfile checkpoint — manifests decb59c
+
+Chief supplied integration source `decb59c2e2b050b553fbdff4a096b528fd643dba`, tree `bd6160a4433d6a72677cd63a9ca603384acbd35d`. Its actual three member manifests and source tree were exported to a separate scratch directory; no other stream's files entered the published S1 diff. Root Cargo/toolchain bytes in scratch equal this branch. This supersedes the initial pending-manifest checkpoint for lock generation only. Configuration implementation and release build remain pending as chief instructed.
+
+Executed with isolated Cargo/Rust1.85.0, exit0:
+
+```sh
+RUSTUP_HOME=/tmp/dev01-toolchain/rustup CARGO_HOME=/tmp/dev01-toolchain/cargo /tmp/dev01-toolchain/cargo/bin/cargo +1.85.0 generate-lockfile --manifest-path /tmp/dev01-lock-decb59c/Cargo.toml
+RUSTUP_HOME=/tmp/dev01-toolchain/rustup CARGO_HOME=/tmp/dev01-toolchain/cargo /tmp/dev01-toolchain/cargo/bin/cargo +1.85.0 metadata --locked --format-version 1 --manifest-path /tmp/dev01-lock-decb59c/Cargo.toml
+```
+
+`Cargo.lock` is actual Cargo-generated format4,13 packages:3 local workspace packages and10 registry dependencies with checksums. Direct serde1.0.218/serde_json1.0.139 and matching serde_derive1.0.218 remain pinned. No hand-edited lock or transitive override. Metadata resolution downloaded the actual registry packages and exited0; its lock SHA256 before/after was identical: `f4c93a2aef4f83d1c366a55730b2223046727b76ee318c56f4fed1e9ec78a0d3`.
+
+| Resolved registry package | Version | Declared Rust MSRV from Cargo metadata |
+| --- | --- | --- |
+| itoa |1.0.19|1.68|
+| memchr |2.8.3|1.61|
+| proc-macro2 |1.0.107|1.71|
+| quote |1.0.47|1.71|
+| ryu |1.0.23|1.71|
+| serde |1.0.218|1.31|
+| serde_derive |1.0.218|1.61|
+| serde_json |1.0.139|1.56|
+| syn |2.0.119|1.71|
+| unicode-ident |1.0.27|1.71|
+
+All declared MSRVs compare <=1.85.0; this is not yet proof of actual compilation or dependency security. Metadata reports exactly genezis-core/genezis-runtime/genezis-contracts0.1.0 as workspace members. Release build will occur after S4 source is supplied; no config stub or fake successful runtime is substituted. If approved dependencies/manifests change, the sole lock editor must regenerate/reverify against that exact new source.
+
+Lock generation input SHA256 values (source decb59c):
+
+| Input | SHA256 |
+| --- | --- |
+| Cargo.toml | `b75b47e94e5d0422dddd2bfb49fccaac6e43a5ef348e92ec0cd58f466ac75bae` |
+| rust-toolchain.toml | `a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356` |
+| apps/core/Cargo.toml | `6827f623d69b98a3eb84ff7af09c6b8b8d3be8a61618d0c3035b83c1d84c3a06` |
+| crates/contracts/Cargo.toml | `9468bc975aae1c6a10a0357e2df9812fca02c903403822f549e958338754a86b` |
+| crates/runtime/Cargo.toml | `b89dac2c3146e011b3be1b0419aa79f862bbcb87b7f9c1a010552d9c4c0850d4` |
+
+Only Cargo.lock and this map change in this delivery. Download caches/scratch/full member sources are not published. DEV-01 overall release/config/CLI/integrated reproduction criteria are not claimed closed; no overall READY/independent PASS, achieved NONE.
