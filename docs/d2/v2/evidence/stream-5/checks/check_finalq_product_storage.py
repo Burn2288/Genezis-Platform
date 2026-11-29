@@ -4,7 +4,7 @@ from pathlib import Path
 from source_provenance import verify
 p=argparse.ArgumentParser(description=__doc__)
 for n in ['root','output','fields']:p.add_argument('--'+n,type=Path,required=True)
-p.add_argument('--source-sha',required=True);a=p.parse_args();R=a.root;dictionary=list(csv.DictReader(open(R/'DATA_DICTIONARY.csv')));sources=[R/'09_DATA.md',*sorted(R.glob('*.sql.md'))];tables={};table_constraints={};gaps=[];rows=[]
+p.add_argument('--source-sha',required=True);p.add_argument('--strict',action='store_true');a=p.parse_args();R=a.root;dictionary=list(csv.DictReader(open(R/'DATA_DICTIONARY.csv',encoding='utf-8-sig',newline='')));sources=[R/'09_DATA.md',*sorted(R.glob('*.sql.md'))];tables={};table_constraints={};gaps=[];rows=[]
 def split_sql(text,delimiter=','):
  out=[];start=0;depth=0;quote=None;i=0
  while i<len(text):
@@ -73,7 +73,9 @@ for d in dictionary:
  if reasons:gaps.append(dict(entity=entity,field=field,reasons=reasons,ddl=col))
  rows.append(dict(entity=entity,field=field,source=a.source_sha,product_schema=d['schema_pointer'],dictionary_sql_type=d['sql_type'],dictionary_nullable=d['nullable'],physical_table=entity,physical_column=field if col else'',ddl_source=col['source']if col else'',ddl_sql_type=col['sql_type']if col else'',ddl_nullable=str(col['nullable'])if col else'',mapping_disposition=kind,writer_protocol=d['protocol_id'],constraint_execution='NOT_RUN',source_question='; '.join(reasons)))
 actual={d['entity']+'.'+d['field']for d in dictionary};extras=[table+'.'+field for table,cols in tables.items()if table in {d['entity']for d in dictionary}for field in cols if table+'.'+field not in actual]
-with a.fields.open('w')as out:w=csv.DictWriter(out,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
-provenance=verify(R,[R/'DATA_DICTIONARY.csv',*sources],a.source_sha,R/'SOURCE_MANIFEST.json')
+with a.fields.open('w',encoding='utf-8',newline='')as out:w=csv.DictWriter(out,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+optional_manifest=R/'SOURCE_MANIFEST.json'
+provenance=verify(R,[R/'DATA_DICTIONARY.csv',*sources],a.source_sha,optional_manifest if optional_manifest.is_file()else None)
 report=dict(source=a.source_sha,scope='Literal design column/type-family/nullability mapping, not SQL parsing/execution, FK/unique/transaction/role or semantic PASS. Root product dictionary stays separate from OP/cold/private inventories.',counts=dict(product_fields=len(rows),product_entities=len({d['entity']for d in dictionary}),mapped_columns=sum(bool(r['physical_column'])for r in rows),source_alignment_questions=len(gaps),extra_product_DDL_columns=len(extras)),gaps=gaps,extra_product_DDL_columns=extras,provenance=provenance,field_matrix_sha256=hashlib.sha256(a.fields.read_bytes()).hexdigest(),checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),runtime='NOT_RUN',SQL='NOT_RUN')
 a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report['counts']))
+raise SystemExit(bool(a.strict and (gaps or extras or provenance['failures'])))

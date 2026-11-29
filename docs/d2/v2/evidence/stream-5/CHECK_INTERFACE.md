@@ -1,5 +1,7 @@
 # Document conformance interface
 
+Chief integration adds `check_finalq_product_storage.py --strict --root ROOT --source-sha SHA --fields CSV --output JSON` for literal product column/type-family/nullability correspondence and Git input bytes. A complete raw Git snapshot needs no artificial SOURCE_MANIFEST.json; an existing mixed-source manifest remains authoritative when present. Strict exits nonzero on mapping questions, unlisted product columns or provenance failures. Report CSV uses explicit UTF-8/newline handling for Windows/Linux reproducibility. This does not compile SQL or verify FK/unique/transaction/role semantics.
+
 Checks accept --root PATH naming a complete docs/d2/v2 package and --output PATH naming compact JSON evidence. They only parse documents and validate finite fixtures. No command dispatcher, authorizer, evaluator, database, provider or application module is imported.
 
 check_document_conformance.py covers actual JSON Schema2020-12 meta-schemas, every local ref, public and internal catalog example shapes, explicit calendar timestamps with FormatChecker, complete transition persisted-state vocabulary and declared operation mappings. Unresolvable joins and unclassified machine states are reported as errors or explicit gaps. Timestamp controls include invalid Gregorian dates, offset versus canonical UTC and leap-day positive controls. Scope joins compare privacy manifest/ACK enum and nullability, rather than infer equality from similar field names.

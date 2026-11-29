@@ -125,6 +125,8 @@
     "docs/d2/v2/evidence/chief/INTERMEDIATE_DELIVERY_BYTES.json",
     "docs/d2/v2/evidence/chief/M1_AUTHOR_BYTE_RESTORE.json",
     "docs/d2/v2/evidence/chief/PROCESS_OBSERVATION.json",
+    "docs/d2/v2/evidence/chief/PRODUCT_STORAGE_702201D.json",
+    "docs/d2/v2/evidence/chief/PRODUCT_STORAGE_FIELDS_702201D.csv",
     "docs/d2/v2/evidence/chief/S3_MERGE_DISPOSITION.md",
     "docs/d2/v2/evidence/chief/SECRET_LANE_CONTROLS_d8cd637.json",
     "docs/d2/v2/evidence/chief/SOURCE_RECHECK.json",
