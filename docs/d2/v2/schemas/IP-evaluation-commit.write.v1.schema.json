@@ -211,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -452,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -568,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -612,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified tenant_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified tenant_id from active binding and membership context"
             },
             "evaluation_id": {
               "type": "object",
@@ -788,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked rule_evaluation.id"
+              "description": "Trusted owner computes: locked rule_evaluation.id"
             },
             "reservation_id": {
               "type": "object",
@@ -832,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL only pre-admission capacity refusal STOPPEDactual0/nocharge/no interpreter;otherwise exact reservation.id"
+              "description": "Trusted owner computes: NULL only pre-admission capacity refusal STOPPEDactual0/nocharge/no interpreter;otherwise exact reservation.id"
             },
             "status": {
               "type": "object",
@@ -876,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: MATCH NO_MATCH STOPPED exact terminal evaluator branch"
+              "description": "Trusted owner computes: MATCH NO_MATCH STOPPED exact terminal evaluator branch"
             },
             "actual_units": {
               "type": "object",
@@ -920,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: provenactualunits or fullreservedupper on ambiguouscrash"
+              "description": "Trusted owner computes: provenactualunits or fullreservedupper on ambiguouscrash"
             },
             "committed_intents": {
               "type": "object",
@@ -964,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: wholeplan actioncount onlyMATCH else0"
+              "description": "Trusted owner computes: wholeplan actioncount onlyMATCH else0"
             },
             "plan_id": {
               "type": "object",
@@ -1008,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: evaluation_plan.id onlyMATCH elseNULL"
+              "description": "Trusted owner computes: evaluation_plan.id onlyMATCH elseNULL"
             },
             "completed_event_id": {
               "type": "object",
@@ -1052,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: same tx registered terminal event.id"
+              "description": "Trusted owner computes: MATCH: actual same-TX registered terminal domain EventRecord.id allocated in existing domain event budget. NO_MATCH/STOPPED: alias exact same-TX local AuditEvent.id also stored in audit_event_id; this is a LOCAL_AUDIT_COMPLETION witness, NOT a domain event/outbox record and allocates zero domain events. Cross-field owner check requires equality for NO_MATCH/STOPPED; no synthetic domain EventRecord or new causal root."
             },
             "audit_event_id": {
               "type": "object",
@@ -1096,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: same tx redacted audit_event.id"
+              "description": "Trusted owner computes: same tx redacted audit_event.id"
             },
             "committed_at": {
               "type": "object",
@@ -1140,7 +1142,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server terminal commitUTC"
+              "description": "Trusted owner computes: server terminal commitUTC"
             }
           },
           "required": [
@@ -1190,73 +1192,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/tenant_id"
-            },
-            "evaluation_id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/evaluation_id"
-            },
-            "reservation_id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/reservation_id"
-            },
-            "status": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/status"
-            },
-            "actual_units": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/actual_units"
-            },
-            "committed_intents": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/committed_intents"
-            },
-            "plan_id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/plan_id"
-            },
-            "completed_event_id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/completed_event_id"
-            },
-            "audit_event_id": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/audit_event_id"
-            },
-            "committed_at": {
-              "$ref": "evaluation_commit.entity.schema.json#/properties/committed_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "evaluation_id",
-            "reservation_id",
-            "status",
-            "actual_units",
-            "committed_intents",
-            "plan_id",
-            "completed_event_id",
-            "audit_event_id",
-            "committed_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "evaluation_commit.entity.schema.json"
-            }
-          ]
+          "$ref": "evaluation_commit.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

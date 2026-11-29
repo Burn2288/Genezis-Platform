@@ -211,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -452,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -568,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: allowlisted effect discriminator produced by typed adapter planning"
+              "description": "Trusted owner computes: allowlisted effect discriminator produced by typed adapter planning"
             },
             "effect_payload": {
               "type": "object",
@@ -612,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: closed typed effect DTO from authorized committed plan"
+              "description": "Trusted owner computes: closed typed effect DTO from authorized committed plan"
             },
             "effect_key": {
               "type": "object",
@@ -656,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: canonical tenant decision generation effect type target tuple"
+              "description": "Trusted owner computes: canonical tenant decision generation effect type target tuple"
             },
             "lease_owner": {
               "type": "object",
@@ -700,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated worker instance id"
+              "description": "Trusted owner computes: authenticated worker instance id"
             },
             "lease_until": {
               "type": "object",
@@ -744,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server now plus configured lease duration"
+              "description": "Trusted owner computes: server now plus configured lease duration"
             },
             "fencing_token": {
               "type": "object",
@@ -788,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: previous token plus one under lease CAS"
+              "description": "Trusted owner computes: previous token plus one under lease CAS"
             },
             "id": {
               "type": "object",
@@ -832,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -876,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -920,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -964,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -1008,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "operation_id": {
               "type": "object",
@@ -1052,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: same local transaction Operation.id generated from authorized effect intent"
+              "description": "Trusted owner computes: same local transaction Operation.id generated from authorized effect intent"
             },
             "state": {
               "type": "object",
@@ -1096,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-083: internal.outbox.lease.v1 QUEUED -> LEASED; ST-084: internal.outbox.close.v1 LEASED -> CLOSED"
+              "description": "Trusted owner computes: ST-083: internal.outbox.lease.v1 QUEUED -> LEASED; ST-084: internal.outbox.close.v1 LEASED -> CLOSED"
             }
           },
           "required": [
@@ -1145,69 +1147,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "effect_kind": {
-              "$ref": "outbox.entity.schema.json#/properties/effect_kind"
-            },
-            "effect_payload": {
-              "$ref": "outbox.entity.schema.json#/properties/effect_payload"
-            },
-            "effect_key": {
-              "$ref": "outbox.entity.schema.json#/properties/effect_key"
-            },
-            "lease_owner": {
-              "$ref": "outbox.entity.schema.json#/properties/lease_owner"
-            },
-            "lease_until": {
-              "$ref": "outbox.entity.schema.json#/properties/lease_until"
-            },
-            "fencing_token": {
-              "$ref": "outbox.entity.schema.json#/properties/fencing_token"
-            },
-            "id": {
-              "$ref": "outbox.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "outbox.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "outbox.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "outbox.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "outbox.entity.schema.json#/properties/tenant_id"
-            },
-            "operation_id": {
-              "$ref": "outbox.entity.schema.json#/properties/operation_id"
-            },
-            "state": {
-              "$ref": "outbox.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "effect_kind",
-            "effect_payload",
-            "effect_key",
-            "lease_owner",
-            "lease_until",
-            "fencing_token",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "operation_id",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "outbox.entity.schema.json"
-            }
-          ]
+          "$ref": "outbox.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

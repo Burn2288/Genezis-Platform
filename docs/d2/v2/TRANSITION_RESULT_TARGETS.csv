@@ -265,3 +265,13 @@ ST-263,ACTIVE,,ResourceControlEvidence,internal.resource.control.finish.v1,VERIF
 ST-264,ACTIVE,,Ticket,CR-11.ticket.assign.v1,ASSIGNED,ASSIGNED,Ticket,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
 ST-265,ACTIVE,,Ticket,CR-11.ticket.assign.v1,IN_REVIEW,IN_REVIEW,Ticket,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
 ST-266,ACTIVE,,Community,internal.community.resource.register.v1,ACTIVE,ACTIVE,Community,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-267,ACTIVE,,OnboardingSubmission,internal.onboarding.reentry.reuse.v1,ABSENT,SUBMITTED,OnboardingSubmission,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-268,ACTIVE,,DetectorPolicy,internal.detector_policy.exceptions.configure.v1,ACTIVE,ACTIVE,DetectorPolicy,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-269,ACTIVE,,ExportDownloadReceipt,CR-13.export.download.issue.v1,ABSENT,ISSUED,ExportDownloadReceipt,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
+ST-270,ACTIVE,,ExportDownloadReceipt,internal.export.download.consume.v1,ISSUED,REDEEMED,ExportDownloadReceipt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-271,ACTIVE,,ExportDownloadReceipt,internal.export.download.expire.v1,ISSUED,EXPIRED,ExportDownloadReceipt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-272,ACTIVE,,ExportDownloadReceipt,internal.export.download.revoke.v1,ISSUED,REVOKED,ExportDownloadReceipt,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-273,ACTIVE,,ExportJob,internal.export.fail.v1,QUEUED,FAILED,ExportJob,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-274,ACTIVE,,Session,internal.session.refresh.reuse.revoke.v1,ACTIVE|BOOTSTRAP,REVOKED,Session,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-275,ACTIVE,,CommunityMembership,internal.membership.reentry.begin.v1,LEFT,PENDING,CommunityMembership,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-276,ACTIVE,,Session,internal.session.restore.invalidate.v1,ACTIVE|BOOTSTRAP,REVOKED,Session,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT

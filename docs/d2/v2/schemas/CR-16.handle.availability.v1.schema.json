@@ -23,19 +23,42 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "handle": {
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 24,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]{2,23}$"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "handle": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 128,
+                  "pattern": "^[ \\t\\r\\n]*[A-Za-z][A-Za-z0-9_]{2,23}[ \\t\\r\\n]*$"
+                }
+              },
+              "required": [
+                "handle"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "enum": [
+                    "OWN_STATUS",
+                    "REVIEW_QUEUE"
+                  ]
+                },
+                "page": {
+                  "$ref": "common.schema.json#/$defs/Page"
+                }
+              },
+              "required": [
+                "view",
+                "page"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "handle"
-          ],
-          "additionalProperties": false
+          ]
         },
         "security_references": {
           "$ref": "common.schema.json#/$defs/SecurityReferences"
@@ -57,25 +80,120 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "availability": {
-              "type": "string",
-              "enum": [
-                "AVAILABLE",
-                "UNAVAILABLE"
-              ]
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "availability": {
+                  "type": "string",
+                  "enum": [
+                    "AVAILABLE",
+                    "UNAVAILABLE"
+                  ]
+                },
+                "reservation_generation": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "availability",
+                "reservation_generation"
+              ],
+              "additionalProperties": false
             },
-            "reservation_generation": {
-              "type": "integer",
-              "minimum": 1
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "enum": [
+                    "OWN_STATUS",
+                    "REVIEW_QUEUE"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reservation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "normalized_handle": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{2,23}$"
+                      },
+                      "generation": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "state": {
+                        "enum": [
+                          "RESERVED",
+                          "COOLDOWN",
+                          "REISSUE_ELIGIBLE"
+                        ]
+                      },
+                      "eligible_at": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "Z$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "review_state": {
+                        "enum": [
+                          "PENDING",
+                          "APPROVED",
+                          "REJECTED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "reservation_id",
+                      "normalized_handle",
+                      "generation",
+                      "version",
+                      "state",
+                      "eligible_at",
+                      "review_state"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "next_cursor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "view",
+                "items",
+                "next_cursor"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "availability",
-            "reservation_generation"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

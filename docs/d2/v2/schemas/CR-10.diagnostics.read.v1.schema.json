@@ -34,18 +34,40 @@
           "additionalProperties": false
         },
         "input": {
-          "type": "object",
-          "properties": {
-            "operation_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "operation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "operation_id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "const": "MODERATION_FACT"
+                },
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "view",
+                "event_id"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "operation_id"
-          ],
-          "additionalProperties": false
+          ]
         },
         "security_references": {
           "$ref": "common.schema.json#/$defs/SecurityReferences"
@@ -67,48 +89,98 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "operation_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "operation_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "QUEUED",
+                    "RUNNING",
+                    "CONFIRMED",
+                    "FAILED",
+                    "UNKNOWN",
+                    "EXPIRED",
+                    "CANCELLED",
+                    "SUPERSEDED"
+                  ]
+                },
+                "attempt_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "last_checked_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "safe_reason": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "operation_id",
+                "state",
+                "attempt_count",
+                "last_checked_at",
+                "safe_reason"
+              ],
+              "additionalProperties": false
             },
-            "state": {
-              "type": "string",
-              "enum": [
-                "QUEUED",
-                "RUNNING",
-                "CONFIRMED",
-                "FAILED",
-                "UNKNOWN",
-                "EXPIRED",
-                "CANCELLED",
-                "SUPERSEDED"
-              ]
-            },
-            "attempt_count": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "last_checked_at": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "Z$"
-            },
-            "safe_reason": {
-              "type": "string",
-              "maxLength": 2048
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "const": "MODERATION_FACT"
+                },
+                "event_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "telegram_bot_flag": {
+                  "enum": [
+                    "TRUE",
+                    "FALSE",
+                    "UNKNOWN"
+                  ]
+                },
+                "observed_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "coverage": {
+                  "enum": [
+                    "OBSERVED_ONLY",
+                    "UNKNOWN"
+                  ]
+                }
+              },
+              "required": [
+                "view",
+                "event_id",
+                "telegram_bot_flag",
+                "observed_at",
+                "coverage"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "operation_id",
-            "state",
-            "attempt_count",
-            "last_checked_at",
-            "safe_reason"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

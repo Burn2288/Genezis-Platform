@@ -216,6 +216,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -457,6 +458,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -572,7 +574,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -615,7 +618,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -658,7 +662,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -701,7 +706,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "owner_identity_id": {
               "type": "object",
@@ -744,7 +750,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authenticated current owner InternalIdentity.id via trusted identity port; profile remains owned by it"
             },
             "fields": {
               "type": "object",
@@ -787,7 +794,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: PATCH merge into locked fields: omitted key preserves, explicit null removes display_name/bio key; valid string replaces. Persist normalized nonnullable ProfileFields keys only. handle never stored here; derived projection joins authorized current ACTIVE HandleReservation."
             },
             "visibility": {
               "type": "object",
@@ -830,7 +838,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/visibility"
             },
             "notice_version": {
               "type": "object",
@@ -873,7 +882,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.create.v1#/$defs/request/properties/input/properties/notice_version"
             },
             "state": {
               "type": "object",
@@ -916,7 +926,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             },
             "privacy_epoch": {
               "type": "object",
@@ -959,7 +970,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Create1; changed update/publication/visibility/unpublish/delete/reissue privacy event increments locked profile.privacy_epoch+1; no-op/replay preserves. Fresh read/publish.lookup_generation equals this epoch, including no HandleReservation; stale epoch/context never redirects."
             },
             "deletion_requested_at": {
               "type": "object",
@@ -1002,7 +1014,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB commit time of first profile.delete admission; replay preserves original timestamp"
             },
             "deletion_completed_at": {
               "type": "object",
@@ -1045,7 +1058,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB time only in atomic completion after exact current SOURCE/PROJECTION/JOBS/CACHE/RESTORE ACK quorum; null before completion"
             },
             "published_fields": {
               "type": "object",
@@ -1088,7 +1102,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/published_fields"
             }
           },
           "required": [
@@ -1137,69 +1152,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "profile.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "profile.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "profile.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "profile.entity.schema.json#/properties/updated_at"
-            },
-            "owner_identity_id": {
-              "$ref": "profile.entity.schema.json#/properties/owner_identity_id"
-            },
-            "fields": {
-              "$ref": "profile.entity.schema.json#/properties/fields"
-            },
-            "visibility": {
-              "$ref": "profile.entity.schema.json#/properties/visibility"
-            },
-            "notice_version": {
-              "$ref": "profile.entity.schema.json#/properties/notice_version"
-            },
-            "state": {
-              "$ref": "profile.entity.schema.json#/properties/state"
-            },
-            "privacy_epoch": {
-              "$ref": "profile.entity.schema.json#/properties/privacy_epoch"
-            },
-            "deletion_requested_at": {
-              "$ref": "profile.entity.schema.json#/properties/deletion_requested_at"
-            },
-            "deletion_completed_at": {
-              "$ref": "profile.entity.schema.json#/properties/deletion_completed_at"
-            },
-            "published_fields": {
-              "$ref": "profile.entity.schema.json#/properties/published_fields"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "owner_identity_id",
-            "fields",
-            "visibility",
-            "notice_version",
-            "state",
-            "privacy_epoch",
-            "deletion_requested_at",
-            "deletion_completed_at",
-            "published_fields"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "profile.entity.schema.json"
-            }
-          ]
+          "$ref": "profile.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

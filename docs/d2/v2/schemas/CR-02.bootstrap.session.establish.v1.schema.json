@@ -112,6 +112,9 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "telegram_identity_verified": {
+              "type": "boolean"
             }
           },
           "required": [

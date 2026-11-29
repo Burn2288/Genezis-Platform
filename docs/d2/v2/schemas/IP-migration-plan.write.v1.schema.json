@@ -216,6 +216,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -457,6 +458,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -573,7 +575,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -617,7 +619,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -661,7 +663,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -705,7 +707,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -749,7 +751,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified owner context tenant"
+              "description": "Trusted owner computes: verified owner context tenant"
             },
             "community_id": {
               "type": "object",
@@ -793,7 +795,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked community.id"
+              "description": "Trusted owner computes: locked community.id"
             },
             "entry_policy_id": {
               "type": "object",
@@ -837,7 +839,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: community.entry_policy_id"
+              "description": "Trusted owner computes: community.entry_policy_id"
             },
             "entry_policy_revision": {
               "type": "object",
@@ -881,7 +883,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: community.entry_policy_revision"
+              "description": "Trusted owner computes: community.entry_policy_revision"
             },
             "cohort_snapshot_id": {
               "type": "object",
@@ -925,7 +927,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: new immutable snapshot receipt.id"
+              "description": "Trusted owner computes: new immutable snapshot receipt.id"
             },
             "coverage_kind": {
               "type": "object",
@@ -969,7 +971,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: KNOWN_SUBSET"
+              "description": "Trusted owner computes: KNOWN_SUBSET"
             },
             "known_count": {
               "type": "object",
@@ -1013,7 +1015,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: count frozen migration_cohort rows"
+              "description": "Trusted owner computes: count frozen migration_cohort rows"
             },
             "unknown_count": {
               "type": "object",
@@ -1057,7 +1059,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL unless independently evidenced complete external total"
+              "description": "Trusted owner computes: NULL unless independently evidenced complete external total"
             },
             "notice_at": {
               "type": "object",
@@ -1101,7 +1103,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified notification decision UTC"
+              "description": "Trusted owner computes: verified notification decision UTC"
             },
             "grace_until": {
               "type": "object",
@@ -1145,7 +1147,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: notice_at+14days selected migration grace"
+              "description": "Trusted owner computes: notice_at+14days selected migration grace"
             },
             "state": {
               "type": "object",
@@ -1189,7 +1191,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: DRAFT then RUNNING PAUSED COMPLETED CANCELLED EXPIRED by canonical transition"
+              "description": "Trusted owner computes: DRAFT then RUNNING PAUSED COMPLETED CANCELLED EXPIRED by canonical transition"
             },
             "lease_owner": {
               "type": "object",
@@ -1233,7 +1235,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated migration worker id"
+              "description": "Trusted owner computes: authenticated migration worker id"
             },
             "lease_until": {
               "type": "object",
@@ -1277,7 +1279,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server now+configured migration lease"
+              "description": "Trusted owner computes: server now+configured migration lease"
             },
             "fencing_token": {
               "type": "object",
@@ -1321,7 +1323,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked prior token+1"
+              "description": "Trusted owner computes: locked prior token+1"
             },
             "expires_at": {
               "type": "object",
@@ -1365,7 +1367,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated migration plan expiry UTC fixed at owner plan creation"
+              "description": "Trusted owner computes: validated migration plan expiry UTC fixed at owner plan creation"
             },
             "migration_epoch": {
               "type": "object",
@@ -1409,7 +1411,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create; previous+1 on pause/resume/cancel/expiry"
+              "description": "Trusted owner computes: 1 on create; previous+1 on pause/resume/cancel/expiry"
             },
             "resource_id": {
               "type": "object",
@@ -1453,7 +1455,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified preview target Resource.id"
+              "description": "Trusted owner computes: verified preview target Resource.id"
             },
             "preview_digest": {
               "type": "object",
@@ -1497,7 +1499,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: SHA256 exact verified signed preview claims"
+              "description": "Trusted owner computes: SHA256 exact verified signed preview claims"
             },
             "binding_epoch": {
               "type": "object",
@@ -1541,7 +1543,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified preview current BotBinding.binding_epoch"
+              "description": "Trusted owner computes: verified preview current BotBinding.binding_epoch"
             },
             "eligibility_watermark": {
               "type": "object",
@@ -1585,7 +1587,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified preview current eligibility snapshot revision"
+              "description": "Trusted owner computes: verified preview current eligibility snapshot revision"
             },
             "observed_as_of": {
               "type": "object",
@@ -1629,7 +1631,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified preview observation cutoff UTC"
+              "description": "Trusted owner computes: verified preview observation cutoff UTC"
             },
             "instruction": {
               "type": "object",
@@ -1673,7 +1675,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated closed localized instruction{ru,en}"
+              "description": "Trusted owner computes: validated closed localized instruction{ru,en}"
             },
             "enforcement_authorized": {
               "type": "object",
@@ -1717,7 +1719,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: false at commit;true only protected AUTHORIZE_ENFORCEMENT receipt"
+              "description": "Trusted owner computes: false at commit;true only protected AUTHORIZE_ENFORCEMENT receipt"
             },
             "enforcement_receipt_id": {
               "type": "object",
@@ -1761,7 +1763,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: committed protected local mutation receipt.id orNULL"
+              "description": "Trusted owner computes: committed protected local mutation receipt.id orNULL"
             },
             "enforcement_authorized_at": {
               "type": "object",
@@ -1805,7 +1807,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server authorized commit UTC orNULL"
+              "description": "Trusted owner computes: server authorized commit UTC orNULL"
             }
           },
           "required": [
@@ -1870,133 +1872,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "migration_plan.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "migration_plan.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "migration_plan.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/tenant_id"
-            },
-            "community_id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/community_id"
-            },
-            "entry_policy_id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/entry_policy_id"
-            },
-            "entry_policy_revision": {
-              "$ref": "migration_plan.entity.schema.json#/properties/entry_policy_revision"
-            },
-            "cohort_snapshot_id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/cohort_snapshot_id"
-            },
-            "coverage_kind": {
-              "$ref": "migration_plan.entity.schema.json#/properties/coverage_kind"
-            },
-            "known_count": {
-              "$ref": "migration_plan.entity.schema.json#/properties/known_count"
-            },
-            "unknown_count": {
-              "$ref": "migration_plan.entity.schema.json#/properties/unknown_count"
-            },
-            "notice_at": {
-              "$ref": "migration_plan.entity.schema.json#/properties/notice_at"
-            },
-            "grace_until": {
-              "$ref": "migration_plan.entity.schema.json#/properties/grace_until"
-            },
-            "state": {
-              "$ref": "migration_plan.entity.schema.json#/properties/state"
-            },
-            "lease_owner": {
-              "$ref": "migration_plan.entity.schema.json#/properties/lease_owner"
-            },
-            "lease_until": {
-              "$ref": "migration_plan.entity.schema.json#/properties/lease_until"
-            },
-            "fencing_token": {
-              "$ref": "migration_plan.entity.schema.json#/properties/fencing_token"
-            },
-            "expires_at": {
-              "$ref": "migration_plan.entity.schema.json#/properties/expires_at"
-            },
-            "migration_epoch": {
-              "$ref": "migration_plan.entity.schema.json#/properties/migration_epoch"
-            },
-            "resource_id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/resource_id"
-            },
-            "preview_digest": {
-              "$ref": "migration_plan.entity.schema.json#/properties/preview_digest"
-            },
-            "binding_epoch": {
-              "$ref": "migration_plan.entity.schema.json#/properties/binding_epoch"
-            },
-            "eligibility_watermark": {
-              "$ref": "migration_plan.entity.schema.json#/properties/eligibility_watermark"
-            },
-            "observed_as_of": {
-              "$ref": "migration_plan.entity.schema.json#/properties/observed_as_of"
-            },
-            "instruction": {
-              "$ref": "migration_plan.entity.schema.json#/properties/instruction"
-            },
-            "enforcement_authorized": {
-              "$ref": "migration_plan.entity.schema.json#/properties/enforcement_authorized"
-            },
-            "enforcement_receipt_id": {
-              "$ref": "migration_plan.entity.schema.json#/properties/enforcement_receipt_id"
-            },
-            "enforcement_authorized_at": {
-              "$ref": "migration_plan.entity.schema.json#/properties/enforcement_authorized_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "community_id",
-            "entry_policy_id",
-            "entry_policy_revision",
-            "cohort_snapshot_id",
-            "coverage_kind",
-            "known_count",
-            "unknown_count",
-            "notice_at",
-            "grace_until",
-            "state",
-            "lease_owner",
-            "lease_until",
-            "fencing_token",
-            "expires_at",
-            "migration_epoch",
-            "resource_id",
-            "preview_digest",
-            "binding_epoch",
-            "eligibility_watermark",
-            "observed_as_of",
-            "instruction",
-            "enforcement_authorized",
-            "enforcement_receipt_id",
-            "enforcement_authorized_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "migration_plan.entity.schema.json"
-            }
-          ]
+          "$ref": "migration_plan.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

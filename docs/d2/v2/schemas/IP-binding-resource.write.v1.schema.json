@@ -210,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -451,6 +452,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: allowlisted administrator rights from fresh trusted getChatMember bot response"
+              "description": "Trusted owner computes: allowlisted administrator rights from fresh trusted getChatMember bot response"
             },
             "observed_at": {
               "type": "object",
@@ -611,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server receipt UTC for that response"
+              "description": "Trusted owner computes: server receipt UTC for that response"
             },
             "id": {
               "type": "object",
@@ -655,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -699,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -743,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -787,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -831,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "binding_id": {
               "type": "object",
@@ -875,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked authorized BotBinding.id resolved from stage/activate coordinator;provider bot verified by custody receipt"
+              "description": "Trusted owner computes: locked authorized BotBinding.id resolved from stage/activate coordinator;provider bot verified by custody receipt"
             },
             "resource_id": {
               "type": "object",
@@ -919,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked Resource.id from same tenant and verified chat-control relation"
+              "description": "Trusted owner computes: locked Resource.id from same tenant and verified chat-control relation"
             }
           },
           "required": [
@@ -964,53 +966,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "rights_snapshot": {
-              "$ref": "binding_resource.entity.schema.json#/properties/rights_snapshot"
-            },
-            "observed_at": {
-              "$ref": "binding_resource.entity.schema.json#/properties/observed_at"
-            },
-            "id": {
-              "$ref": "binding_resource.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "binding_resource.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "binding_resource.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "binding_resource.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "binding_resource.entity.schema.json#/properties/tenant_id"
-            },
-            "binding_id": {
-              "$ref": "binding_resource.entity.schema.json#/properties/binding_id"
-            },
-            "resource_id": {
-              "$ref": "binding_resource.entity.schema.json#/properties/resource_id"
-            }
-          },
-          "required": [
-            "rights_snapshot",
-            "observed_at",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "binding_id",
-            "resource_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "binding_resource.entity.schema.json"
-            }
-          ]
+          "$ref": "binding_resource.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

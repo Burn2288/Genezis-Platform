@@ -136,6 +136,7 @@
         "CR-12.owner.transfer.v1",
         "CR-12.team.list.v1",
         "CR-13.correction.read.v1",
+        "CR-13.export.download.issue.v1",
         "CR-13.export.read.v1",
         "CR-13.export.request.v1",
         "CR-13.submission.correct.v1",

@@ -79,6 +79,24 @@
                 "resource_id"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "const": "DETECTOR_EXCEPTIONS"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "view",
+                "resource_id"
+              ],
+              "additionalProperties": false
             }
           ]
         },
@@ -406,6 +424,102 @@
                 "next_cursor",
                 "resource_version",
                 "last_generation"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "const": "DETECTOR_EXCEPTIONS"
+                },
+                "resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "policy_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "exceptions": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "uniqueItems": true,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "SUBJECT"
+                          },
+                          "subject_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "subject_id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "ROLE"
+                          },
+                          "required_capability": {
+                            "enum": [
+                              "request.decide",
+                              "resource.manage",
+                              "moderation.protection.manage"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "required_capability"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "DOMAIN"
+                          },
+                          "domain": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 253,
+                            "pattern": "^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "domain"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "view",
+                "resource_id",
+                "policy_id",
+                "version",
+                "exceptions"
               ],
               "additionalProperties": false
             }

@@ -210,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -451,6 +452,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -611,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: evaluation_plan.tenant_id"
+              "description": "Trusted owner computes: evaluation_plan.tenant_id"
             },
             "plan_id": {
               "type": "object",
@@ -787,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: committed evaluation_plan.id"
+              "description": "Trusted owner computes: committed evaluation_plan.id"
             },
             "item_ordinal": {
               "type": "object",
@@ -831,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: zero-based stable index in frozen plan"
+              "description": "Trusted owner computes: zero-based stable index in frozen plan"
             },
             "effect_digest": {
               "type": "object",
@@ -875,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: SHA256 canonical item effect DTO"
+              "description": "Trusted owner computes: SHA256 canonical item effect DTO"
             },
             "operation_id": {
               "type": "object",
@@ -919,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: new or dedup-resolved Operation.id for this item"
+              "description": "Trusted owner computes: new or dedup-resolved Operation.id for this item"
             },
             "outbox_id": {
               "type": "object",
@@ -963,7 +965,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: same item atomic outbox.id"
+              "description": "Trusted owner computes: same item atomic outbox.id"
             }
           },
           "required": [
@@ -1009,57 +1011,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/tenant_id"
-            },
-            "plan_id": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/plan_id"
-            },
-            "item_ordinal": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/item_ordinal"
-            },
-            "effect_digest": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/effect_digest"
-            },
-            "operation_id": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/operation_id"
-            },
-            "outbox_id": {
-              "$ref": "effect_plan_item.entity.schema.json#/properties/outbox_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "plan_id",
-            "item_ordinal",
-            "effect_digest",
-            "operation_id",
-            "outbox_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "effect_plan_item.entity.schema.json"
-            }
-          ]
+          "$ref": "effect_plan_item.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

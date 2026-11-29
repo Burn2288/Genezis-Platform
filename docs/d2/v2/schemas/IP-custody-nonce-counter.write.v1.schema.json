@@ -209,6 +209,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -450,6 +451,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: returned external CUSTODY-LEDGER-1 head reference for keyversion projection"
+              "description": "Trusted owner computes: returned external CUSTODY-LEDGER-1 head reference for keyversion projection"
             },
             "version": {
               "type": "object",
@@ -610,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1create otherwiseexpectedversionCAS+1"
+              "description": "Trusted owner computes: 1create otherwiseexpectedversionCAS+1"
             },
             "created_at": {
               "type": "object",
@@ -654,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: serverimmutablecreateUTC"
+              "description": "Trusted owner computes: serverimmutablecreateUTC"
             },
             "updated_at": {
               "type": "object",
@@ -698,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: servercommitUTC"
+              "description": "Trusted owner computes: servercommitUTC"
             },
             "wrapping_key_version": {
               "type": "object",
@@ -742,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted custodian immutable PRODUCT_DEK material version; never mounted KEK encryption"
+              "description": "Trusted owner computes: trusted custodian immutable PRODUCT_DEK material version; never mounted KEK encryption"
             },
             "nonce_prefix": {
               "type": "object",
@@ -786,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: non-authoritative external head displaymetadata,notnonceconstruction"
+              "description": "Trusted owner computes: non-authoritative external head displaymetadata,notnonceconstruction"
             },
             "next_counter": {
               "type": "object",
@@ -830,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: signed external head.allocation_highwatermark projection,neverallocator"
+              "description": "Trusted owner computes: signed external head.allocation_highwatermark projection,neverallocator"
             }
           },
           "required": [
@@ -873,45 +875,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/updated_at"
-            },
-            "wrapping_key_version": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/wrapping_key_version"
-            },
-            "nonce_prefix": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/nonce_prefix"
-            },
-            "next_counter": {
-              "$ref": "custody_nonce_counter.entity.schema.json#/properties/next_counter"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "wrapping_key_version",
-            "nonce_prefix",
-            "next_counter"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "custody_nonce_counter.entity.schema.json"
-            }
-          ]
+          "$ref": "custody_nonce_counter.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

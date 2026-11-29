@@ -1,0 +1,784 @@
+{
+  "status": "BOUNDED_PAYLOAD_SECRET_PII_REVIEW",
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "reviewed_payload": [
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "sha256": "e2a7ddef794283356bbc4109af3387609beb68ea10cb3593baae9932440e7993"
+    },
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "sha256": "50d165a619a0d81bdae9f2750c91f767ff0d0957b42e1195f02fb82fe519c32f"
+    },
+    {
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "sha256": "9d1d246999c3fd4d97fdb23291be2046f5ed0e639c8411cdf135539957403aa9"
+    },
+    {
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "sha256": "5424bb87609dab7ca2524825cbde470b951a085b9eb4def2cc837802e792a97c"
+    },
+    {
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "sha256": "8a8d3bb0aaf0424696b690c3a9015694102c242e8a292451ee3e6572c6d72160"
+    },
+    {
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "sha256": "eb9d81f0421bf67fb29b164443450be7f11dd7ab3044e955a0741a09ca7a6d32"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "sha256": "d0b9032156fba18ec6b6466d50baacba6d70973288494bc0580dc0e6d4effb0d"
+    },
+    {
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "sha256": "99e4b51cae358c98f80be0165365cf4d33f2f91f96a9e0313fbad2e8b9321e6d"
+    },
+    {
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "sha256": "679a9d3cbb320aa18f31c5dbe3a5fbda6b6e6a8f78eab0e7f853f1cbe4d1076f"
+    },
+    {
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "sha256": "8de974cf5fe0bb5151368c3d3e3b1b7632e895ccca982dcec031ae405b2c982e"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "sha256": "7a3ca76461a505950de98e7739b5078245539e9f0b0b41af9ae2d2537bd65d75"
+    },
+    {
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "sha256": "148e06466c5ad28c4aea5eeca7d773d006811d643f88354d2d66be37aba8c503"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+      "sha256": "c1687f58c814661eb4b3f43ef774548ec9f90a87583aff4dcf8e5831c2af5eb1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_EVENT_GRAPH_CHECKS.json",
+      "sha256": "6f4e4de77c7a285f2c8399b530f8eecca28cd4754b5ab1b3d64cc7624ecd0baf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_R1_CURRENT_VALIDATION.json",
+      "sha256": "d13bf73e70766fcba4326f0e515079ed68eaa1179f651dab0849e52995a7dfb0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
+      "sha256": "6e15c45e2c3b97479c58f882d14f48f27709f0ae60c28b6455001aee1acaf721"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "sha256": "1ec7c7fda8d734ddef3d72a160dab79b99724d46d99f2170cc744496ec414714"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
+      "sha256": "c065a884ee6bdba9729651e24bb7390c74af2e5e38cfe20212dfcd63395e22dd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_full_state_records.py",
+      "sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CHECKPOINT.md",
+      "sha256": "cb96bfc576b98bc994b89f177572116a6bf2117b8b9206266c861445a0396b40"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CURRENT_FIXTURE_SOURCE_DISPOSITIONS.json",
+      "sha256": "19cd4ff199e8a75ea1232beb06d78209388f0bf0e7252e83e00658180ae5531d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/ENDPOINT_APPLICATION.json",
+      "sha256": "9055fe073077bde326d1269359481337cc040f9e76918a216574dcac0fdce1f2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/PRESERVED_ARCHIVE_INPUTS.json",
+      "sha256": "b43dd0b928766ac7410b2282a02ae39ef68da71295453002c51617451da30793"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/PREVIEW_PUBLICATION_REVIEW.json",
+      "sha256": "d86a3c4d880182acb8fe156607c929d31bba94c25ba8d21a9b116537101453eb"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_SOURCE_CHECK.json",
+      "sha256": "09abd0b5f43df0e0d819ed351c57cb3c85a19e339a65968b57a21815658635ee"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/WIP_ANCESTOR_DISPOSITIONS.json",
+      "sha256": "704d236be9fec74cfd93a180040dc4041af8b2103546221a92b074e2918ca08b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/WIP_FILE_DISPOSITIONS.json",
+      "sha256": "889670b7eb9c906135b715223df26c1d61bc21eee88f063859b0ec2e29428320"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/apply_reviewed_wip.py",
+      "sha256": "69d13ac9b6ac5acccaf796e558f6c906e41ca46f810c24700c4f4b3cc11dff42"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/authoring_scripts/s3-resume-data.py",
+      "sha256": "bb94f59238afdaf89ee3fca17e22fac699ee5d4b7a8ac5e2c3793912b57dbbf3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/authoring_scripts/s3-resume-export.py",
+      "sha256": "fe203cab38423a3cad537ecee0aeec5d6738860fc63164d68c51cdf38ed909e7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/authoring_scripts/s3-resume-fixtures.py",
+      "sha256": "aacc9c5ae1dd09f623589f7af863c58c4f496b065a0201d40880a21515c41e7d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/authoring_scripts/s3-resume-inventory.py",
+      "sha256": "f4025d3160becc1f68f0bcc2d476b5defa56fe523936adc55f9f1e2868111423"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_sources.py",
+      "sha256": "449e1e44a7b54b0ffd1fe2dfef037cb26a4217f80a0e89e1acad2b33f2de69e0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-analytics-head.py",
+      "sha256": "065054d73d5d676b405e62fbbfa6792402f11654266719fbaaeb570d68a19615"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block1.py",
+      "sha256": "11a67d7f10a71c287db6660dfb8601ff750bf255ce1cbe8d035e490f9e54c7d1"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block2.py",
+      "sha256": "3a4c724fe061f33cfecd83b8e0cfb4bb4171ddef7955ef748063f47e4faf9cc7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block2b.py",
+      "sha256": "a5bb22909a95ae60238fa42838441319f97fa97b9329d4854a54fba11119e44e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block3.py",
+      "sha256": "4a31944f9baa06d32fe2590ad67c9a922ce3714fb032fd080999bab80ae41810"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block4.py",
+      "sha256": "7698295629f9efd4d7b2402946e878e92000c819ba663bae74ea5e48c10ceff5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block5.py",
+      "sha256": "6b20ec82d8edbd49260c33cb3724057531e40560f017fea27dd64c5882f60388"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block6.py",
+      "sha256": "770e891ffff26d61fc2b60698005cfd2e90d4328ab6f2c3cf2d1f3e2fa93250a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-block7.py",
+      "sha256": "6f4c82c5a854b8f7eb5821185e6eed2ce30d5241c295d2e1e396ef0c7f006030"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-bootstrap-join.py",
+      "sha256": "bb83c02f618a1c8c4d99d1007ad22e0bb670686b18975c573cbf424112cdded7"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-canonical.py",
+      "sha256": "430c4815d176f260322a6e79aabf1e47acf40cfa77f2effae45a1f56a45028f0"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-lib.py",
+      "sha256": "760dc86374d53ab459ebb14a72998cc5d2b4cdbec4936ea8d77df9e6894730bd"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-states.py",
+      "sha256": "e47b4dd7e923c9044203b0f8398a7740b5d445ff3e421508e7d2370f8b4a905e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/review_publication.py",
+      "sha256": "17430ca9de7305eefdf3a80f315594cc03cd06ffca19746a1a6a045b71ce610d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.resource.read.v1.schema.json",
+      "sha256": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.settings.read.v1.schema.json",
+      "sha256": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-01.settings.update.v1.schema.json",
+      "sha256": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+      "sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json",
+      "sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json",
+      "sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
+      "sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.draft.save.v1.schema.json",
+      "sha256": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
+      "sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.publish.v1.schema.json",
+      "sha256": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.read.v1.schema.json",
+      "sha256": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.onboarding.start.v1.schema.json",
+      "sha256": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-06.access.list.v1.schema.json",
+      "sha256": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-10.diagnostics.read.v1.schema.json",
+      "sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-11.ticket.reply.v1.schema.json",
+      "sha256": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-13.export.download.issue.v1.schema.json",
+      "sha256": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-13.export.read.v1.schema.json",
+      "sha256": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.availability.v1.schema.json",
+      "sha256": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.claim.v1.schema.json",
+      "sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-16.handle.release.v1.schema.json",
+      "sha256": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
+      "sha256": "9d506e4141c3a60a91e30300307fdec4567de0a011236261a59c131f7d5576d4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
+      "sha256": "7e97ad49b32c104df3e5eff0028abe7832bd942cde3369f13faf68c2178a5b07"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "sha256": "da33a0afd2e2b2e7422ad47eb30e9ad0cf01adb0004e351ce42db55a5db6dab9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-analytics-projection-head.write.v1.schema.json",
+      "sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
+      "sha256": "4040952181b7f422c5dd84ca39af90992c84485a220cd8a58a3891f51d9fa1be"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "sha256": "b150670ceeb0fbcede9ec756bcbe4ab0f5aa525d82ec56f99cf2d4eaa7747900"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
+      "sha256": "40db8fecc107af20ea07958cdd7291a696f86f201a585bcde47d189ddc7c7738"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
+      "sha256": "d6bc0db0b707fb989b561d333ae807b9e943d466a17d8850bc033a929888cb4c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
+      "sha256": "29a16001fdb3f3b864056e466a9eeb906528b8671782de3f4114ebbe79398a70"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
+      "sha256": "d47afab57f3b13c60d1fb9bb032e856f3086b51a80090a37fcbb0f032a6e25b2"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
+      "sha256": "3d9a812f19501b649d8c7a4a90675a16c65e8152ea4b181e111a75825ea835f7"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
+      "sha256": "6d772278565116efe46fb2166c9a4e450d4e4fa46831954c97ebe67739dd0ae3"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
+      "sha256": "014a71ab88caecdbeb2662172e29522615304308488386e543224314e29dc747"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
+      "sha256": "31841c6a881f8d467467efb56f12924223f101a4f6df5493648a9b2d9dc1616a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
+      "sha256": "a10f1718284689d3acc4288c81242490603361263619e5f216772aba42416aaa"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
+      "sha256": "1bcb75059ee8e8399b083d033652aec1fb13851143851d4d668a975096a163ab"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
+      "sha256": "14ef58bb39ea2cc7e88bf27716091958ff39159a7b413bf0b1ef660f7abf6043"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
+      "sha256": "490b23ebe9fc224307101014741200fafad595d70dac0d01fedb1f155838c454"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
+      "sha256": "c092119688b0c347ebcf8ea522673f703c89749a70e42883b360227cbfc32077"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
+      "sha256": "31d2fe47c3e279c4e0d632c67178b5798881362c642a3452ee77a2d00ea5a8ff"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
+      "sha256": "2990f27d38b1eac853aa2a0183aac8e8bb2f58812a6da902075557c310dcd316"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
+      "sha256": "e3934ba1acc6b1ced31cd4075cc16673221139ce5f5c3caf111e79ac5f7544cf"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "sha256": "8cd3fb89a2f158a7de891cb6ba108eca7146cf8ca4953271fbbf978980914807"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "sha256": "246c72d437da8ca9be526ec7cae9882a6cdab6044da4ccd639c7c75ff39cc154"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "sha256": "c55a9781340b1ffb7f1ca72633a5bc57495aca4212ce8643f6b5c258dcb0ba81"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
+      "sha256": "d520ce34df9f21174261de616428ad3a8ad15ab9a17b328a05965db81fe72274"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "sha256": "11e57d5e5e29f58ecbaf350bb6af4fc16f234b3f7d81286c59feb1e439642460"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
+      "sha256": "3348baea43439d648d34d0b2cc115bda6c5e8315d61863c39eae4983ab0bc44f"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
+      "sha256": "f098a0666721dce3c492e8a23b23a763836cdcb32fef50481de436e926aad1aa"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
+      "sha256": "2d08bf5854edf12b4a51174879e5686ff8f430d4f1cc79b0eddb526c171a2b60"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
+      "sha256": "77b16756e1b5bc60045d9aea9f38fc4b075972eb23f476f3ed755c025520ca85"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
+      "sha256": "3257ae1754b103122034533760c05955b221dda021bf8bfab43dc6e2adbff646"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
+      "sha256": "870834ec21b15e2fa7e13654adc4e3157d450bddca3e6ed706de5db1004f1bc4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
+      "sha256": "084ff1234d877d95c82e4e355b91edabd0631ce0a8cba0c101a0a059bd17ba5f"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
+      "sha256": "b97f591dd41b4fc0a7411a022f9cfe6178276441e7d94158f69e9ac2fcc3d261"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-export-download-receipt.write.v1.schema.json",
+      "sha256": "13a26ba791920b4aaa6dbcc96f4422ccfdbbc2fefac35b98df82b95e512a8ea0"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
+      "sha256": "d8498d1aaf99023bdd4c84bed450b7eae7561fb3ad7253887412a67e55ad7fe4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
+      "sha256": "bcb28d9e9a26054a6419ba8a13c78f980fca1fd423d4dac2b2fdacd3b41ccef2"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
+      "sha256": "4cfb5967dc5536cce40ea75f58d4d12a3164ee0119de0804e0655af76c2c788f"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
+      "sha256": "8543e9173bad1d51ff8ea59d4d1772e100a93cf184356ceab9e086ae949b1562"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
+      "sha256": "d0757925bc2409b18d4b2a50ca8e7584d00aa3193d4ece85ea50edb58bc0c7ce"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "sha256": "505fb4f80091d395f6470f5cef4d524a878fa6a791613f5e4f5c92265e946450"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
+      "sha256": "efd42a10b00646f6147fb4b68c56cc6856340e30a59d361b013d79376810c50c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
+      "sha256": "0d0700621197bc50472130073048d658391fbfec1a57628ab56469a9079da9a8"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
+      "sha256": "f8f06606e761db5654ecaa010abd4c01287e08c695f65ce60bb8fbb633b7d78a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
+      "sha256": "a1fb5a3d2a23b8649e4db78eace341e8a71ff049e5cfd7e1caf986b831cb2449"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
+      "sha256": "1907feefc8b152319aa081c1b025c4ea8314295bf002b4afe98f0b55c6aa9dfe"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
+      "sha256": "f020b305413c563f1e402b587c9faabd869653123b318ce12f0b8fa7ad4adf99"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "sha256": "9789b49c97954d8cbb4f995353d80cd69dd835abe2854335e074d0b1fb5d62ff"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
+      "sha256": "606408eec0e4907131c2205c9270d68d63c8602fb455ea2ac65189ae6a059685"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
+      "sha256": "405f238a73505ad5089e13d90672888d93fcbe451c86d6528188e63c8e1bb4c0"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
+      "sha256": "0a9b370e2385fd3dcdc258d36c7d8d9de2d55fb1f3bd179d8ac66d568861e27b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
+      "sha256": "14061120d1b39586244d18d4f2bd0622562e9b0d2e0dc0f791e4041b92fec34f"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
+      "sha256": "877d8fc62bcc75a5b40f54c47388e8a8d66e449ed2e491e50485c7b8983ec38d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
+      "sha256": "ef322723397bd933c64a1e08d915f196cc11e671583d65b00188659cbccc34fc"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
+      "sha256": "15230399ccaa5cdcc931c0d839c5a2eeacdf6fffc4fd10cbbbc2ee51e16bc0d9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
+      "sha256": "af2b5f9d92499e84e1e4ce0d8c2af7907febd1b76af912af7363ff67445efbac"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "sha256": "e754c1ff996eeb481fc60330c1c015c4a267fcb0e163ffe90bbc687b68f79422"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
+      "sha256": "0b43d8262a0d6c157737e4ee57fd9c1af7cfe7204c447024708da809ae779763"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
+      "sha256": "cd40f7949dddcad0a26445436f727cd9a9e8d1c9296a1cfdff502e9ec474b169"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
+      "sha256": "eb5f3a4e6fda4a192e4e0ab320e42fbe57758e27507235f6c44cd0f5319ec6b7"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
+      "sha256": "b80e33833e728aac94aba08559e8966202d4a56bc0c8b6e7439633dba737ce8b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
+      "sha256": "af80afefd38ddc768dd38785da2a605e35d0eeb4b7a41e87c45c3814edee96ae"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
+      "sha256": "f7b9567ac7b07afa492649134472888d69f75fe5cdf5af887234a75a5f693091"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
+      "sha256": "01ac05e0ac38db98d9d5336f13dc08ad062ede76f474c35ce265f61d0054fbdb"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "sha256": "10ad7c6433b4a25fdfdc9b697e03e2a5dfc9ea281e9932e8bc2baf1d846ef005"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
+      "sha256": "f92417deca3273cf0c9bf3c0e389346aa06f22b326a914f463d0ed7c1323f2c5"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
+      "sha256": "ed22bdb0202be30d58eecaa6e472b649c04c064057a2575ac786a745be513ef7"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
+      "sha256": "d837f6067c00b33dffad81b8e80f7e71a09fb8ec29cb562b4b0220f6a1000979"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
+      "sha256": "1e51cff10d552a44cdc6c6ca0070ca3913af7cd58f1fff3c513a6482087e6a08"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
+      "sha256": "7fecff3d4f0efcd0da9ce410dee258966f48b9697c0bc9c3f3c7cab732bbc33d"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
+      "sha256": "8d89a816afce03d927c9050cdcf73751016a4a60bc55791619ba6791fa902cbb"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
+      "sha256": "24df95d5996a01e1abfd422f47f7885e20728f37aa2603e313c232c85963acb4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
+      "sha256": "0d642b940b303e05073e7acb8a3b0978d666ebdd805f27ba09e9da150b003669"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
+      "sha256": "372aabfc37947013db240464bd7baf9f84f22a50d1b0f7bfccfb002786fb18bb"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
+      "sha256": "0002049fc0374939a2994a21ed72aaac9b173f2dafeca9aed353f905b8194cd2"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
+      "sha256": "20f075ea6cfaf1438ea9f083a0f14bb218661b95422b86ec328f9772082cdde1"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
+      "sha256": "068551001ef15e8f186835c077b2dc5d5f85a39b2e5b9024ea47e4a7aa448d04"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
+      "sha256": "b42ccdc40c8a6ae75c6e58ee8852c84efdd960c7b12a3b32034c3f7b9b3a5af9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
+      "sha256": "602480549b904dc22704092486bc18c6c1334eb5051b9a57da6520b9c7015c61"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
+      "sha256": "4c30f60f5b6652980687af15cf31b05a832b877772d544417a82440def29a81b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
+      "sha256": "7c159ce91e301da5916f4be12340378ba1c91c077f2b751d2c7a3d6b3975410f"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
+      "sha256": "0da43180c50045af6adc56648787fd088675484d51067532ac6b6f7b7ed4403e"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
+      "sha256": "59acf0443df53f5f37c654a1659a24b780f5ddc87f116a97663dd3a9e3d7b107"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
+      "sha256": "0851a4d1087880b80d02a7a5ff1766393aa2d7237280316332281f64a6587506"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
+      "sha256": "8b952ce1a0aacdb4508585584145911081ca09628c995d5c4404ed4eadcacfe8"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
+      "sha256": "cbf7cf39dabb4de318e22d6f66679ca2c301afb2cb7eb15efeb63144437258b4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
+      "sha256": "b9ca501578a565364dc9ce9b33a4cb8820765334556743462e28495c2855680a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
+      "sha256": "46ea3be29366b9eca846f117c26259b1065d3b4798823ea4b37dcd521b7bd799"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
+      "sha256": "4c3b5f012ceb4572da0254007ef1d15cab3449bfb96cccaf108df445e22afd6c"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
+      "sha256": "f6d4303ad8eeea46d44a2f332179a41ee214388ca83cdbc6a50bdcb4c5f3d3d1"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "sha256": "5a39dbd70316df469893f76bff64be09bda40ca3d467df72d853695aba49db06"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
+      "sha256": "af0b6a89f00c64c8660c51e2cff14c5b5c6e148cd130623891b06372ff2e18f7"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
+      "sha256": "f91b21cbf82d6c4febf68fc8d8ffbfd2634188f5847ec8b585d198fa8eb25c21"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
+      "sha256": "ff5d51b1f405886f644dec7a678bdc7ca60a65b57e2c8e5ff2fe997c910e9fd4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
+      "sha256": "b89063d5c250f411954628505cc72fe0f97e53cec5e3f38f6c5aa26a2d67029e"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
+      "sha256": "c3a82e3531dcab02cdcde13cec9bd4277063228d05781082d96155c55b89867b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
+      "sha256": "6870a4434e40391e1d99bd25e648bbe4709b07d71d9d649fa58500a00a1a28ff"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
+      "sha256": "0e830cf12e578320976bd6d6222c71c19a493dc7cdce6c6d2c924de0976648b3"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
+      "sha256": "df1abad5dc0568441c5be1bc7c8ee9ceb2cd3b24e47223e1112814ecb299a356"
+    },
+    {
+      "path": "docs/d2/v2/schemas/admission_space_grant.entity.schema.json",
+      "sha256": "6a29f847bf5cd16d4cb65977a4cb406e07c1f519cb44a78e309dbbd2a4ac71a1"
+    },
+    {
+      "path": "docs/d2/v2/schemas/analytics-cursor.schema.json",
+      "sha256": "63f853d3790e964d0d2a659d17e01dcc7fab88002e5e444b83a8ff35fdf4e99a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/analytics_projection_head.entity.schema.json",
+      "sha256": "c2b12982c8acb88134604e9d20a705fe20efe84f96b0e4952d25d08661914550"
+    },
+    {
+      "path": "docs/d2/v2/schemas/attribution_touch.entity.schema.json",
+      "sha256": "dbb4fb1b65f6410a929f6d352b4d6f42a53e36ce493c705408c8c48718f644cc"
+    },
+    {
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0"
+    },
+    {
+      "path": "docs/d2/v2/schemas/common.schema.json",
+      "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+    },
+    {
+      "path": "docs/d2/v2/schemas/current-config-source.schema.json",
+      "sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee"
+    },
+    {
+      "path": "docs/d2/v2/schemas/detector_policy.entity.schema.json",
+      "sha256": "2951cfc6a547dad90b5e4e4880acdc20903410340610a380fc1c1deb798a28c6"
+    },
+    {
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10"
+    },
+    {
+      "path": "docs/d2/v2/schemas/export-download-transport.schema.json",
+      "sha256": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b"
+    },
+    {
+      "path": "docs/d2/v2/schemas/export_download_receipt.entity.schema.json",
+      "sha256": "998739d81fa3d830fbcaf01f0e17d6221a644e6fbb082786fb209d631452d3ba"
+    },
+    {
+      "path": "docs/d2/v2/schemas/export_job.entity.schema.json",
+      "sha256": "1f16c95352d5328e28ec868a2d4f8ae1a83940a8c36c4c45e273d21f6985198a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/form_version.entity.schema.json",
+      "sha256": "f485660f94aa289d08a22c0d4e8583820bcc2c95e8c2448a9a0b54251bc0e58e"
+    },
+    {
+      "path": "docs/d2/v2/schemas/handle_reservation.entity.schema.json",
+      "sha256": "d5e2c5d134763f445fd6f0d35fdcbfe7bc38a3797c3f7aca4ac94f6d89650b67"
+    },
+    {
+      "path": "docs/d2/v2/schemas/idempotency_record.entity.schema.json",
+      "sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa"
+    },
+    {
+      "path": "docs/d2/v2/schemas/moderation_fact.entity.schema.json",
+      "sha256": "1846d4497ad1ae5a53bf0393b976d869d84551d32b081a612f18df957002bc3a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/onboarding_submission.entity.schema.json",
+      "sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf"
+    },
+    {
+      "path": "docs/d2/v2/schemas/rules.schema.json",
+      "sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-activity.schema.json",
+      "sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session_refresh_use.entity.schema.json",
+      "sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a"
+    },
+    {
+      "path": "docs/d2/v2/schemas/telegram-bot-observation.schema.json",
+      "sha256": "15b45b2b7ad440ab5fce289681bc7842f684a0b860fbfd23115599de1318eabc"
+    },
+    {
+      "path": "docs/d2/v2/schemas/ticket_message.entity.schema.json",
+      "sha256": "d1e3a55ff80894e19a78936f30a20a9314e4fc0dd729d6eaf6c5f969fc4c3710"
+    }
+  ],
+  "pattern_hits": [],
+  "limitations": "Synthetic/source documentary payload and added text reviewed; no claim of exhaustive sensitive-data detection or product execution."
+}

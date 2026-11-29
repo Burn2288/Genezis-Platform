@@ -95,6 +95,18 @@
                       "EXPIRED",
                       "CANCELLED"
                     ]
+                  },
+                  "allowed_actions": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "CR-07.request.decide.v1",
+                        "CR-07.request.override.v1",
+                        "CR-06.access.cancel.v1"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 3
                   }
                 },
                 "required": [

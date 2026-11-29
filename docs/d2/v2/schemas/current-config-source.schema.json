@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "current-config-source.schema.json",
+  "$defs": {
+    "ConfigRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ConfigRevision"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_parent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "normalized_config": {
+          "$ref": "deployment-config.schema.json"
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "installation_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "enum": [
+            "VALIDATED",
+            "PENDING_RESTART",
+            "ACTIVE",
+            "REJECTED"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "expected_parent",
+        "digest",
+        "normalized_config",
+        "case_id",
+        "actor_ref",
+        "installation_receipt_id",
+        "created_at",
+        "status"
+      ]
+    },
+    "ActiveConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ActiveConfig"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "version",
+        "generation"
+      ]
+    },
+    "ProcessConfigApplication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ProcessConfigApplication"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "process_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "applied_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "enum": [
+            "ingress",
+            "worker",
+            "all",
+            "op-auth"
+          ]
+        },
+        "release_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "heartbeat_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "readiness": {
+          "enum": [
+            "READY",
+            "NOT_READY",
+            "DRAINING"
+          ]
+        }
+      },
+      "required": [
+        "record_type",
+        "deployment_id",
+        "process_instance_id",
+        "applied_version",
+        "mode",
+        "release_id",
+        "heartbeat_at",
+        "readiness"
+      ]
+    },
+    "ConfigAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_type": {
+          "const": "ConfigAudit"
+        },
+        "audit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authority_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "action": {
+          "enum": [
+            "INSTALL",
+            "CONFIG_APPLY",
+            "CONFIG_ACTIVATE",
+            "CONFIG_REJECT"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "record_type",
+        "audit_id",
+        "deployment_id",
+        "config_version",
+        "digest",
+        "authority_ref",
+        "action",
+        "occurred_at"
+      ]
+    }
+  },
+  "x_source": {
+    "sha": "5bad91cd692f4e5b9ad36a57f56262295a469fb5",
+    "path": "schemas/operational-records.schema.json",
+    "definition_sha256": {
+      "ConfigRevision": "ccc1d736ebe63abc8e58117415a84e244cc1669eb7c24d79b2fc98a5babd280c",
+      "ActiveConfig": "56b377e9e9f1afc28cdc54aff28b445b56bdd501b2b84d2c3310e158772aad91",
+      "ProcessConfigApplication": "76a328f61c2ac53951d69e50b8e0845b3d2e6212294ac503045920056fbbeb4a",
+      "ConfigAudit": "4d4a856c1426753a017fe55e6bf2da726fc4682d9f2c24aa4d42a39021aaf4d8"
+    }
+  }
+}

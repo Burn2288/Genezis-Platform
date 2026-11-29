@@ -209,6 +209,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -450,6 +451,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified independent ingress id and source or inherited signed internal root"
+              "description": "Trusted owner computes: verified independent ingress id and source or inherited signed internal root"
             },
             "depth_limit": {
               "type": "object",
@@ -610,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: active evaluator profile causal depth limit"
+              "description": "Trusted owner computes: active evaluator profile causal depth limit"
             },
             "intent_limit": {
               "type": "object",
@@ -654,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: active evaluator profile shared root intent cap"
+              "description": "Trusted owner computes: active evaluator profile shared root intent cap"
             },
             "intents_reserved": {
               "type": "object",
@@ -698,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: old reserved count plus complete successful plan action count under root CAS"
+              "description": "Trusted owner computes: old reserved count plus complete successful plan action count under root CAS"
             },
             "id": {
               "type": "object",
@@ -742,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -786,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -830,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -874,7 +876,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -918,7 +920,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "state": {
               "type": "object",
@@ -962,7 +964,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-085: internal.causal_root.allocate.v1 ABSENT -> OPEN; ST-086: internal.causal_root.reserve.v1 OPEN -> OPEN; ST-087: internal.causal_root.close.v1 OPEN -> CLOSED"
+              "description": "Trusted owner computes: ST-085: internal.causal_root.allocate.v1 ABSENT -> OPEN; ST-086: internal.causal_root.reserve.v1 OPEN -> OPEN; ST-087: internal.causal_root.close.v1 OPEN -> CLOSED"
             },
             "max_compute_units": {
               "type": "object",
@@ -1006,7 +1008,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: active bounded evaluator profile compute budget"
+              "description": "Trusted owner computes: active bounded evaluator profile compute budget"
             },
             "reserved_compute_units": {
               "type": "object",
@@ -1050,7 +1052,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: old counter plus evaluation_reservation.compute_units in same charge commit"
+              "description": "Trusted owner computes: old counter plus evaluation_reservation.compute_units in same charge commit"
             },
             "expires_at": {
               "type": "object",
@@ -1094,7 +1096,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated causal_root transition input.expires_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated causal_root transition input.expires_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "max_events": {
               "type": "object",
@@ -1138,7 +1140,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: active bounded evaluator profile descendant event quota"
+              "description": "Trusted owner computes: active bounded evaluator profile descendant event quota"
             },
             "reserved_events": {
               "type": "object",
@@ -1182,7 +1184,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: old counter plus evaluation_reservation.event_units in same charge commit"
+              "description": "Trusted owner computes: old counter plus evaluation_reservation.event_units in same charge commit"
             }
           },
           "required": [
@@ -1233,77 +1235,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "provenance": {
-              "$ref": "causal_root.entity.schema.json#/properties/provenance"
-            },
-            "depth_limit": {
-              "$ref": "causal_root.entity.schema.json#/properties/depth_limit"
-            },
-            "intent_limit": {
-              "$ref": "causal_root.entity.schema.json#/properties/intent_limit"
-            },
-            "intents_reserved": {
-              "$ref": "causal_root.entity.schema.json#/properties/intents_reserved"
-            },
-            "id": {
-              "$ref": "causal_root.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "causal_root.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "causal_root.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "causal_root.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "causal_root.entity.schema.json#/properties/tenant_id"
-            },
-            "state": {
-              "$ref": "causal_root.entity.schema.json#/properties/state"
-            },
-            "max_compute_units": {
-              "$ref": "causal_root.entity.schema.json#/properties/max_compute_units"
-            },
-            "reserved_compute_units": {
-              "$ref": "causal_root.entity.schema.json#/properties/reserved_compute_units"
-            },
-            "expires_at": {
-              "$ref": "causal_root.entity.schema.json#/properties/expires_at"
-            },
-            "max_events": {
-              "$ref": "causal_root.entity.schema.json#/properties/max_events"
-            },
-            "reserved_events": {
-              "$ref": "causal_root.entity.schema.json#/properties/reserved_events"
-            }
-          },
-          "required": [
-            "provenance",
-            "depth_limit",
-            "intent_limit",
-            "intents_reserved",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "state",
-            "max_compute_units",
-            "reserved_compute_units",
-            "expires_at",
-            "max_events",
-            "reserved_events"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "causal_root.entity.schema.json"
-            }
-          ]
+          "$ref": "causal_root.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

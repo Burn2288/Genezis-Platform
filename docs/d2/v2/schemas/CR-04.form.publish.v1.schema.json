@@ -62,6 +62,23 @@
                       "OTHER",
                       "UNKNOWN"
                     ]
+                  },
+                  "label_i18n": {
+                    "type": "object",
+                    "properties": {
+                      "ru": {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      "en": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "required": [
+                      "ru"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -81,6 +98,23 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            },
+            "rules_i18n": {
+              "type": "object",
+              "properties": {
+                "ru": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "en": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "required": [
+                "ru"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [

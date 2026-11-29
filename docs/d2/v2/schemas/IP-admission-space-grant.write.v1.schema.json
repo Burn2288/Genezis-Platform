@@ -211,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -452,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -568,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -612,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: onboarding_submission.tenant_id"
+              "description": "Trusted owner computes: onboarding_submission.tenant_id"
             },
             "submission_id": {
               "type": "object",
@@ -788,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: admitted onboarding_submission.id"
+              "description": "Trusted owner computes: admitted onboarding_submission.id"
             },
             "policy_id": {
               "type": "object",
@@ -832,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: onboarding_submission.initial_space_policy_id"
+              "description": "Trusted owner computes: onboarding_submission.initial_space_policy_id"
             },
             "policy_revision": {
               "type": "object",
@@ -876,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: onboarding_submission.initial_space_policy_revision"
+              "description": "Trusted owner computes: onboarding_submission.initial_space_policy_revision"
             },
             "resource_id": {
               "type": "object",
@@ -920,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: frozen initial_space_item.resource_id"
+              "description": "Trusted owner computes: frozen initial_space_item.resource_id"
             },
             "access_grant_id": {
               "type": "object",
@@ -964,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: AccessGrant.id only on GRANTED eligibility branch; NULL on DENIED"
+              "description": "Trusted owner computes: AccessGrant.id only on GRANTED eligibility branch; NULL on DENIED"
             },
             "state": {
               "type": "object",
@@ -1008,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: GRANTED after local admission commit while Telegram confirmation independent"
+              "description": "Trusted owner computes: Atomic immutable admission outcome receipt RECORDED for both GRANTED and DENIED; outcome_code differentiates actual local grant from skip. DENIED has NULL access_grant_id and safe denial_reason, creates no AccessGrant/Operation. Telegram membership confirmation remains separate."
             },
             "outcome_code": {
               "type": "object",
@@ -1052,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: GRANTED or DENIED from current eligibility check"
+              "description": "Trusted owner computes: Current eligibility reducer on frozen submission policy/resource: GRANTED only with actual same-TX local AccessGrant; DENIED for removed/unsupported/ineligible with explicit immutable skip receipt. Unique(tenant_id,submission_id,resource_id) and episode-unique submission prevent duplicate/reentry conflation; no generic-idempotency-only placeholder."
             },
             "denial_reason": {
               "type": "object",
@@ -1096,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: safe denial reason on DENIED branch otherwise NULL"
+              "description": "Trusted owner computes: safe denial reason on DENIED branch otherwise NULL"
             }
           },
           "required": [
@@ -1145,69 +1147,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/tenant_id"
-            },
-            "submission_id": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/submission_id"
-            },
-            "policy_id": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/policy_id"
-            },
-            "policy_revision": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/policy_revision"
-            },
-            "resource_id": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/resource_id"
-            },
-            "access_grant_id": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/access_grant_id"
-            },
-            "state": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/state"
-            },
-            "outcome_code": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/outcome_code"
-            },
-            "denial_reason": {
-              "$ref": "admission_space_grant.entity.schema.json#/properties/denial_reason"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "submission_id",
-            "policy_id",
-            "policy_revision",
-            "resource_id",
-            "access_grant_id",
-            "state",
-            "outcome_code",
-            "denial_reason"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "admission_space_grant.entity.schema.json"
-            }
-          ]
+          "$ref": "admission_space_grant.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -211,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -452,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -568,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -612,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant1 for each new immutable published policy identity"
+              "description": "Trusted owner computes: constant1 for each new immutable published policy identity"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified owner context tenant"
+              "description": "Trusted owner computes: verified owner context tenant"
             },
             "community_id": {
               "type": "object",
@@ -788,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked same-tenant community.id"
+              "description": "Trusted owner computes: locked same-tenant community.id"
             },
             "state": {
               "type": "object",
@@ -832,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: PUBLISHED after all item scope and resource checks"
+              "description": "Trusted owner computes: PUBLISHED after all item scope and resource checks"
             }
           },
           "required": [
@@ -875,45 +877,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/tenant_id"
-            },
-            "community_id": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/community_id"
-            },
-            "state": {
-              "$ref": "initial_space_policy.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "community_id",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "initial_space_policy.entity.schema.json"
-            }
-          ]
+          "$ref": "initial_space_policy.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -211,6 +211,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -452,6 +453,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +569,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -610,7 +613,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -653,7 +657,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -696,7 +701,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -739,7 +745,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: verified staff context tenant"
             },
             "resource_id": {
               "type": "object",
@@ -782,7 +789,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authorized selected Resource.id"
             },
             "policy_revision": {
               "type": "object",
@@ -825,7 +833,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: current published protection policy revision"
             },
             "activated_by": {
               "type": "object",
@@ -868,7 +877,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: verified scoped staff subject"
             },
             "starts_at": {
               "type": "object",
@@ -911,7 +921,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: activation commit UTC"
             },
             "expires_at": {
               "type": "object",
@@ -954,7 +965,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: START locked DB starts_at + validated duration_seconds (default900, range60..3600), never mode/fact/newcomer self-reference"
             },
             "state": {
               "type": "object",
@@ -997,7 +1009,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: ACTIVE at activation,EXPIRED at deadline,STOPPED on protected manual stop"
             },
             "generation": {
               "type": "object",
@@ -1040,7 +1053,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: locked resource prior protection generation+1 onSTART;unchangedonfact"
             },
             "activation_mutation_receipt_id": {
               "type": "object",
@@ -1083,7 +1097,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: START samecommit localmutationreceipt.id"
             },
             "reason_code": {
               "type": "object",
@@ -1126,7 +1141,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: validated START MANUAL_RAID/NEWCOMER_REVIEW"
             },
             "coverage": {
               "type": "object",
@@ -1169,7 +1185,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached"
             },
             "stopped_at": {
               "type": "object",
@@ -1212,7 +1229,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DBUTC protectedSTOP otherwiseNULL"
             },
             "fact_count": {
               "type": "object",
@@ -1255,7 +1273,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: oldcount+1 onlynew unique episodefact accepted"
             },
             "current_minute_start": {
               "type": "object",
@@ -1298,7 +1317,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: UTCfloor DBnow minute underresource lock"
             },
             "current_minute_fact_count": {
               "type": "object",
@@ -1341,7 +1361,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: 0onnewminute then+1onlyacceptedfact bounded100"
             },
             "last_diagnostic_minute": {
               "type": "object",
@@ -1384,7 +1405,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: currentUTCminute onlyaggregatequota diagnostic committed elseprior"
             }
           },
           "required": [
@@ -1440,97 +1462,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "protection_mode.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "protection_mode.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "protection_mode.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "protection_mode.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "protection_mode.entity.schema.json#/properties/tenant_id"
-            },
-            "resource_id": {
-              "$ref": "protection_mode.entity.schema.json#/properties/resource_id"
-            },
-            "policy_revision": {
-              "$ref": "protection_mode.entity.schema.json#/properties/policy_revision"
-            },
-            "activated_by": {
-              "$ref": "protection_mode.entity.schema.json#/properties/activated_by"
-            },
-            "starts_at": {
-              "$ref": "protection_mode.entity.schema.json#/properties/starts_at"
-            },
-            "expires_at": {
-              "$ref": "protection_mode.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "protection_mode.entity.schema.json#/properties/state"
-            },
-            "generation": {
-              "$ref": "protection_mode.entity.schema.json#/properties/generation"
-            },
-            "activation_mutation_receipt_id": {
-              "$ref": "protection_mode.entity.schema.json#/properties/activation_mutation_receipt_id"
-            },
-            "reason_code": {
-              "$ref": "protection_mode.entity.schema.json#/properties/reason_code"
-            },
-            "coverage": {
-              "$ref": "protection_mode.entity.schema.json#/properties/coverage"
-            },
-            "stopped_at": {
-              "$ref": "protection_mode.entity.schema.json#/properties/stopped_at"
-            },
-            "fact_count": {
-              "$ref": "protection_mode.entity.schema.json#/properties/fact_count"
-            },
-            "current_minute_start": {
-              "$ref": "protection_mode.entity.schema.json#/properties/current_minute_start"
-            },
-            "current_minute_fact_count": {
-              "$ref": "protection_mode.entity.schema.json#/properties/current_minute_fact_count"
-            },
-            "last_diagnostic_minute": {
-              "$ref": "protection_mode.entity.schema.json#/properties/last_diagnostic_minute"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "resource_id",
-            "policy_revision",
-            "activated_by",
-            "starts_at",
-            "expires_at",
-            "state",
-            "generation",
-            "activation_mutation_receipt_id",
-            "reason_code",
-            "coverage",
-            "stopped_at",
-            "fact_count",
-            "current_minute_start",
-            "current_minute_fact_count",
-            "last_diagnostic_minute"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "protection_mode.entity.schema.json"
-            }
-          ]
+          "$ref": "protection_mode.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

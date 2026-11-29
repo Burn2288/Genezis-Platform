@@ -224,6 +224,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -465,6 +466,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -580,7 +582,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -623,7 +626,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -666,7 +670,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -709,7 +714,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -752,7 +758,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -795,7 +802,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: verified requester subject of ticket.create or authorized scoped existing ticket; never assignee"
             },
             "resource_id": {
               "type": "object",
@@ -838,7 +846,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: validated create resource belongs to ticket tenant and requester context; preserve on other mutations"
             },
             "assignee_id": {
               "type": "object",
@@ -881,7 +890,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-11.ticket.assign.v1#/$defs/request/properties/input/properties/assignee_id"
             },
             "related_restriction_id": {
               "type": "object",
@@ -924,7 +934,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: optional restriction lookup same tenant/resource/subject and appeal permission; preserve when unrelated"
             },
             "state": {
               "type": "object",
@@ -967,7 +978,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             },
             "kind": {
               "type": "object",
@@ -1010,7 +1022,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Validated ticket.create input.kind, immutable; related restriction required same tenant/resource/subject for APPEAL"
             },
             "target_queue_id": {
               "type": "object",
@@ -1053,7 +1066,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: ticket.escalate validated current same-tenant eligible queue target, preserve otherwise"
             },
             "review_decision": {
               "type": "object",
@@ -1096,7 +1110,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: appeal.review input.decision after scoped reviewer authority and exact ticket/restriction version; preserve through resolve/reopen"
             },
             "review_reason": {
               "type": "object",
@@ -1139,7 +1154,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: appeal.review validated reason_code max128; preserve history in audit and current row"
             },
             "participant_outcome": {
               "type": "object",
@@ -1182,7 +1198,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: ticket.resolve validated participant_reason max500, retained separate from private review reason"
             },
             "resolution_outcome": {
               "type": "object",
@@ -1225,7 +1242,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: ticket.resolve input.outcome, must match saved latest review decision for APPEAL (UPHOLD->UPHELD, CHANGE->MODIFY, LIFT->REVOKE)"
             },
             "resolved_at": {
               "type": "object",
@@ -1268,7 +1286,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB commit UTC on resolve, preserved on close/reopen as prior outcome history"
             },
             "closed_at": {
               "type": "object",
@@ -1311,7 +1330,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB commit UTC on close, used by reopen policy; nullable before first close, retained after reopen"
             },
             "operation_id": {
               "type": "object",
@@ -1354,7 +1374,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Actual separately authorized moderation operation ID only on MODIFY/REVOKE; same tenant/resource/restriction, never create effect from ticket close alone"
             },
             "diagnostic_links": {
               "type": "object",
@@ -1397,7 +1418,8 @@
                 "authority_record_version",
                 "observed_at"
               ],
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Trusted owner computes: ticket.link_diagnostic allocates CSPRNG link_id once, validates separately diagnostic read authority and same-tenant actual Operation, appends unique operation_id tuple with DB UTC/actor; no raw diagnostic content"
             }
           },
           "required": [

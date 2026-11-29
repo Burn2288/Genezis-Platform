@@ -210,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -451,6 +452,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -611,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "subject_id": {
               "type": "object",
@@ -743,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: recovery_case.subject_id"
+              "description": "Trusted owner computes: recovery_case.subject_id"
             },
             "recovery_case_id": {
               "type": "object",
@@ -787,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: approved recovery_case.id"
+              "description": "Trusted owner computes: approved recovery_case.id"
             },
             "reviewer_one_id": {
               "type": "object",
@@ -831,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: first independent review session subject"
+              "description": "Trusted owner computes: first independent review session subject"
             },
             "reviewer_two_id": {
               "type": "object",
@@ -875,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: second distinct independent review session subject"
+              "description": "Trusted owner computes: second distinct independent review session subject"
             },
             "enrollment_id": {
               "type": "object",
@@ -919,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: consuming factor_enrollment.id"
+              "description": "Trusted owner computes: consuming factor_enrollment.id"
             },
             "expires_at": {
               "type": "object",
@@ -963,7 +965,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: review approval expiry"
+              "description": "Trusted owner computes: review approval expiry"
             },
             "consumed_at": {
               "type": "object",
@@ -1007,7 +1009,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: enrollment begin commit UTC"
+              "description": "Trusted owner computes: enrollment begin commit UTC"
             },
             "state": {
               "type": "object",
@@ -1051,7 +1053,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ISSUED after two approved reviews CONSUMED at enrollment or EXPIRED REVOKED"
+              "description": "Trusted owner computes: ISSUED after two approved reviews CONSUMED at enrollment or EXPIRED REVOKED"
             }
           },
           "required": [
@@ -1099,65 +1101,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/updated_at"
-            },
-            "subject_id": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/subject_id"
-            },
-            "recovery_case_id": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/recovery_case_id"
-            },
-            "reviewer_one_id": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/reviewer_one_id"
-            },
-            "reviewer_two_id": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/reviewer_two_id"
-            },
-            "enrollment_id": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/enrollment_id"
-            },
-            "expires_at": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/expires_at"
-            },
-            "consumed_at": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/consumed_at"
-            },
-            "state": {
-              "$ref": "recovery_authorization.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "subject_id",
-            "recovery_case_id",
-            "reviewer_one_id",
-            "reviewer_two_id",
-            "enrollment_id",
-            "expires_at",
-            "consumed_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "recovery_authorization.entity.schema.json"
-            }
-          ]
+          "$ref": "recovery_authorization.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

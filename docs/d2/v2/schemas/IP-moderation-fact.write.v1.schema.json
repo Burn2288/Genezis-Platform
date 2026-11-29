@@ -210,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -451,6 +452,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -611,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified tenant_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified tenant_id from active binding and membership context"
             },
             "resource_id": {
               "type": "object",
@@ -787,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified resource_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified resource_id from active binding and membership context"
             },
             "community_id": {
               "type": "object",
@@ -831,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified community_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified community_id from active binding and membership context"
             },
             "subject_id": {
               "type": "object",
@@ -875,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified subject_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified subject_id from active binding and membership context"
             },
             "detector_policy_version": {
               "type": "object",
@@ -919,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated moderation_fact transition input.detector_policy_version resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated moderation_fact transition input.detector_policy_version resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "source_event_id": {
               "type": "object",
@@ -963,7 +965,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: processed message_dedup.source_event_id"
+              "description": "Trusted owner computes: processed message_dedup.source_event_id"
             },
             "schema_version": {
               "type": "object",
@@ -1007,7 +1009,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant1"
+              "description": "Trusted owner computes: constant1"
             },
             "observed_at": {
               "type": "object",
@@ -1051,7 +1053,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: message_dedup.first_received_at"
+              "description": "Trusted owner computes: message_dedup.first_received_at"
             },
             "watermark_at": {
               "type": "object",
@@ -1095,7 +1097,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: moderation_window.watermark_at"
+              "description": "Trusted owner computes: moderation_window.watermark_at"
             },
             "window_start_exclusive": {
               "type": "object",
@@ -1139,7 +1141,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: watermark_at-10000ms"
+              "description": "Trusted owner computes: watermark_at-10000ms"
             },
             "count": {
               "type": "object",
@@ -1183,7 +1185,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: committed moderation_window.count"
+              "description": "Trusted owner computes: committed moderation_window.count"
             },
             "threshold": {
               "type": "object",
@@ -1227,7 +1229,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: detector_policy.threshold"
+              "description": "Trusted owner computes: detector_policy.threshold"
             },
             "window_ms": {
               "type": "object",
@@ -1271,7 +1273,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: detector_policy.window_ms"
+              "description": "Trusted owner computes: detector_policy.window_ms"
             },
             "kind": {
               "type": "object",
@@ -1315,7 +1317,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: BELOW_THRESHOLD or FLOOD_THRESHOLD_EXCEEDED or LATE_IGNORED OVERFLOW EXEMPT from exact F branch"
+              "description": "Trusted owner computes: BELOW_THRESHOLD or FLOOD_THRESHOLD_EXCEEDED or LATE_IGNORED OVERFLOW EXEMPT from exact F branch"
             },
             "notification_eligible": {
               "type": "object",
@@ -1359,7 +1361,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: atomic daily NoticeSuppression claim success"
+              "description": "Trusted owner computes: atomic daily NoticeSuppression claim success"
             },
             "episode_id": {
               "type": "object",
@@ -1403,7 +1405,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: moderation_window.episode_id"
+              "description": "Trusted owner computes: moderation_window.episode_id"
             },
             "causal_root_id": {
               "type": "object",
@@ -1447,7 +1449,51 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified independent ingress causal_root.id"
+              "description": "Trusted owner computes: verified independent ingress causal_root.id"
+            },
+            "telegram_is_bot": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/telegram_is_bot"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Only kind TELEGRAM_BOT_FLAG: normalized Update.message.from.is_bot from authenticated exact Telegram ingress/event and same resolved provider subject. Missing from/is_bot or unresolved identity => UNKNOWN/NULL; never infer from name/language/silence/client field. Other fact kinds store NULL. Link source_event_id and current binding/ingress provenance; no restriction from this signal alone."
             }
           },
           "required": [
@@ -1471,7 +1517,8 @@
             "kind",
             "notification_eligible",
             "episode_id",
-            "causal_root_id"
+            "causal_root_id",
+            "telegram_is_bot"
           ],
           "additionalProperties": false
         }
@@ -1504,101 +1551,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/tenant_id"
-            },
-            "resource_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/resource_id"
-            },
-            "community_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/community_id"
-            },
-            "subject_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/subject_id"
-            },
-            "detector_policy_version": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/detector_policy_version"
-            },
-            "source_event_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/source_event_id"
-            },
-            "schema_version": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/schema_version"
-            },
-            "observed_at": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/observed_at"
-            },
-            "watermark_at": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/watermark_at"
-            },
-            "window_start_exclusive": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/window_start_exclusive"
-            },
-            "count": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/count"
-            },
-            "threshold": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/threshold"
-            },
-            "window_ms": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/window_ms"
-            },
-            "kind": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/kind"
-            },
-            "notification_eligible": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/notification_eligible"
-            },
-            "episode_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/episode_id"
-            },
-            "causal_root_id": {
-              "$ref": "moderation_fact.entity.schema.json#/properties/causal_root_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "resource_id",
-            "community_id",
-            "subject_id",
-            "detector_policy_version",
-            "source_event_id",
-            "schema_version",
-            "observed_at",
-            "watermark_at",
-            "window_start_exclusive",
-            "count",
-            "threshold",
-            "window_ms",
-            "kind",
-            "notification_eligible",
-            "episode_id",
-            "causal_root_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "moderation_fact.entity.schema.json"
-            }
-          ]
+          "$ref": "moderation_fact.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

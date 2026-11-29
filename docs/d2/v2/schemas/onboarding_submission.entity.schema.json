@@ -91,6 +91,22 @@
       "type": "string",
       "format": "date-time",
       "pattern": "Z$"
+    },
+    "entry_generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reused_from_submission_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -108,7 +124,9 @@
     "initial_space_policy_id",
     "initial_space_policy_revision",
     "last_written_at",
-    "draft_expires_at"
+    "draft_expires_at",
+    "entry_generation",
+    "reused_from_submission_id"
   ],
   "additionalProperties": false
 }

@@ -1,20 +1,20 @@
 {
   "counts": {
-    "positive_request": 97,
-    "positive_result": 97,
-    "positive_error": 97,
-    "negative_request": 97,
-    "negative_result": 97,
-    "negative_error": 97
+    "positive_request": 102,
+    "positive_result": 102,
+    "positive_error": 102,
+    "negative_request": 102,
+    "negative_result": 102,
+    "negative_error": 102
   },
-  "protocol_count": 97,
-  "typed_write_field_count": 1333,
+  "protocol_count": 102,
+  "typed_write_field_count": 1397,
   "vectors": [
     {
       "protocol_id": "IP-community.write.v1",
       "entity": "community",
       "schema": "schemas/IP-community.write.v1.schema.json",
-      "literal_assignments_sha256": "66544bd759b0f1e13d408211e6d87ddd6de0bdba6f6c19c2edf0005f0b7a28d1",
+      "literal_assignments_sha256": "ba61e945cf0d99eadb1d922e4c069dffa3bcc1ccf905191e07357ed0ab28d024",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -313,7 +313,7 @@
       "protocol_id": "IP-resource.write.v1",
       "entity": "resource",
       "schema": "schemas/IP-resource.write.v1.schema.json",
-      "literal_assignments_sha256": "028e2f77670008a2d85e7de574e347bc1c110d4aa5f5efe2bc36fee3f6399d5e",
+      "literal_assignments_sha256": "ab1abd9f0379fa8f649ad1819ea003ac12c84ee4b7c53553719c1dd3388d4a1c",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -577,7 +577,7 @@
       "protocol_id": "IP-binding-resource.write.v1",
       "entity": "binding_resource",
       "schema": "schemas/IP-binding-resource.write.v1.schema.json",
-      "literal_assignments_sha256": "ff6d6ef4c01c7cc4a3d383f507129b3e82cd14065f8674f227e83f118959e103",
+      "literal_assignments_sha256": "82f1daec93d09d35ff97fc5444c2f7c0e03c112d1aac89f5d2e6627ec2268b27",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -844,7 +844,7 @@
       "protocol_id": "IP-provider-binding.write.v1",
       "entity": "provider_binding",
       "schema": "schemas/IP-provider-binding.write.v1.schema.json",
-      "literal_assignments_sha256": "1dedb01323a10be355ccb00b5dbd68f72f04e59a5bae6a2a9e4673d0a9abac31",
+      "literal_assignments_sha256": "c84407dea92a96b250d55d8cad31ff66b0e49937b4116cc7733ff795a507fab2",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -1101,7 +1101,7 @@
       "protocol_id": "IP-tenant-subject.write.v1",
       "entity": "tenant_subject",
       "schema": "schemas/IP-tenant-subject.write.v1.schema.json",
-      "literal_assignments_sha256": "e1ccc75e14c05acc7b5b1c78e16eee60c1d588919076a2ce7749b143762ba288",
+      "literal_assignments_sha256": "87a74491fb112b67bf570b2b83b1522cb5c30be53150b2ec29e7fb2829c729fc",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -1330,7 +1330,7 @@
       "protocol_id": "IP-team-invitation.write.v1",
       "entity": "team_invitation",
       "schema": "schemas/IP-team-invitation.write.v1.schema.json",
-      "literal_assignments_sha256": "26f5ce10df4518c77a30adb8c00209d7876e99ac20a9b6b2dcdfb82663d84fd8",
+      "literal_assignments_sha256": "0357cfe04aaea69679c25386999bb0cce6c9a07e01a0e383b9f0191fd2b8437d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -1625,7 +1625,7 @@
       "protocol_id": "IP-approval.write.v1",
       "entity": "approval",
       "schema": "schemas/IP-approval.write.v1.schema.json",
-      "literal_assignments_sha256": "320f2335afec64749e53fce2a40bc66f48b2afc164facaf8c637fdcf0319ef7c",
+      "literal_assignments_sha256": "29648e59060c39188f80951e80d493affeb67f132d7cc7be003f4a73fd01ba10",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -1868,7 +1868,7 @@
       "protocol_id": "IP-operator-case.write.v1",
       "entity": "operator_case",
       "schema": "schemas/IP-operator-case.write.v1.schema.json",
-      "literal_assignments_sha256": "5f1e9d3b6c28e8e8a960b066c2ddd10d9ef44f8b0b695781e18e9debfae7be8d",
+      "literal_assignments_sha256": "529e8f5bfa5ce1646d55f75e50583e62fa3ac4aaa8f5e8f90c310cd9c4aa4163",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -2161,7 +2161,7 @@
       "protocol_id": "IP-community-membership.write.v1",
       "entity": "community_membership",
       "schema": "schemas/IP-community-membership.write.v1.schema.json",
-      "literal_assignments_sha256": "2ee4a37c44a36c2642ecae9dbec14eda6769c4f8a66b026e03eda984ac1c890e",
+      "literal_assignments_sha256": "48c380895e21962baba7e2a0fc409f80cf1e19d9c4f679e9ce6d4985e2b020fa",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -2404,7 +2404,7 @@
       "protocol_id": "IP-form-version.write.v1",
       "entity": "form_version",
       "schema": "schemas/IP-form-version.write.v1.schema.json",
-      "literal_assignments_sha256": "b29d0f03ddf9746bb7c6abce27bd328cd998335d1bce9d05f427d10d171ff031",
+      "literal_assignments_sha256": "9615ff12461ff30a8ff1bd57e0b9aacc7078a83989c78dd06247352f48cc45a6",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -2659,7 +2659,7 @@
       "protocol_id": "IP-attribution-touch.write.v1",
       "entity": "attribution_touch",
       "schema": "schemas/IP-attribution-touch.write.v1.schema.json",
-      "literal_assignments_sha256": "3a701e520447169eac9693a087f61982e14341b20f5b4ce9133b2571f262c41b",
+      "literal_assignments_sha256": "69bc11ce3b03410aad882e4012687ed98b1d52e0b702b99a03b980ec40e1de0d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -2760,6 +2760,24 @@
               "self_report": {
                 "source_value": null,
                 "authority_record_id": "x",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "membership_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-attribution_touch-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "entry_generation": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-attribution_touch-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "campaign_revision": {
+                "source_value": null,
+                "authority_record_id": "synthetic-attribution_touch-source1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
               }
@@ -2883,7 +2901,10 @@
               "campaign_id": null,
               "self_report": null,
               "evidence_quality": "x",
-              "observed_at": "2026-11-28T20:00:00Z"
+              "observed_at": "2026-11-28T20:00:00Z",
+              "membership_id": "x",
+              "entry_generation": 1,
+              "campaign_revision": null
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -2930,7 +2951,7 @@
       "protocol_id": "IP-membership-observation.write.v1",
       "entity": "membership_observation",
       "schema": "schemas/IP-membership-observation.write.v1.schema.json",
-      "literal_assignments_sha256": "ea913f60fe05a18f1a022252f8c29d1e2a0b8e38de0e36e5869818ce6b0815b2",
+      "literal_assignments_sha256": "61bd078e79263b6b7d95863ab884f97d34a028280a2d094d708b7a9aef6bc231",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -3215,7 +3236,7 @@
       "protocol_id": "IP-ticket-message.write.v1",
       "entity": "ticket_message",
       "schema": "schemas/IP-ticket-message.write.v1.schema.json",
-      "literal_assignments_sha256": "967bbd8c3b8035b179040be7dc82e8803cd8e0d3ff75f1cdc725c60b4407b935",
+      "literal_assignments_sha256": "1e19b27e6527a9bf84e9ae38f7787d44827679c38bd073eeed47b014519ffa45",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -3260,7 +3281,7 @@
                 "observed_at": "2026-11-28T20:00:00Z"
               },
               "visibility": {
-                "source_value": "x",
+                "source_value": "PUBLIC",
                 "authority_record_id": "x",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
@@ -3413,7 +3434,7 @@
               "ticket_id": "x",
               "author_id": "x",
               "body": null,
-              "visibility": "x"
+              "visibility": "PUBLIC"
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -3458,7 +3479,7 @@
       "protocol_id": "IP-inbox.write.v1",
       "entity": "inbox",
       "schema": "schemas/IP-inbox.write.v1.schema.json",
-      "literal_assignments_sha256": "5bb0fc3f59d32d76d04ad8c1b814d0eec4bc0c709d73cc2aafa9b5b21c9e359b",
+      "literal_assignments_sha256": "77d718fe9bd49b721487761d13d5feda11340540ec38079d27947f331c1adea8",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -3715,7 +3736,7 @@
       "protocol_id": "IP-idempotency-record.write.v1",
       "entity": "idempotency_record",
       "schema": "schemas/IP-idempotency-record.write.v1.schema.json",
-      "literal_assignments_sha256": "a3d48addb6c55abeb7e0245e39669b4f3858242994ac1a92ff59d8dc26925ade",
+      "literal_assignments_sha256": "c033e57b368e18a8db60f33c63333b68b624a47fbd95d7c2870cee3388d2430c",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -4092,7 +4113,7 @@
       "protocol_id": "IP-operation.write.v1",
       "entity": "operation",
       "schema": "schemas/IP-operation.write.v1.schema.json",
-      "literal_assignments_sha256": "c957792937bba6c69538bef6a6b859ce6b91eb82f69ecff79a23f065d85bec9c",
+      "literal_assignments_sha256": "e7d9c6659a5ebe5ddfa3e37658f50a5f756f07773582a26ada5fb299e514ff81",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -4433,7 +4454,7 @@
       "protocol_id": "IP-outbox.write.v1",
       "entity": "outbox",
       "schema": "schemas/IP-outbox.write.v1.schema.json",
-      "literal_assignments_sha256": "f9e59aac90a9f71cef1024ad702e6396889a7d07626f79c2d542d08cefd28986",
+      "literal_assignments_sha256": "5fe3b290ced7530b87fdbbfeecfab48e553729aa9939222c1960aebdc7a6634d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -4752,7 +4773,7 @@
       "protocol_id": "IP-operation-attempt.write.v1",
       "entity": "operation_attempt",
       "schema": "schemas/IP-operation-attempt.write.v1.schema.json",
-      "literal_assignments_sha256": "9a516ba76f53d3039fba33e23ddadc5a50c48cd76a1072978e9c75c68be93bb5",
+      "literal_assignments_sha256": "2492aed513ec2a361e693b39b34de834738d83aeadb5d4789268c3993dface35",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -5037,7 +5058,7 @@
       "protocol_id": "IP-causal-root.write.v1",
       "entity": "causal_root",
       "schema": "schemas/IP-causal-root.write.v1.schema.json",
-      "literal_assignments_sha256": "fab477ca6605969e075399578fb201cd8886e6229ab2b9b455ca651fc6e39024",
+      "literal_assignments_sha256": "7520d19242dc4e8fa2c54e8311d836cfac9100cc548b68b8f179f1fce4567a02",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -5364,7 +5385,7 @@
       "protocol_id": "IP-audit-event.write.v1",
       "entity": "audit_event",
       "schema": "schemas/IP-audit-event.write.v1.schema.json",
-      "literal_assignments_sha256": "1e7d53e0c9a3eb46996517451c3856257e1ae4294a8ff0488e0f82d699d4090a",
+      "literal_assignments_sha256": "c875fcefd6b82efefff360772adaa66393ac171f97bdfb15fb3d679704fb7cea",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -5635,7 +5656,7 @@
       "protocol_id": "IP-privacy-watermark.write.v1",
       "entity": "privacy_watermark",
       "schema": "schemas/IP-privacy-watermark.write.v1.schema.json",
-      "literal_assignments_sha256": "598a29ce9c8cd4c0f6e32c08e07feeecf1a8b5a6b8ac41829286e413d98b5784",
+      "literal_assignments_sha256": "5bf1e345fff36407a1bf613d989bcae080a44aa37ec8db3b81545cf6714fcd3b",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -5990,7 +6011,7 @@
       "protocol_id": "IP-retention-policy.write.v1",
       "entity": "retention_policy",
       "schema": "schemas/IP-retention-policy.write.v1.schema.json",
-      "literal_assignments_sha256": "b2000144b900215e3835fa8de0491b29c335230ccec99ab65e898cb9853a4e99",
+      "literal_assignments_sha256": "934427d526cf3eb09b676ca7dbe176f176bbdca226a7cc8a27c231cf4df03822",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -6247,7 +6268,7 @@
       "protocol_id": "IP-export-job.write.v1",
       "entity": "export_job",
       "schema": "schemas/IP-export-job.write.v1.schema.json",
-      "literal_assignments_sha256": "f8b620e611d7366faacbafd352ad3a2ff181266d2030b9a5c760cf8d2457acc8",
+      "literal_assignments_sha256": "e5d606ef6677573dff327e3543edac5801b353e2009da672482cc6bf81afee5d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -6349,6 +6370,18 @@
               "state": {
                 "source_value": "EXPIRED",
                 "authority_record_id": "x",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "artifact_sha256": {
+                "source_value": null,
+                "authority_record_id": "synthetic-export_job-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "failure_code": {
+                "source_value": null,
+                "authority_record_id": "synthetic-export_job-source1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
               }
@@ -6479,7 +6512,9 @@
               },
               "artifact_ref": null,
               "expires_at": null,
-              "state": "EXPIRED"
+              "state": "EXPIRED",
+              "artifact_sha256": null,
+              "failure_code": null
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -6532,7 +6567,7 @@
       "protocol_id": "IP-plan.write.v1",
       "entity": "plan",
       "schema": "schemas/IP-plan.write.v1.schema.json",
-      "literal_assignments_sha256": "21bdf154fd69a44978d3938f4835bd0823980b4574d39b691c529126aa8ede20",
+      "literal_assignments_sha256": "c6c1a306f77d54d0d4be6005b0eeff9973d3ccfbdc03fd85dc08c080d5abc1ce",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -6775,7 +6810,7 @@
       "protocol_id": "IP-entitlement-grant.write.v1",
       "entity": "entitlement_grant",
       "schema": "schemas/IP-entitlement-grant.write.v1.schema.json",
-      "literal_assignments_sha256": "9ad0a52460c91995f1c43bcacdcf29125998db265cbeb115ccf42daf81481481",
+      "literal_assignments_sha256": "58ceee8caeaf36a3f4c99f5e523e8d40083ff5da8f4257e1fe2f7d1f6df466e1",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -7074,7 +7109,7 @@
       "protocol_id": "IP-quota-counter.write.v1",
       "entity": "quota_counter",
       "schema": "schemas/IP-quota-counter.write.v1.schema.json",
-      "literal_assignments_sha256": "cdf03552a1d421c314230a7555bb60145b0c6a6ad33b3c8007dcf1ab1d1de982",
+      "literal_assignments_sha256": "88878371bf32608b5f5adfba08c26084ffa6ba2bd27a1b49970e738dcd999cec",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -7331,7 +7366,7 @@
       "protocol_id": "IP-command-registration.write.v1",
       "entity": "command_registration",
       "schema": "schemas/IP-command-registration.write.v1.schema.json",
-      "literal_assignments_sha256": "d80b27458ed73083a6bb124ef9c7ca5df235990ea912c611a8df8508494765c7",
+      "literal_assignments_sha256": "75fa26a6bc1c38efb7efa5af9a99b98b67980584ea155047dd9e4a2f91485a6a",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -7636,7 +7671,7 @@
       "protocol_id": "IP-event-record.write.v1",
       "entity": "event_record",
       "schema": "schemas/IP-event-record.write.v1.schema.json",
-      "literal_assignments_sha256": "0d4db251356af4814e59f14f91627bf06c69ed2b8af8133ad02dc33e49d73b54",
+      "literal_assignments_sha256": "dbe1390984d1a60b12c8bf88bb83bf45c4c655b0d6c3c8128afb5be3beb9718a",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -7941,7 +7976,7 @@
       "protocol_id": "IP-read-projection.write.v1",
       "entity": "read_projection",
       "schema": "schemas/IP-read-projection.write.v1.schema.json",
-      "literal_assignments_sha256": "c4153f345cf83593c7476e10ee40dbd736c4aee9ecd0bf48e45b5e107efd135b",
+      "literal_assignments_sha256": "b73adc4edc786f9dde743368c78c3812f851133f329fec25fd4172408ec51ca1",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -8244,7 +8279,7 @@
       "protocol_id": "IP-interest-definition.write.v1",
       "entity": "interest_definition",
       "schema": "schemas/IP-interest-definition.write.v1.schema.json",
-      "literal_assignments_sha256": "4f47df540c3c80573c064135597ad5540685f4432f611d1e9017249c11aea401",
+      "literal_assignments_sha256": "fe8cfc333d4cf0d91e3924fba6df14a6901b50b0526cf32e0caa8cdd77537729",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -8473,7 +8508,7 @@
       "protocol_id": "IP-correction-job.write.v1",
       "entity": "correction_job",
       "schema": "schemas/IP-correction-job.write.v1.schema.json",
-      "literal_assignments_sha256": "6972701eeba4ff7d546fee2cfbf7a6ab415936cb40e784bfbf4ebf1281eaaaa4",
+      "literal_assignments_sha256": "d7716a2dc9492f12b6c0676ee533dbe422420bb6dd9c6caa70566603a373d12d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -8786,7 +8821,7 @@
       "protocol_id": "IP-tenant.write.v1",
       "entity": "tenant",
       "schema": "schemas/IP-tenant.write.v1.schema.json",
-      "literal_assignments_sha256": "da9133b1cf8276dea00dfd11c4657c4f5d401318a5fc00a3c59bfbf4d0443bc8",
+      "literal_assignments_sha256": "e95068d3a190cfe5d72e4babc35078e1bc9d2073b9e3649bf8d075a374f34f44",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -9043,7 +9078,7 @@
       "protocol_id": "IP-browser-flow.write.v1",
       "entity": "browser_flow",
       "schema": "schemas/IP-browser-flow.write.v1.schema.json",
-      "literal_assignments_sha256": "c99340f1b01f08ba63b5bb2a949a60c808f70969c5a9cc30424a25bf944e25cd",
+      "literal_assignments_sha256": "f189127ba8cf499eef9adf06c8d16bbc569ccc1f50e2f18f87058a551d5bd985",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -9342,7 +9377,7 @@
       "protocol_id": "IP-profile-deletion-job.write.v1",
       "entity": "profile_deletion_job",
       "schema": "schemas/IP-profile-deletion-job.write.v1.schema.json",
-      "literal_assignments_sha256": "619850223f085b0a72c7678f0fa7811d7b02c15a1ceaa723fddf5b12b8b49d36",
+      "literal_assignments_sha256": "b7b2314b5fe5344f9bccc5dae13a05331b0581a69af690e9d509ac6a9726b59d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -9641,7 +9676,7 @@
       "protocol_id": "IP-entry-policy.write.v1",
       "entity": "entry_policy",
       "schema": "schemas/IP-entry-policy.write.v1.schema.json",
-      "literal_assignments_sha256": "3d3ba4b513c7bc5a5d86f7f051e6702c196fd604d449f50bcdbef911075c7187",
+      "literal_assignments_sha256": "79f09894a456051c0932430c71b59aa9de1b77959a94c09d64c93fb0894b1640",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -9884,7 +9919,7 @@
       "protocol_id": "IP-privacy-store-ack.write.v1",
       "entity": "privacy_store_ack",
       "schema": "schemas/IP-privacy-store-ack.write.v1.schema.json",
-      "literal_assignments_sha256": "10bdf1707a32372bce740525dd273e31e4a00b3cf2ac442c67480209531b9475",
+      "literal_assignments_sha256": "5b7e75ca85898f79c44cdce1883b9b635bfd71314373bfe657074654e4f596e4",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -10281,7 +10316,7 @@
       "protocol_id": "IP-bootstrap-permit.write.v1",
       "entity": "bootstrap_permit",
       "schema": "schemas/IP-bootstrap-permit.write.v1.schema.json",
-      "literal_assignments_sha256": "ab4533f9013c636b76951e14cd9cec4b6ceb1e0e9a92bfbb407e08b1874240aa",
+      "literal_assignments_sha256": "064f1179880d332f2342c0cf49019e9a526dfdc626c920dbb419500e0147ca4c",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -10650,7 +10685,7 @@
       "protocol_id": "IP-factor-enrollment.write.v1",
       "entity": "factor_enrollment",
       "schema": "schemas/IP-factor-enrollment.write.v1.schema.json",
-      "literal_assignments_sha256": "37dc4d146107797e9cc9232cbc16d7709223827131de0090cf04f13046513fad",
+      "literal_assignments_sha256": "56897028935dcfb0ae4d21d09c26866a586d28c1cf437af7e10efa0acb90b86f",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -10991,7 +11026,7 @@
       "protocol_id": "IP-recovery-authorization.write.v1",
       "entity": "recovery_authorization",
       "schema": "schemas/IP-recovery-authorization.write.v1.schema.json",
-      "literal_assignments_sha256": "235b4c8c0be9d06a1ef405bbbc11f645a3c3b075a32d85a238d9978704a45210",
+      "literal_assignments_sha256": "485b6b6070e12763d091066c004829990425547bae5340b6c518b17c926e30ba",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -11276,7 +11311,7 @@
       "protocol_id": "IP-mutation-receipt.write.v1",
       "entity": "mutation_receipt",
       "schema": "schemas/IP-mutation-receipt.write.v1.schema.json",
-      "literal_assignments_sha256": "619342b14f0590f95be513079b51e55af772a30a47d375a9056eb9f44efbe3a0",
+      "literal_assignments_sha256": "2ac076965412eba092539c81b11b60ed8db9e5ea2efc9e6c4672e677df78babe",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -11589,7 +11624,7 @@
       "protocol_id": "IP-consumer-application.write.v1",
       "entity": "consumer_application",
       "schema": "schemas/IP-consumer-application.write.v1.schema.json",
-      "literal_assignments_sha256": "a836112a056ed44d006c1442c0acfee21ebe57da2a1a2f4a803cb9b3b6c1cd93",
+      "literal_assignments_sha256": "7edc10749ddb39f79c4c4602a3e32566b2e20f4b3db66dcd397b311e7f85427b",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -11930,7 +11965,7 @@
       "protocol_id": "IP-evaluation-reservation.write.v1",
       "entity": "evaluation_reservation",
       "schema": "schemas/IP-evaluation-reservation.write.v1.schema.json",
-      "literal_assignments_sha256": "db1d265c642167587917c3b4675f15530e0a581c5ac9f4a6e74418e4af253276",
+      "literal_assignments_sha256": "f849a97b633eb27182094b4dafef82fdb894674e5b3145b9746633405a92c2c1",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -12369,7 +12404,7 @@
       "protocol_id": "IP-evaluation-plan.write.v1",
       "entity": "evaluation_plan",
       "schema": "schemas/IP-evaluation-plan.write.v1.schema.json",
-      "literal_assignments_sha256": "cf7410b6611df15c4ccbdf0b5c91aa317524f0868785ca289cee2cdf24f4e08c",
+      "literal_assignments_sha256": "20c2ecceab8dcb9e1958afc76b4ebb729f89f28fd12d7bdfd47662db51b5b985",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -12640,7 +12675,7 @@
       "protocol_id": "IP-effect-plan-item.write.v1",
       "entity": "effect_plan_item",
       "schema": "schemas/IP-effect-plan-item.write.v1.schema.json",
-      "literal_assignments_sha256": "875c71097c51e1aa85a6c350c799c2521fa29056530395fb6d62fd2f8841d217",
+      "literal_assignments_sha256": "c2ccb21bec2f5aa2ac8a2e5bfbe4de44cbc82f8b0bca938b1ddede482db2a0e1",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -12897,7 +12932,7 @@
       "protocol_id": "IP-initial-space-policy.write.v1",
       "entity": "initial_space_policy",
       "schema": "schemas/IP-initial-space-policy.write.v1.schema.json",
-      "literal_assignments_sha256": "128750a017362d3b112e54c70215fc9a898d5f96fceaeb6780e5ba0033bd3a7a",
+      "literal_assignments_sha256": "8292e30d16e1faf11bb583dbc967aac26b4b7a2b7ccbf08ec1112db834dec253",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -13112,7 +13147,7 @@
       "protocol_id": "IP-initial-space-item.write.v1",
       "entity": "initial_space_item",
       "schema": "schemas/IP-initial-space-item.write.v1.schema.json",
-      "literal_assignments_sha256": "fbdc497d916e6a28e15e25f45c1841746894c6620fae63eeb800bd3fe8d42426",
+      "literal_assignments_sha256": "53b44a13f6953a1e3a964b8dc749b109dec6ca8b7dfa0708c2401f2efcd209d2",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -13355,7 +13390,7 @@
       "protocol_id": "IP-admission-space-grant.write.v1",
       "entity": "admission_space_grant",
       "schema": "schemas/IP-admission-space-grant.write.v1.schema.json",
-      "literal_assignments_sha256": "8113d7bc7d67954e86cd1266abb3409869eba91b51684f98b9a40541dc83324d",
+      "literal_assignments_sha256": "4097234311a7270293c3f9c19f4df69eb94d5387bc4103a9e150f09e0eccf2ca",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -13454,7 +13489,7 @@
                 "observed_at": "2026-11-28T20:00:00Z"
               },
               "state": {
-                "source_value": "x",
+                "source_value": "RECORDED",
                 "authority_record_id": "x",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
@@ -13603,7 +13638,7 @@
               "policy_revision": 1,
               "resource_id": "x",
               "access_grant_id": "grant1",
-              "state": "x",
+              "state": "RECORDED",
               "outcome_code": "GRANTED",
               "denial_reason": null
             },
@@ -13654,7 +13689,7 @@
       "protocol_id": "IP-migration-plan.write.v1",
       "entity": "migration_plan",
       "schema": "schemas/IP-migration-plan.write.v1.schema.json",
-      "literal_assignments_sha256": "56dd0ffeb4d046a3240792b9ea95cad53d3d4247809fc31bfafc8385392200bb",
+      "literal_assignments_sha256": "b0d0f7714198a5726bd7a4e3ef2fe8b528ac167bee06e7eb105d8023cd6e7a2d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -14189,7 +14224,7 @@
       "protocol_id": "IP-migration-cohort.write.v1",
       "entity": "migration_cohort",
       "schema": "schemas/IP-migration-cohort.write.v1.schema.json",
-      "literal_assignments_sha256": "70647979629029d9e050cd1ce1af722b5bd1a5e60d486ef16d7f7162d37b6088",
+      "literal_assignments_sha256": "a2272b9e9b62c6cd95a707a9c38baaefed4cc7a3b8b5af5a3082de756ff3a60d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -14460,7 +14495,7 @@
       "protocol_id": "IP-migration-progress.write.v1",
       "entity": "migration_progress",
       "schema": "schemas/IP-migration-progress.write.v1.schema.json",
-      "literal_assignments_sha256": "63ccb41c63410ebc63c9b324c2f23700c8d054a0219e4503ce6d8385ef70c454",
+      "literal_assignments_sha256": "8ba93bb13bb3aea944e3b550b0a35b3b36e3c841d94bb32c7f538daa8d83bb72",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -14759,7 +14794,7 @@
       "protocol_id": "IP-migration-checkpoint.write.v1",
       "entity": "migration_checkpoint",
       "schema": "schemas/IP-migration-checkpoint.write.v1.schema.json",
-      "literal_assignments_sha256": "cde01c90baa9e553add761eb801f457f490cc5903268e9e472529d94d88f3a28",
+      "literal_assignments_sha256": "c77baca86c2860a7d811778a1d0958216d40586c6b4eb0496ef2b3d7dc0b4165",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -15044,7 +15079,7 @@
       "protocol_id": "IP-bot-binding.write.v1",
       "entity": "bot_binding",
       "schema": "schemas/IP-bot-binding.write.v1.schema.json",
-      "literal_assignments_sha256": "56f392e0feea043511eef9bfd17e1e8cf280cca6c1371b67e66997f8cb251226",
+      "literal_assignments_sha256": "d8c70faf1af4c6c94ff9a6b10149618b77b949d6eec51fc49686acb2f97b7f1c",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -15301,7 +15336,7 @@
       "protocol_id": "IP-internal-identity.write.v1",
       "entity": "internal_identity",
       "schema": "schemas/IP-internal-identity.write.v1.schema.json",
-      "literal_assignments_sha256": "287c47cc0962c722fbb45e1fa04801e4a071c3c843c1af9300e5ac4368bf77fd",
+      "literal_assignments_sha256": "1dbb360e94b18ddc8e37975bd4d9f2b3448c839035cf110c4ac29c4d7ec3d645",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -15502,7 +15537,7 @@
       "protocol_id": "IP-session.write.v1",
       "entity": "session",
       "schema": "schemas/IP-session.write.v1.schema.json",
-      "literal_assignments_sha256": "7cc4cd7a3e3342277f1a912995a3c99c64282f3cbc4b4b13ab9ffd2d6d0a7868",
+      "literal_assignments_sha256": "d1f7af20e2bd0cd25b7af76d21c8bae747834d923477782ae1b1cf7c043cae1e",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -15621,6 +15656,84 @@
               "bootstrap_nomination_id": {
                 "source_value": null,
                 "authority_record_id": "x",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "last_activity_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "hard_expires_at": {
+                "source_value": "2026-11-29T04:00:00Z",
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "inactivity_seconds": {
+                "source_value": 900,
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "authority_class": {
+                "source_value": "PRIVILEGED",
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "access_token_hash": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "refresh_token_hash": {
+                "source_value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "credential_hash_key_version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "refresh_generation": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "identity_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "binding_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "privacy_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "audience_source_kind": {
+                "source_value": "BOT_BINDING",
+                "authority_record_id": "synthetic-session-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "audience_binding_id": {
+                "source_value": "binding1",
+                "authority_record_id": "synthetic-session-source1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
               }
@@ -15765,7 +15878,20 @@
               "scope_kind": "TENANT",
               "global_owner_id": null,
               "purpose": "x",
-              "bootstrap_nomination_id": null
+              "bootstrap_nomination_id": null,
+              "last_activity_at": "2026-11-28T20:00:00Z",
+              "hard_expires_at": "2026-11-29T04:00:00Z",
+              "inactivity_seconds": 900,
+              "authority_class": "PRIVILEGED",
+              "access_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "refresh_token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "credential_hash_key_version": 1,
+              "refresh_generation": 1,
+              "identity_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "audience_source_kind": "BOT_BINDING",
+              "audience_binding_id": "binding1"
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -15815,7 +15941,7 @@
       "protocol_id": "IP-capability-grant.write.v1",
       "entity": "capability_grant",
       "schema": "schemas/IP-capability-grant.write.v1.schema.json",
-      "literal_assignments_sha256": "3d8cee5c640d28dcd50d0b2d88d33c6fed172177e513602428660f2e91eae6b5",
+      "literal_assignments_sha256": "5533dc446c5d914f7bdaf4d07a12b59b22f90826559599db309e8c50080b9e3c",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -16086,7 +16212,7 @@
       "protocol_id": "IP-auth-challenge.write.v1",
       "entity": "auth_challenge",
       "schema": "schemas/IP-auth-challenge.write.v1.schema.json",
-      "literal_assignments_sha256": "55c737924cfe56b3fa941c5a8a6af233f99a093ed2fb5286e2825a59cdcea96c",
+      "literal_assignments_sha256": "b6e8e1c741cd7ad036f06e5827e94379ae43148e15e47acec16ac057ff81419d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -16447,7 +16573,7 @@
       "protocol_id": "IP-step-up-proof.write.v1",
       "entity": "step_up_proof",
       "schema": "schemas/IP-step-up-proof.write.v1.schema.json",
-      "literal_assignments_sha256": "3d557c4e2b513dc7954d5689737346caf5e6239c03fb4fb4cef96a29fc690320",
+      "literal_assignments_sha256": "a11bc289b57ec1b5d046d4f4ec8a3cd55a8024293223ba88a92573197216a0dd",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -17044,7 +17170,7 @@
       "protocol_id": "IP-jit-grant.write.v1",
       "entity": "jit_grant",
       "schema": "schemas/IP-jit-grant.write.v1.schema.json",
-      "literal_assignments_sha256": "4a8c2769c2023335afe603293db3def7a08efc39444a1bb3a8d3dce6531a4b92",
+      "literal_assignments_sha256": "a1d0ce79cb27646703c0992f6c46726db2e83aabf5beb4e9d3574b255d556dd6",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -17337,7 +17463,7 @@
       "protocol_id": "IP-onboarding-submission.write.v1",
       "entity": "onboarding_submission",
       "schema": "schemas/IP-onboarding-submission.write.v1.schema.json",
-      "literal_assignments_sha256": "067e54cee02a8630a3112743ded3587f224961517c8858baa73f6ead1596e75a",
+      "literal_assignments_sha256": "6818168f80667383ec846897a512ae08cca8629be5931b481d2dd008699b3429",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -17462,6 +17588,18 @@
               "draft_expires_at": {
                 "source_value": "2026-11-28T20:00:00Z",
                 "authority_record_id": "x",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "entry_generation": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-onboarding_submission-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "reused_from_submission_id": {
+                "source_value": null,
+                "authority_record_id": "synthetic-onboarding_submission-source1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
               }
@@ -17613,7 +17751,9 @@
               "initial_space_policy_id": "x",
               "initial_space_policy_revision": 1,
               "last_written_at": "2026-11-28T20:00:00Z",
-              "draft_expires_at": "2026-11-28T20:00:00Z"
+              "draft_expires_at": "2026-11-28T20:00:00Z",
+              "entry_generation": 1,
+              "reused_from_submission_id": null
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -17664,7 +17804,7 @@
       "protocol_id": "IP-access-request.write.v1",
       "entity": "access_request",
       "schema": "schemas/IP-access-request.write.v1.schema.json",
-      "literal_assignments_sha256": "8ea63fd37a743eb2dc60282340792a76f9ed88683e229767dea7cb9590196fc7",
+      "literal_assignments_sha256": "c7f4c0413280ba8fc8ecac9ab772e0e567abb84f1e91d74c49a9a6f45eeb8302",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -17921,7 +18061,7 @@
       "protocol_id": "IP-access-grant.write.v1",
       "entity": "access_grant",
       "schema": "schemas/IP-access-grant.write.v1.schema.json",
-      "literal_assignments_sha256": "893f3b3fa3027fc279bbe7f40e890f96b0854eedb75c5034c3f66420373d9376",
+      "literal_assignments_sha256": "abfaeae553e580dc1587a7942c83f76084d22b0589ab2fa9efe9b8a60ec61e6d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -18178,7 +18318,7 @@
       "protocol_id": "IP-rule-version.write.v1",
       "entity": "rule_version",
       "schema": "schemas/IP-rule-version.write.v1.schema.json",
-      "literal_assignments_sha256": "975b0bff8efdd85006d2585ccbf624e8037ef8ac7ffaf8ef18c01d104236afec",
+      "literal_assignments_sha256": "d21318764e2ed6668bf14c5b9f4c2f72f404ca6770f69de0323d8dba4d75faf6",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -18507,7 +18647,7 @@
       "protocol_id": "IP-moderation-restriction.write.v1",
       "entity": "moderation_restriction",
       "schema": "schemas/IP-moderation-restriction.write.v1.schema.json",
-      "literal_assignments_sha256": "b3656107163cc5832a5492a59efa1f41cf81139246f235db174b7c8d7eae4bc5",
+      "literal_assignments_sha256": "ac0000a924b7b335b623cdb9c78b67d60ffc22727c66b644ccfd845c7be88f23",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -18800,7 +18940,7 @@
       "protocol_id": "IP-ticket.write.v1",
       "entity": "ticket",
       "schema": "schemas/IP-ticket.write.v1.schema.json",
-      "literal_assignments_sha256": "926802f1eb01146b58fe3e5cdd3605ad16a53940357954c8f3188546d0286bbf",
+      "literal_assignments_sha256": "bf91d43d58812c1ca99a7947524736f72f69c224d1f943f6c6ae7414a5f1f824",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -19127,7 +19267,7 @@
       "protocol_id": "IP-profile.write.v1",
       "entity": "profile",
       "schema": "schemas/IP-profile.write.v1.schema.json",
-      "literal_assignments_sha256": "b589fcd20b397b03a3ca336182a6a3cd7bfc81a9ae91707524d8686c12dae5f1",
+      "literal_assignments_sha256": "2c6ff6d50662e2b972e5327248f3ceb1a510bed2c547d2db5ca9f00021d62677",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -19438,7 +19578,7 @@
       "protocol_id": "IP-handle-reservation.write.v1",
       "entity": "handle_reservation",
       "schema": "schemas/IP-handle-reservation.write.v1.schema.json",
-      "literal_assignments_sha256": "2399bfdc7eecc0f4cfa40d7cbfb5a90318d2292adc0e93ef3774975a04c8dbfb",
+      "literal_assignments_sha256": "f98bdc041082568035069fc04d5d621ef038a8007e0041d1c1c93889fb358b17",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -19545,6 +19685,18 @@
               "state": {
                 "source_value": "AVAILABLE",
                 "authority_record_id": "x",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "reviewed_by_identity_id": {
+                "source_value": null,
+                "authority_record_id": "synthetic-handle_reservation-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "reviewed_at": {
+                "source_value": null,
+                "authority_record_id": "synthetic-handle_reservation-source1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
               }
@@ -19675,7 +19827,9 @@
               "generation": 1,
               "cooldown_until": null,
               "review_state": "x",
-              "state": "AVAILABLE"
+              "state": "AVAILABLE",
+              "reviewed_by_identity_id": null,
+              "reviewed_at": null
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -19723,7 +19877,7 @@
       "protocol_id": "IP-rule-evaluation.write.v1",
       "entity": "rule_evaluation",
       "schema": "schemas/IP-rule-evaluation.write.v1.schema.json",
-      "literal_assignments_sha256": "8cdf527b88e613a10dd83403351f151efd72d32c386ca8a379dcccac8b71bc2d",
+      "literal_assignments_sha256": "20bfb1f8b8090a2fcc1db2d1ab0f58e56020e81d6490712a5a9dc2f980d70efd",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -20120,7 +20274,7 @@
       "protocol_id": "IP-entitlement.write.v1",
       "entity": "entitlement",
       "schema": "schemas/IP-entitlement.write.v1.schema.json",
-      "literal_assignments_sha256": "e443dcf6e62ea96d679c7533efade605c7c1e07bdc9a588d849f2ab5a4897312",
+      "literal_assignments_sha256": "059354f3bf343f168c9f18e636edf2f78d0080a23966269b9cf084ad2dfd3448",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -20391,7 +20545,7 @@
       "protocol_id": "IP-community-preferences.write.v1",
       "entity": "community_preferences",
       "schema": "schemas/IP-community-preferences.write.v1.schema.json",
-      "literal_assignments_sha256": "72669b264f8225976e54ce55ca8cd5e165847b6164806353f720124b3b3f5548",
+      "literal_assignments_sha256": "42ef061a7404b51da25bf16da76122aac5c902a45021f6098e1860978c6c37d2",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -20620,7 +20774,7 @@
       "protocol_id": "IP-owner-transfer.write.v1",
       "entity": "owner_transfer",
       "schema": "schemas/IP-owner-transfer.write.v1.schema.json",
-      "literal_assignments_sha256": "79fed86eb40dd153d4e5b8a357428183f57849a7d5b4082d9e7940159827ea7e",
+      "literal_assignments_sha256": "ee6d191d7e9502b9e7900a3e9d0e6040b180c423e2ba60dc6c50fd70c32b2ef9",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -20919,7 +21073,7 @@
       "protocol_id": "IP-factor-registration.write.v1",
       "entity": "factor_registration",
       "schema": "schemas/IP-factor-registration.write.v1.schema.json",
-      "literal_assignments_sha256": "3fe1b3394141c51ced59eede76d6a7146d1580e7cf085297d5c04ee6c610f5aa",
+      "literal_assignments_sha256": "7e7d2433760810eb9b85b4d12109175b8d143d4a0e3916920b40c375667dba05",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -21190,7 +21344,7 @@
       "protocol_id": "IP-recovery-case.write.v1",
       "entity": "recovery_case",
       "schema": "schemas/IP-recovery-case.write.v1.schema.json",
-      "literal_assignments_sha256": "02bf31743a9c001610d76856f495ee8d6aca96511523c5e372caafd8be5f1f37",
+      "literal_assignments_sha256": "e066b819c9d7435dd3689cc5fa7ec60ff7e16ccf0f049bcf2023919864bb5060",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -21447,7 +21601,7 @@
       "protocol_id": "IP-flood-observation.write.v1",
       "entity": "flood_observation",
       "schema": "schemas/IP-flood-observation.write.v1.schema.json",
-      "literal_assignments_sha256": "3909f23401feb335afb67a74163dc4dbec3c39960b22393b5ddfa2e3f4d601df",
+      "literal_assignments_sha256": "4a161f8e3ac50afa7a483f3f67a65859e4eeed882a63d9790c5e4de72f08a9c4",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -21732,7 +21886,7 @@
       "protocol_id": "IP-flood-window.write.v1",
       "entity": "flood_window",
       "schema": "schemas/IP-flood-window.write.v1.schema.json",
-      "literal_assignments_sha256": "f96f1eb518ee5c6c637f7fe00de7bd1be4465b27e778f6814bc03a0a283f14f1",
+      "literal_assignments_sha256": "28f1578fdc8283e461d123c610f070c0d25d4da60363d28e22a9a6cdbcd10b8e",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -22031,7 +22185,7 @@
       "protocol_id": "IP-notification-suppression.write.v1",
       "entity": "notification_suppression",
       "schema": "schemas/IP-notification-suppression.write.v1.schema.json",
-      "literal_assignments_sha256": "5d4373598a37afcedc4ff8d0a1bffcf6bdbdcee2b0cccf622751a411d94cf7f4",
+      "literal_assignments_sha256": "f681df1f575626a26f2a0fa8c07dbf91112e90051227516920d2a608aa2c8fa6",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -22302,7 +22456,7 @@
       "protocol_id": "IP-presentation-preferences.write.v1",
       "entity": "presentation_preferences",
       "schema": "schemas/IP-presentation-preferences.write.v1.schema.json",
-      "literal_assignments_sha256": "346804ea1a3aae55d9a47a9d2fb148bde351bc0207224c0a93938c3a0a133c12",
+      "literal_assignments_sha256": "ebd28a36dcaf544b05e44d688b55698e32d619a56def2e1d7b7f51618081367b",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -22559,7 +22713,7 @@
       "protocol_id": "IP-onboarding-reminder.write.v1",
       "entity": "onboarding_reminder",
       "schema": "schemas/IP-onboarding-reminder.write.v1.schema.json",
-      "literal_assignments_sha256": "a548d10d0bd616d052b2baf63eab53eb5ee5424594d3431d50fefb3551ada9fa",
+      "literal_assignments_sha256": "7915f07384d8e5c33a7e5ab4edfd51153e63f26a0b005d83f4c8480d55267e12",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -22886,7 +23040,7 @@
       "protocol_id": "IP-protection-mode.write.v1",
       "entity": "protection_mode",
       "schema": "schemas/IP-protection-mode.write.v1.schema.json",
-      "literal_assignments_sha256": "c10f889ad9c315aef2406554bee4d73db05aabfd167ccd2a9a82d979fea49667",
+      "literal_assignments_sha256": "f9fde508a6152b7a59983360c19719ba59e920b470df764fa5401956787df455",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -23283,7 +23437,7 @@
       "protocol_id": "IP-bootstrap-nomination.write.v1",
       "entity": "bootstrap_nomination",
       "schema": "schemas/IP-bootstrap-nomination.write.v1.schema.json",
-      "literal_assignments_sha256": "fe94a763beeaf435b849f33bef3b41897fca8f9313ba8a4bc3269877cd13d40e",
+      "literal_assignments_sha256": "38951d7b8197d8546c6f7cca049a0e3f0c19dc24ca0040d624238ee241937819",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -23610,7 +23764,7 @@
       "protocol_id": "IP-detector-policy.write.v1",
       "entity": "detector_policy",
       "schema": "schemas/IP-detector-policy.write.v1.schema.json",
-      "literal_assignments_sha256": "c4629e37f5ccc26437c433cc7c065bd42c7fc02159de653f30463c1fbafb25fc",
+      "literal_assignments_sha256": "5f16838ea530b9f623e707fef4dea9765343f9c72cbb984e9137c19ff8601122",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -23937,7 +24091,7 @@
       "protocol_id": "IP-moderation-window.write.v1",
       "entity": "moderation_window",
       "schema": "schemas/IP-moderation-window.write.v1.schema.json",
-      "literal_assignments_sha256": "03298187355e76b30386ee3ae2022a81abd3202d85c7838629a8c57e7db88ad6",
+      "literal_assignments_sha256": "5f63a81c3c8b248251c4e6366f8b8959f07a9fc24bbb4dfdb2bc7f2bcb4136a7",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -24278,7 +24432,7 @@
       "protocol_id": "IP-window-item.write.v1",
       "entity": "window_item",
       "schema": "schemas/IP-window-item.write.v1.schema.json",
-      "literal_assignments_sha256": "3b9d2935d8bcd36451a91a3cd899179ba487ca2665dee5f573c77437f4471f50",
+      "literal_assignments_sha256": "7ff7b9ad61cd2de43faf9991c1b6faacbafac89d15583606b4a348f89301b734",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -24549,7 +24703,7 @@
       "protocol_id": "IP-message-dedup.write.v1",
       "entity": "message_dedup",
       "schema": "schemas/IP-message-dedup.write.v1.schema.json",
-      "literal_assignments_sha256": "10252ab6fec34cced3a8cb3f24cdde262df5210decfa64e253758587c4ee025a",
+      "literal_assignments_sha256": "4621318b0435c62ef1da14ba553c45df1a7545da06c4094abb258d7d58ece92f",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -24890,7 +25044,7 @@
       "protocol_id": "IP-notice-suppression.write.v1",
       "entity": "notice_suppression",
       "schema": "schemas/IP-notice-suppression.write.v1.schema.json",
-      "literal_assignments_sha256": "370cd861089dea2bbbda9a6f2591fabf5d2929d41d2485015007b0017238b080",
+      "literal_assignments_sha256": "5445fc46c4591c8e3533b0835945ec5608a30786d9eb8d70cd7a35551e322c6d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -25189,7 +25343,7 @@
       "protocol_id": "IP-moderation-fact.write.v1",
       "entity": "moderation_fact",
       "schema": "schemas/IP-moderation-fact.write.v1.schema.json",
-      "literal_assignments_sha256": "ddd66552e352d03b83bc021a310f5fe96b1245d64b79c12c49c6a8020861deb5",
+      "literal_assignments_sha256": "995b9e0edcd22999dba28121aea11c63ec00a8eaee4c60a126822b922e318486",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -25350,6 +25504,12 @@
               "causal_root_id": {
                 "source_value": "x",
                 "authority_record_id": "x",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "telegram_is_bot": {
+                "source_value": null,
+                "authority_record_id": "synthetic-moderation_fact-source1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-28T20:00:00Z"
               }
@@ -25543,7 +25703,8 @@
               "kind": "x",
               "notification_eligible": false,
               "episode_id": null,
-              "causal_root_id": "x"
+              "causal_root_id": "x",
+              "telegram_is_bot": null
             },
             "committed_at": "2026-11-28T20:00:00Z",
             "correlation_id": "correlation_fixture",
@@ -25600,7 +25761,7 @@
       "protocol_id": "IP-detector-cursor.write.v1",
       "entity": "detector_cursor",
       "schema": "schemas/IP-detector-cursor.write.v1.schema.json",
-      "literal_assignments_sha256": "59222c44c64009128dd94ee14e8046e48217726cf3e221b1d3ca6da7c9e9f31b",
+      "literal_assignments_sha256": "cd4def12f4d706436e9b95efc7dedf55b101f36e164f09e422c4dd84d469a011",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -25843,7 +26004,7 @@
       "protocol_id": "IP-evaluation-commit.write.v1",
       "entity": "evaluation_commit",
       "schema": "schemas/IP-evaluation-commit.write.v1.schema.json",
-      "literal_assignments_sha256": "1d387255951c96af82b451ad100c1afa0637f269a49dffae2d0311b420bc8da5",
+      "literal_assignments_sha256": "5a54771b6d3dc92836a2e152bf5f71aa075beb8dc47bc68bd5607511dd35364e",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -26156,7 +26317,7 @@
       "protocol_id": "IP-automation-window.write.v1",
       "entity": "automation_window",
       "schema": "schemas/IP-automation-window.write.v1.schema.json",
-      "literal_assignments_sha256": "2976afdc1caee9b682bb4efb9a7a28b16dc92959d4cece88fbfaca656e996b83",
+      "literal_assignments_sha256": "dca3eead01ab29df19abb171f72b6018783ca8b336006697d3fa9c12b1b01fff",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -26455,7 +26616,7 @@
       "protocol_id": "IP-reminder-suppression.write.v1",
       "entity": "reminder_suppression",
       "schema": "schemas/IP-reminder-suppression.write.v1.schema.json",
-      "literal_assignments_sha256": "b317232936d8c0988d12ca004cba18edadb2e4888acc334935d3c6038debd758",
+      "literal_assignments_sha256": "d5a81063ccdcc3c80b8eee3171af5b53cc048fc1ef97e549609a14019c187b3e",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -26712,7 +26873,7 @@
       "protocol_id": "IP-invited-factor-permit.write.v1",
       "entity": "invited_factor_permit",
       "schema": "schemas/IP-invited-factor-permit.write.v1.schema.json",
-      "literal_assignments_sha256": "85f20529a28746c8fbe0fd7383bbd72bf7d782cd93291944ffd57a44e484d5f7",
+      "literal_assignments_sha256": "5c1c0f81080248136d822b00993c7e2292b0dc913c2363be5609d727d1f9943f",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -27081,7 +27242,7 @@
       "protocol_id": "IP-custody-intake.write.v1",
       "entity": "custody_intake",
       "schema": "schemas/IP-custody-intake.write.v1.schema.json",
-      "literal_assignments_sha256": "409e40a2bae7f17094cd1e37192c3da5185c7baa93a698428d94cd0ebea7419c",
+      "literal_assignments_sha256": "d9a47ab4f6eddd607802d9ed443bf6ebfbb93bb7a61f144525b43127256d45d2",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -27702,7 +27863,7 @@
       "protocol_id": "IP-sealed-credential.write.v1",
       "entity": "sealed_credential",
       "schema": "schemas/IP-sealed-credential.write.v1.schema.json",
-      "literal_assignments_sha256": "7ffb793414a37f1d9bd4c9f0564016ee99cb9311ba4c6a343e26b3e99501d1b0",
+      "literal_assignments_sha256": "7713a65952bf6cddf46d312ff364a10538612bb5ec79cfa97d6387feae19383e",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -28169,7 +28330,7 @@
       "protocol_id": "IP-custody-receipt.write.v1",
       "entity": "custody_receipt",
       "schema": "schemas/IP-custody-receipt.write.v1.schema.json",
-      "literal_assignments_sha256": "ffb7f226c60c45a582d38956b576d375fcba5822fa415b60317f443a22786a99",
+      "literal_assignments_sha256": "0e7690e4c6eacf481fb281c772b9a4ed2fc22cf99312f1f26fd41733462781d2",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -28580,7 +28741,7 @@
       "protocol_id": "IP-custody-nonce-counter.write.v1",
       "entity": "custody_nonce_counter",
       "schema": "schemas/IP-custody-nonce-counter.write.v1.schema.json",
-      "literal_assignments_sha256": "60bed338e4a4729e025a62d71761b4b3cf044f7f807fa249d2efe0cfb6a4aec9",
+      "literal_assignments_sha256": "99fc0410635188742722861a5808610a3f26b13d4d56a7031f86e994ae13d030",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -28795,7 +28956,7 @@
       "protocol_id": "IP-newcomer-observation.write.v1",
       "entity": "newcomer_observation",
       "schema": "schemas/IP-newcomer-observation.write.v1.schema.json",
-      "literal_assignments_sha256": "bf32d32adf1a16d2f96e94a1abc3b425fba2114e737e726134ffb85a833ce73f",
+      "literal_assignments_sha256": "8c9ad0b5f19a7d6d16781d4045aabde91e38251321d6497e2f6b8f754130090d",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -29122,7 +29283,7 @@
       "protocol_id": "IP-protection-fact.write.v1",
       "entity": "protection_fact",
       "schema": "schemas/IP-protection-fact.write.v1.schema.json",
-      "literal_assignments_sha256": "c1aeb1001bb96de3bcb651ce5cbcaabde86975f2ca9bc7f7d9830fbea68a5cf1",
+      "literal_assignments_sha256": "53484f24ca3d3fb453573702020f4b8f7ad7bc85a48a6e523ad73d020221f6dd",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -29505,7 +29666,7 @@
       "protocol_id": "IP-protection-mode-item.write.v1",
       "entity": "protection_mode_item",
       "schema": "schemas/IP-protection-mode-item.write.v1.schema.json",
-      "literal_assignments_sha256": "29e2feee7c7920e4ec6920a03f65e27e86235980d31bded8d6fddf1f28d97f37",
+      "literal_assignments_sha256": "0f208fc9453fbfd0556802d90d5476fefe24bda49b73381b0db8a58060a651ce",
       "source_derivation_status": "Full typed witness of assignment-owned authoritative snapshot, not executed handler. Phase-specific literal writer derivations separately checked in stage-B phase vectors.",
       "runtime": "NOT_RUN",
       "cases": {
@@ -30312,7 +30473,7 @@
           "expected_negative": "SCHEMA_INVALID"
         }
       },
-      "literal_assignments_sha256": "28eb60d4b1849f867942c4080bf65ec2aa00a341d3e2600afad80bb1b307198c"
+      "literal_assignments_sha256": "a3c20ace873365c97c67d9e2fbfa8550ed0e0659fd1359436ec50df603ff5384"
     },
     {
       "protocol_id": "IP-resource-control-evidence.write.v1",
@@ -30801,7 +30962,944 @@
           "expected_negative": "SCHEMA_INVALID"
         }
       },
-      "literal_assignments_sha256": "51e56fc563a3008cc8643e511e0037eec9e95c57a7d0eea9d9653b7c58dd756f"
+      "literal_assignments_sha256": "e0be5ed17b4868d6cadb6ba366522a0fcecb041401698dda8a3e5533091761ee"
+    },
+    {
+      "protocol_id": "IP-session-refresh-use.write.v1",
+      "entity": "session_refresh_use",
+      "schema": "schemas/IP-session-refresh-use.write.v1.schema.json",
+      "literal_assignments_sha256": "3765786de278e59082336222ef233f0aac0962f707d71f3181a48f1863610252",
+      "source_derivation_status": "Explicit synthetic current full-record witness, not an executed writer or proof of authoritative source availability. Named writer/source guards are checked separately.",
+      "runtime": "NOT_RUN",
+      "cases": {
+        "request": {
+          "positive": {
+            "procedure_id": "IP-session-refresh-use.write.v1",
+            "caller_id": "COORD-session-refresh-use.v1",
+            "target_id": "x",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "t1"
+              },
+              "module_id": "MOD-02",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.project.create.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "session_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "scope_kind": {
+                "source_value": "TENANT",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "t1",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "global_owner_id": {
+                "source_value": null,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "generation": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "token_hash": {
+                "source_value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "hash_key_version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "request_key_digest": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "request_payload_digest": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "result_generation": {
+                "source_value": 2,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "used_at": {
+                "source_value": "2026-11-28T20:01:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expires_at": {
+                "source_value": "2026-12-06T04:00:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            }
+          },
+          "negative": {
+            "procedure_id": "IP-session-refresh-use.write.v1",
+            "caller_id": "COORD-session-refresh-use.v1",
+            "target_id": "x",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "t1"
+              },
+              "module_id": "MOD-02",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.project.create.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "session_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "scope_kind": {
+                "source_value": "TENANT",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "t1",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "global_owner_id": {
+                "source_value": null,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "generation": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "token_hash": {
+                "source_value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "hash_key_version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "request_key_digest": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "request_payload_digest": {
+                "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "result_generation": {
+                "source_value": 2,
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "used_at": {
+                "source_value": "2026-11-28T20:01:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expires_at": {
+                "source_value": "2026-12-06T04:00:00Z",
+                "authority_record_id": "synthetic-session_refresh_use-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            },
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "procedure_id": "IP-session-refresh-use.write.v1",
+            "target_id": "x",
+            "committed_version": 1,
+            "write_set": {
+              "id": "x",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "session_id": "x",
+              "scope_kind": "TENANT",
+              "tenant_id": "t1",
+              "global_owner_id": null,
+              "generation": 1,
+              "token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "hash_key_version": 1,
+              "request_key_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "request_payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "result_generation": 2,
+              "used_at": "2026-11-28T20:01:00Z",
+              "expires_at": "2026-12-06T04:00:00Z"
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0
+          },
+          "negative": {
+            "procedure_id": "IP-session-refresh-use.write.v1",
+            "target_id": "x",
+            "committed_version": 1,
+            "write_set": {
+              "id": "x",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "session_id": "x",
+              "scope_kind": "TENANT",
+              "tenant_id": "t1",
+              "global_owner_id": null,
+              "generation": 1,
+              "token_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "hash_key_version": 1,
+              "request_key_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "request_payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "result_generation": 2,
+              "used_at": "2026-11-28T20:01:00Z",
+              "expires_at": "2026-12-06T04:00:00Z"
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0,
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_UNDECLARED_ERROR",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "protocol_id": "IP-export-download-receipt.write.v1",
+      "entity": "export_download_receipt",
+      "schema": "schemas/IP-export-download-receipt.write.v1.schema.json",
+      "literal_assignments_sha256": "696b52f8ff6a06d2c18dc7f124162682949c61fa9c33891f2cb69f9b5e638932",
+      "source_derivation_status": "Explicit synthetic current full-record witness, not an executed writer or proof of authoritative source availability. Named writer/source guards are checked separately.",
+      "runtime": "NOT_RUN",
+      "cases": {
+        "request": {
+          "positive": {
+            "procedure_id": "IP-export-download-receipt.write.v1",
+            "caller_id": "COORD-export-download-receipt.v1",
+            "target_id": "x",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "x"
+              },
+              "module_id": "MOD-04",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.project.create.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "subject_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "session_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "session_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "identity_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "privacy_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "export_job_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "export_job_version": {
+                "source_value": 2,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "artifact_sha256": {
+                "source_value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expires_at": {
+                "source_value": "2026-11-28T20:05:00Z",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "state": {
+                "source_value": "ISSUED",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "redeemed_at": {
+                "source_value": null,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            }
+          },
+          "negative": {
+            "procedure_id": "IP-export-download-receipt.write.v1",
+            "caller_id": "COORD-export-download-receipt.v1",
+            "target_id": "x",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "x"
+              },
+              "module_id": "MOD-04",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.project.create.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "subject_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "session_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "session_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "identity_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "privacy_epoch": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "export_job_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "export_job_version": {
+                "source_value": 2,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "artifact_sha256": {
+                "source_value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "expires_at": {
+                "source_value": "2026-11-28T20:05:00Z",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "state": {
+                "source_value": "ISSUED",
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "redeemed_at": {
+                "source_value": null,
+                "authority_record_id": "synthetic-export_download_receipt-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            },
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "procedure_id": "IP-export-download-receipt.write.v1",
+            "target_id": "x",
+            "committed_version": 1,
+            "write_set": {
+              "id": "x",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "tenant_id": "x",
+              "subject_id": "x",
+              "session_id": "x",
+              "session_epoch": 1,
+              "identity_epoch": 1,
+              "privacy_epoch": 1,
+              "export_job_id": "x",
+              "export_job_version": 2,
+              "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expires_at": "2026-11-28T20:05:00Z",
+              "state": "ISSUED",
+              "redeemed_at": null
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0
+          },
+          "negative": {
+            "procedure_id": "IP-export-download-receipt.write.v1",
+            "target_id": "x",
+            "committed_version": 1,
+            "write_set": {
+              "id": "x",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "tenant_id": "x",
+              "subject_id": "x",
+              "session_id": "x",
+              "session_epoch": 1,
+              "identity_epoch": 1,
+              "privacy_epoch": 1,
+              "export_job_id": "x",
+              "export_job_version": 2,
+              "artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "expires_at": "2026-11-28T20:05:00Z",
+              "state": "ISSUED",
+              "redeemed_at": null
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0,
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_UNDECLARED_ERROR",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
+    },
+    {
+      "protocol_id": "IP-analytics-projection-head.write.v1",
+      "entity": "analytics_projection_head",
+      "schema": "schemas/IP-analytics-projection-head.write.v1.schema.json",
+      "literal_assignments_sha256": "ae729e16ab6d15293d870425e96a17ed051cb544d0eff8d1ed55727b847da57b",
+      "source_derivation_status": "Explicit synthetic current full-record witness, not an executed writer or proof of authoritative source availability. Named writer/source guards are checked separately.",
+      "runtime": "NOT_RUN",
+      "cases": {
+        "request": {
+          "positive": {
+            "procedure_id": "IP-analytics-projection-head.write.v1",
+            "caller_id": "COORD-analytics-projection-head.v1",
+            "target_id": "x",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "x"
+              },
+              "module_id": "MOD-04",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.project.create.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "community_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "capture_start": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "purge_before": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "last_source_audit_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            }
+          },
+          "negative": {
+            "procedure_id": "IP-analytics-projection-head.write.v1",
+            "caller_id": "COORD-analytics-projection-head.v1",
+            "target_id": "x",
+            "expected_version": 1,
+            "idempotency_key": "internal_key_fixture",
+            "trusted_context": {
+              "actor_id": "actor_fixture",
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "x"
+              },
+              "module_id": "MOD-04",
+              "audience": "audience_fixture",
+              "session_epoch": 1,
+              "binding_epoch": 1,
+              "privacy_epoch": 1,
+              "authorization_revision": 1,
+              "commit_at": "2026-11-28T20:00:00Z",
+              "correlation_id": "correlation_fixture",
+              "trusted_ingress_id": null,
+              "dispatch_origin": "REGISTRY",
+              "command_id": "CR-01.project.create.v1",
+              "contract_version": 1,
+              "manifest_version": 2,
+              "target_key": null,
+              "session_id": null,
+              "subject_id": null,
+              "identity_epoch": 1,
+              "membership_epoch": null
+            },
+            "old_target": null,
+            "source_records": {
+              "id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "version": {
+                "source_value": 1,
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "created_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "updated_at": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "tenant_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "community_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "capture_start": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "purge_before": {
+                "source_value": "2026-11-28T20:00:00Z",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              },
+              "last_source_audit_id": {
+                "source_value": "x",
+                "authority_record_id": "synthetic-analytics_projection_head-source1",
+                "authority_record_version": 1,
+                "observed_at": "2026-11-28T20:00:00Z"
+              }
+            },
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "result": {
+          "positive": {
+            "procedure_id": "IP-analytics-projection-head.write.v1",
+            "target_id": "x",
+            "committed_version": 1,
+            "write_set": {
+              "id": "x",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "tenant_id": "x",
+              "community_id": "x",
+              "capture_start": "2026-11-28T20:00:00Z",
+              "purge_before": "2026-11-28T20:00:00Z",
+              "last_source_audit_id": "x"
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0
+          },
+          "negative": {
+            "procedure_id": "IP-analytics-projection-head.write.v1",
+            "target_id": "x",
+            "committed_version": 1,
+            "write_set": {
+              "id": "x",
+              "version": 1,
+              "created_at": "2026-11-28T20:00:00Z",
+              "updated_at": "2026-11-28T20:00:00Z",
+              "tenant_id": "x",
+              "community_id": "x",
+              "capture_start": "2026-11-28T20:00:00Z",
+              "purge_before": "2026-11-28T20:00:00Z",
+              "last_source_audit_id": "x"
+            },
+            "committed_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "external_effect_count": 0,
+            "undeclared_field": "rejected"
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        },
+        "error": {
+          "positive": {
+            "code": "FORBIDDEN",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "negative": {
+            "code": "INVALID_UNDECLARED_ERROR",
+            "correlation_id": "correlation_fixture",
+            "retryable": false
+          },
+          "expected_negative": "SCHEMA_INVALID"
+        }
+      }
     }
   ],
   "runtime": "NOT_RUN"

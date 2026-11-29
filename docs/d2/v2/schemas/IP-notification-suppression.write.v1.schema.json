@@ -209,6 +209,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -450,6 +451,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -610,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -654,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -698,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -742,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "community_id": {
               "type": "object",
@@ -786,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated notification_suppression transition input.community_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated notification_suppression transition input.community_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "subject_id": {
               "type": "object",
@@ -830,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated notification_suppression transition input.subject_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated notification_suppression transition input.subject_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "notification_kind": {
               "type": "object",
@@ -874,7 +876,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated notification_suppression transition input.notification_kind resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated notification_suppression transition input.notification_kind resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "last_admitted_at": {
               "type": "object",
@@ -918,7 +920,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated notification_suppression transition input.last_admitted_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated notification_suppression transition input.last_admitted_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "next_eligible_at": {
               "type": "object",
@@ -962,7 +964,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated notification_suppression transition input.next_eligible_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated notification_suppression transition input.next_eligible_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "operation_id": {
               "type": "object",
@@ -1006,7 +1008,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated notification_suppression transition input.operation_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated notification_suppression transition input.operation_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             }
           },
           "required": [
@@ -1053,61 +1055,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/tenant_id"
-            },
-            "community_id": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/community_id"
-            },
-            "subject_id": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/subject_id"
-            },
-            "notification_kind": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/notification_kind"
-            },
-            "last_admitted_at": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/last_admitted_at"
-            },
-            "next_eligible_at": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/next_eligible_at"
-            },
-            "operation_id": {
-              "$ref": "notification_suppression.entity.schema.json#/properties/operation_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "community_id",
-            "subject_id",
-            "notification_kind",
-            "last_admitted_at",
-            "next_eligible_at",
-            "operation_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "notification_suppression.entity.schema.json"
-            }
-          ]
+          "$ref": "notification_suppression.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

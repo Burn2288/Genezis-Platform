@@ -215,6 +215,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -456,6 +457,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -572,7 +574,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -616,7 +618,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -660,7 +662,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -704,7 +706,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -748,7 +750,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -792,7 +794,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Request-based grant copies locked approved AccessRequest.subject_id; explicit staff grant resolves subject_selector to same-tenant InternalIdentity/current CommunityMembership after grant authority check; initial-space admission uses frozen submission membership subject. Never arbitrary client subject ID."
+              "description": "Trusted owner computes: Request-based grant copies locked approved AccessRequest.subject_id; explicit staff grant resolves subject_selector to same-tenant InternalIdentity/current CommunityMembership after grant authority check; initial-space admission uses frozen submission membership subject. Never arbitrary client subject ID."
             },
             "resource_id": {
               "type": "object",
@@ -836,7 +838,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Request-based grant copies AccessRequest.resource_id; explicit staff grant resolves input resource_id to same-tenant Resource under current route/rights/entitlement checks; initial-space grant uses frozen InitialSpaceItem.resource_id. All selected target rows must agree."
+              "description": "Trusted owner computes: Request-based grant copies AccessRequest.resource_id; explicit staff grant resolves input resource_id to same-tenant Resource under current route/rights/entitlement checks; initial-space grant uses frozen InitialSpaceItem.resource_id. All selected target rows must agree."
             },
             "request_id": {
               "type": "object",
@@ -880,7 +882,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Set locked approved AccessRequest.id for request-derived grant; NULL for independently authorized manual/initial-space grant without AccessRequest. Never invent a request or select unrelated foreign row."
+              "description": "Trusted owner computes: Set locked approved AccessRequest.id for request-derived grant; NULL for independently authorized manual/initial-space grant without AccessRequest. Never invent a request or select unrelated foreign row."
             },
             "expires_at": {
               "type": "object",
@@ -924,7 +926,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL for current request/manual/initial-space grants: validity is bounded by current membership episode/policy/explicit revocation,not fabricatedtimer;replay preservesNULL;anyfuturefiniteexpiryrequires explicitversionedsourcecontract"
+              "description": "Trusted owner computes: NULL for current request/manual/initial-space grants: validity is bounded by current membership episode/policy/explicit revocation,not fabricatedtimer;replay preservesNULL;anyfuturefiniteexpiryrequires explicitversionedsourcecontract"
             },
             "state": {
               "type": "object",
@@ -968,7 +970,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-019,ST-020,ST-021, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-019,ST-020,ST-021, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             }
           },
           "required": [
@@ -1014,57 +1016,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "access_grant.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "access_grant.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "access_grant.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "access_grant.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "access_grant.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "access_grant.entity.schema.json#/properties/subject_id"
-            },
-            "resource_id": {
-              "$ref": "access_grant.entity.schema.json#/properties/resource_id"
-            },
-            "request_id": {
-              "$ref": "access_grant.entity.schema.json#/properties/request_id"
-            },
-            "expires_at": {
-              "$ref": "access_grant.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "access_grant.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "resource_id",
-            "request_id",
-            "expires_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "access_grant.entity.schema.json"
-            }
-          ]
+          "$ref": "access_grant.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

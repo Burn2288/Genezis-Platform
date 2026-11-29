@@ -209,6 +209,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -450,6 +451,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -566,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: accepted command trusted actor"
+              "description": "Trusted owner computes: accepted command trusted actor"
             },
             "intent_id": {
               "type": "object",
@@ -610,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: accepted immutable intent record id"
+              "description": "Trusted owner computes: accepted immutable intent record id"
             },
             "command_id": {
               "type": "object",
@@ -654,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted admitted Registry descriptor childcommand_id,never clientdispatchpayload"
+              "description": "Trusted owner computes: trusted admitted Registry descriptor childcommand_id,never clientdispatchpayload"
             },
             "decision_version": {
               "type": "object",
@@ -698,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: committed aggregate decision version"
+              "description": "Trusted owner computes: committed aggregate decision version"
             },
             "proof_id": {
               "type": "object",
@@ -742,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated same-intent proof id if required otherwise NULL"
+              "description": "Trusted owner computes: validated same-intent proof id if required otherwise NULL"
             },
             "cause_root_id": {
               "type": "object",
@@ -786,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified causal root id or independent trusted root creation"
+              "description": "Trusted owner computes: verified causal root id or independent trusted root creation"
             },
             "deadline": {
               "type": "object",
@@ -830,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: minimum of policy operation deadline and applicable proof approval JIT deadlines"
+              "description": "Trusted owner computes: minimum of policy operation deadline and applicable proof approval JIT deadlines"
             },
             "id": {
               "type": "object",
@@ -874,7 +876,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -918,7 +920,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -962,7 +964,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -1006,7 +1008,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -1050,7 +1052,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "resource_id": {
               "type": "object",
@@ -1094,7 +1096,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: typed authorized effect plan target Resource.id locked in same tenant,verified bot-binding association"
+              "description": "Trusted owner computes: typed authorized effect plan target Resource.id locked in same tenant,verified bot-binding association"
             },
             "binding_epoch": {
               "type": "object",
@@ -1138,7 +1140,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "reason_code": {
               "type": "object",
@@ -1182,7 +1184,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: safe enumerated adapter/authorization/state transition reason from exact Operation outcome,never raw provider exception or secret"
+              "description": "Trusted owner computes: safe enumerated adapter/authorization/state transition reason from exact Operation outcome,never raw provider exception or secret"
             },
             "state": {
               "type": "object",
@@ -1226,7 +1228,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-043: internal.operation.queued.v1 ABSENT -> QUEUED; ST-044: internal.operation.running.v1 QUEUED -> RUNNING; ST-045: internal.operation.expired.v1 QUEUED -> EXPIRED; ST-046: CR-10.operation.cancel.v1 QUEUED -> CANCELLED; ST-047: internal.operation.confirmed.v1 RUNNING -> CONFIRMED; ST-048: internal.operation.failed.v1 RUNNING -> FAILED; ST-049: internal.operation.unknown.v1 RUNNING -> UNKNOWN; ST-050: internal.operation.queued.v1 RUNNING -> QUEUED; ST-051: CR-10.operation.reconcile.v1 UNKNOWN -> CONFIRMED; ST-052: CR-10.operation.reconcile.v1 UNKNOWN -> FAILED; ST-191: internal.operation.superseded.v1 QUEUED -> SUPERSEDED"
+              "description": "Trusted owner computes: ST-043: internal.operation.queued.v1 ABSENT -> QUEUED; ST-044: internal.operation.running.v1 QUEUED -> RUNNING; ST-045: internal.operation.expired.v1 QUEUED -> EXPIRED; ST-046: CR-10.operation.cancel.v1 QUEUED -> CANCELLED; ST-047: internal.operation.confirmed.v1 RUNNING -> CONFIRMED; ST-048: internal.operation.failed.v1 RUNNING -> FAILED; ST-049: internal.operation.unknown.v1 RUNNING -> UNKNOWN; ST-050: internal.operation.queued.v1 RUNNING -> QUEUED; ST-051: CR-10.operation.reconcile.v1 UNKNOWN -> CONFIRMED; ST-052: CR-10.operation.reconcile.v1 UNKNOWN -> FAILED; ST-191: internal.operation.superseded.v1 QUEUED -> SUPERSEDED"
             }
           },
           "required": [
@@ -1278,81 +1280,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "actor_id": {
-              "$ref": "operation.entity.schema.json#/properties/actor_id"
-            },
-            "intent_id": {
-              "$ref": "operation.entity.schema.json#/properties/intent_id"
-            },
-            "command_id": {
-              "$ref": "operation.entity.schema.json#/properties/command_id"
-            },
-            "decision_version": {
-              "$ref": "operation.entity.schema.json#/properties/decision_version"
-            },
-            "proof_id": {
-              "$ref": "operation.entity.schema.json#/properties/proof_id"
-            },
-            "cause_root_id": {
-              "$ref": "operation.entity.schema.json#/properties/cause_root_id"
-            },
-            "deadline": {
-              "$ref": "operation.entity.schema.json#/properties/deadline"
-            },
-            "id": {
-              "$ref": "operation.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "operation.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "operation.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "operation.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "operation.entity.schema.json#/properties/tenant_id"
-            },
-            "resource_id": {
-              "$ref": "operation.entity.schema.json#/properties/resource_id"
-            },
-            "binding_epoch": {
-              "$ref": "operation.entity.schema.json#/properties/binding_epoch"
-            },
-            "reason_code": {
-              "$ref": "operation.entity.schema.json#/properties/reason_code"
-            },
-            "state": {
-              "$ref": "operation.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "actor_id",
-            "intent_id",
-            "command_id",
-            "decision_version",
-            "proof_id",
-            "cause_root_id",
-            "deadline",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "resource_id",
-            "binding_epoch",
-            "reason_code",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "operation.entity.schema.json"
-            }
-          ]
+          "$ref": "operation.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

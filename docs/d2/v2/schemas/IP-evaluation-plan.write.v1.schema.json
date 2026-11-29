@@ -210,6 +210,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -451,6 +452,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -567,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -611,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rule_evaluation.tenant_id"
+              "description": "Trusted owner computes: rule_evaluation.tenant_id"
             },
             "evaluation_id": {
               "type": "object",
@@ -787,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: leased rule_evaluation.id"
+              "description": "Trusted owner computes: leased rule_evaluation.id"
             },
             "reservation_id": {
               "type": "object",
@@ -831,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: same transaction evaluation_reservation.id"
+              "description": "Trusted owner computes: same transaction evaluation_reservation.id"
             },
             "state": {
               "type": "object",
@@ -875,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill"
+              "description": "Trusted owner computes: READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill"
             },
             "intent_count": {
               "type": "object",
@@ -919,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated complete plan action count"
+              "description": "Trusted owner computes: validated complete plan action count"
             },
             "digest": {
               "type": "object",
@@ -963,7 +965,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: SHA256 canonical ordered typed intent DTO list"
+              "description": "Trusted owner computes: SHA256 canonical ordered typed intent DTO list"
             },
             "committed_at": {
               "type": "object",
@@ -1007,7 +1009,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server commit UTC"
+              "description": "Trusted owner computes: server commit UTC"
             }
           },
           "required": [
@@ -1054,61 +1056,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/tenant_id"
-            },
-            "evaluation_id": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/evaluation_id"
-            },
-            "reservation_id": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/reservation_id"
-            },
-            "state": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/state"
-            },
-            "intent_count": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/intent_count"
-            },
-            "digest": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/digest"
-            },
-            "committed_at": {
-              "$ref": "evaluation_plan.entity.schema.json#/properties/committed_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "evaluation_id",
-            "reservation_id",
-            "state",
-            "intent_count",
-            "digest",
-            "committed_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "evaluation_plan.entity.schema.json"
-            }
-          ]
+          "$ref": "evaluation_plan.entity.schema.json"
         },
         "committed_at": {
           "type": "string",
