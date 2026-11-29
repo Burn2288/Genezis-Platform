@@ -12,7 +12,7 @@
   "full_positive_context_gaps": [],
   "full_positive_cases": 3109,
   "supplementary_property_positive_cases": 0,
-  "fixture_sha256": "33927587efaef56ffc042317ba32ce925ade3755311cb845d92009e5bdf403bf",
+  "fixture_sha256": "e3bea6028034b3e225ad6406de2861ef855be8be186a22b195ad06e763bec064",
   "generator_sha256": "57338de70f66605ab09c0cca8b6c01267d19ac23c3df08593af1cdf9de2c8d2e",
   "internal_protocols": 97,
   "internal_controls": 97,
