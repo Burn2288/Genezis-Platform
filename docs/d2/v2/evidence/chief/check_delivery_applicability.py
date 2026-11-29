@@ -74,6 +74,7 @@ if not checks or len({c['id'] for c in checks}) != len(checks):
     failures.append({'kind': 'MISSING_OR_DUPLICATE_CHECK_IDS'})
 input_paths = set()
 observations = []
+pending = []
 for check in checks:
     if not check['inputs']:
         failures.append({'kind': 'EMPTY_CHECK_INPUT_SET', 'check': check['id']})
@@ -90,11 +91,37 @@ for check in checks:
         if kind != 'blob':
             failures.append({'kind': 'UNSUPPORTED_INPUT_KIND', 'path': name})
             continue
-        digest = hashlib.sha256(run('cat-file', 'blob', oid)).hexdigest()
-        if row.get('sha256', digest) != digest:
-            failures.append({'kind': 'DECLARED_INPUT_HASH_MISMATCH', 'path': name})
-        observations.append({'check': check['id'], 'path': name,
-                             'mode': mode, 'git_blob': oid, 'sha256': digest})
+        pending.append((check['id'], name, mode, oid, 'sha256' in row, row.get('sha256')))
+
+# One raw batch avoids a native Git process per input, especially on Windows.
+# Framing uses byte lengths, so embedded newlines/NUL and empty blobs are safe.
+oids = sorted({row[3] for row in pending})
+digests = {}
+if oids:
+    payload = subprocess.run(git + ['cat-file', '--batch'],
+                             input=('\n'.join(oids) + '\n').encode('ascii'),
+                             capture_output=True, check=True).stdout
+    cursor = 0
+    for oid in oids:
+        end = payload.index(b'\n', cursor)
+        header = payload[cursor:end].split()
+        if len(header) != 3 or header[0].decode('ascii') != oid or header[1] != b'blob':
+            raise ValueError('Unexpected raw Git batch header')
+        size = int(header[2])
+        start = end + 1
+        stop = start + size
+        if size < 0 or stop >= len(payload) or payload[stop:stop + 1] != b'\n':
+            raise ValueError('Truncated raw Git blob')
+        digests[oid] = hashlib.sha256(payload[start:stop]).hexdigest()
+        cursor = stop + 1
+    if cursor != len(payload):
+        raise ValueError('Unexpected trailing raw Git batch data')
+for check_id, name, mode, oid, has_expected, expected in pending:
+    digest = digests[oid]
+    if has_expected and expected != digest:
+        failures.append({'kind': 'DECLARED_INPUT_HASH_MISMATCH', 'path': name})
+    observations.append({'check': check_id, 'path': name,
+                         'mode': mode, 'git_blob': oid, 'sha256': digest})
 
 changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
 for name in changed:

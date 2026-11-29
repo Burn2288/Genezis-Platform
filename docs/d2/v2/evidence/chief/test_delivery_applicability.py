@@ -47,11 +47,17 @@ write('schemas/example.schema.json', '{"type":"integer"}\n')
 write('examples/known.json', '1\n')
 write('reports/final.md', 'Prior report\n')
 write('reports/derived-model.json', '{"expected":true}\n')
+binary = b'\x00raw\nnot-a-header blob 999\n\xff\n'
+for filename, content in [('opaque.bin', binary), ('duplicate.bin', binary), ('empty.bin', b'')]:
+    (repo / 'examples' / filename).write_bytes(content)
 source = save('Synthetic source')
 inventory = {'checks': [{'id': 'FINITE_EXAMPLE', 'inputs': [relative_checker,
              'schemas/example.schema.json', 'examples/known.json', 'reports/derived-model.json']}],
              'external_dependencies': [{'name': 'Python', 'version': sys.version.split()[0],
                                         'scope': 'test environment, not product'}]}
+for filename, content in [('opaque.bin', binary), ('duplicate.bin', binary), ('empty.bin', b'')]:
+    inventory['checks'][0]['inputs'].append({'path': 'examples/' + filename,
+                                            'sha256': hashlib.sha256(content).hexdigest()})
 input_file = controls / 'inputs.json'
 input_file.write_text(json.dumps(inventory), encoding='utf-8')
 cases = []
@@ -76,7 +82,14 @@ def test(name, delivery, allow, expected_success, expected_failure_kind=None):
 
 
 write('reports/final.md', 'Completed report\n')
-test('report-only', save('Synthetic report delivery'), ['reports/final.md'], True)
+report_delivery = save('Synthetic report delivery')
+test('report-only', report_delivery, ['reports/final.md'], True)
+inventory['checks'][0]['inputs'].append({'path': 'examples/known.json', 'sha256': None})
+input_file.write_text(json.dumps(inventory), encoding='utf-8')
+test('declared-null-digest-rejected', report_delivery, ['reports/final.md'], False,
+     'DECLARED_INPUT_HASH_MISMATCH')
+inventory['checks'][0]['inputs'].pop()
+input_file.write_text(json.dumps(inventory), encoding='utf-8')
 write('schemas/example.schema.json', '{"type":"string"}\n')
 test('schema-disguised-as-report', save('Synthetic changed schema'),
      ['reports/final.md', 'schemas/example.schema.json'], False, 'NOT_REPORT_ONLY_PATH')
@@ -90,6 +103,7 @@ test('checker-disguised-as-report', save('Synthetic changed checker'),
      ['reports/final.md', relative_checker], False,
      'APPLICABILITY_CHECKER_NOT_SAME_TESTED_GIT_INPUT')
 report = {'scope': 'OFFLINE_SYNTHETIC_GIT_CONTROLS_ONLY',
+          'raw_batch_inputs': 'Binary NUL/newline/header-like bytes, duplicate object and empty blob',
           'checker_sha256': hashlib.sha256(checker.read_bytes()).hexdigest(),
           'cases': cases, 'unexpected_results': 0,
           'source_or_product_runtime': 'NOT_RUN', 'network': 'NOT_USED',

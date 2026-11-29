@@ -1,12 +1,21 @@
 {
   "scope": "OFFLINE_SYNTHETIC_GIT_CONTROLS_ONLY",
-  "checker_sha256": "693247075dd25b629fd4d8da7f9256e7e9e964b794e36823d03f34f6973d8a0b",
+  "raw_batch_inputs": "Binary NUL/newline/header-like bytes, duplicate object and empty blob",
+  "checker_sha256": "cd5ccb023277b97bf93c43cd0bcc48db6fdd296d43f33c7f8a51c727408a1d43",
   "cases": [
     {
       "case": "report-only",
       "expected_success": true,
       "actual_success": true,
       "failure_kinds": []
+    },
+    {
+      "case": "declared-null-digest-rejected",
+      "expected_success": false,
+      "actual_success": false,
+      "failure_kinds": [
+        "DECLARED_INPUT_HASH_MISMATCH"
+      ]
     },
     {
       "case": "schema-disguised-as-report",

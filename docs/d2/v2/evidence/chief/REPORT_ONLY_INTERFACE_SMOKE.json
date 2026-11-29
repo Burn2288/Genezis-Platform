@@ -1,0 +1,98 @@
+{
+  "scope": "REAL_REPOSITORY_REPORT_ONLY_INTERFACE_SMOKE_NOT_D2_QUALIFICATION",
+  "source_sha": "019cab4a04c8063d7a2e24473a75dacbdbf17a0b",
+  "source_tree": "745c5fdffb83ecea1b32e5cb37b8c9397c860ec6",
+  "delivery_sha": "4ffb8933ec64d4e5d7bcf8b81923b37a100a7fba",
+  "delivery_tree": "2876e2ee83b06b57fd3b1bb06c14a0aa62c782ab",
+  "selected_inputs": 902,
+  "missing_inputs": 0,
+  "changed_inputs": [],
+  "changed_discovery": [],
+  "changed_non_consumed_outputs": [
+    "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+    "docs/d2/v2/MANIFEST.json",
+    "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md"
+  ],
+  "semantic_inputs_unchanged": true,
+  "execution_checker_in_source_selection": true,
+  "selection_sha256": "d515d35a45ddc583414bd73db75074f36342ca5894f357ac0b5fd54fecf42d55",
+  "selection_checker_sha256": "b2c37a4c6107e92b9c61993655daea456f35ae2df1485d486dee103cfd34df2c",
+  "whole_git_guard": {
+    "result": "APPLICABLE_WITHIN_DECLARED_SCOPE",
+    "source_sha": "019cab4a04c8063d7a2e24473a75dacbdbf17a0b",
+    "delivery_sha": "4ffb8933ec64d4e5d7bcf8b81923b37a100a7fba",
+    "source_tree": "745c5fdffb83ecea1b32e5cb37b8c9397c860ec6",
+    "delivery_tree": "2876e2ee83b06b57fd3b1bb06c14a0aa62c782ab",
+    "checker_sha256": "693247075dd25b629fd4d8da7f9256e7e9e964b794e36823d03f34f6973d8a0b",
+    "report_classification_sha256": "9998008918c3d4f8955051c259fc278029adf5536f29dcee324511c20ed97d44",
+    "input_inventory_sha256": "1cb10c3b4e2ff17e08afc10098b0699030ef6f9317b1a79a20cafd192387a3fd",
+    "changes": [
+      "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "docs/d2/v2/MANIFEST.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md"
+    ],
+    "report_only_paths": [
+      "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "docs/d2/v2/MANIFEST.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json"
+    ],
+    "unique_declared_inputs": 3,
+    "checked_inputs": [
+      {
+        "check": "REAL_REPORT_ONLY_BYTE_INTERFACE_NO_SEMANTIC_TEST_REUSE",
+        "path": "AGENTS.md",
+        "mode": "100644",
+        "git_blob": "0428d9c17da22d3bfbbffcafbcf06eee6f4ed5a9",
+        "sha256": "22c7a110ff12ce3316297c6c85876b1460ee97df2d88d42fdfa8d2a26fdbdc43"
+      },
+      {
+        "check": "REAL_REPORT_ONLY_BYTE_INTERFACE_NO_SEMANTIC_TEST_REUSE",
+        "path": "docs/d2/v2/evidence/chief/check_delivery_applicability.py",
+        "mode": "100644",
+        "git_blob": "7c7d5193ffd83bcd0d77d85e69640a07aa3ec573",
+        "sha256": "693247075dd25b629fd4d8da7f9256e7e9e964b794e36823d03f34f6973d8a0b"
+      },
+      {
+        "check": "REAL_REPORT_ONLY_BYTE_INTERFACE_NO_SEMANTIC_TEST_REUSE",
+        "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+        "mode": "100644",
+        "git_blob": "e4df9328fbb031189fd33616ae0281068d659879",
+        "sha256": "d515d35a45ddc583414bd73db75074f36342ca5894f357ac0b5fd54fecf42d55"
+      }
+    ],
+    "nonreport_repository_entries_unchanged": true,
+    "external_dependencies": [
+      {
+        "scope": "NOT_ASSESSED_BY_BYTE_ONLY_INTERFACE_SMOKE"
+      }
+    ],
+    "failures": [],
+    "runtime": "NOT_RUN",
+    "limits": "Whole-Git non-report entry equality plus declared input hashes. Does not establish completeness of semantic review, truth of report-only classification, external-package immutability or independent acceptance. Generated fixtures and consumed reports are inputs and must be frozen in source."
+  },
+  "delivery_bytes": {
+    "source_commit": "4ffb8933ec64d4e5d7bcf8b81923b37a100a7fba",
+    "source_tree": "2876e2ee83b06b57fd3b1bb06c14a0aa62c782ab",
+    "checker_sha256": "19af5f68806f7708f39c77ef2a5644e6480e25490944db2ae3db21ee9014f706",
+    "scope": "EXACT_RAW_GIT_PAYLOADS_AND_HISTORY_MODE_KIND_BLOB",
+    "manifest_status": "RESUME_IN_PROGRESS",
+    "manifest_self_excluded": "docs/d2/v2/MANIFEST.json",
+    "payloads": 1147,
+    "historical_entries_preserved": 580,
+    "owner_directive_source": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+    "failures": [],
+    "runtime": "NOT_RUN",
+    "limits": "Bytes, path sets, Git modes/kinds/blobs only; no semantic or execution acceptance."
+  },
+  "limits": "Byte/input/discovery/report classification interface only. No semantic test result transferred; external environment reuse not assessed. Full final qualification is pending at its separately frozen source X.",
+  "runtime": "NOT_RUN"
+}
