@@ -37,6 +37,9 @@ source_pins = {p: owner_sha for p in extras - {'docs/d2/INDEX.md'}}
 if 'CURRENT_D2R1_TASK.md' in head:
     extras.add('CURRENT_D2R1_TASK.md')
     source_pins['CURRENT_D2R1_TASK.md'] = 'cd4096ba08bf4c8bb325a7682feb438eb55160f8'
+if 'CURRENT_D2R1_RECOVERY_TASK.md' in head:
+    extras.add('CURRENT_D2R1_RECOVERY_TASK.md')
+    source_pins['CURRENT_D2R1_RECOVERY_TASK.md'] = 'b32429d07bd99ed9bd5a1184bd885f2258651f5c'
 payloads = {p for p in head if p.startswith('docs/d2/v2/') or p in extras} - {manifest_path}
 manifest_bytes = (snapshot / manifest_path).read_bytes()
 assert manifest_bytes == run('show', sha + ':' + manifest_path)
