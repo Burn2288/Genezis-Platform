@@ -7,28 +7,33 @@
   "files": [
     {
       "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
-      "bytes": 32966,
-      "sha256": "91db7d237c6d10b67628fba04c3ba8ea11ac33cc0a2e676d1616601dd664fb89"
+      "bytes": 35775,
+      "sha256": "bf8096ba84d706589f6187d7d53a78d1fadbf0b3e5ec15c0a818b1bc0e2ddb90"
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
-      "bytes": 5369,
-      "sha256": "f14b7bdbe69a2668d5c7f0598814281335ab88cb3deb8b29e07c5b95180d9bb3"
+      "bytes": 5964,
+      "sha256": "6f92b489ff1f52f2ff65feee476148c1a9f6bf47cfbbe1a9a4030c7e6d89259f"
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 13378,
-      "sha256": "f7661144c392bd1fa8fa203edb1dbc79c785e0e24e4438f2601dc011e45ef5a4"
+      "bytes": 20182,
+      "sha256": "d0f1d0f2903ed9db39e3c8c4eb5563662b8d24809983975e79f409454d77873f"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
-      "bytes": 481377,
-      "sha256": "788596b7e73e70ac4c141105e074dfec0fadd8c9b65300fdf15cf14ebe800551"
+      "bytes": 524450,
+      "sha256": "9ea41c745d88a0ce93489621af6ee1f15f1161a0c90c84a8ed8d03e4e5e780ac"
     },
     {
       "path": "docs/d2/v2/06_ONBOARDING.md",
       "bytes": 57972,
       "sha256": "276867d2558de4606c680b6e8fd563b8d7d3d0492480ec54d385850219d88060"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/QUALIFICATION_14_REVIEW.csv",
+      "bytes": 4042,
+      "sha256": "bc97970c77e3b0bd424f422e4fb673915d03d5d50141028ec637b7acfe8cef7b"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/CLOSURE.md",
@@ -47,8 +52,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/JOURNEY_REVIEW_105.csv",
-      "bytes": 92610,
-      "sha256": "ab76c925514277762808267ac7b4b72aa1d07da4ffac30b10858ff304941772f"
+      "bytes": 98753,
+      "sha256": "117f11a81c428cd7d20fa5e69858d1fe0ba1abf2731bd33c92a859e5549713f1"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/STAGE_B_REVERSE_REVIEW.md",
@@ -84,6 +89,16 @@
       "path": "docs/d2/v2/evidence/streams/stream-2/INTERFACE_DELTA.md",
       "bytes": 3199,
       "sha256": "99c70098a53970f9e22bc4227b58adf5846a9e5f2ef0037e324f553dd4948d26"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/OP_NATIVE_REVIEW.md",
+      "bytes": 2885,
+      "sha256": "351f55eae9df267b95f441b0b6d62932665bf9bcb99d5b6b954ab7c72a64c051"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_D2R1_TASK.md",
+      "bytes": 2689,
+      "sha256": "40a835dc664d9d6f89000c66f67cbe835272358140bb79aaad7dab20da4ce40a"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",
