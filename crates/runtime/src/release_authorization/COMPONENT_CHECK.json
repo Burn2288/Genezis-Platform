@@ -1,0 +1,279 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "scope": "S4 DEV-02 detached ReleaseAuthorization verifier only; no independent PASS/overall READY",
+  "baseline_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+  "baseline_tree": "7eca6be588dde316503c471dd390278133bfb132",
+  "source_sha": "50a6acea688480c66aa9f0e609f21c53ee74633d",
+  "source_tree": "269f04e71790b9f3bd4b4d118c353e9302939ef3",
+  "branch": "dev/dev-02-stream-4",
+  "composition": {
+    "baseline": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+    "S1": "4ebf69d34c6d5d5a5791a81b02d8bae852c73fee",
+    "S2": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+    "S3": "5df1b7ad71aacf90f4bffd5a3b00bce70b7e6674",
+    "S4": "50a6acea688480c66aa9f0e609f21c53ee74633d"
+  },
+  "composition_boundary": "Empty directory composed from immutable owner files; no temporary manifest/lock/primitive stub in S4 published diff. Exact S1 lock/deps, S2 PositiveInteger helper, S3 runtime manifest/lib and S4 module.",
+  "copied_input_sha256": {
+    "apps/core/Cargo.toml": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "6827f623d69b98a3eb84ff7af09c6b8b8d3be8a61618d0c3035b83c1d84c3a06"
+    },
+    "apps/core/DEV01_CHECKS.md": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "5fcce02cae28099784165b0f5ff63cee53dfbf29a72065f0432392e67b463364"
+    },
+    "apps/core/src/main.rs": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "2afffe5755be869eb87a1e26a8193abe3bb6d01094cb8ff9622008b6615f822e"
+    },
+    "apps/core/tests/cli.rs": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "3cdab05ea8d3f1f939f0cc4afe71298683c502dfc0fc602831f16fdd442bcdb8"
+    },
+    "crates/runtime/src/config/COMPONENT_CHECK.json": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "ef60c26d0969fff663a41de2bd5b37bc17400b070edc716191a2589af2bf60b5"
+    },
+    "crates/runtime/src/config/README.md": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "a4c867049d6874650ba8169a9f81dc943ed1491885366889a4a503bc21854f44"
+    },
+    "crates/runtime/src/config/fixtures/synthetic.json": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+    },
+    "crates/runtime/src/config/mod.rs": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "b7cd30c5ad268d18d26150513d44990c5ba09ea6cf7cfd4f1e9e76ad68dfe80b"
+    },
+    "crates/runtime/src/config/parse.rs": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63"
+    },
+    "crates/runtime/src/config/tests.rs": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "3f64118cbe7b4886c0ccf3dabc62e467cdb9ca17ff7e2d92f821cbd26b03daeb"
+    },
+    "crates/runtime/src/config/validate.rs": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03"
+    },
+    "docs/auditor/DEV-01-AUDIT-2026-11-29/evidence/probes/probe_cases.json": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "5e03db008b758555606916c6087c941deb5c8ca24696c02c36cdb8c4c06298f7"
+    },
+    "docs/d2/v2/BUILD_RUN_CONFIG.md": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    "docs/d2/v2/RELEASE_TRUST.md": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    },
+    "docs/d2/v2/schemas/deployment-config.schema.json": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    },
+    "docs/d2/v2/schemas/release-authorization.schema.json": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "6764a25c3599b53e252539a470ad590d1fc470ec5d75badb85865583aab9857a"
+    },
+    "docs/d2/v2/schemas/trusted-issuer-registry.schema.json": {
+      "source_sha": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+      "sha256": "e2ab00305da8164fedb74d7cce3acfa7fcad7d332ed3939757f0848fb4d78328"
+    },
+    "Cargo.lock": {
+      "source_sha": "4ebf69d34c6d5d5a5791a81b02d8bae852c73fee",
+      "sha256": "1c568220fba3fb416db31cb85768a9c782f2efd0ecde96334e25c94d0210bc08"
+    },
+    "Cargo.toml": {
+      "source_sha": "4ebf69d34c6d5d5a5791a81b02d8bae852c73fee",
+      "sha256": "dc3219181e96040ae0c21be7a90524db936c48b4d8572f27dae580e40e4239f2"
+    },
+    "rust-toolchain.toml": {
+      "source_sha": "4ebf69d34c6d5d5a5791a81b02d8bae852c73fee",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    },
+    "crates/contracts/Cargo.toml": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "0438f408212dcfa6c25677bac73d419078d5e5b0125e2045df4bbcc75dd7df4b"
+    },
+    "crates/contracts/DEV_02_CHECKS.json": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "48e06c75f2ccea57f6dc4ceefa42af53680c2b72749b92d7f4c374a59f4eb56e"
+    },
+    "crates/contracts/README.md": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "e3717f5880352855390f83c7ef4355164cc2abcb9cd9f83b312dbaaa36f58452"
+    },
+    "crates/contracts/src/lib.rs": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "0bf1babc410d37394689adbfe452e1a25b216ab5cf5d446c2f4189f3aba68219"
+    },
+    "crates/contracts/src/positive_integer.rs": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d"
+    },
+    "crates/contracts/tests/opaque_id.rs": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044"
+    },
+    "crates/contracts/tests/positive_integer.rs": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761"
+    },
+    "crates/contracts/tests/positive_integer_minimum.rs": {
+      "source_sha": "593d1e8db4323dff16225f2afe5393d5a5925c9d",
+      "sha256": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+    },
+    "crates/runtime/Cargo.toml": {
+      "source_sha": "5df1b7ad71aacf90f4bffd5a3b00bce70b7e6674",
+      "sha256": "bf44564f1cca5da3af9821072d5193c2d37379ee17161caf72bed4d0170df475"
+    },
+    "crates/runtime/src/lib.rs": {
+      "source_sha": "5df1b7ad71aacf90f4bffd5a3b00bce70b7e6674",
+      "sha256": "a8c0838bd1cc286dc4a8e54d98d0d2f6f479c3165306da675fcfabc711b4eb3d"
+    },
+    "crates/runtime/src/release_authorization/README.md": {
+      "source_sha": "50a6acea688480c66aa9f0e609f21c53ee74633d",
+      "sha256": "652fcfa8b4823ec69a379feac40866278ec27fb5adbbd46f7ce2b93918360ff5"
+    },
+    "crates/runtime/src/release_authorization/mod.rs": {
+      "source_sha": "50a6acea688480c66aa9f0e609f21c53ee74633d",
+      "sha256": "d4d94b8ee689c2a72c80a655e3c63e9512de4b1cdd8a5a18c80a3a69292d1ec8"
+    },
+    "crates/runtime/src/release_authorization/tests.rs": {
+      "source_sha": "50a6acea688480c66aa9f0e609f21c53ee74633d",
+      "sha256": "7214ea6c5267717f086aefc688ca3b4e0ad99dda6805aafdca32ff8b26a6c2b4"
+    },
+    "crates/runtime/src/release_authorization/time.rs": {
+      "source_sha": "50a6acea688480c66aa9f0e609f21c53ee74633d",
+      "sha256": "01d7884c52a74f89af74bf2cfddc80971940fab804c4d7b5940f49ea1954f86c"
+    }
+  },
+  "toolchain": {
+    "rustc": {
+      "version": "rustc 1.85.0 (4d91de4e4 2025-02-17)",
+      "sha256": "07d5a76ba859dc045883efd538d96c7b86cf10166f4e834afbb5981012b461c3"
+    },
+    "cargo": {
+      "version": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+      "sha256": "1815642e0eaa0cf4ea86c3ba4299c21c4f2d68ae4a427881ea1f33070b2aae9b"
+    },
+    "rustfmt": {
+      "version": "rustfmt 1.8.0-stable (4d91de4e48 2025-02-17)",
+      "sha256": "5d90e4b57cf7ae89a83c35428a245c0de9fa050fd13c5ad7f19b2ee4b561ae6f"
+    }
+  },
+  "verified_registry_archives": {
+    "autocfg-1.5.1.crate": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+    "base64-0.22.1.crate": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
+    "base64ct-1.8.3.crate": "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06",
+    "block-buffer-0.10.4.crate": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+    "cfg-if-1.0.5.crate": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+    "chrono-0.4.39.crate": "7e36cc9d416881d2e24f9a963be5fb1cd90966419ac844274161d10488b3e825",
+    "const-oid-0.9.6.crate": "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8",
+    "cpufeatures-0.2.17.crate": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+    "crypto-common-0.1.7.crate": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+    "curve25519-dalek-4.1.3.crate": "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be",
+    "curve25519-dalek-derive-0.1.1.crate": "f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3",
+    "der-0.7.10.crate": "e7c1832837b905bbfb5101e07cc24c8deddf52f93225eee6ead5f4d63d53ddcb",
+    "digest-0.10.7.crate": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+    "ed25519-2.2.3.crate": "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53",
+    "ed25519-dalek-2.1.1.crate": "4a3daa8e81a3963a60642bcc1f90a670680bd4a77535faa384e9d1c79d620871",
+    "form_urlencoded-1.2.3.crate": "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e",
+    "generic-array-0.14.7.crate": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+    "getrandom-0.2.17.crate": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+    "idna-0.5.0.crate": "634d9b1461af396cad843f47fdba5597a4f9e6ddd4bfb6ff5d85028c25cb12f6",
+    "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+    "libc-0.2.191.crate": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+    "memchr-2.8.3.crate": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+    "num-bigint-0.4.6.crate": "a5e44f723f1133c9deac646763579fdb3ac745e418f2a7af9cd0c431da1f20b9",
+    "num-integer-0.1.47.crate": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+    "num-traits-0.2.19.crate": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+    "percent-encoding-2.3.2.crate": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+    "pkcs8-0.10.2.crate": "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7",
+    "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+    "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+    "rand_core-0.6.4.crate": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c",
+    "rustc_version-0.4.1.crate": "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92",
+    "ryu-1.0.23.crate": "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f",
+    "ryu-js-1.0.4.crate": "1f232fd0249f55adbe7f15bee58bbbd3d40708000b84e6482066d2ba599e08a9",
+    "semver-1.0.28.crate": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+    "serde-1.0.218.crate": "e8dfc9d19bdbf6d17e22319da49161d5d0108e4188e8b680aef6299eed22df60",
+    "serde_derive-1.0.218.crate": "f09503e191f4e797cb8aac08e9a4a4695c5edf6a2e70e376d961ddd5c969f82b",
+    "serde_json-1.0.139.crate": "44f86c3acccc9c65b153fe1b85a3be07fe5515274ec9f0653b4a0875731c72a6",
+    "serde_json_canonicalizer-0.3.0.crate": "18032888bfda612a88f6b9c7c7a12e8168686936702fe584e3f1b1fc7848443a",
+    "sha2-0.10.8.crate": "793db75ad2bcafc3ffa7c68b215fee268f537982cd901d132f89c6343f3a3dc8",
+    "signature-2.2.0.crate": "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de",
+    "spki-0.7.3.crate": "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d",
+    "subtle-2.6.1.crate": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+    "syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+    "tinyvec-1.13.3.crate": "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee",
+    "typenum-1.20.1.crate": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+    "unicode-bidi-0.3.18.crate": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+    "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+    "unicode-normalization-0.1.26.crate": "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d",
+    "url-2.5.2.crate": "22784dbdf76fdde8af1aeda5622b546b422b6fc585325248a2bf9f5e41e94d6c",
+    "version_check-0.9.5.crate": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+    "zeroize-1.9.2.crate": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
+  },
+  "unused_locked_archives_not_cached": [
+    "fiat-crypto-0.2.9.crate",
+    "wasi-0.11.1+wasi-snapshot-preview1.crate"
+  ],
+  "commands": [
+    {
+      "command": "cargo test -p genezis-runtime release_authorization --release --locked --offline --manifest-path /tmp/s4-dev02-clean-50a6/Cargo.toml",
+      "environment": {
+        "CARGO_HOME": "/tmp/s4-cargo",
+        "RUSTUP_HOME": "/tmp/s4-rustup"
+      },
+      "exit_code": 0,
+      "expected": "12 release authorization tests pass; existing config tests filtered, not repeated",
+      "actual": "12 passed;0 failed;13 filtered out",
+      "log": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling version_check v0.9.5\n   Compiling autocfg v1.5.1\n   Compiling typenum v1.20.1\n   Compiling generic-array v0.14.7\n   Compiling serde v1.0.218\n   Compiling num-traits v0.2.19\n   Compiling semver v1.0.28\n   Compiling rustc_version v0.4.1\n   Compiling syn v2.0.119\n   Compiling curve25519-dalek v4.1.3\n   Compiling cfg-if v1.0.5\n   Compiling tinyvec v1.13.3\n   Compiling serde_json v1.0.139\n   Compiling crypto-common v0.1.7\n   Compiling block-buffer v0.10.4\n   Compiling cpufeatures v0.2.17\n   Compiling num-integer v0.1.47\n   Compiling digest v0.10.7\n   Compiling unicode-normalization v0.1.26\n   Compiling subtle v2.6.1\n   Compiling memchr v2.8.3\n   Compiling zeroize v1.9.2\n   Compiling signature v2.2.0\n   Compiling unicode-bidi v0.3.18\n   Compiling percent-encoding v2.3.2\n   Compiling ryu v1.0.23\n   Compiling itoa v1.0.19\n   Compiling idna v0.5.0\n   Compiling form_urlencoded v1.2.3\n   Compiling ed25519 v2.2.3\n   Compiling num-bigint v0.4.6\n   Compiling sha2 v0.10.8\n   Compiling serde_derive v1.0.218\n   Compiling curve25519-dalek-derive v0.1.1\n   Compiling ryu-js v1.0.4\n   Compiling url v2.5.2\n   Compiling ed25519-dalek v2.1.1\n   Compiling chrono v0.4.39\n   Compiling base64 v0.22.1\n   Compiling genezis-contracts v0.1.0 (/tmp/s4-dev02-clean-50a6/crates/contracts)\n   Compiling serde_json_canonicalizer v0.3.0\n   Compiling genezis-runtime v0.1.0 (/tmp/s4-dev02-clean-50a6/crates/runtime)\n    Finished `release` profile [optimized] target(s) in 11.32s\n     Running unittests src/lib.rs (/tmp/s4-dev02-clean-50a6/target/release/deps/genezis_runtime-38f615894b3ad7f3)\n\nrunning 12 tests\ntest release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected ... ok\ntest release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document ... ok\ntest release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries ... ok\ntest release_authorization::tests::every_expected_field_is_compared_without_normalization ... ok\ntest release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok\ntest release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact ... ok\ntest release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok\ntest release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes ... ok\ntest release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok\ntest release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata ... ok\ntest release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok\ntest release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "command": "rustfmt --edition 2024 --check crates/runtime/src/release_authorization/{mod,time,tests}.rs",
+      "exit_code": 0
+    }
+  ],
+  "test_executable_sha256": "887388a442a5ebaa90471f871c7c02bdf34ade14e41aafab974d0c725a5cefd5",
+  "checks": [
+    "closed required/unknown/duplicate document and registry",
+    "registry version exact PositiveInteger and composite issuer/key uniqueness",
+    "all expected fields and raw UTF8 lowercase SHA256 scopes",
+    "current key role/scope/revocation/[not_before,expires_at)",
+    "canonical signed unsigned integers<=2^53-1 including version1",
+    "RFC8785 all fields except signature; Unicode/layout behavior",
+    "canonical unpadded base64url32/64 and strict Ed25519",
+    "issued<=now<expires;0<lifetime<=7days;calendar and exact subnanosecond boundaries",
+    "missing registry/expected/uncertain time fail closed",
+    "no config64KiB ceiling;70KB padding accepted",
+    "fixed error diagnostics and redacted trust/success types",
+    "explicit object-kind gates forbid positional struct arrays at registry/document root and each issuer entry"
+  ],
+  "registry_identity_policy": "Unique exact composite (issuer_id,key_id); no first/last-match ambiguity. Separate explicit keys of same issuer remain independently scoped entries.",
+  "report_only_delivery_paths": [
+    "crates/runtime/src/release_authorization/COMPONENT_CHECK.json"
+  ],
+  "all_tested_code_lock_fixture_bytes_unchanged": true,
+  "real_crypto": "Deterministic SYNTHETIC Ed25519 signing/verify_strict actually executed in tests; no real deployment key or provisioning claim.",
+  "verifier_IO": "NONE; caller supplies bytes/trust/context/time. Cargo dependency installation/build is separate nonagent tooling.",
+  "artifact_CLI_files_startup_DB_live_switch_deploy_main": "NOT_IMPLEMENTED/NOT_PERFORMED_BY_S4",
+  "D2_DEV01_R1_old_evidence": "UNCHANGED_BY_S4",
+  "remaining": "Chief/S5 integrated qualification and independent audit; no known S4 blocker.",
+  "agents": "No subagent/additional AI session invoked.",
+  "achieved_level": "NONE",
+  "byte_reproducibility": "NOT_CLAIMED; one empty-target source composition measured.",
+  "self_detected_regression": {
+    "prior_module_source": "2bda37fb707a776843539901dc7c5e8dc0ffb7d3",
+    "new_test": "schema_objects_cannot_be_supplied_as_positional_arrays",
+    "before_exit_code": 101,
+    "counterexample": "Positional registry struct array [version,issuers] passed typed serde; closed schema requires an object.",
+    "fix": "Explicit root object gates and raw issuer entry object gate before typed deny_unknown_fields parse. No schema relaxation.",
+    "after": "New regression and all11 previous release-authorization tests pass on final pinned source."
+  }
+}
