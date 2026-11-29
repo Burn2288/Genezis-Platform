@@ -201,3 +201,6 @@ RS256 verification uses the exact original ASCII `base64url(header).base64url(pa
 ### D2-RESUME-01 audience and catalog clarification
 
 Earlier129 baseline plus10 OP entries and proposed139 manifest describe historical source cuts, not a fixed current count or current completion claim. The actual integrated COMMAND_CATALOG/CAPABILITY_MATRIX pair determines the current operation set. Ordinary application/BYOB session audience derives from the selected authenticated application BotBinding/RP. Independent bootstrap uses only its separately approved BootstrapTelegramPolicy.bootstrap_audience/client and genuine signed Telegram profile.id before any ACTIVE application binding; neither audience is inferred from the other.
+
+
+Canonical source f5959d0e ST-183 clarification: restricted stored Session.state is BOOTSTRAP, while its public bootstrap result.state is ACTIVE only with purpose BOOTSTRAP_RESTRICTED and restricted authority. This public projection never promotes the row or grants tenant access. Initial identity state remains ESTABLISHED. Canonical product Approval rejection is DECLINED; JitGrant rejection is REJECTED. Private deployment OpApproval retains its distinct existing REJECTED enum. No enum widening or realm alias is introduced.

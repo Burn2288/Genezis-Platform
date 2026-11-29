@@ -34,7 +34,7 @@ before={'context':'BOUND','admission':'BOUND','session':None,'consume':None}
 for audit_ok,source_ok in [(True,True),(False,True),(True,False)]:
  after={'context':'CONSUMED','admission':'CONSUMED','session':b['session']['id'],'consume':b['consume']['mutation_receipt_id']}if audit_ok and source_ok else copy.deepcopy(before)
  check('atomic bootstrap source/audit '+str((audit_ok,source_ok)),after!=before,audit_ok and source_ok)
-check('bootstrap replay keeps exact session/receipt/expiry',(b['consume']['session_id'],b['consume']['mutation_receipt_id'],b['session']['expires_at']),('session1','mutation1','2026-11-29T12:05:00Z'))
+check('bootstrap replay keeps exact session/receipt/expiry',(b['consume']['session_id'],b['consume']['mutation_receipt_id'],b['session']['expires_at']),('session1','mutation1','2026-11-29T12:15:10Z'))
 NOW='2026-11-29T12:01:00Z'
 def status_allowed(o):return o['principal']['state']=='ACTIVE'and o['session']['state']=='ACTIVE'and o['session']['expires_at']>NOW and o['session']['principal_id']==o['principal']['id']==o['case']['operator_identity_id']and o['status_request']['scope']['tenant_id']==o['case']['tenant_id']==o['case']['scope']['scope']['tenant_id']and o['status_request']['input']['operator_case_id']==o['case']['id']and (o['status_request']['input']['jit_grant_id']is None or (o['status_request']['input']['jit_grant_id']==o['pending_grant']['id']and o['pending_grant']['operator_case_id']==o['case']['id']and o['pending_grant']['operator_identity_id']==o['principal']['id']))
 def chain(o):
@@ -111,6 +111,17 @@ ip=json.loads((R/'INTERNAL_PROTOCOLS.json').read_text());check('no ordinary proj
 events=json.loads((R/'EVENT_CATALOG.json').read_text())['events']
 for eid in ['OpCaseApprovalRequested.v1','OpCaseApprovalDecided.v1']:
  event=next(v for v in events if v['event_id']==eid);check('private control consumers only '+eid,event['consumers']==['op_case_private_read_models','redacted_security_audit'])
+# Addressed actual S4 readback: source clocks and causal order, not only shapes.
+def epoch(t):return datetime.fromisoformat(t.replace('Z','+00:00')).timestamp()
+check('stored nomination issuer is actual signed issuer',b['nomination']['issuer_id']==b['source']['nomination']['signature']['issuer_id'])
+bs=b['session'];check('restricted session current access clock',epoch(bs['expires_at'])==min(epoch(bs['created_at'])+900,epoch(bs['hard_expires_at']),epoch(bs['last_activity_at'])+bs['inactivity_seconds']))
+check('session authentication may outlive nomination without renewed bootstrap authority',bs['expires_at']>b['nomination']['expires_at'])
+for a in o['assertions']:check('provider assertion at most60 seconds '+a['assertion_id'],0<epoch(a['expires_at'])-epoch(a['issued_at'])<=60)
+for c in o['challenges']:
+ if c['purpose']=='LOGIN':check('LOGIN challenge has no established principal '+c['id'],c['principal_id'] is None and c['session_id'] is None)
+after=bridge['after_accepted_first_owner'];check('factor enrollment follows identity establish and precedes FIRST_OWNER grant',epoch(b['identity']['created_at'])<epoch(after['factor_registration']['enrolled_at'])<=epoch(after['capability_grant']['created_at']))
+check('promoted session follows actual first-owner grant',epoch(after['capability_grant']['created_at'])<=epoch(after['session']['updated_at']))
+
 # Current source and source-pinned reports distinguish producer proof from shape/model evidence.
 paths=[Path(__file__).resolve().relative_to(Path.cwd()),O/'SECURITY_CROSS_RECORD_FIXTURE.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'08_CONTRACTS.md',R/'09_DATA.md',R/'10_DELIVERY_STATES.md',R/'RESOURCE_ADMISSION.md',O/'S4_DEPENDENCIES.json',O/'FIRST_CONTROL_BOOTSTRAP_BRIDGE.json',R/'EVENT_CATALOG.json']
 paths+=sorted((R/'schemas').glob('*.json'));paths+=sorted((R/'evidence/streams/stream-3').glob('R1_*VECTORS.json'))

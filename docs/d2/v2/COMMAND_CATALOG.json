@@ -15259,7 +15259,7 @@
             "scope_kind": "GLOBAL_OWNER",
             "version": 1,
             "state": "ACTIVE",
-            "expires_at": "2026-11-29T12:05:00Z",
+            "expires_at": "2026-11-29T12:15:10Z",
             "purpose": "BOOTSTRAP_RESTRICTED",
             "bootstrap_nomination_id": "nomination1",
             "telegram_identity_verified": true

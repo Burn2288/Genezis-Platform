@@ -1,5 +1,5 @@
 {
-  "source_sha": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
+  "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
   "reviewed_payloads": [
     {
       "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
@@ -176,25 +176,73 @@
       "findings": []
     },
     {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394",
+      "findings": []
+    },
+    {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "sha256": "626bbcbe8ce9d819a7c04812bf8997989c3ab10fda64ea3b8b33def7b5cd2d44",
+      "findings": []
+    },
+    {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5",
+      "findings": []
+    },
+    {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "sha256": "761fd037fb5fda22a53b76a070d52f942a84707d3351dad6aab410ce49b5cff6",
+      "findings": []
+    },
+    {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/FINITE_CASES.json",
+      "sha256": "e0531f8675d2dd7a40252213a2b7eddb0179bdc427d4306370d6621446b7f98e",
+      "findings": []
+    },
+    {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/check_actual_common_security.py",
+      "sha256": "d7da1659452948b6fb52bd53279e59d9dcd84ccd2159b7d8dde3c0df35f4472c",
+      "findings": []
+    },
+    {
+      "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/check_session_current.py",
+      "sha256": "4ddd616f1aab1a3c6e99fc173d41a63bc00174f97991d3a35580fc36e19f0040",
+      "findings": []
+    },
+    {
+      "source_sha": "REPORT_ONLY_DELIVERY",
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/ACTUAL_COMMON_SECURITY_CHECK.json",
+      "sha256": "a2e116150b2d629c1854dc0c485a0f0ff614047525a9492d67a8fec70115953c",
+      "findings": []
+    },
+    {
       "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/CURRENT_SESSION_CHECK_REPORT.json",
-      "sha256": "34529b70a00433165adb56dc0b01a5f4efd87142732ff444a5ac1f803774ff4d",
+      "sha256": "9eb77e6f3f6e623c0a81bf941ed23d7e99ab977f493f8c44705b3421e264cb1b",
       "findings": []
     },
     {
       "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
-      "sha256": "e3a67fba9ef5a3dfbfc8a3b74547a3e135e2bbec95350040f5af54699909a294",
+      "sha256": "94605094c3f5c423b2042fd0898b24b8ee6f827c9e17a6db43d50ffce0ceebb4",
       "findings": []
     },
     {
       "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
-      "sha256": "54c2eae65f80a50e026b75a624242e89912c75825c3ec84f2e3144947f16352e",
+      "sha256": "806be18df94f4cde0047403a67d855916143ce6bc7455f4db1074ed3f4979c89",
       "findings": []
     }
   ],
-  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here. Actual S1f7f49dd reverse readback added; only public hashes and bounded normative corrections, no people/secrets. Current Session fixture has synthetic unequal hash placeholders only; no actual cookie/key or HMAC execution. Two common dependencies are exact approved public S3 bytes, no EOL repair. Current report source-pinned; old Session qualification not transferred.",
+  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here. Actual S1f7f49dd reverse readback added; only public hashes and bounded normative corrections, no people/secrets. Current Session fixture has synthetic unequal hash placeholders only; no actual cookie/key or HMAC execution. Two common dependencies are exact approved public S3 bytes, no EOL repair. Current report source-pinned; old Session qualification not transferred. Actual common readback stores only public source identifiers, synthetic fixture counterexamples and digests; no real people or secret values.2 schema mismatches and5 cross-record findings are explicit, not presented as PASS.",
   "self_review": "This review contains generic metadata and public source IDs/digests only; no self SHA/hash.",
   "conclusion": "No secrets or personal data detected; no executed product/SQL/host/provider/crypto claim."
 }
