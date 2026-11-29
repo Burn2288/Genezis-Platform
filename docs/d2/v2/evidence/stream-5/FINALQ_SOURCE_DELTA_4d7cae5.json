@@ -1,0 +1,212 @@
+{
+  "source": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+  "original_gap_register": "FINALQ_GAP_DISPOSITIONS_ba41de7.json",
+  "not_final": true,
+  "personal_source_read": true,
+  "selected_source_deltas": [
+    {
+      "feature_id": "FC-HANDLE-AVAILABILITY",
+      "disposition": "EDITOR_TRIM_AND_CANONICAL_WIRE_ORDER_NOW_EXPLICIT",
+      "witness": "05_UX: editor trims before closed ASCII wire; raw space-padded JSON invalid; server case normalization before uniqueness. Actual result display only canonical fields, no eligible_at/reservation_id promise.",
+      "refs": [
+        "05_UX.md#Profile and assurance",
+        "05_UX.md#Current d8 source readback and UI choices"
+      ]
+    },
+    {
+      "feature_id": "FC-HANDLE-RELEASE",
+      "disposition": "CURRENT_UI_NO_LONGER_PROMISES_ABSENT_RESULT_FIELDS",
+      "witness": "Current05 binds availability/reservation_generation/version only. Separate independent review locator remains a source dependency, not an invented returned field.",
+      "refs": [
+        "05_UX.md#Current d8 source readback and UI choices"
+      ]
+    },
+    {
+      "feature_id": "FC-ENTRY-MIGRATION",
+      "disposition": "PREVIEW_AND_START_WIRE_PRESENT_PROSE_CORRECTION_PARTIAL",
+      "witness": "Current06 replaces absent PREVIEW/start wording with typed contract. Older NOTICE checkpoint delta language must still match actual job_kind source. No missing-wire defect reopened.",
+      "refs": [
+        "06_ONBOARDING.md"
+      ]
+    }
+  ],
+  "remaining_literal_resource_joins": [
+    {
+      "id": "FINALQ-RESOURCE-FIRST-CONTROL-LITERAL-SOURCE",
+      "classification": "LOGICAL_RESOURCE_FIXED_PROVIDER_IDENTITY_PRODUCER_JOIN_REMAINS",
+      "norm": "RESOURCE_ADMISSION requires bootstrap-created verified TELEGRAM ProviderBinding before first control; active candidate BotBinding must not be prerequisite.",
+      "actual_coordinator": {
+        "coordinator_id": "COORD-provider-binding.v1",
+        "owner_module": "MOD-02",
+        "input_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [],
+        "producer_ports": [
+          "MOD-06 verified ingress/application scheduler"
+        ],
+        "calls_writer": "IP-provider-binding.write.v1",
+        "allowed_actions": [
+          "internal.provider.bind.v1",
+          "internal.provider.revoke.v1"
+        ]
+      },
+      "actual_writes": {
+        "identity_id": "Identity port issued identity or independently proved allowed existing identity",
+        "provider": "constant TELEGRAM for validated adapter",
+        "audience": "server selected active BotBinding.provider_bot_id",
+        "provider_subject": "cryptographically verified initData.user.id converted losslessly",
+        "state": "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
+      },
+      "actual_bootstrap_transaction": "Verified bootstrap_nomination + restricted session linkage + audit/idempotency atomically; no Tenant capability",
+      "refs": [
+        "RESOURCE_ADMISSION.md#Control T0, provider observation and T1",
+        "INTERNAL_PROTOCOLS.json#IP-provider-binding.write.v1",
+        "COMMAND_CATALOG.json#CR-02.bootstrap.session.establish.v1"
+      ],
+      "required": "Exact selected bootstrap->provider-binding owner port/caller/source snapshot/UOW with genuinely verified Telegram decimal actor/audience. No seed/getMe/token inference/identity merge.",
+      "cleanroom_stop": "FIRST_CONTROL_ACTOR_PROVIDER_BINDING_PRODUCER"
+    },
+    {
+      "id": "FINALQ-IP-resource-control-attempt.write.v1",
+      "classification": "LITERAL_WRITER_EDGE_MISMATCH",
+      "expected_calls_writer": "IP-resource-control-attempt.write.v1",
+      "actual_calls_writer": "IP-resource.write.v1",
+      "actual_request_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+      "actual_result_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+      "coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      },
+      "required": "Correct exact owner edge, preserve same shared admission UOW; not merely record/schema count coverage."
+    },
+    {
+      "id": "FINALQ-IP-resource-control-evidence.write.v1",
+      "classification": "LITERAL_WRITER_EDGE_MISMATCH",
+      "expected_calls_writer": "IP-resource-control-evidence.write.v1",
+      "actual_calls_writer": "IP-resource.write.v1",
+      "actual_request_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+      "actual_result_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+      "coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      },
+      "required": "Correct exact owner edge, preserve same shared admission UOW; not merely record/schema count coverage."
+    }
+  ],
+  "product_storage_questions": [
+    {
+      "entity": "resource_control_attempt",
+      "field": "binding_version",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "binding_version bigint CHECK (binding_version>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_attempt"
+      }
+    },
+    {
+      "entity": "resource_control_attempt",
+      "field": "binding_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "binding_epoch bigint CHECK (binding_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_attempt"
+      }
+    },
+    {
+      "entity": "resource_control_attempt",
+      "field": "credential_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "credential_epoch bigint CHECK (credential_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_attempt"
+      }
+    },
+    {
+      "entity": "resource_control_evidence",
+      "field": "binding_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "binding_epoch bigint CHECK (binding_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_evidence"
+      }
+    },
+    {
+      "entity": "resource_control_evidence",
+      "field": "credential_epoch",
+      "reasons": [
+        "Dictionary/DDL SQL type family differs: text vs bigint"
+      ],
+      "ddl": {
+        "sql_type": "bigint",
+        "nullable": true,
+        "ddl": "credential_epoch bigint CHECK (credential_epoch>=1)",
+        "source": "RESOURCE_STORAGE.sql.md",
+        "table": "resource_control_evidence"
+      }
+    }
+  ],
+  "product_storage_counts": {
+    "product_fields": 1333,
+    "product_entities": 99,
+    "mapped_columns": 1333,
+    "source_alignment_questions": 5,
+    "extra_product_DDL_columns": 0
+  },
+  "preserved_limits": "1333field mapping is not SQL execution/FK/index/role PASS. Logical Resource route is source-corrected; complete first-control reachability stops at exact ProviderBinding source join until fixed. S2 safe UI/source-currentness does not implement missing producers.",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN"
+}

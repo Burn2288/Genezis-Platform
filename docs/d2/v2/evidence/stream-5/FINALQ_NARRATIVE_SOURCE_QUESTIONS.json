@@ -1,0 +1,77 @@
+{
+  "source": "ba41de7d46349c9085ca88b7cf31fde76b521a7c",
+  "rechecked_unchanged_narrative_on_root": "4d7cae54f7d1689b28042aa72576354efba7dc32",
+  "questions": [
+    {
+      "id": "R1-A01-ADDITIONAL-RECOVERY",
+      "original_vector_sha256": "8dfbdb50eb7cd7321432f57cf9391800326a8b9f724a33f1ea9f070fcb6b92a9",
+      "original_vector": {
+        "id": "R1-A01-ADDITIONAL-RECOVERY",
+        "initial_records": {
+          "factor": "factor-1 ACTIVE",
+          "recovery": "recovery-1 PENDING_REVIEW"
+        },
+        "steps": [
+          "ADDITIONAL enrollment requires independent existing proof",
+          "loss of all OP factors requires two distinct authorized reviews",
+          "APPROVED recovery creates authorization-1 ISSUED",
+          "RECOVERY begin consumes authorization-1 once"
+        ],
+        "expected": [
+          "no restored privileged session from recovery approval alone",
+          "new enrollment PENDING; trusted completion VERIFIED",
+          "second consumption and claimant-only recovery denied"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "source_conflicts": [
+        {
+          "kind": "OP_RECOVERY_REALM_BINDING_REQUIRES_ADJUDICATION",
+          "original_text": "loss of all OP factors requires two distinct authorized reviews; APPROVED recovery creates authorization-1 ISSUED",
+          "current_source": "OP_SECURITY selects external provider reenrollment + two OpTrustAuthority signatures/current bundle import, not tenant RecoveryAuthorization. Ordinary identity RecoveryCase remains a separate declared protocol.",
+          "required": "Explicitly bind retained narrative to ordinary identity recovery or provide exact old-to-current OP realm disposition; no tenant recovery/installer promotion."
+        }
+      ],
+      "future_runtime_criteria": [
+        "Real factor recovery/provisioning/signatures, dual people independence and atomic revocations remain NOT_RUN; external people/keys are typed deployment evidence."
+      ]
+    },
+    {
+      "id": "R1-A02-LOCAL-CONSUME",
+      "original_vector_sha256": "0a4c5ce315ba75cc6bf5decf62803c5d3f9d5e0c7857c9cbddad472f24681b20",
+      "original_vector": {
+        "id": "R1-A02-LOCAL-CONSUME",
+        "initial_records": {
+          "proof": "proof-1 ACTIVE v1",
+          "rule": "rule-1 DRAFT v3"
+        },
+        "steps": [
+          "publish rq1 keyk1 expected3",
+          "atomic receipt mr-1 + ruleACTIVEv4 + proofBOUND LOCAL_MUTATION mutation_receipt_id=mr-1",
+          "repeat keyk1 then new keyk2 same proof"
+        ],
+        "expected": [
+          "first receipt success; no Operation or outbox",
+          "replay returns original permitted version4",
+          "keyk2 denied proof already bound; revoke/read visibility rechecked"
+        ],
+        "evidence_class": "DOCUMENTARY_SEMANTIC_VECTOR",
+        "runtime_status": "NOT_RUN"
+      },
+      "source_conflicts": [
+        {
+          "kind": "OUTBOX_SCOPE_REQUIRES_ADJUDICATION",
+          "original_text": "first receipt success; no Operation or outbox",
+          "current_source": "13_RULESPEC selected publish transaction includes audit and outbox; local publication forbids external Operation/effect outbox, but domain event publication is independently declared.",
+          "required": "Preserve old literal and explicitly select external-effect versus all-domain-outbox meaning/current source disposition; do not silently weaken expectation."
+        }
+      ],
+      "future_runtime_criteria": [
+        "Actual proof/receipt/rule CAS+audit/domain event transaction, idempotency visibility and concurrent replay remain NOT_RUN."
+      ]
+    }
+  ],
+  "request": "Select exact current producer/realm/outbox meaning and preserve old literal as explicit history. These are source adjudications, not observed runtime defects; S5 keeps strict gaps until lawful disposition.",
+  "runtime": "NOT_RUN"
+}

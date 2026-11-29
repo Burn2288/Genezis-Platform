@@ -2,7 +2,7 @@
 import argparse,hashlib,json,runpy,sys
 from pathlib import Path
 from source_provenance import verify
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--source-manifest',type=Path);p.add_argument('--field-fixtures',type=Path);p.add_argument('--internal-fixtures',type=Path);p.add_argument('--full-state-fixtures',type=Path);p.add_argument('--internal-bindings',type=Path);p.add_argument('--result-bindings',type=Path);p.add_argument('--m1',action='store_true',help='Forward current integrated M1 scope to base checker');p.add_argument('--operational-report',type=Path,help='Mandatory control-plane subreport for M1 base scope');p.add_argument('--output',type=Path,required=True);p.add_argument('--strict',action='store_true',help='Reject own gaps plus invoked base failures/gaps; source-byte mismatches always reject');a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--source-manifest',type=Path);p.add_argument('--field-fixtures',type=Path);p.add_argument('--internal-fixtures',type=Path);p.add_argument('--full-state-fixtures',type=Path);p.add_argument('--internal-bindings',type=Path);p.add_argument('--result-bindings',type=Path);p.add_argument('--narrative-oracles',type=Path,help='Source-pinned documentary model/typed witness report; unresolved source expectations remain strict gaps');p.add_argument('--m1',action='store_true',help='Forward current integrated M1 scope to base checker');p.add_argument('--operational-report',type=Path,help='Mandatory control-plane subreport for M1 base scope');p.add_argument('--output',type=Path,required=True);p.add_argument('--strict',action='store_true',help='Reject own gaps plus invoked base failures/gaps; source-byte mismatches always reject');a=p.parse_args()
 if a.m1 and (a.operational_report is None or a.field_fixtures is None or a.internal_fixtures is None):
  p.error('--m1 requires explicit --operational-report, --field-fixtures and --internal-fixtures')
 sys.argv=['base','--root',str(a.root),'--source-sha',a.source_sha,'--verify-source','--output',str(a.output.with_suffix('.base.json'))]
@@ -68,11 +68,52 @@ for operation_id in set(seen_operations):
 path=a.root/'examples/STATE_PROTOCOL_VECTORS.json'
 if path.exists():
  data=path.read_bytes();inventory.append({'path':str(path.relative_to(a.root)),'sha256':hashlib.sha256(data).hexdigest()})
- for row in json.loads(data).get('vectors',[]):gaps.append({'kind':'SEMANTIC_NARRATIVE_NOT_EXECUTABLE_SCHEMA_VECTOR','id':row.get('id')})
+ narrative_rows=json.loads(data).get('vectors',[])
+ oracle_document=json.loads(a.narrative_oracles.read_text()) if a.narrative_oracles else None
+ narrative_oracle_summary={'provided':bool(oracle_document),'typed_checks':0,'vectors_bound':0,'source_conflict_vectors':0,'runtime':'NOT_RUN'}
+ if oracle_document is None:
+  for row in narrative_rows:gaps.append({'kind':'SEMANTIC_NARRATIVE_NOT_EXECUTABLE_SCHEMA_VECTOR','id':row.get('id')})
+ else:
+  def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+  invalid=[]
+  if oracle_document.get('source_sha')!=a.source_sha:invalid.append('oracle source SHA mismatch')
+  if oracle_document.get('narrative_source_sha256')!=hashlib.sha256(data).hexdigest():invalid.append('original narrative bytes mismatch')
+  checker_path=Path(oracle_document.get('checker_path',''))
+  if not checker_path.is_file()or hashlib.sha256(checker_path.read_bytes()).hexdigest()!=oracle_document.get('checker_sha256'):invalid.append('documentary oracle checker bytes mismatch')
+  for pin in oracle_document.get('source_files',[]):
+   source_path=a.root/pin['path']
+   if not source_path.is_file()or hashlib.sha256(source_path.read_bytes()).hexdigest()!=pin['sha256']:invalid.append('oracle source binding mismatch: '+pin['path'])
+  oracle_rows=oracle_document.get('vectors',[]);by_id={r['id']:r for r in oracle_rows}
+  if len(by_id)!=len(oracle_rows)or set(by_id)!={r['id']for r in narrative_rows}:invalid.append('narrative vector ID universe mismatch')
+  if oracle_document.get('runtime')!='NOT_RUN':invalid.append('oracle must preserve runtime NOT_RUN')
+  if invalid:gaps.append({'kind':'NARRATIVE_ORACLE_PROVENANCE_OR_SCOPE_INVALID','reasons':invalid})
+  else:
+   for row in narrative_rows:
+    o=by_id[row['id']];problems=[];case_ids={c['id']for c in o.get('documentary_cases',[])};expectations=o.get('expectation_bindings',[])
+    if o.get('original_vector')!=row or o.get('original_vector_sha256')!=hashlib.sha256(canonical(row)).hexdigest():problems.append('original vector/expectation changed')
+    if {v.get('index')for v in expectations}!=set(range(len(row.get('expected',[]))))or len(expectations)!=len(row.get('expected',[])):problems.append('expectation coverage incomplete')
+    for bound in expectations:
+     index=bound.get('index',-1)
+     if index<0 or index>=len(row['expected'])or bound.get('original_expected')!=row['expected'][index]:problems.append('original expectation not preserved')
+     if not bound.get('documentary_case_ids')or not set(bound['documentary_case_ids'])<=case_ids:problems.append('finite expectation oracle missing')
+     if bound.get('future_runtime_status')!='NOT_RUN':problems.append('future runtime classification missing')
+    for case in o.get('documentary_cases',[]):
+     if case.get('observed')!=case.get('expected')or case.get('matched')is not True:problems.append('formal documentary predicate mismatch: '+case['id'])
+    if not case_ids or not o.get('typed_full_instances')or not o.get('future_runtime_criteria'):problems.append('finite model/typed binding/future criterion absent')
+    if problems:gaps.append({'kind':'NARRATIVE_EXPECTATION_ORACLE_INCOMPLETE','id':row['id'],'reasons':problems});continue
+    for i,typed in enumerate(o['typed_full_instances']):
+     check('NARRATIVE:'+row['id']+':typed:'+str(i),typed['schema'],typed['instance'],typed['expected_valid']);narrative_oracle_summary['typed_checks']+=1
+    narrative_oracle_summary['vectors_bound']+=1
+    if o.get('source_conflicts'):
+     narrative_oracle_summary['source_conflict_vectors']+=1
+     gaps.append({'kind':'NARRATIVE_SOURCE_ADJUDICATION_REQUIRED','id':row['id'],'original_vector_sha256':o['original_vector_sha256'],'source_conflicts':o['source_conflicts'],'documentary_checks':'finite model and typed bindings checked; source expectation not silently weakened','runtime':'NOT_RUN'})
+
 vector_provenance=verify(a.root,[a.root/x['path'] for x in inventory],a.source_sha,a.source_manifest)
 report={'source_vector_provenance':vector_provenance,'source_sha':a.source_sha,'runtime':'NOT_RUN','counts':{'checks':len(checks),'mismatches':sum(not x['matched'] for x in checks),'gaps':len(gaps)},'checks':checks,'gaps':gaps,'inventory':inventory,'base_conformance':{'failures':base_failures,'gaps':len(e['gaps']),'source_verification':e['source_verification'],'source_mismatch_count':sum(x['kind']=='SOURCE_BYTES_MISMATCH'for x in e['failures']),'report_sha256':hashlib.sha256(a.output.with_suffix('.base.json').read_bytes()).hexdigest(),'checker_sha256':e['result']['checker_sha256']},'checker_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 # Strict is an integrated document gate; finite vector counts remain separate.
 # Source byte mismatches are fatal in every mode. Non-strict does not claim base conformance.
+report['narrative_oracle_summary']=locals().get('narrative_oracle_summary')
+report['narrative_oracle_report']={'path':str(a.narrative_oracles),'sha256':hashlib.sha256(a.narrative_oracles.read_bytes()).hexdigest()}if a.narrative_oracles else None
 report['strict_mode']=a.strict
 report['base_invocation']=base_invocation
 report['base_scope_requested']='M1_CURRENT_INTEGRATED' if a.m1 else 'LEGACY_DOCUMENTARY'
