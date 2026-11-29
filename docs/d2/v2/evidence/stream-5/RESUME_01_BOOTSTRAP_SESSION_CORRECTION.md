@@ -1,0 +1,11 @@
+# S5-X1-CURRENT-SESSION-STATE-01 — INPUTS_READY_FOR_X2
+
+Corrected input source `8cd957963074e0e0b2c1b12f795dff2b5d402fca`, tree `c241974be926a62de33f2817247a76a6cad6a98b`. Historical X1 `fde19bb45007a91afefead3e53cd10fddaa49a4c` and its failure delivery `55d88d7659164e10955c19996bde43bcef694df4` remain unchanged.
+
+Only the S5 restricted bootstrap Session predicate changes state ACTIVE→BOOTSTRAP. Every other purpose/authority/scope/audience/nomination/epoch/generation/token/900s/8h predicate is AST-identical. A named BOOTSTRAP_SESSION_ACTIVE_BEFORE_ST220_DENIED case is added in the same checker. No schema, peer fixture, existing own fixture, ordinary ACTIVE auth, normative source or binding activation changes.
+
+Bounded proof19controls: actual stored BOOTSTRAP accepted; substituted ACTIVE before ST-220 rejected; all14existing semantic denials retained (including REVOKED, expiry and refresh/hash guards);3additional scope/tenant/nomination denials. Source actual native checker reexecuted62checks/0mismatches, including13required-field removal denials and peer finite document models. No global11-step plan executed. ST-183 stored BOOTSTRAP, ST-220 separate activation and 12_AUTH_PRIVACY stored/public distinction are pinned in the adjacent JSON. Historical false conjunct, exact before/after functions and counterexample are preserved: old predicate rejected BOOTSTRAP and accepted substituted ACTIVE; corrected predicate reverses only that stage distinction.
+
+Fresh raw1237Git files verified unchanged. Source-pinned bounded validator exit0; actual dependency capture complete238modules/1255files/9distributions; independent reuse unchanged/0changes. Full input pins, native actual results, normative rows and dependency proof are in RESUME_01_BOOTSTRAP_SESSION_CORRECTION_PROOF.json. Source→delivery adds only these two evidence files; exact delivery SHA/tree confirmed remotely outside the artifact.
+
+INPUTS_READY_FOR_X2 only. Two successful X1 steps keep their historical X1 source; the X1 CHANGES_REQUIRED reports are byte-unchanged. Await chief X2 before the frozen11-step runner. OWN_SCOPE_COMPLETE/overall READY/independent PASS not assigned; all levels NONE. Personally executed in the existing S5 chat, no additional AI agents/sessions. Product/runtime/live/SQL/crypto/deploy/main NOT_RUN.
