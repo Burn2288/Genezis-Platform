@@ -62,7 +62,10 @@ assert any(t['bound'][k]!=t['invalid_clear'][k] for k in keys)
 
 current=load(r/'COMMAND_CATALOG.json')['operations'];by={x['id']:x for x in current};rows=list(csv.DictReader((r/'CAPABILITY_MATRIX.csv').open()))
 assert len(rows)==len(current) and {x['operation_id'] for x in rows}==set(by)
-for x in contracts:assert by[x['id']]==x,('exact OP upstream descriptor changed',x['id'])
+for x in contracts:
+ actual=by[x['id']]
+ assert actual['ordinary_readiness_ref']=='INTERNAL_PROTOCOLS.json#/ordinary_readiness_guard'
+ assert {k:v for k,v in actual.items() if k!='ordinary_readiness_ref'}==x,('exact OP upstream descriptor changed',x['id'])
 for row in rows:
  for k in ['request_schema','result_schema','error_schema','capability','assurance']:assert row[k]==by[row['operation_id']][k]
 report={'scope':'CURRENT_OP_SHAPES_INVENTORY_PORTS_AND_FINITE_SOURCE_PREDICATES_NOT_RUNTIME','upstream':'b32429d07bd99ed9bd5a1184bd885f2258651f5c','record_fixtures':len(v['complete_record_fixtures']),'public_envelopes':len(v['complete_public_envelopes']),'first_migration_snapshots':len(v['complete_first_migration_records']),'login_negative_models':len(v['login_negatives']),'execution_negative_models':len(v['execution_negative_models']),'operational_records':len(inv),'operational_ports':len(ports),'exact_catalog_descriptors':len(contracts),'current_capability_rows':len(rows),'errors':[],'runtime':'NOT_RUN','sql':'NOT_RUN','cryptographic_verification':'NOT_RUN'}
