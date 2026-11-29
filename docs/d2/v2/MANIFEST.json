@@ -4290,9 +4290,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CHECKPOINT.md",
-      "bytes": 15728,
-      "sha256": "61933e0c5c0beca8e3649b63b90714dec079c840d7f27bdfcc5c2e80911f1b52",
-      "git_blob_sha": "4b0f1305bfea147123f6c2fee5bba21d38ffe2c4"
+      "bytes": 17848,
+      "sha256": "c40813278840031977810787bc4c91e0c8d80c73281f5a52720c82facdd64e5d",
+      "git_blob_sha": "acd0c53f6e17ff085a7a2bf75a425d07dc7231b2"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CREATE_RESERVED_CAUSALITY_DISPOSITION.json",
@@ -4320,9 +4320,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_HANDOFF.md",
-      "bytes": 3559,
-      "sha256": "81a884c8fc11a243362aa6b4f320d8c206531065bd54dc1cf48e6097837509de",
-      "git_blob_sha": "882dfa518d0c4adcafaf2f9fbad223ab4b87db7d"
+      "bytes": 5679,
+      "sha256": "2a77e5303baf7c854499e8e0315dfa73f126b72e1a7c62a1d5337c89f624ea4b",
+      "git_blob_sha": "4e79991dcec01b2b2c92e3db64decd58ee64b018"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_VALIDATION.json",
