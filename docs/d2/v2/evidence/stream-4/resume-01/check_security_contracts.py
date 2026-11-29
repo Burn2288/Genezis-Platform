@@ -136,6 +136,9 @@ def cold(w):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--source-sha',default='WORKTREE_PREVIEW');args=parser.parse_args()
+    from check_native_contracts import run_native
+    USED.add(HERE/'check_native_contracts.py')
+    native_result=run_native(read,valid,stamp,HERE)
     d=read(HERE/'FINITE_CASES.json');count=0
     for group in ('definition_shapes','bootstrap_records','OP_CASE_records'):
         for i,row in enumerate(d[group]):
@@ -190,7 +193,7 @@ def main():
     assert store==before and not effects['owner_grants'] and not effects['factors'] and not effects['OP_principals']
     assert not any(d['bootstrap_positive'][k] for k in ('created_owner_grants','created_factors','created_OP_sessions'))
     for p in ('12_AUTH_PRIVACY.md','OP_SECURITY.md','OP_STORAGE.md','OP_CONTRACTS.json','OP_INVENTORY.json',
-              'OP_INTERNAL_PORTS.json','OP_S3_DELTA.md','COLD_RESTORE.md','RELEASE_TRUST.md'):
+              'OP_INTERNAL_PORTS.json','OP_S3_DELTA.md','COLD_RESTORE.md','RELEASE_TRUST.md','OPERATIONAL_INVENTORY.json'):
         USED.add(ROOT/p)
     USED.add(Path(__file__).resolve());USED.add(HERE/'OFFICIAL_PROVIDER_SOURCE.md')
     hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(USED)}
@@ -205,7 +208,7 @@ def main():
         deps[name]={'version':dist.version,'files_sha256':{str(p):hashlib.sha256(dist.locate_file(p).read_bytes()).hexdigest()
             for p in dist.files if dist.locate_file(p).is_file() and not str(p).endswith('.pyc')}}
     print(json.dumps({'source_sha':args.source_sha,'scope':'S4_FINITE_DOCUMENT_MODELS_ONLY','achieved_level':'NONE',
-          'runtime':'NOT_RUN','SQL':'NOT_RUN','provider_IO':'NOT_RUN','cryptography':'NOT_RUN',
+          'runtime':'NOT_RUN','SQL':'NOT_RUN','provider_IO':'NOT_RUN','cryptography':'NOT_RUN','native_checks':native_result,
           'shape_and_full_records':count,'closed_wire_denials':wire_denials,'redacted_projection_rows':len(projected),'bootstrap_negative_models':len(d['bootstrap_negative_models']),
           'OP_negative_models':len(d['OP_CASE_negative_models']),'cold_cases':len(d['cold_predicate_cases']),
           'input_sha256':hashes,'dependencies':deps,'python':__import__('sys').version,'python_executable_sha256':hashlib.sha256(Path(__import__('sys').executable).read_bytes()).hexdigest()},indent=2))
