@@ -1,0 +1,2022 @@
+{
+  "status": "PERSONAL_FINAL_ARCHITECTURE_READBACK_WITH_EXPLICIT_DEPENDENCIES",
+  "sources": {
+    "S3": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+    "S4": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb",
+    "S5": "5acf723624e5aa087a3987da270ae97b48f3dc4a",
+    "chief": "ba41de7d46349c9085ca88b7cf31fde76b521a7c"
+  },
+  "stage": "DOCUMENTATION_ONLY",
+  "organization": "personal execution; no child agents started/resumed/delegated",
+  "feature_notes_read": {
+    "rows": 105,
+    "path": "evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+    "sha256": "45ff29f27a4fe69dfab3841e19593d0b83668b469d023fc8559d8f2752214520"
+  },
+  "feature_dispositions": [
+    {
+      "feature_id": "FC-BYOB-VERIFY-OWNER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Exact first-session to activation path",
+        "COMMAND_CATALOG.json#CR-02.bootstrap.session.establish.v1",
+        "COMMAND_CATALOG.json#CR-14.bootstrap.admit.v1",
+        "COMMAND_CATALOG.json#CR-14.assurance.factor.enrollment.begin.v1",
+        "COMMAND_CATALOG.json#CR-01.binding.activate.v1",
+        "STATE_TRANSITIONS.csv#ST-218;ST-219;ST-220"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-BIND",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-RESOURCE-01: documented producer for an additional/first Telegram Resource is not reachable from the published resource writer action set; setup cannot assume seeded Resource rows."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RESOURCE-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "BYOB_CUSTODY.md#Registry and secret boundary",
+        "BYOB_CUSTODY.md#Receipt use and current status",
+        "09_DATA.md#active_bot_once",
+        "STATE_TRANSITIONS.csv#ST-001;ST-002",
+        "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request/properties/input"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-RESOURCE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-RESOURCE-01: missing exact input/coordinator/action/transition for admitting another Telegram Resource; no new route is invented by S5."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RESOURCE-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#operations CR-01.resource.update.v1",
+        "INTERNAL_PROTOCOLS.json#IP-resource.write.v1/coordinator",
+        "STATE_TRANSITIONS.csv#ST-122",
+        "schemas/CR-01.binding.stage.v1.schema.json#/$defs/request/properties/input",
+        "09_DATA.md#resource;binding_resource"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-CUSTODY",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Dependency Q-SOURCE-RESOURCE-01 for real setup resource admission. Existing levels still describe obsolete separate-payload-DB/AD-BYOB/attach/PROCESS_LOST topology and require rewrite, not source contract emulation. S4 pinned3bced remaining markers need disposition against later S3/T1 fixes."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RESOURCE-01"
+      ],
+      "disposition": "SOURCE_REFRESH_DEPENDENCY",
+      "architecture_disposition": "Current custody same-primary restricted ciphertext plus independent external authority retained; obsolete level topology must be rebound by S5, not emulated. Resource producer is supplied by CE22.",
+      "original_source_refs": [
+        "BYOB_CUSTODY.md",
+        "BYOB_STORAGE.md",
+        "09_DATA.md#CE-R1-16",
+        "schemas/custody-preparation-continuation.schema.json",
+        "schemas/custody-prepare-port.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-custody-intake.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-ROTATE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-01.binding.rotate.v1",
+        "STATE_TRANSITIONS.csv#ST-003",
+        "BYOB_CUSTODY.md#Receipt use and current status",
+        "09_DATA.md#sealed_credential;bot_binding"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-DISCONNECT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-01.binding.disconnect.v1",
+        "COMMAND_CATALOG.json#CR-10.operation.reconcile.v1",
+        "STATE_TRANSITIONS.csv#ST-006;ST-051;ST-052"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-BYOB-TRANSFER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Existing level criteria conflate project OwnerTransfer invited enrollment with bot-binding transfer; remove that conflation. Additional target Resource admission depends Q-SOURCE-RESOURCE-01."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RESOURCE-01"
+      ],
+      "disposition": "QUALIFICATION_ALIGNMENT_DEPENDENCY",
+      "architecture_disposition": "Keep bot-binding transfer distinct from owner transfer/invited factor. Resource target producer supplied by CE22; S5 criteria still need exact current rebind.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-01.binding.transfer.v1",
+        "STATE_TRANSITIONS.csv#ST-110",
+        "09_DATA.md#active_bot_once",
+        "schemas/CR-01.binding.transfer.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-OPS-BUDGET",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Real provider/tariff/volume and procurement approval remain typedlaunch gates, not completed facts. Existing levels contained obsolete crypto-record tests under budget; replaced with relevant finite financial criteria."
+      ],
+      "central_case_refs": [],
+      "disposition": "FUTURE_LAUNCH_INPUT",
+      "architecture_disposition": "Actual quote/provider/volume/procurement remains deployment gate; no documentation review can supply it.",
+      "original_source_refs": [
+        "14_OPERATIONS.md#Budget, support and typed inputs",
+        "14_OPERATIONS.md#OPS-DAILY-UTC-1",
+        "decisions/PARAMETER_REGISTRY.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-OPS-LAUNCH-GATES",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-PENDING-OP-ENTRY: final reachable OP identity/enrollment/login/session/case/JIT graph and SQL/restore records are being supplied; old --auth-fd assumption alone is not accepted as end-to-end qualification. Real provider/operator/legal/live inputs remain typedlaunch gates."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_PRESENT_FUTURE_LAUNCH",
+      "architecture_disposition": "OP10 now canonical in S3/chief. Real region/provider/operator/legal/live inputs remain launch gates; genesis normative conflict DEP-GENESIS retained.",
+      "original_source_refs": [
+        "BUILD_RUN_CONFIG.md",
+        "OPERATIONAL_STORAGE.md",
+        "OPERATIONAL_INVENTORY.json",
+        "schemas/deployment-config.schema.json",
+        "14_OPERATIONS.md#Restore"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-HOURS",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Exact future OP config/input issuance is tracked under Q-PENDING-OP-ENTRY; actual staff identities remain unfilled launch inputs."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_PRESENT_FUTURE_LAUNCH",
+      "architecture_disposition": "Approved ConfigApply authority supplies configuration; actual duty/operator identities remain typed inputs, no staffed-service claim.",
+      "original_source_refs": [
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Дневное окно и восстановление",
+        "14_OPERATIONS.md#OPS-DAILY-UTC-1",
+        "schemas/CR-11.ticket.get_availability.v1.schema.json#/$defs/result"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-ROLE-HOME",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-HOME-ACTIONS-01: Home enum only member/onboarding actions and Session only capability_version; exact server producer for promised admin/moderator permitted action menu is missing. Q-PENDING-OP-ENTRY for OPstarter."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-HOME-ACTIONS-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_UX_REBIND",
+      "architecture_disposition": "Home permitted_actions now has current descriptor/PDP preflight producer; OP entry stays separate. S2 must bind current menu to it.",
+      "original_source_refs": [
+        "schemas/CR-03.home.read.v1.schema.json#/$defs/result/properties/result/properties/actions",
+        "schemas/CR-02.session.read.v1.schema.json#/$defs/result/properties/result",
+        "05_UX.md#Roles and complete paths",
+        "UX_ACTIONS.csv"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-SIMPLE-EDIT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "05_UX.md#Rules and stateful moderation",
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1",
+        "STATE_TRANSITIONS.csv#ST-115;ST-223"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-ADVANCED-EDIT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "schemas/rules.schema.json",
+        "COMMAND_CATALOG.json#CR-09.rule.draft.save.v1;CR-09.rule.preview.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-LOCALE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-PREFERENCES-01: firstsaveversion1 semantics conflict updateresultminimum2/EXISTING_CAS."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-PREFERENCES-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-02.preferences.read.v1;CR-02.preferences.update.v1",
+        "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result/properties/result/properties/version",
+        "INTERNAL_PROTOCOLS.json#IP-presentation-preferences.write.v1",
+        "05_UX.md#Accessibility and presentation"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-A11Y",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Rendering/assistivetechnology/live evidence is futureexecution,not supplied byDTOschema orsingleSUPPORT journey. Role-awareaction projection gapQ-SOURCE-HOME-ACTIONS-01 remainsseparate."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-HOME-ACTIONS-01"
+      ],
+      "disposition": "FUTURE_EXECUTION",
+      "architecture_disposition": "A11y/rendering evidence unperformed; Home projection source corrected, no visual acceptance inferred.",
+      "original_source_refs": [
+        "05_UX.md#Accessibility and presentation",
+        "SCREEN_CATALOG.csv",
+        "UX_ACTIONS.csv",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-MOTION",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-PREFERENCES-01 firstsavewire/version conflict; visualexecutionremainsfuturegate."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-PREFERENCES-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_FUTURE_EXECUTION",
+      "architecture_disposition": "Preferences first-create version corrected; motion/rendering checks future implementation.",
+      "original_source_refs": [
+        "schemas/CR-02.preferences.update.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-presentation-preferences.write.v1",
+        "05_UX.md#Accessibility and presentation"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACL-SCOPE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-HOME-ACTIONS-01 affectsrole-homeadvertisement,notCorePDPscopeenforcement."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-HOME-ACTIONS-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "INTERNAL_PROTOCOLS.json#IP-capability-grant.write.v1;IP-session.write.v1;IP-idempotency-record.write.v1",
+        "CAPABILITY_MATRIX.csv",
+        "STATE_TRANSITIONS.csv#ST-016;ST-017"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-TEAM-INVITE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-12.capability.invite.v1;CR-12.capability.accept.v1;CR-12.capability.revoke.v1",
+        "INTERNAL_PROTOCOLS.json#IP-team-invitation.write.v1",
+        "12_AUTH_PRIVACY.md#CE-R1-AUTH-02",
+        "STATE_TRANSITIONS.csv#ST-194;ST-195;ST-196;ST-197"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-TEAM-GRANT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-capability-grant.write.v1/writes",
+        "09_DATA.md#CE-R1-20",
+        "COMMAND_CATALOG.json#CR-12.owner.transfer.v1;CR-12.owner.transfer.accept.v1;CR-12.capability.revoke.v1",
+        "STATE_TRANSITIONS.csv#ST-024;ST-025"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACL-EFFECT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "08_CONTRACTS.md#common admission/effect gate",
+        "10_DELIVERY_STATES.md#Operation",
+        "INTERNAL_PROTOCOLS.json#IP-operation.write.v1;IP-outbox.write.v1",
+        "STATE_TRANSITIONS.csv#ST-043;ST-049;ST-051;ST-052"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-MANUAL",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-08.restriction.apply.v1;CR-08.restriction.lift.v1;CR-11.appeal.review.v1",
+        "INTERNAL_PROTOCOLS.json#IP-moderation-restriction.write.v1",
+        "STATE_TRANSITIONS.csv#ST-022;ST-023;ST-066",
+        "10_DELIVERY_STATES.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-RULE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-RULE-PRIORITY-01: acceptedconfigurablepriorityhasnocurrentclosedRuleSpec/RuleVersioninput/store/ordering. DetectorPolicy.exceptions assignment namesapprovedIDs butexactpublicinputproducerisnotdeclaredbydraft.save; do notclaimrole/domainexceptioncoveragefromgenericAST."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RULE-PRIORITY-01"
+      ],
+      "disposition": "PARTIAL_SOURCE_CORRECTION",
+      "architecture_disposition": "Priority now stored in RuleVersion.spec and ordered DESC/ruleId/version. DetectorPolicy.exceptions exact owner input remains DEP-EXCEPTIONS; priority fix does not close it.",
+      "original_source_refs": [
+        "FEATURE_CATALOG.csv#FC-MOD-RULE",
+        "schemas/rules.schema.json#/properties",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1;IP-detector-policy.write.v1",
+        "13_RULESPEC.md#Canonical RuleSpec"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-PREVIEW",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-09.rule.preview.v1;CR-18.rule.evaluate.v1",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "STATE_TRANSITIONS.csv#ST-040"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-PUBLISH",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-09.rule.publish.v1",
+        "12_AUTH_PRIVACY.md#Proof consume and terminal invariants",
+        "STATE_TRANSITIONS.csv#ST-038",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1;IP-mutation-receipt.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ROLLBACK",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-09.rule.rollback.v1",
+        "INTERNAL_PROTOCOLS.json#IP-rule-version.write.v1/writes/spec",
+        "STATE_TRANSITIONS.csv#ST-116"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-EFFECTIVE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-08.restriction.apply.v1;CR-08.restriction.lift.v1",
+        "INTERNAL_PROTOCOLS.json#IP-moderation-restriction.write.v1",
+        "10_DELIVERY_STATES.md#Restriction",
+        "STATE_TRANSITIONS.csv#ST-022;ST-023"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-SIGNALS",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Telegrambotflag requires exact trusted producer field and safe readprojection; neither namedflag nor explicit equivalent is traced in inspected current03/08/09/11/13orclosed schemas. GenericEventRecord.payload and diagnostic pointer presence do not establish that observation. Missingflag must remainUNKNOWN; this is not a claim of a runtimeclassifierbypass."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-BOT-OBSERVATION: trace actual subject Telegram bot observation into trusted event/fact and safe read. getMe.is_bot describes credential bot, not observed moderated subject.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Types, owners and authority",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-membership-observation.write.v1",
+        "05_UX.md#Rules and stateful moderation"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-SPAM",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "ExactUIproducerforDetectorPolicy.exceptions isnotdeclaredbyRuleSpecdraftinput; do notclaimrole-exceptionselectorsunsupportedbyclosedAST. ConfigurableprioritygapQ-SOURCE-RULE-PRIORITY-01sharedwithgeneralrulefeature."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RULE-PRIORITY-01"
+      ],
+      "disposition": "PARTIAL_SOURCE_CORRECTION",
+      "architecture_disposition": "Priority source corrected; DEP-EXCEPTIONS retains exact role/domain exception producer question. Generic AST predicates do not establish DetectorPolicy.exceptions IDs.",
+      "original_source_refs": [
+        "schemas/rules.schema.json#/$defs/predicate",
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "COMMAND_CATALOG.json#CR-09.rule.draft.save.v1;CR-09.rule.preview.v1",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-PROFANITY",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "UIpreset/dictionaryliteralsarefutureimplementationfixtures; currenttypedASTcanexpressboundedpolicybutdoesnotprovepresetqualityorcompletedvisualflow. PriorityconfigurationgapsharedQ-SOURCE-RULE-PRIORITY-01."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-RULE-PRIORITY-01"
+      ],
+      "disposition": "PARTIAL_SOURCE_CORRECTION_FUTURE_EXECUTION",
+      "architecture_disposition": "Priority source corrected; literal presets/localization quality and UI fixtures remain future evidence.",
+      "original_source_refs": [
+        "schemas/rules.schema.json#/$defs/predicate",
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "COMMAND_CATALOG.json#CR-11.appeal.review.v1",
+        "STATE_TRANSITIONS.csv#ST-066"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-FLOOD",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-NOTICE-WRITER-01: IP-notice-suppression.expires_at refersmin(active mode.expires_at,newcomer_until),undefinedforordinaryFLOOD; notice_type hardcodedFLOOD cannotproducecurrentPROTECTIONbarrier. RollingDDL/proseitselfisnowcorrect; olddaily-onlygapclosed."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-NOTICE-WRITER-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Stateful anti-flood producer",
+        "09_DATA.md#flood_protection_rolling",
+        "INTERNAL_PROTOCOLS.json#IP-moderation-window.write.v1;IP-notice-suppression.write.v1",
+        "STATE_TRANSITIONS.csv#ST-215;ST-216;ST-217;ST-221"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-MOD-NEWCOMER-RAID",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-PROTECTION-EXPIRY-01 mode.expires_at assignment min(active mode.expires_at,newcomer_until) lacksnewSTARTsourceandcontradictsselectedduration. Q-SOURCE-NOTICE-WRITER-01 hardcodedFLOODbreakstypedPROTECTIONbarrierwriter."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-NOTICE-WRITER-01",
+        "Q-SOURCE-PROTECTION-EXPIRY-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Stateful newcomer and raid protection",
+        "COMMAND_CATALOG.json#CR-01.resource.update.v1;CR-01.settings.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-protection-mode.write.v1;IP-protection-fact.write.v1;IP-notice-suppression.write.v1",
+        "STATE_TRANSITIONS.csv#ST-203;ST-204;ST-205;ST-248"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-CREATE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: kindrequiredbycreate/read/list/resolveguardsisnotinTicketwriter/schema/DDL; noselecteddurablealternative."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-11.ticket.create.v1.schema.json#/$defs/request",
+        "schemas/CR-11.ticket.read.v1.schema.json#/$defs/result",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1;IP-ticket-message.write.v1",
+        "STATE_TRANSITIONS.csv#ST-053",
+        "EVENT_CATALOG.json#TicketCreated.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-LIST",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: requiredkind/outcome/queue/operationprojectionlineageisnotdeclaredbyactualTicketfields/writes; genericreadstatementisnotcoverage."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-11.ticket.list.v1.schema.json",
+        "schemas/CR-11.ticket.read.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-11.ticket.list_messages.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-ASSIGN",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-REASSIGN-01: CR11assignsemanticsincludesASSIGNEDandIN_REVIEWreassignment,ST054/EventTicketAssignedonlyOPEN->ASSIGNED; nootheredge."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-REASSIGN-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-11.ticket.assign.v1;CR-11.ticket.list_assignees.v1",
+        "STATE_TRANSITIONS.csv#ST-054",
+        "EVENT_CATALOG.json#TicketAssigned.v1",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-REPLY",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-RESOLVED-UX-01: current07manualexplicitlydisablesRESOLVEDreplybutcurrentST055/wirepermitit; cataloghumanstate-summaryalsostale. PUBLIC/STAFF_ONLYsourcepolicyisnotfullyderivedbycurrentbody-onlyreplyinput andgenericwritertext; needsselectedmapping,notinventedselector."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-RESOLVED-UX-01"
+      ],
+      "disposition": "PARTIAL_SOURCE_CORRECTION",
+      "architecture_disposition": "RESOLVED legal reply remains confirmed, current S2 prose alignment separate. DEP-MESSAGE-VISIBILITY retains exact actor/command→PUBLIC_TO_REQUESTER/STAFF_ONLY assignment question.",
+      "original_source_refs": [
+        "07_SUPPORT_ENTITLEMENTS_UX.md#CR-11.ticket.reply.v1",
+        "STATE_TRANSITIONS.csv#ST-055",
+        "schemas/CR-11.ticket.reply.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-ticket-message.write.v1/writes/visibility"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-ESCALATE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01 targetqueue_idlacksselectedpersistentownerfield/durablealternativeandread/guardmapping. Q-PENDING-OP-ENTRY foractualOPcaseentry."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-11.ticket.escalate.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-063",
+        "EVENT_CATALOG.json#TicketEscalated.v1",
+        "COMMAND_CATALOG.json#CR-11.ticket.link_diagnostic.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-CLOSE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: persistentresolution/review/participant_outcome/operationlinkmappingmissingfromactualTicket/Message/closedevents; cannotclaimcompletehistoryfromgenericreadpointer."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-11.ticket.resolve.v1.schema.json",
+        "schemas/CR-11.ticket.read.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-062;ST-057",
+        "EVENT_CATALOG.json#TicketResolved.v1",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1;IP-ticket-message.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-REOPEN",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01 includesmissingexplicitclosuretime/historyderivation; chooseexistingimmutableevent/CLOSEDupdated_ataliasoractualfieldwithtypedwriter,notphantomTicket.closed_at."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_UX_REBIND",
+      "architecture_disposition": "Ticket.closed_at now explicit DB close commit field; reopen uses selected seven-day horizon. Prior outcome retained; S2 pending wording/criteria need alignment.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-11.ticket.reopen.v1",
+        "STATE_TRANSITIONS.csv#ST-058",
+        "EVENT_CATALOG.json#TicketClosed.v1",
+        "schemas/ticket.entity.schema.json",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#CR-11.ticket.close.v1;CR-11.ticket.reopen.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SUPPORT-APPEAL",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01: durablekind/reviewdecision/reason/outcome/operationlinkmissing; genericCAS+state/schemaIN_REVIEWdoesnotstoretheappealdecision. Q-SOURCE-TICKET-REASSIGN-01 affectsreviewerchange."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01",
+        "Q-SOURCE-TICKET-REASSIGN-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-11.appeal.review.v1;CR-11.ticket.resolve.v1",
+        "STATE_TRANSITIONS.csv#ST-066;ST-062",
+        "EVENT_CATALOG.json#AppealReviewRecorded.v1",
+        "schemas/ticket.entity.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-IDENTITY-UID",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-internal-identity.write.v1;IP-provider-binding.write.v1",
+        "schemas/internal_identity.entity.schema.json",
+        "schemas/provider_binding.entity.schema.json",
+        "12_AUTH_PRIVACY.md#Authority and wire surface"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-IDENTITY-AUDIENCE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-02.session.establish.v1;CR-02.session.refresh.v1",
+        "INTERNAL_PROTOCOLS.json#IP-provider-binding.write.v1;IP-session.write.v1",
+        "12_AUTH_PRIVACY.md#Authority and wire surface"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-CREATE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Physicalprofileactive-owneruniquenesshasnostandaloneindexininspectedDDL; exactIdentityownerlock+absencecheckorDBkeymustbeconfirmedforconcurrentcreate,insteadofassuminggenericCAScoversabsentrows."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-PROFILE-ABSENCE-LOCK: confirm exact Identity-owner lock/absence check or active-owner unique key for concurrent absent creates; generic aggregate CAS does not serialize absent rows.",
+      "original_source_refs": [
+        "schemas/CR-15.profile.create.v1.schema.json",
+        "schemas/profile.entity.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1",
+        "12_AUTH_PRIVACY.md#Profile and handle dictionary"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-READ",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-PROFILE-FIELDS-01 selectedhandlecannotfitlookupProfileFields. Q-SOURCE-PROFILE-LOOKUP-GEN-01 no-handlepublishedprofilehasnoreturnedgenerationproducer."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-PROFILE-FIELDS-01",
+        "Q-SOURCE-PROFILE-LOOKUP-GEN-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-15.profile.read.v1.schema.json",
+        "schemas/CR-15.profile.lookup.v1.schema.json",
+        "schemas/common.schema.json#/$defs/ProfileFields",
+        "12_AUTH_PRIVACY.md#CR-15 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-UPDATE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-PROFILE-FIELDS-01 validnullclearmarkerdoesnotfitliteralcopyintocurrentnonnullableProfileFields; noartificialwirerejectionorignoredclear."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-PROFILE-FIELDS-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-15.profile.update.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1/writes/fields",
+        "STATE_TRANSITIONS.csv#ST-067",
+        "12_AUTH_PRIVACY.md#CR-15 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-PUBLISH",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-PROFILE-FIELDS-01 selectedhandleunrepresentableinresult; Q-SOURCE-PROFILE-LOOKUP-GEN-01nohandlelinkgenerationunselected. AlreadyPUBLISHEDrepublishUI mustuseexplicitunpublish/republicationorownerselectednewedge,notassumeunstatedstate."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-PROFILE-FIELDS-01",
+        "Q-SOURCE-PROFILE-LOOKUP-GEN-01"
+      ],
+      "disposition": "PARTIAL_SOURCE_CORRECTION",
+      "architecture_disposition": "Derived handle and privacy_epoch lookup token corrected; audience change uses explicit unpublish→publish. No new PUBLISHED→PUBLISHED edge inferred.",
+      "original_source_refs": [
+        "schemas/CR-15.profile.publish.v1.schema.json",
+        "schemas/common.schema.json#/$defs/ProfileFields",
+        "12_AUTH_PRIVACY.md#CR-15 child operations",
+        "schemas/profile.entity.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-WITHDRAW",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-15.profile.unpublish.v1",
+        "12_AUTH_PRIVACY.md#CR-15 child operations",
+        "INTERNAL_PROTOCOLS.json#IP-profile.write.v1",
+        "schemas/handle_reservation.entity.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PROFILE-DELETE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-GLOBAL-DELETION-STATUS-01 returnedoperation_id/globaljob/statusreadlineagemissing; thisdoesnotreopenalreadyfixedRESTOREquorumschema."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-GLOBAL-DELETION-STATUS-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "schemas/CR-15.profile.delete.v1.schema.json",
+        "schemas/profile_deletion_job.entity.schema.json",
+        "schemas/CR-10.operation.read.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-093;ST-171;ST-172",
+        "09_DATA.md#Privacy scope"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-AVAILABILITY",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Selectedservertrimvsrawwirepatternboundaryneedsexplicitvalidationorder; do notclaimraw \" Alpha \" ispositivewithoutcanonicalinputmapping. S4tablefieldnames/DTOareolderthanlinkedactualS3schemaandneedfinalalignment."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_UX_DEPENDENCY",
+      "architecture_disposition": "DEP-HANDLE-BOUNDARY: raw ASCII pattern excludes outer spaces; specify canonical trim/validation order and align S4 human wire table with actual S3 DTO. No raw spaced positive fabricated.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-16.handle.availability.v1",
+        "schemas/CR-16.handle.availability.v1.schema.json",
+        "12_AUTH_PRIVACY.md#CR-16 child operations",
+        "09_DATA.md#handle_global"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-CLAIM",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "S4wiretablevsactualS3claimresultneedsalignment; independentreissue-reviewreservation_idproducer/locatornotreturnedbyclaim/releaseandneedsactualservicecase/readmapping."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-HANDLE-REVIEW: claim returns generation/version, not reservation_id locator. Exact independent reviewer case/permission/locator remains to bind; OP10 deployment login alone does not authorize GLOBAL_OWNER handle review.",
+      "original_source_refs": [
+        "schemas/CR-16.handle.claim.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-handle-reservation.write.v1",
+        "09_DATA.md#handle_global",
+        "12_AUTH_PRIVACY.md#CR-16 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-RELEASE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "ActualreleaseresultdoesnotprovideS4promisedeligible_at/reservation_id/state; reconcilecurrentUIwithactualDTOorsupplyexactownstatusproducer."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_UX_DEPENDENCY",
+      "architecture_disposition": "DEP-HANDLE-REVIEW: actual release result lacks promised eligible_at/reservation_id/state; align UI to actual output or publish exact own status producer.",
+      "original_source_refs": [
+        "schemas/CR-16.handle.release.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-handle-reservation.write.v1/writes/cooldown_until",
+        "12_AUTH_PRIVACY.md#CR-16 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-HANDLE-REISSUE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Exactnonownerreviewerpermissionissuance,handle-reservationIDlocatorandaction-specificGLOBAL_OWNERtargetscopearenotprovedbygenericPDPstrings; upcomingOP/serviceentrymustselectthem. Do notassertallGLOBAL_OWNERforeignreadsareimpossible—profile.lookuphasexplicitvisibilitypolicy. Q-SOURCE-PROFILE-LOOKUP-GEN-01affectslinktokenmeaningfornohandleprofiles."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-PROFILE-LOOKUP-GEN-01"
+      ],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-HANDLE-REVIEW: separate reviewer issuance, reservation locator and exact GLOBAL_OWNER target authority required. Profile lookup token correction does not grant review authority.",
+      "original_source_refs": [
+        "schemas/CR-16.handle.reissue.review.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-16.handle.reissue.review.v1",
+        "INTERNAL_PROTOCOLS.json#IP-handle-reservation.write.v1",
+        "12_AUTH_PRIVACY.md#CR-16 child operations"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DIAG-OWNER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "schemas/CR-10.diagnostics.read.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-01.binding.read.v1;CR-10.operation.list.v1",
+        "INTERNAL_PROTOCOLS.json#IP-operation.write.v1/writes/reason_code",
+        "14_OPERATIONS.md#Diagnostics"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DIAG-REDACT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "14_OPERATIONS.md#DiagnosticRecord",
+        "schemas/CR-10.diagnostics.read.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-operation.write.v1/writes/reason_code",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Обращения, жалобы и апелляции"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DIAG-CASE-LINK",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-TICKET-DATA-01 includesmissingselecteddiagnosticlinkowner/key/store/returnedlink_idmapping,notonlykind/outcome. Q-PENDING-OP-ENTRY foractualOPcasepath."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-TICKET-DATA-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_REBIND",
+      "architecture_disposition": "Ticket.diagnostic_links now bounded JSONB pointer tuples with selected writer and current diagnostic checks; no raw logs or implicit OP JIT. Rebind qualification.",
+      "original_source_refs": [
+        "schemas/CR-11.ticket.link_diagnostic.v1.schema.json",
+        "STATE_TRANSITIONS.csv#ST-064",
+        "INTERNAL_PROTOCOLS.json#IP-ticket.write.v1;IP-ticket-message.write.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PLAN-ENTITLEMENT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01 approvedNULLunboundedlimitvsinteger-onlyusage.limit. Exacttrustedplan/default/manual-grantpublisherandadmissionauthorityarenottracedbeyondgenericproducer_ports; requiresnamedprivatecontroller/input,notnewpaidfeature."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_INTEGRATION_DELTA",
+      "architecture_disposition": "Current MOD06.config.entitlement.publish.v1 consumes exact signed config/policy bundle; initial install vs postREADY ConfigApply authority explicit. NULL only approved MANUAL. S4 config contract must retain entitlement_policy_ref/sha256 delta.",
+      "original_source_refs": [
+        "COMMAND_CATALOG.json#CR-03.entitlements.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-plan.write.v1;IP-entitlement-grant.write.v1;IP-entitlement.write.v1",
+        "decisions/PARAMETER_REGISTRY.md#FREE",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Freemium и лимиты"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PLAN-QUOTA",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01 nullable/unboundedlimitandmeaningfulresetkindnotrepresentedbyintegerlimit+mandatoryresets_atforallsimultaneousfeatures. Exactmanual/defaultpublishergapsharedPLAN-ENTITLEMENT."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01"
+      ],
+      "disposition": "SOURCE_CORRECTED",
+      "architecture_disposition": "Nullable unbounded and nonwindowed resets_at represented; Resource stock count serialized under Tenant lock, not fabricated quota window.",
+      "original_source_refs": [
+        "schemas/CR-03.entitlements.read.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-quota-counter.write.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#Freemium и лимиты",
+        "decisions/PARAMETER_REGISTRY.md#FREE"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-PLAN-CHANGE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Exactselectedtrustedpolicy/default/manualchangeproducer/authorityremainsuntraced; genericinternalwriternameisnotend-to-endadmission. Q-SOURCE-ENTITLEMENT-PROJECTION-01limitsviewapplies."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-ENTITLEMENT-PROJECTION-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_INTEGRATION_DELTA",
+      "architecture_disposition": "Named authenticated config publisher now exact authority source; postREADY current OP ConfigApply, reductions-only expiry scheduler. No paid service or tenant plan setter introduced.",
+      "original_source_refs": [
+        "INTERNAL_PROTOCOLS.json#IP-plan.write.v1;IP-entitlement-grant.write.v1;IP-entitlement.write.v1",
+        "07_SUPPORT_ENTITLEMENTS_UX.md#X-12",
+        "COMMAND_CATALOG.json#CR-03.entitlements.read.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-SESSION",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Exactpersistedlast-activitysource/refreshcredentialversion-or-reusemappingmustbeconfirmedintheauthprocedure; Sessionhasno namedlast_activity_atfield,so do notinventitorgivePASSfromtokenenvelopealone. OPentryisaseparatependinggraph."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-SESSION-ACTIVITY: current session expiry assignment names activity/refresh guards but does not select durable last-activity and refresh reuse mapping. OP entry is supplied separately; do not conflate it with this product-session question.",
+      "original_source_refs": [
+        "schemas/CR-02.session.establish.v1.schema.json",
+        "COMMAND_CATALOG.json#CR-02.session.refresh.v1;CR-02.session.revoke.v1;CR-02.session.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-session.write.v1;IP-provider-binding.write.v1",
+        "12_AUTH_PRIVACY.md#Authority and wire surface"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-FACTOR",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Persistent admission and assurance",
+        "12_AUTH_PRIVACY.md#Browser ceremony",
+        "COMMAND_CATALOG.json#CR-14",
+        "INTERNAL_PROTOCOLS.json#IP-factor-enrollment.write.v1;IP-factor-registration.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-STEP-UP",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Proof consume and terminal invariants",
+        "08_CONTRACTS.md#Post-B root corrections CE17–19",
+        "INTERNAL_PROTOCOLS.json#IP-step-up-proof.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-DUAL",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "COMMAND_CATALOG.json#CR-14.assurance.evaluate.v1;CR-14.assurance.approve.v1;CR-14.assurance.approval.revoke.v1",
+        "INTERNAL_PROTOCOLS.json#IP-approval.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-BROWSER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Browser ceremony",
+        "INTERNAL_PROTOCOLS.json#IP-browser-flow.write.v1",
+        "STATE_TRANSITIONS.csv#ST-128;ST-129;ST-188;ST-189"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-OP-JIT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-PENDING-OP-ENTRY: c55 describes separate OP identity but exact initial OP authentication/procedure path is pending published S4/S3 integration; do not treat an installation credential or preseeded OP row as clean-room success."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_PRESENT_WITH_BOUNDARY",
+      "architecture_disposition": "OP10 canonical deployment path and OP_CASE adapter now present; product target case still produced by MOD07 trusted event path. No install/tenant promotion; genesis dependency remains.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "COMMAND_CATALOG.json#CR-14.assurance.jit.request.v1;CR-14.assurance.jit.decide.v1",
+        "INTERNAL_PROTOCOLS.json#IP-operator-case.write.v1;IP-jit-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-AUTH-FAIL-CLOSED",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Authority and wire surface",
+        "13_RULESPEC.md#Commands, failures and events",
+        "08_CONTRACTS.md#Registry и владельцы портов"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-REG-REGISTER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "08_CONTRACTS.md#8. Registry и владельцы портов",
+        "schemas/CR-17.registry.register.v1.schema.json",
+        "schemas/CR-17.registry.dispatch.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-command-registration.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-REG-DISPATCH",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "08_CONTRACTS.md#8. Registry и владельцы портов",
+        "schemas/CR-17.registry.register.v1.schema.json",
+        "schemas/CR-17.registry.dispatch.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-command-registration.write.v1",
+        "08_CONTRACTS.md#Post-B root corrections CE17–19"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-REG-EXTEND",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "08_CONTRACTS.md#8. Registry и владельцы портов",
+        "schemas/CR-17.registry.register.v1.schema.json",
+        "schemas/CR-17.registry.dispatch.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-command-registration.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-GRAMMAR",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-BUDGET",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-EVAL-POSITIVE-DOMAIN-01: generic compute_units schema permits1 while selected current E1 writer fixes10000; explicit current-write versus historical-read domain mapping is required."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-EVAL-POSITIVE-DOMAIN-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-CAUSAL",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1",
+        "11_TELEGRAM_REGISTRY.md#BYOB, fallback and causal callbacks"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-ATOMIC-PLAN",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Current IP-evaluation-commit assigns completed_event_id to same-tx registered terminal event.id while norm allows NO_MATCH/STOPPED only minimal local audit and zero domain outbox. Require explicit named local non-domain witness/nullability mapping; a field name alone does not prove runtime emission or event-budget bypass."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-EVAL-WITNESS: evaluation_commit.completed_event_id remains nonnull same-TX registered terminal event.id while zero-plan norm forbids domain outbox for NO_MATCH/STOPPED. Select exact local non-domain witness or consistent nullable mapping; no runtime bypass asserted.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-RULE-KILL",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "13_RULESPEC.md#Canonical RuleSpec",
+        "13_RULESPEC.md#One durable evaluator protocol",
+        "13_RULESPEC.md#Retention, restore and causal boundaries",
+        "schemas/rules.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-rule-evaluation.write.v1;IP-evaluation-reservation.write.v1;IP-evaluation-commit.write.v1",
+        "13_RULESPEC.md#Commands, failures and events"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-SURFACE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Q-SOURCE-HOME-ACTIONS-01 remains: current Home action enum does not itself supply privileged role menu action projection."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-HOME-ACTIONS-01"
+      ],
+      "disposition": "CENTRAL_SOURCE_CORRECTION_REBIND",
+      "architecture_disposition": "Named central case addressed by actual current S3 source; qualification/current UX must rebind against exact integrated bytes.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-HOME",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "At c55 Home exposes rules_version, not rules body; form.read needs submission_id. Exact pre-start rules-body projection needs a named reachable producer/read contract, rather than a static link or invented preseeded submission."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-PRESTART-RULES: home.read supplies rules_version; actual rules body before start needs named reachable read/source. form.read submission_id cannot establish pre-start display.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "schemas/CR-03.home.read.v1.schema.json",
+        "schemas/CR-04.form.read.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-STRICT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "schemas/CR-01.resource.update.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-FLEXIBLE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "COMMAND_CATALOG.json#CR-08.restriction.apply.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-GUARD",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "11_TELEGRAM_REGISTRY.md#Read and configuration registry"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-FALLBACK",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-REMINDER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-reminder.write.v1;IP-reminder-suppression.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-MIGRATION",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "06 UI still phrases already-present typed PREVIEW/COMMIT/start discriminants as pending S3 delta; final source alignment must classify this as prose currentness, not reopen absent-wire defect."
+      ],
+      "central_case_refs": [],
+      "disposition": "PROSE_CURRENTNESS_DEPENDENCY",
+      "architecture_disposition": "Existing PREVIEW/COMMIT/ACTIVATE/AUTHORIZE wire path is present. S2 pending-delta prose should be reconciled, not treated as absent API.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#7. Миграция существующих участников",
+        "COMMAND_CATALOG.json#CR-06",
+        "INTERNAL_PROTOCOLS.json#IP-migration-plan.write.v1;IP-migration-progress.write.v1;IP-migration-checkpoint.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-START",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-RESUME",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "IP-onboarding-submission.answers assignment still says NO_TYPED_INPUT_MATCH, but actual source.submit explicitly maps input.answer to answers.source via INT-ONB-SOURCE-SUBMIT-v1. Reconcile writer text with real nested mapping; do not report universal missing answer producer."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_TEXT_DEPENDENCY",
+      "architecture_disposition": "DEP-NESTED-ANSWER: answers writer still NO_TYPED_INPUT_MATCH, despite real INT-ONB-SOURCE-SUBMIT-v1 nested mapping. Correct writer text; do not claim missing all answer production.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-SUBMIT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1",
+        "COMMAND_CATALOG.json#CR-05.source.submit.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-CONFIG",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "UI candidate LocalizedText ru/en and2..12 choices differ from actual closed wire label:string andmax50. Need explicit supported configuration/localization mapping or updated normative UI; do not invent DTO aliases or claim generic schema validates localized editor."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_UX_DEPENDENCY",
+      "architecture_disposition": "DEP-FORM-LOCALIZATION: actual closed label:string/max50 vs UI LocalizedText ru/en/2..12 needs selected normalization or UI correction; no invented DTO aliases.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1",
+        "schemas/CR-04.form.draft.save.v1.schema.json",
+        "schemas/CR-04.form.publish.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-CAPTURE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "IP-attribution-touch.self_report still contains NO_TYPED_INPUT_MATCH while source.submit names nested mapping. Exact acceptedAt/evidence ordering alias to immutable created_at/id and campaign mapping revision provenance must be explicitly selected; field name presence is insufficient."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-ATTRIBUTION: self_report still NO_TYPED_INPUT_MATCH; actual nested submit mapping exists. Explicit immutable accepted-time ordering and campaign revision provenance remain to bind.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-REENTRY",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Current attribution_touch is linked by submission_id; exact no-new-form reentry touch producer/key and accepted-time ordering must be mapped if reused prior submission is legal. Do not assume all reentries create a form."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-ATTRIBUTION: if no-new-form reentry reuses submission, name exact touch key/producer and order; do not force a new form merely to fit current FK.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch",
+        "DATA_DICTIONARY.csv#community_membership"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-CORRECT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-METRIC",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "06 defines completion cohort by first attempt in interval and submission by asOf; catalog describes answered_count as submissions in interval. Witness: episode A starts before window and submits inside, B starts inside and never submits; cohort completion is0/1 but submission-window numerator is1. Exact common population/asOf contract required; this is source ambiguity, not observed runtime count."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_UX_DEPENDENCY",
+      "architecture_disposition": "DEP-METRIC-COHORT: A starts before window/submits inside, B starts inside/unsubmitted: cohort completion0/1 vs submission-window numerator1. Select common cohort/asOf contract; schema counts do not resolve semantics.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch",
+        "schemas/CR-05.analytics.read.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACCESS-QUEUE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Current list does not expose allowed_actions/reviewer scope metadata; exact server-derived action projection or explicit per-command authorization continuation is needed for promised role-aware queue."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_UX_DEPENDENCY",
+      "architecture_disposition": "DEP-QUEUE-ACTIONS: actual list has no allowed_actions/reviewer scope; name server action preflight or explicit per-command continuation. Home permitted_actions is not automatic per-request eligibility.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACCESS-DECIDE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACCESS-OVERRIDE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-STARTER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Owner resource-candidate catalog eligibility/name/type read is explicitly pending in06; member spaces.list cannot alone serve hidden-resource configuration. Exact per-resource initial-grant skip receipt and read mapping must be selected, not inferred from generic idempotency name."
+      ],
+      "central_case_refs": [],
+      "disposition": "PARTIAL_SOURCE_CORRECTION",
+      "architecture_disposition": "R2 admission supplied, but DEP-DEFAULT-SPACE-PROJECTION retains owner candidate inventory/eligibility and exact per-resource skip receipt/read mapping; member spaces.list is not hidden owner resource catalog.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-INTEREST",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Current update result minimum2 with derived missing-row revision1 and generic CAS writer needs exact first-save producer/create disposition. Unlike preferences source, no explicit create-version1 promise was found, so do not assert the same proven conflict automatically."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-INTEREST-CREATE: missing-row read implicit1 vs update min2 needs selected first-save creation rule. No explicit storedv1 promise found, so do not copy preferences proven conflict.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1",
+        "schemas/CR-03.interests.update.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-community-preferences.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-REQUEST",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1",
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-GRANT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-RESOURCE-GUARD",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1",
+        "11_TELEGRAM_REGISTRY.md#Mutation registry"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-STATE-FACTS",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Final single-source binding refresh must enumerate every current transition/result/event edge, not infer semantic coverage from CSV membership; old two duplicate-event joins await new S3 source disposition."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_PRESENT_QUALIFICATION_REBIND",
+      "architecture_disposition": "S3 current event graph and TRANSITION_RESULT_TARGETS supply corrected exact joins; S5 single-current-source full semantic rebind still required. CSV membership alone is not behavioral coverage.",
+      "original_source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DELIVERY-INBOX",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "INTERNAL_PROTOCOLS.json#IP-inbox.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DELIVERY-OUTBOX",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DELIVERY-UNKNOWN",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "10_DELIVERY_STATES.md#Delivery and attempts",
+        "10_DELIVERY_STATES.md#Consumer application and partial fan-out",
+        "03_ARCHITECTURE.md#Транзакционные границы",
+        "STATE_TRANSITIONS.csv",
+        "INTERNAL_PROTOCOLS.json#IP-operation-attempt.write.v1;IP-outbox.write.v1;IP-consumer-application.write.v1",
+        "COMMAND_CATALOG.json#CR-10.operation.read.v1;CR-10.operation.cancel.v1;CR-10.operation.reconcile.v1",
+        "11_TELEGRAM_REGISTRY.md#Mutation registry"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DATA-REGISTER",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Final refresh must classify product versus operational/private custody fields and physical storage separately; dictionary row count alone is not legal/retention or SQL implementation acceptance."
+      ],
+      "central_case_refs": [],
+      "disposition": "ARCHITECTURE_CLASSIFIED_QUALIFICATION_REBIND",
+      "architecture_disposition": "Product dictionary, same-primary restricted ciphertext, op_private operational records, external custody/cold records and transient codecs are separate inventories. S5 must rebind all current fields; row total is not privacy/SQL acceptance.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy, deletion and threats",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "09_DATA.md#Keys, scope and canonical lifecycle",
+        "DATA_DICTIONARY.csv",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DATA-EXPORT",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Current writer says approved artifact TTL without a selected finite value in inspected source; exact protected download receipt producer/redemption endpoint/retention must be declared. Do not treat string reference shape as reachable secure download implementation."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_DEPENDENCY",
+      "architecture_disposition": "DEP-EXPORT-REDEMPTION: approved artifact TTL remains symbolic in export writer; declare finite selected TTL, receipt producer/redemption endpoint and retention/current privacy checks. Shape string alone is not protected download flow.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy, deletion and threats",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "09_DATA.md#Keys, scope and canonical lifecycle",
+        "DATA_DICTIONARY.csv",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore",
+        "COMMAND_CATALOG.json#CR-13.export.request.v1;CR-13.export.read.v1",
+        "INTERNAL_PROTOCOLS.json#IP-export-job.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-DATA-RESTORE",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "Global cleanup status locator/read gap remains Q-SOURCE-GLOBAL-DELETION-STATUS-01; actual RESTORE/sealed quorum is present and must not be reopened as missing. Independent cold OP entry pending final integration."
+      ],
+      "central_case_refs": [
+        "Q-SOURCE-GLOBAL-DELETION-STATUS-01"
+      ],
+      "disposition": "SOURCE_CORRECTED_WITH_GENESIS_DEPENDENCY",
+      "architecture_disposition": "Global job status now own profile.deletion.read, exact RESTORE quorum retained. Cold source present and prior cold review preserved; DEP-GENESIS canonical readiness must import exact S4 exception.",
+      "original_source_refs": [
+        "12_AUTH_PRIVACY.md#Privacy, deletion and threats",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore",
+        "09_DATA.md#Keys, scope and canonical lifecycle",
+        "DATA_DICTIONARY.csv",
+        "10_DELIVERY_STATES.md#Privacy scope, ACK quorum and restore",
+        "14_OPERATIONS.md#Accepted operational profile",
+        "schemas/privacy-checkpoint.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-CORE-FIRST",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [],
+      "central_case_refs": [],
+      "disposition": "NO_REPORTED_GAP_NOT_ACCEPTANCE",
+      "architecture_disposition": "S5 reported no concrete gap for this feature; accepted norm retained, no independent verification or implementation level assigned.",
+      "original_source_refs": [
+        "03_ARCHITECTURE.md#Топология и состав",
+        "BUILD_RUN_CONFIG.md",
+        "RELEASE_TRUST.md",
+        "15_ACCEPTANCE.md",
+        "decisions/CORE-STRATEGY.md",
+        "AGENTS.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-CORE-ARCH",
+      "original_source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "original_concrete_gaps": [
+        "BUILD_RUN_CONFIG synthetic walkthrough starts with Tenant/Resource/session fixtures; that is a conditional harness, not proof of clean-room resource admission. Exact resource producer and independent maintenance/cold OP entry await final S3/S4 root disposition."
+      ],
+      "central_case_refs": [],
+      "disposition": "SOURCE_PRESENT_FUTURE_EXECUTION",
+      "architecture_disposition": "CE22 supplies first/R2 producer, OP10/cold independent chains supplied. Fixture-based boot harness remains conditional; DEP-GENESIS plus actual future locks/artifacts/SQL/drill remain, no clean runtime claim.",
+      "original_source_refs": [
+        "03_ARCHITECTURE.md#Топология и состав",
+        "BUILD_RUN_CONFIG.md",
+        "RELEASE_TRUST.md",
+        "15_ACCEPTANCE.md",
+        "decisions/CORE-STRATEGY.md"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    }
+  ],
+  "cleanroom_dispositions": [
+    {
+      "flow_id": "Q-CR-FIRST-OWNER",
+      "original_disposition": "CONDITIONAL_TYPED_TRUST_INPUTS: reachable declared first-owner path; actual trust material, factor validation and procedures unexecuted. No bot token/Telegram binding required by FIRST_OWNER branch.",
+      "disposition": "Declared conditional path retained: signed nomination, logical STAGED primary, factor/independent reviewer then atomic FIRST_OWNER. No candidate/custody/control prerequisite for initial Resource allocation.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-INVITED-ADMIN",
+      "original_disposition": "CONDITIONAL_PARENT_CHAIN: declared route closes zero-factor cycle without granting early rights. Actual factor/approval evidence remains future.",
+      "disposition": "Prior invited-parent/factor chain retained; no new grant before guarded acceptance. Separate from R2/bot transfer.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-RESOURCE-ADMISSION",
+      "original_disposition": "BLOCKED_Q-SOURCE-RESOURCE-01 at second-resource ID production. All later multi-resource/default fixtures explicitly conditional on admitted resources; never blank-deploy success.",
+      "disposition": "CE22 supplies formerly absent exact producer: project.create logical primary, resource.register R2, control.verify T0/provider/T1, resource.read outcome. No new tenant/owner grant. Qualified source reachability only.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-BYOB-CUSTODY",
+      "original_disposition": "CONDITIONAL_CURRENT_CUSTODIAN: exact private preparation/nonce/seal authority required; no crypto or provider call executed.",
+      "disposition": "Current custody flow retained, now downstream of independent fresh control Evidence. Candidate control token is transient and separately resubmitted for custody; no circular first binding prerequisite.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-MEMBER-ENTRY",
+      "original_disposition": "CONDITIONAL_CONFIGURED_RESOURCE plus pre-start rules-body read mapping question; no inferred external entry success.",
+      "disposition": "Resource prerequisite supplied; DEP-PRESTART-RULES retained. No admission decision or Telegram membership inferred from form completion.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-OP-INITIAL",
+      "original_disposition": "OWNED_GRAPH_PRESENT; root canonical catalog129 still omits OP10 descriptor integration. Stop at canonical registration, not missing external assertion producer.",
+      "disposition": "Ten exact OP_AUTH descriptors canonical; existing tenant-case JIT is OP_CASE adapter, separate target namespace. Prior healthy OP review retained. DEP-GENESIS canonical text still must converge.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-DEFAULTS",
+      "original_disposition": "CONDITIONAL_ADMITTED_RESOURCES; owner candidate eligibility catalog and exact skip receipt/read mapping require final source reconciliation.",
+      "disposition": "Resource admission supplied. DEP-DEFAULT-SPACE-PROJECTION retains candidates and skip receipt/read lineage; frozen shared Community CAS unchanged.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-MEMBER-MIGRATION",
+      "original_disposition": "DECLARED_CONDITIONAL_DOMAIN_ROUTE: wire discriminants exist in c55; older UI pending-delta prose stale. Not operational schema migration/OP auth.",
+      "disposition": "Declared typed conditional domain route retained; stale pending prose is S2 alignment, no new wire absent finding.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-RULE-BUDGET-CAUSAL",
+      "original_disposition": "CONDITIONAL_DOCUMENTARY_PROTOCOL: evaluator current-write schema domain and completed_event local-witness mapping need final source disposition; no interpreter run.",
+      "disposition": "E1 current10000 domain corrected; DEP-EVAL-WITNESS still retained. Existing E1/E2/R and causality review not repeated.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-FLOOD-PROTECTION",
+      "original_disposition": "CONDITIONAL_CURRENT_POLICY: Q-PROTECTION-EXPIRY/Q-NOTICE-WRITER source assignments require final disposition; no runtime detection/bot-right verification.",
+      "disposition": "Current expires_at and notice_type source assignments corrected; existing sliding window/rolling suppression retained. Detector exception producer remains separate dependency.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-GLOBAL-PRIVACY-RESTORE",
+      "original_disposition": "PRIVACY_QUORUM_DECLARED; BLOCKED global job status locator at c55; separate cold restore OP entry also blocked. No old globalACK defect carried forward.",
+      "disposition": "Own GLOBAL_OWNER profile.deletion.read aliases durable job ID; exact sealed quorum retained. Cold source supplied, DEP-GENESIS exact current-generation readiness convergence retained.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-INSTALL-BUILD",
+      "original_disposition": "FUTURE_IMPLEMENTATION_NOT_RUN; typed launch gates and actual build locks/artifacts remain absent by authorized stage.",
+      "disposition": "Future authorized implementation only. Fixtures remain conditional, real trust/locks/keys/people not supplied by docs.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-UPGRADE-ROLLBACK",
+      "original_disposition": "OWNED_HEALTHY_PRIMARY_OP_GRAPH_PRESENT via current OP flow; canonical OP10 integration/maintenance binding and exact signed source cases remain. Never reuse installation permit afterREADY.",
+      "disposition": "Current healthy-primary OP graph supplied; ConfigMigrate receipt+DDL same primary UOW; cold distinct. Signed config entitlement delta and genesis convergence remain; actual run unperformed.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-COLD-APPDB-RESTORE",
+      "original_disposition": "INDEPENDENT_COLD_GRAPH_PRESENT at rootb324 protocol; latest S4 genesis/issuance-version/codec delta still outside root2a5d004. No lost-primary local session dependency. Canonical integration/actual provisioning/drills pending.",
+      "disposition": "Prior cold peer review retained; S4 34f adds exact genesis/issuance-version/codec delta, chief imports files but S3 canonical prose still unconditional. No new recovery flow invented.",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "flow_id": "Q-CR-SUPPORT-DIAGNOSTIC",
+      "original_disposition": "Current07 now permits RESOLVED reply; catalog summary still stale. Durable ticket relations/outcome and reassignment source cases remain; no claim all original UX gaps persist.",
+      "disposition": "Current Ticket durable fields and reassignment edges supplied; DEP-MESSAGE-VISIBILITY and S2 exact UI rebind remain. OP case is independently authenticated, no tenant content promotion.",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "limitations": [
+    "No global PASS or documentation freeze",
+    "No implementation/runtime/provider/SQL/crypto/live/deploy/main merge",
+    "Central source corrections are source-level dispositions, not verified product behavior",
+    "All 105 accepted functions and original normative exceptions retained"
+  ]
+}

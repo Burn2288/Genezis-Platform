@@ -7,8 +7,8 @@
 | Термин | Значение |
 | --- | --- |
 | Tenant | Граница владения, изоляции и полномочий. «Проект» — пользовательское представление конфигурации Tenant. |
-| Community | Область CommunityMembership, правил, формы и политики входа. Один primary TelegramResource на Community. Остальные пространства требуют отдельного scoped grant, а новое Community — отдельного Membership и оформления. |
-| TelegramResource | Внешний ресурс с проверенными типом, возможностями и связью BotBinding. Например, группа, канал, отдельная discussion group или приватный чат. |
+| Community | Область CommunityMembership, правил, формы и политики входа. Один logical primary Resource на Community, первоначально STAGED/UNVERIFIED_TELEGRAM; PRIMARY выводится из Community.primary_resource_id. Остальные пространства требуют отдельного scoped grant, а новое Community — отдельного Membership и оформления. |
+| TelegramResource | Подтверждённая внешняя Telegram coordinate; текущий CE22 admission поддерживает BASIC_GROUP/SUPERGROUP/CHANNEL. Logical Resource до проверки имеет UNVERIFIED_TELEGRAM/null coordinate; ACTIVE registration и действующий control evidence различаются. |
 | Space | Позиция каталога Community Home. Может ссылаться на раздел Mini App, тему форума или отдельный Telegram-ресурс. Тип определяет гарантии. |
 | BotBinding | Эксклюзивная BYOB-привязка бота к Tenant. Binding epoch разделяет старые и текущие входящие события и операции. Custody хранит секрет отдельно. |
 | InternalIdentity | Минимальная рабочая идентичность для разрешённой цели. |
@@ -101,3 +101,18 @@ CUSTODY-LEDGER-1 — независимая current nonce/key-generation/revocat
 ## OP namespace
 
 OP_DEPLOYMENT — authority deployment control plane, не tenant/GLOBAL_OWNER selector. OpPrincipal/Factor/Session — независимо импортированная pre-enrolled FIDO2 identity/session. OpProof — одноразовая exact-intent strong assertion; OpCase — immutable deployment target/actions; OpJit/OpApproval — requester/independent authorizer grant с current epochs. OpMutationReceipt/OpExecutionReceipt — исторический local outcome, не credential. External OpAuthorityHead/OpAnchorPin — current out-of-band trust/revoke/restore generation; локальный snapshot не authority для их восстановления. `op serve` — процесс в том же модульном монолите, не11йлогический модуль.
+
+## Термины завершающей source сверки
+
+| Термин | Действующее значение |
+| --- | --- |
+| ResourceControlAttempt | MOD01 durable T0 admission/outcome с actor/provider/session/epochs/proof receipt, original request locator, semantic MAC/version, deadline30s/fence; raw token/ciphertext отсутствуют. |
+| ResourceControlEvidence | MOD01 VERIFIED observation <=300s от actual MOD03 four-read result и current source deadlines; не custody credential и не бессрочная dispatch authority. |
+| CANDIDATE_TOKEN control source | SECRET_INTAKE isolated ephemeral handle; потеря процесса→UNKNOWN, без resume token. Последующая custody submission отдельна. |
+| EXISTING_BINDING control source | Exact ACTIVE same-tenant bot/version/binding+credential epochs, current external credential authority; T1 может добавить R2 relation без нового owner grant. |
+| resources_per_tenant | Concurrent stock всех STAGED/ACTIVE/DISABLED; current signed entitlement под Tenant lock, finite/default либо explicit approved MANUAL unbounded; не daily window. |
+| OP_CASE | Actor dispatch lane четырёх tenant-case JIT children, current OpPrincipal/session + MOD07 assigned case; body TENANT выбирает target, не actor realm. OP_AUTH deployment lane отдельна. |
+| Genesis readiness | Только independent external NORMAL/fence0/caseNULL/leaseNULL до любого cold lease; trust/config/schema/current-head обязательны, restore ACK ещё не существует. После lease требуется retained case/current-generation ACK. |
+| Lease issuance version | Immutable RecoveryLease.case_version approved snapshot; не current RecoveryCase progress row CAS. |
+
+Источник: S3 d8cd637/S4 34f4a80; exact refs и source dependencies в [final review](evidence/r1/stream-1/FINAL_ARCHITECTURE_PEER_REVIEW.md). Термины не назначают implementation level.

@@ -1,0 +1,60 @@
+{
+  "status": "PERSONALLY_REVIEWED_DOCUMENTATION_PAYLOAD",
+  "checked_at_utc": "2026-11-29T09:25:54.649200+00:00",
+  "destination": "https://github.com/Burn2288/Genezis-Platform refs/heads/docs/d2-r1-stream-1",
+  "authorization": "Existing owner/chief authorization for checked anonymous documentation publication",
+  "scope": "Normative docs/source refs/synthetic documentary check summaries and per-feature dispositions only",
+  "manual_review": "No actual credentials, private keys, provider tokens, real-person identities/contact details, tenant content or private conversations included. Opaque examples/source IDs and public repository provenance retained. Heuristics supplement personal review and do not prove privacy.",
+  "heuristic_findings": [],
+  "payload": [
+    {
+      "path": "docs/d2/v2/01_MANIFEST.md",
+      "bytes": 35921,
+      "sha256": "3e3c2938c704cd99054a84e5ffa49abf496c18332a5db17edbfb9dd85752fcfc"
+    },
+    {
+      "path": "docs/d2/v2/02_DECISIONS.md",
+      "bytes": 13616,
+      "sha256": "fb6ee7900b1444e095d40099153fa850a0a8ef249f4aa8f87cea58077be29ef2"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 46615,
+      "sha256": "fc0a55c57950f3f86baf3256e4851337dacf4e821e90dbc5c42a65b84d06f8a6"
+    },
+    {
+      "path": "docs/d2/v2/04_GLOSSARY.md",
+      "bytes": 25688,
+      "sha256": "9b80bb0910ef1da99c1d8f93c582e36c4e82b28b6f6bb64a2cb1ad2e9e5536d9"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 21708,
+      "sha256": "fbd8377ba9561b0582e2a8ea73f6dbe3ea8e4e03dc4a961e6b7d86a45cab39a3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/CHECKPOINT.json",
+      "bytes": 1261,
+      "sha256": "fedd6ce74213e6a9341a4e5d4e13e91e90a941f137109b345a196d4ac9cf3872"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_ARCHITECTURE_PEER_REVIEW.md",
+      "bytes": 15188,
+      "sha256": "c8f76aa61c2dfa38eed63d6f295c703f9b2b5f6a86e2edc877484a2a5d6e84b2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_FEATURE_DISPOSITIONS.json",
+      "bytes": 109097,
+      "sha256": "0af78189e5d72083025824de30191360ab5a9076e331f272a52a49690e4e3b03"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_SOURCE_READBACK.json",
+      "bytes": 8195,
+      "sha256": "af0c822c601406ffc1887365efbf57bc284a1f6814ddbc2d0c495ee5db1fc430"
+    }
+  ],
+  "exclusions": "This review and MANIFEST excluded here to avoid self/circular hash; MANIFEST hashes this review; Git commit/tree pins both.",
+  "runtime": "NOT_RUN",
+  "subagents": "0 started/resumed/delegated",
+  "main_merge": "NONE"
+}
