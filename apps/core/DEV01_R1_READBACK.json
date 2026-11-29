@@ -1,0 +1,149 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "baseline": "a71eb3e0cbef12a4dc711a72eda8827dfb6470c7",
+  "tested_owned_source": "a6fe4ce5d29695be5090f82f6ad2edba7caea931",
+  "temporary_composition": {
+    "base": "a6fe4ce5d29695be5090f82f6ad2edba7caea931",
+    "root_manifest_exact_S1": "3d01fe874c7be356a4fb8c7073402e5787edadd0",
+    "lock": "Existing baseline lock plus temporary local Cargo resolution of approved url2.5.2 graph, never published. This is a component compatibility check, not final integrated X-prime or S1 lock delivery.",
+    "runtime_config_and_contracts": "Baseline a71eb3e implementations; revised S2/S4 semantics are not qualified by this run."
+  },
+  "commands": [
+    {
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "cargo 1.85.0 (d73d2caf9 2024-12-31)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/rustc",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "rustc 1.85.0 (4d91de4e4 2025-02-17)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "build",
+        "-p",
+        "genezis-core",
+        "--release",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "    Finished `release` profile [optimized] target(s) in 0.02s\n"
+    },
+    {
+      "command": [
+        "/tmp/dev-01-s3-cargo/bin/cargo",
+        "test",
+        "-p",
+        "genezis-core",
+        "--release",
+        "--locked",
+        "--test",
+        "cli"
+      ],
+      "exit_code": 0,
+      "stdout": "\nrunning 3 tests\ntest non_utf8_argument_is_usage_error_not_panic ... ok\ntest help_and_version_are_information_only ... ok\ntest unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n",
+      "stderr": "    Finished `release` profile [optimized] target(s) in 0.01s\n     Running tests/cli.rs (target/release/deps/cli-96497385c14f8af6)\n"
+    },
+    {
+      "command": [
+        "/tmp/dev-01-r1-s3-verify/target/release/genezis-core",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "genezis-core \u2014 DEV-01 Core scaffold\n\nUsage: genezis-core --help | --version\n\nOptions:\n  -h, --help     Show this help\n  -V, --version  Show the package version\n\nThis build provides CLI information only. Static configuration validation\nis available to the Rust harness; no public validation command is provided.\nServing, startup, listeners, database access and readiness are not implemented.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/dev-01-r1-s3-verify/target/release/genezis-core",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "genezis-core 0.1.0\n",
+      "stderr": ""
+    }
+  ],
+  "consumed_inputs": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "d454dbdeb7a1b1d28b47b594829b1bc5cd701079e3ffab4a7c66af3994d5900e"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "f3b690e4a20a9f6975419fcf4ed504199b513c18fa7278663ffea7ec27b31eab"
+    },
+    {
+      "path": "apps/core/Cargo.toml",
+      "sha256": "6827f623d69b98a3eb84ff7af09c6b8b8d3be8a61618d0c3035b83c1d84c3a06"
+    },
+    {
+      "path": "apps/core/src/main.rs",
+      "sha256": "2afffe5755be869eb87a1e26a8193abe3bb6d01094cb8ff9622008b6615f822e"
+    },
+    {
+      "path": "apps/core/tests/cli.rs",
+      "sha256": "3cdab05ea8d3f1f939f0cc4afe71298683c502dfc0fc602831f16fdd442bcdb8"
+    },
+    {
+      "path": "crates/contracts/Cargo.toml",
+      "sha256": "9468bc975aae1c6a10a0357e2df9812fca02c903403822f549e958338754a86b"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "sha256": "f2677fcc37e15fe7ff7116b9f641f5c36098f36d5fa57138df9f439febcbbc5d"
+    },
+    {
+      "path": "crates/contracts/tests/opaque_id.rs",
+      "sha256": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "sha256": "77683f4eb1004ce30f7a40113145b18fe0b7fd445eb902e99c2ebf515a31bce6"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "sha256": "114a026c54d6e58517ea9ff8e975aee75f67feefdba00ce806fd0ea0d2076783"
+    },
+    {
+      "path": "crates/runtime/src/config/parse.rs",
+      "sha256": "9322368050a3f4b8f8aa7eabf4786ab8d728256a7f037468794edb2982a0f73e"
+    },
+    {
+      "path": "crates/runtime/src/config/tests.rs",
+      "sha256": "d3fc354e45c9812ab3e3485457bcb7bad37d0d2e35f9a5ffcab6b78e169be218"
+    },
+    {
+      "path": "crates/runtime/src/config/validate.rs",
+      "sha256": "bbc4d1c1d638174d4aa380d7cca12b546992bb616fa12d4bc760101e09dcd39a"
+    },
+    {
+      "path": "crates/runtime/src/lib.rs",
+      "sha256": "21d381722273453d0ede4d51286400a6969b29756aa7c2a3db9da7716e58be30"
+    },
+    {
+      "path": "docs/auditor/DEV-01-AUDIT-2026-11-29/evidence/probes/probe.rs",
+      "sha256": "e1f6a6b1f65a55eb9441a1c8bd32bcea325f46b7ad3a85445820bde7ef6724f8"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    }
+  ],
+  "inputs_unchanged_after_checks": true,
+  "binary_sha256": "06d1b55c4d777927c90a6628ddc5e1dff5dcfaaff36bc87123a8dde5299db0d4",
+  "findings": "No CLI/composition source change needed. Runtime exports only config; CLI calls no config getter. PositiveInteger getter migration remains S4-owned. url.workspace and serde_json raw_value are the only production change.",
+  "initial_check": "Before exact S1 root import, same CLI3tests succeeded against temporary root adding url2.5.2; final commands above repeat only bounded CLI compatibility with exact S1 root.",
+  "delivery_boundary": "Only this new component report after tested_owned_source; all five owned code inputs unchanged. Prior evidence/D2/main untouched.",
+  "scope": "S3 manifest and CLI compatibility only; no independent PASS/global READY. No extra AI/subagents/sessions. No startup/DB/live/deploy."
+}
