@@ -151,6 +151,7 @@
     "docs/d2/v2/evidence/chief/check_delivery_manifest.py",
     "docs/d2/v2/evidence/chief/check_document_links.py",
     "docs/d2/v2/evidence/chief/check_secret_intake_descriptors.py",
+    "docs/d2/v2/evidence/chief/project_final_delivery_checks.py",
     "docs/d2/v2/evidence/chief/test_delivery_applicability.py",
     "docs/d2/v2/evidence/r1/stream-1/ACCEPTED_SCOPE_OWNERSHIP_REVIEW.csv",
     "docs/d2/v2/evidence/r1/stream-1/AUTH_OPERATIONAL_REVIEW.md",

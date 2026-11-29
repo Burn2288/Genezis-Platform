@@ -306,9 +306,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 81045,
-      "sha256": "bb97d69523fb12c8c88681589e9eb4fbe1922d0790731275a4a04751a09240cf",
-      "git_blob_sha": "5f113a6e9de5471ade0e9ead843e3fd5d381e5bd"
+      "bytes": 81111,
+      "sha256": "d61115f4933009ab0ac66017caa510ed9aabba0bb9c4fdc4968015f63d10d4c5",
+      "git_blob_sha": "2fa3dd2ccdb5039ec4517c9a54eeff6f10b93875"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -792,9 +792,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_DELIVERY_POLICY.json",
-      "bytes": 2061,
-      "sha256": "9998008918c3d4f8955051c259fc278029adf5536f29dcee324511c20ed97d44",
-      "git_blob_sha": "4dff04f45fed1409ef11c22b9fa271800eb2a1b5"
+      "bytes": 2372,
+      "sha256": "6dda8e1783340b23e047e78ed0c699bc8cb03f7c15ca3ddf6bc6e19883174599",
+      "git_blob_sha": "ad946d08828c18cc0fa9c95980f1a7095f1ca765"
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
@@ -804,9 +804,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_PROCESS_LEDGER.json",
-      "bytes": 4511,
-      "sha256": "91f18e34afd75c74b247576c2f1f50865d3e011992d4e4dc5648af07eb6d5335",
-      "git_blob_sha": "b90e79ecf90ba1c5646f45211bcd7f07ef925d4d"
+      "bytes": 4499,
+      "sha256": "371a6b9f14a9a8b6aa6261f53cbc459e34ec644e24dd5124f850fa8459fb58eb",
+      "git_blob_sha": "ea0e3d72438b8e775fb8bb88abb3e8a3e65e69e4"
     },
     {
       "path": "docs/d2/v2/evidence/chief/S3_MERGE_DISPOSITION.md",
@@ -858,15 +858,21 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/check_document_links.py",
-      "bytes": 3989,
-      "sha256": "2651d57d77221b976e18746de19b093cc33bba2a78a4f48fb51c86723af8b145",
-      "git_blob_sha": "a44d1c1159f22a951b9be77e108bc5a1dd520ec7"
+      "bytes": 4074,
+      "sha256": "35d6fcb40b94145e96e8644c23bed77ffce0fc8fb4ef743d16ce85e6c62a9e93",
+      "git_blob_sha": "25cef95c3742dab451d957ad88a3185b8358a2cf"
     },
     {
       "path": "docs/d2/v2/evidence/chief/check_secret_intake_descriptors.py",
       "bytes": 2509,
       "sha256": "9c3b2a59b3778ce51a0a593fa45ae5fe5d976f55cd68f131732a89695b8d88f7",
       "git_blob_sha": "8a8a354c73da28760113606e70efa944a3791d79"
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/project_final_delivery_checks.py",
+      "bytes": 4568,
+      "sha256": "f19a0bcf99cdc05ea50d55f66da7d23dab87aecf5e09ab55181639e2dd9f7f47",
+      "git_blob_sha": "35443110dcbca2708d92d8635c24fb2b1430c9e4"
     },
     {
       "path": "docs/d2/v2/evidence/chief/test_delivery_applicability.py",

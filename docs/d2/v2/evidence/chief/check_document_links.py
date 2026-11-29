@@ -74,6 +74,7 @@ for source in sorted(root.rglob('*.md')):
                              'destination': raw, 'reason': reason})
 
 result = {'scope': 'LOCAL_MARKDOWN_DESTINATIONS_AND_EXPLICIT_FRAGMENTS',
+          'checker_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
           'source_sha': args.source_sha, 'counts': counts, 'failures': failures,
           'inspected_markdown': inputs, 'runtime': 'NOT_RUN',
           'limits': 'Inline Markdown links outside fenced blocks; GitHub heading approximation. No external HTTP status, prose truth, rendered layout, or runtime verification. Historical source-pinned evidence may require its original snapshot.'}

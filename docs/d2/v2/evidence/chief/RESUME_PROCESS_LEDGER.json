@@ -55,9 +55,9 @@
       "name": "Genezis_Platform_Stream 5",
       "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a2278d-cf81-76db-8b59-deb4554343d1",
-      "component_status": "PREQUALIFICATION_AFFECTED_INPUT_AND_ACTUAL_DEPENDENCY_CAPTURE",
-      "last_published_checkpoint": "8d2be4e7939e90d32b239acde059c5f7465f21fd",
+      "latest_observed_turn_id": "01a227a2-3c12-70c3-936a-89a1583a75e9",
+      "component_status": "FINAL_INPUT_ALIGNMENT_BEFORE_COMMON_SOURCE_FREEZE",
+      "last_published_checkpoint": "0e5831884874157f90a898b39103f07a62367067",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": "FINAL_EXECUTION_STATUS_RECORDED_IN_HANDOFF_AFTER_FROZEN_SOURCE_CHECKS"
     }
