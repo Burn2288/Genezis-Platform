@@ -42,13 +42,10 @@ impl<'de> Visitor<'de> for Seed<'_> {
     fn visit_string<E: Error>(self, v: String) -> Result<Node, E> {
         Ok(Node::String(v))
     }
-    fn visit_i64<E: Error>(self, _: i64) -> Result<Node, E> {
-        self.number()
-    }
-    fn visit_u64<E: Error>(self, _: u64) -> Result<Node, E> {
-        self.number()
-    }
-    fn visit_f64<E: Error>(self, _: f64) -> Result<Node, E> {
+    fn visit_u64<E: Error>(self, neutral: u64) -> Result<Node, E> {
+        if neutral != 0 {
+            return Err(E::custom("number token invariant"));
+        }
         self.number()
     }
     fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<Node, A::Error> {
@@ -81,17 +78,21 @@ impl Seed<'_> {
 }
 
 pub(super) fn document(input: &str) -> Result<Node, ConfigError> {
-    // Preserve lexical decimal numbers before serde's f64 conversion. Strings and
-    // escaped keys cannot impersonate numbers. serde remains the syntax parser.
+    // RawValue validates the complete token without a numeric conversion. The
+    // duplicate-aware structural decoder sees only zero placeholders. Original
+    // tokens remain typed Node::Number values; JSON strings/objects cannot spoof
+    // either a number or serde_json's arbitrary_precision private marker.
     let bytes = input.as_bytes();
     let mut i = 0;
     let mut numbers = VecDeque::new();
+    let mut neutral = Vec::with_capacity(bytes.len());
     while i < bytes.len() {
+        let start = i;
         if bytes[i] == b'"' {
             i += 1;
             while i < bytes.len() {
                 if bytes[i] == b'\\' {
-                    i += 2;
+                    i = (i + 2).min(bytes.len());
                 } else if bytes[i] == b'"' {
                     i += 1;
                     break;
@@ -99,8 +100,8 @@ pub(super) fn document(input: &str) -> Result<Node, ConfigError> {
                     i += 1;
                 }
             }
+            neutral.extend_from_slice(&bytes[start..i]);
         } else if bytes[i] == b'-' || bytes[i].is_ascii_digit() {
-            let start = i;
             i += 1;
             while i < bytes.len()
                 && (bytes[i].is_ascii_digit()
@@ -108,8 +109,13 @@ pub(super) fn document(input: &str) -> Result<Node, ConfigError> {
             {
                 i += 1;
             }
-            numbers.push_back(input[start..i].to_owned());
+            let token = &input[start..i];
+            let raw: &serde_json::value::RawValue = serde_json::from_str(token)
+                .map_err(|_| ConfigError::new(ConfigErrorCode::InvalidJson, None))?;
+            numbers.push_back(raw.get().to_owned());
+            neutral.push(b'0');
         } else {
+            neutral.push(bytes[i]);
             i += 1;
         }
     }
@@ -117,9 +123,8 @@ pub(super) fn document(input: &str) -> Result<Node, ConfigError> {
         numbers,
         duplicate: false,
     };
-    let mut decoder = serde_json::Deserializer::from_str(input);
-    let value = Seed(&mut state).deserialize(&mut decoder);
-    let value = value.map_err(|_| {
+    let mut decoder = serde_json::Deserializer::from_slice(&neutral);
+    let value = Seed(&mut state).deserialize(&mut decoder).map_err(|_| {
         ConfigError::new(
             if state.duplicate {
                 ConfigErrorCode::DuplicateKey
@@ -132,5 +137,8 @@ pub(super) fn document(input: &str) -> Result<Node, ConfigError> {
     decoder
         .end()
         .map_err(|_| ConfigError::new(ConfigErrorCode::InvalidJson, None))?;
+    if !state.numbers.is_empty() {
+        return Err(ConfigError::new(ConfigErrorCode::InvalidJson, None));
+    }
     Ok(value)
 }

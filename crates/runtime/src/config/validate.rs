@@ -1,6 +1,6 @@
 use super::parse::Node;
 use super::{ConfigError, ConfigErrorCode as Code, StaticConfig};
-use genezis_contracts::OpaqueId;
+use genezis_contracts::{OpaqueId, PositiveInteger};
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 
@@ -10,6 +10,7 @@ enum Rule {
     Text(usize, usize),
     Choice(&'static [&'static str]),
     Integer(u64, u64),
+    PositiveInteger,
     Boolean,
     True,
     Digest,
@@ -44,7 +45,7 @@ const SPECS: &[Spec] = &[
     Spec {
         name: "config_version",
         required: true,
-        rule: Rule::Integer(1, u64::MAX),
+        rule: Rule::PositiveInteger,
         default: None,
     },
     Spec {
@@ -272,7 +273,7 @@ const SPECS: &[Spec] = &[
     Spec {
         name: "op_session_hash_key_version",
         required: true,
-        rule: Rule::Integer(1, u64::MAX),
+        rule: Rule::PositiveInteger,
         default: None,
     },
     Spec {
@@ -314,7 +315,7 @@ const SPECS: &[Spec] = &[
     Spec {
         name: "session_credential_hash_key_version",
         required: true,
-        rule: Rule::Integer(1, u64::MAX),
+        rule: Rule::PositiveInteger,
         default: None,
     },
     Spec {
@@ -354,8 +355,7 @@ fn text(node: Node, name: &'static str) -> Result<String, ConfigError> {
 }
 
 /// Decimal/exponent syntax is interpreted exactly, never through f64 rounding.
-/// Runtime integer representation is u64; schema's unbounded positive integers
-/// beyond u64::MAX return UnrepresentableInteger rather than saturating.
+/// Used only for schema-bounded fields. Unbounded version fields use PositiveInteger.
 fn integer(raw: &str, name: &'static str) -> Result<u64, ConfigError> {
     let negative = raw.starts_with('-');
     let raw = raw.trim_start_matches('-');
@@ -438,12 +438,6 @@ fn secret_ref(s: &str, recovery: bool) -> bool {
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
     }
 }
-#[derive(PartialEq, Eq)]
-struct Origin {
-    scheme: String,
-    host: String,
-    port: u16,
-}
 fn reg_name(s: &str) -> Option<String> {
     if s.is_empty() {
         return None;
@@ -497,17 +491,45 @@ fn authority(input: &str, default_port: Option<u16>) -> Option<(String, u16)> {
     };
     Some((host, port))
 }
-fn origin(s: &str) -> Option<Origin> {
-    let (scheme, rest) = s.split_once("://")?;
-    if !matches!(scheme, "http" | "https") {
+fn origin(s: &str) -> Option<url::Url> {
+    // Guard the RAW string before WHATWG normalization: normalization must never
+    // erase a forbidden path/query/fragment/userinfo, whitespace or backslash.
+    let (scheme, authority) = s.split_once("://")?;
+    if !matches!(scheme, "http" | "https")
+        || authority.is_empty()
+        || !s.is_ascii()
+        || authority
+            .bytes()
+            .any(|b| b <= b' ' || b == 0x7f || matches!(b, b'/' | b'?' | b'#' | b'@' | b'\\'))
+    {
         return None;
     }
-    let (host, port) = authority(rest, Some(if scheme == "https" { 443 } else { 80 }))?;
-    Some(Origin {
-        scheme: scheme.to_owned(),
-        host,
-        port,
-    })
+    let bytes = authority.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            if i + 2 >= bytes.len()
+                || !bytes[i + 1].is_ascii_hexdigit()
+                || !bytes[i + 2].is_ascii_hexdigit()
+            {
+                return None;
+            }
+            i += 3;
+        } else {
+            i += 1;
+        }
+    }
+    let parsed = url::Url::parse(s).ok()?;
+    if parsed.host().is_none()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+        || parsed.path() != "/"
+    {
+        return None;
+    }
+    Some(parsed)
 }
 fn op_origin(s: &str) -> bool {
     let Some(rest) = s.strip_prefix("https://") else {
@@ -615,9 +637,20 @@ pub(super) fn validate(root: Node) -> Result<StaticConfig, ConfigError> {
     }
     let mut values = Map::new();
     let mut defaulted = BTreeSet::new();
+    let mut versions = std::collections::BTreeMap::new();
     for spec in SPECS {
         if let Some(node) = input.remove(spec.name) {
-            values.insert(spec.name.to_owned(), field(spec, node)?);
+            if matches!(spec.rule, Rule::PositiveInteger) {
+                let Node::Number(raw) = node else {
+                    return Err(error(Code::WrongType, spec.name));
+                };
+                let integer = raw
+                    .parse::<PositiveInteger>()
+                    .map_err(|_| error(Code::InvalidValue, spec.name))?;
+                versions.insert(spec.name, integer);
+            } else {
+                values.insert(spec.name.to_owned(), field(spec, node)?);
+            }
         } else if let Some(default) = spec.default {
             values.insert(
                 spec.name.to_owned(),
@@ -646,12 +679,12 @@ pub(super) fn validate(root: Node) -> Result<StaticConfig, ConfigError> {
                 return Err(error(Code::MissingField, required));
             }
         }
-        if origin(string("public_origin")).unwrap().scheme != "https"
+        if origin(string("public_origin")).unwrap().scheme() != "https"
             || values["allowed_browser_origins"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|v| origin(v.as_str().unwrap()).unwrap().scheme != "https")
+                .any(|v| origin(v.as_str().unwrap()).unwrap().scheme() != "https")
         {
             return Err(error(Code::StaticConstraint, "public_origin"));
         }
@@ -667,7 +700,9 @@ pub(super) fn validate(root: Node) -> Result<StaticConfig, ConfigError> {
             },
         ));
     }
-    if origin(string("public_origin")) == origin(string("op_public_origin")) {
+    if origin(string("public_origin")).unwrap().origin()
+        == origin(string("op_public_origin")).unwrap().origin()
+    {
         return Err(error(Code::StaticConstraint, "op_public_origin"));
     }
     // Syntax only: numeric/DNS authorities are not resolved and no listener opens.
@@ -683,6 +718,15 @@ pub(super) fn validate(root: Node) -> Result<StaticConfig, ConfigError> {
     Ok(StaticConfig {
         deployment_id,
         region_id,
+        config_version: versions
+            .remove("config_version")
+            .expect("required typed version"),
+        op_session_hash_key_version: versions
+            .remove("op_session_hash_key_version")
+            .expect("required typed version"),
+        session_credential_hash_key_version: versions
+            .remove("session_credential_hash_key_version")
+            .expect("required typed version"),
         values,
         defaulted,
     })
