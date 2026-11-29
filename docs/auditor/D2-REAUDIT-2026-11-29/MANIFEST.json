@@ -1,0 +1,100 @@
+{
+  "package": "D2-REAUDIT-2026-11-29",
+  "verdict": "PASS_FOR_D2_DOCUMENTATION_SCOPE",
+  "accepted_delivery": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "parent_tree": "9e27a78d40c98dffa9462df21bb58e5072623ead",
+  "self_excluded": "docs/auditor/D2-REAUDIT-2026-11-29/MANIFEST.json",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 14903,
+      "sha256": "5201657daa4f0c61a0a55a4f01a7c075c437ed56d815e54b36d60f670c31d93b",
+      "git_blob_sha": "3f5b43e7ee9a5598aae3dbef500332d25b6a401a"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/AUDIT_REPORT.md",
+      "bytes": 21760,
+      "sha256": "09432d5433a0a3c7420f08c3dee8d037a4f9f34ab61408b30b759bd5d61c808f",
+      "git_blob_sha": "76b490c020e1e0dba8b60c30843a61a00942dfd2"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/CHIEF_ENGINEER_PROMPT.txt",
+      "bytes": 9426,
+      "sha256": "efd53eb326dd6e4416e0c6685878fa462bd89943eba0e37b5c101ee0075bb578",
+      "git_blob_sha": "b44761cd3e902744259b9173776708423a3b51a0"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/CLOSURE_MATRIX.csv",
+      "bytes": 8219,
+      "sha256": "84fb6e506a91acf95a2f53c101f76999ec39fc9bc4400f3b52d092a041dc34ba",
+      "git_blob_sha": "23cce7450d05c14052e9eeee741c00372c37f6f5"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/GATE_MATRIX.csv",
+      "bytes": 14884,
+      "sha256": "2625cbccf28e336917357677eb33227db27416a4ea462068d63866bf8c628414",
+      "git_blob_sha": "01d82cb70611f2029ab0616aaed009cd87390566"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/PROGRESS_AREAS.csv",
+      "bytes": 3451,
+      "sha256": "566b9644fa5dc54ec433ea92872740358c5247605a0acf78380f540c549d7361",
+      "git_blob_sha": "2639c8c8786c5eff3ffc5ff6f4d3739d8f3e1a4d"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/PROGRESS_ASSESSMENT.md",
+      "bytes": 4126,
+      "sha256": "d41ca9967cd6766b78ff8704163793ec4237e70e82133694f58595c367784b47",
+      "git_blob_sha": "99394cbae8fcff3a353849bb80f31cdf317c1426"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/README.md",
+      "bytes": 1960,
+      "sha256": "6bef2bcc83750665672ec5bda98ee8aca8b82745fb0a4cfbc5e38d411758b6a7",
+      "git_blob_sha": "aaa225b615e25881b45870ca934b7f336f6e6992"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/REPRODUCE.md",
+      "bytes": 7147,
+      "sha256": "3660470a2efd9a15968fab0be77f78aec6bb408c18d5f2d8fe274855e6d5e8af",
+      "git_blob_sha": "877617e1e566b4be1414527ff085b215282dcb15"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/checks/check_independent_integrity.py",
+      "bytes": 5066,
+      "sha256": "858500bff3c80b5ca8a6513203050d97ec762d3eaf9e0d5ae488c13e759714b3",
+      "git_blob_sha": "55d22cc55fde9950dfd34500f39cb4afa782af21"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/checks/run_plan.py",
+      "bytes": 2462,
+      "sha256": "b35977ea3a4fe0b18bdb5b6b020a50f7724cac99aaa3af525d07e53e2ac23817",
+      "git_blob_sha": "3f1244123b017dccd7e96bf1a45445c6ae4d265b"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/evidence/INDEPENDENT_INTEGRITY.json",
+      "bytes": 1778,
+      "sha256": "316f0335066d93ab3415cccb70b38ff25eaa18a045170928ab06bc4c2da0caf5",
+      "git_blob_sha": "ec296583a76ab598fdef43055b55afc6bb0e04e4"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/evidence/INDEPENDENT_PLAN_REPLAY.json",
+      "bytes": 13768,
+      "sha256": "afdb8f9953e1a42838f6d7ee63039e894c6f4f0be9d172975ad47a0aaccb267b",
+      "git_blob_sha": "3decdd0eb7e962d9c6299b3ae8140c9f331abaa9"
+    },
+    {
+      "path": "docs/auditor/D2-REAUDIT-2026-11-29/evidence/PACKAGING_REPLAY.json",
+      "bytes": 5437,
+      "sha256": "313aec686c1b777a0aa120915fc50db7c3cbd1a1c57c572b1a0f9146aabf3f02",
+      "git_blob_sha": "33b82d59120af8832ec2bdfcf2d7e33ee5705ab1"
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_HALF_SCOPE_AND_TASK_PROGRESS.md",
+      "bytes": 8074,
+      "sha256": "a5bb8dd6bc5d831d3f28abd543f85e90bcdad28813c9a88f9d38b0a6dc928662",
+      "git_blob_sha": "447f2b609ece8489587d306ab413e3776bdc8496"
+    }
+  ],
+  "boundary": "Auditor wrapper only. Accepted docs/d2/v2 unchanged; AGENTS.md organisational policy updated. No main mutation or product runtime."
+}

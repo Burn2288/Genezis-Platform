@@ -1,0 +1,95 @@
+{
+  "audited_delivery": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+  "packaging": {
+    "source_commit": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+    "source_tree": "9e27a78d40c98dffa9462df21bb58e5072623ead",
+    "checker_sha256": "19af5f68806f7708f39c77ef2a5644e6480e25490944db2ae3db21ee9014f706",
+    "scope": "EXACT_RAW_GIT_PAYLOADS_AND_HISTORY_MODE_KIND_BLOB",
+    "manifest_status": "READY_FOR_D2_REAUDIT",
+    "manifest_self_excluded": "docs/d2/v2/MANIFEST.json",
+    "payloads": 1246,
+    "historical_entries_preserved": 580,
+    "owner_directive_source": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+    "failures": [],
+    "runtime": "NOT_RUN",
+    "limits": "Bytes, path sets, Git modes/kinds/blobs only; no semantic or execution acceptance."
+  },
+  "local_links": {
+    "scope": "LOCAL_MARKDOWN_DESTINATIONS_AND_EXPLICIT_FRAGMENTS",
+    "checker_sha256": "35d6fcb40b94145e96e8644c23bed77ffce0fc8fb4ef743d16ce85e6c62a9e93",
+    "source_sha": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+    "counts": {
+      "markdown_files": 186,
+      "local_links": 441,
+      "external_links_not_checked": 155,
+      "markdown_fragments": 8,
+      "json_pointers": 0
+    },
+    "failures": [],
+    "runtime": "NOT_RUN",
+    "limits": "Inline Markdown links outside fenced blocks; GitHub heading approximation. No external HTTP status, prose truth, rendered layout, or runtime verification. Historical source-pinned evidence may require its original snapshot."
+  },
+  "applicability": {
+    "result": "APPLICABLE_WITHIN_DECLARED_SCOPE",
+    "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+    "delivery_sha": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+    "source_tree": "403d21affe5921f55f4bd3f3fddeb2fad71de372",
+    "delivery_tree": "9e27a78d40c98dffa9462df21bb58e5072623ead",
+    "checker_sha256": "cd5ccb023277b97bf93c43cd0bcc48db6fdd296d43f33c7f8a51c727408a1d43",
+    "report_classification_sha256": "6dda8e1783340b23e047e78ed0c699bc8cb03f7c15ca3ddf6bc6e19883174599",
+    "input_inventory_sha256": "4b0400cf9d69e8126a0767491354442b3a1974451c59b9d4eacd706691b7370a",
+    "changes": [
+      "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "docs/d2/v2/MANIFEST.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json"
+    ],
+    "report_only_paths": [
+      "docs/d2/v2/MACHINE_READABLE_INDEX.json",
+      "docs/d2/v2/MANIFEST.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+      "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_OMISSIONS.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_QUALIFICATION.md",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_RELATIONS.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.base.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_SOURCE.narratives.json",
+      "docs/d2/v2/evidence/stream-5/RESUME_01_FINAL_USED_INPUTS.json"
+    ],
+    "unique_declared_inputs": 979,
+    "nonreport_repository_entries_unchanged": true,
+    "failures": [],
+    "runtime": "NOT_RUN",
+    "limits": "Whole-Git non-report entry equality plus declared input hashes. Does not establish completeness of semantic review, truth of report-only classification, external-package immutability or independent acceptance. Generated fixtures and consumed reports are inputs and must be frozen in source.",
+    "all_declared_inputs_checked": 979,
+    "external_dependency_records": 1
+  },
+  "projection_verification": {
+    "mode": "VERIFY_FINAL_COMMITTED_REPORTS",
+    "checked_delivery_sha": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+    "source_sha": "3526a68cbd9c2b83ef27125fd4b48d080ed3c950",
+    "matched": true,
+    "exit_code": 0,
+    "product_runtime": "NOT_RUN"
+  },
+  "observed_main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "main_observation": "GitHub git/ref/heads/main independently read during this audit",
+  "auditor_checkout_note": "The initial shallow clone produced SOURCE_NOT_ANCESTOR only. Fetching delivery ancestry resolved this checkout limitation without any document/input edit.",
+  "boundary": "Compact projection of actual independent checker outputs. Full declared input list and report policy are already versioned in the accepted subject; see REPRODUCE.md.",
+  "raw_output_sha256": {
+    "REPLAY_DELIVERY_MANIFEST.json": "0bd5843dc647c2952b3a2a31ec01cbf7b2ae15e19b4e1ae616286bc83a281604",
+    "REPLAY_DOCUMENT_LINKS.json": "c6c282b49589da456dc07d37af0bed4bc0b8fa5590a584e9995c5aeb7fc11392",
+    "REPLAY_DELIVERY_APPLICABILITY.json": "9f7e4ff6907db9dd6435df9661a3f94dbbfecacb4925ba8ce2e0289d8c13f99d"
+  }
+}
