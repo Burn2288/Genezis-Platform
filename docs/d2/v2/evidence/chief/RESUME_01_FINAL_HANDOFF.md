@@ -1,57 +1,17 @@
-# D2-RESUME-01 — единый отчёт главного инженера аудитору
+# D2-RESUME-01 — текущий интеграционный checkpoint
 
-Статус подготовки: **RESUME_IN_PROGRESS**. Это зарезервированный итоговый output; окончательная квалификация и общий READY ещё не заявлены. После завершения всех назначенных частей этот же файл будет обновлён одним согласованным результатом. Независимую приёмку выполняет главный аудитор.
+**RESUME_IN_PROGRESS — FINAL_QUALIFICATION_CHANGES_REQUIRED. Общего READY нет.** Это текущий отчётный output, не новая версия нормативных входов. Работа продолжается адресно; окончательный отчёт будет в этом же файле после фактического завершения.
 
-## Предмет и неизменяемые версии
+Неизменённый source X: `9c89d83d7708ea303274be99ff2c93da91119c8c`, tree `75cc399a47e8899cb9e868391e25d01cfe8cd444`.
 
-Репозиторий Burn2288/Genezis-Platform, интеграционная ветка docs/d2-correction-r1, текущая нормативная линия docs/d2/v2. Проверяется только остаток DOC-P01…DOC-P08 по прямому распоряжению D2-RESUME-01, а не повтор всего D2-R1. Историческая основа c30fb709d4d3e1bbddb64187d5ccaf55d049313b, WIP e0777cfa792a884062cfe9397a687d69dad029dd и аудит ea3167e7b4751532341fb3df81c72e1861ae2130 сохраняются.
+S1, S2, S3 и S4 завершили собственные области и остановились: соответственно `6a36e5284a75ef0211eafcb49558e5425503b2c6`, `5a7848a32a13a16cabcd090bfedece0be300e240`, `66c610134e45f3ec7c655161db568091e3a2415c`, `5626d73fc2e58bf92e46cc8acb1efb248412f218`. Native parent/capacity/peak/shared cloud files UNKNOWN; обмен immutable Git. Дополнительные AI chief не запускал; каждый поток работает лично в существующем чате.
 
-Точные финальные delivery commit/tree будут указаны в сопроводительном immutable handoff после публикации и remote readback. Будущий SHA файла/коммита не встраивается в его собственное содержимое. Source SHA каждого checker и доказательство применимости к delivery должны быть приведены ниже после фактического выполнения, без переноса старых проверок на изменённые входы.
+S5 turn `01a227b6-675a-7419-a4a2-8ff0c88cf626` остановил11-step план на первом шаге:12940 schema instances/0failures, но111 `NAMED_INTERNAL_NEGATIVE_NOT_PROVEN`.10 последующих шагов NOT_RUN. Failure delivery `825caca7f1e630fcd96e72e18456464da70e3c78`, tree `fe59e1ee18110b420d59fedc3e855550e8f10492`, опубликован и сохранён в ancestry. [Точный finding и границы](../stream-5/RESUME_01_FINAL_QUALIFICATION.md), [actual inputs/closure](../stream-5/RESUME_01_FINAL_USED_INPUTS.json).977 selected inputs/discovery неизменны, actual dependency reuse unchanged; это не компенсирует реальный дефект доказательств.
 
-## Сохранено и завершено
+`S5-X-NEGATIVE-ANNOTATION-01`: два собственных control vectors57/78, `IP-jit-grant.write.v1` и `IP-bootstrap-nomination.write.v1`; negative request/result аннотируют каждое incidental изменение valid ID/source snapshot как самостоятельную schema-причину отказа. Полные negatives отвергаются, positives принимаются; неверна атрибуция111 отдельных причин. Продуктовые схемы и полномочия не ослабляются. S5 назначена точная коррекция генератора/двух fixtures с сохранением исходных compound negatives, current schema constraints и100 остальных controls. После bounded proof и публикации новых inputs chief заморозит новый X1; старый X и его failure не переписываются. Повторится затронутый шаг1, остальные10 пройдут впервые. Остальные4потока без нового подтверждённого дефекта не перезапускаются.
 
-Сохранены исходная нормативная и аудиторская история, принятые решения, identifiers/constraints и первоначальные требования. Проверка архивной базы и границы личного перечитывания chief отражены в [SOURCE_RECHECK](SOURCE_RECHECK.md); новое чтение всех211 источников не заявляется. Исторический отсутствующий private Core checkout не объявлен восстановленным. Выборы инженера по делегации имеют автора CHIEF_ENGINEER_UNDER_OWNER_DELEGATION и не приписываются личному выбору владельца.
+Единый остаток и доказательства12 областей — [CORRECTION_MAP](../../CORRECTION_MAP.md) и [DOC_AREA_EVIDENCE](DOC_AREA_EVIDENCE.json); это нормативная интеграция, ожидающая окончательной квалификации. Исторические65% относятся только к subject3564b6b; нового процента/independent PASS chief не назначает. Все420 implementation rows NONE; product/runtime/live/SQL/crypto/host/deploy NOT_RUN. Main merge/push не выполнялся; последнее remote чтение main подтверждает `c40fefe4fd4641304b2aeb902df1263f8fd292a0`.
 
-Сохранённые WIP-файлы рассматриваются пофайлово; whole-branch blind merge e077 не выполнялся. Уникальные необходимые исторические S3 helpers сохранены в Git, а не только в /tmp; старые правящие scripts не запускались вслепую. Прежние CE26/27/28, два control calls_writer и39 finite timestamp corrections сохраняются как отдельные проверяемые зависимости.
+Причина прежних перебоев связи не доказана: `turn already active` означает недоставленное сообщение, а не подтверждённый internet fault; постороннее приветствие S3 восстановлено в том же чате из Git checkpoint. Утрата контекста не выдаётся за порчу файлов. Owner не используется ручным курьером; новых AI нет.
 
-Текущий единственный реестр остатка и его исходные классификации — [CORRECTION_MAP](../../CORRECTION_MAP.md). Согласованы concrete bootstrap trusted source/typed receipt/UOW, private OP_CASE readers, canonical genesis/postcold branch, actual data/state/UX bindings и native config/release/restore interfaces. Их фактическое окончательное закрытие определяется завершёнными readbacks и финальной source qualification, а не числом файлов/операций/моделей.
-
-## Пять существующих исполнителей
-
-| Поток | Existing cloud chat ID | Текущий рубеж |
-| --- | --- | --- |
-| Genezis_Platform_Stream 1 | 6b09de0f-9c64-83ed-b293-91d7b7436047 | Собственный остаток завершён d0d1db8a843bd4c3a7f50c82147278d5b3f2979b; reverse S4 подтверждён964b2ef9 |
-| Genezis_Platform_Stream 2 | 6b09df4a-ced4-83eb-8ee3-346b45201072 | Common/private UX подготовлен; final actual common readback ожидается |
-| Genezis_Platform_Stream 3 | 6b09df8f-bdec-83ed-94b8-b8a858f44078 | Actual source/fixtures и последние scope/producer refinements ещё завершаются |
-| Genezis_Platform_Stream 4 | 6b09dfa8-96d0-83eb-bb63-c471c6eae077 | Собственные security/native/current Session контракты проверены; actual corrected S3 reverse readback ожидается |
-| Genezis_Platform_Stream 5 | 6b09dff6-1da8-83ed-924c-d4fe64b7e064 | Acceptance/input split подготовлены; affected private/native inputs и final qualification ожидаются |
-
-Фактические turn IDs/source checkpoints и родительская наблюдаемость — [RESUME_PROCESS_LEDGER](RESUME_PROCESS_LEDGER.json). Chief не создавал дополнительных AI исполнителей; работа ограничена пятью существующими чатами и личной интеграцией chief. Native parent IDs, общая cloud capacity/peak и shared cloud working files не выдумываются: UNKNOWN_NOT_EXPOSED/UNKNOWN. Обмен доказан через immutable Git commits/blobs. Наблюдаемая локальная агентная инвентаризация содержала только /root; это не полная платформенная историческая телеметрия.
-
-## Проверки и source → delivery
-
-Final source X ещё не заморожен. Финальные semantic/checker results пока NOT_RUN; ранее опубликованные компонентные результаты действуют на своих указанных source/input cuts. Все уровни реализации остаются NONE.
-
-[Принятая delivery policy](RESUME_01_DELIVERY_POLICY.json) и [S5 input split](../stream-5/RESUME_01_INPUT_SPLIT.md) задают12 точных непотребляемых output slots. Scripts, schemas, fixtures, dependencies, consumed reports/oracles и сама policy являются замораживаемыми входами. Изменённый вход требует affected rerun. Добавление только перечисленных outputs требует доказательства неизменности semantic inputs, а не бессмысленной полной регрессии. Packaging/manifest/index/local-link checks выполняются заново на фактическом delivery, их результаты X не переносятся на Y.
-
-Итоговые S5 outputs зарезервированы как `RESUME_01_FINAL_SOURCE.json` с companion reports, `RESUME_01_FINAL_RELATIONS.json`, `RESUME_01_FINAL_OMISSIONS.json`, `RESUME_01_FINAL_USED_INPUTS.json`, `RESUME_01_FINAL_QUALIFICATION.md`. Chief итоговые byte/applicability outputs имеют точные имена из policy. До фактического выполнения они не объявляются существующими успешными проверками.
-
-## Проблемы исполнения и их трактовка
-
-- Отправка команды в active cloud turn неоднократно возвращала `turn already active`. Такие сообщения не считались доставленными/принятыми. Источники публиковались в Git рано; addressed continuations направлялись тому же existing чату на checkpoint. Новые чаты/AI reviewers для обхода не создавались; владелец не использовался как курьер.
-- Перебои интернета сообщены владельцем. Причинная связь с потерей контекста/задержками отдельных tools не установлена. Ошибки source/schema/model/API-method не приписываются интернету без доказательств.
-- S4 первоначально получил422 при попытке update_ref отсутствующей ветки; правильный create_branch решил именно API-method mismatch. Это не доказательство network fault или approval rejection.
-- Историческое CRLF-расхождение восстановлено в прежней поставке. Нового ремонта без raw Git mismatch не выполнялось. Workspace hashes не подменяют raw Git identity; actual S4 dependency comparison выявил два действительно изменившихся schema inputs, а не все кажущиеся EOL differences.
-- Найденные source defects исправляются по принятой норме: например, canonical InternalIdentity ESTABLISHED, integer JWT epoch seconds, private TENANT scope и отсутствие fake Operation/OpProof. Schema/ожидания не ослабляются ради зелёного результата; source dispositions и прежняя история сохраняются.
-
-## Двенадцать областей документации
-
-[DOC_AREA_EVIDENCE](DOC_AREA_EVIDENCE.json) сохраняет исходные DOC-01…DOC-12 и веса7/8/12/14/8/10/10/8/8/5/6/4, сумма100. Итоговые применимые evidence будут внесены после qualification. Новый процент или независимый PASS chief не назначает. Исторические65% относятся только к subject3564b6bc4273e6098aec05bdac487e7b91ca189b и не являются ни свежей оценкой, ни потолком новой документации.
-
-## Внешние входы и граница остановки
-
-Реальные люди/провайдерные регистрации/ключи/credentials/домены/host slots/оплаченная инфраструктура/измеренные SLO не выдумываются. Для будущих launch inputs требуются type/source/validation/required moment/absence behavior, а не фиктивное заполнение. Текущие незакрытые документарные зависимости перечислены в едином CORRECTION_MAP; финальных неустранимых blockers пока не заявлено.
-
-Product implementation, product build/runtime, handlers, live/provider operations, SQL execution, криптографическая реализация, host execution, deployment, покупки и main merge/push **NOT_RUN / NOT_AUTHORIZED**. Выполнялись только разрешённые документарные проверки и Git-публикация. Защищённая main должна остаться c40fefe4fd4641304b2aeb902df1263f8fd292a0; итоговый remote readback ещё предстоит.
-
-При фактическом выполнении конечных критериев статус этого отчёта станет READY_FOR_D2_REAUDIT, и инженер остановится до ответа аудитора. Независимый PASS себе не назначается. После окончательной независимой приёмки — DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND. Разработка требует отдельной явной команды владельца.
+Следующий необходимый шаг: bounded S5 fixture attribution correction → опубликованный новый source X1 →11-step qualification → только при успехе fresh final delivery packaging/applicability и READY_FOR_D2_REAUDIT. После READY — остановка до независимого аудитора; разработка требует отдельной команды владельца.

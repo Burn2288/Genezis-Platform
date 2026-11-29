@@ -1,0 +1,21 @@
+{
+  "source_sha": "9c89d83d7708ea303274be99ff2c93da91119c8c",
+  "reporting_only": true,
+  "components": {},
+  "auxiliary_output_evidence": {},
+  "runtime": "NOT_RUN",
+  "status": "NOT_RUN_AFTER_SOURCE_GRAPH_EXIT_1",
+  "not_executed_steps": [
+    "relations",
+    "native",
+    "private_facts",
+    "realm_scope",
+    "realm_fields",
+    "storage",
+    "history",
+    "omissions",
+    "alignment",
+    "git_inputs"
+  ],
+  "warning": "Empty components are not successful model/storage/history checks. Earlier component reports retain original source cuts only."
+}
