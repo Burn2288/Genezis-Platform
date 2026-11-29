@@ -13,6 +13,40 @@ pub struct PositiveInteger {
     exponent: BigUint,
 }
 
+impl PositiveInteger {
+    /// Compares the exact value with a bounded minimum without expanding zeros.
+    ///
+    /// The minimum has at most 20 decimal digits. Compare its digit count with
+    /// the significant digits and exponent first, then inspect at most those
+    /// 20 digits, treating the power of ten as virtual trailing zeros.
+    pub fn is_at_least_u64(&self, minimum: u64) -> bool {
+        use std::cmp::Ordering;
+
+        if minimum == 0 {
+            return true;
+        }
+        let minimum = minimum.to_string();
+        if self.digits.len() > minimum.len() {
+            return true;
+        }
+        let padding = minimum.len() - self.digits.len();
+        match self.exponent.cmp(&BigUint::from(padding)) {
+            Ordering::Greater => return true,
+            Ordering::Less => return false,
+            Ordering::Equal => {}
+        }
+        for (index, expected) in minimum.bytes().enumerate() {
+            let actual = self.digits.as_bytes().get(index).copied().unwrap_or(b'0');
+            match actual.cmp(&expected) {
+                Ordering::Greater => return true,
+                Ordering::Less => return false,
+                Ordering::Equal => {}
+            }
+        }
+        true
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PositiveIntegerError {
     InvalidSyntax,
