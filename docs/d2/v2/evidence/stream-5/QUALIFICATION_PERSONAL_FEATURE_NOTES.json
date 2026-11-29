@@ -1964,6 +1964,665 @@
       ],
       "runtime": "NOT_RUN",
       "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-UX-SURFACE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-02 Mini App is primary surface, with explicit transitions to external Telegram/browser/manual actions.",
+      "actor_assurance": "Public limited community context first; verified audience session before personal projections; role-specific capability per action.",
+      "reachable_input": "Home -> form/status/spaces/support; external Telegram reentry and browser factor ceremony remain explicit routes, no invented native menu.",
+      "exact_producer": "Home projection combines scoped community/submission/grant/observation; exact child handles mutation, not UI state.",
+      "authoritative_storage": "Community and independent onboarding/request/grant/observation/Operation records; own presentation preferences stored separately.",
+      "state_TX_outcome": "Loading/offline never advances state; lost response reads receipt before new intent; local commit and remote confirmation shown separately.",
+      "read_projection": "Home returns safe name/description/rules_version and typed actions; user-visible state has one permitted continuation.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Traverse member primary route and explicit external reentry/browser path with no local UI success before server ACK.",
+        "STANDARD": "Hidden scope, offline and expired session offer finite recovery without foreign identifiers or automatic personal-data retry.",
+        "HIGH_PRODUCTION": "Concurrent revoke/restore while switching surfaces cannot expose stale private projection or resend UNKNOWN."
+      },
+      "concrete_gaps": [
+        "Q-SOURCE-HOME-ACTIONS-01 remains: current Home action enum does not itself supply privileged role menu action projection."
+      ],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-HOME",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 show destination, purpose and rules before starting enrollment.",
+      "actor_assurance": "Anonymous/limited context sees only allowed public fields; personal Home requires authenticated scoped session.",
+      "reachable_input": "home.read community_id -> landing -> onboarding.start; form.read requires submission_id after attempt creation.",
+      "exact_producer": "Community projection supplies name/description/rules_version; published form/rules owner must supply readable actual rules before acceptance.",
+      "authoritative_storage": "Community current policy and immutable form/rules version; OnboardingSubmission created only on start.",
+      "state_TX_outcome": "Opening landing is read-only; start freezes versions but does not accept rules or grant membership.",
+      "read_projection": "Home schema has rules_version but no rules text; form.read is submission-addressed.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Display exact authorized destination and actual current rules before acceptance, then start one frozen attempt.",
+        "STANDARD": "Absent/hidden context has same unavailable route; stale rules pointer cannot be accepted as current silently.",
+        "HIGH_PRODUCTION": "Concurrent policy publication preserves displayed accepted-version identity and requires explicit restart when incompatible."
+      },
+      "concrete_gaps": [
+        "At c55 Home exposes rules_version, not rules body; form.read needs submission_id. Exact pre-start rules-body projection needs a named reachable producer/read contract, rather than a static link or invented preseeded submission."
+      ],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "schemas/CR-03.home.read.v1.schema.json",
+        "schemas/CR-04.form.read.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-STRICT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-07 supported managed route decides admission before join; STRICT is conditional on actual provider configuration.",
+      "actor_assurance": "Scoped owner configures with strong proof; applicant verified session; moderator decision current capability/CAS.",
+      "reachable_input": "resource.update CONFIGURE selects STRICT; verified join request/guard context -> form -> request.decide -> Delivery effect.",
+      "exact_producer": "EntryPolicy owner validates current binding/guard/right observations; access request decision creates intent through common runner.",
+      "authoritative_storage": "EntryPolicy/InitialSpacePolicy revisions, binding checks, AccessRequest/Grant, Operation and TelegramMembershipObservation separate.",
+      "state_TX_outcome": "No form completion implies join; expired query can coexist with committed submission; local approval not observed membership.",
+      "read_projection": "Home/status shows local decision, external observation/time and COMPLETE/REENTER/SUPPORT/UNAVAILABLE continuation.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Supported private route holds join until lawful decision and confirms membership only from sufficient observation.",
+        "STANDARD": "Unsupported guard/rights/client/config denies STRICT advertisement or degrades explicitly; direct add is classified bypass, never silent approval.",
+        "HIGH_PRODUCTION": "Race rights loss/query expiry/decision/send retains local receipt and UNKNOWN/reentry without duplicate effect."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "schemas/CR-01.resource.update.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-FLEXIBLE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-07 after observed direct entry apply only supported onboarding restriction and show the race window.",
+      "actor_assurance": "Verified adapter observation and current resource rights; restriction command requires scoped capability and assurance.",
+      "reachable_input": "Direct join observation -> allowed pinned/UI route -> unfinished onboarding -> independent ONBOARDING restriction Operation.",
+      "exact_producer": "Membership observation owner establishes current episode; restriction union owner resolves all causes before Telegram mutation.",
+      "authoritative_storage": "Membership episode, OnboardingSubmission, ModerationRestriction cause/until, Operation/Attempt and current binding.",
+      "state_TX_outcome": "Observation can arrive after actual join; supported restriction is asynchronous and never proves pre-entry gating. Removing onboarding cause cannot remove independent sanction.",
+      "read_projection": "UI shows race/degraded mode and actual Operation/observation including UNKNOWN; PM availability conditional.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Observed direct join yields permitted form route and supported service restriction without claiming strict prevention.",
+        "STANDARD": "Missing observation/rights/private-message channel cannot fabricate a reminder or successful mute; independent sanction survives completion.",
+        "HIGH_PRODUCTION": "Race join/leave/rejoin and delayed effect uses current episode/generation and binding epoch, not stale sanction target."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "COMMAND_CATALOG.json#CR-08.restriction.apply.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-GUARD",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "TG guard capability, actual appointment and primary query deadline are independent from form lifetime.",
+      "actor_assurance": "Owner authorized binding checks; adapter verified getMe/getChat; applicant same-audience session.",
+      "reachable_input": "binding.read shows checks -> owner manual guard assignment where supported -> verified query -> form/resume/reentry.",
+      "exact_producer": "Telegram adapter getMe identifies supports_join_request_queries; getChat guard_bot observes appointment where authorized; no Bot API appointment invented.",
+      "authoritative_storage": "BotBinding checks with observed times/epochs, query context/deadline, durable submission draft expiry.",
+      "state_TX_outcome": "Primary query deadline does not erase submitted form or reset seven-day draft clock; missing/old checks are UNKNOWN.",
+      "read_projection": "Binding readiness separates capability/appointment/rights; onboarding resume emits current next action after query expiry.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Capability true but no appointed guard remains not-ready; query expiry after submit preserves submitted record.",
+        "STANDARD": "Stale/insufficient-rights check, wrong audience and unsupported client trigger fallback, not inferred readiness.",
+        "HIGH_PRODUCTION": "Race guard removal/binding rotation/query completion fences unsent effects and preserves local form outcome."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "11_TELEGRAM_REGISTRY.md#Read and configuration registry"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-FALLBACK",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-07 provide finite recovery when guard, rights, client or trusted context fails.",
+      "actor_assurance": "Fresh scoped authentication and current policy; hidden resource never disclosed through recovery.",
+      "reachable_input": "Resume/home/operation.read/diagnostics -> COMPLETE,REENTER,SUPPORT or UNAVAILABLE; support availability read separately.",
+      "exact_producer": "Onboarding/read reducer derives next action from local submission plus current query/binding/rights; no client-selected fallback privilege.",
+      "authoritative_storage": "Persisted submission and Operation remain authoritative; current binding/episode/session determines available route.",
+      "state_TX_outcome": "Reentry is new verified external route, not local auto-approval; timeout first resolves original receipt and external UNKNOWN.",
+      "read_projection": "Expired external query with SUBMITTED can require REENTER; unavailable support has null next window, no promised SLA.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "For each missing dependency return one lawful next action while preserving committed local state.",
+        "STANDARD": "Wrong context or hidden object gives safe unavailable path; no reused cross-audience credential or automatic new effect.",
+        "HIGH_PRODUCTION": "Concurrent restore/revoke and repeated fallback opens do not renew draft expiry, create another generation or resend UNKNOWN."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-REMINDER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-08 reminders require observable event or UI opening and bounded frequency; blocked sends produce no guaranteed event.",
+      "actor_assurance": "Verified unfinished own membership episode and current policy; delivery requires bot rights and available route.",
+      "reachable_input": "Observed episode schedules reminder; opening UI may show route without fabricating Telegram Update; support remains conditional.",
+      "exact_producer": "IP-onboarding-reminder writes membership/entry_generation/policy_revision/due/deadline and dedup Operation; reminder-suppression stores rolling eligibility.",
+      "authoritative_storage": "Reminder state SCHEDULED/ADMITTED/CANCELLED/EXPIRED, operation_id; reminder_suppression last_accepted_at/next_eligible_at separate from FLOOD/PROTECTION.",
+      "state_TX_outcome": "First due+3600s, later admission+86400s, immutable reminder deadline created+86400s; advancing due cannot extend deadline. Current completion/expiry/epoch gates rechecked.",
+      "read_projection": "Home shows form route; Operation read reports actual send outcome, never assumed PM delivery.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Eligible verified episode admits at most one reminder Operation within rolling86400s and keeps UI route usable.",
+        "STANDARD": "Duplicate provider event, hidden/no-DM context, completed form or expired deadline creates no new send.",
+        "HIGH_PRODUCTION": "Race reminder admission/completion/restore preserves episode dedup and rolling suppression, possible send UNKNOWN not repeated."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "05_UX.md#Roles and complete paths",
+        "06_ONBOARDING.md#2. Экраны и маршруты",
+        "COMMAND_CATALOG.json#CR-03;CR-04;CR-07;CR-10",
+        "11_TELEGRAM_REGISTRY.md#Ingress protocol",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-reminder.write.v1;IP-reminder-suppression.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ENTRY-MIGRATION",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-07 migration is versioned known-cohort workflow with durable cursor; unknown members stay outside target jobs.",
+      "actor_assurance": "Owner/scoped admin proof and current policy/binding; per-subject fresh PRESENT/notice evidence before enforcement.",
+      "reachable_input": "migration.plan PREVIEW -> COMMIT DRAFT; read preview_for -> start ACTIVATE -> notice/grace -> distinct AUTHORIZE_ENFORCEMENT; pause/resume/finish/cancel exact children.",
+      "exact_producer": "MOD migration owner verifies300s signed preview actor/scope/digest/watermarks, freezes verified cohort; progress/checkpoint writers upsert NOTICE/ENFORCEMENT jobs and cursor in one UOW.",
+      "authoritative_storage": "MigrationPlan snapshot/coverage/unknown_count/null/epoch/enforcement authorization; immutable cohort ordinal/generation; progress job_kind/Operation; checkpoint last_committed_ordinal per phase.",
+      "state_TX_outcome": "Grace14days plus per-subject confirmed notice; pause/cancel increment fence and block unsent, resume preserves cohort/jobs/cursor and resets enforcement authorization. Finish accounts jobs without claiming external success or full census.",
+      "read_projection": "migration.read derived phase/counters/next_actions and separate Operation UNKNOWN; current wire already has PREVIEW/COMMIT and ACTIVATE/AUTHORIZE, despite old UI delta prose.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Known P/Q plus unverified candidate: only verified cohort jobs, pause/resume same keys/cursor, explicit post-grace authorization required.",
+        "STANDARD": "Changed preview/version/binding, no notice proof/PRESENT, exemption or incomplete14days => reject/review, no sanction.",
+        "HIGH_PRODUCTION": "Race pause/send/crash/restore at checkpoint: no lost cursor or duplicate notice/sanction, possible prior send remains independently UNKNOWN."
+      },
+      "concrete_gaps": [
+        "06 UI still phrases already-present typed PREVIEW/COMMIT/start discriminants as pending S3 delta; final source alignment must classify this as prose currentness, not reopen absent-wire defect."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#7. Миграция существующих участников",
+        "COMMAND_CATALOG.json#CR-06",
+        "INTERNAL_PROTOCOLS.json#IP-migration-plan.write.v1;IP-migration-progress.write.v1;IP-migration-checkpoint.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-START",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 start one local attempt with exact frozen rules/form and initial-space policy.",
+      "actor_assurance": "Verified own subject/audience/community, no cross-resource grant from selector.",
+      "reachable_input": "onboarding.start community_id -> server submission/form/rules references; form.read submission_id retrieves frozen form.",
+      "exact_producer": "Submission owner locks current published form/EntryPolicy and Community policy pointers plus own membership episode; unique scoped active attempt prevents concurrent duplicates.",
+      "authoritative_storage": "OnboardingSubmission membership_id/form_version_id/rules_version/initial_space_policy_id/revision, state,last_written_at,draft_expires_at.",
+      "state_TX_outcome": "Create freezes versions, draft deadline seven days; NOT_STARTED is absence projection, no accepted rules/grant until later explicit actions.",
+      "read_projection": "start/resume return exact frozen refs and next action; local onboarding and membership/grant/observation separate.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Two simultaneous start requests resolve one lawful attempt with frozen current revisions and no grant.",
+        "STANDARD": "Foreign community, missing published policy or invalid audience cannot create an attempt; IDs never establish scope.",
+        "HIGH_PRODUCTION": "Concurrent defaults/form publication sees one consistent pointer snapshot; restart resumes same attempt and frozen refs."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-RESUME",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 resume saved draft only under fresh session/context and explicit version compatibility.",
+      "actor_assurance": "Own current authenticated audience and permitted original episode; offline text is not durable state.",
+      "reachable_input": "onboarding.resume community_id; draft.save submission_id/form_version/optional answer/accepted_rules + expected_version.",
+      "exact_producer": "Submission owner uses frozen form, updates last_written_at only on committed save; replacement policy expires incompatible draft instead of silently migrating answers.",
+      "authoritative_storage": "Submission answers and last_written_at/draft_expires_at; original form/rules/policy IDs immutable; seven days since create or last successful save.",
+      "state_TX_outcome": "Read/resume/replay/offline keystrokes do not renew expiry or increment version. New incompatible form creates new empty attempt only after explicit start.",
+      "read_projection": "Saved ACK distinguishes unsaved text; expired query changes route independently from draft lifecycle.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Save/restart/resume restores committed fields and exact frozen versions; omitted choice clears answer as policy defines.",
+        "STANDARD": "Expired/replaced draft, stale CAS, invalid original choice and wrong audience reject without extending expiry.",
+        "HIGH_PRODUCTION": "Race save/expiry/policy replacement and response loss preserves one committed version; same-key replay does not renew deadline."
+      },
+      "concrete_gaps": [
+        "IP-onboarding-submission.answers assignment still says NO_TYPED_INPUT_MATCH, but actual source.submit explicitly maps input.answer to answers.source via INT-ONB-SOURCE-SUBMIT-v1. Reconcile writer text with real nested mapping; do not report universal missing answer producer."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-SUBMIT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 consent to exact rules and versioned source answer is separate from admission decision.",
+      "actor_assurance": "Own in-progress attempt, current session, frozen form/rules versions; accepted_rules literal true.",
+      "reachable_input": "source.submit submission_id/form_version/rules_version/answer; SourceAnswer KNOWN/UNKNOWN forbids other_text, OTHER optional120 Unicode scalars.",
+      "exact_producer": "INT-ONB-SOURCE-SUBMIT-v1 validates choice against frozen form, copies answer to answers.source and self_report, preserves observed invite/campaign.",
+      "authoritative_storage": "Submission answers/submitted_at and attribution self_report/form reference; unique submission/generation/request linkage, audit/event/receipt.",
+      "state_TX_outcome": "Atomic SUBMITTED+answer/consent/history/event and permitted request admission; no synchronous Telegram effect/membership activation. Correction preserves original submitted_at.",
+      "read_projection": "source.read and Home show submitted local record, request decision and separate external observation.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Submit UNKNOWN or OTHER against original form and true rules consent; response loss same-key returns original version without second request.",
+        "STANDARD": "Wrong frozen choice/version, false consent or changed same-key payload rejects without overwriting observed evidence.",
+        "HIGH_PRODUCTION": "Concurrent submit/correction/privacy barrier produces one submission revision and consistent authorized projections, never a duplicate grant."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1",
+        "COMMAND_CATALOG.json#CR-05.source.submit.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-FORM-CONFIG",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 configure/order/publish/archive choices without reinterpreting old answer meaning.",
+      "actor_assurance": "Owner/authorized editor; draft permission distinct from protected publication and fresh proof.",
+      "reachable_input": "form.draft.save CREATE/UPDATE -> preview exact form/version -> form.publish existing DRAFT/form_id/CAS -> versions.list exclusive after_version.",
+      "exact_producer": "Form owner compiler validates canonical schema/UNKNOWN/OTHER and stable IDs; publish freezes exact draft and atomically advances Community pointer; rollback content is a new version.",
+      "authoritative_storage": "FormVersion schema/notice_version/community/state; immutable published snapshots and original submission references.",
+      "state_TX_outcome": "CREATE absent sentinel1 -> DRAFTv1, UPDATE increments existing draft, publish expected+1; old pending attempts remain frozen or explicitly expire under compatibility policy.",
+      "read_projection": "versions.list retains historical choice meanings; form.read is tied to submission snapshot; previews no submissions/effects.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Create, reorder and publish new version then read old submitted answer with original label/meaning and new attempt with new version.",
+        "STANDARD": "Duplicate/reinterpreted choice ID, missing UNKNOWN/OTHER, stale draft or ABSENT publish reject atomically.",
+        "HIGH_PRODUCTION": "Concurrent publish/start and restore preserve one current pointer and immutable historical answer interpretation."
+      },
+      "concrete_gaps": [
+        "UI candidate LocalizedText ru/en and2..12 choices differ from actual closed wire label:string andmax50. Need explicit supported configuration/localization mapping or updated normative UI; do not invent DTO aliases or claim generic schema validates localized editor."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#3. Форма, валидация и совместимость",
+        "06_ONBOARDING.md#4. Контракты экранов и транзакционные ожидания",
+        "COMMAND_CATALOG.json#CR-04;CR-05",
+        "INTERNAL_PROTOCOLS.json#IP-onboarding-submission.write.v1;IP-form-version.write.v1",
+        "schemas/CR-04.form.draft.save.v1.schema.json",
+        "schemas/CR-04.form.publish.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-CAPTURE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 observed route, server-matched campaign and self report remain independent provenance-bearing components.",
+      "actor_assurance": "Verified provider/binding event for observation; authorized campaign mapping; own frozen-form answer for self report.",
+      "reachable_input": "Ingress creates verified route evidence; source.submit answer supplies self_report; source.read authorized own/staff projection.",
+      "exact_producer": "IP-attribution-touch receives verified invite and server campaign match; INT-ONB-SOURCE-SUBMIT copies exact validated nested answer without overwriting observation.",
+      "authoritative_storage": "attribution_touch submission_id/observed_invite/campaign_id/self_report/evidence_quality/observed_at with immutable created_at and version; submission freezes form meaning.",
+      "state_TX_outcome": "Submit answer and touch CAS/audit/event/receipt atomic; no answer-driven membership or invented observed campaign.",
+      "read_projection": "source.read must distinguish OBSERVED_CONTEXT/SERVER_MATCHED/SELF_REPORTED/UNKNOWN, no first-source assertion from forwarded link.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Capture route A/campaign B/self answer C independently and read each provenance without coercing conflict into denial.",
+        "STANDARD": "Unknown/forwarded route stays UNKNOWN; changing self report cannot overwrite trusted observation or infer campaign from text.",
+        "HIGH_PRODUCTION": "Duplicate/late event and replay keep original accepted ordering and scoped evidence; privacy barrier removes permitted components before restored read."
+      },
+      "concrete_gaps": [
+        "IP-attribution-touch.self_report still contains NO_TYPED_INPUT_MATCH while source.submit names nested mapping. Exact acceptedAt/evidence ordering alias to immutable created_at/id and campaign mapping revision provenance must be explicitly selected; field name presence is insufficient."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-REENTRY",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 confirmed reentry is new episode, not another App open, and preserves earlier touch history.",
+      "actor_assurance": "Verified membership transition/current audience; no client-forged entry generation.",
+      "reachable_input": "New verified membership episode -> onboarding.start policy IF_RULES_CHANGED/EVERY_CONFIRMED_REENTRY; ordinary resume does not create episode.",
+      "exact_producer": "Membership owner increments entry_generation only on confirmed reentry; attribution owner appends distinct touch, first/last ordered by durable accepted time and ID.",
+      "authoritative_storage": "CommunityMembership subject/community/entry_generation; OnboardingSubmission membership_id and frozen revisions; attribution_touch historical rows.",
+      "state_TX_outcome": "Duplicate Update/reopen/query refresh keeps generation; new confirmed generation may require new answer under accepted policy without erasing first touch.",
+      "read_projection": "Home own stage; analytics reentry denominator only confirmed generations with known history, never App opens.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Confirmed leave/rejoin produces new generation and preserves prior touch; repeated Home opening changes neither.",
+        "STANDARD": "Late duplicate or unknown history cannot fabricate first-touch certainty/new episode; old-audience session cannot access new context.",
+        "HIGH_PRODUCTION": "Concurrent rejoin/start/replay yields one new episode attempt and deterministic first/last ordering across restart/restore."
+      },
+      "concrete_gaps": [
+        "Current attribution_touch is linked by submission_id; exact no-new-form reentry touch producer/key and accepted-time ordering must be mapped if reused prior submission is legal. Do not assume all reentries create a form."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch",
+        "DATA_DICTIONARY.csv#community_membership"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-CORRECT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 permitted correction/deletion is versioned and invalidates analytics without silently changing grants.",
+      "actor_assurance": "Own subject or separately authorized privacy agent; current scope, CAS and applicable confirmation/legal-hold policy.",
+      "reachable_input": "submission.correct original answer vocabulary; submission.delete -> correction.read with server correction_id.",
+      "exact_producer": "Privacy/submission owner writes new answer revision or immediate hide marker, queues scoped projection/job/cache/restore consumers; exact sealed ACK completion.",
+      "authoritative_storage": "Submission original form/submitted_at preserved; CorrectionJob/watermark/consumer application; attribution self_report separate from immutable observation.",
+      "state_TX_outcome": "Correction updates allowed self report, delete closes answer visibility at admission; CONFIRMED only exact current consumers/generations, no automatic grant reset.",
+      "read_projection": "correction.read excludes removed answer content; source/analytics rechecked at current watermark.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Correct answer using original choice meanings and reaggregate one record; deletion immediately hides protected answer.",
+        "STANDARD": "Foreign selector, incompatible choice, stale version or missing required confirmation denies; no false completion from partial ACK.",
+        "HIGH_PRODUCTION": "Race correction/delete/late projection and restore cannot resurrect old answer or double-count revision."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch",
+        "12_AUTH_PRIVACY.md#Privacy scope and restore"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ATTR-METRIC",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-03 metrics require explicit population, interval, coverage, unknown category and suppression.",
+      "actor_assurance": "Separate source.aggregate.read capability; effective privacy policy/threshold required, not answer-read permission.",
+      "reachable_input": "analytics.read from/to UTC half-open interval; UI must expose permitted denominator/asOf/watermark and version crosswalk.",
+      "exact_producer": "Analytics projection reduces authorized latest answers and episode/route evidence; correction/delete invalidate projection before current read.",
+      "authoritative_storage": "Submission/episode/touch records, projection watermark and policy revision; no exact suppressed cell disclosed through residual combinations.",
+      "state_TX_outcome": "Zero denominator means no data; suppression returns zero placeholders with suppressed=true, never actual zero population claim.",
+      "read_projection": "Current wire only eligible_count/answered_count/unknown_count/suppressed/coverage_start; richer source-share/crosswalk/asOf presentation requires exact read mapping.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Synthetic10 submitted,7 observed,4 campaign yields70/40 percent only under explicit same population; five duplicate Updates do not change count.",
+        "STANDARD": "With no effective policy or small cells withhold values and derivative residuals; incompatible versions not silently combined.",
+        "HIGH_PRODUCTION": "Late events/correction/deletion and restored projections retain watermark consistency and cannot leak suppressed small groups."
+      },
+      "concrete_gaps": [
+        "06 defines completion cohort by first attempt in interval and submission by asOf; catalog describes answered_count as submissions in interval. Witness: episode A starts before window and submits inside, B starts inside and never submits; cohort completion is0/1 but submission-window numerator is1. Exact common population/asOf contract required; this is source ambiguity, not observed runtime count."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#5. Evidence и аналитика",
+        "COMMAND_CATALOG.json#CR-05;CR-13",
+        "INTERNAL_PROTOCOLS.json#IP-attribution-touch.write.v1",
+        "DATA_DICTIONARY.csv#attribution_touch",
+        "schemas/CR-05.analytics.read.v1.schema.json"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACCESS-QUEUE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-05 scoped request list and permitted team decisions, independent of form and external membership.",
+      "actor_assurance": "access.read own view or authorized reviewer queue; decision requires current request.decide grant.",
+      "reachable_input": "access.list page -> request_id/version/state/resource; decide/override are separate commands, never permission from visible ID.",
+      "exact_producer": "Access owner scopes queue and snapshot cursor, resolves actor current delegation and request target before decision.",
+      "authoritative_storage": "AccessRequest subject/resource/kind/state/decision_reason/version; scoped page cursor and current CapabilityGrant.",
+      "state_TX_outcome": "Read no mutation; action eligibility computed from current state/authority, stale queue cannot authorize final decision.",
+      "read_projection": "Wire list has ID/resource/version/state and cursor, no explicit allowed_actions; UI can use separately declared current action policy only.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Own applicant sees only own requests; reviewer sees assigned scope and can select legal PENDING decision.",
+        "STANDARD": "Foreign/hidden IDs and tampered cursors reveal no queue metadata; read-only role cannot decide.",
+        "HIGH_PRODUCTION": "Concurrent revoke/decision/page refresh rechecks authority and CAS rather than trusting cached button."
+      },
+      "concrete_gaps": [
+        "Current list does not expose allowed_actions/reviewer scope metadata; exact server-derived action projection or explicit per-command authorization continuation is needed for promised role-aware queue."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACCESS-DECIDE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-05 one final request decision with reason and expected version; no competing final effects.",
+      "actor_assurance": "Current scoped reviewer capability; policy determines applicable assurance, never arbitrary subject selector.",
+      "reachable_input": "request.decide request_id/APPROVE|DECLINE/reason plus expected_version/idempotency.",
+      "exact_producer": "AccessRequest owner locks current PENDING request and same-tenant target; approved grant copies authoritative request subject/resource; effect through UOW.",
+      "authoritative_storage": "Request decision_reason/state/version; AccessGrant request_id/subject/resource; domain event/receipt/outbox and distinct Operation.",
+      "state_TX_outcome": "CAS winner commits one decision, loser VERSION_CONFLICT and no effect. Approval grants local authority only; Telegram rights/observation checked independently.",
+      "read_projection": "Queue/Home/grant.read and operation.read separate decision/local grant/external outcome.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Two opposing decisions at same version yield one final result and one matching intent, with safe reason.",
+        "STANDARD": "Wrong scope, stale version or removed capability yields no grant/outbox; answer submit is not approval.",
+        "HIGH_PRODUCTION": "Race decision/revoke/send/restore preserves one receipt and current fences, external UNKNOWN remains honest."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-ACCESS-OVERRIDE",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-05 owner may explicitly revise in-scope decision while retaining prior history and external checks.",
+      "actor_assurance": "Owner request.override scope; ordinary reviewer decision right insufficient; current action assurance policy applies.",
+      "reachable_input": "request.override same request ID/new decision/reason/current version and new intent key.",
+      "exact_producer": "Access owner validates allowed override edge and records prior decision/version; grant/restriction coordinators retain independent causes and actual external status.",
+      "authoritative_storage": "Versioned request decision history/audit/receipt, grant/restriction and Operation records, not overwriting old send evidence.",
+      "state_TX_outcome": "Override is new CAS decision; no blind undo of possible sent effect or Telegram-right bypass.",
+      "read_projection": "Current queue/Home reflects new local decision while prior/current Operations remain individually readable.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Owner changes lawful prior decision with explicit reason and preserved original revision; reviewer-only actor denied.",
+        "STANDARD": "Stale version or foreign request cannot override; changing decision cannot remove independent sanction.",
+        "HIGH_PRODUCTION": "Race override with prior send/reconcile or revoke yields current local decision plus correct UNKNOWN/confirmed external history."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-STARTER",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-09 versioned default spaces persist after restart; existing attempts/grants retain frozen policy.",
+      "actor_assurance": "Scoped owner strong proof; each chosen active same-community resource eligible, primary resource excluded.",
+      "reachable_input": "initial_spaces.read -> publish set<=100 unique IDs/expected_policy_revision or resource.update CONFIGURE with same Community.version token; start freezes refs.",
+      "exact_producer": "Community/policy coordinator locks shared pointer, writes immutable policy/items and receipt; admission reducer generates grants/skips uniquely by submission/policy/resource.",
+      "authoritative_storage": "Community current policy ref/version; InitialSpacePolicy/Item immutable set; Submission frozen policy and initial-grant outcome records.",
+      "state_TX_outcome": "Both publish routes share CAS; old rev untouched, empty set valid. Current explicit deny/disabled resource overrides frozen eligibility; defaults change never revokes existing grant.",
+      "read_projection": "initial_spaces.read exact current/historical ID+revision set; spaces/Home show actual grant and independent Telegram observation.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "X freezes[A,B], new revision[B,C] forY; after restart X keeps old set, disabledB skipped and replay does not duplicate/extendA.",
+        "STANDARD": "Stale shared token, foreign/primary/ineligible resource or mismatched history pair rejects atomically.",
+        "HIGH_PRODUCTION": "Race both publication routes/admission/revoke/restore: no lost pointer or resurrected revoked grant, distinct skip reasons retained."
+      },
+      "concrete_gaps": [
+        "Owner resource-candidate catalog eligibility/name/type read is explicitly pending in06; member spaces.list cannot alone serve hidden-resource configuration. Exact per-resource initial-grant skip receipt and read mapping must be selected, not inferred from generic idempotency name."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-INTEREST",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-09 interests affect local presentation, independently from source answer and access grants.",
+      "actor_assurance": "interests.self current subject/community; no client subject selector.",
+      "reachable_input": "interests.read -> interests.update community_id and<=100 unique active interest_ids/CAS.",
+      "exact_producer": "IP-community-preferences resolves verified actor and community, validates each active definition; stores only local choice set.",
+      "authoritative_storage": "CommunityPreferences unique own community/subject with interest_ids/version; no AccessGrant mutation.",
+      "state_TX_outcome": "Update CAS; missing read derives empty set revision1. First-write creation/version semantics must be explicit, not guessed from derived revision.",
+      "read_projection": "interests.read exact saved preferences after restart; hidden definitions not disclosed.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Change interests and reread after restart while source answer and grants remain unchanged.",
+        "STANDARD": "Foreign/inactive/duplicate interest, stale version and wrong community reject without partial set.",
+        "HIGH_PRODUCTION": "Race update/delete/restore and concurrent first saves yields one unique own record and no authority change."
+      },
+      "concrete_gaps": [
+        "Current update result minimum2 with derived missing-row revision1 and generic CAS writer needs exact first-save producer/create disposition. Unlike preferences source, no explicit create-version1 promise was found, so do not assert the same proven conflict automatically."
+      ],
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1",
+        "schemas/CR-03.interests.update.v1.schema.json",
+        "INTERNAL_PROTOCOLS.json#IP-community-preferences.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-REQUEST",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-09 applicant requests one concrete resource and reads own state, separately from actual grant/membership.",
+      "actor_assurance": "Verified own subject/access.self, current visible resource eligibility and audience.",
+      "reachable_input": "access.request resource_id/JOIN|ADDITIONAL -> request_id/version/state; access.list own; cancel only pending own request.",
+      "exact_producer": "Request owner resolves current Resource and subject from session; kind server-validated, selector never grants scope.",
+      "authoritative_storage": "AccessRequest subject/resource/kind/PENDING and lifecycle/version/receipt; AccessGrant and MembershipObservation separate.",
+      "state_TX_outcome": "Create unique lawful request, cancel PENDING only; cancellation cannot undo already possible external effect or final grant.",
+      "read_projection": "Own queue/Home/grant.read distinguish PENDING decision, GRANTED local right and PRESENT/UNKNOWN provider observation.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Submit additional-resource request then read/cancel pending state without changing primary onboarding or granting entry.",
+        "STANDARD": "Hidden resource, cross-subject cancel, duplicate conflicting intent and terminal cancellation deny uniformly.",
+        "HIGH_PRODUCTION": "Race cancel/approve/replay gives one lawful final decision and no blind remote reversal."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1",
+        "06_ONBOARDING.md#1. Область и авторитетные состояния",
+        "COMMAND_CATALOG.json#CR-06.access;CR-07;CR-08",
+        "INTERNAL_PROTOCOLS.json#IP-access-request.write.v1;IP-access-grant.write.v1",
+        "STATE_TRANSITIONS.csv#ST-015;ST-016;ST-017;ST-018;ST-019;ST-020;ST-021;ST-113;ST-114"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-GRANT",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-09 independently grant/revoke/expire scoped AccessGrant with reason and observable outcome.",
+      "actor_assurance": "access.manage current scope; grant.read own/delegated; current policy/rights/assurance before effect.",
+      "reachable_input": "grant.grant absent allocation ID/resource/subject/reason -> GRANTEDv1; revoke/expire exact existing grant/CAS -> REVOKED/EXPIRED; read grant ID.",
+      "exact_producer": "Grant writer derives request subject/resource or resolves same-tenant manual target; request_id nullable for manual/default grant; current grants expires_at NULL by selected source.",
+      "authoritative_storage": "AccessGrant subject/resource/request_id/expires_at/state/version; Operation/observation and independent restriction causes.",
+      "state_TX_outcome": "Create version1, existing revoke/expire expected+1, same-key no increment; expiration action needs explicit current eligibility basis, not fabricated timestamp.",
+      "read_projection": "grant.read includes local lifecycle and separate observation; public channel visibility/topic navigation do not become ACL.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Create one manual grant, revoke it and read exact state/reason/outcome; replay preserves original version and independent sanction.",
+        "STANDARD": "Mismatched grant/resource/subject, foreign selector or terminal illegal transition rejects before outbox.",
+        "HIGH_PRODUCTION": "Race grant/revoke/restore against default replay/current deny: newer revoke wins, possible prior send UNKNOWN and no automatic restore."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
+    },
+    {
+      "feature_id": "FC-SPACE-RESOURCE-GUARD",
+      "source_cut": "c55cb121874dada67395185891c8d0127f53704d",
+      "personal_review": true,
+      "primary_norm": "U-09 distinguish App ACL, private Telegram membership and ordinary topic navigation.",
+      "actor_assurance": "Current local grant and resource type; Telegram binding/rights/parent chat observation where applicable.",
+      "reachable_input": "spaces.list -> typed resource/action -> access request/grant and verified external route; topic only within authorized parent chat.",
+      "exact_producer": "Resource owner classifies type; authorization owns App ACL; Telegram adapter supplies actual membership observation.",
+      "authoritative_storage": "Resource kind/parent mapping, AccessGrant, parent resource membership and timestamped provider observation; no per-topic private ACL invented.",
+      "state_TX_outcome": "App grant gates internal section; PRIVATE_CHAT needs managed entry/observation; FORUM_TOPIC grants navigation only; public channel read may remain independent.",
+      "read_projection": "UI labels resource type and supported guarantee with local/external states separate.",
+      "finite_three_level_oracles": {
+        "FUNCTIONAL_TEST": "Test App section, private chat and forum topic: only supported boundary enforced; topic never promises secret reading.",
+        "STANDARD": "No bot right, stale parent membership or public channel visibility cannot be treated as proven individual ACL.",
+        "HIGH_PRODUCTION": "Parent rights loss/revoke/restore immediately closes applicable local route while uncertain external membership is reconciled."
+      },
+      "concrete_gaps": [],
+      "source_refs": [
+        "06_ONBOARDING.md#6. Начальные пространства и версия допуска",
+        "COMMAND_CATALOG.json#CR-01.initial_spaces;CR-03.spaces;CR-06.access;CR-08.grant",
+        "INTERNAL_PROTOCOLS.json#IP-initial-space-policy.write.v1;IP-access-grant.write.v1",
+        "11_TELEGRAM_REGISTRY.md#Mutation registry"
+      ],
+      "runtime": "NOT_RUN",
+      "independent_acceptance": "NOT_ASSIGNED"
     }
   ]
 }
