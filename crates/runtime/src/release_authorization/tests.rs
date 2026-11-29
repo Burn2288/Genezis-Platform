@@ -557,3 +557,30 @@ fn registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries() 
         VerificationError::KeyNotCurrent
     );
 }
+
+#[test]
+fn schema_objects_cannot_be_supplied_as_positional_arrays() {
+    let r = registry_value();
+    assert!(
+        TrustedIssuerRegistry::from_trusted_json(
+            &serde_json::to_vec(&json!([1, r["issuers"]])).unwrap()
+        )
+        .is_err()
+    );
+    let key = &r["issuers"][0];
+    let mut positional = r.clone();
+    positional["issuers"][0] = json!([
+        key["issuer_id"],
+        key["key_id"],
+        key["algorithm"],
+        key["public_key"],
+        key["scopes"],
+        key["not_before"],
+        key["expires_at"],
+        key["revoked"]
+    ]);
+    assert!(
+        TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&positional).unwrap())
+            .is_err()
+    );
+}

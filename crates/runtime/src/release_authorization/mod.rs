@@ -86,7 +86,7 @@ struct Issuer {
 #[serde(deny_unknown_fields)]
 struct RegistryJson {
     version: Box<RawValue>,
-    issuers: Vec<IssuerJson>,
+    issuers: Vec<Box<RawValue>>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -122,6 +122,9 @@ struct AuthorizationJson {
     authorization_id: String,
     source_commit: String,
     channel: String,
+}
+fn json_object(bytes: &[u8]) -> bool {
+    bytes.iter().find(|b| !b" \r\n\t".contains(b)) == Some(&b'{')
 }
 fn opaque(s: &str) -> bool {
     (1..=128).contains(&s.chars().count())
@@ -161,6 +164,9 @@ impl TrustedIssuerRegistry {
     /// representation and key metadata; it does NOT authenticate its own root.
     pub fn from_trusted_json(document: &[u8]) -> Result<Self, VerificationError> {
         use VerificationError::InvalidRegistry;
+        if !json_object(document) {
+            return Err(InvalidRegistry);
+        }
         let parsed: RegistryJson = serde_json::from_slice(document).map_err(|_| InvalidRegistry)?;
         let version = parsed
             .version
@@ -171,7 +177,12 @@ impl TrustedIssuerRegistry {
             return Err(InvalidRegistry);
         }
         let mut entries = BTreeMap::new();
-        for entry in parsed.issuers {
+        for raw_entry in parsed.issuers {
+            if !json_object(raw_entry.get().as_bytes()) {
+                return Err(InvalidRegistry);
+            }
+            let entry: IssuerJson =
+                serde_json::from_str(raw_entry.get()).map_err(|_| InvalidRegistry)?;
             if !opaque(&entry.issuer_id)
                 || !opaque(&entry.key_id)
                 || entry.algorithm != "Ed25519"
@@ -228,6 +239,9 @@ pub fn verify(
         TrustedTime::Uncertain => return Err(UncertainTime),
         TrustedTime::KnownUtc(value) => UtcTime::parse(value).ok_or(InvalidTime)?,
     };
+    if !json_object(document) {
+        return Err(InvalidDocument);
+    }
     let parsed: AuthorizationJson =
         serde_json::from_slice(document).map_err(|_| InvalidDocument)?;
     if signed_integer(&parsed.version, 1) != Some(1)
