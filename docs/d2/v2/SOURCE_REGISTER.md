@@ -56,3 +56,5 @@ S3 ef8e1648b8f384b1d2b71ccdde9e90635878f66b, §08/09/10/11 и custody intake/sta
 ## Поздние организационные и OP источники
 
 8f8a08cf593b5a858bf1b907b5c8930bc57c5a71: exact AGENTS.md/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md. S4cd4096ba08bf4c8bb325a7682feb438eb55160f8: полностью прочитаны OP_SECURITY/OP_STORAGE/OP_INVENTORY/OP_CONTRACTS/OP_INTERNAL_PORTS/OP_S3_DELTA и связанные build/run/release/security/operations изменения; body shapes/owners/restore boundaries изучены документарно. S3 published74aee17e8eced4898561bb8f051833d5085cc028 и root44d25f2d515a51e9d3301f77dc1fc35f91a3f413 — промежуточные до канонической OP/resource интеграции. Source ZIP по-прежнему изучается через проверенные производные в этой облачной сессии, прямое чтение ZIP не заявляется.
+
+Cold recovery source b32429d07bd99ed9bd5a1184bd885f2258651f5c: COLD_RESTORE.md/COLD_RESTORE_STORAGE.md/INVENTORY/PORTS/schema. Нормативная публикация и documentary-only finite checks просмотрены лично; первичное выполнение восстановления не заявлено. OP-RECOVERY-01 witness closed в source scope, final combined S3 pending.
