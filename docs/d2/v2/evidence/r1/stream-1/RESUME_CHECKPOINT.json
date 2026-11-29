@@ -1,5 +1,5 @@
 {
-  "status": "D2_RESUME_01_PREVIEW_PUBLISHED_INPUT_REQUIRED",
+  "status": "ADDRESSED_SOURCE_STORAGE_PUBLISHED_S4_READBACK_STILL_REQUIRED",
   "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
   "source_tree": "b5c3be19cf5bfc235b4940d45354f15fb871f20e",
   "branch": "docs/d2-resume-01-stream-1",
@@ -8,9 +8,10 @@
     "Build clean walk replaces seed shortcut; phase0/vendor outputs explicit",
     "Product drain retains compatible OP process",
     "Config classification matches current schema key set",
-    "Scoped interface witnesses and feature/component/input-output/finite edges prepared"
+    "Scoped interface witnesses and feature/component/input-output/finite edges prepared",
+    "WIP SOURCE_INPUT_STORAGE accepted with corrections into existing contract; SOURCE_INPUT_INVENTORY accepted as mapping only, physical owner delta to S4; exact S3 STAGED/deployment key delta published."
   ],
-  "INPUT_REQUIRED_SHA": "Chief to supply exact accepted integrated S3/S4 SHA and paths listed in RESUME_INTERFACE_DELTA.json",
+  "INPUT_REQUIRED_SHA": "Chief integrated S4 private semantics plus S3 mapping state/key delta and S4 inventory inclusion; three original S1 private-interface requests remain open.",
   "next": "Read only addressed changed source; resolve S1 build/architecture edges; targeted affected checks; then final readback",
   "organization": "Personal work in existing chat;0 child agents/new AI sessions",
   "runtime": "NOT_RUN",
@@ -21,6 +22,8 @@
     "One edit script assertion stopped after BUILD_RUN_CONFIG and14_OPERATIONS edits because OPERATIONAL_STORAGE did not contain shared paragraph. Inspected partial diff, executed only remaining tail; no blind full rerun.",
     "Prepublication checker disproved preview claim that schema also lacked op-auth: schema and DDL already correct; inventory only is stale. Corrected own witness/delta and checker before remote publication."
   ],
-  "check_source_sha": "56e38bab624d670df2f1f0ce51beedb45d492680",
-  "checks": "Targeted local documentary checks matched: all45 config keys exactly classified,clean-walk/trusted verifier/product drain guards,10 affected edges,3 finite UTC support-window witnesses; exact input hashes retained. Missing S4/S3 interfaces remain open."
+  "check_source_sha": "75ac625da64000869474573d0255b8e3fc3727e2",
+  "checks": "25 addressed source storage document-model cases; exact equality of four common Config definitions to existing operational schemas. Affected prior build checks rerun on same source; all13 prior build inputs recorded at this source, no old whole-input applicability assumed.",
+  "latest_chief_base": "6d088a77c7b09345cbe0ef081017cecc64f561b0",
+  "latest_S3_source": "c19102d1cdb93bbb2cceec36e648e95994d17dcb"
 }
