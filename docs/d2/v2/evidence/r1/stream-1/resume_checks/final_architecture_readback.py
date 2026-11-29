@@ -19,7 +19,8 @@ for name in ['OpAuthFdEnvelope','ConfigMigrateFdEnvelope','ActionBinding']:check
 check('Latest shared host lock norm present',read(LOCK,'RELEASE_TRUST.md').decode().strip().split('\n\n')[-1] in read(X,'BUILD_RUN_CONFIG.md').decode())
 ops=load(X,'COMMAND_CATALOG.json')['operations'];cap=list(csv.DictReader(io.StringIO(read(X,'CAPABILITY_MATRIX.csv').decode())));by={o['id']:o for o in ops}
 check('Actual146 catalog/capability IDs match',len(ops)==len(cap)==146 and {r['operation_id']for r in cap}==set(by))
-check('Actual capability/schema/owner/assurance mapping matches',all(all(r[k]==by[r['operation_id']][k] for k in ['owner','capability','assurance','request_schema','result_schema','error_schema'])for r in cap))
+check('Actual capability/schema/owner/assurance mapping matches',all(all((r[k].split(';')[0] if k=='capability' else r[k])==by[r['operation_id']][k] for k in ['owner','capability','assurance','request_schema','result_schema','error_schema'])for r in cap))
+extra=[r for r in cap if ';'in r['capability']];check('Conditional capability note has exact actual branch source',len(extra)==1 and extra[0]['operation_id']=='CR-01.settings.update.v1' and 'DETECTOR_EXCEPTIONS additionally rule.publish' in extra[0]['capability'] and 'settings.configure AND rule.publish'in by['CR-01.settings.update.v1']['all105_source_semantics'])
 ip=load(X,'INTERNAL_PROTOCOLS.json');p={r['entity']:r for r in ip['protocols']}
 st=list(csv.DictReader(io.StringIO(read(X,'STATE_TRANSITIONS.csv').decode())));st={r['transition_id']:r for r in st}
 events=load(X,'EVENT_CATALOG.json');evlist=events.get('events',[]);eventids={v.get('id',v.get('event_id'))for v in evlist}
