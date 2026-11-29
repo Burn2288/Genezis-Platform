@@ -1,0 +1,12 @@
+ACCEPT version=1
+REJECT CONFIG_INVALID:UnrepresentableInteger:config_version
+REJECT CONFIG_INVALID:UnrepresentableInteger:op_session_hash_key_version
+REJECT CONFIG_INVALID:UnrepresentableInteger:session_credential_hash_key_version
+ACCEPT version=1
+ACCEPT version=1
+ACCEPT version=1
+ACCEPT version=1
+REJECT CONFIG_INVALID:StaticConstraint:op_public_origin
+ACCEPT version=1
+ACCEPT version=1
+ACCEPT version=1
