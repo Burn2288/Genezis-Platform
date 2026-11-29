@@ -1,0 +1,2071 @@
+{
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "endpoint_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+  "entries": [
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "CURRENT_D2R1_TASK.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "2282bf8973337eb1875b0e24080fae1ca8f4b9e6efcd1f834526c138df933d6e"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1960d978c7c3241da5f87fc4f00a6e6e88d7c062b858ea0b05c45ba4667f589d"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/09_DATA.md",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "88c8793230f554b6eb2d71bdd543e6e98c4093f69956abd0801bc5a46354088a"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9d1d246999c3fd4d97fdb23291be2046f5ed0e639c8411cdf135539957403aa9"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "929b02f15ac41e8efbf0445284148bf8645469e9cd47b3d6c81bf54f4a7ef9b7"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a917f8a06a0f109ee758775610ac950b4bebc9f11fd9302e281c117cab14edbc"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "86f08f52b12ad1cbc4270a33388c2b88865ae252234554f2710fdbcb6e712aba"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "32067b46bab086613cfb0ebf21af22533ae34088d1ae176491f1fe0f55bb8c8b"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2aa7b0a25d0467f9ee1f7ab49b0777de35ca0484e63299e03539101a5f8536d9"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "61b14b8065b227ca9845b0a1fb78bc5c5ce0c56f1723289ff2c371b91fb6120b"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "f56b4c6fb10ac8d7f311fc359722471973f303d8c0a3d7abb199246463f1839f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_CHECK.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "effe771154cf9b5af5ba126a1c4e5945c742d0d5e554136be6f36b099d506352"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/stream-4/COLD_RESTORE_VECTORS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a0c96b2daf212d573512962f9115dcd5c51d16b27865df1a3868bcdb032b02af"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/stream-4/checks/check_cold_restore.py",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "895d819d46157aba496aaabb5ed2c96f645496e765254bb97c0ff12ef306f075"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a616ead5246e671cfade2cb74a0a5fce46dfb3d06d335f62986c05a364eae8a5"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/CR-11.ticket.reply.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b6faa3e7f54916b1cc7dc564b612ee4de9ab5e70669a6ad8292c5061f0296ba5"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7a017ccceebd6e5565a6e448eb6c26043904b8578a6ff28675b3d3715162aa8c"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cc23919dc4dc14c730b9ee92faf2e116c51fb7501acc3617e38ce7691a97ed5a"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d2c463e3a04fc61a52b8ddb2e2a539e76059451baf25cd3566dc021af88bd501"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "08216a3f8e35e10e038af5013520f1186b5a321613be6665dda8c8f096e13e69"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef71babee4644061f0269d2a9725250bca6c9f618192b4cd55da364c011bab1b"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "214364cddf0ebac5f16a1a9c2ede82e552658e64c4325683a64a1012d1fb7ccc"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "72772cdec161e10ea118fbd916b46e367c83dcf1d989e71788cbed857028fba6"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e7a273ad6f6814b8b935b1df1f08f7710055b01c23c19a9394b3fee1d4988055"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "641200960d28a8290cd90440237f623dda238b8acce566bdb543931ee960907c"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f66821368ee4edadf20ee74a89459d350ca27740659e5d48699bea64c352f5c0"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3e5ca85092230a7eb56a486468a5413cfc789c1e665a957513af12c2fd1be867"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5cb798ba7f8c18227fe9f98f6b29f6e63b849df8e94b1fab441f2c3530c34e9f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "519758e36cdd89f5cc95b9fd6cac7b644cac7a790bd7abd82dd0df970756fe69"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2021cded0cfcd466ea7b5c6d30bc8c4bbbfb62867cce63c04aa24a304698465f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5620349bf7b1523d114df514d082d39f733afbb299e17691202728b38f291e02"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0d37f9395fd5d2edd98e3b8fdee797af3a7fa7d471961d5111d64333e69fabfc"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "34fc3feea74fb9f13681887c2d7df9404ffbc96f5c1b53148f0ab2d1bbf53d2b"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef63e280f6e0dc8652c7bfa98a74d803acbe44326a9f09d0c88a26d5e08259d7"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ab512340c4970c58da3e5ecf1314f6a702f703ebc54512c8eddc5ffb052518db"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "bb4eebd325781b8d413652e06724f81f485c09c21cb2e07267e1f758ec745576"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "23c7520984b47a3bfd96cf4644611f7f70615bcb7ad743364de7596bb5d320b1"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "560b9123e6528d637e468da3edbba5630aadce876e73c9d11ba968737ee578e4"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "c11120079b7c5f5bdff3068bed8ad4524ac0eeb7ff853fa3b4ece001ff39dc9d"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3ceb656f7ef9361701f5c1e42d39ef5e0673126b484a9e9717fcb34698f4ec8e"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ec4819d97b4e6b058a37e49ac57ade42bc243ae068c35fdfe10a5cef6f19cc74"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4338af45281c35942f270987e49ae7a554f8158839c1e263d650d3d7e6454929"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "eec31dea1092b3340ef6d291896ffc1d3193e49b5c53f4567c13825448d2091f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "74f5d743613aa98057bd6a44bee51b6a26c15d0a80b7e17a2b827bff5abe7d21"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f94851ae493d14aa22c8ecf28719037258be948ed1474fc91f06c7318882b2d6"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "697009dbc2e6f9a9259d9e7667a2ace374b88f799ab8c786e5e8ec2d4111d3be"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "816573ed45842ab137bb0eeab1cacadc5df902c7138e9cfea2a38091d88f37e5"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9677330daeffda9686672f70ffc0bab449b32cb41e05fe5288b3a7dc2ab3421e"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef7413d7a2ab4ec99f94dd5e1641ba70e3eacd9d24451eaba70795fb1a6ce95e"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "43d6f12d3df27d0f6f49df67e78b72c1186a50979a1c5dc81b480d9e976e30fd"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "83c9d8ef3724f7fe8c772e93a39db0a489d0412931201652ce514178e6201f4c"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e9b0b34ab4235a79bab85e9a1dc405407d45deae7dbe17af8d7f0e988ce5de38"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "81b6fe2730a5cea27955f40128d001f5cda9ef357726b7bea300ac67290afff3"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "263cdfcb1fb6adcb21094e229979850f2eb456c171042501eed4e9f9a7922e45"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f554d284135d4ed8d6f9592be40127d164df01c8d05f3b0b148735a65ef3fc23"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2e8e0d734a9db17530565ecb897986ad35ba24e96600359e9b86b2d6f2ba4f86"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "90df64b1954ad202217a54e49dc65e8c2e95f3e06643b62d39dd10c75e12aef2"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9720e921d12184a764bd6e171bc70de71cd82c330efe46883e4de415b83481a0"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4b2ae9f6e35bf5822e1762b7875bc281492df76718aaf30493c54a74289b743e"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "23f30016b6f7aeecaad7dc0966b3627d6f1acadbe4479d197fc3e598f93c3aa2"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8f6b2e34e2263123a95afc75feaae974aaf41cbc3117c2a592eea2e36128784f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "54fb806ad005c4f5d62be3de5068e3df262d66208d5cbf82819049a9429a6d71"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cd02879a257db4d8326f10505120c05dff83f7ede7888c8396b651cd03c66637"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e408720995d1cc71f900cdc71f867f6978b1a053fbf544ff5c72efc0ff635975"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ede053636404e70d8b455aaa8cc50f7012b0cabf60b9c4c79de2a01687abe533"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e1ad58d977747697bd9451d120fb5c0a135ae266bc8d81d56b3a40a540c704d9"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "48a3275b54e0842c4f333fd2e57bb23557cecb930b36941df130510c43bfd1b2"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6325ff315af97fb539f01280114537c0efc25e9f0162df122f9b534034ea1883"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0f6aff9d50be9d84e3fc9fa42e1f14979373ef6670d3aef5d57d7408b5bc093b"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "36df2073a92f819956c9edab451176fb9939e9848e274826e85897ade8a83127"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ac591da262777bfc5441824865a56a69b78f8d1b495670b9f8f280e897db7b85"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ec5d55e8f3d5cae833458a2eca8f030b9468c73f8f822a5673a1e2de8e06fadd"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d9dc3a36b7674da195f02c614f1a4473437ad5d404f77d5852d9659eaabb3151"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6de288d674b9a4ea5d22f78443cb962b47290556f51bd7f97582909621f83def"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "657d9cd267ef922366036063882a04112528ba2f87cc97efc9370ffaebd47437"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "34ce7743940056ce4f60308661d298ea540281b9b557b5a48ba4040b23edcedd"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1b2aefa108eabb8875e7c28ec18286f647fc151e085bbdd7a6b104f3ee5beb24"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d4dc65400b041c9cde7422109c8c401a48dfc138154202ac9f34ef6413221f4e"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cc2fc0dd0003fdd1d68e6662e05bfa287748bee94f7199c3b9ef312937ce36e6"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "89692619cf319033ef60eb6538a8bf1b5a5333cd00fd62dbb5bb12fc320c9571"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "904f82c6a30fbf0864dc8f8bf94af8c7cabe4ac1bc44e749463ba00fe613f873"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c73cfedf81bde038039d85d0e39b1a3f0ad9b6454991ebbb9ea2c0d0bfcf7ee0"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "43658334a111c29f10ce622c8ba7d8084295bc25a1bbf9bfe41be3e8a0e175ad"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "58d499b3167652aefd53b8a1dc0447e4eac2011607274e27334185b2e3b717c7"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "886cc362a6f3e0400c339072e91f98f3754efee11e7df0841854c585eba78138"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f64d2030cbcb0fae1aa9d06d226e41e3236f2144be1985704dfcb10d8ee07977"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cae13d240bfb6da33d0055bb9c0d85a10c2ce8fd8edd2d3ebf4d5c82acb32aac"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9778e81ea457012f2bf3efc4cabe12de06917423d00acc52d230bbd34c489b55"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "15e58a5a352b212739646b9ef8af93ee5c4c2e4d5fcf13355b3e4228690fe7c3"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f99abad103932a99cafdcca3cc330ccab274383c2e95a42c8d417899c75514ae"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6ac11c903d0674863e9a78ec4f8041e4fc94edce9070efbfd1f051055b87982b"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e491de4c13f4736b3bc1599ff7204cd26b63b7993d73a5779f2abaa24babc670"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3c4211950d8a00dc08c11e733d2e18974e7f4af6fea630b761e733d4438e7864"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7cdd7bbfe7b9f324508a0bf079119b8c3215d434b548fb15d8e0b4ea80ae9109"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "36e00a101d79d38b224826c92714fa1f21d4c457428fd8547d48950e2aab1e94"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f653e15425f5366ab2d69c1aba126ceef695d2d820b78f897b5d83af499c526c"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "9aaa4d31a407a3a6976310cd7fcaa446f5ece7220f7a33329c53f53b0783c02f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "d0c1f7f7040be8e1909b778c829d1714e75c056cf3dd589b9f94b0b436254c37"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f7c14ce8b86a7406984223a8775350d7b0ee21c1cc90b79dd4dfe415a8f7ba03"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "bada80a95b154520b3ab2824976a9d28f9a291fdf8d6b0e6a52c8c4a35ec8298"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ebea9513cc14bd39c65cc3312787bd9f41a5efa603c23df5295da3f422cb8195"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "05bbb6602d09cdacf87e4205037a5a4bca1fbd618390e84b7d23b371121b5959"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6d60cd5febf065acbe4702ceaa9a1284bdce5335025fa2995bcd1e224a37ff44"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "208b952fac90c58aa3afbb5607308285959bed8aec92e45d2e48eaaad62d316c"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2a3e29b562dd87357d07bbeb329abd9404030065b62a3bd7c7bfcb95977ed1cd"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f0c3d8743db3daea0ad5b479a600acb707b97270cb1e1ec2bcf0ad6d5b0224ad"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "271b075bc8e72de1d79073ffc89e518580c8f53507e0df505a97791e614da7da"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "12c7dbbf26de4fe9ec1b02fe6a3ecd8a58c2410ba9d72c8576af059a6063996f"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "28e55d79041abd914ce3231897c581fd9c196bbf126b4f02b1184ebac3116e04"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f81c5cc0e0767c7908648db5743c112ed65f9133faad583603e085f12f148afa"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "53256c94f63c89932b3257716c0cb62f3a9cbd4c8802b2f710934cae140e5770"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1e8a574afe7c892e0c35ac147948aad625db2c7e0488c120e9c5e0d8c514504a"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "323510399929a90943871600042f72bdf5657fb708797e11f1c4d87d142e9af2"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "27c0f01b5e7a6a6c23be4a3140f6b6933ad03e00cf0f196d4e6f12fc22189f0d"
+    },
+    {
+      "ancestor_sha": "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+      "path": "docs/d2/v2/schemas/ticket_message.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d1e3a55ff80894e19a78936f30a20a9314e4fc0dd729d6eaf6c5f969fc4c3710"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "CURRENT_D2R1_TASK.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "c80e3857733acb81abdf37fdc9b3b5eb9ad52c196eb6ab303f8d310717ce11a6"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "a7e11b80d1bed04995fcc852e9625e3016d6b565ce547c71faae5088f94b4934"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "acf685d8cb75e09b54b86050b8ea86e20fde7dae5f672582d2accb0e42e7ebca"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7d54b3df047be681ab8fc8c14e181f05fa0a94e9563a328f2132ae9237929588"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "381e901a72ae4d0d6df5778951bc1286fd8a892caeb65e3d6060b8817e55d532"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b8187a9ccca48916a4c295fec86b86ded921e11bb8962433e6a34909996b6459"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b1a8d9e3fcbabdbaa7fc3dcad1730f9c928221ebf096d9533d114608fd9ce5ae"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cd2c67f5c01ad84305599b073c85a94758f106cc2df05aabc3e140a74ffe6fe1"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f2b68bccd0d96137b9764aa87d88634a5f0c282270a065320a0ce8375faa64ea"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0c5eb951ecd5783950609bd69c4ae4e0a14df3b9bd94bc3b557952278a2afb5a"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8500b117141c27950067035b6171ff0f3977b184ed73deff69a71a70efdfe28c"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "186294972f7c2d4171d6d443ddbfcf92cc175e85945de25c6f61ced9050ba235"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-01.resource.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4951a788425a3616483fcd5316a70fca41c961861736f23747b5c362063a33e5"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-01.settings.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-01.settings.update.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "21bcba43e7190fd0e4d129f960b42c6edc68e4c460c8c8fb8161d55fb28e0d15"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.draft.save.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f714903ac8d515788702f65a0f61f9d091de0f7aec1267f82966a4082a5d288d"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.publish.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.form.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-04.onboarding.start.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "922972b40c4e68f041938a39a38e51bb566e83751fc7a7da46391e0276625cfb"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-06.access.list.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/CR-10.diagnostics.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c4ef2b1ee547009b4d0934e260b2a0bb0d2e5e444ed9503989d64e280f823898"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "63d2e40e56f7eaf27bd58e56a01734d69335b411e0e807a364c680b99149e52e"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "743d35c88cccf4e7b0df99b99f4b5b6d24e1c2d993e381aad98db77b77f05faf"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "10fff738d2fca627fc32c029c10757cf32ba35593e863be9e8195f2ca248f299"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "73ae8bb43e509c3011ff633b2ab4a876831cc089a075056b8f637914e3726e99"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b286471411155fe4c110fe470b9ae36f08997313f6749a745d4a8ab5b9f06bc2"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/admission_space_grant.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6a29f847bf5cd16d4cb65977a4cb406e07c1f519cb44a78e309dbbd2a4ac71a1"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/attribution_touch.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "dbb4fb1b65f6410a929f6d352b4d6f42a53e36ce493c705408c8c48718f644cc"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/detector_policy.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2951cfc6a547dad90b5e4e4880acdc20903410340610a380fc1c1deb798a28c6"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e54d03b2633b6fe61a28dd9fdf3d59e318c98cbaf8a30367cb0493769ec6d54c"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/form_version.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f485660f94aa289d08a22c0d4e8583820bcc2c95e8c2448a9a0b54251bc0e58e"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/moderation_fact.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1846d4497ad1ae5a53bf0393b976d869d84551d32b081a612f18df957002bc3a"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/onboarding_submission.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "80cf4efb9b892586c791363b42f024b15799d81ea882ca2ad15454eedf1bbcdf"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/rules.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9"
+    },
+    {
+      "ancestor_sha": "593fc6adaa9581222a973f7e76024677a6a9715c",
+      "path": "docs/d2/v2/schemas/telegram-bot-observation.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "15b45b2b7ad440ab5fce289681bc7842f684a0b860fbfd23115599de1318eabc"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "CURRENT_D2R1_TASK.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "010cecef45b0dab3388c72fbb7477d032bf7c7d9073427d9445eeb44e33d913f"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/ALL105_SOURCE_RECONCILIATION.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "5424bb87609dab7ca2524825cbde470b951a085b9eb4def2cc837802e792a97c"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8e02c7a16e038d1de017feaa58284dc970edfb5a2bf05804aeb5c975b72ab58e"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b0120530d80e1cef87bbf9fd2b470a4e03d857937669a2bd0c936c1d8eb2b1cc"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d6fc9b2edbef60ab36daf7015d41478505b9418403ae017d331f13addeb9af7b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9594cd67d50bfee855dab1cb75719518c502db467108eb9b5d456fd57aa6e4f7"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "79d01a2f2b75304ccd501107ed4a5f93d02b654b8fdd4d7f06769ea1ef443e4d"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d1cf77e452655cd4b9f32abaa120f16688689836670d0b296f16d45972894e99"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/SOURCE_INPUT_INVENTORY.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "d249a9421e8fff6aaea61a7f2e1d07ef73c81b22883d048590b5adb67f660219"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/SOURCE_INPUT_STORAGE.md",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "87a6325bd1273f269569ed819e438065c9afcaf2820ceb4dfcf7d4f005c06450"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5bdde2b8aefd5a22fabc9e9d0ed5a7994074a49494985824f5996fbb182e8e3c"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d56b89b2546aa37e9b20c642a28be11ea41d977be6e6d20f64ab70dd13114af9"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "86ddc1a6974cdaa33ac587b48ea38f25b571f07c133fe30ad0a31310c9aa403d"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/evidence/streams/stream-3/STAGE_B_PARENT_CHECKS.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "fdcc27cd97c520286381e0e01b80ed015d914666dd879ee4195bbbc328de777d"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-02.session.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-02.session.refresh.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9789b3284e9f303f0dc727cc339374617acb2b6d3a3cc79d00727aea6c03b8fc"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-13.export.download.issue.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "935a3122067d54963ccb59f7b61263b75ba83f0f1bc827595a1ace5e4b0d06a1"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-13.export.read.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-16.handle.availability.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-16.handle.claim.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/CR-16.handle.release.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-access-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9d506e4141c3a60a91e30300307fdec4567de0a011236261a59c131f7d5576d4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-access-request.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7e97ad49b32c104df3e5eff0028abe7832bd942cde3369f13faf68c2178a5b07"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-admission-space-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "da33a0afd2e2b2e7422ad47eb30e9ad0cf01adb0004e351ce42db55a5db6dab9"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4040952181b7f422c5dd84ca39af90992c84485a220cd8a58a3891f51d9fa1be"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b150670ceeb0fbcede9ec756bcbe4ab0f5aa525d82ec56f99cf2d4eaa7747900"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "40db8fecc107af20ea07958cdd7291a696f86f201a585bcde47d189ddc7c7738"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d6bc0db0b707fb989b561d333ae807b9e943d466a17d8850bc033a929888cb4c"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-automation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "29a16001fdb3f3b864056e466a9eeb906528b8671782de3f4114ebbe79398a70"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-binding-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d47afab57f3b13c60d1fb9bb032e856f3086b51a80090a37fcbb0f032a6e25b2"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-nomination.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3d9a812f19501b649d8c7a4a90675a16c65e8152ea4b181e111a75825ea835f7"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-bootstrap-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6d772278565116efe46fb2166c9a4e450d4e4fa46831954c97ebe67739dd0ae3"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-bot-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "014a71ab88caecdbeb2662172e29522615304308488386e543224314e29dc747"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-browser-flow.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "31841c6a881f8d467467efb56f12924223f101a4f6df5493648a9b2d9dc1616a"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-capability-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "a10f1718284689d3acc4288c81242490603361263619e5f216772aba42416aaa"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-causal-root.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1bcb75059ee8e8399b083d033652aec1fb13851143851d4d668a975096a163ab"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-command-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "14ef58bb39ea2cc7e88bf27716091958ff39159a7b413bf0b1ef660f7abf6043"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-community-membership.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "490b23ebe9fc224307101014741200fafad595d70dac0d01fedb1f155838c454"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-community-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c092119688b0c347ebcf8ea522673f703c89749a70e42883b360227cbfc32077"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-community.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "31d2fe47c3e279c4e0d632c67178b5798881362c642a3452ee77a2d00ea5a8ff"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-consumer-application.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2990f27d38b1eac853aa2a0183aac8e8bb2f58812a6da902075557c310dcd316"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-correction-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e3934ba1acc6b1ced31cd4075cc16673221139ce5f5c3caf111e79ac5f7544cf"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-custody-intake.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "8cd3fb89a2f158a7de891cb6ba108eca7146cf8ca4953271fbbf978980914807"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-custody-nonce-counter.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "246c72d437da8ca9be526ec7cae9882a6cdab6044da4ccd639c7c75ff39cc154"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-custody-receipt.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "c55a9781340b1ffb7f1ca72633a5bc57495aca4212ce8643f6b5c258dcb0ba81"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-detector-cursor.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d520ce34df9f21174261de616428ad3a8ad15ab9a17b328a05965db81fe72274"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-detector-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "11e57d5e5e29f58ecbaf350bb6af4fc16f234b3f7d81286c59feb1e439642460"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-effect-plan-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3348baea43439d648d34d0b2cc115bda6c5e8315d61863c39eae4983ab0bc44f"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-entitlement-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f098a0666721dce3c492e8a23b23a763836cdcb32fef50481de436e926aad1aa"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-entitlement.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2d08bf5854edf12b4a51174879e5686ff8f430d4f1cc79b0eddb526c171a2b60"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-entry-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "77b16756e1b5bc60045d9aea9f38fc4b075972eb23f476f3ed755c025520ca85"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-evaluation-commit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "3257ae1754b103122034533760c05955b221dda021bf8bfab43dc6e2adbff646"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-evaluation-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "870834ec21b15e2fa7e13654adc4e3157d450bddca3e6ed706de5db1004f1bc4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-evaluation-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "084ff1234d877d95c82e4e355b91edabd0631ce0a8cba0c101a0a059bd17ba5f"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-event-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b97f591dd41b4fc0a7411a022f9cfe6178276441e7d94158f69e9ac2fcc3d261"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-export-download-receipt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "13a26ba791920b4aaa6dbcc96f4422ccfdbbc2fefac35b98df82b95e512a8ea0"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-export-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d8498d1aaf99023bdd4c84bed450b7eae7561fb3ad7253887412a67e55ad7fe4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-factor-enrollment.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "bcb28d9e9a26054a6419ba8a13c78f980fca1fd423d4dac2b2fdacd3b41ccef2"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-factor-registration.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4cfb5967dc5536cce40ea75f58d4d12a3164ee0119de0804e0655af76c2c788f"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-flood-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8543e9173bad1d51ff8ea59d4d1772e100a93cf184356ceab9e086ae949b1562"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-flood-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d0757925bc2409b18d4b2a50ca8e7584d00aa3193d4ece85ea50edb58bc0c7ce"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-form-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "505fb4f80091d395f6470f5cef4d524a878fa6a791613f5e4f5c92265e946450"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-handle-reservation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "efd42a10b00646f6147fb4b68c56cc6856340e30a59d361b013d79376810c50c"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-idempotency-record.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0d0700621197bc50472130073048d658391fbfec1a57628ab56469a9079da9a8"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-inbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f8f06606e761db5654ecaa010abd4c01287e08c695f65ce60bb8fbb633b7d78a"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-initial-space-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "a1fb5a3d2a23b8649e4db78eace341e8a71ff049e5cfd7e1caf986b831cb2449"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-initial-space-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1907feefc8b152319aa081c1b025c4ea8314295bf002b4afe98f0b55c6aa9dfe"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-interest-definition.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f020b305413c563f1e402b587c9faabd869653123b318ce12f0b8fa7ad4adf99"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-internal-identity.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9789b49c97954d8cbb4f995353d80cd69dd835abe2854335e074d0b1fb5d62ff"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-invited-factor-permit.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "606408eec0e4907131c2205c9270d68d63c8602fb455ea2ac65189ae6a059685"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "405f238a73505ad5089e13d90672888d93fcbe451c86d6528188e63c8e1bb4c0"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0a9b370e2385fd3dcdc258d36c7d8d9de2d55fb1f3bd179d8ac66d568861e27b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-message-dedup.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "14061120d1b39586244d18d4f2bd0622562e9b0d2e0dc0f791e4041b92fec34f"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-checkpoint.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "877d8fc62bcc75a5b40f54c47388e8a8d66e449ed2e491e50485c7b8983ec38d"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-cohort.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ef322723397bd933c64a1e08d915f196cc11e671583d65b00188659cbccc34fc"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "15230399ccaa5cdcc931c0d839c5a2eeacdf6fffc4fd10cbbbc2ee51e16bc0d9"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-migration-progress.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "af2b5f9d92499e84e1e4ce0d8c2af7907febd1b76af912af7363ff67445efbac"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-moderation-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "e754c1ff996eeb481fc60330c1c015c4a267fcb0e163ffe90bbc687b68f79422"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-moderation-restriction.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0b43d8262a0d6c157737e4ee57fd9c1af7cfe7204c447024708da809ae779763"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-moderation-window.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cd40f7949dddcad0a26445436f727cd9a9e8d1c9296a1cfdff502e9ec474b169"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-mutation-receipt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "eb5f3a4e6fda4a192e4e0ab320e42fbe57758e27507235f6c44cd0f5319ec6b7"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-newcomer-observation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b80e33833e728aac94aba08559e8966202d4a56bc0c8b6e7439633dba737ce8b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-notice-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "af80afefd38ddc768dd38785da2a605e35d0eeb4b7a41e87c45c3814edee96ae"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-notification-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f7b9567ac7b07afa492649134472888d69f75fe5cdf5af887234a75a5f693091"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-onboarding-reminder.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "01ac05e0ac38db98d9d5336f13dc08ad062ede76f474c35ce265f61d0054fbdb"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-onboarding-submission.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "10ad7c6433b4a25fdfdc9b697e03e2a5dfc9ea281e9932e8bc2baf1d846ef005"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-operation-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f92417deca3273cf0c9bf3c0e389346aa06f22b326a914f463d0ed7c1323f2c5"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-operation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ed22bdb0202be30d58eecaa6e472b649c04c064057a2575ac786a745be513ef7"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-operator-case.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d837f6067c00b33dffad81b8e80f7e71a09fb8ec29cb562b4b0220f6a1000979"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-outbox.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1e51cff10d552a44cdc6c6ca0070ca3913af7cd58f1fff3c513a6482087e6a08"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-owner-transfer.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7fecff3d4f0efcd0da9ce410dee258966f48b9697c0bc9c3f3c7cab732bbc33d"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-plan.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8d89a816afce03d927c9050cdcf73751016a4a60bc55791619ba6791fa902cbb"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-presentation-preferences.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "24df95d5996a01e1abfd422f47f7885e20728f37aa2603e313c232c85963acb4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-privacy-store-ack.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0d642b940b303e05073e7acb8a3b0978d666ebdd805f27ba09e9da150b003669"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-privacy-watermark.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "372aabfc37947013db240464bd7baf9f84f22a50d1b0f7bfccfb002786fb18bb"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-profile-deletion-job.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0002049fc0374939a2994a21ed72aaac9b173f2dafeca9aed353f905b8194cd2"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-profile.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "20f075ea6cfaf1438ea9f083a0f14bb218661b95422b86ec328f9772082cdde1"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-protection-fact.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "068551001ef15e8f186835c077b2dc5d5f85a39b2e5b9024ea47e4a7aa448d04"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-protection-mode-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b42ccdc40c8a6ae75c6e58ee8852c84efdd960c7b12a3b32034c3f7b9b3a5af9"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-protection-mode.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "602480549b904dc22704092486bc18c6c1334eb5051b9a57da6520b9c7015c61"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "407c581ef83e7a52ae663334722b2c596d819a178be3c091756959d13ddd18e2"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-quota-counter.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4c30f60f5b6652980687af15cf31b05a832b877772d544417a82440def29a81b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-read-projection.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7c159ce91e301da5916f4be12340378ba1c91c077f2b751d2c7a3d6b3975410f"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-recovery-authorization.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "0da43180c50045af6adc56648787fd088675484d51067532ac6b6f7b7ed4403e"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-recovery-case.write.v1.schema.json",
+      "disposition": "reject",
+      "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
+      "ancestor_sha256": "59acf0443df53f5f37c654a1659a24b780f5ddc87f116a97663dd3a9e3d7b107"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-reminder-suppression.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0851a4d1087880b80d02a7a5ff1766393aa2d7237280316332281f64a6587506"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-resource-control-attempt.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "8b952ce1a0aacdb4508585584145911081ca09628c995d5c4404ed4eadcacfe8"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-resource-control-evidence.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "cbf7cf39dabb4de318e22d6f66679ca2c301afb2cb7eb15efeb63144437258b4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-resource.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b9ca501578a565364dc9ce9b33a4cb8820765334556743462e28495c2855680a"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-retention-policy.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "46ea3be29366b9eca846f117c26259b1065d3b4798823ea4b37dcd521b7bd799"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-rule-evaluation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "4c3b5f012ceb4572da0254007ef1d15cab3449bfb96cccaf108df445e22afd6c"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-rule-version.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f6d4303ad8eeea46d44a2f332179a41ee214388ca83cdbc6a50bdcb4c5f3d3d1"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-sealed-credential.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "5a39dbd70316df469893f76bff64be09bda40ca3d467df72d853695aba49db06"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-session-refresh-use.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "af0b6a89f00c64c8660c51e2cff14c5b5c6e148cd130623891b06372ff2e18f7"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f65a949aeb0b3ee9bcdd7838cde52e1f7084df35b9d538bf85563497d2eb4c6c"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-step-up-proof.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "f91b21cbf82d6c4febf68fc8d8ffbfd2634188f5847ec8b585d198fa8eb25c21"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-team-invitation.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ff5d51b1f405886f644dec7a678bdc7ca60a65b57e2c8e5ff2fe997c910e9fd4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-tenant-subject.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "b89063d5c250f411954628505cc72fe0f97e53cec5e3f38f6c5aa26a2d67029e"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-tenant.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c3a82e3531dcab02cdcde13cec9bd4277063228d05781082d96155c55b89867b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-ticket-message.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6870a4434e40391e1d99bd25e648bbe4709b07d71d9d649fa58500a00a1a28ff"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-ticket.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "0e830cf12e578320976bd6d6222c71c19a493dc7cdce6c6d2c924de0976648b3"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/IP-window-item.write.v1.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "df1abad5dc0568441c5be1bc7c8ee9ceb2cd3b24e47223e1112814ecb299a356"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/common.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/current-config-source.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "9a14656dfb0b1082269e9cf38122ad93fc1b81ef26f8b75e2f013a16da2b11b4"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ec74213c85d54107bd4b807822e51bc2bb361b6398eaf00e00f149c812c098ee"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "380d63e3b5c287beeac412891d5f04937926d664221ea5e4a24b087072eb1a57"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/export-download-transport.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6c6f300ae8c1aeed47e75097542e96042736d8e20910435115b49d5f7980223b"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/export_download_receipt.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "998739d81fa3d830fbcaf01f0e17d6221a644e6fbb082786fb209d631452d3ba"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/export_job.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "1f16c95352d5328e28ec868a2d4f8ae1a83940a8c36c4c45e273d21f6985198a"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/handle_reservation.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "d5e2c5d134763f445fd6f0d35fdcbfe7bc38a3797c3f7aca4ac94f6d89650b67"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/idempotency_record.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session-activity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "7052834dc8d011b36ffb48cdf9195847f9388a2ffaa18e2373cebbede5d0d8ba"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/session_refresh_use.entity.schema.json",
+      "disposition": "fix",
+      "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
+      "ancestor_sha256": "c21571b1bad0009de7db9e818a4f7252ee1f706eeccda68311bbf598a882553a"
+    },
+    {
+      "ancestor_sha": "72ec7965956ac482e6b8ce332289bfa52e6435de",
+      "path": "docs/d2/v2/schemas/trusted-reviewer-registry.schema.json",
+      "disposition": "reject",
+      "reason": "Already present at chief base; preserve current base byte-for-byte unless explicit source contradiction.",
+      "ancestor_sha256": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99"
+    }
+  ]
+}

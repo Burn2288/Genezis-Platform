@@ -1,0 +1,19 @@
+# D2-RESUME-01 Stream 3 — interface preview / in progress
+
+Phase: source preservation and per-file disposition; not final completion. Base commit 7000614147ee37b1b3ea297880a5f8a4b232acf3, tree b5c3be19cf5bfc235b4940d45354f15fb871f20e verified. New ordinary Git branch docs/d2-resume-01-stream-3. Old clean worktree /tmp/d2-r1-s3 and WIP e0777cfa792a884062cfe9397a687d69dad029dd are unchanged. Archive /tmp/s3-paused-20261129 survives; unique historical helpers and source input mappings are now preserved in Git, not solely /tmp. Helpers have NOT been rerun. No missing legacy checkout is claimed restored.
+
+WIP_FILE_DISPOSITIONS.json covers exactly the 24 pause files. WIP_ANCESTOR_DISPOSITIONS.json enumerates related ancestor paths at f25f74b/593fc6a/72ec796. These are per-file integration decisions with explicit pending checks, not a competing global backlog. Chief CORRECTION_MAP DOC-P01…P08 remains authoritative. Stale full-state reports are rejected as current evidence, not deleted from history.
+
+## Exact S4/chief interface requests
+
+S3 is the sole physical editor of the common product catalog, data dictionary, IP/state/event/result bindings, product/common schemas and product fixtures. S4 retains all bootstrap/OP_CASE/cold semantic authority. Please publish exact source SHA and delta from base7000614 for:
+
+1. CE25(a): CR-02.bootstrap.session.establish.v1 → IP-provider-binding.write.v1 / COORD-provider-binding.v1 → verified TELEGRAM ProviderBinding. Need exact independent pre-ACTIVE application-bot identity verifier, audience/subject source, receipt schema/ref, issuer/trust/nonce validation, allowed root and producer port, identity/nomination/session/binding same-transaction boundary, failure/conflict/no-implicit-merge rules. WIP schemas/bootstrap-telegram-identity-source.schema.json is only a candidate, not approved S4 authority. Include full positive first-control trace and negative inputs; identify any Session source-field changes.
+2. CE29: exact OP_CASE private command IDs and schemas for case-scoped JitGrant status and de-identified diagnostics. Existing public owner CR-14.assurance.jit.* and CR-10.diagnostics.read remain; existing deployment CR-14.op.jit.read.v1 alone is not this route. Need transport origin/private OpSession/case digest/MOD07 assignment predicates, result/redaction/tenant target mapping, registry descriptors and schema changes for common registry-descriptor / op-tenant-case-adapter plus capability/inventory/fixture bindings. No tenant cookie or deployment-JIT content escalation.
+3. Cold: exact canonical genesis predicate and source SHA for RecoveryControl NORMAL/fence0/NULLcase versus post-lease current-generation/ACK. Confirm session restore invalidation and marker transaction result (candidate schemas/session-restore-result.schema.json), required inputs and negative models; source must preserve the chief's 39 isfinite timestamp checks. Identify exact common readiness/caller fields that S3 must edit.
+
+Delivery mechanism: GitHub branch artifacts. No send-message-to-thread tool is available in this session; this request is published for chief relay, not falsely described as delivered to or accepted by S4. This is INPUT_REQUIRED_S4_PREVIEW_SHA for final security integration, not an excuse to stop independent product work. No new AI session or subagent is permitted.
+
+## Next independent work
+
+Review and apply only S3-owned endpoint changes while retaining chief five nullable bigint fields, own calls_writer fixes, SECRET_INTAKE descriptors and historical/source dispositions. Complete DDL/keys/readers and missing export.download.issue fixture from normative sources. Preview interfaces early; final readback follows actual S4 source incorporation and peer corrections. Levels remain NONE; runtime/live/SQL/crypto NOT_RUN. No independent PASS or percentage assigned.
