@@ -7,18 +7,18 @@
   "files": [
     {
       "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
-      "bytes": 35775,
-      "sha256": "bf8096ba84d706589f6187d7d53a78d1fadbf0b3e5ec15c0a818b1bc0e2ddb90"
+      "bytes": 36632,
+      "sha256": "0df6d29247129e1ae35fb634f4a8b5b2593268ab50a4dc7feb5ee6908e5c39ba"
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
-      "bytes": 5964,
-      "sha256": "6f92b489ff1f52f2ff65feee476148c1a9f6bf47cfbbe1a9a4030c7e6d89259f"
+      "bytes": 6474,
+      "sha256": "ea3dd4b94ff33645b19b03fdb5810fb835adefe5086d13632904d38a81501eee"
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 20182,
-      "sha256": "d0f1d0f2903ed9db39e3c8c4eb5563662b8d24809983975e79f409454d77873f"
+      "bytes": 23326,
+      "sha256": "ee82a504df38beddc4bc37a5cc729eaabce6135a71891bc1631a39b006bea991"
     },
     {
       "path": "docs/d2/v2/UX_ACTIONS.csv",
@@ -97,13 +97,18 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_D2R1_TASK.md",
-      "bytes": 2689,
-      "sha256": "40a835dc664d9d6f89000c66f67cbe835272358140bb79aaad7dab20da4ce40a"
+      "bytes": 3547,
+      "sha256": "3e7e51285b98a36130112be6c41bd59b6634158ac38ef1f0308f11d01c51f3d2"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/EARLY_CROSS_REVIEW.md",
       "bytes": 2446,
       "sha256": "2b8d626c7c44f4dc82d59944ee82bb6aac775500c15874983be17e562b140177"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-2/COLD_NATIVE_MAP.csv",
+      "bytes": 9960,
+      "sha256": "5391de823638013231673438ee16c03f9b6c1b820269e863448c2b4ae15e5a8a"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/S4_PUBLISHED_REVIEW.md",
