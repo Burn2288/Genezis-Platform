@@ -1,0 +1,16 @@
+{
+  "status": "PENDING_S4_SOURCE_REVIEW_NOT_FINAL_READY",
+  "scope": "S5 reviews S4-owned Rust assertions and records exact executed test names; no new harness unless an actual coverage gap is established",
+  "requirements": {
+    "valid_defaults": {},
+    "duplicate_key": {},
+    "unknown_key": {},
+    "missing_required": {},
+    "wrong_type": {},
+    "oversize": {},
+    "invalid_utf8": {},
+    "enum": {},
+    "bounds": {},
+    "static_combination": {}
+  }
+}
