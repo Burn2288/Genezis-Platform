@@ -19,7 +19,7 @@
       "input_output": "Materialized exact config + signed policy bytes → ConfigRevision/ActiveConfig/application status",
       "dependency": "S1-CONFIG-AUTH; S1-PROCESS-MODE",
       "finite_criterion": "All current config keys classified once; ConfigMigrate frame cannot be guessed into ConfigApply",
-      "status": "INPUT_REQUIRED"
+      "status": "ACTUAL_S4_NATIVE_SOURCE_INCLUDED_TARGETED_READBACK"
     },
     {
       "doc_p": "DOC-P03",
@@ -28,7 +28,7 @@
       "input_output": "Live installer/full plan or per-step OP proof → checksum prefix/receipt/READY",
       "dependency": "Existing release/install/OP schemas; S4 source readback",
       "finite_criterion": "Lost reply does not reexecute committed step; expired permit only reads existing receipt",
-      "status": "LOCAL_DOC_UPDATED_READBACK_REQUIRED"
+      "status": "OWN_DOC_ROUTE_READBACK_COMPLETE_REVERSE_PEER_SEPARATE"
     },
     {
       "doc_p": "DOC-P05",
@@ -37,7 +37,7 @@
       "input_output": "Independent verified platform receipt → first logical primary/control evidence",
       "dependency": "DOC-P01 S4 semantic/S3 writer",
       "finite_criterion": "No seed/client UID/token/getMe proof of actor; missing independent receipt stops",
-      "status": "INPUT_REQUIRED"
+      "status": "ACTUAL_S4_S3_SOURCE_EDGES_PRESENT_FULL_COMMON_FIXTURES_SEPARATE"
     },
     {
       "doc_p": "DOC-P05",
@@ -46,7 +46,7 @@
       "input_output": "TENANT-wide binding.manage/entitlement/Community CAS + existing binding → R2 evidence/relation",
       "dependency": "DOC-P01/03 accepted producer; signed plan source",
       "finite_criterion": "FREE1 denies second stock; no new Tenant/grant/OwnerTransfer; stale version no relation",
-      "status": "INPUT_REQUIRED"
+      "status": "ACTUAL_S4_S3_SOURCE_EDGES_PRESENT_FULL_COMMON_FIXTURES_SEPARATE"
     },
     {
       "doc_p": "DOC-P04",
@@ -55,7 +55,7 @@
       "input_output": "Pinned profile/policy/backup + two-person lease → marker/receipt/REOPEN_PENDING/ACK",
       "dependency": "DOC-P04 canonical S4/S3 predicates",
       "finite_criterion": "Genesis no ACK; any post-lease state requires current prescribed ACK; stale head closes",
-      "status": "INPUT_REQUIRED"
+      "status": "ACTUAL_S4_S3_SOURCE_EDGES_PRESENT_FULL_COMMON_FIXTURES_SEPARATE"
     },
     {
       "doc_p": "DOC-P05",
@@ -64,7 +64,7 @@
       "input_output": "Private current OpSession/case scope → tenant-case status/diagnostics",
       "dependency": "DOC-P02 exact private reader/joins",
       "finite_criterion": "Deployment OP login or tenant cookie cannot supply missing case read authority",
-      "status": "INPUT_REQUIRED"
+      "status": "ACTUAL_S4_S3_SOURCE_EDGES_PRESENT_FULL_COMMON_FIXTURES_SEPARATE"
     },
     {
       "doc_p": "DOC-P07",
@@ -73,7 +73,7 @@
       "input_output": "Signed compatible candidate/old manifest + schema/config/current case → actual pointer/readiness",
       "dependency": "S1-RELEASE-SWITCH S4 exact authority/audit join",
       "finite_criterion": "No rollback if old release excludes resulting schema; SQL receipt not arbitrary host permission",
-      "status": "INPUT_REQUIRED"
+      "status": "ACTUAL_S4_NATIVE_SOURCE_INCLUDED_TARGETED_READBACK"
     },
     {
       "doc_p": "DOC-P07",
@@ -95,5 +95,8 @@
     }
   ],
   "runtime": "NOT_RUN",
-  "achieved_level": "NONE"
+  "achieved_level": "NONE",
+  "latest_native_source": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+  "latest_common_source": "110ad669ccc18c992d1ff87a97052574f197bb06",
+  "completion_boundary": "S1 own source integration/targeted readback completed; reverse peer and full S3 fixtures distinct. Current statuses override historical INPUT_REQUIRED from source7000614."
 }
