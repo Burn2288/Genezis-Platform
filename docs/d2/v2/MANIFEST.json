@@ -798,9 +798,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_APPLICABILITY.json",
-      "bytes": 62,
-      "sha256": "cb33142f617d34ddf5c85313b2af0945caefc3a6ca22dd11538b9e6ed930b9bd",
-      "git_blob_sha": "0d7872dd3bec1cdb73adbf2555972f67104108ae"
+      "bytes": 317871,
+      "sha256": "a5cea0a4712ba95ebdc35de962f1a30c5dcb2cd5a90f3bd7a5d413c321dd87bb",
+      "git_blob_sha": "72fce80e26cb63cfa5c3f43d91117c4fc8fd83cd"
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
@@ -810,9 +810,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
-      "bytes": 62,
-      "sha256": "cb33142f617d34ddf5c85313b2af0945caefc3a6ca22dd11538b9e6ed930b9bd",
-      "git_blob_sha": "0d7872dd3bec1cdb73adbf2555972f67104108ae"
+      "bytes": 1250,
+      "sha256": "b22a989b73c95f9746b562adab74738194f89a6bac325b80be6524a37a462fa6",
+      "git_blob_sha": "7569fea46c9d98f9955468ac6774e983711f2a1f"
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_PROCESS_LEDGER.json",
