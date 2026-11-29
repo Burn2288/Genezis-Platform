@@ -43,7 +43,7 @@
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
       "integration_status": "INTEGRATED_OR_FIXED_CURRENT_COMMON_CANDIDATE; actual validation and reverse peer readback are separate gates",
-      "current_sha256": "a6db2c046ce3e593b5a8ac990f66e7ef370793b09cc4b12a8e4a9e89c07c7b87",
+      "current_sha256": "40e9eda91786338509f92142aeb48f006350fcaaefc1b2282a77990d23cec154",
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",
@@ -75,7 +75,7 @@
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
       "integration_status": "INTEGRATED_OR_FIXED_CURRENT_COMMON_CANDIDATE; actual validation and reverse peer readback are separate gates",
-      "current_sha256": "1961f679644e03f25eb8899700bfe7ad205681aa9457a3b87c876ec67c10aa47",
+      "current_sha256": "1b16c12baba06ccee260cd0be73afe82192950a20cdcbe017aed612452c095ee",
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",
@@ -91,7 +91,7 @@
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
       "integration_status": "INTEGRATED_OR_FIXED_CURRENT_COMMON_CANDIDATE; actual validation and reverse peer readback are separate gates",
-      "current_sha256": "802646c6660f8740def96f6a84aa8e2af0db23e44b06a5c08250ad1aa63ae40c",
+      "current_sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da",
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",
@@ -171,7 +171,7 @@
       "disposition": "reject",
       "reason": "294/101/1BLOCKED cannot certify later fields/handlers/source. Actual download.issue fixture exists and complete current report replaces it with explicit source applicability.",
       "integration_status": "REJECTED_STALE_SOURCE_CUT_REPORT; original e077 blob retained; current report regenerated from current inputs",
-      "current_sha256": null,
+      "current_sha256": "394e3b005a5adff9026456d6eb76750aadee40a851557dcdbc47830a52faa1ee",
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",
@@ -377,10 +377,10 @@
       "source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
       "base_sha256": null,
       "wip_sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
-      "disposition": "integrate",
-      "reason": "Closed existing WIP result frame adopted unchanged; fence>=1 isolated target invalidation only, same-TX count0/marker under current S4 cold protocol, never genesis or ordinary user call. Actual S4 reverse readback requested.",
-      "integration_status": "PRESERVED_EXACT_COMMON_SESSION_TYPE_WITH_CURRENT_COLD_GUARD",
-      "current_sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
+      "disposition": "fix",
+      "reason": "Current approved S4 964b2ef9 codec supersedes historical WIP; original source hashes retained.",
+      "integration_status": "ACCEPT/FIX_BY_S4_CURRENT_SOURCE",
+      "current_sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974",
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",
