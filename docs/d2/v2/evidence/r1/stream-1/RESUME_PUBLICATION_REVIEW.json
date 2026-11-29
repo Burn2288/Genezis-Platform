@@ -1,45 +1,31 @@
 {
-  "status": "PERSONALLY_REVIEWED_EXACT_TWO_FOLLOWUP_PAYLOAD",
-  "checked_at_utc": "2026-11-29T12:59:57.389542+00:00",
+  "status": "PERSONALLY_REVIEWED_FINAL_BOUNDED_READBACK_PAYLOAD",
+  "checked_at_utc": "2026-11-29T14:00:19.104864+00:00",
   "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-resume-01-stream-1",
-  "document_source_sha": "76d976a0e7029ab32631f60c8a9f4fdf80896a27",
-  "checker_source_sha": "286f036ad9f25fd273b9d58b51d6982a5365c42a",
-  "review": "Only normative channel/lock clarifications, public Git source refs and abstract serial schedule witnesses; no actual secret, person/contact, tenant content, host/SQL/live state. Secret-pattern scan no findings, supplements personal review.",
+  "source_sha": "8afbbc84083a47d86b623e39a0220dfff5d1dcf3",
+  "source_tree": "e6babdbf22299655984b255000bb21a313a33edc",
+  "checker_source_sha": "3b7cf6fa137ec6df1a1bd7f11a7e77f06c996576",
   "payload": [
     {
-      "path": "docs/d2/v2/14_OPERATIONS.md",
-      "bytes": 31352,
-      "sha256": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/final_architecture_readback.py",
+      "bytes": 8366,
+      "sha256": "5174e736e504bfa0ff2f8d1027fda3942a8cb76bb34d842c166f1da8adfd06a6"
     },
     {
-      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
-      "bytes": 54555,
-      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
-    },
-    {
-      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
-      "bytes": 80591,
-      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_VERSION_READBACK.json",
+      "bytes": 12613,
+      "sha256": "f83a4b68fcc9eff750977254e54d7642c0a079b525621286df113efa2dd140b1"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_CHECKPOINT.json",
-      "bytes": 3846,
-      "sha256": "e9cec5b001a4d4037ee62762bb687efb3cf069d58c9bac7d53c618f2b6b85f1b"
-    },
-    {
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_REVERSE_TWO_CHECK.json",
-      "bytes": 8267,
-      "sha256": "2defbc6695d050288bbf96c07612e28140ca48212ec1e09a359ed472adc3935d"
-    },
-    {
-      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_reverse_two_clarifications.py",
-      "bytes": 5636,
-      "sha256": "95a21e5cfc37fe5ba73808f705871e50660bcac36f2c87411961e75e8df3e411"
+      "bytes": 4191,
+      "sha256": "07fd0ff4f21c22c17cff398917beaeff5d63645a55f860a8d3ebf0c7d837e2ce"
     }
   ],
-  "self_exclusion": "Publication review excluded from own hash; delivery Git tree binds it. Chief-owned package manifests/metadata untouched.",
-  "applicability": "Every consumed input/script byte hash checked against exact Git objects. Since document76d976a only own checker/report/checkpoint/publication evidence added; after checker286f036 only output evidence changed, no consumed inputs modified. Old38/58 reports not requalified, no repeated unaffected group.",
-  "component_completion": "Own S1 prescribed followups complete. Exact corrected source sent through GitHub for chief/S4 narrow final confirmation; no overall READY/independent PASS or S3/S5 completion inferred.",
+  "review": "Own evidence/checkpoint/checker only; public Git provenance and bounded document observations, no actual credentials/PII/tenant contents. Heuristic secret scan no findings, supplements manual review. Normative docs and other-owner/package files unchanged.",
+  "self_exclusion": "This review excludes self; delivery Git tree binds it.",
+  "applicability": "Every consumed source/script hash verified against exact Git objects. After checker source only output report/checkpoint/publication changed; none is a consumed input. Previous38/58 not rerun or renamed current PASS.",
+  "status_after_delivery": "OWN_SCOPE_COMPLETE; stop. S4 six counterexamples and S5 frozen-X/overall independent acceptance remain separate.",
   "runtime": "NOT_RUN",
   "achieved_level": "NONE"
 }
