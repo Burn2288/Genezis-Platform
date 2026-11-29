@@ -40,7 +40,9 @@ Config examples revised for manifest2, versioned secret references and auth star
   "op_trust_anchors_ref": "file:///synthetic_op_trust_anchors?version=1",
   "op_provider_client_ref": "file:///synthetic_op_provider_client?version=1",
   "op_broker_signing_key_ref": "file:///synthetic_op_broker_signing_key?version=1",
-  "op_session_hash_key_ref": "file:///synthetic_op_session_hash_key?version=1"
+  "op_session_hash_key_ref": "file:///synthetic_op_session_hash_key?version=1",
+  "recovery_profile_ref": "file:///synthetic_recovery_profile?version=1",
+  "recovery_policy_ref": "file:///synthetic_recovery_policy?version=1"
 }
 ```
 
@@ -67,3 +69,5 @@ Retention synchronized to chief 5ab1c8abdded9347c9df9afc81d1693b2ea48848; reject
 PrepareCase StageB3bced1b adopted with exact closed case projection/schema and source request/result. Durable external quota10/subject/rolling60s,2live/resource, immutableproof/intent/MAC identity,7states/CAS/signatures and terminal ambiguity behavior specified. All7 state fixtures schema-valid, not crypto/runtime. S3 T0version1 does not literally define T1version2 continuation: S4 typed PreparePhase/custody.prepare.verified.admit.v1 specified; caller/schema binding remains explicit PENDING_INTEGRATION. Chief retention300/60/360 overrides S3 stale24h.
 
 OP-ENTRY-V1 adds separate OP-origin trust/provider/FIDO2 import and control-plane host,10 public children139 proposed total, full local/external OP inventory. Work personally under owner no-subagents directive; no new or resumed child processes. All runtime/live NOT_RUN.
+
+Cold restore config refs are independent signed/pinned inputs; examples remain synthetic. No backup/recovery execution.

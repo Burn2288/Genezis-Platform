@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "status": "DOCUMENTARY_SPECIFICATION_NOT_IMPLEMENTED",
+  "ports": [
+    {
+      "id": "cold.policy.import.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdPolicyImportRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdPolicyImportResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "OP_TRUST_AUTHORITY_IMPORTER"
+      ],
+      "realm": "CUSTODIAN_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.policy.import.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 262144,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Two distinct current pinned authority signatures; monotonic exact parent/current head, no self-appointed roots",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.challenge.begin.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdChallengeBeginRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdChallengeBeginResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.challenge.begin.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Current policy/profile/head/device/target allowlist; no primary dependency; durable exact signed request, quotas",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.proof.establish.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdProofEstablishRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdProofEstablishResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.proof.establish.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Private init header, fetch fixed provider; verify actual signed FIDO2 receipt/current roster, atomic assertion/challenge use; never re-emit lost secret",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.case.open.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdCaseOpenRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdCaseOpenResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.case.open.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Current requester CASE_OPEN proof and private handle, exact target; one nonterminal deployment case; atomic consume/receipt",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.lease.issue.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdLeaseIssueRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdLeaseIssueResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.lease.issue.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Both private proof handles; fresh exact LEASE_APPROVE, independent current subjects/fingerprints/roles; atomic consume/fence/head generation/lease, no auto-renew",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.status.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdStatusRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdStatusResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.status.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Fresh current READ proof/private handle scoped case, byte budget; safe redacted status, no backup payload",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.revoke.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdRevokeRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdRevokeResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.revoke.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Fresh current requester/authorizer REVOKE proof; denial only, fence remains closed",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.apply.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdApplyRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdApplyResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "NATIVE_RECOVERY_CLI"
+      ],
+      "realm": "RECOVERY_NATIVE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.apply.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Current assigned device+host+approved live lease; triggers only fixed controller for exact approved target, not arbitrary client program",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.step.begin.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdStepBeginRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdStepBeginResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "CONTROLLER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.step.begin.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Current lease/fence/host+exact ordered step/manifest boundary, unresolved prior blocks except inspect/reset, atomic PREPARED",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.step.commit.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdStepCommitRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdStepCommitResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "CONTROLLER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.step.commit.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Verify signed current host marker and exact ticket/sequence/fence; immutable result and case progress CAS; uncertainty never success",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.finalize.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdFinalizeRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdFinalizeResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "CONTROLLER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.finalize.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Current lease/fence+all trusted current barriers+switch evidence; custody-only TX advances head generation/control NORMAL once; target must acknowledge final generation before readiness",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "idp.cold.request.register.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestRegisterRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestRegisterResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "PROVIDER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/idp.cold.request.register.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Current configured broker/mTLS signatures; immutable request ID/digest and exact expected subject",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "idp.cold.assertion.issue.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionIssueRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionIssueResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "PROVIDER_FIDO2_VERIFIER"
+      ],
+      "realm": "PROVIDER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/idp.cold.assertion.issue.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Verified actual pre-enrolled FIDO2 ceremony in trusted provider-owned context, current subject/key/UV/challenge/RP/origin/replay; no client assertion builder",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "idp.cold.assertion.fetch.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionFetchRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdAssertionFetchResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "PROVIDER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/idp.cold.assertion.fetch.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Authenticated same broker/ref; READY iff exact receipt nonnull, bounded same receipt replay, no second ceremony by fetch",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "idp.cold.request.status.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestStatusRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/IdpColdRequestStatusResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "PROVIDER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/idp.cold.request.status.v1",
+        "authentication": "fixed mTLS service/device plus purpose-specific proof handles/current signed ticket; IDs alone no authority",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Same authenticated request digest; UNKNOWN never implies registration",
+      "transaction": "independent custody SQL only; host/target/network outside TX, durable intent+marker reconciliation"
+    },
+    {
+      "id": "cold.ready.ack.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdReadyAckRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdReadyAckResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "TRUSTED_RECOVERY_CONTROLLER"
+      ],
+      "realm": "CONTROLLER_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.ready.ack.v1",
+        "authentication": "fixed target/controller mTLS plus current host signature/final lease/fence",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "REOPEN_PENDING only, current unexpired lease, final generation and exact target/final receipt; trusted target acknowledgment proves OP invalidation/current privacy/UNKNOWN quarantine/effects false. Atomic control NORMAL+case COMPLETED+lease COMPLETED; no effects grant. Lost acknowledgment resolves original receipt.",
+      "transaction": "independent custody CAS only; target acknowledgment readback outside TX"
+    },
+    {
+      "id": "cold.deny.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdDenyRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdDenyResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "CUSTODIAN_DENIAL_SERVICE"
+      ],
+      "realm": "CUSTODIAN_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.deny.v1",
+        "authentication": "fixed separately provisioned denial/scheduler mTLS service identity",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Separately provisioned denial-only custodian service policy; advance fence/generation, revoke live lease/proofs, keep RESTORE_LOCKED; cannot create case/lease/normal readiness or nominate person.",
+      "transaction": "same independent custody DB control/head CAS; never application snapshot"
+    },
+    {
+      "id": "cold.expire.v1",
+      "request_schema": "schemas/cold-restore.schema.json#/$defs/ColdExpireRequest",
+      "result_schema": "schemas/cold-restore.schema.json#/$defs/ColdExpireResult",
+      "error_schema": "schemas/cold-restore.schema.json#/$defs/ColdError",
+      "callers": [
+        "CUSTODY_EXPIRY_SCHEDULER"
+      ],
+      "realm": "CUSTODIAN_PRIVATE",
+      "transport": {
+        "method": "POST",
+        "path": "/recovery/v1/cold.expire.v1",
+        "authentication": "fixed separately provisioned denial/scheduler mTLS service identity",
+        "max_bytes": 32768,
+        "capture": "DISABLED",
+        "ambient_cookie": "DENIED"
+      },
+      "guard": "Authoritative server UTC only; terminalize expired challenge/proof/lease/case without clearing consume receipts; never change locked control to NORMAL or evict history.",
+      "transaction": "same independent custody DB control/head CAS; never application snapshot"
+    }
+  ]
+}

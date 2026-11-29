@@ -6,3 +6,4 @@ D2R1-S4-04,FINAL_SECURITY_REVIEW.md,POST_B_CUSTODY_JOINS_REVIEWED,S3/S5,OP canon
 D2R1-S4-05,BUILD_RUN_CONFIG.md;OPERATIONAL_STORAGE.md,PREPARE_CASE_TYPED_ADOPTED,S1/S3/S5,S1 SEC08 verifier predicate closed; S5 common source review pending
 D2R1-S4-06,14_OPERATIONS.md;OPERATIONAL_STORAGE.md,CHIEF_RETENTION_AND_EXTERNAL_RESTORE_PRESERVED,S1/S2/S5,no live recovery or global PASS
 D2R1-S4-OP-ENTRY,OP_SECURITY.md;OP_S3_DELTA.md;OP_BOUNDARY_CHECK.json,OWNED_CONTRACT_COMPLETE_FOR_S3_INTEGRATION,S1/S3/S5,Canonical10-child integration and independent review; real deployment inputs/runtime NOT_RUN
+D2R1-S4-OP-RECOVERY,COLD_RESTORE.md;COLD_RESTORE_CHECK.json;OP_S3_DELTA.md,OWNED_COLD_CONTRACT_COMPLETE_FOR_PEER_REVIEW,S1/S3/S5,Canonical readiness/authority integration and independent review; new S3 resource security readback awaited; runtime NOT_RUN

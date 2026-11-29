@@ -224,6 +224,16 @@
     "op_session_hash_key_version": {
       "type": "integer",
       "minimum": 1
+    },
+    "recovery_profile_ref": {
+      "type": "string",
+      "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+      "maxLength": 256
+    },
+    "recovery_policy_ref": {
+      "type": "string",
+      "pattern": "^file:///[a-zA-Z0-9_/-]+\\?version=[1-9][0-9]{0,15}$",
+      "maxLength": 256
     }
   },
   "required": [
@@ -251,7 +261,9 @@
     "op_provider_client_ref",
     "op_broker_signing_key_ref",
     "op_session_hash_key_ref",
-    "op_session_hash_key_version"
+    "op_session_hash_key_version",
+    "recovery_profile_ref",
+    "recovery_policy_ref"
   ],
   "allOf": [
     {
