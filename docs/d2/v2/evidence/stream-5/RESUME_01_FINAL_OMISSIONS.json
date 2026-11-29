@@ -1,0 +1,9 @@
+{
+  "source_sha": "9c89d83d7708ea303274be99ff2c93da91119c8c",
+  "status": "NOT_RUN_BLOCKED_BY_SOURCE_GRAPH",
+  "executed": false,
+  "blocker": "111 NAMED_INTERNAL_NEGATIVE_NOT_PROVEN in frozen own JIT/bootstrap negative annotations",
+  "cases": [],
+  "runtime": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}
