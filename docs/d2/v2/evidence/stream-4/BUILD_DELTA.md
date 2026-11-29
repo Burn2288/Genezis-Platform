@@ -42,7 +42,9 @@ Config examples revised for manifest2, versioned secret references and auth star
   "op_broker_signing_key_ref": "file:///synthetic_op_broker_signing_key?version=1",
   "op_session_hash_key_ref": "file:///synthetic_op_session_hash_key?version=1",
   "recovery_profile_ref": "file:///synthetic_recovery_profile?version=1",
-  "recovery_policy_ref": "file:///synthetic_recovery_policy?version=1"
+  "recovery_policy_ref": "file:///synthetic_recovery_policy?version=1",
+  "entitlement_policy_ref": "file:///synthetic_entitlement_policy?version=1",
+  "entitlement_policy_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
 }
 ```
 
@@ -71,3 +73,7 @@ PrepareCase StageB3bced1b adopted with exact closed case projection/schema and s
 OP-ENTRY-V1 adds separate OP-origin trust/provider/FIDO2 import and control-plane host,10 public children139 proposed total, full local/external OP inventory. Work personally under owner no-subagents directive; no new or resumed child processes. All runtime/live NOT_RUN.
 
 Cold restore config refs are independent signed/pinned inputs; examples remain synthetic. No backup/recovery execution.
+
+Current S3 d8cd637 config source joins: entitlement_policy_ref/digest included in exact approved configuration. Synthetic refs/digests only; no policy activation performed.
+
+Current S3 d8cd637 config source joins: entitlement_policy_ref/digest included in exact approved configuration. Synthetic refs/digests only; no policy activation performed.

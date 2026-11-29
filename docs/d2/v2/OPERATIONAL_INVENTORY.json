@@ -3457,5 +3457,18 @@
     "external_journal": "independent key/ciphertext/backup/unresolved horizon"
   },
   "cold_recovery_inventory": "COLD_RESTORE_INVENTORY.json",
-  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md"
+  "cold_recovery_storage": "COLD_RESTORE_STORAGE.md",
+  "current_config_policy_source": {
+    "source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+    "schema_at_source": "schemas/plan-policy-source.schema.json",
+    "records": [
+      "PlanPolicyRevision",
+      "ManualEntitlementDirective",
+      "EntitlementPolicyBundle"
+    ],
+    "key": "plan_code,policy_revision plus canonical SHA256",
+    "writer": "MOD06.config.entitlement.publish.v1 under exact approved configuration/ConfigApply authority",
+    "retention": "90d plus Plan/Entitlement/Grant/restore references",
+    "primary_restore_rule": "read current independently approved bytes; backup policy rows cannot appoint current unlimited/source facts"
+  }
 }

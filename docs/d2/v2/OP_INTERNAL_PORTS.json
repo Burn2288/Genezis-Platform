@@ -386,5 +386,13 @@
     "recovery_evidence_per_import": 4,
     "other_internal_record_bytes": 32768
   },
-  "cold_recovery_ports": "COLD_RESTORE_PORTS.json"
+  "cold_recovery_ports": "COLD_RESTORE_PORTS.json",
+  "current_config_policy_adapter": {
+    "id": "MOD06.config.entitlement.publish.v1",
+    "source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+    "request_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/PublishRequest",
+    "result_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/PublishResult",
+    "error_schema_at_source": "schemas/plan-policy-source.schema.json#/$defs/error",
+    "guard": "fixed trusted current-config activation only; exact signed config binds actual policy bytes; initial installation or existing ConfigApply authority, never generic scheduler/client grant"
+  }
 }

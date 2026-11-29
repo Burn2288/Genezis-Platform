@@ -1,0 +1,120 @@
+{
+  "source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "source_tree": "8b38e2db848ecde26aba8c1e9807e73769daa235",
+  "scope": "PERSONAL_BOUNDED_RESOURCE_CONTROL_AND_OP_COLD_SOURCE_READBACK",
+  "source_files": [
+    {
+      "path": "RESOURCE_ADMISSION.md",
+      "bytes": 13794,
+      "sha256": "420ed4242e1293365af9329587402c1f3bb8b7c53d1a23a557c745f47b6d91c8"
+    },
+    {
+      "path": "OP_INTEGRATION.md",
+      "bytes": 6145,
+      "sha256": "d7550cbe74c0cc9640dcff99c492081e7d9cbd71aee9934502aa5dbea6698e58"
+    },
+    {
+      "path": "08_CONTRACTS.md",
+      "bytes": 52691,
+      "sha256": "29cf182acfd86c9d701319791c1adc5cd3b61c8b369cf2212bb4bbf4bd1e1b12"
+    },
+    {
+      "path": "09_DATA.md",
+      "bytes": 188911,
+      "sha256": "7ec515d07b9cfc480369932aeedd105a8d03037f8e21bf32f77590e8cefd9ab1"
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "bytes": 1005971,
+      "sha256": "26886ae52efda553b2f6bb577cf4a94e7b4ee7e56357a87535940e808e03e464"
+    },
+    {
+      "path": "INTERNAL_PROTOCOLS.json",
+      "bytes": 837171,
+      "sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225"
+    },
+    {
+      "path": "schemas/resource-control-provider.schema.json",
+      "bytes": 11402,
+      "sha256": "ad871a006d663926e8cf7ffe69b7a71669d39f0ead95566b4828eaa550ebfc0c"
+    },
+    {
+      "path": "schemas/IP-provider-binding.write.v1.schema.json",
+      "bytes": 38046,
+      "sha256": "49a5c27bf96838c72b59e41844b7ed486284eb6bfe13d53d222c50e2514b7164"
+    },
+    {
+      "path": "schemas/plan-policy-source.schema.json",
+      "bytes": 4923,
+      "sha256": "1b5cdf19ce537cf62f2d26157dfdeff21f45e4c2f3d07d90db128be0ab4b0578"
+    },
+    {
+      "path": "evidence/streams/stream-3/PERSONAL_RESOURCE_ADMISSION_TRACES.json",
+      "bytes": 14088,
+      "sha256": "df5bf262cdba70a467986332e605f8b79e07b93b07e0a0456c2900b4f4ec1972"
+    },
+    {
+      "path": "evidence/streams/stream-3/PERSONAL_RESOURCE_SOURCE_CHECKS.json",
+      "bytes": 95740,
+      "sha256": "f2679502be55fa01f733b6ed9b4408c2c910611c047eb26a0aaeca92d65e6821"
+    },
+    {
+      "path": "evidence/streams/stream-3/PERSONAL_OP_CURRENT_CHECK.json",
+      "bytes": 530,
+      "sha256": "242c8653f97723f19539e9ffdfb66e57167766457f3685385e4761992cb391cb"
+    }
+  ],
+  "canonical_operations": 143,
+  "exact_OP_descriptors": 10,
+  "rerun_resource_document_checks": {
+    "count": 200,
+    "mismatches": 0
+  },
+  "rerun_OP_document_checks": {
+    "errors": []
+  },
+  "literal_source_observations": {
+    "resource_doc_claims_bootstrap_provider_binding": true,
+    "provider_binding_root_commands": [],
+    "provider_audience_assignment": "server selected active BotBinding.provider_bot_id",
+    "provider_subject_assignment": "cryptographically verified initData.user.id converted losslessly",
+    "new_writer_edges": {
+      "resource_control_attempt": "IP-resource.write.v1",
+      "resource_control_evidence": "IP-resource.write.v1"
+    },
+    "S3_imported_cold_source": "b32429d07bd99ed9bd5a1184bd885f2258651f5c",
+    "S4_genesis_clarification_source": "34f4a8060bfa491a57ed2070b49f3fbf69972dcb"
+  },
+  "findings": [
+    {
+      "id": "S4-RESOURCE-PRODUCER-JOIN-01",
+      "status": "OPEN_CANONICAL_SOURCE_SYNC",
+      "witness": "First logical resource exists without binding, but resource control requires VERIFIED Telegram ProviderBinding. Resource doc names bootstrap producer; literal writer has no bootstrap root and requires ACTIVE BotBinding audience/initData source. Generic external bootstrap subject cannot be inferred as Telegram subject. Complete existing bootstrap→provider-binding trusted source branch, not a new public wire or control bypass."
+    },
+    {
+      "id": "S4-RESOURCE-WRITER-JOIN-02",
+      "status": "OPEN_CANONICAL_SOURCE_SYNC",
+      "witness": "Both new control record coordinators calls_writer name IP-resource.write.v1 rather than their own typed writer. Correct exact edges, keeping shared owner UOW and declared field assignments."
+    },
+    {
+      "id": "S4-COLD-GENESIS-JOIN-03",
+      "status": "OPEN_CANONICAL_SOURCE_SYNC",
+      "witness": "S3 ordinary startup/OP readiness always requires RecoveryReadyAck. Import34f4a80 genesis NORMAL/fence0/no-case predicate; only post-cold NORMAL needs completed-case/current-generation ACK. Normal first install must remain reachable."
+    }
+  ],
+  "accepted_bounded_parts": [
+    "logical primary STAGED before provider/custody",
+    "R2 tenant-wide capability/entitlement/Community CAS, no new owner/tenant/grant",
+    "candidate ephemeral read-only provider path and existing binding scoped path",
+    "actual actor+bot admin observation/current fences before VERIFIED fact",
+    "candidate path does not create BindingResource/usable credential",
+    "UNKNOWN/lost response no blind provider retry or token reload",
+    "ten exact OP descriptors and TENANT_CASE actor separation",
+    "independent cold authority/progress outside primary; remaining genesis source synchronization explicit"
+  ],
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "provider_IO": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "independent_acceptance": "NOT_CLAIMED"
+}

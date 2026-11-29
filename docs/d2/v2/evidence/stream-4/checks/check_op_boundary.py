@@ -45,7 +45,7 @@ t=v['terminal_proof'];keys=['binding_kind','mutation_receipt_id','bound_at','ide
 assert all(t['bound'][k]==t['expired_preserving_binding'][k] for k in keys)
 assert any(t['bound'][k]!=t['invalid_clear'][k] for k in keys)
 sourceops=load(source/'COMMAND_CATALOG.json')['operations'];rows=list(csv.DictReader((r/'CAPABILITY_MATRIX.csv').open()))
-assert len(sourceops)==129 and len(contracts)==10 and len(rows)==139
+assert len(sourceops)==143 and len(contracts)==10 and len(rows)==143
 assert {x['operation_id'] for x in rows}=={x['id'] for x in sourceops+contracts}
 for row in rows:
  op=next(x for x in sourceops+contracts if x['id']==row['operation_id'])
@@ -54,4 +54,4 @@ for row in rows:
 our=load(r/'schemas/operational-records.schema.json')['$defs'];other=load(source/'schemas/custody-preparation-continuation.schema.json')['$defs']
 names=['CustodyPrepareConfirmRequest','CustodyPrepareConfirmResult','CustodyVerifiedPrepareRequest','CustodyVerifiedPrepareResult','CustodyVerifiedPrepareError','GetMeVerificationAttestation','PrepareCase','PreparePhase']
 for n in names:assert our[n]==other[n],n
-print(json.dumps({'scope':'DOCUMENTARY_CHECKS_ONLY','result':'PASS','runtime':'NOT_RUN','SQL':'NOT_RUN','cryptographic_verification':'NOT_RUN','source_sha':'8b10f93e7a70821935ba14e14ba66d98f5b1431d','record_fixtures':len(v['complete_record_fixtures']),'public_envelopes':len(v['complete_public_envelopes']),'full_migration_record_snapshots':len(v['complete_first_migration_records']),'login_negative_models':len(v['login_negatives']),'execution_negative_models':len(v['execution_negative_models']),'descriptors':len(contracts),'inventory_records':len(inv),'internal_ports':len(ports),'local_schema_refs':refs,'capability_rows':len(rows),'exact_CE20_imports':len(names),'independent_review':'PENDING','canonical_OP_integration':'PENDING'},indent=2))
+print(json.dumps({'scope':'DOCUMENTARY_CHECKS_ONLY','result':'PASS','runtime':'NOT_RUN','SQL':'NOT_RUN','cryptographic_verification':'NOT_RUN','source_sha':'d8cd637367ebb8db611f03a4d026ace0c518b357','record_fixtures':len(v['complete_record_fixtures']),'public_envelopes':len(v['complete_public_envelopes']),'full_migration_record_snapshots':len(v['complete_first_migration_records']),'login_negative_models':len(v['login_negatives']),'execution_negative_models':len(v['execution_negative_models']),'descriptors':len(contracts),'inventory_records':len(inv),'internal_ports':len(ports),'local_schema_refs':refs,'capability_rows':len(rows),'exact_CE20_imports':len(names),'independent_review':'PENDING','canonical_OP_integration':'TEN_DESCRIPTORS_REVIEWED; COLD_GENESIS_SOURCE_JOIN_OPEN'},indent=2))

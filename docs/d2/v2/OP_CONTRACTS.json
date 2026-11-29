@@ -525,5 +525,8 @@
         }
       }
     }
-  ]
+  ],
+  "canonical_source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "canonical_total_public_operations": 143,
+  "current_status": "TEN_EXACT_OP_DESCRIPTORS_CANONICALLY_IMPORTED; COLD_GENESIS_SOURCE_SYNC_REMAINS"
 }

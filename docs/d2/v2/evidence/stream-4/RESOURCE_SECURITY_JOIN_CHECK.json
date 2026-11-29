@@ -1,0 +1,24 @@
+{
+  "source_sha": "d8cd637367ebb8db611f03a4d026ace0c518b357",
+  "bounded_guards": {
+    "logical_first_without_binding": true,
+    "R2_no_new_owner_or_tenant": true,
+    "R2_preserves_primary": true,
+    "candidate_has_no_binding_relation": true,
+    "secret_lane_isolated": true,
+    "unknown_no_evidence": true
+  },
+  "open_source_joins": {
+    "bootstrap_provider_binding": true,
+    "writer_edges": {
+      "resource_control_attempt": "IP-resource.write.v1",
+      "resource_control_evidence": "IP-resource.write.v1"
+    },
+    "cold_genesis_sync": true
+  },
+  "claim": "OBSERVATIONS_REPRODUCED_NOT_FULL_CLOSURE",
+  "SQL": "NOT_RUN",
+  "provider": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "runtime": "NOT_RUN"
+}
