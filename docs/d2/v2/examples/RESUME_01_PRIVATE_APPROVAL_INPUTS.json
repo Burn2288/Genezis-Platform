@@ -1,5 +1,5 @@
 {
-  "norm_source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "norm_source_sha": "ad8a825e196095fe263d3324f6ec3ac1113b08ae",
   "states": [
     {
       "transition_id": "ST-277",
@@ -17,28 +17,29 @@
       },
       "source_case": "case product approval:PENDING",
       "event": {
-        "event_id": "synthetic-PENDING",
+        "event_id": "x",
         "event_type": "OpCaseApprovalRequested.v1",
         "schema_version": 1,
         "aggregate_id": "approval1",
         "aggregate_version": 1,
         "tenant_id": "tenant1",
-        "resource_id": null,
-        "correlation_id": "synthetic-correlation",
+        "resource_id": "resource1",
+        "correlation_id": "x",
         "causation_id": null,
-        "occurred_at": "2026-11-29T12:00:10Z",
-        "recorded_at": "2026-11-29T12:00:10Z",
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
         "payload": {
           "aggregate_id": "approval1",
           "previous_state": "ABSENT",
           "state": "PENDING",
-          "reason_code": "PRIVATE_CONTROL"
+          "reason_code": "OP_CASE_APPROVAL_PENDING"
         },
         "scope": {
           "kind": "TENANT",
           "tenant_id": "tenant1"
         }
-      }
+      },
+      "canonical_event_source": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json#ST-277:PENDING"
     },
     {
       "transition_id": "ST-278",
@@ -56,28 +57,29 @@
       },
       "source_case": "case product approval:APPROVED",
       "event": {
-        "event_id": "synthetic-APPROVED",
+        "event_id": "x",
         "event_type": "OpCaseApprovalDecided.v1",
         "schema_version": 1,
         "aggregate_id": "approval1",
         "aggregate_version": 2,
         "tenant_id": "tenant1",
-        "resource_id": null,
-        "correlation_id": "synthetic-correlation",
+        "resource_id": "resource1",
+        "correlation_id": "x",
         "causation_id": null,
-        "occurred_at": "2026-11-29T12:00:30Z",
-        "recorded_at": "2026-11-29T12:00:30Z",
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
         "payload": {
           "aggregate_id": "approval1",
           "previous_state": "PENDING",
           "state": "APPROVED",
-          "reason_code": "PRIVATE_CONTROL"
+          "reason_code": "OP_CASE_APPROVAL_DECIDED"
         },
         "scope": {
           "kind": "TENANT",
           "tenant_id": "tenant1"
         }
-      }
+      },
+      "canonical_event_source": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json#ST-278:APPROVED"
     },
     {
       "transition_id": "ST-278",
@@ -95,28 +97,29 @@
       },
       "source_case": "Explicit ST-278 DECLINED variant of source APPROVED full record; no expectation flip of source case",
       "event": {
-        "event_id": "synthetic-DECLINED",
+        "event_id": "x",
         "event_type": "OpCaseApprovalDecided.v1",
         "schema_version": 1,
         "aggregate_id": "approval1",
         "aggregate_version": 2,
         "tenant_id": "tenant1",
-        "resource_id": null,
-        "correlation_id": "synthetic-correlation",
+        "resource_id": "resource1",
+        "correlation_id": "x",
         "causation_id": null,
-        "occurred_at": "2026-11-29T12:00:30Z",
-        "recorded_at": "2026-11-29T12:00:30Z",
+        "occurred_at": "2026-11-28T20:00:00Z",
+        "recorded_at": "2026-11-28T20:00:00Z",
         "payload": {
           "aggregate_id": "approval1",
           "previous_state": "PENDING",
           "state": "DECLINED",
-          "reason_code": "PRIVATE_CONTROL"
+          "reason_code": "OP_CASE_APPROVAL_DECIDED"
         },
         "scope": {
           "kind": "TENANT",
           "tenant_id": "tenant1"
         }
-      }
+      },
+      "canonical_event_source": "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json#ST-278:DECLINED"
     }
   ],
   "decision_source": {
@@ -317,5 +320,94 @@
     }
   ],
   "runtime": "NOT_RUN",
-  "scope": "Full typed synthetic private facts and reduced authority model, not actual actor/SQL/event dispatch."
+  "scope": "Full typed synthetic private facts and reduced authority model, not actual actor/SQL/event dispatch.",
+  "historical_event_dispositions": [
+    {
+      "transition_id": "ST-277",
+      "previous_event": {
+        "event_id": "synthetic-PENDING",
+        "event_type": "OpCaseApprovalRequested.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 1,
+        "tenant_id": "tenant1",
+        "resource_id": null,
+        "correlation_id": "synthetic-correlation",
+        "causation_id": null,
+        "occurred_at": "2026-11-29T12:00:10Z",
+        "recorded_at": "2026-11-29T12:00:10Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "ABSENT",
+          "state": "PENDING",
+          "reason_code": "PRIVATE_CONTROL"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "previous_norm_source": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "current_expected_schema_valid": false,
+      "current_expected_violation": "payload.reason_code const; generic PRIVATE_CONTROL replaced by canonical private reason code"
+    },
+    {
+      "transition_id": "ST-278",
+      "previous_event": {
+        "event_id": "synthetic-APPROVED",
+        "event_type": "OpCaseApprovalDecided.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": null,
+        "correlation_id": "synthetic-correlation",
+        "causation_id": null,
+        "occurred_at": "2026-11-29T12:00:30Z",
+        "recorded_at": "2026-11-29T12:00:30Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "PENDING",
+          "state": "APPROVED",
+          "reason_code": "PRIVATE_CONTROL"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "previous_norm_source": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "current_expected_schema_valid": false,
+      "current_expected_violation": "payload.reason_code const; generic PRIVATE_CONTROL replaced by canonical private reason code"
+    },
+    {
+      "transition_id": "ST-278",
+      "previous_event": {
+        "event_id": "synthetic-DECLINED",
+        "event_type": "OpCaseApprovalDecided.v1",
+        "schema_version": 1,
+        "aggregate_id": "approval1",
+        "aggregate_version": 2,
+        "tenant_id": "tenant1",
+        "resource_id": null,
+        "correlation_id": "synthetic-correlation",
+        "causation_id": null,
+        "occurred_at": "2026-11-29T12:00:30Z",
+        "recorded_at": "2026-11-29T12:00:30Z",
+        "payload": {
+          "aggregate_id": "approval1",
+          "previous_state": "PENDING",
+          "state": "DECLINED",
+          "reason_code": "PRIVATE_CONTROL"
+        },
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "tenant1"
+        }
+      },
+      "previous_norm_source": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+      "current_expected_schema_valid": false,
+      "current_expected_violation": "payload.reason_code const; generic PRIVATE_CONTROL replaced by canonical private reason code"
+    }
+  ]
 }

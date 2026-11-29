@@ -36,6 +36,13 @@ def main():
         definition=events[row['event']['event_type']];check(row['transition_id']+':event-shape',Draft202012Validator(definition['schema'],registry=registry,format_checker=FormatChecker()).is_valid(row['event']),True)
         bad=copy.deepcopy(row['event']);bad['payload']['op_session_id']='forbidden';check(row['transition_id']+':no-private-identifier',Draft202012Validator(definition['schema'],registry=registry,format_checker=FormatChecker()).is_valid(bad),False)
         check(row['transition_id']+':private-consumers',definition['consumers'],['op_case_private_read_models','redacted_security_audit'])
+    for index,history in enumerate(data.get('historical_event_dispositions',[])):
+        definition=events[history['previous_event']['event_type']];validator=Draft202012Validator(definition['schema'],registry=registry,format_checker=FormatChecker());errors=list(validator.iter_errors(history['previous_event']))
+        check('historical-private-reason:'+str(index),not errors,history['current_expected_schema_valid'])
+        check('historical-private-reason-intent:'+str(index),any(e.validator=='const'and list(e.absolute_path)==['payload','reason_code']for e in errors),True)
+    for index,row in enumerate(data['states']):
+        definition=events[row['event']['event_type']];bad=copy.deepcopy(row['event']);bad['scope']={'kind':'GLOBAL_OWNER','owner_subject_id':'synthetic-owner'}
+        check('private-event-tenant-only:'+str(index),Draft202012Validator(definition['schema'],registry=registry,format_checker=FormatChecker()).is_valid(bad),False)
     source=data['decision_source'];approval=source['approval'];grant=source['jit_grant'];receipt=source['request_receipt'];context=source['context']
     for row in data['realm_cases']:
         allowed=(row['realm']=='OP_CASE'and row['assigned']and row['receipt']and context['principal_id']==approval['approver_subject_id'] and approval['intent_id']==grant['id']and grant['approval_id']==approval['id']and receipt['result_ref']==grant['id']and receipt['target_id']==grant['operator_case_id'])
@@ -48,7 +55,7 @@ def main():
         count=sum(r['transition_id']==id for r in targets)
         if count!=1:gaps.append(dict(kind='PRIVATE_RESULT_MAPPING_NOT_UNIQUE',id=id,count=count))
         if not any(r['transition_id']==id for r in full['transition_cases']):gaps.append(dict(kind='SOURCE_PRIVATE_FULL_STATE_FIXTURE_ABSENT',id=id))
-    report=dict(norm_source_sha=a.source_sha,checks=checks,source_gaps=gaps,status='AFFECTED_PREPARATION_ONLY_SOURCE_GAPS_RETAINED',provenance=verify(a.root,sorted(set(sourcefiles)),a.source_sha,a.root/'SOURCE_MANIFEST.json'),input_hashes={str(p):hashlib.sha256(p.read_bytes()).hexdigest()for p in [a.fixtures,a.field_fixtures,a.internal_fixtures,a.affected,Path(__file__)]},runtime='NOT_RUN',independent_acceptance='NOT_ASSIGNED',limits='Schema and finite relational documentary witnesses; no dispatcher/authorizer/SQL transaction/event consumer executed. Own states do not silently replace missing canonical source fixtures or duplicate mappings.')
+    report=dict(norm_source_sha=a.source_sha,checks=checks,source_gaps=gaps,status='BOUNDED_DOCUMENTARY_WITNESSES_CHECKED'if not gaps and all(c['matched']for c in checks)else'DOCUMENTARY_SOURCE_GAPS_OR_MISMATCH',provenance=verify(a.root,sorted(set(sourcefiles)),a.source_sha,a.root/'SOURCE_MANIFEST.json'),input_hashes={str(p):hashlib.sha256(p.read_bytes()).hexdigest()for p in [a.fixtures,a.field_fixtures,a.internal_fixtures,a.affected,Path(__file__)]},runtime='NOT_RUN',independent_acceptance='NOT_ASSIGNED',limits='Schema and finite relational documentary witnesses; no dispatcher/authorizer/SQL transaction/event consumer executed. Own states do not silently replace missing canonical source fixtures or duplicate mappings.')
     a.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(checks=len(checks),mismatches=sum(not c['matched']for c in checks),source_gaps=len(gaps))))
     return bool(gaps or report['provenance']['failures']or any(not c['matched']for c in checks))
 
