@@ -1,0 +1,132 @@
+{
+  "norm_source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+  "norm_source_tree": "94f4d0d10b376ebb903aeed96f0d2fbbf8543c8f",
+  "destination": "origin/docs/d2-resume-01-stream-5",
+  "scope": "AFFECTED_NATIVE_SOURCE_PREPARATION_ONLY_NOT_FINAL_QUALIFICATION",
+  "payloads": [
+    {
+      "path": "docs/d2/v2/15_ACCEPTANCE.md",
+      "bytes": 119572,
+      "sha256": "75e67e78d60d7768e08b4c338010fa3af96e41c6b119344c77c060bb6dc1c096"
+    },
+    {
+      "path": "docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+      "bytes": 1921781,
+      "sha256": "247928cd36d2551bfda945fb04fb1f2a3b8a2b7699ea131c13d17a40841ed425"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
+      "bytes": 871891,
+      "sha256": "c1ab5aea2eaaa2999ef5299b162be098249919a644a4607c4974bf2c540d4d2d"
+    },
+    {
+      "path": "docs/d2/v2/REQUIREMENTS_TRACEABILITY.csv",
+      "bytes": 2984765,
+      "sha256": "1905a759f995ea2d28c3f256b738cb9ca2cf1d962c7bde22aea0d549d5641271"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CHANGED_INPUT_DEPENDENCIES.json",
+      "bytes": 3409,
+      "sha256": "706f19fc6e32dca0aaa0c8471af8368c5ecfbd9c5bba74725abc4fe2d1d17e61"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json",
+      "bytes": 15289,
+      "sha256": "c7c02287d13714522db8759de655eea8a0b6d0a13fb5e891e4509a403784c53e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_INPUT_SELECTION.json",
+      "bytes": 11387,
+      "sha256": "ad4f24ec7cb95526a5dad81f0283e34e8ef3e59df7c0f59523fd38a3412d7484"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_CONTINUATION.md",
+      "bytes": 8417,
+      "sha256": "7729c97bf425f0144a32ad3550f03c70957c03dc0be9f4164662640651c2a49d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_DEPENDENCY_CAPTURE.json",
+      "bytes": 414506,
+      "sha256": "c5e2bf8c0280c739af4fea719b048de0b317c9dfc2bcec9ccc88c17f6a50e256"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_FIELD_PREPARATION.json",
+      "bytes": 382978,
+      "sha256": "345addf6f423c5f11bb46aece256d218ffff5b933b5ec49b99f00f0a0c189634"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_FROZEN_PREPARATION.json",
+      "bytes": 341,
+      "sha256": "210d652ece00611c734235a4eb1eecf90548be46c817cbef8ed77d5407267ca3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_OPERATIONAL_PREPARATION.json",
+      "bytes": 136486,
+      "sha256": "399eff850b0db998d62fa355dbe88433d5b4dd5864ee10368b3bff9c48884125"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_OPERATIONAL_SCOPE.json",
+      "bytes": 132112,
+      "sha256": "d7a19d1d6efe6cb7417aba575f8cf4ad4d09aa744473733308cec16266e8da96"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_REALM_FIELDS.csv",
+      "bytes": 491613,
+      "sha256": "1b2d49ab7decc5386ffadffc5125a5cb156d34993b75464a2dc505a3f353a788"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_REALM_SCOPE.json",
+      "bytes": 5551,
+      "sha256": "4850bd5cdaf41220bea45aad058f942c6154d9c24fe5fd36294fb386ef958b8d"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_NATIVE_WITNESS_PREPARATION.json",
+      "bytes": 143067,
+      "sha256": "1abdebb31aa314c589ee878197e098f267ab400d10aab85be6432cce90f660a2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_m1_control_plane_instances.py",
+      "bytes": 17070,
+      "sha256": "603d6047aa96250d1bed8e467b23f98fec1603eaa38bbf621f989ae63406d270"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_fields.py",
+      "bytes": 3700,
+      "sha256": "57c919dcc7327491af8cf29c78c3ab645d62aed53c04b928d6358994b8d04256"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_qualification_realm_scope.py",
+      "bytes": 6036,
+      "sha256": "314eb674f6691241bddac8f9cc7730a7dca556d38b249a32580feb8358486207"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_native_witnesses.py",
+      "bytes": 7695,
+      "sha256": "54c5e4a9737c987e44e2d98a4223cb529d020c4d00b938397ab8d707390791c4"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/checks/inventory_namespaces.py",
+      "bytes": 4171,
+      "sha256": "061e116e06f687775c748ac9f603a0d791bcaae0e01b519b8788438f7c5fd5a0"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_NATIVE_MODEL_INPUTS.json",
+      "bytes": 5842,
+      "sha256": "f2770e38bd0aaefe7b02bc036547c2d46c45fdd0aa70b593bd9271c3ef32a5be"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_OPERATIONAL_INPUTS.json",
+      "bytes": 5955580,
+      "sha256": "7ac62c844e1a0a693766d56514ff7f9fbbc06cb17e57819a9829e2ebb3e2a2fa"
+    },
+    {
+      "path": "docs/d2/v2/examples/RESUME_01_PRIVATE_FIELD_INPUTS.json",
+      "bytes": 3273431,
+      "sha256": "9018a1c016b3b106fe9781fdfb04ed786e41cbe4c91c035ced941ed44dc3ba34"
+    }
+  ],
+  "review": "Authored acceptance/model/helper diffs and bounded actual-source results reviewed. Native/OP/cookie/session FD tokens and hashes are source-public synthetic placeholders only, never real credentials;0finite credential-pattern hits and no private person data introduced. Four old Config writer/key identities preserved across actual9d/584;1397 field inputs/product/custody matrices unchanged.12output policy unchanged. No foreign/root metadata/private norm edited.",
+  "self_excluded": true,
+  "runtime": "NOT_RUN",
+  "other_AI_sessions": 0
+}

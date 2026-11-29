@@ -1,0 +1,14 @@
+{
+  "norm_source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+  "scope": "AFFECTED_PRIVATE_FROZEN_INPUT_PREPARATION_NOT_FINAL_QUALIFICATION",
+  "result": {
+    "status": "BOUNDED_FROZEN_INSTANCE_CHECK",
+    "counts": {
+      "targets": 320,
+      "checks": 4359
+    },
+    "gaps": [],
+    "mismatches": []
+  },
+  "runtime": "NOT_RUN"
+}

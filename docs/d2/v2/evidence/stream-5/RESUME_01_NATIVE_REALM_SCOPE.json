@@ -1,0 +1,143 @@
+{
+  "source": "58410fb027874fbff47317fe1379aab2b0a25add",
+  "runtime": "NOT_RUN",
+  "scope": "Top-level inventory fields, exact schema/port refs and documented physical column mapping only; no SQL type/constraint/transaction/authority PASS.",
+  "counts": {
+    "records": 67,
+    "fields": 936,
+    "ports": 70,
+    "mapping_gaps": 0,
+    "static_sql_findings": 0
+  },
+  "gaps": [],
+  "static_sql_findings": [],
+  "canonical_integration": [],
+  "omission_probes": [
+    {
+      "kind": "REALM_RECORD",
+      "removed": "COLD_RESTORE_INVENTORY.json:ColdBinding",
+      "detected": [
+        "COLD_RESTORE_INVENTORY.json:ColdBinding"
+      ],
+      "status": "OMISSION_DETECTED"
+    },
+    {
+      "kind": "REALM_FIELD",
+      "removed": "COLD_RESTORE_INVENTORY.json:ColdBinding:case_id",
+      "detected": [
+        "COLD_RESTORE_INVENTORY.json:ColdBinding:case_id"
+      ],
+      "status": "OMISSION_DETECTED"
+    },
+    {
+      "kind": "REALM_PORT",
+      "removed": "COLD_RESTORE_PORTS.json:cold.apply.v1",
+      "detected": [
+        "COLD_RESTORE_PORTS.json:cold.apply.v1"
+      ],
+      "status": "OMISSION_DETECTED"
+    }
+  ],
+  "provenance": {
+    "source_set": [
+      "58410fb027874fbff47317fe1379aab2b0a25add"
+    ],
+    "inventory": [
+      {
+        "path": "COLD_RESTORE_INVENTORY.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/COLD_RESTORE_INVENTORY.json",
+        "sha256": "70bb2d18e32227102288c944cf4249aed453a5fae1d9c12623da1bce02afd647",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_PORTS.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/COLD_RESTORE_PORTS.json",
+        "sha256": "0546ace741d1c02870244d17ca2b098afd55bbda5c2788b71c6e7d5478edc02f",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE_STORAGE.md",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/COLD_RESTORE_STORAGE.md",
+        "sha256": "6f934c4d74d3e2d734aceaaef52ef9c50c416e8664d10ee5feaf26dfb9d7f223",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COMMAND_CATALOG.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/COMMAND_CATALOG.json",
+        "sha256": "11108dcf32e168a8498653640084e874c152e0c421106aa17ffebed0dfbee341",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_CONTRACTS.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/OP_CONTRACTS.json",
+        "sha256": "e81f67ebd61bf11bcc540c75c9035b47d0f5bd7c856316cc3f31e2b20a1930df",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INTERNAL_PORTS.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+        "sha256": "4815c84dfb91364c2fddc1ecad84fa80c5a3c1094e124470e85c28084e0d571d",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INVENTORY.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/OP_INVENTORY.json",
+        "sha256": "80fb9e9c81589278627288251002c1675342e696372beb51d0f732da4c251e9a",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_STORAGE.md",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/OP_STORAGE.md",
+        "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/bootstrap-telegram-identity-source.schema.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+        "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/cold-restore.schema.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/schemas/cold-restore.schema.json",
+        "sha256": "d27e227614e2331d1674a9298fc853d1bf157bdfe35e93edfe1013894c3f0b23",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-case-reader.schema.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/schemas/op-case-reader.schema.json",
+        "sha256": "209ae0bf8726180518aa817dd0ed083a5e0cc22dd3410f9bdb80918ef0dc3c18",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-config-native.schema.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/schemas/op-config-native.schema.json",
+        "sha256": "a88129c9d3b85fb36ad053da0fdbe68b11a65d7e696d88802ff505cd9b2a068d",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-security.schema.json",
+        "source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
+        "git_path": "docs/d2/v2/schemas/op-security.schema.json",
+        "sha256": "69a22ac664b5a4cc5bf8f30fab6de8a94226741edb7f41ab0e945bd00c612eb6",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "fields_sha256": "1b2d49ab7decc5386ffadffc5125a5cb156d34993b75464a2dc505a3f353a788",
+  "checker_sha256": "314eb674f6691241bddac8f9cc7730a7dca556d38b249a32580feb8358486207"
+}

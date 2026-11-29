@@ -25,18 +25,23 @@ for path in sorted((a.root/'schemas').glob('*.json')):
 registry=Registry().with_resources(resources)
 def valid(s,v):return Draft202012Validator(s,registry=registry,format_checker=checker).is_valid(v)
 source_fixture_by_ref={}
+source_positive_instances=[]
+source_positive_seen=set()
 source_fixture_files=[]
 def collect_fixtures(value):
  if isinstance(value,dict):
   ref=value.get('schema');instance=value.get('instance',value.get('value'))
   if isinstance(ref,str) and ref.startswith('schemas/') and instance is not None:
    try:
-    if valid({'$ref':ref},instance):source_fixture_by_ref.setdefault(ref,instance)
+    if valid({'$ref':ref},instance):
+     source_fixture_by_ref.setdefault(ref,instance)
+     key=(ref,json.dumps(instance,sort_keys=True))
+     if key not in source_positive_seen:source_positive_seen.add(key);source_positive_instances.append((ref,instance))
    except Exception:pass
   for v in value.values():collect_fixtures(v)
  elif isinstance(value,list):
   for v in value:collect_fixtures(v)
-for path in sorted(a.root.glob('evidence/**/OP_BOUNDARY_VECTORS.json'))+sorted(a.root.glob('evidence/**/COLD_RESTORE_VECTORS.json'))+sorted(a.root.glob('evidence/**/PERSONAL_RESOURCE_SOURCE_CHECKS.json')):
+for path in sorted(a.root.glob('evidence/**/OP_BOUNDARY_VECTORS.json'))+sorted(a.root.glob('evidence/**/COLD_RESTORE_VECTORS.json'))+sorted(a.root.glob('evidence/**/PERSONAL_RESOURCE_SOURCE_CHECKS.json'))+sorted(a.root.glob('evidence/**/NATIVE_CASES.json'))+sorted(a.root.glob('evidence/stream-4/**/FINITE_CASES.json')):
  source_fixture_files.append(path);collect_fixtures(json.loads(path.read_text()))
 def sample(s,resolver,overrides=None,depth=0):
  if depth>40:raise ValueError('finite synthesis depth exceeded')
@@ -83,6 +88,7 @@ def sample(s,resolver,overrides=None,depth=0):
   pat=s.get('pattern','')
   if pat=='^/':return '/synthetic'
   if pat in ['^-?[1-9][0-9]{0,19}$','^[1-9][0-9]{0,19}$']:return '1'
+  if pat=='^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$':return 'A'*43
   if 'A-Za-z0-9_-' in pat and pat.count('.')==2:return 'syntheticHeader.syntheticPayload.syntheticSignature'
   if 'file:'in pat:return 'file:///synthetic_reference?version=1'
   if pat.startswith('^custody-key:'):return 'custody-key:synthetic_key:1'
@@ -172,6 +178,8 @@ for ref,meta in sorted(targets.items()):
  if reason:gaps.append({'schema':ref,'kind':meta['kind'],'reason':reason})
  scope.append({'schema':ref,**meta,'status':status,'reason':reason,'positive_instances':sum(c['expected_valid']for c in checks[start:]),'negative_instances':sum(not c['expected_valid']for c in checks[start:])})
 # All source files, including inventories and source manifest entries, are Git byte checked.
+for index,(ref,instance) in enumerate(source_positive_instances):
+ if ref in targets:check(ref,ref+':source-full-shape:'+str(index),instance,True)
 provenance=verify(a.root,[a.root/'OPERATIONAL_INVENTORY.json',a.root/'BYOB_INVENTORY.json',*[a.root/n for n in extra_inventories],*[a.root/n for n in port_catalogs],*source_fixture_files,*list((a.root/'schemas').glob('*.json'))],a.source_sha,a.source_manifest)
 limits=['Schema instances only; not SQL constraints/transactions/CAS/role grants','No signature verification, encryption, provider call, HTTP route or procedure execution','Enum-valid instances do not prove legal edges, temporal guards or authority','Synthetic strings/signatures/ciphertext-shaped data are public fixtures, never credentials','All declared targets have positive/negative full instances or explicit gap; field-boundary and semantic completeness not claimed']
 a.fixtures.write_text(json.dumps({'source_sha':a.source_sha,'runtime':'NOT_RUN','scope':limits,'full_positive_fixtures':fixtures,'cases':checks},indent=2)+'\n')

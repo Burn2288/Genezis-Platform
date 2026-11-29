@@ -1,0 +1,298 @@
+{
+  "scope": "DOCUMENTARY_MODELS_ONLY_NO_HOST_IO",
+  "host_initial": {
+    "lock": null,
+    "record": "PREPARED",
+    "journal": false,
+    "pointer": "OLD",
+    "generation": 5,
+    "effects": 0
+  },
+  "host_lock_cases": [
+    {
+      "id": "STATUS-excludes-delayed-execute",
+      "steps": [
+        {
+          "action": "LOCK",
+          "actor": "STATUS"
+        },
+        {
+          "action": "LOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "STATUS_TERMINAL",
+          "actor": "STATUS"
+        },
+        {
+          "action": "UNLOCK",
+          "actor": "STATUS"
+        },
+        {
+          "action": "LOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "EXECUTE",
+          "actor": "EXECUTE"
+        }
+      ],
+      "expected_outcomes": [
+        "LOCKED",
+        "BUSY",
+        "NOT_SWITCHED",
+        "UNLOCKED",
+        "LOCKED",
+        "DENY_NO_EFFECT"
+      ],
+      "expected_effects": 0
+    },
+    {
+      "id": "STATUS-commit-failure-keeps-UNKNOWN",
+      "steps": [
+        {
+          "action": "LOCK",
+          "actor": "STATUS"
+        },
+        {
+          "action": "STATUS_TERMINAL",
+          "actor": "STATUS",
+          "commit": false
+        },
+        {
+          "action": "UNLOCK",
+          "actor": "STATUS"
+        },
+        {
+          "action": "LOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "EXECUTE",
+          "actor": "EXECUTE"
+        }
+      ],
+      "expected_outcomes": [
+        "LOCKED",
+        "UNKNOWN",
+        "UNLOCKED",
+        "LOCKED",
+        "DENY_NO_EFFECT"
+      ],
+      "expected_effects": 0
+    },
+    {
+      "id": "LOST-SQL-reply-evidence-only-confirm",
+      "steps": [
+        {
+          "action": "LOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "EXECUTE",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "UNLOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "LOCK",
+          "actor": "STATUS"
+        },
+        {
+          "action": "CONFIRM",
+          "actor": "STATUS"
+        },
+        {
+          "action": "UNLOCK",
+          "actor": "STATUS"
+        },
+        {
+          "action": "LOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "EXECUTE",
+          "actor": "EXECUTE"
+        }
+      ],
+      "expected_outcomes": [
+        "LOCKED",
+        "SWITCHED_PENDING_SQL",
+        "UNLOCKED",
+        "LOCKED",
+        "CONFIRMED_EVIDENCE_ONLY",
+        "UNLOCKED",
+        "LOCKED",
+        "DENY_NO_EFFECT"
+      ],
+      "expected_effects": 1
+    },
+    {
+      "id": "EXPIRED-admission-no-host-effect",
+      "steps": [
+        {
+          "action": "LOCK",
+          "actor": "EXECUTE"
+        },
+        {
+          "action": "EXECUTE",
+          "actor": "EXECUTE",
+          "expired": true
+        }
+      ],
+      "expected_outcomes": [
+        "LOCKED",
+        "DENY_NO_EFFECT"
+      ],
+      "expected_effects": 0
+    },
+    {
+      "id": "NO-LOCK-no-host-effect",
+      "steps": [
+        {
+          "action": "EXECUTE",
+          "actor": "EXECUTE"
+        }
+      ],
+      "expected_outcomes": [
+        "DENY_NO_LOCK"
+      ],
+      "expected_effects": 0
+    }
+  ],
+  "current_session_required_fields": [
+    "last_activity_at",
+    "hard_expires_at",
+    "inactivity_seconds",
+    "authority_class",
+    "access_token_hash",
+    "refresh_token_hash",
+    "credential_hash_key_version",
+    "refresh_generation",
+    "identity_epoch",
+    "binding_epoch",
+    "privacy_epoch",
+    "audience_source_kind",
+    "audience_binding_id"
+  ],
+  "preserved_config_identities": {
+    "ConfigRevision": {
+      "writer": "ConfigController/Phase0Installer",
+      "primary_key": [
+        "deployment_id",
+        "version"
+      ]
+    },
+    "ActiveConfig": {
+      "writer": "ConfigController/Phase0Installer",
+      "primary_key": [
+        "deployment_id"
+      ]
+    },
+    "ProcessConfigApplication": {
+      "writer": "own process",
+      "primary_key": [
+        "deployment_id",
+        "process_instance_id"
+      ]
+    },
+    "ConfigAudit": {
+      "writer": "ConfigController/Phase0Installer",
+      "primary_key": [
+        "audit_id"
+      ]
+    }
+  },
+  "native_port_ids": [
+    "config.native.read.v1",
+    "config.native.propose.v1",
+    "config.native.apply.v1",
+    "config.native.activate.v1",
+    "config.native.status.v1",
+    "MOD06.release.switch.prepare.v1",
+    "MOD06.release.switch.execute.v1",
+    "MOD06.release.switch.status.v1"
+  ],
+  "normative_source_markers": {
+    "RELEASE_TRUST.md": [
+      "--out-fd M",
+      "SAME exclusive host-switch lock",
+      "before releasing it",
+      "terminal NOT_SWITCHED"
+    ],
+    "BUILD_RUN_CONFIG.md": [
+      "--out-fd"
+    ]
+  },
+  "runtime": "NOT_RUN",
+  "session_semantic_negatives": [
+    {
+      "fields": {
+        "state": "REVOKED"
+      }
+    },
+    {
+      "fields": {
+        "purpose": "STANDARD"
+      }
+    },
+    {
+      "fields": {
+        "authority_class": "MEMBER"
+      }
+    },
+    {
+      "fields": {
+        "inactivity_seconds": 86400
+      }
+    },
+    {
+      "fields": {
+        "identity_epoch": 2
+      }
+    },
+    {
+      "fields": {
+        "privacy_epoch": 2
+      }
+    },
+    {
+      "fields": {
+        "refresh_generation": 2
+      }
+    },
+    {
+      "fields": {
+        "audience": "foreign"
+      }
+    },
+    {
+      "fields": {
+        "audience_source_kind": "BOT_BINDING"
+      }
+    },
+    {
+      "fields": {
+        "audience_binding_id": "invented-bot"
+      }
+    },
+    {
+      "fields": {
+        "binding_epoch": 1
+      }
+    },
+    {
+      "fields": {
+        "hard_expires_at": "2026-11-30T20:00:00Z"
+      }
+    },
+    {
+      "same_access_refresh": true
+    },
+    {
+      "now": "2026-11-29T12:15:00Z"
+    }
+  ]
+}
