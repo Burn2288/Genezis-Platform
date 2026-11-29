@@ -20,5 +20,7 @@
     "Initial environment wait reported exec runtime replaced; inspected filesystem/git before continuing. No work loss inferred.",
     "One edit script assertion stopped after BUILD_RUN_CONFIG and14_OPERATIONS edits because OPERATIONAL_STORAGE did not contain shared paragraph. Inspected partial diff, executed only remaining tail; no blind full rerun.",
     "Prepublication checker disproved preview claim that schema also lacked op-auth: schema and DDL already correct; inventory only is stale. Corrected own witness/delta and checker before remote publication."
-  ]
+  ],
+  "check_source_sha": "56e38bab624d670df2f1f0ce51beedb45d492680",
+  "checks": "Targeted local documentary checks matched: all45 config keys exactly classified,clean-walk/trusted verifier/product drain guards,10 affected edges,3 finite UTC support-window witnesses; exact input hashes retained. Missing S4/S3 interfaces remain open."
 }

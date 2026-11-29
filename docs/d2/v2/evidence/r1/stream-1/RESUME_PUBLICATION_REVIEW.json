@@ -1,0 +1,69 @@
+{
+  "status": "PERSONALLY_REVIEWED_ANONYMOUS_PREVIEW_PAYLOAD",
+  "checked_at_utc": "2026-11-29T11:36:40.360442+00:00",
+  "destination": "Burn2288/Genezis-Platform refs/heads/docs/d2-resume-01-stream-1",
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "check_source_sha": "56e38bab624d670df2f1f0ce51beedb45d492680",
+  "review": "Normative docs, exact public source refs, synthetic finite support-time witnesses, scoped interface requests; no real people/contacts, credentials, private tenant contents or live facts. Secret-pattern scan supplements personal review, not proof.",
+  "payload": [
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 49045,
+      "sha256": "3d9288b228f8bc0789820f6e132cf45dea2f8d3b5cdb030c30d1ebf026de60cf"
+    },
+    {
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 25509,
+      "sha256": "efe237901d4f87c01aa4ce53a04cc87b1c917671983ec2c132fd2eaedccd6f1c"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 38737,
+      "sha256": "cb41c5c3f36ccadafbce464d8c72e10bfef2a35cf2f393d738d16b90b61f92a2"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 64449,
+      "sha256": "74262dd0ae56205ce5b447a03cfcf950b53d2ab9818bc2deaa2fcec960f2e619"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 23205,
+      "sha256": "17be726cceef424527bff7dd0a9a92c08497cc61404399dfa57e8f521a771a00"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_ARCHITECTURE_EDGES.json",
+      "bytes": 5038,
+      "sha256": "fc8e97fbe236da443082650b3e3e730dd92c7559223771a6547d7596447c512b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_BUILD_CHECK.json",
+      "bytes": 9756,
+      "sha256": "1102959a63ef1717bf20462caf36c8436e6dd77b0b79328ac7f9371fef7d3f53"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_CHECKPOINT.json",
+      "bytes": 1974,
+      "sha256": "da7a466515b6a208f9f51a21068efcc48447b57c29edc967a23517b03327de8e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INPUTS.json",
+      "bytes": 3650,
+      "sha256": "b6933a169c308a6116357eb46c09968aaa3ee8dc1ec6a9fb2dabae5d87a38d98"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INTERFACE_DELTA.json",
+      "bytes": 6803,
+      "sha256": "f822ce20267c9b9399369616a368e21a8f74b8ebd004a5e2a3e3e4b74979e471"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_build_edges.py",
+      "bytes": 4524,
+      "sha256": "54001a28380259f9d0ebdcd7b9c9826246e3ed1e3e0d21a9dfa57edb97c1cd38"
+    }
+  ],
+  "self_exclusion": "This publication review excluded to avoid self-hash; final Git tree binds it. Chief alone packages MANIFEST/index.",
+  "input_applicability": "Every checker input SHA256 reverified unchanged after report/checkpoint addition. Delivery differs only by own report/publication/checkpoint materials excluded from checker inputs.",
+  "completion": "PREVIEW_INPUT_REQUIRED_NOT_FINAL; no source readback from future chief integration claimed",
+  "runtime": "NOT_RUN"
+}

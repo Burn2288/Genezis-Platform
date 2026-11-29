@@ -1,0 +1,233 @@
+{
+  "status": "TARGETED_LOCAL_DOCUMENT_ASSERTIONS_MATCHED_INPUTS_STILL_REQUIRED",
+  "source_sha": "56e38bab624d670df2f1f0ce51beedb45d492680",
+  "checks": [
+    "All deployment config keys classified exactly once",
+    "Phase0/vendor output and trusted pre-candidate verifier",
+    "Product-only drain and independent OP process",
+    "Clean start excludes seeded product identity/resources",
+    "Missing config codec and op-auth enum mismatch explicitly retained",
+    "Ten affected feature/component/input-output/dependency/criterion edges",
+    "Three finite UTC support-window witnesses"
+  ],
+  "config_key_count": 45,
+  "working_hour_models": [
+    [
+      "Friday14 to Monday10",
+      4.0,
+      4
+    ],
+    [
+      "Sunday to Monday07",
+      0.0,
+      0
+    ],
+    [
+      "Friday15 excluded",
+      0.0,
+      0
+    ]
+  ],
+  "open_interfaces": [
+    {
+      "doc_p": [
+        "DOC-P03",
+        "DOC-P07"
+      ],
+      "id": "S1-CONFIG-AUTH",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/schemas/op-security.schema.json",
+          "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OP_SECURITY.md",
+          "sha256": "0c3cc257b659edbaa223bb8b0e606487882aa987ae92866f9206ddbe7b781731",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+          "sha256": "3b2264abb470fd52e8e04120b5e87309b71fd6c2a14339a71672a25ee51b5a77",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "witness": "OpAuthFdEnvelope.command const ConfigMigrate/phase PLAN|APPLY_STEP|STATUS; config table requires ConfigRead/Propose/Apply but names only --auth-fd. ActionBinding enum alone is not a native codec.",
+      "required_result": "S4 publish exact native request/private FD/output/receipt mapping for ConfigRead/Propose/Apply, current case/JIT/proof/independent approval/action digest, authenticated original request_id/replay and activation restart authority. Preserve ConfigMigrate frame and proof/DDL/receipt atomicity. No tenant/install fallback.",
+      "consumer": "BUILD_RUN_CONFIG sections9/10 and OPERATIONAL_STORAGE config command table",
+      "proposed_minimal_binding": "Current signed config digest/version/expected parent + exact existing OpTarget release/plan/config tuple and current OP case/version; choose exact action/phase codec in S4-owned schema. S1 does not broaden command const."
+    },
+    {
+      "doc_p": [
+        "DOC-P03",
+        "DOC-P07"
+      ],
+      "id": "S1-PROCESS-MODE",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+          "sha256": "665f7f92cccacef6221ef643fc8807f6a01a327b11e2a68daad800a5f8501d93",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/schemas/operational-records.schema.json",
+          "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+          "sha256": "5b20e6d90711561076a96902c2d5762379b6fbf581d848976aef9678df32f2f0",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "witness": "ProcessConfigApplication.mode DDL and operational-records schema both allow op-auth; OPERATIONAL_INVENTORY field enum alone has ingress|worker|all.",
+      "required_result": "S4 align inventory with existing correct DDL/schema op-auth mode; preserve keys/retention/owner. No schema fix or new table/recovery mode required.",
+      "consumer": "BUILD_RUN_CONFIG OP-only process readback"
+    },
+    {
+      "doc_p": [
+        "DOC-P03",
+        "DOC-P07"
+      ],
+      "id": "S1-RELEASE-SWITCH",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/RELEASE_TRUST.md",
+          "sha256": "931955cbd083ac15388514f9832bea106df72d894f80adc4cd5ad1ca41fb0835",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/OP_SECURITY.md",
+          "sha256": "0c3cc257b659edbaa223bb8b0e606487882aa987ae92866f9206ddbe7b781731",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "witness": "Build flow calls audited controlled host pointer switch; current exact native execution frame is ConfigMigrate and represents SQL step, not host switch.",
+      "required_result": "S4 identify accepted fixed release-activation action/authority and existing audit/receipt producer or publish exact bounded private interface binding candidate/old release/config/schema/case and lost-reply readback. Host pointer is not atomic with SQL; retain schema-compatible rollback only. Do not introduce generic shell command or deployment JIT→tenant right.",
+      "consumer": "BUILD_RUN_CONFIG sections6/10 host procedure"
+    },
+    {
+      "doc_p": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P05"
+      ],
+      "id": "S1-FIRST-CONTROL",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/RESOURCE_ADMISSION.md",
+          "sha256": "420ed4242e1293365af9329587402c1f3bb8b7c53d1a23a557c745f47b6d91c8",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+          "sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "required_result": "Chief supplies S4-approved independent TELEGRAM bootstrap receipt/writer and S3 exact canonical inclusion. No S1 substitute; verify first Resource/control/custody and R2 against it.",
+      "consumer": "BUILD_RUN_CONFIG clean walk step5/6 and architecture edges"
+    },
+    {
+      "doc_p": [
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P05"
+      ],
+      "id": "S1-OPCASE-COLD",
+      "inputs": [
+        {
+          "path": "docs/d2/v2/OP_INTEGRATION.md",
+          "sha256": "d7550cbe74c0cc9640dcff99c492081e7d9cbd71aee9934502aa5dbea6698e58",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/08_CONTRACTS.md",
+          "sha256": "20cd14ccebbcda893799c74230012b3cc1bfdbbffc0dae642b7caf059b61dc2d",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        },
+        {
+          "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+          "sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8",
+          "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3"
+        }
+      ],
+      "required_result": "Chief supplies S4/S3 accepted private OP_CASE status/diagnostics and canonical genesis/post-lease predicates including current head mirror/readiness. Retain CE26/27/28 and existing closed cold protocol.",
+      "consumer": "OP mode/readiness and clean walk step9"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 38737,
+      "sha256": "cb41c5c3f36ccadafbce464d8c72e10bfef2a35cf2f393d738d16b90b61f92a2"
+    },
+    {
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 25509,
+      "sha256": "efe237901d4f87c01aa4ce53a04cc87b1c917671983ec2c132fd2eaedccd6f1c"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 64449,
+      "sha256": "74262dd0ae56205ce5b447a03cfcf950b53d2ab9818bc2deaa2fcec960f2e619"
+    },
+    {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "bytes": 49045,
+      "sha256": "3d9288b228f8bc0789820f6e132cf45dea2f8d3b5cdb030c30d1ebf026de60cf"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "bytes": 23205,
+      "sha256": "17be726cceef424527bff7dd0a9a92c08497cc61404399dfa57e8f521a771a00"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "bytes": 7311,
+      "sha256": "33ee52b1a0353bf71606ea2749238cdb616b842cc15ba7db1c825ff66ab9afa2"
+    },
+    {
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "bytes": 89619,
+      "sha256": "665f7f92cccacef6221ef643fc8807f6a01a327b11e2a68daad800a5f8501d93"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-security.schema.json",
+      "bytes": 128390,
+      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_ARCHITECTURE_EDGES.json",
+      "bytes": 5038,
+      "sha256": "fc8e97fbe236da443082650b3e3e730dd92c7559223771a6547d7596447c512b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INTERFACE_DELTA.json",
+      "bytes": 6803,
+      "sha256": "f822ce20267c9b9399369616a368e21a8f74b8ebd004a5e2a3e3e4b74979e471"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INPUTS.json",
+      "bytes": 3650,
+      "sha256": "b6933a169c308a6116357eb46c09968aaa3ee8dc1ec6a9fb2dabae5d87a38d98"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_build_edges.py",
+      "bytes": 4524,
+      "sha256": "54001a28380259f9d0ebdcd7b9c9826246e3ed1e3e0d21a9dfa57edb97c1cd38"
+    }
+  ],
+  "dependencies": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "libraries": "stdlib only; checker uses pathlib/datetime/hashlib/json/subprocess/sys, no remote refs or external fixtures"
+  },
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}
