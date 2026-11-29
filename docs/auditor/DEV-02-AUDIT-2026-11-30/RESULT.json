@@ -1,0 +1,59 @@
+{
+  "verdict": "CHANGES_REQUIRED_FOR_DEV_02",
+  "audit_date_client": "2026-11-30",
+  "client_timezone": "Europe/Kiev",
+  "verification_utc": "2026-11-29T22:18:26Z",
+  "source_sha": "26e8928fe4932e0106ac1d029ed48d13c5ab0e4e",
+  "source_tree": "718c80eb70c343ee029965d7a4042670ef0d5782",
+  "delivery_sha": "5b676e876c183b971b0245c6f432035cbe1f7f04",
+  "delivery_tree": "919bdb33707ad53f5910afacffa47a85dd2bac8b",
+  "accepted_weight_percent": 65,
+  "open_weight_percent": 35,
+  "weights": {
+    "baseline_scope_ownership": {
+      "weight": 10,
+      "accepted": true
+    },
+    "json_structure_jcs_signed_integers": {
+      "weight": 20,
+      "accepted": true
+    },
+    "crypto_current_trust_utc": {
+      "weight": 35,
+      "accepted": false
+    },
+    "expected_binding_typed_result": {
+      "weight": 15,
+      "accepted": true
+    },
+    "qualification_integrity": {
+      "weight": 20,
+      "accepted": true
+    }
+  },
+  "Rust_tests": 63,
+  "engineering_vector_cases_reexecuted": 151,
+  "legacy_audit_probes_reexecuted": 12,
+  "independent_cases": 86,
+  "independent_matches": 79,
+  "independent_mismatches": 7,
+  "blocking_findings": [
+    "DEV02-R1-01",
+    "DEV02-R1-02"
+  ],
+  "nonblocking_findings": [
+    "DEV02-N1"
+  ],
+  "DEV01_audit_1": "PASS",
+  "DEV02_audit_1": "CHANGES_REQUIRED",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "next_package": "NOT_ASSIGNED",
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "candidate_code_changed_by_auditor": false,
+  "additional_AI_used": false,
+  "baseline_correction": "5b676e876c183b971b0245c6f432035cbe1f7f04",
+  "correction_branch": "dev/dev-02-correction-r1",
+  "audit_publication_branch": "auditor/dev-02-audit-2026-11-30",
+  "publication_identity_rule": "Commit/tree reported after publication, never embedded recursively in their own payload."
+}

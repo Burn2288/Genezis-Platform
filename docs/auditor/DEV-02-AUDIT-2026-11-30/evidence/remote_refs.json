@@ -1,0 +1,82 @@
+{
+  "captured_after_reads_utc": "2026-11-29 22:20:24 UTC",
+  "main": {
+    "ref": "refs/heads/main",
+    "sha": "c40fefe4fd4641304b2aeb902df1263f8fd292a0"
+  },
+  "candidate": {
+    "ref": "refs/heads/dev/dev-02-release-authorization",
+    "sha": "5b676e876c183b971b0245c6f432035cbe1f7f04"
+  },
+  "audit_branch_existed": false,
+  "source_commit": {
+    "sha": "26e8928fe4932e0106ac1d029ed48d13c5ab0e4e",
+    "node_id": "C_kwDOV-WdotoAKDI2ZTg5MjhmZTQ5MzJlMDEwNmFjMWQwMjllZDQ4ZDEzYzVhYjBlNGU",
+    "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/commits/26e8928fe4932e0106ac1d029ed48d13c5ab0e4e",
+    "html_url": "https://github.com/Burn2288/Genezis-Platform/commit/26e8928fe4932e0106ac1d029ed48d13c5ab0e4e",
+    "author": {
+      "name": "Burn2288",
+      "email": "114772528+Burn2288@users.noreply.github.com",
+      "date": "2026-11-29T21:58:53Z"
+    },
+    "committer": {
+      "name": "GENEZIS Chief Engineer",
+      "email": "genezis-chief-engineer@users.noreply.github.com",
+      "date": "2026-11-29T21:59:19Z"
+    },
+    "tree": {
+      "sha": "718c80eb70c343ee029965d7a4042670ef0d5782",
+      "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/trees/718c80eb70c343ee029965d7a4042670ef0d5782"
+    },
+    "message": "fix(dev-02): reject duplicate issuer and key identifiers independently\n\n(cherry picked from commit 407271df6c8f3f026e9094e3cc9aec6b8c562de9)",
+    "parents": [
+      {
+        "sha": "be76f956b23c9cbb4132533c80a2604262b5fb88",
+        "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/commits/be76f956b23c9cbb4132533c80a2604262b5fb88",
+        "html_url": "https://github.com/Burn2288/Genezis-Platform/commit/be76f956b23c9cbb4132533c80a2604262b5fb88"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "delivery_commit": {
+    "sha": "5b676e876c183b971b0245c6f432035cbe1f7f04",
+    "node_id": "C_kwDOV-WdotoAKDViNjc2ZTg3NmMxODNiOTcxYjAyNDVjNmY0MzIwMzVjYmUxZjdmMDQ",
+    "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/commits/5b676e876c183b971b0245c6f432035cbe1f7f04",
+    "html_url": "https://github.com/Burn2288/Genezis-Platform/commit/5b676e876c183b971b0245c6f432035cbe1f7f04",
+    "author": {
+      "name": "GENEZIS Chief Engineer",
+      "email": "genezis-chief-engineer@users.noreply.github.com",
+      "date": "2026-11-29T22:02:44Z"
+    },
+    "committer": {
+      "name": "GENEZIS Chief Engineer",
+      "email": "genezis-chief-engineer@users.noreply.github.com",
+      "date": "2026-11-29T22:02:44Z"
+    },
+    "tree": {
+      "sha": "919bdb33707ad53f5910afacffa47a85dd2bac8b",
+      "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/trees/919bdb33707ad53f5910afacffa47a85dd2bac8b"
+    },
+    "message": "docs(dev-02): hand off verified ReleaseAuthorization candidate",
+    "parents": [
+      {
+        "sha": "6ae6d2d910799c5fe7965d7d20752d32dbc798b0",
+        "url": "https://api.github.com/repos/Burn2288/Genezis-Platform/git/commits/6ae6d2d910799c5fe7965d7d20752d32dbc798b0",
+        "html_url": "https://github.com/Burn2288/Genezis-Platform/commit/6ae6d2d910799c5fe7965d7d20752d32dbc798b0"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  }
+}
