@@ -26,8 +26,8 @@
       "thread_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
       "host_id": "durable",
       "latest_observed_turn_id": "01a2272a-a501-75c5-8987-7068fa4ed440",
-      "component_status": "IN_PROGRESS",
-      "last_published_checkpoint": "96337d9dfe0e271dc41a0bc6d360ff8882dc77cf",
+      "component_status": "COMMON_UX_READBACK_COMPLETE_PRIVATE_S4_SOURCE_PENDING",
+      "last_published_checkpoint": "95c3184b036e57216bae956ae4fc54ffb0db5b8e",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": false
     },
@@ -70,5 +70,6 @@
       "network_cause": "UNKNOWN"
     }
   ],
-  "runtime": "NOT_RUN"
+  "runtime": "NOT_RUN",
+  "local_agent_observation": "collaboration.list_agents: only /root running; no local child agents in current tree"
 }
