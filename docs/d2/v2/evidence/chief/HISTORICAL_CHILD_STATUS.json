@@ -1,0 +1,135 @@
+{
+  "scope": "HISTORICAL_CHILD_CONTEXT_METADATA_ONLY",
+  "observed_utc": "2026-11-29 09:03:25 UTC",
+  "owner_directive_source": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+  "new_child_tasks_assigned": false,
+  "historical_children": [
+    {
+      "id": "6b0a02e7-5bf4-83ed-8a52-b8545242807a",
+      "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "path": "/root/roadmap",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0a02e1-d528-83ed-b8af-b73dbc68504a",
+      "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "path": "/root/trace",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0a02d7-da50-83ed-9a5e-ef0d6df05070",
+      "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "path": "/root/baseline",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0a02dc-8c84-83ed-9b14-b621258d305f",
+      "parent_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
+      "path": "/root/product",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0a02cf-23ec-83ed-9e5f-1596f40e2075",
+      "parent_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "path": "/root/participant_forms",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0a02ca-05a4-83ed-bdb5-0807ed6d705a",
+      "parent_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
+      "path": "/root/team_owner",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff87-834c-83eb-af5e-9474f943904b",
+      "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "path": "/root/d2_contracts",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff8e-9f5c-83eb-ac61-f38e0a6c206b",
+      "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "path": "/root/d2_data",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff95-09ec-83eb-b803-90543dd3007f",
+      "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "path": "/root/d2_states",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff9a-d5e0-83eb-9dec-24d559b0e053",
+      "parent_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
+      "path": "/root/d2_telegram",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff88-562c-83ed-a9a8-94c46cbf005f",
+      "parent_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "path": "/root/auth",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff8f-ef0c-83ed-8a45-9732865e6075",
+      "parent_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "path": "/root/ops",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff82-4aec-83ed-998e-897241b78074",
+      "parent_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
+      "path": "/root/rules",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff95-3194-83ed-8c4e-612761a6e060",
+      "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "path": "/root/d2_trace",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff8e-b6bc-83ed-a431-fd9db6906068",
+      "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "path": "/root/d2_examples",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff88-64e0-83ed-829c-52bbe9cac078",
+      "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "path": "/root/d2_levels",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    },
+    {
+      "id": "6b0aff82-bde4-83ed-a869-c00f5e39206f",
+      "parent_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
+      "path": "/root/d2_acceptance",
+      "status": "idle",
+      "evidence": "read_thread(includeTurns=false), status only; prior task completion is separate parent evidence"
+    }
+  ],
+  "count": 17,
+  "all_observed_idle": true,
+  "current_five_stream_completion": "PENDING",
+  "capacity": "UNKNOWN",
+  "peak_simultaneity": "UNKNOWN",
+  "cloud_file_sharing": "UNKNOWN",
+  "exchange": "GitHub branches and immutable blobs",
+  "limits": "Idle metadata does not itself certify substantive completion. No child was started or resumed by this observation."
+}
