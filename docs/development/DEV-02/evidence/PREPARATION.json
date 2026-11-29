@@ -1,5 +1,5 @@
 {
-  "status": "INDEPENDENT_VECTOR_PROVEN_TESTS_PREPARED_WAITING_X2",
+  "status": "TARGETED_COMPLETE_WITH_CONFIRMED_S4_UNIQUENESS_FINDING_WAITING_FIX_AND_X2",
   "base_source": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
   "base_tree": "7eca6be588dde316503c471dd390278133bfb132",
   "canonical_payload_sha256": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
@@ -52,7 +52,7 @@
     "no_cap": 2
   },
   "Rust_integration_test_functions": 17,
-  "Rust_tests_execution": "NOT_RUN_WAITING_IMPLEMENTATION_AND_CHIEF_X2",
+  "Rust_tests_execution": "TargetedCBC+S5overlay:14passed/3failed; independentIDs diagnostic confirms both accepted",
   "final_clean_run": "NOT_RUN_PENDING_CHIEF_X2",
   "source_pinned_runner_ready": true,
   "final_output_paths": 35,
@@ -65,5 +65,6 @@
   "cryptography_version": "50.0.0",
   "jsonschema_version": "4.26.0",
   "limits": "Primary schema validation is supplementary; actual ReleaseAuthorization accept/deny outcomes require Rust integration tests on X2. OpenSSL verified real Ed25519 signature, not product trust/provisioning or actual release authority. No overall READY/independent PASS.",
-  "registry_uniqueness": "issuer_id and key_id independently unique; two distinct vectors added beyond duplicate pair"
+  "registry_uniqueness": "issuer_id and key_id independently unique; two distinct vectors added beyond duplicate pair",
+  "targeted_evidence": "targeted-cbc966d/RESULT.json"
 }

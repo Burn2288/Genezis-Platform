@@ -1,0 +1,48 @@
+
+running 17 tests
+test current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required ... ok
+test closed_authorization_requires_every_field_and_rejects_extras ... ok
+test absent_trust_context_and_uncertain_clock_fail_closed ... ok
+test fixed_errors_do_not_echo_untrusted_marker_or_document ... ok
+test binds_each_of_the_ten_expected_release_fields ... ok
+test duplicate_decoded_document_keys_and_malformed_json_are_rejected ... ok
+test registry_constructor_rejects_invalid_provisioning_input_itself ... FAILED
+test independently_signed_python_rfc8785_openssl_vector_accepts ... ok
+test registry_issuer_and_key_ids_are_each_independently_unique ... FAILED
+test no_unapproved_64k_cap_is_inherited_from_deployment_config ... ok
+test exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced ... ok
+test registry_schema_uniqueness_and_decoded_json_duplicates_are_closed ... FAILED
+test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
+test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
+test registry_revision_uses_exact_positive_integer_without_machine_exponent_limit ... ok
+test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
+test registry_limits_accept_exact_boundary_and_reject_one_over ... ok
+
+failures:
+
+---- registry_constructor_rejects_invalid_provisioning_input_itself stdout ----
+
+thread 'registry_constructor_rejects_invalid_provisioning_input_itself' panicked at crates/runtime/tests/dev02_release_authorization.rs:151:9:
+registry "registry_duplicate_issuer_id_independent"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- registry_issuer_and_key_ids_are_each_independently_unique stdout ----
+
+thread 'registry_issuer_and_key_ids_are_each_independently_unique' panicked at crates/runtime/tests/dev02_release_authorization.rs:205:9:
+independent uniqueness: registry_duplicate_issuer_id_independent
+
+---- registry_schema_uniqueness_and_decoded_json_duplicates_are_closed stdout ----
+
+thread 'registry_schema_uniqueness_and_decoded_json_duplicates_are_closed' panicked at crates/runtime/tests/dev02_release_authorization.rs:61:9:
+assertion `left == right` failed: S5 vector "registry_duplicate_issuer_id_independent"
+  left: true
+ right: false
+
+
+failures:
+    registry_constructor_rejects_invalid_provisioning_input_itself
+    registry_issuer_and_key_ids_are_each_independently_unique
+    registry_schema_uniqueness_and_decoded_json_duplicates_are_closed
+
+test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
