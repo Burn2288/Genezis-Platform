@@ -1,8 +1,8 @@
 {
   "scope": "CANONICAL_EVENT_IDENTITY_AND_COMPLETE_CURRENT_EVENTS_NOT_RUNTIME",
   "counts": {
-    "canonical_events": 280,
-    "transition_rows": 276,
+    "canonical_events": 282,
+    "transition_rows": 278,
     "event_controls": 6
   },
   "legacy": "ModerationWindowActive.v1 historical ambiguous identity is not current dispatchable; no automatic upcast/effect/root",

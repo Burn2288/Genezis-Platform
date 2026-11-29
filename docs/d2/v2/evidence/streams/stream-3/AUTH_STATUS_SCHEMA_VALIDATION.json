@@ -294,6 +294,27 @@
       "state": "REVOKED",
       "valid": true,
       "errors": []
+    },
+    {
+      "transition_id": "ST-277",
+      "record_kind": "APPROVAL",
+      "state": "PENDING",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-278",
+      "record_kind": "APPROVAL",
+      "state": "APPROVED",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "transition_id": "ST-278",
+      "record_kind": "APPROVAL",
+      "state": "DECLINED",
+      "valid": true,
+      "errors": []
     }
   ],
   "negative_controls": [
