@@ -1,0 +1,13 @@
+# S5-X-NEGATIVE-ANNOTATION-01 — INPUTS_READY_FOR_X1
+
+Corrected input source: `11f0780a4035c1adf959e75941e592580bb8db76`, tree `e2e8c98e6d802b1bc74f50f954587f8dc910ece8`. Baseline failure delivery `825caca7f1e630fcd96e72e18456464da70e3c78` and historical X `9c89d83d7708ea303274be99ff2c93da91119c8c` remain unchanged.
+
+Only vectors57/78 negative_request/negative_result changed: each is its exact existing positive minus required procedure_id. Each produces the actual required error at the root. All306 positives validate; canonical hashes of all positives and the other100 full controls are unchanged. Schemas, strict m1 checker, S3 security source cases, field inputs and all other pre-existing files except the owned generator are unchanged.
+
+The adjacent JSON preserves all four original compound negatives and annotations, confirms their rejection, and records before/after values plus isolated errors for all118 former diffs. It exactly reconciles all111 historical unsupported claims:108 isolated differences are schema-valid;3 GLOBAL_OWNER→TENANT scope changes reject separately but their coherent replacement validates and causes no compound rejection. Seven genuine original violations are separately proven. No diagnostic was suppressed or relabeled as a schema failure.
+
+The generator now independently validates every claimed mutation on its positive base and requires a matching error in the compound negative. Incidental valid claims raise an authoring error. Generated structural controls use one required-field removal; original published compound negatives are retained and checked separately. Reference-only error schemas retain their published negative, with each cause verified. Targeted CLI coverage produced2 controls/0gaps in scratch, no authoritative field regeneration. Both frozen and published S3 positives validate independently; two nomination issuer fixture strings differ between these historical sources and were preserved.
+
+Source-pinned bounded validator exit0; actual dependency capture complete (237 modules/1253 files/9 distributions), independent recheck unchanged/0changes. Exact source input hashes, original payloads, per-pointer counterexamples, actual schema paths/keywords and CLI summary are in the JSON. Only these new evidence files follow the source commit; delivery commit/tree is confirmed remotely outside the artifact.
+
+The global11-step plan remains NOT_RUN pending chief X1. Historical X step1 CHANGES_REQUIRED is not overwritten. This checkpoint is INPUTS_READY_FOR_X1, not OWN_SCOPE_COMPLETE or overall READY. All implementation levels remain NONE; product/runtime/live/SQL/crypto/deploy/main NOT_RUN. Personally executed in the same S5 chat; no additional AI agents or sessions.

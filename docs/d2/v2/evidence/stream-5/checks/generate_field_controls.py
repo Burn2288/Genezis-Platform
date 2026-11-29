@@ -156,15 +156,47 @@ if a.internal_output:
  published_path=root/'evidence/streams/stream-3/R1_INTERNAL_VECTORS.json'
  published_rows=json.loads(published_path.read_text()).get('vectors',[])if published_path.exists()else[]
  published={r['protocol_id']:(i,r)for i,r in enumerate(published_rows)}
- def changes(before,after,path=''):
-  if isinstance(before,dict)and isinstance(after,dict):
+ def changes(before,after,validator):
+  """Name only independently proven violations, also present in the full negative.
+
+  Incidental schema-valid differences must never be described as denial causes.
+  Compound source examples are retained separately; generated controls use one
+  required-field removal from the exact validated positive base.
+  """
+  def flat(errors):
+   for error in errors:
+    yield error
+    yield from flat(error.context)
+  def pointer(parts):return ''.join('/'+str(k).replace('~','~0').replace('/','~1')for k in parts)
+  def diffs(left,right,parts=()):
+   if isinstance(left,dict)and isinstance(right,dict):
+    for key in sorted(left.keys()-right.keys()):yield ('remove',parts+(key,))
+    for key in sorted(right.keys()-left.keys()):yield ('add',parts+(key,))
+    for key in sorted(left.keys()&right.keys()):yield from diffs(left[key],right[key],parts+(key,))
+   elif left!=right:yield ('replace',parts)
+  def matching(errors,operation,parts):
    found=[]
-   for key in before.keys()-after.keys():found.append({'operation':'remove','pointer':path+'/'+key,'expectedValidator':'required'})
-   for key in after.keys()-before.keys():found.append({'operation':'add','pointer':path+'/'+key,'expectedValidator':'additionalProperties'})
-   for key in before.keys()&after.keys():found.extend(changes(before[key],after[key],path+'/'+key))
+   for error in flat(errors):
+    location=tuple(error.absolute_path)
+    if operation=='remove'and error.validator=='required'and location==parts[:-1]and parts[-1]in error.validator_value:found.append(error)
+    elif operation=='add'and error.validator=='additionalProperties'and location==parts[:-1]and repr(parts[-1])in error.message:found.append(error)
+    elif operation=='replace'and error.validator in ['type','enum','const','pattern','format','minimum','maximum','minLength','maxLength','anyOf','oneOf']and location[:len(parts)]==parts:found.append(error)
    return found
-  if before!=after:return [{'operation':'replace','pointer':path,'expectedValidator':'enum_or_type_at_changed_pointer'}]
-  return []
+  if list(validator.iter_errors(before)):raise ValueError('Negative control base is invalid')
+  compound=list(validator.iter_errors(after));found=[]
+  for operation,parts in diffs(before,after):
+   isolated=copy.deepcopy(before);target=isolated;source=after
+   for key in parts[:-1]:target=target[key];source=source[key]
+   if operation=='remove':del target[parts[-1]]
+   elif parts:target[parts[-1]]=copy.deepcopy(source[parts[-1]])
+   else:isolated=copy.deepcopy(after)
+   exact=matching(list(validator.iter_errors(isolated)),operation,parts)
+   shared=matching(compound,operation,parts)
+   keywords={e.validator for e in exact}&{e.validator for e in shared}
+   if not keywords:raise ValueError('Unproven schema-negative mutation: '+pointer(parts))
+   found.append({'operation':operation,'pointer':pointer(parts),'expectedValidator':sorted(keywords)[0]})
+  if not found:raise ValueError('Negative control has no proven mutation')
+  return found
  protocols=json.loads((root/'INTERNAL_PROTOCOLS.json').read_text())['protocols'];internal=[];internal_gaps=[]
  for protocol in protocols:
   if a.internal_id and protocol['protocol_id']not in a.internal_id:continue
@@ -180,12 +212,17 @@ if a.internal_output:
     if errors:raise ValueError(part+': '+'; '.join(e.message for e in errors)[:500])
     row[part]=value
     required=resolved.contents.get('required',[])
-    if not required and not published_entry:raise ValueError('No simple required-field negative strategy for '+ref)
-    negative=copy.deepcopy(published_entry[1]['cases'][part]['negative'])if published_entry else copy.deepcopy(value)
-    if not published_entry:negative.pop(required[0])
-    errors=list(Draft202012Validator({'$ref':ref},registry=registry,format_checker=checker).iter_errors(negative))
-    if not errors:raise ValueError(part+': declared schema-negative source case was accepted')
-    row['negative_'+part]={'value':negative,'mutations':changes(value,negative),'expectedSchemaValid':False}
+    validator=Draft202012Validator({'$ref':ref},registry=registry,format_checker=checker)
+    source_negative=copy.deepcopy(published_entry[1]['cases'][part]['negative'])if published_entry else None
+    if source_negative is not None and validator.is_valid(source_negative):raise ValueError(part+': declared schema-negative source case was accepted')
+    if required:
+     negative=copy.deepcopy(value);negative.pop(required[0])
+    elif source_negative is not None:negative=copy.deepcopy(source_negative)
+    else:raise ValueError('No simple required-field negative strategy for '+ref)
+    row['negative_'+part]={'value':negative,'mutations':changes(value,negative,validator),'expectedSchemaValid':False}
+    if source_negative is not None:
+     row['negative_'+part]['sourceCompoundNegative']={'value':source_negative,'expectedSchemaValid':False,'role':'Original published compound rejection; incidental differences are not named denial causes'}
+
 
    internal.append(row)
   except Exception as error:internal_gaps.append({'procedure_id':protocol['protocol_id'],'kind':'UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR','error':str(error)})

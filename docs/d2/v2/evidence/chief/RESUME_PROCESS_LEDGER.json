@@ -55,9 +55,9 @@
       "name": "Genezis_Platform_Stream 5",
       "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a227a2-3c12-70c3-936a-89a1583a75e9",
-      "component_status": "INPUTS_READY_FOR_FREEZE_FINAL_EXECUTION_REPORTED_IN_HANDOFF",
-      "last_published_checkpoint": "4d7bd51e98b88c89603b74fcec549635599ab4cb",
+      "latest_observed_turn_id": "01a227c2-c103-7780-aac8-a6d9cf1a9600",
+      "component_status": "INPUTS_READY_FOR_X1_NEGATIVE_ATTRIBUTION_CORRECTED_GLOBAL_CHECKS_PENDING",
+      "last_published_checkpoint": "fe9dd83bd4da54a8969a97e4a298eed8b5264058",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": "FINAL_EXECUTION_STATUS_RECORDED_IN_HANDOFF_AFTER_FROZEN_SOURCE_CHECKS"
     }
@@ -72,6 +72,12 @@
     {
       "operation": "S3 long turn result",
       "observation": "Returned unrelated greeting instead of completion; same chat restored with exact Git checkpoint; f595 source preserved; final accepted S3 66c6101",
+      "network_cause": "UNKNOWN_NO_PROVEN_CAUSATION",
+      "disposition": "RESOLVED_SAME_CHAT_NO_REPLACEMENT_AI"
+    },
+    {
+      "operation": "S5 bounded correction turn01a227c0-60d4-74f0-90c8-eafe46e7b6cb",
+      "observation": "Unrelated greeting, not accepted completion; same chat restored using9c89d83/825caca7 Git checkpoints; corrected inputs publishedfe9dd83",
       "network_cause": "UNKNOWN_NO_PROVEN_CAUSATION",
       "disposition": "RESOLVED_SAME_CHAT_NO_REPLACEMENT_AI"
     }
@@ -89,5 +95,15 @@
     "decoded_lines_without_EOL_equal": true,
     "disposition": "Same task text; accepted exact attachment retained in owner directives, stronger full principle in current AGENTS; no CRLF rewrite"
   },
-  "source_freeze_rule": "All remaining execution outputs are confined to exact12 policy paths. This ledger is the prequalification source snapshot; final S5 turn/status belongs to excluded final handoff to avoid mutating checked inputs."
+  "source_freeze_rule": "All remaining execution outputs are confined to exact12 policy paths. This ledger is the prequalification source snapshot; final S5 turn/status belongs to excluded final handoff to avoid mutating checked inputs.",
+  "qualification_history": [
+    {
+      "source_sha": "9c89d83d7708ea303274be99ff2c93da91119c8c",
+      "failure_delivery": "825caca7f1e630fcd96e72e18456464da70e3c78",
+      "status": "CHANGES_REQUIRED_STEP1_111_NEGATIVE_CAUSAL_ANNOTATIONS_10_OTHER_STEPS_NOT_RUN",
+      "correction_input_source": "11f0780a4035c1adf959e75941e592580bb8db76",
+      "schema_or_strict_checker_weakened": false,
+      "next": "New unified X1, affected step1 then remaining10; final execution status in excluded handoff"
+    }
+  ]
 }

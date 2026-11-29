@@ -293,7 +293,9 @@
         "docs/d2/v2/evidence/stream-5/RESUME_01_CURRENT_DISPOSITION_INPUTS.json",
         "docs/d2/v2/evidence/stream-5/RESUME_01_ACCEPTANCE_BINDINGS.json",
         "docs/d2/v2/evidence/stream-5/GATES_24_SEED.csv",
-        "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv"
+        "docs/d2/v2/evidence/stream-5/CLOSURE_30_SEED.csv",
+        "docs/d2/v2/evidence/stream-5/RESUME_01_NEGATIVE_CORRECTION.md",
+        "docs/d2/v2/evidence/stream-5/RESUME_01_NEGATIVE_CORRECTION_PROOF.json"
       ]
     }
   ],
