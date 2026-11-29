@@ -306,9 +306,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 75144,
-      "sha256": "a5dc998dece24e4962762430349b2b29aa38b484ac78701a605af663983068d0",
-      "git_blob_sha": "02d7642f193a9973b2e7a9f9a972cba246035c95"
+      "bytes": 75204,
+      "sha256": "817da79ca866191c5d1b1775f4042a091d5ecf3354806d5b229a60a14ffdb08a",
+      "git_blob_sha": "b38df728d5589b9be3e7dec3e24f312c4cfe8d6a"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -783,6 +783,12 @@
       "bytes": 2061,
       "sha256": "9998008918c3d4f8955051c259fc278029adf5536f29dcee324511c20ed97d44",
       "git_blob_sha": "4dff04f45fed1409ef11c22b9fa271800eb2a1b5"
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+      "bytes": 11951,
+      "sha256": "3035b7cf534bca30054d91bd176570d56f4a10ce70ed86f3f591e3c3c9003882",
+      "git_blob_sha": "d941eb3558dba51e1f9148b456760357718e7f59"
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_PROCESS_LEDGER.json",
