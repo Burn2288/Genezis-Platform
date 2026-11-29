@@ -1,0 +1,43 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "source_sha": "a71eb3e0cbef12a4dc711a72eda8827dfb6470c7",
+  "root_manifest_source": "3d01fe874c7be356a4fb8c7073402e5787edadd0",
+  "scratch_composition": true,
+  "root_lock_published_by_s2": false,
+  "tested_inputs_sha256": {
+    "Cargo.toml": "f3b690e4a20a9f6975419fcf4ed504199b513c18fa7278663ffea7ec27b31eab",
+    "Cargo.lock": "1528038d1fc81855a068908a133ebf04b33c9997097d734372afe45683bbf9b6",
+    "rust-toolchain.toml": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356",
+    "crates/contracts/Cargo.toml": "0438f408212dcfa6c25677bac73d419078d5e5b0125e2045df4bbcc75dd7df4b",
+    "crates/contracts/src/lib.rs": "0bf1babc410d37394689adbfe452e1a25b216ab5cf5d446c2f4189f3aba68219",
+    "crates/contracts/src/positive_integer.rs": "5641ffeefe5b3b52d72b1b4911e7c980347cef43958735eb0c059616aef8d79e",
+    "crates/contracts/tests/opaque_id.rs": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044",
+    "crates/contracts/tests/positive_integer.rs": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761"
+  },
+  "toolchain": "rustc1.85.0/cargo1.85.0",
+  "dependency": "num-bigint=0.4.6, workspace inherited; declared MSRV1.60",
+  "commands": [
+    {
+      "command": "cargo generate-lockfile",
+      "exit": 0
+    },
+    {
+      "command": "cargo fmt -p genezis-contracts -- --check",
+      "exit": 0
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts",
+      "exit": 0,
+      "opaque_id": 5,
+      "positive_integer": 7,
+      "failed": 0
+    },
+    {
+      "command": "cargo build --release --locked -p genezis-contracts",
+      "exit": 0
+    }
+  ],
+  "remaining": "S4 runtime raw-number/typed storage/origin and S5/chief final integrated qualification are separate",
+  "independent_pass": "NOT_ASSIGNED",
+  "achieved_level": "NONE"
+}

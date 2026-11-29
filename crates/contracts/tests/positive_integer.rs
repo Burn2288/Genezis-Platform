@@ -8,8 +8,14 @@ fn number(token: &str) -> PositiveInteger {
 
 #[test]
 fn equality_is_exact_beyond_u64_and_float_precision() {
-    assert_ne!(number("18446744073709551615"), number("18446744073709551616"));
-    assert_eq!(number("18446744073709551616"), number("184467440737095516160e-1"));
+    assert_ne!(
+        number("18446744073709551615"),
+        number("18446744073709551616")
+    );
+    assert_eq!(
+        number("18446744073709551616"),
+        number("184467440737095516160e-1")
+    );
     assert_ne!(number("9007199254740992"), number("9007199254740993"));
     assert_eq!(number("123000"), number("1.23000e5"));
     assert_eq!(number("1"), number("0.01e2"));
@@ -40,9 +46,9 @@ fn enormous_exponents_are_exact_and_remain_compact() {
 #[test]
 fn rejects_invalid_json_number_tokens_in_full() {
     for token in [
-        "", " ", " 1", "1 ", "+1", "01", "00.1e1", ".1", "1.", "1e", "1e+",
-        "1e--1", "1e1.0", "1_0", "1x", "1 2", "NaN", "Infinity", "null", "true",
-        "\"1\"", "[]", "{}", "١", "1\n", "-01", "0x10",
+        "", " ", " 1", "1 ", "+1", "01", "00.1e1", ".1", "1.", "1e", "1e+", "1e--1", "1e1.0",
+        "1_0", "1x", "1 2", "NaN", "Infinity", "null", "true", "\"1\"", "[]", "{}", "١", "1\n",
+        "-01", "0x10",
     ] {
         assert_eq!(
             token.parse::<PositiveInteger>(),
@@ -55,8 +61,17 @@ fn rejects_invalid_json_number_tokens_in_full() {
 #[test]
 fn rejects_zero_negative_and_nonintegral_numbers_without_rounding() {
     for token in [
-        "0", "0.000e999", "-0", "-1", "-1e999", "0.5", "1.01", "1e-1",
-        "1001e-3", "9007199254740992.1", "1.0000000000000000000000000000000001",
+        "0",
+        "0.000e999",
+        "-0",
+        "-1",
+        "-1e999",
+        "0.5",
+        "1.01",
+        "1e-1",
+        "1001e-3",
+        "9007199254740992.1",
+        "1.0000000000000000000000000000000001",
     ] {
         assert_eq!(
             token.parse::<PositiveInteger>(),
@@ -74,4 +89,13 @@ fn canonical_display_round_trips_and_debug_redacts_the_value() {
         assert_eq!(format!("{value:?}"), "PositiveInteger([redacted])");
         assert_eq!(value.clone(), value);
     }
+}
+
+#[test]
+fn exponent_near_the_config_file_budget_has_no_machine_integer_ceiling() {
+    let exponent = "9".repeat(60_000);
+    let next_exponent = format!("1{}", "0".repeat(60_000));
+    let value = number(&format!("10e{exponent}"));
+    assert_eq!(value, number(&format!("1e{next_exponent}")));
+    assert_eq!(value.to_string().len(), 60_003);
 }
