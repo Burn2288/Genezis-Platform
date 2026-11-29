@@ -1,0 +1,12 @@
+{
+  "deployment_id": "S5 synthetic Δ",
+  "channel": "canary-é",
+  "release_id": "synthetic-release-2",
+  "source_commit": "e9c410e2e59bb1272b1ad9c34f4601832aba1a1b",
+  "source_tree": "7eca6be588dde316503c471dd390278133bfb132",
+  "release_manifest_sha256": "dd08eca156daa9d12f297f2f8a68ae54d37aa8929ef7849648bbd14dcde82625",
+  "migration_plan_sha256": "a9938b0a69fa20435bf3e7bf4d5ae91ecdc29259ddc6e9c3730198a7dd996eae",
+  "phase0_checksum": "5888391fb25258c20041454987eb72cf3f7eccbe6d19bc57396800d825e6df77",
+  "migration_from": 2,
+  "migration_target": 3
+}
