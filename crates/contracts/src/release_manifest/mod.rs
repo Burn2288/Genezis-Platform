@@ -261,6 +261,8 @@ fn exact(token: &str) -> Result<Option<PositiveInteger>, ManifestError> {
 }
 fn numeric(token: &str) -> Result<(Option<PositiveInteger>, Value, Vec<u8>), ManifestError> {
     let original = exact(token)?;
+    // Binary64 is the RFC8785 boundary, not schema integer validation.
+    // Require exact original == canonical decimal value before accepting it.
     let f = token
         .parse::<f64>()
         .map_err(|_| ManifestError::Canonicalization)?;

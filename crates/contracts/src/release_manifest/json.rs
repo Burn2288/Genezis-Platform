@@ -1,6 +1,5 @@
 use std::{collections::BTreeMap, fmt};
 
-use serde::Deserialize;
 use serde::de::{Error, MapAccess, Visitor};
 use serde_json::value::RawValue;
 
