@@ -72,3 +72,7 @@ impl<'de> Deserialize<'de> for OpaqueId {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
+
+mod positive_integer;
+
+pub use positive_integer::{PositiveInteger, PositiveIntegerError};
