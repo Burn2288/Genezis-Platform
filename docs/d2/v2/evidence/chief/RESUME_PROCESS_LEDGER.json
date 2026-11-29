@@ -15,11 +15,11 @@
       "name": "Genezis_Platform_Stream 1",
       "thread_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a2273a-5e6a-72e8-97d8-36a20a6b3e20",
-      "component_status": "BUILD_READINESS_CHECKED_PRIVATE_CONFIG_RELEASE_DELTA_PENDING",
-      "last_published_checkpoint": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "latest_observed_turn_id": "01a22762-2829-74c4-bc0a-1bf1be6612b9",
+      "component_status": "COMPLETE_OWN_SCOPE_S4_REVERSE_CONFIRMED_964b2ef9",
+      "last_published_checkpoint": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
-      "final_completion": false
+      "final_completion": true
     },
     {
       "name": "Genezis_Platform_Stream 2",
@@ -45,9 +45,9 @@
       "name": "Genezis_Platform_Stream 4",
       "thread_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a22712-1381-75d7-8d28-4a5e95c94267",
-      "component_status": "FINITE_SOURCE_CHECKED_NEW_PRIVATE_DELTAS_AND_CURRENT_DEPENDENCIES_IN_PROGRESS",
-      "last_published_checkpoint": "a7423cb48563115a40fa585f76cbccb05448158c",
+      "latest_observed_turn_id": "01a22761-6845-71eb-b3e5-bd657a5aece8",
+      "component_status": "OWN_SOURCE_CURRENT_CHECKED_S1_REVERSE_CONFIRMED_S3_REVERSE_PENDING",
+      "last_published_checkpoint": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": false
     },
@@ -56,8 +56,8 @@
       "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
       "host_id": "durable",
       "latest_observed_turn_id": "01a22743-3cd6-76cd-a3a9-aa2fad8486c9",
-      "component_status": "ACCEPTANCE_SOURCE_PREPARED_REPORT_ONLY_APPLICABILITY_CORRECTION_IN_PROGRESS",
-      "last_published_checkpoint": "e762161b43c674a5c25723dd0b694dffc1581848",
+      "component_status": "OUTPUT_SPLIT_CHECKED_PRIVATE_NATIVE_AFFECTED_PREPARATION_IN_PROGRESS",
+      "last_published_checkpoint": "2fa0f7cca78a0714b9c9e7383a48c3da18032e76",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": false
     }

@@ -226,6 +226,7 @@
     "docs/d2/v2/evidence/stream-4/checks/check_resource_security_readback.py",
     "docs/d2/v2/evidence/stream-4/checks/op_predicates.py",
     "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+    "docs/d2/v2/evidence/stream-4/resume-01/CURRENT_SESSION_CHECK_REPORT.json",
     "docs/d2/v2/evidence/stream-4/resume-01/CURRENT_SESSION_DEPENDENCIES.json",
     "docs/d2/v2/evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
     "docs/d2/v2/evidence/stream-4/resume-01/FINITE_CASES.json",
