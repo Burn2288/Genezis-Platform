@@ -21,7 +21,7 @@ pub enum EntryKind {
     Special,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub struct SnapshotEntry<'a> {
     pub path: &'a str,
     pub bytes: &'a [u8],

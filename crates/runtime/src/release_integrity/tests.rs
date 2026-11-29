@@ -284,3 +284,45 @@ fn missing_large_untrusted_range_does_not_expand_work() {
     let raw = bytes(&m);
     assert!(verify_integrity(&snapshot(&p, &raw), 0).is_err());
 }
+
+#[test]
+fn numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent() {
+    let mut p = fixture();
+    for i in 2..=10 {
+        p.push((
+            format!("migrations/{i}_step.sql"),
+            vec![i as u8],
+            Some(true),
+        ));
+    }
+    p.reverse();
+    let raw = bytes(&manifest(&p, 10));
+    let verified = verify_integrity(&snapshot(&p, &raw), 0).unwrap();
+    let steps = (1..=10)
+        .map(|i| {
+            let file = p
+                .iter()
+                .find(|r| r.0.starts_with(&format!("migrations/{i}_")))
+                .unwrap();
+            MigrationStep {
+                sequence: i,
+                path: file.0.clone(),
+                sha256: digest(&file.1),
+                transactional: true,
+            }
+        })
+        .collect();
+    let plan = MigrationPlan {
+        version: 1,
+        from_schema: 0,
+        migration_target: 10,
+        migrations: steps,
+    };
+    assert_eq!(
+        verified.migration_plan_sha256(),
+        digest(&canonical_plan(&plan).unwrap())
+    );
+    p.retain(|r| !r.0.starts_with("migrations/") || r.0 == "migrations/phase0.sql");
+    let raw = bytes(&manifest(&p, 10));
+    assert!(verify_integrity(&snapshot(&p, &raw), 10).is_ok());
+}
