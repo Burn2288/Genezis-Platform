@@ -570,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -614,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -658,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -702,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "normalized_handle": {
               "type": "object",
@@ -746,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ASCII lowercase input;accept only[a-z][a-z0-9_]{2,23};reject reserved names;no Unicode transliteration;unique normalized key under server namespace_version1"
+              "description": "Trusted owner computes: ASCII lowercase input;accept only[a-z][a-z0-9_]{2,23};reject reserved names;no Unicode transliteration;unique normalized key under server namespace_version1"
             },
             "namespace_version": {
               "type": "object",
@@ -790,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server selected current normalization/namespace version1; never client supplied"
+              "description": "Trusted owner computes: server selected current normalization/namespace version1; never client supplied"
             },
             "owner_identity_id": {
               "type": "object",
@@ -834,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated claim owner identity from identity port, preserve until distinct reviewed claim"
+              "description": "Trusted owner computes: authenticated claim owner identity from identity port, preserve until distinct reviewed claim"
             },
             "profile_id": {
               "type": "object",
@@ -878,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated claimed profile owned by same identity/current audience, unique namespace linkage"
+              "description": "Trusted owner computes: validated claimed profile owned by same identity/current audience, unique namespace linkage"
             },
             "generation": {
               "type": "object",
@@ -922,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation"
+              "description": "Trusted owner computes: new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation"
             },
             "cooldown_until": {
               "type": "object",
@@ -966,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: release commit time+30days; claim null; review/replay preserves original cooldown deadline"
+              "description": "Trusted owner computes: release commit time+30days; claim null; review/replay preserves original cooldown deadline"
             },
             "review_state": {
               "type": "object",
@@ -1010,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
+              "description": "Trusted owner computes: release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
             },
             "state": {
               "type": "object",
@@ -1054,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             }
           },
           "required": [
@@ -1102,65 +1102,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/updated_at"
-            },
-            "normalized_handle": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/normalized_handle"
-            },
-            "namespace_version": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/namespace_version"
-            },
-            "owner_identity_id": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/owner_identity_id"
-            },
-            "profile_id": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/profile_id"
-            },
-            "generation": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/generation"
-            },
-            "cooldown_until": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/cooldown_until"
-            },
-            "review_state": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/review_state"
-            },
-            "state": {
-              "$ref": "handle_reservation.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "normalized_handle",
-            "namespace_version",
-            "owner_identity_id",
-            "profile_id",
-            "generation",
-            "cooldown_until",
-            "review_state",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "handle_reservation.entity.schema.json"
-            }
-          ]
+          "$ref": "handle_reservation.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: separate OP authentication context identity"
+              "description": "Trusted owner computes: separate OP authentication context identity"
             },
             "id": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "purpose": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated CR-14.assurance.jit.request.v1#/$defs/request/properties/input/properties/purpose text<=2048 then current approved OP case policy validates purpose;no claim of wireenum"
+              "description": "Trusted owner computes: validated CR-14.assurance.jit.request.v1#/$defs/request/properties/input/properties/purpose text<=2048 then current approved OP case policy validates purpose;no claim of wireenum"
             },
             "scope": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: intersection of approved case action/resource scope and current OP/JIT policy;never raw requested scope"
+              "description": "Trusted owner computes: intersection of approved case action/resource scope and current OP/JIT policy;never raw requested scope"
             },
             "expires_at": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(case issueUTC+1800seconds,independent approval expiry);case closure revokes immediately"
+              "description": "Trusted owner computes: min(case issueUTC+1800seconds,independent approval expiry);case closure revokes immediately"
             },
             "state": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-169: internal.operator_case.create.v1 ABSENT -> OPEN; ST-170: internal.operator_case.close.v1 OPEN -> CLOSED"
+              "description": "Trusted owner computes: ST-169: internal.operator_case.create.v1 ABSENT -> OPEN; ST-170: internal.operator_case.close.v1 OPEN -> CLOSED"
             }
           },
           "required": [
@@ -1008,57 +1008,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "operator_identity_id": {
-              "$ref": "operator_case.entity.schema.json#/properties/operator_identity_id"
-            },
-            "id": {
-              "$ref": "operator_case.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "operator_case.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "operator_case.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "operator_case.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "operator_case.entity.schema.json#/properties/tenant_id"
-            },
-            "purpose": {
-              "$ref": "operator_case.entity.schema.json#/properties/purpose"
-            },
-            "scope": {
-              "$ref": "operator_case.entity.schema.json#/properties/scope"
-            },
-            "expires_at": {
-              "$ref": "operator_case.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "operator_case.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "operator_identity_id",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "purpose",
-            "scope",
-            "expires_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "operator_case.entity.schema.json"
-            }
-          ]
+          "$ref": "operator_case.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

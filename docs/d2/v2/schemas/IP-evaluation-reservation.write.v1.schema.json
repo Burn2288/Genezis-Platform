@@ -567,7 +567,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -611,7 +611,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +655,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +699,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +743,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rule_evaluation.tenant_id"
+              "description": "Trusted owner computes: rule_evaluation.tenant_id"
             },
             "root_id": {
               "type": "object",
@@ -787,7 +787,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified rule_evaluation.root_id"
+              "description": "Trusted owner computes: verified rule_evaluation.root_id"
             },
             "evaluation_id": {
               "type": "object",
@@ -831,7 +831,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: leased rule_evaluation.id"
+              "description": "Trusted owner computes: leased rule_evaluation.id"
             },
             "compute_units": {
               "type": "object",
@@ -875,7 +875,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost"
+              "description": "Trusted owner computes: E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost"
             },
             "action_units": {
               "type": "object",
@@ -919,7 +919,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1=0;E2MATCH only afterwholeplanquota success exactactioncount;NO_MATCH/STOPPED/quotaloser/R=0"
+              "description": "Trusted owner computes: E1=0;E2MATCH only afterwholeplanquota success exactactioncount;NO_MATCH/STOPPED/quotaloser/R=0"
             },
             "state": {
               "type": "object",
@@ -963,7 +963,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: RESERVED at durable E1, COMMITTED at E2/R any outcome, CLOSED at retained terminal lifecycle closure"
+              "description": "Trusted owner computes: RESERVED at durable E1, COMMITTED at E2/R any outcome, CLOSED at retained terminal lifecycle closure"
             },
             "lease_owner": {
               "type": "object",
@@ -1007,7 +1007,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rule_evaluation.lease_owner"
+              "description": "Trusted owner computes: rule_evaluation.lease_owner"
             },
             "lease_until": {
               "type": "object",
@@ -1051,7 +1051,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rule_evaluation.lease_until"
+              "description": "Trusted owner computes: rule_evaluation.lease_until"
             },
             "fencing_token": {
               "type": "object",
@@ -1095,7 +1095,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: rule_evaluation.fencing_token"
+              "description": "Trusted owner computes: rule_evaluation.fencing_token"
             },
             "committed_plan_id": {
               "type": "object",
@@ -1139,7 +1139,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: evaluation_plan.id only COMMITTED successful plan; NULL on NO_MATCH/STOPPED"
+              "description": "Trusted owner computes: evaluation_plan.id only COMMITTED successful plan; NULL on NO_MATCH/STOPPED"
             },
             "expires_at": {
               "type": "object",
@@ -1183,7 +1183,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: causal_root.expires_at"
+              "description": "Trusted owner computes: causal_root.expires_at"
             },
             "event_units": {
               "type": "object",
@@ -1227,7 +1227,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1=0;E2MATCH only afterwholeplanquota success exactgeneratedeventcount;NO_MATCH/STOPPED/quotaloser/R=0"
+              "description": "Trusted owner computes: E1=0;E2MATCH only afterwholeplanquota success exactgeneratedeventcount;NO_MATCH/STOPPED/quotaloser/R=0"
             },
             "compute_debited": {
               "type": "object",
@@ -1271,7 +1271,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1compute_upper_bound;E2proven actual_compute_units;Rambiguous fullcompute_upper_bound;never min(measured,remaining)"
+              "description": "Trusted owner computes: E1compute_upper_bound;E2proven actual_compute_units;Rambiguous fullcompute_upper_bound;never min(measured,remaining)"
             },
             "compute_upper_bound": {
               "type": "object",
@@ -1315,7 +1315,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated fixed per-evaluation upperbound10000 checked against locked tenant/resource/root remaining before E1"
+              "description": "Trusted owner computes: validated fixed per-evaluation upperbound10000 checked against locked tenant/resource/root remaining before E1"
             },
             "actual_compute_units": {
               "type": "object",
@@ -1359,7 +1359,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1NULL;E2provencomplete boundedmeasuredactual;RambiguousNULL"
+              "description": "Trusted owner computes: E1NULL;E2provencomplete boundedmeasuredactual;RambiguousNULL"
             },
             "compute_refunded": {
               "type": "object",
@@ -1403,7 +1403,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1=0;E2onlyproven upperbound-actual;Rambiguous=0"
+              "description": "Trusted owner computes: E1=0;E2onlyproven upperbound-actual;Rambiguous=0"
             },
             "completion_proven": {
               "type": "object",
@@ -1447,7 +1447,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: E1false;E2trueonlycurrentfencedcompleteevidence;Rambiguousfalse"
+              "description": "Trusted owner computes: E1false;E2trueonlycurrentfencedcompleteevidence;Rambiguousfalse"
             },
             "tenant_window_id": {
               "type": "object",
@@ -1491,7 +1491,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked E1 original tenant_window.id"
+              "description": "Trusted owner computes: locked E1 original tenant_window.id"
             },
             "resource_window_id": {
               "type": "object",
@@ -1535,7 +1535,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked E1 original resource_window.id"
+              "description": "Trusted owner computes: locked E1 original resource_window.id"
             }
           },
           "required": [
@@ -1594,109 +1594,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/tenant_id"
-            },
-            "root_id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/root_id"
-            },
-            "evaluation_id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/evaluation_id"
-            },
-            "compute_units": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_units"
-            },
-            "action_units": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/action_units"
-            },
-            "state": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/state"
-            },
-            "lease_owner": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/lease_owner"
-            },
-            "lease_until": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/lease_until"
-            },
-            "fencing_token": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/fencing_token"
-            },
-            "committed_plan_id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/committed_plan_id"
-            },
-            "expires_at": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/expires_at"
-            },
-            "event_units": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/event_units"
-            },
-            "compute_debited": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_debited"
-            },
-            "compute_upper_bound": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_upper_bound"
-            },
-            "actual_compute_units": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/actual_compute_units"
-            },
-            "compute_refunded": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/compute_refunded"
-            },
-            "completion_proven": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/completion_proven"
-            },
-            "tenant_window_id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/tenant_window_id"
-            },
-            "resource_window_id": {
-              "$ref": "evaluation_reservation.entity.schema.json#/properties/resource_window_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "root_id",
-            "evaluation_id",
-            "compute_units",
-            "action_units",
-            "state",
-            "lease_owner",
-            "lease_until",
-            "fencing_token",
-            "committed_plan_id",
-            "expires_at",
-            "event_units",
-            "compute_debited",
-            "compute_upper_bound",
-            "actual_compute_units",
-            "compute_refunded",
-            "completion_proven",
-            "tenant_window_id",
-            "resource_window_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "evaluation_reservation.entity.schema.json"
-            }
-          ]
+          "$ref": "evaluation_reservation.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

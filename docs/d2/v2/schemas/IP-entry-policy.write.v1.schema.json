@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server generated opaque id"
+              "description": "Trusted owner computes: server generated opaque id"
             },
             "version": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked previous version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked previous version+1"
             },
             "created_at": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC at creation immutable thereafter"
+              "description": "Trusted owner computes: server UTC at creation immutable thereafter"
             },
             "updated_at": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC at commit"
+              "description": "Trusted owner computes: server UTC at commit"
             },
             "tenant_id": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified configuration context tenant.id"
+              "description": "Trusted owner computes: verified configuration context tenant.id"
             },
             "community_id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked same-tenant community.id"
+              "description": "Trusted owner computes: locked same-tenant community.id"
             },
             "mode": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated owner policy STRICT/FLEXIBLE"
+              "description": "Trusted owner computes: validated owner policy STRICT/FLEXIBLE"
             },
             "rules_version": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked published rules revision.version"
+              "description": "Trusted owner computes: locked published rules revision.version"
             },
             "state": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: DRAFT before publish validation then PUBLISHED; replaced revision RETIRED"
+              "description": "Trusted owner computes: DRAFT before publish validation then PUBLISHED; replaced revision RETIRED"
             }
           },
           "required": [
@@ -963,53 +963,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "entry_policy.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "entry_policy.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "entry_policy.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "entry_policy.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "entry_policy.entity.schema.json#/properties/tenant_id"
-            },
-            "community_id": {
-              "$ref": "entry_policy.entity.schema.json#/properties/community_id"
-            },
-            "mode": {
-              "$ref": "entry_policy.entity.schema.json#/properties/mode"
-            },
-            "rules_version": {
-              "$ref": "entry_policy.entity.schema.json#/properties/rules_version"
-            },
-            "state": {
-              "$ref": "entry_policy.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "community_id",
-            "mode",
-            "rules_version",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "entry_policy.entity.schema.json"
-            }
-          ]
+          "$ref": "entry_policy.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

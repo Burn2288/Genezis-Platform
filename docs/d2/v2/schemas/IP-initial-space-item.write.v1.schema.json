@@ -568,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -612,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: initial_space_policy.tenant_id"
+              "description": "Trusted owner computes: initial_space_policy.tenant_id"
             },
             "policy_id": {
               "type": "object",
@@ -788,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: initial_space_policy.id"
+              "description": "Trusted owner computes: initial_space_policy.id"
             },
             "policy_revision": {
               "type": "object",
@@ -832,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: initial_space_policy.version"
+              "description": "Trusted owner computes: initial_space_policy.version"
             },
             "resource_id": {
               "type": "object",
@@ -876,7 +876,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified same-community selected Resource.id"
+              "description": "Trusted owner computes: verified same-community selected Resource.id"
             },
             "ordinal": {
               "type": "object",
@@ -920,7 +920,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated unique owner-selected item order"
+              "description": "Trusted owner computes: validated unique owner-selected item order"
             }
           },
           "required": [
@@ -965,53 +965,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/tenant_id"
-            },
-            "policy_id": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/policy_id"
-            },
-            "policy_revision": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/policy_revision"
-            },
-            "resource_id": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/resource_id"
-            },
-            "ordinal": {
-              "$ref": "initial_space_item.entity.schema.json#/properties/ordinal"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "policy_id",
-            "policy_revision",
-            "resource_id",
-            "ordinal"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "initial_space_item.entity.schema.json"
-            }
-          ]
+          "$ref": "initial_space_item.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -568,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -612,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified session tenant for TENANT elseNULL"
+              "description": "Trusted owner computes: verified session tenant for TENANT elseNULL"
             },
             "global_owner_id": {
               "type": "object",
@@ -788,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified session global owner for GLOBAL_OWNER elseNULL"
+              "description": "Trusted owner computes: verified session global owner for GLOBAL_OWNER elseNULL"
             },
             "scope_kind": {
               "type": "object",
@@ -832,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified session tagged scope"
+              "description": "Trusted owner computes: verified session tagged scope"
             },
             "subject_id": {
               "type": "object",
@@ -876,7 +876,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated subject self only"
+              "description": "Trusted owner computes: authenticated subject self only"
             },
             "locale": {
               "type": "object",
@@ -920,7 +920,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated wire ru→storedRU,en→storedEN;read inverse RU→ru,EN→en;create defaultRU;no otherlocale accepted"
+              "description": "Trusted owner computes: validated wire ru→storedRU,en→storedEN;read inverse RU→ru,EN→en;create defaultRU;no otherlocale accepted"
             },
             "reduced_motion": {
               "type": "object",
@@ -964,7 +964,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated preferences.update boolean reduced_motion"
+              "description": "Trusted owner computes: validated preferences.update boolean reduced_motion"
             }
           },
           "required": [
@@ -1010,57 +1010,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/tenant_id"
-            },
-            "global_owner_id": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/global_owner_id"
-            },
-            "scope_kind": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/scope_kind"
-            },
-            "subject_id": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/subject_id"
-            },
-            "locale": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/locale"
-            },
-            "reduced_motion": {
-              "$ref": "presentation_preferences.entity.schema.json#/properties/reduced_motion"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "global_owner_id",
-            "scope_kind",
-            "subject_id",
-            "locale",
-            "reduced_motion"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "presentation_preferences.entity.schema.json"
-            }
-          ]
+          "$ref": "presentation_preferences.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

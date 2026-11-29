@@ -5146,7 +5146,12 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Fresh UI explicitly labels visibility PUBLIC (participant-visible) or STAFF_ONLY under current ticket.resolve branch capability. Existing CR12 parent-narrowed protected staff grant producer issues that capability; it is not inherited from ticket authorship. Participant/ordinary staff reply default PUBLIC; only current independently granted staff-note branch may write STAFF_ONLY. Reply preserves OPEN/ASSIGNED/IN_REVIEW/RESOLVED, CLOSED denied.",
+      "branch_contracts": {
+        "PUBLIC": "current ticket.reply own author or scoped staff; current visibility",
+        "STAFF_ONLY": "current ticket.reply AND ticket.resolve grant from existing CR12 protected staff invitation/acceptance ancestry; exact tenant/resource; no implicit public profile privilege"
+      }
     },
     {
       "id": "CR-11.ticket.close.v1",
@@ -7552,7 +7557,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Lock authenticated InternalIdentity row before absence check; partial UNIQUE(owner_identity_id) WHERE state<>DELETED serializes different create keys. No guessed target/caller owner UID. Duplicate same-key returns authorized original outcome, different-key existing owner profile returns INVALID_STATE."
     },
     {
       "id": "CR-15.profile.read.v1",
@@ -7929,7 +7935,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only."
+      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only.",
+      "all105_source_semantics": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only. Already PUBLISHED edit requiring republication follows explicit unpublish -> update -> publish under fresh returned CAS/proofs; no unstated PUBLISHED->PUBLISHED publication edge."
     },
     {
       "id": "CR-15.profile.unpublish.v1",
@@ -8982,7 +8989,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "NO_MATCH/STOPPED completed_event_id is explicit local audit completion ID alias=audit_event_id, no domain event emission or event-unit allocation. MATCH terminal domain event remains within existing bounded plan budget. Read outcome uses EvaluationCommit.status, not inferred event dispatch."
     },
     {
       "id": "CR-01.resource.update.v1",
@@ -12642,7 +12650,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Absent virtual revision1 -> first stored version2; current min2 result preserved. Unique(tenant_id,community_id,subject_id), serialized owner absence-check; stale/different-key contender sees real2 and VERSION_CONFLICT. Interests never grant access."
     },
     {
       "id": "CR-03.interests.read.v1",

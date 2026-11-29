@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Identity port issued identity or independently proved allowed existing identity"
+              "description": "Trusted owner computes: Identity port issued identity or independently proved allowed existing identity"
             },
             "provider": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant TELEGRAM for validated adapter"
+              "description": "Trusted owner computes: constant TELEGRAM for validated adapter"
             },
             "audience": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server selected active BotBinding.provider_bot_id"
+              "description": "Trusted owner computes: server selected active BotBinding.provider_bot_id"
             },
             "provider_subject": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: cryptographically verified initData.user.id converted losslessly"
+              "description": "Trusted owner computes: cryptographically verified initData.user.id converted losslessly"
             },
             "verified_at": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server verification completion UTC"
+              "description": "Trusted owner computes: server verification completion UTC"
             },
             "id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "state": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
+              "description": "Trusted owner computes: ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
             }
           },
           "required": [
@@ -1008,57 +1008,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "identity_id": {
-              "$ref": "provider_binding.entity.schema.json#/properties/identity_id"
-            },
-            "provider": {
-              "$ref": "provider_binding.entity.schema.json#/properties/provider"
-            },
-            "audience": {
-              "$ref": "provider_binding.entity.schema.json#/properties/audience"
-            },
-            "provider_subject": {
-              "$ref": "provider_binding.entity.schema.json#/properties/provider_subject"
-            },
-            "verified_at": {
-              "$ref": "provider_binding.entity.schema.json#/properties/verified_at"
-            },
-            "id": {
-              "$ref": "provider_binding.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "provider_binding.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "provider_binding.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "provider_binding.entity.schema.json#/properties/updated_at"
-            },
-            "state": {
-              "$ref": "provider_binding.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "identity_id",
-            "provider",
-            "audience",
-            "provider_subject",
-            "verified_at",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "provider_binding.entity.schema.json"
-            }
-          ]
+          "$ref": "provider_binding.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

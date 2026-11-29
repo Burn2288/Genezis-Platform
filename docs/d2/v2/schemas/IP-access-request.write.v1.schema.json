@@ -571,7 +571,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -615,7 +615,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -659,7 +659,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -703,7 +703,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -747,7 +747,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -791,7 +791,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: User JOIN/ADDITIONAL request copies current verified Session.subject_id through InternalIdentity. Migration-derived request copies frozen verified MigrationCohort.subject_id for matching tenant/resource/entry generation under coordinator; no generic client subject."
+              "description": "Trusted owner computes: User JOIN/ADDITIONAL request copies current verified Session.subject_id through InternalIdentity. Migration-derived request copies frozen verified MigrationCohort.subject_id for matching tenant/resource/entry generation under coordinator; no generic client subject."
             },
             "resource_id": {
               "type": "object",
@@ -835,7 +835,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Resolve selected Resource.id under same tenant/current route and access eligibility; migration uses frozen plan.resource_id with current binding/rights check. Store resolved Resource.id, never selector-as-authority."
+              "description": "Trusted owner computes: Resolve selected Resource.id under same tenant/current route and access eligibility; migration uses frozen plan.resource_id with current binding/rights check. Store resolved Resource.id, never selector-as-authority."
             },
             "kind": {
               "type": "object",
@@ -879,7 +879,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: For direct CR-06.access.request accept closed input kind JOIN/ADDITIONAL after server eligibility classification; for migration coordinator use declared migration admission kind from frozen plan. Arbitrary strings/foreign routes rejected."
+              "description": "Trusted owner computes: For direct CR-06.access.request accept closed input kind JOIN/ADDITIONAL after server eligibility classification; for migration coordinator use declared migration admission kind from frozen plan. Arbitrary strings/foreign routes rejected."
             },
             "decision_reason": {
               "type": "object",
@@ -923,7 +923,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL on PENDING creation. Decision uses safe closed reason code emitted by authorized entry-policy/answer/eligibility evaluator (or normalized scoped staff decision), persisted with decision CAS; never raw user/profile text. Preserve current reason on replay."
+              "description": "Trusted owner computes: NULL on PENDING creation. Decision uses safe closed reason code emitted by authorized entry-policy/answer/eligibility evaluator (or normalized scoped staff decision), persisted with decision CAS; never raw user/profile text. Preserve current reason on replay."
             },
             "state": {
               "type": "object",
@@ -967,7 +967,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-015,ST-016,ST-017,ST-018,ST-113,ST-114, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-015,ST-016,ST-017,ST-018,ST-113,ST-114, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             }
           },
           "required": [
@@ -1013,57 +1013,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "access_request.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "access_request.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "access_request.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "access_request.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "access_request.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "access_request.entity.schema.json#/properties/subject_id"
-            },
-            "resource_id": {
-              "$ref": "access_request.entity.schema.json#/properties/resource_id"
-            },
-            "kind": {
-              "$ref": "access_request.entity.schema.json#/properties/kind"
-            },
-            "decision_reason": {
-              "$ref": "access_request.entity.schema.json#/properties/decision_reason"
-            },
-            "state": {
-              "$ref": "access_request.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "resource_id",
-            "kind",
-            "decision_reason",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "access_request.entity.schema.json"
-            }
-          ]
+          "$ref": "access_request.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

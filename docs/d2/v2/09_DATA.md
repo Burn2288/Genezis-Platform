@@ -2298,3 +2298,18 @@ ALTER TABLE resource ADD CONSTRAINT resource_logical_setup CHECK ((state='STAGED
 Same-tenant Resource/Community keys already defined above support all new composite FKs. Owner checks additionally match evidence/attempt/resource/actor/provider/binding tuple and immutable confirmed coordinate; FK alone never authorizes. Resource count stock is serialized under Tenant/policy/Community lock, including STAGED/DISABLED, no fake quota window. Independent current RecoveryControl NORMAL/current-generation ready acknowledgment gates ordinary OP/product/worker admission before any restored authority or possible effect.
 
 Current CREATE consolidation also moves already-declared invited_permit_id, protection mode counters/generation and notice rolling timestamps from their former ADD COLUMN fragments into the exact table blocks. This clarifies the existing schema, adds no new dictionary fields or behavior. No migration was executed.
+
+
+## Current cold-genesis predicate (S4 34f4a806)
+
+Ordinary readiness requires current external RecoveryControl NORMAL and matching head/control generation. Exact initial genesis NORMAL/fence0/case=NULL/lease=NULL has no restored target and requires no nonexistent RecoveryReadyAck; verified installation/config/schema/current authority gates still apply. After any fence>=1, NORMAL additionally requires retained completed case and exact current-generation target RecoveryReadyAck. RESTORE_LOCKED/REOPEN_PENDING, missing authority or stale ACK denies. No import/reset may return a used control to genesis. This explicit branch supersedes earlier unconditional ACK wording in this document.
+
+
+## All105 source corrections, block1
+
+```sql
+CREATE UNIQUE INDEX profile_live_owner_once ON profile(owner_identity_id) WHERE state<>'DELETED';
+CREATE UNIQUE INDEX community_preferences_own_once ON community_preferences(tenant_id,community_id,subject_id);
+```
+
+NO_MATCH/STOPPED EvaluationCommit.completed_event_id is an explicitly named LOCAL_AUDIT_COMPLETION alias to the exact local AuditEvent.id, equal audit_event_id; no EventRecord/outbox/event-budget allocation. MATCH uses actual budgeted domain event. Interests absent virtual1 saves stored2 under exact owner lock, preserving current wire min2. See ALL105_SOURCE_RECONCILIATION.md for current guards and finite document witnesses.

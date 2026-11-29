@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "plan_id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server current authoritative Plan selected by tenant entitlement/grant ledger, not client plan name"
+              "description": "Trusted owner computes: server current authoritative Plan selected by tenant entitlement/grant ledger, not client plan name"
             },
             "grant_id": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: current scoped EntitlementGrant.id whose plan/feature/subject match this projection"
+              "description": "Trusted owner computes: current scoped EntitlementGrant.id whose plan/feature/subject match this projection"
             },
             "feature": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: feature key of the selected current Plan/EntitlementGrant definition; not user supplied"
+              "description": "Trusted owner computes: feature key of the selected current Plan/EntitlementGrant definition; not user supplied"
             },
             "limit_value": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: base current Plan feature limit;active unexpired authorized MANUAL grants for samefeature/resource may raise to maximum authorized limit;NULLunbounded only explicit approvedgrant;downgrade preservesdata and blocks growth;capability/security never bypassed"
+              "description": "Trusted owner computes: base current Plan feature limit;active unexpired authorized MANUAL grants for samefeature/resource may raise to maximum authorized limit;NULLunbounded only explicit approvedgrant;downgrade preservesdata and blocks growth;capability/security never bypassed"
             },
             "effective_at": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative selected grant effective time, preserve across projection/replay"
+              "description": "Trusted owner computes: authoritative selected grant effective time, preserve across projection/replay"
             },
             "state": {
               "type": "object",
@@ -1006,7 +1006,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             }
           },
           "required": [
@@ -1053,61 +1053,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "entitlement.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "entitlement.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "entitlement.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "entitlement.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "entitlement.entity.schema.json#/properties/tenant_id"
-            },
-            "plan_id": {
-              "$ref": "entitlement.entity.schema.json#/properties/plan_id"
-            },
-            "grant_id": {
-              "$ref": "entitlement.entity.schema.json#/properties/grant_id"
-            },
-            "feature": {
-              "$ref": "entitlement.entity.schema.json#/properties/feature"
-            },
-            "limit_value": {
-              "$ref": "entitlement.entity.schema.json#/properties/limit_value"
-            },
-            "effective_at": {
-              "$ref": "entitlement.entity.schema.json#/properties/effective_at"
-            },
-            "state": {
-              "$ref": "entitlement.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "plan_id",
-            "grant_id",
-            "feature",
-            "limit_value",
-            "effective_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "entitlement.entity.schema.json"
-            }
-          ]
+          "$ref": "entitlement.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

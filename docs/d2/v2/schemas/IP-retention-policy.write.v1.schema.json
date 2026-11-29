@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: approved dictionary class identifier"
+              "description": "Trusted owner computes: approved dictionary class identifier"
             },
             "purpose": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: reviewed purpose text from policy decision"
+              "description": "Trusted owner computes: reviewed purpose text from policy decision"
             },
             "trigger": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: approved lifecycle trigger enum"
+              "description": "Trusted owner computes: approved lifecycle trigger enum"
             },
             "retention_seconds": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: approved duration or PROPOSED candidate value with state PROPOSED"
+              "description": "Trusted owner computes: approved duration or PROPOSED candidate value with state PROPOSED"
             },
             "approval_ref": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified owner/privacy approval record id otherwise NULL"
+              "description": "Trusted owner computes: verified owner/privacy approval record id otherwise NULL"
             },
             "id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "state": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-179: internal.retention.publish.v1 ABSENT -> ACTIVE; ST-180: internal.retention.retire.v1 ACTIVE -> RETIRED"
+              "description": "Trusted owner computes: ST-179: internal.retention.publish.v1 ABSENT -> ACTIVE; ST-180: internal.retention.retire.v1 ACTIVE -> RETIRED"
             }
           },
           "required": [
@@ -1008,57 +1008,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "data_class": {
-              "$ref": "retention_policy.entity.schema.json#/properties/data_class"
-            },
-            "purpose": {
-              "$ref": "retention_policy.entity.schema.json#/properties/purpose"
-            },
-            "trigger": {
-              "$ref": "retention_policy.entity.schema.json#/properties/trigger"
-            },
-            "retention_seconds": {
-              "$ref": "retention_policy.entity.schema.json#/properties/retention_seconds"
-            },
-            "approval_ref": {
-              "$ref": "retention_policy.entity.schema.json#/properties/approval_ref"
-            },
-            "id": {
-              "$ref": "retention_policy.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "retention_policy.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "retention_policy.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "retention_policy.entity.schema.json#/properties/updated_at"
-            },
-            "state": {
-              "$ref": "retention_policy.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "data_class",
-            "purpose",
-            "trigger",
-            "retention_seconds",
-            "approval_ref",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "retention_policy.entity.schema.json"
-            }
-          ]
+          "$ref": "retention_policy.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

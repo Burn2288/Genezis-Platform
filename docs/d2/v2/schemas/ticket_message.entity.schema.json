@@ -49,8 +49,10 @@
       ]
     },
     "visibility": {
-      "type": "string",
-      "maxLength": 2048
+      "enum": [
+        "PUBLIC",
+        "STAFF_ONLY"
+      ]
     }
   },
   "required": [

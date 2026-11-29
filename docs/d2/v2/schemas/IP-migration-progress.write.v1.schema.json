@@ -568,7 +568,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server CSPRNG opaque new id"
+              "description": "Trusted owner computes: server CSPRNG opaque new id"
             },
             "version": {
               "type": "object",
@@ -612,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 at create otherwise locked current version+1"
+              "description": "Trusted owner computes: 1 at create otherwise locked current version+1"
             },
             "created_at": {
               "type": "object",
@@ -656,7 +656,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC immutable create"
+              "description": "Trusted owner computes: server UTC immutable create"
             },
             "updated_at": {
               "type": "object",
@@ -700,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server UTC commit"
+              "description": "Trusted owner computes: server UTC commit"
             },
             "tenant_id": {
               "type": "object",
@@ -744,7 +744,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: migration_plan.tenant_id"
+              "description": "Trusted owner computes: migration_plan.tenant_id"
             },
             "plan_id": {
               "type": "object",
@@ -788,7 +788,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: migration_plan.id"
+              "description": "Trusted owner computes: migration_plan.id"
             },
             "cohort_id": {
               "type": "object",
@@ -832,7 +832,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked migration_cohort.id"
+              "description": "Trusted owner computes: locked migration_cohort.id"
             },
             "operation_id": {
               "type": "object",
@@ -876,7 +876,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: member admission Operation.id if external work required else NULL"
+              "description": "Trusted owner computes: member admission Operation.id if external work required else NULL"
             },
             "result_code": {
               "type": "object",
@@ -920,7 +920,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: safe committed local decision or reconciliation reason"
+              "description": "Trusted owner computes: safe committed local decision or reconciliation reason"
             },
             "completed_at": {
               "type": "object",
@@ -964,7 +964,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server terminal member commit UTC else NULL"
+              "description": "Trusted owner computes: server terminal member commit UTC else NULL"
             },
             "state": {
               "type": "object",
@@ -1008,7 +1008,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch"
+              "description": "Trusted owner computes: PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch"
             },
             "job_kind": {
               "type": "object",
@@ -1052,7 +1052,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NOTICE orENFORCEMENT selected by authorized plan phase"
+              "description": "Trusted owner computes: NOTICE orENFORCEMENT selected by authorized plan phase"
             },
             "due_at": {
               "type": "object",
@@ -1096,7 +1096,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: persisted notice schedule or grace_until forenforcement"
+              "description": "Trusted owner computes: persisted notice schedule or grace_until forenforcement"
             }
           },
           "required": [
@@ -1145,69 +1145,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "migration_progress.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "migration_progress.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "migration_progress.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "migration_progress.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "migration_progress.entity.schema.json#/properties/tenant_id"
-            },
-            "plan_id": {
-              "$ref": "migration_progress.entity.schema.json#/properties/plan_id"
-            },
-            "cohort_id": {
-              "$ref": "migration_progress.entity.schema.json#/properties/cohort_id"
-            },
-            "operation_id": {
-              "$ref": "migration_progress.entity.schema.json#/properties/operation_id"
-            },
-            "result_code": {
-              "$ref": "migration_progress.entity.schema.json#/properties/result_code"
-            },
-            "completed_at": {
-              "$ref": "migration_progress.entity.schema.json#/properties/completed_at"
-            },
-            "state": {
-              "$ref": "migration_progress.entity.schema.json#/properties/state"
-            },
-            "job_kind": {
-              "$ref": "migration_progress.entity.schema.json#/properties/job_kind"
-            },
-            "due_at": {
-              "$ref": "migration_progress.entity.schema.json#/properties/due_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "plan_id",
-            "cohort_id",
-            "operation_id",
-            "result_code",
-            "completed_at",
-            "state",
-            "job_kind",
-            "due_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "migration_progress.entity.schema.json"
-            }
-          ]
+          "$ref": "migration_progress.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

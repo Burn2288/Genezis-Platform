@@ -570,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -614,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -658,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -702,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "subject_id": {
               "type": "object",
@@ -746,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy locked verified AuthChallenge.subject_id and require equality with current Session.subject_id/InternalIdentity.id before proof issuance."
+              "description": "Trusted owner computes: Copy locked verified AuthChallenge.subject_id and require equality with current Session.subject_id/InternalIdentity.id before proof issuance."
             },
             "session_id": {
               "type": "object",
@@ -790,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy AuthChallenge.session_id and require current authenticated Session.id/audience/epoch equality; not an arbitrary refresh/revoke selector."
+              "description": "Trusted owner computes: Copy AuthChallenge.session_id and require current authenticated Session.id/audience/epoch equality; not an arbitrary refresh/revoke selector."
             },
             "challenge_id": {
               "type": "object",
@@ -834,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use locked AuthChallenge.id selected by establish input.challenge_id; verify ISSUED challenge belongs to current subject/session/audience and verified factor receipt names same challenge."
+              "description": "Trusted owner computes: Use locked AuthChallenge.id selected by establish input.challenge_id; verify ISSUED challenge belongs to current subject/session/audience and verified factor receipt names same challenge."
             },
             "intent_id": {
               "type": "object",
@@ -878,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy locked AuthChallenge.intent_id; never input approval/browser intent selector. Require Challenge.scope.intent_id equality with persisted top-level intent_id."
+              "description": "Trusted owner computes: Copy locked AuthChallenge.intent_id; never input approval/browser intent selector. Require Challenge.scope.intent_id equality with persisted top-level intent_id."
             },
             "audience": {
               "type": "object",
@@ -922,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy AuthChallenge.audience after equality with current Session.audience and factor adapter RP/bot audience."
+              "description": "Trusted owner computes: Copy AuthChallenge.audience after equality with current Session.audience and factor adapter RP/bot audience."
             },
             "scope": {
               "type": "object",
@@ -966,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Persist exact closed ChallengeIntentScope: taggedAuthorityScope/action/resource,target_kind,target_mode,target_id,target_version,target_command,contract_version1,manifest_version2,intent_id,payload_commitment,intent_digest,session_epoch,membership_epoch,binding_epoch,deadline_at. input.intent_hash is payload_commitment only;scope.intent_digest=serverSHA256 RFC8785 verifiedcontext+commitment. session_epoch=Session.session_epoch;membership_epoch=CommunityMembership.entry_generation alias;binding_epoch=BotBinding.binding_epoch;NULL onlynotapplicablebranch. Actual protected NONSECRET payload hash must match commitment beforeproofbind. Proof scope copies admitted challenge snapshot afterfactorverification."
+              "description": "Trusted owner computes: Persist exact closed ChallengeIntentScope: taggedAuthorityScope/action/resource,target_kind,target_mode,target_id,target_version,target_command,contract_version1,manifest_version2,intent_id,payload_commitment,intent_digest,session_epoch,membership_epoch,binding_epoch,deadline_at. input.intent_hash is payload_commitment only;scope.intent_digest=serverSHA256 RFC8785 verifiedcontext+commitment. session_epoch=Session.session_epoch;membership_epoch=CommunityMembership.entry_generation alias;binding_epoch=BotBinding.binding_epoch;NULL onlynotapplicablebranch. Actual protected NONSECRET payload hash must match commitment beforeproofbind. Proof scope copies admitted challenge snapshot afterfactorverification."
             },
             "assurance": {
               "type": "object",
@@ -1010,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Set from trusted MOD-02 verified WebAuthn/factor adapter assurance classification after UV/signature/RP/challenge/ownership verification; never requested factor_kind alone."
+              "description": "Trusted owner computes: Set from trusted MOD-02 verified WebAuthn/factor adapter assurance classification after UV/signature/RP/challenge/ownership verification; never requested factor_kind alone."
             },
             "epoch": {
               "type": "object",
@@ -1054,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: issuance COPY verified InternalIdentity.identity_epoch;immutableproofsnapshot;identitychange invalidatesproof notmutatesepoch"
+              "description": "Trusted owner computes: issuance COPY verified InternalIdentity.identity_epoch;immutableproofsnapshot;identitychange invalidatesproof notmutatesepoch"
             },
             "expires_at": {
               "type": "object",
@@ -1098,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Set min(issued_at+120seconds, AuthChallenge.expires_at, current Session.expires_at, Challenge.scope.deadline_at); no read/replay/rebind extends expiry."
+              "description": "Trusted owner computes: Set min(issued_at+120seconds, AuthChallenge.expires_at, current Session.expires_at, Challenge.scope.deadline_at); no read/replay/rebind extends expiry."
             },
             "state": {
               "type": "object",
@@ -1142,7 +1142,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-028,ST-029,ST-098,ST-119, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-028,ST-029,ST-098,ST-119, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             },
             "actor_id": {
               "type": "object",
@@ -1186,7 +1186,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy current verified InternalIdentity.id bound to authenticated Session and factor adapter receipt; require same subject authority as AuthChallenge.subject_id."
+              "description": "Trusted owner computes: Copy current verified InternalIdentity.id bound to authenticated Session and factor adapter receipt; require same subject authority as AuthChallenge.subject_id."
             },
             "membership_epoch": {
               "type": "object",
@@ -1230,7 +1230,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: issuance COPY frozen AuthChallenge.scope.membership_epoch aliasCommunityMembership.entry_generation;NULLonlynotapplicableGLOBALOWNERbranch;immutable,changedauthoritydeniesuse notrefresh"
+              "description": "Trusted owner computes: issuance COPY frozen AuthChallenge.scope.membership_epoch aliasCommunityMembership.entry_generation;NULLonlynotapplicableGLOBALOWNERbranch;immutable,changedauthoritydeniesuse notrefresh"
             },
             "session_epoch": {
               "type": "object",
@@ -1274,7 +1274,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: issuance COPY frozen AuthChallenge.scope.session_epoch from Session.session_epoch;immutable throughbind/terminal,neverrefresh on authoritychange"
+              "description": "Trusted owner computes: issuance COPY frozen AuthChallenge.scope.session_epoch from Session.session_epoch;immutable throughbind/terminal,neverrefresh on authoritychange"
             },
             "binding_epoch": {
               "type": "object",
@@ -1318,7 +1318,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: issuance COPY frozen AuthChallenge.scope.binding_epoch from BotBinding.binding_epoch;NULLonlynotapplicable nonresourcebranch;immutable,changedauthoritydeniesuse notrefresh"
+              "description": "Trusted owner computes: issuance COPY frozen AuthChallenge.scope.binding_epoch from BotBinding.binding_epoch;NULLonlynotapplicable nonresourcebranch;immutable,changedauthoritydeniesuse notrefresh"
             },
             "target_command": {
               "type": "object",
@@ -1362,7 +1362,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy AuthChallenge.scope.target_command resolved to canonical registered target child by trusted action normalizer; not current establish child and not client command string."
+              "description": "Trusted owner computes: Copy AuthChallenge.scope.target_command resolved to canonical registered target child by trusted action normalizer; not current establish child and not client command string."
             },
             "target_scope": {
               "type": "object",
@@ -1406,7 +1406,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Project authoritative tagged scope from AuthChallenge.scope: TENANT{tenant_id} or GLOBAL_OWNER{owner_subject_id}; resource selector belongs to same authorized target snapshot. Owner identity always server-derived."
+              "description": "Trusted owner computes: Project authoritative tagged scope from AuthChallenge.scope: TENANT{tenant_id} or GLOBAL_OWNER{owner_subject_id}; resource selector belongs to same authorized target snapshot. Owner identity always server-derived."
             },
             "target_version": {
               "type": "object",
@@ -1450,7 +1450,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Copy AuthChallenge.scope.target_version, the normalized authoritative target version at challenge creation; recheck current target version equals this before protected mutation; not later input target_version."
+              "description": "Trusted owner computes: Copy AuthChallenge.scope.target_version, the normalized authoritative target version at challenge creation; recheck current target version equals this before protected mutation; not later input target_version."
             },
             "intent_digest": {
               "type": "object",
@@ -1494,7 +1494,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: copy exact admitted AuthChallenge.scope.intent_digest serverdigest after verified factor completion;never copy input.intent_hash payloadcommitment as proofdigest"
+              "description": "Trusted owner computes: copy exact admitted AuthChallenge.scope.intent_digest serverdigest after verified factor completion;never copy input.intent_hash payloadcommitment as proofdigest"
             },
             "operation_id": {
               "type": "object",
@@ -1538,7 +1538,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Initial ACTIVE/UNBOUND proof has NULL. Only atomic external-intent admission sets Operation.id created in that same UnitOfWork and binding_kind EXTERNAL_OPERATION; LOCAL_MUTATION requires NULL. EXPIRED/REVOKED retains original historical binding without reassignment."
+              "description": "Trusted owner computes: Initial ACTIVE/UNBOUND proof has NULL. Only atomic external-intent admission sets Operation.id created in that same UnitOfWork and binding_kind EXTERNAL_OPERATION; LOCAL_MUTATION requires NULL. EXPIRED/REVOKED retains original historical binding without reassignment."
             },
             "issued_at": {
               "type": "object",
@@ -1582,7 +1582,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Set authoritative transaction commit_at when challenge verification/ACTIVE proof issuance commits; preserve on reads and binding/terminal transitions."
+              "description": "Trusted owner computes: Set authoritative transaction commit_at when challenge verification/ACTIVE proof issuance commits; preserve on reads and binding/terminal transitions."
             },
             "revoked_at": {
               "type": "object",
@@ -1626,7 +1626,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL at issuance and ordinary binding; set DB commit_at only on authoritative revoke/compromise transition; preserve timestamp and historical binding thereafter, never set merely for expiry."
+              "description": "Trusted owner computes: NULL at issuance and ordinary binding; set DB commit_at only on authoritative revoke/compromise transition; preserve timestamp and historical binding thereafter, never set merely for expiry."
             },
             "binding_kind": {
               "type": "object",
@@ -1670,7 +1670,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated step_up_proof transition input.binding_kind resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated step_up_proof transition input.binding_kind resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "mutation_receipt_id": {
               "type": "object",
@@ -1714,7 +1714,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated step_up_proof transition input.mutation_receipt_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated step_up_proof transition input.mutation_receipt_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             },
             "bound_at": {
               "type": "object",
@@ -1758,7 +1758,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated step_up_proof transition input.bound_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+              "description": "Trusted owner computes: validated step_up_proof transition input.bound_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
             }
           },
           "required": [
@@ -1822,129 +1822,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/updated_at"
-            },
-            "subject_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/subject_id"
-            },
-            "session_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/session_id"
-            },
-            "challenge_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/challenge_id"
-            },
-            "intent_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/intent_id"
-            },
-            "audience": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/audience"
-            },
-            "scope": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/scope"
-            },
-            "assurance": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/assurance"
-            },
-            "epoch": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/epoch"
-            },
-            "expires_at": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/state"
-            },
-            "actor_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/actor_id"
-            },
-            "membership_epoch": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/membership_epoch"
-            },
-            "session_epoch": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/session_epoch"
-            },
-            "binding_epoch": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/binding_epoch"
-            },
-            "target_command": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/target_command"
-            },
-            "target_scope": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/target_scope"
-            },
-            "target_version": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/target_version"
-            },
-            "intent_digest": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/intent_digest"
-            },
-            "operation_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/operation_id"
-            },
-            "issued_at": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/issued_at"
-            },
-            "revoked_at": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/revoked_at"
-            },
-            "binding_kind": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/binding_kind"
-            },
-            "mutation_receipt_id": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/mutation_receipt_id"
-            },
-            "bound_at": {
-              "$ref": "step_up_proof.entity.schema.json#/properties/bound_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "subject_id",
-            "session_id",
-            "challenge_id",
-            "intent_id",
-            "audience",
-            "scope",
-            "assurance",
-            "epoch",
-            "expires_at",
-            "state",
-            "actor_id",
-            "membership_epoch",
-            "session_epoch",
-            "binding_epoch",
-            "target_command",
-            "target_scope",
-            "target_version",
-            "intent_digest",
-            "operation_id",
-            "issued_at",
-            "revoked_at",
-            "binding_kind",
-            "mutation_receipt_id",
-            "bound_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "step_up_proof.entity.schema.json"
-            }
-          ]
+          "$ref": "step_up_proof.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

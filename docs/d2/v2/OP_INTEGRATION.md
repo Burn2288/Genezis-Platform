@@ -21,3 +21,8 @@ Ten added OP capabilities and their exact allowed handler/assurance tuples are O
 No cryptography/provider/SQL implementation was executed. S3 finite document checks establish shape, exact-source equality and selected key/epoch/state predicate witnesses only. Full runtime/concurrency/drain/restore evidence and independent acceptance remain unperformed.
 
 S3 central entitlement producer correction adds exactly entitlement_policy_ref and entitlement_policy_sha256 to deployment-config.schema.json. The signed configuration binds immutable policy bundle bytes without circular backreferences; MOD06 ConfigApply authority is reused, no OP authentication alternative or extra grant role. This is an explicit S3→S4 build/config delta required by Q-SOURCE-ENTITLEMENT-PROJECTION-01. Existing healthy OP and cold wire schemas stay exact upstream.
+
+
+## Current cold-genesis predicate (S4 34f4a806)
+
+Ordinary readiness requires current external RecoveryControl NORMAL and matching head/control generation. Exact initial genesis NORMAL/fence0/case=NULL/lease=NULL has no restored target and requires no nonexistent RecoveryReadyAck; verified installation/config/schema/current authority gates still apply. After any fence>=1, NORMAL additionally requires retained completed case and exact current-generation target RecoveryReadyAck. RESTORE_LOCKED/REOPEN_PENDING, missing authority or stale ACK denies. No import/reset may return a used control to genesis. This explicit branch supersedes earlier unconditional ACK wording in this document.

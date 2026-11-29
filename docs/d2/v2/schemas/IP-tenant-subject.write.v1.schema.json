@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Identity port verified identity for current audience and permitted linking policy"
+              "description": "Trusted owner computes: Identity port verified identity for current audience and permitted linking policy"
             },
             "id": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_epoch": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "state": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-151: internal.tenant_subject.establish.v1 ABSENT -> ACTIVE; ST-152: internal.tenant_subject.revoke.v1 ACTIVE -> REVOKED"
+              "description": "Trusted owner computes: ST-151: internal.tenant_subject.establish.v1 ABSENT -> ACTIVE; ST-152: internal.tenant_subject.revoke.v1 ACTIVE -> REVOKED"
             }
           },
           "required": [
@@ -918,49 +918,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "identity_id": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/identity_id"
-            },
-            "id": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_epoch": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/subject_epoch"
-            },
-            "state": {
-              "$ref": "tenant_subject.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "identity_id",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_epoch",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "tenant_subject.entity.schema.json"
-            }
-          ]
+          "$ref": "tenant_subject.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

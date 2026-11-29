@@ -12,6 +12,10 @@
           "validated newly created resource.id whose community_id matches this community",
           "entry_policy.id from same-transaction validated PUBLISHED entry_policy row",
           "entry_policy.version locked in same transaction",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name in project/Community initialization UOW;settings.update COMMUNITY_HOME writes description only and leaves name unchanged;no current Community rename route",
           "ST-167: internal.community.create.v1 ABSENT -> ACTIVE; ST-168: internal.community.disable.v1 ACTIVE -> DISABLED",
@@ -346,6 +350,10 @@
         "source_records": [
           "allowlisted administrator rights from fresh trusted getChatMember bot response",
           "server receipt UTC for that response",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked authorized BotBinding.id resolved from stage/activate coordinator;provider bot verified by custody receipt",
           "locked Resource.id from same tenant and verified chat-control relation"
@@ -481,6 +489,10 @@
           "server selected active BotBinding.provider_bot_id",
           "cryptographically verified initData.user.id converted losslessly",
           "server verification completion UTC",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         ]
       },
@@ -616,6 +628,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "Identity port verified identity for current audience and permitted linking policy",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "Owner increments authoritative tenant_subject.subject_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
           "ST-151: internal.tenant_subject.establish.v1 ABSENT -> ACTIVE; ST-152: internal.tenant_subject.revoke.v1 ACTIVE -> REVOKED"
@@ -743,6 +759,10 @@
           "closedarray of validated delegated entries{action,resource_id nullable,expires_at nullable};intersect current issuergrantscope and freeze issued scope;accept rechecks parent/current epochs then copies each exact entry to grant",
           "SHA256 of CSPRNG single-use token",
           "min(issuecommitUTC+900seconds,issuer CapabilityGrant.expires_at whenfinite);immutableinvitationdeadline,read/replayneverextends",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-194: CR-12.capability.invite.v1 ABSENT -> INVITED; ST-195: CR-12.capability.accept.v1 INVITED -> ACCEPTED; ST-196: CR-12.capability.revoke.v1 INVITED -> REVOKED; ST-197: internal.team_invitation.expire.v1 INVITED -> EXPIRED"
         ]
@@ -889,6 +909,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "authenticated independent approver subject from current session",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked AuthChallenge.intent_id with same persisted ChallengeIntentScope target/scope/version/serverdigest;approvalchallenge and independent reviewer resolve that exact admitted snapshot,not undeclared Intent table",
           "min(approvalissuecommitUTC+900seconds,matched persisted AuthChallenge.expires_at);approval target snapshot resolved by challenge.intent_id;no undeclared intentdeadline",
@@ -1022,6 +1046,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "separate OP authentication context identity",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "validated CR-14.assurance.jit.request.v1#/$defs/request/properties/input/properties/purpose text<=2048 then current approved OP case policy validates purpose;no claim of wireenum",
           "intersection of approved case action/resource scope and current OP/JIT policy;never raw requested scope",
@@ -1162,6 +1190,10 @@
         "source_records": [
           "current verified tenant subject",
           "previous episode generation plus one under membership row lock",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "onboarding target Resource.community_id resolved under current binding and same-tenant Community",
           "ST-153: internal.membership.begin.v1 ABSENT -> PENDING; ST-154: internal.membership.activate.v1 PENDING -> ACTIVE; ST-155: internal.membership.leave.v1 PENDING|ACTIVE -> LEFT; ST-156: internal.membership.revoke.v1 PENDING|ACTIVE|LEFT -> REVOKED"
@@ -1295,6 +1327,10 @@
         "source_records": [
           "closed canonical form schema validated by form compiler",
           "current purpose/notice revision accepted for publication",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked same-tenant Community.id selected by authorized form configuration command",
           "ST-125: CR-04.form.draft.save.v1 ABSENT -> DRAFT; ST-224: CR-04.form.draft.save.v1 DRAFT -> DRAFT"
@@ -1422,9 +1458,13 @@
           "server-resolved active campaign alias for target community",
           "enum OBSERVED when trusted route exists otherwise SELF_REPORTED or UNKNOWN with separate conflict marker",
           "trusted source observation UTC or explicit server receive UTC with provenance",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked subject-owned OnboardingSubmission.id from source.submit target after membership episode validation",
-          "Validated client data copied only through scoped owning operation; exact matches=NO_TYPED_INPUT_MATCH"
+          "INT-ONB-SOURCE-SUBMIT-v1: validated source.submit input.answer copied to attribution_touch.self_report on exact submission/membership episode, same owner TX as StoredSubmissionAnswers.source; provider observed_invite/campaign evidence stays independent and immutable. Missing self-report remains NULL."
         ]
       },
       "writes": [
@@ -1503,7 +1543,7 @@
           "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/self_report",
           "sql_type": "jsonb",
           "nullable": true,
-          "assignment": "Validated client data copied only through scoped owning operation; exact matches=NO_TYPED_INPUT_MATCH"
+          "assignment": "INT-ONB-SOURCE-SUBMIT-v1: validated source.submit input.answer copied to attribution_touch.self_report on exact submission/membership episode, same owner TX as StoredSubmissionAnswers.source; provider observed_invite/campaign evidence stays independent and immutable. Missing self-report remains NULL."
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
@@ -1572,6 +1612,10 @@
           "provider event date converted UTC",
           "COMPLETE_EVENT or POINT_LOOKUP or GAP according to trusted adapter evidence",
           "PRESENT or ABSENT from explicit member status otherwise UNKNOWN",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "Owner increments authoritative membership_observation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
         ]
@@ -1725,7 +1769,11 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "current authenticated local subject or authorized scoped staff",
-          "PUBLIC_TO_REQUESTER or STAFF_ONLY according to message command and actor capability",
+          "ticket.create/reopen always PUBLIC. ticket.reply omitted legacy selector defaults PUBLIC, fresh UI sends explicit visibility. STAFF_ONLY requires current ticket.reply plus independently issued tenant-scoped ticket.resolve capability; participant cannot select it. Author is server session subject. Store exact validated enum; list_messages rechecks current staff-note read authority and excludes STAFF_ONLY from participant view. No profile/role-label inference.",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked scoped Ticket.id selected by reply action,visible to actor and exact message visibility capability",
           "Validated client data copied only through scoped owning operation; exact matches=CR-11.ticket.create.v1#/$defs/request/properties/input/properties/body;CR-11.ticket.reply.v1#/$defs/request/properties/input/properties/body;CR-11.ticket.reopen.v1#/$defs/request/properties/input/properties/body"
@@ -1744,7 +1792,7 @@
           "schema_pointer": "schemas/ticket_message.entity.schema.json#/properties/visibility",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "PUBLIC_TO_REQUESTER or STAFF_ONLY according to message command and actor capability"
+          "assignment": "ticket.create/reopen always PUBLIC. ticket.reply omitted legacy selector defaults PUBLIC, fresh UI sends explicit visibility. STAFF_ONLY requires current ticket.reply plus independently issued tenant-scoped ticket.resolve capability; participant cannot select it. Author is server session subject. Store exact validated enum; list_messages rechecks current staff-note read authority and excludes STAFF_ONLY from participant view. No profile/role-label inference."
         },
         {
           "field": "id",
@@ -1860,6 +1908,10 @@
         "source_records": [
           "exact bot audience and update.update_id",
           "validated supported update DTO with prohibited secret fields removed",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "current BotBinding.id selected by authenticated webhook/poll ingress bot identity;never update payload selector",
           "Owner increments authoritative inbox.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
@@ -2044,6 +2096,10 @@
           "canonical resolved typed target identity;NULL for absentcreate,empty forbidden,semanticuniqueNULLsafe",
           "validated opaque request idempotency_key",
           "ordinarylane SHA256 canonical validated nonsecret semanticinput+selectors+expectedversion/childversion excludingrequestid;SECRET_INTAKE hashes nonsecretmetadata only and privatecustody keyedMAC checked BEFOREgenericreplay;rawtoken excluded,changedtoken samekey givesIDEMPOTENCY_CONFLICT viaMACguard",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "trusted_context.command_id from actual selected Registry descriptor for direct child,not CR17 input",
           "exact validated child result serialized after aggregate/event/outbox commit preparation in same transaction;secret/rawsource fields excluded;delivery rechecks visibility",
@@ -2271,6 +2327,10 @@
           "validated same-intent proof id if required otherwise NULL",
           "verified causal root id or independent trusted root creation",
           "minimum of policy operation deadline and applicable proof approval JIT deadlines",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "typed authorized effect plan target Resource.id locked in same tenant,verified bot-binding association",
           "Owner increments authoritative operation.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
@@ -2471,6 +2531,10 @@
           "authenticated worker instance id",
           "server now plus configured lease duration",
           "previous token plus one under lease CAS",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "same local transaction Operation.id generated from authorized effect intent",
           "ST-083: internal.outbox.lease.v1 QUEUED -> LEASED; ST-084: internal.outbox.close.v1 LEASED -> CLOSED"
@@ -2681,6 +2745,10 @@
           "server UTC immediately before possible send",
           "server UTC when known attempt outcome persisted",
           "classified adapter response ACCEPTED REJECTED RETRYABLE_UNSENT or AMBIGUOUS",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked leased outbox.operation_id matched current Operation and fence before attempt start",
           "ST-160: internal.attempt.prepare.v1 ABSENT -> PREPARED; ST-161: internal.attempt.send_start.v1 PREPARED -> SEND_STARTED; ST-162: internal.attempt.result.v1 SEND_STARTED -> ACK_SUCCESS; ST-163: internal.attempt.result.v1 SEND_STARTED -> DEFINITIVE_REFUSAL; ST-164: internal.attempt.result.v1 SEND_STARTED -> AMBIGUOUS"
@@ -2846,6 +2914,10 @@
           "active evaluator profile causal depth limit",
           "active evaluator profile shared root intent cap",
           "old reserved count plus complete successful plan action count under root CAS",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-085: internal.causal_root.allocate.v1 ABSENT -> OPEN; ST-086: internal.causal_root.reserve.v1 OPEN -> OPEN; ST-087: internal.causal_root.close.v1 OPEN -> CLOSED",
           "active bounded evaluator profile compute budget",
@@ -3022,6 +3094,10 @@
           "changed aggregate.id",
           "committed changed aggregate.version",
           "closed redacted reason and policy version DTO without payload secrets",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "trusted ingress correlation id validated bounded opaque;server allocates one if absent and propagates unchanged to child events/operations"
         ]
@@ -3175,6 +3251,10 @@
           "server UTC at admission commit",
           "sealed exact registered consumer/store/generation/target projection set at admission",
           "SHA256 canonical required_consumers immutable manifest",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-171: internal.privacy.seal.v1 ABSENT -> SEALED; ST-172: internal.privacy.complete.v1 SEALED -> APPLIED",
           "verified context tagged scope discriminator TENANT or GLOBAL_OWNER",
@@ -3361,6 +3441,10 @@
           "approved lifecycle trigger enum",
           "approved duration or PROPOSED candidate value with state PROPOSED",
           "verified owner/privacy approval record id otherwise NULL",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "ST-179: internal.retention.publish.v1 ABSENT -> ACTIVE; ST-180: internal.retention.retire.v1 ACTIVE -> RETIRED"
         ]
       },
@@ -3499,6 +3583,10 @@
           "intersection of requested export and current purpose-bound capability",
           "protected object-store locator returned by trusted writer",
           "server completion plus approved artifact TTL",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
         ]
@@ -3639,6 +3727,10 @@
           "validated owner-selected candidate plan code",
           "locked plan-definition revision",
           "server UTC committed plan switch",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-177: internal.plan_policy.publish.v1 ABSENT -> ACTIVE; ST-178: internal.plan_policy.retire.v1 ACTIVE -> RETIRED"
         ]
@@ -3774,6 +3866,10 @@
           "trusted authorizing subject",
           "PLAN or MANUAL according to authority path",
           "approved expiry bounded by issuing grant",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-175: internal.entitlement.issue.v1 ABSENT -> ACTIVE; ST-176: internal.entitlement.revoke.v1 ACTIVE -> REVOKED"
         ]
@@ -3936,6 +4032,10 @@
           "window_start plus configured duration",
           "prior used plus committed admitted usage minus authorized release",
           "prior reserved plus atomic reservation minus committed consume or release",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check"
         ]
       },
@@ -4072,6 +4172,10 @@
           "static descriptor supported positive contract version",
           "validated immutable module descriptor",
           "SHA256 canonical descriptor bytes",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "trusted static module descriptor.module_id validated at Registry build;not dispatch payload",
           "ST-121: CR-17.registry.register.v1 ABSENT -> ACTIVE"
         ]
@@ -4206,6 +4310,10 @@
           "accepted input command or event id",
           "verified causal root or NULL for non-causal fact",
           "closed registered event payload assembled from committed transition",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check"
         ]
       },
@@ -4389,6 +4497,10 @@
           "source event aggregate id",
           "source event committed aggregate version",
           "allowlisted projection fields after current privacy watermark filter",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "Owner increments authoritative read_projection.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
           "ST-096: internal.projection.invalidate.v1 CURRENT -> STALE; ST-097: internal.projection.rebuild.v1 STALE -> CURRENT"
@@ -4540,6 +4652,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "validated owner form/catalog configuration text bounded by interest label schema",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "locked authorized Community.id on catalog publication;all interests stay in that Community",
           "ST-173: internal.interest.publish.v1 ABSENT -> ACTIVE; ST-174: internal.interest.retire.v1 ACTIVE -> RETIRED"
@@ -4668,6 +4784,10 @@
           "minimum required projection acknowledgment version",
           "job invalidation acknowledgment watermark version",
           "cache invalidation acknowledgment watermark version",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
           "ST-088: internal.correction.enqueue.v1 ABSENT -> PENDING; ST-089: internal.correction.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-090: internal.correction.complete.v1 RUNNING -> COMPLETED"
         ]
@@ -4834,6 +4954,10 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "verified addressed owner transfer recipient on accepted CAS or approved bootstrap subject",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "Create once from validated CR-01.project.create.v1#/$defs/request/properties/input/properties/name;settings.update TENANT_PRESENTATION changes locale only,never project name;no current rename route",
           "ST-109: CR-01.project.create.v1 ABSENT -> STAGED; ST-218: CR-01.binding.activate.v1 STAGED -> ACTIVE",
           "Owner increments authoritative tenant.policy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
@@ -4995,6 +5119,10 @@
           "initiating verified Session.audience frozen at browser start and compared on return",
           "SHA256 CSPRNG single-use browser state",
           "trusted MFA adapter confirmation reference after callback verification",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "initiating verified Session.subject_id,never callback actor parameter",
           "initiating authenticated Session.id frozen at browser start",
           "locked live same-session AuthChallenge.id whose intent/scope/audience match browser start",
@@ -5166,6 +5294,10 @@
           "queued projection cancellation acknowledged watermark version",
           "cache purge acknowledged watermark version",
           "server admission UTC plus proposed cleanup deadline 86400 seconds",
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
           "locked Profile.id owned by authenticated Identity and accepted delete command",
           "ST-091: internal.profile_deletion.enqueue.v1 ABSENT -> PENDING; ST-092: internal.profile_deletion.apply_part.v1 PENDING|RUNNING -> RUNNING; ST-093: internal.profile_deletion.complete.v1 RUNNING -> COMPLETED"
         ]
@@ -5323,7 +5455,18 @@
       "coordinator_call_chain": "project.create or binding.stage configuration coordinator; protected form/rules configuration publish invokes versioned entry-policy publish port",
       "inputs": {
         "trusted_context": "verified tenant/actor/current authority and route evidence",
-        "expected_version": "positive policy revision or create sentinel1"
+        "expected_version": "positive policy revision or create sentinel1",
+        "source_records": [
+          "server generated opaque id",
+          "1 at create otherwise locked previous version+1",
+          "server UTC at creation immutable thereafter",
+          "server UTC at commit",
+          "verified configuration context tenant.id",
+          "locked same-tenant community.id",
+          "validated owner policy STRICT/FLEXIBLE",
+          "locked published rules revision.version",
+          "DRAFT before publish validation then PUBLISHED; replaced revision RETIRED"
+        ]
       },
       "writes": [
         {
@@ -5442,7 +5585,29 @@
       ],
       "inputs": {
         "trusted_context": "authenticated store writer identity",
-        "expected_version": "current checkpoint revision or create sentinel1"
+        "expected_version": "current checkpoint revision or create sentinel1",
+        "source_records": [
+          "server opaque checkpoint id",
+          "CAS previous+1 or1",
+          "server UTC immutable creation",
+          "server UTC commit",
+          "resolved watermark tenant",
+          "resolved immutable watermark.id",
+          "watermark.target_kind",
+          "watermark.target_id",
+          "authenticated required manifest consumer subsystem",
+          "authenticated required consumer store id",
+          "sealed manifest generation equal current store generation",
+          "trusted durable checkpoint applied revision",
+          "server UTC verified read-back time",
+          "watermark.target_version",
+          "watermark.manifest_digest",
+          "exact sealed manifest consumer projection_kind including NULL",
+          "sealed watermark.version",
+          "watermark.target_version",
+          "verified context tagged scope discriminator TENANT or GLOBAL_OWNER",
+          "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+        ]
       },
       "writes": [
         {
@@ -5643,7 +5808,27 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "session.global_owner_id",
+          "session.audience",
+          "staged tenant.id",
+          "verified nomination receipt.id",
+          "independent review session subject",
+          "verified control review receipt.id",
+          "factor_enrollment.id allocated at consume",
+          "server now+300s",
+          "consume commit UTC",
+          "security revocation commit UTC",
+          "ISSUED at admit CONSUMED at begin EXPIRED on expiry REVOKED on revocation",
+          "SHA256 verified nomination canonical claims",
+          "SHA256 verified control receipt claims",
+          "configured trusted issuer key revision"
+        ]
       },
       "writes": [
         {
@@ -5833,7 +6018,25 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "verified session subject",
+          "initiating session.id",
+          "session.audience",
+          "new enrollment auth_challenge.id",
+          "locked FIRST_FACTOR bootstrap_permit.id otherwise NULL",
+          "locked RECOVERY authorization.id otherwise NULL",
+          "validated ADDITIONAL factor proof.id otherwise NULL",
+          "trusted adapter verified new factor_registration.id after completion",
+          "challenge.expires_at",
+          "PENDING at begin;VERIFIED only trusted factor completion;EXPIRED/REVOKED exact terminal transition",
+          "locked invited_factor_permit.id exclusivelyINVITED_FIRST_FACTOR admission otherwiseNULL",
+          "verified begin admission.kind FIRST_FACTOR/INVITED_FIRST_FACTOR/ADDITIONAL/RECOVERY with exact source XOR; immutable after creation"
+        ]
       },
       "writes": [
         {
@@ -6009,7 +6212,21 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "recovery_case.subject_id",
+          "approved recovery_case.id",
+          "first independent review session subject",
+          "second distinct independent review session subject",
+          "consuming factor_enrollment.id",
+          "review approval expiry",
+          "enrollment begin commit UTC",
+          "ISSUED after two approved reviews CONSUMED at enrollment or EXPIRED REVOKED"
+        ]
       },
       "writes": [
         {
@@ -6160,7 +6377,23 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "verified context tenant or NULL for global",
+          "verified session actor",
+          "Registry selected command.id",
+          "accepted immutable intent.id",
+          "idempotency_record.payload_digest",
+          "changed local aggregate.id",
+          "committed local aggregate.version",
+          "server transaction commit UTC",
+          "verified session.scope_kind",
+          "verified global owner for GLOBAL_OWNER else NULL"
+        ]
       },
       "writes": [
         {
@@ -6349,7 +6582,25 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "verified source event tenant or NULL for global",
+          "static registered consumer descriptor.id",
+          "verified event_record.id",
+          "SHA256 canonical validated event bytes",
+          "CLAIMED at durable consumer lease admission;APPLIED only same atomic domain commit",
+          "domain commit UTC",
+          "new atomic domain transaction receipt.id",
+          "authenticated worker instance id",
+          "server now+configured lease duration",
+          "locked prior token+1",
+          "verified source event tagged scope",
+          "verified event protected global owner or NULL"
+        ]
       },
       "writes": [
         {
@@ -6530,7 +6781,32 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "rule_evaluation.tenant_id",
+          "verified rule_evaluation.root_id",
+          "leased rule_evaluation.id",
+          "E1fixed validated upperbound10000 reserved BEFORE interpreter and retained unchanged as original liability;not measured cost",
+          "E1=0;E2MATCH only afterwholeplanquota success exactactioncount;NO_MATCH/STOPPED/quotaloser/R=0",
+          "RESERVED at durable E1, COMMITTED at E2/R any outcome, CLOSED at retained terminal lifecycle closure",
+          "rule_evaluation.lease_owner",
+          "rule_evaluation.lease_until",
+          "rule_evaluation.fencing_token",
+          "evaluation_plan.id only COMMITTED successful plan; NULL on NO_MATCH/STOPPED",
+          "causal_root.expires_at",
+          "E1=0;E2MATCH only afterwholeplanquota success exactgeneratedeventcount;NO_MATCH/STOPPED/quotaloser/R=0",
+          "E1compute_upper_bound;E2proven actual_compute_units;Rambiguous fullcompute_upper_bound;never min(measured,remaining)",
+          "validated fixed per-evaluation upperbound10000 checked against locked tenant/resource/root remaining before E1",
+          "E1NULL;E2provencomplete boundedmeasuredactual;RambiguousNULL",
+          "E1=0;E2onlyproven upperbound-actual;Rambiguous=0",
+          "E1false;E2trueonlycurrentfencedcompleteevidence;Rambiguousfalse",
+          "locked E1 original tenant_window.id",
+          "locked E1 original resource_window.id"
+        ]
       },
       "writes": [
         {
@@ -6791,7 +7067,20 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "rule_evaluation.tenant_id",
+          "leased rule_evaluation.id",
+          "same transaction evaluation_reservation.id",
+          "READY at successful atomic whole plan publication;DISPATCHED after all item admissions;DISABLED by authorized kill",
+          "validated complete plan action count",
+          "SHA256 canonical ordered typed intent DTO list",
+          "server commit UTC"
+        ]
       },
       "writes": [
         {
@@ -6927,7 +7216,19 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "evaluation_plan.tenant_id",
+          "committed evaluation_plan.id",
+          "zero-based stable index in frozen plan",
+          "SHA256 canonical item effect DTO",
+          "new or dedup-resolved Operation.id for this item",
+          "same item atomic outbox.id"
+        ]
       },
       "writes": [
         {
@@ -7056,7 +7357,16 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "constant1 for each new immutable published policy identity",
+          "server UTC immutable create",
+          "server UTC commit",
+          "verified owner context tenant",
+          "locked same-tenant community.id",
+          "PUBLISHED after all item scope and resource checks"
+        ]
       },
       "writes": [
         {
@@ -7164,7 +7474,18 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "initial_space_policy.tenant_id",
+          "initial_space_policy.id",
+          "initial_space_policy.version",
+          "verified same-community selected Resource.id",
+          "validated unique owner-selected item order"
+        ]
       },
       "writes": [
         {
@@ -7287,7 +7608,22 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "onboarding_submission.tenant_id",
+          "admitted onboarding_submission.id",
+          "onboarding_submission.initial_space_policy_id",
+          "onboarding_submission.initial_space_policy_revision",
+          "frozen initial_space_item.resource_id",
+          "AccessGrant.id only on GRANTED eligibility branch; NULL on DENIED",
+          "GRANTED after local admission commit while Telegram confirmation independent",
+          "GRANTED or DENIED from current eligibility check",
+          "safe denial reason on DENIED branch otherwise NULL"
+        ]
       },
       "writes": [
         {
@@ -7443,7 +7779,38 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "verified owner context tenant",
+          "locked community.id",
+          "community.entry_policy_id",
+          "community.entry_policy_revision",
+          "new immutable snapshot receipt.id",
+          "KNOWN_SUBSET",
+          "count frozen migration_cohort rows",
+          "NULL unless independently evidenced complete external total",
+          "verified notification decision UTC",
+          "notice_at+14days selected migration grace",
+          "DRAFT then RUNNING PAUSED COMPLETED CANCELLED EXPIRED by canonical transition",
+          "authenticated migration worker id",
+          "server now+configured migration lease",
+          "locked prior token+1",
+          "validated migration plan expiry UTC fixed at owner plan creation",
+          "1 on create; previous+1 on pause/resume/cancel/expiry",
+          "verified preview target Resource.id",
+          "SHA256 exact verified signed preview claims",
+          "verified preview current BotBinding.binding_epoch",
+          "verified preview current eligibility snapshot revision",
+          "verified preview observation cutoff UTC",
+          "validated closed localized instruction{ru,en}",
+          "false at commit;true only protected AUTHORIZE_ENFORCEMENT receipt",
+          "committed protected local mutation receipt.id orNULL",
+          "server authorized commit UTC orNULL"
+        ]
       },
       "writes": [
         {
@@ -7722,7 +8089,20 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "migration_plan.tenant_id",
+          "migration_plan.id",
+          "known local subject from verified observation snapshot",
+          "membership_observation.id if evidence exists",
+          "stable frozen snapshot sort index",
+          "PENDING until own member progress terminal",
+          "membership.entry_generation frozen in migration snapshot"
+        ]
       },
       "writes": [
         {
@@ -7858,7 +8238,22 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "migration_plan.tenant_id",
+          "migration_plan.id",
+          "locked migration_cohort.id",
+          "member admission Operation.id if external work required else NULL",
+          "safe committed local decision or reconciliation reason",
+          "server terminal member commit UTC else NULL",
+          "PENDING before worker;ADMITTED after Operation admission awaiting external observation;COMPLETED verified outcome;FAILED orSKIPPED exact terminal branch",
+          "NOTICE orENFORCEMENT selected by authorized plan phase",
+          "persisted notice schedule or grace_until forenforcement"
+        ]
       },
       "writes": [
         {
@@ -8010,7 +8405,21 @@
       ],
       "inputs": {
         "trusted_context": "verified actor/tenant or protected global identity; exact authority source revisions",
-        "expected_version": "positive locked aggregate version or absent-create sentinel1"
+        "expected_version": "positive locked aggregate version or absent-create sentinel1",
+        "source_records": [
+          "server CSPRNG opaque new id",
+          "1 at create otherwise locked current version+1",
+          "server UTC immutable create",
+          "server UTC commit",
+          "migration_plan.tenant_id",
+          "migration_plan.id",
+          "highest contiguous completed-or-recorded cohort ordinal",
+          "count committed terminal-success progress rows",
+          "count nonterminal progress and remaining frozen cohort",
+          "count terminal-failure progress rows",
+          "atomic cohort-progress transaction receipt.id",
+          "exact worker phase NOTICE orENFORCEMENT"
+        ]
       },
       "writes": [
         {
@@ -8159,7 +8568,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "verified custody_receipt.bot_id from trusted getMe identity;resource ownership checked separately",
+          "server-only sealed_credential.id resolved from consumed custody receipt;not raw token or clientvaultpath",
+          "Owner increments authoritative bot_binding.binding_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "Owner increments authoritative bot_binding.credential_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "ST-001: CR-01.binding.stage.v1 ABSENT -> STAGED; ST-002: CR-01.binding.activate.v1 STAGED -> ACTIVE; ST-003: CR-01.binding.rotate.v1 ACTIVE -> ACTIVE; ST-004: internal.telegram.rights_observed.v1 ACTIVE -> DEGRADED; ST-005: internal.telegram.rights_recovered.v1 DEGRADED -> ACTIVE; ST-006: CR-01.binding.disconnect.v1 ACTIVE|DEGRADED -> DISABLED; ST-110: CR-01.binding.transfer.v1 ACTIVE|DEGRADED -> DISABLED"
+        ]
       },
       "writes": [
         {
@@ -8299,7 +8720,15 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "ST-146: internal.identity.establish.v1 ABSENT -> ESTABLISHED; ST-147: internal.identity.delete.v1 ESTABLISHED -> DELETION_PENDING; ST-148: internal.identity.purge.complete.v1 DELETION_PENDING -> DELETED",
+          "Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+        ]
       },
       "writes": [
         {
@@ -8402,7 +8831,23 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity.",
+          "On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience.",
+          "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps.",
+          "Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias.",
+          "verified context tagged scope discriminator TENANT or GLOBAL_OWNER",
+          "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT",
+          "BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD",
+          "verified persisted bootstrap_nomination.id orNULL"
+        ]
       },
       "writes": [
         {
@@ -8589,7 +9034,20 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Invitation acceptance: locked TeamInvitation.target_subject_id must equal current Session.subject_id; first-owner activation: verified nomination subject equal Session.subject_id; owner-transfer: locked OwnerTransfer.target_subject_id equal accepting session subject. Copy the selected verified InternalIdentity.id.",
+          "Invitation acceptance copies selected closed TeamInvitation.capabilities entry.resource_id after current issuer grant tenant/resource-subset validation. First-owner projectwide owner root uses NULL; resource-scoped grants require existing same-tenant Resource.id. Do not re-read lost invitation HTTP input.",
+          "Invitation acceptance copies entry.action from immutable TeamInvitation.capabilities closed permission entry after active server capability catalog and issuer.action subset check. First-owner activation uses server owner-root capability code from accepted role catalog, not client role text.",
+          "Invitation acceptance copies TeamInvitation.issuer_grant_id after locking that current active same-tenant issuer CapabilityGrant and validating action/resource/expiry subset. First-owner root has NULL. Owner-transfer root follows selected ownership root replacement transaction; no arbitrary client parent.",
+          "Delegated grant expiry=min(selected TeamInvitation.capabilities entry.expires_at, current issuer CapabilityGrant.expires_at) over finite values; NULL only when both permit unbounded authority. Invitation.expires_at is independently checked at acceptance and is not substituted for intended grant lifetime. First-owner root NULL unless explicit owner policy limits it.",
+          "Use exact target state from authorized action-specific transition ST-024,ST-025,ST-117, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        ]
       },
       "writes": [
         {
@@ -8749,7 +9207,21 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "Copy verified current Session.subject_id after authenticated actor/InternalIdentity lookup; challenge issuer may not substitute caller-selected subject.",
+          "Copy current authenticated Session.id from trusted dispatcher authentication; same session/audience/epochs rechecked at establishment. Never session.refresh/revoke payload selector.",
+          "Allocate server opaque immutable intent identity once for this challenge semantic request; persist all admitted target/intent snapshot fields in Challenge.scope JSONB, not an undeclared Intent table. Same-key replay reuses same intent_id.",
+          "Copy authenticated Session.audience and exact configured endpoint audience; enforce provider receipt/RP origin binding.",
+          "Resolve evaluate input.action_id through active trusted capability/action-to-command catalog; copy canonical action code after target scope/capability/static argument validation, never treat requested action as authority.",
+          "Persist exact closed ChallengeIntentScope: taggedAuthorityScope/action/resource,target_kind,target_mode,target_id,target_version,target_command,contract_version1,manifest_version2,intent_id,payload_commitment,intent_digest,session_epoch,membership_epoch,binding_epoch,deadline_at. input.intent_hash is payload_commitment only;scope.intent_digest=serverSHA256 RFC8785 verifiedcontext+commitment. session_epoch=Session.session_epoch;membership_epoch=CommunityMembership.entry_generation alias;binding_epoch=BotBinding.binding_epoch;NULL onlynotapplicablebranch. Actual protected NONSECRET payload hash must match commitment beforeproofbind. Proof scope copies admitted challenge snapshot afterfactorverification.",
+          "min(issuecommitUTC+300seconds,initiating Session.expires_at);targetcurrentversionandauthority separatelyrechecked,read/replayneverextends",
+          "Use exact target state from authorized action-specific transition ST-026,ST-027,ST-184,ST-185, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        ]
       },
       "writes": [
         {
@@ -8894,7 +9366,37 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "Copy locked verified AuthChallenge.subject_id and require equality with current Session.subject_id/InternalIdentity.id before proof issuance.",
+          "Copy AuthChallenge.session_id and require current authenticated Session.id/audience/epoch equality; not an arbitrary refresh/revoke selector.",
+          "Use locked AuthChallenge.id selected by establish input.challenge_id; verify ISSUED challenge belongs to current subject/session/audience and verified factor receipt names same challenge.",
+          "Copy locked AuthChallenge.intent_id; never input approval/browser intent selector. Require Challenge.scope.intent_id equality with persisted top-level intent_id.",
+          "Copy AuthChallenge.audience after equality with current Session.audience and factor adapter RP/bot audience.",
+          "Persist exact closed ChallengeIntentScope: taggedAuthorityScope/action/resource,target_kind,target_mode,target_id,target_version,target_command,contract_version1,manifest_version2,intent_id,payload_commitment,intent_digest,session_epoch,membership_epoch,binding_epoch,deadline_at. input.intent_hash is payload_commitment only;scope.intent_digest=serverSHA256 RFC8785 verifiedcontext+commitment. session_epoch=Session.session_epoch;membership_epoch=CommunityMembership.entry_generation alias;binding_epoch=BotBinding.binding_epoch;NULL onlynotapplicablebranch. Actual protected NONSECRET payload hash must match commitment beforeproofbind. Proof scope copies admitted challenge snapshot afterfactorverification.",
+          "Set from trusted MOD-02 verified WebAuthn/factor adapter assurance classification after UV/signature/RP/challenge/ownership verification; never requested factor_kind alone.",
+          "issuance COPY verified InternalIdentity.identity_epoch;immutableproofsnapshot;identitychange invalidatesproof notmutatesepoch",
+          "Set min(issued_at+120seconds, AuthChallenge.expires_at, current Session.expires_at, Challenge.scope.deadline_at); no read/replay/rebind extends expiry.",
+          "Use exact target state from authorized action-specific transition ST-028,ST-029,ST-098,ST-119, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias.",
+          "Copy current verified InternalIdentity.id bound to authenticated Session and factor adapter receipt; require same subject authority as AuthChallenge.subject_id.",
+          "issuance COPY frozen AuthChallenge.scope.membership_epoch aliasCommunityMembership.entry_generation;NULLonlynotapplicableGLOBALOWNERbranch;immutable,changedauthoritydeniesuse notrefresh",
+          "issuance COPY frozen AuthChallenge.scope.session_epoch from Session.session_epoch;immutable throughbind/terminal,neverrefresh on authoritychange",
+          "issuance COPY frozen AuthChallenge.scope.binding_epoch from BotBinding.binding_epoch;NULLonlynotapplicable nonresourcebranch;immutable,changedauthoritydeniesuse notrefresh",
+          "Copy AuthChallenge.scope.target_command resolved to canonical registered target child by trusted action normalizer; not current establish child and not client command string.",
+          "Project authoritative tagged scope from AuthChallenge.scope: TENANT{tenant_id} or GLOBAL_OWNER{owner_subject_id}; resource selector belongs to same authorized target snapshot. Owner identity always server-derived.",
+          "Copy AuthChallenge.scope.target_version, the normalized authoritative target version at challenge creation; recheck current target version equals this before protected mutation; not later input target_version.",
+          "copy exact admitted AuthChallenge.scope.intent_digest serverdigest after verified factor completion;never copy input.intent_hash payloadcommitment as proofdigest",
+          "Initial ACTIVE/UNBOUND proof has NULL. Only atomic external-intent admission sets Operation.id created in that same UnitOfWork and binding_kind EXTERNAL_OPERATION; LOCAL_MUTATION requires NULL. EXPIRED/REVOKED retains original historical binding without reassignment.",
+          "Set authoritative transaction commit_at when challenge verification/ACTIVE proof issuance commits; preserve on reads and binding/terminal transitions.",
+          "NULL at issuance and ordinary binding; set DB commit_at only on authoritative revoke/compromise transition; preserve timestamp and historical binding thereafter, never set merely for expiry.",
+          "validated step_up_proof transition input.binding_kind resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated step_up_proof transition input.mutation_receipt_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated step_up_proof transition input.bound_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+        ]
       },
       "writes": [
         {
@@ -9182,7 +9684,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "Resolve request.case_id to locked current operator_case.id through separate verified OP identity owner port; require case active, scoped purpose and subject/tenant match. Preserve id on decision/revoke/close.",
+          "Current op_private.OpPrincipal.id resolved from private OpSession on op_public_origin through COORD-op.tenant-case.v1; never tenant InternalIdentity/Session/owner/install alias",
+          "Resolve the independent current Approval bound to this JIT request/case/intent and operator scope, with distinct authorized reviewer and fresh assurance. Store that Approval.id; do not copy generic approve/revoke HTTP selector unrelated to this JIT. Pending request must reference its declared PENDING approval record, not fabricate APPROVED.",
+          "At request persist typed approved-candidate permission scope: authoritative case tenant scope, requested action catalog IDs and resource IDs all subsets of locked operator_case.scope/current OP policy; decision may only approve stored subset. Never broaden from requested text.",
+          "At JIT request set min(commit_at+1800seconds, operator_case.expires_at, current OP session expiry and bound approval expiry when finite); decision cannot extend original. ACTIVE use rechecks case/approval/policy/epochs regardless of stored deadline.",
+          "Use exact target state from authorized action-specific transition ST-059,ST-060,ST-072,ST-073,ST-074,ST-187, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        ]
       },
       "writes": [
         {
@@ -9320,7 +9834,24 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Resolve current authenticated subject+tenant+community to locked CommunityMembership.id/entry_generation. Preserve that episode on draft/resume/submit/correction; no cross-subject membership selector.",
+          "At start resolve Community current PUBLISHED FormVersion.id under same-tenant/community pointer lock; freeze that immutable published form reference for this submission. Resume/submit/correction use frozen form, never current replacement.",
+          "At start freeze Community.entry_policy_id→PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version.",
+          "INT-ONB-SOURCE-SUBMIT-v1: validate input.answer against frozen form_version_id choices and input.accepted_rules=true; persist closed StoredSubmissionAnswers {source: validated input.answer, rules_accepted:true}, submitted_at DB UTC and SUBMITTED in same admission TX. draft.save stores its typed draft only and never grants admission. No literal copying whole input, NO_TYPED_INPUT_MATCH is not a producer rule.",
+          "NULL for new/draft submission; set commit_at only on first accepted submit DRAFT→SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it.",
+          "Use exact target state from authorized action-specific transition ST-009,ST-010,ST-011,ST-012,ST-013,ST-014,ST-126, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias.",
+          "locked community.initial_space_policy_id at attempt creation",
+          "locked community.initial_space_policy_revision at attempt creation",
+          "server UTC successful draft mutation commit",
+          "last_written_at+604800seconds"
+        ]
       },
       "writes": [
         {
@@ -9384,7 +9915,7 @@
           "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/answers",
           "sql_type": "jsonb",
           "nullable": true,
-          "assignment": "Validated client data copied only through scoped owning operation; exact matches=NO_TYPED_INPUT_MATCH"
+          "assignment": "INT-ONB-SOURCE-SUBMIT-v1: validate input.answer against frozen form_version_id choices and input.accepted_rules=true; persist closed StoredSubmissionAnswers {source: validated input.answer, rules_accepted:true}, submitted_at DB UTC and SUBMITTED in same admission TX. draft.save stores its typed draft only and never grants admission. No literal copying whole input, NO_TYPED_INPUT_MATCH is not a producer rule."
         },
         {
           "field": "submitted_at",
@@ -9497,7 +10028,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "User JOIN/ADDITIONAL request copies current verified Session.subject_id through InternalIdentity. Migration-derived request copies frozen verified MigrationCohort.subject_id for matching tenant/resource/entry generation under coordinator; no generic client subject.",
+          "Resolve selected Resource.id under same tenant/current route and access eligibility; migration uses frozen plan.resource_id with current binding/rights check. Store resolved Resource.id, never selector-as-authority.",
+          "For direct CR-06.access.request accept closed input kind JOIN/ADDITIONAL after server eligibility classification; for migration coordinator use declared migration admission kind from frozen plan. Arbitrary strings/foreign routes rejected.",
+          "NULL on PENDING creation. Decision uses safe closed reason code emitted by authorized entry-policy/answer/eligibility evaluator (or normalized scoped staff decision), persisted with decision CAS; never raw user/profile text. Preserve current reason on replay.",
+          "Use exact target state from authorized action-specific transition ST-015,ST-016,ST-017,ST-018,ST-113,ST-114, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        ]
       },
       "writes": [
         {
@@ -9636,7 +10179,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Request-based grant copies locked approved AccessRequest.subject_id; explicit staff grant resolves subject_selector to same-tenant InternalIdentity/current CommunityMembership after grant authority check; initial-space admission uses frozen submission membership subject. Never arbitrary client subject ID.",
+          "Request-based grant copies AccessRequest.resource_id; explicit staff grant resolves input resource_id to same-tenant Resource under current route/rights/entitlement checks; initial-space grant uses frozen InitialSpaceItem.resource_id. All selected target rows must agree.",
+          "Set locked approved AccessRequest.id for request-derived grant; NULL for independently authorized manual/initial-space grant without AccessRequest. Never invent a request or select unrelated foreign row.",
+          "NULL for current request/manual/initial-space grants: validity is bounded by current membership episode/policy/explicit revocation,not fabricatedtimer;replay preservesNULL;anyfuturefiniteexpiryrequires explicitversionedsourcecontract",
+          "Use exact target state from authorized action-specific transition ST-019,ST-020,ST-021, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+        ]
       },
       "writes": [
         {
@@ -9908,7 +10463,21 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Explicit staff restriction resolves subject_selector to protected InternalIdentity/current same-tenant CommunityMembership after scoped moderation authority; rule-derived restriction copies verified fact/evaluation intent subject. Store resolved subject, not a free client ID.",
+          "Resolve explicit input resource_id or trusted evaluation intent.resource_id to locked same-tenant current Resource; verify subject membership/current binding and source authority; rule-derived source must match RuleVersion.resource_id. Store this resolved ID.",
+          "Rule-derived restriction follows locked EvaluationPlan.evaluation_id→RuleEvaluation.rule_version_id;verify same tenant/resource/current committed plan and scope. Manual/ONBOARDING nonrule cause storesNULL;no caller rule ref",
+          "validated apply.input.cause mapped to canonical cause class; trusted rule intent cause for automation; preserve independent cause identity",
+          "current explicit apply causes ONBOARDING/SPAM/ABUSE/MANUAL all normalize to closed{send_messages:false};RuleSpec restrict dimension sendMessages maps same{send_messages:false};warn/review creates noRestriction;onlyschema keys send_messages/send_media/join permitted,noMUTE/BANtype orpolls/other_messages source",
+          "staff CR-08.restriction.apply.v1.input.until requiredUTC >admissionDBnow;automated restrict action expiry=firstadmissionDBnow+frozenRuleVersion.spec.actions[i].durationSeconds(1..2592000);ONBOARDINGwithouttimedactionNULLuntilcompletionlift;frozenretryneverextends",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -10324,7 +10893,7 @@
           "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/visibility",
           "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.create.v1#/$defs/request/properties/input/properties/notice_version",
           "to_state of exact authorized transition in canonical STATE_TRANSITIONS row",
-          "Owner increments authoritative profile.privacy_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "Create1; changed update/publication/visibility/unpublish/delete/reissue privacy event increments locked profile.privacy_epoch+1; no-op/replay preserves. Fresh read/publish.lookup_generation equals this epoch, including no HandleReservation; stale epoch/context never redirects.",
           "DB commit time of first profile.delete admission; replay preserves original timestamp",
           "DB time only in atomic completion after exact current SOURCE/PROJECTION/JOBS/CACHE/RESTORE ACK quorum; null before completion",
           "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/published_fields"
@@ -10423,7 +10992,7 @@
           "assignment": "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-15.profile.publish.v1#/$defs/request/properties/input/properties/published_fields"
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Concurrent create: lock exact InternalIdentity owner row before absence check, then unique non-DELETED profile per owner; different semantic keys cannot create two active profiles. DELETION_PENDING blocks recreation until completion; no revive of deleted publication.",
       "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
       "errors": [
         "NOT_FOUND",
@@ -10489,7 +11058,21 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "ASCII lowercase input;accept only[a-z][a-z0-9_]{2,23};reject reserved names;no Unicode transliteration;unique normalized key under server namespace_version1",
+          "server selected current normalization/namespace version1; never client supplied",
+          "authenticated claim owner identity from identity port, preserve until distinct reviewed claim",
+          "validated claimed profile owned by same identity/current audience, unique namespace linkage",
+          "new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation",
+          "release commit time+30days; claim null; review/replay preserves original cooldown deadline",
+          "release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -10633,7 +11216,29 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "trusted verified event causal root; own-effect correlation retains existing root; ambiguous self-effect quarantined without new root",
+          "immutable published rule version selected for event/mode under current activation and scope gates",
+          "trusted causal plan/item lineage resolves parent evaluation in same root; null for verified external root",
+          "root evaluation0; child=parent.depth+1; reject depth>4 and repeated(rule_id,version) path",
+          "0 before admitted compute or insufficient budget; proven completion actual metered units; ambiguous recovery full held upper bound, never min(actual,remaining)",
+          "null until matched complete E2; exact atomically committed EvaluationPlan+items from this evaluation/reservation; terminal no-match/stop null",
+          "READY admission;EVALUATING while durable RESERVED compute holds;PLANNED successful matched plan;STOPPED terminal zero-plan stop;semantic NO_MATCH from EvaluationCommit",
+          "verified input event_record.id",
+          "trusted invocation PREVIEW or EXECUTE discriminator",
+          "unique evaluation_reservation.id after atomic charge else NULL",
+          "evaluation_plan.id after successful commit else NULL",
+          "authenticated evaluator worker instance id",
+          "server now plus configured evaluation lease",
+          "previous lease fence plus1 under row CAS",
+          "atomic evaluation plus reservation plus plan transaction receipt.id"
+        ]
       },
       "writes": [
         {
@@ -10829,7 +11434,20 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "server current authoritative Plan selected by tenant entitlement/grant ledger, not client plan name",
+          "current scoped EntitlementGrant.id whose plan/feature/subject match this projection",
+          "feature key of the selected current Plan/EntitlementGrant definition; not user supplied",
+          "base current Plan feature limit;active unexpired authorized MANUAL grants for samefeature/resource may raise to maximum authorized limit;NULLunbounded only explicit approvedgrant;downgrade preservesdata and blocks growth;capability/security never bypassed",
+          "authoritative selected grant effective time, preserve across projection/replay",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -10961,7 +11579,17 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "Absent own (tenant,Community,subject) preference row has virtual read revision1; first interests.update expected1 creates stored version2 under Community/subject owner lock and unique key. Existing row locked version+1. This deliberately selected virtual-revision model differs from presentation_preferences stored-createv1. Same-key replay never increments.",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-03.interests.update.v1#/$defs/request/properties/input/properties/community_id",
+          "current verified identity membership subject for selected community from trusted actor context",
+          "Server-owned field; matching input paths are selectors or validated candidate values, never authority. Owner validates and commits under listed protocol: CR-03.interests.update.v1#/$defs/request/properties/input/properties/interest_ids"
+        ]
       },
       "writes": [
         {
@@ -10976,7 +11604,7 @@
           "schema_pointer": "schemas/community_preferences.entity.schema.json#/properties/version",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "1 on create otherwise locked previous version+1 under expected-version CAS"
+          "assignment": "Absent own (tenant,Community,subject) preference row has virtual read revision1; first interests.update expected1 creates stored version2 under Community/subject owner lock and unique key. Existing row locked version+1. This deliberately selected virtual-revision model differs from presentation_preferences stored-createv1. Same-key replay never increments."
         },
         {
           "field": "created_at",
@@ -11070,7 +11698,22 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "current authenticated owner resolved from locked tenant owner reference and active ownership grant",
+          "validated recipient_selector resolved to addressed verified subject, distinct/current tenant transfer target",
+          "Owner increments authoritative owner_transfer.source_ownership_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
+          "server protected owner-transfer semantic intent bound to source/target/scope/current epochs and proof/approval",
+          "validated input.approval_id resolves independently approved exact transfer intent/current authority epoch, not arbitrary approval ID",
+          "min(stagecommitUTC+900seconds,independentapproval.expires_at);freeze no retryextension;recipientacceptance needs its ownfreshproof/currentepochs",
+          "null until atomic recipient acceptance; then DB commit time exactly once with ownership CAS/chain invalidation",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -11219,7 +11862,20 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified FactorEnrollment.subject_id bound to authenticated subject and exact admission source; no actor override",
+          "trusted verified enrollment adapter receipt provider identity scoped to enrollment, never request arbitrary ref",
+          "opaque credential handle from trusted successful enrollment adapter receipt for this subject/enrollment; never raw material",
+          "server assurance classification derived from verified provider factor type and enrollment receipt policy, never asserted client strength",
+          "DB commit time of atomic VERIFIED enrollment/ACTIVE factor publication",
+          "null while ACTIVE; first DB commit time of authorized revoke; replay retains it",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -11351,7 +12007,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified claimant subject from trusted recovery adapter identity/control evidence; no reviewer or selector substitution",
+          "server generated opaque recovery case locator, unique in owning scoped ledger and stable on replay",
+          "trusted recovery adapter proof receipt reference verified for the same claimant/case/audience; not user supplied token",
+          "append authenticated scoped independent reviewer subject once per committed decision; reject claimant/duplicate; first approval pending, second distinct approval may finalize",
+          "validated decide.input.reason_code attached to committed reviewer decision with actor/correlation, no raw provider evidence",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -11477,7 +12145,21 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "validated flood_observation transition input.resource_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_observation transition input.subject_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_observation transition input.event_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_observation transition input.observed_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_observation transition input.window_start resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_observation transition input.window_end resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_observation transition input.expires_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+        ]
       },
       "writes": [
         {
@@ -11612,7 +12294,22 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "validated flood_window transition input.resource_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.subject_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.window_start resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.window_end resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.observed_count resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.threshold resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.threshold_event_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated flood_window transition input.expires_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+        ]
       },
       "writes": [
         {
@@ -11754,7 +12451,20 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified trusted context tenant after exact owner-port scope check",
+          "validated notification_suppression transition input.community_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated notification_suppression transition input.subject_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated notification_suppression transition input.notification_kind resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated notification_suppression transition input.last_admitted_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated notification_suppression transition input.next_eligible_at resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "validated notification_suppression transition input.operation_id resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS"
+        ]
       },
       "writes": [
         {
@@ -11884,7 +12594,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified session tenant for TENANT elseNULL",
+          "verified session global owner for GLOBAL_OWNER elseNULL",
+          "verified session tagged scope",
+          "authenticated subject self only",
+          "validated wire ru→storedRU,en→storedEN;read inverse RU→ru,EN→en;create defaultRU;no otherlocale accepted",
+          "validated preferences.update boolean reduced_motion"
+        ]
       },
       "writes": [
         {
@@ -12008,7 +12730,24 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified membership tenant",
+          "unfinished episode target Resource.id",
+          "membership.subject_id",
+          "current membership.id",
+          "membership.entry_generation",
+          "frozen episode entry policy revision",
+          "first_received_at+3600seconds initially;then last_admitted_at+86400seconds,one UTCdate admission",
+          "immutable onboarding_reminder.created_at+86400seconds;draft_expiry and current membership/policy gates separately rechecked beforeadmission;advancingdue neverextendsdeadline",
+          "server UTC atomic reminder Operation admission orNULL",
+          "dedup-resolved reminder Operation.id orNULL",
+          "SCHEDULED ADMITTED CANCELLED EXPIRED exact lifecycle"
+        ]
       },
       "writes": [
         {
@@ -12445,7 +13184,24 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified provider identity subject",
+          "verified configured bootstrap audience",
+          "signed nomination assigned project id",
+          "verified nomination issuer",
+          "trusted configured issuer key revision",
+          "SHA256 canonical verified signed nomination claims",
+          "independent verified control review actor",
+          "signed verified nomination issue UTC",
+          "signed verified nomination expiry UTC",
+          "trusted revocation UTC orNULL",
+          "ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
+        ]
       },
       "writes": [
         {
@@ -12602,7 +13358,24 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "trusted normalizer verified resource_id from active binding and membership context",
+          "constant10000 selected AF2",
+          "constant5",
+          "OBSERVED_RECEIVE_TIME",
+          "constant128",
+          "constant10000",
+          "FLOOD",
+          "validated scoped owner exception IDs",
+          "constant2",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        ]
       },
       "writes": [
         {
@@ -12759,7 +13532,25 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "trusted normalizer verified resource_id from active binding and membership context",
+          "trusted normalizer verified subject_id from active binding and membership context",
+          "current immutable detector_policy.version",
+          "current dedup.first_received_at after sequence check",
+          "processed message_dedup.ingress_sequence",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row",
+          "overflow admission receive UTC+10s elseNULL",
+          "count locked WindowItems in(T-10s,T] after eviction and insert",
+          "count>5 after ordered admission",
+          "prior+1 only crossing<=5 to>5",
+          "new opaque episode only threshold crossing otherwise current episode"
+        ]
       },
       "writes": [
         {
@@ -12931,7 +13722,20 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "locked moderation_window.id",
+          "message_dedup.provider_message_key",
+          "message_dedup.first_received_at",
+          "message_dedup.ingress_sequence",
+          "message_dedup.source_event_id",
+          "first_received_at+10seconds"
+        ]
       },
       "writes": [
         {
@@ -13068,7 +13872,25 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "trusted normalizer verified resource_id from active binding and membership context",
+          "verified ingress current BotBinding.binding_epoch",
+          "verified Telegram message.chat.id lossless decimal",
+          "verified NEW_MESSAGE.message_id lossless decimal",
+          "canonical bindingepoch/chatid/messageid",
+          "SHA256 original normalized message identity/content excluding updateid",
+          "verified input event.id",
+          "committed moderation_fact.id when processed elseNULL",
+          "DB UTC at first verified ingress immutable redelivery",
+          "resource cursor next sequence allocated atomically",
+          "first_received_at+7days"
+        ]
       },
       "writes": [
         {
@@ -13406,7 +14228,30 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "trusted normalizer verified resource_id from active binding and membership context",
+          "trusted normalizer verified community_id from active binding and membership context",
+          "trusted normalizer verified subject_id from active binding and membership context",
+          "validated moderation_fact transition input.detector_policy_version resolved by exact referenced entity schema; field subject to TX-R1 procedure and source-record CAS",
+          "processed message_dedup.source_event_id",
+          "constant1",
+          "message_dedup.first_received_at",
+          "moderation_window.watermark_at",
+          "watermark_at-10000ms",
+          "committed moderation_window.count",
+          "detector_policy.threshold",
+          "detector_policy.window_ms",
+          "BELOW_THRESHOLD or FLOOD_THRESHOLD_EXCEEDED or LATE_IGNORED OVERFLOW EXEMPT from exact F branch",
+          "atomic daily NoticeSuppression claim success",
+          "moderation_window.episode_id",
+          "verified independent ingress causal_root.id"
+        ]
       },
       "writes": [
         {
@@ -13613,7 +14458,18 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "trusted normalizer verified resource_id from active binding and membership context",
+          "prior+1 under resource ingress lock",
+          "exact processed head sequence only after fact commit",
+          "max previous DBreceivewatermark and current acceptedreceiveUTC"
+        ]
       },
       "writes": [
         {
@@ -13737,7 +14593,23 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "locked rule_evaluation.id",
+          "NULL only pre-admission capacity refusal STOPPEDactual0/nocharge/no interpreter;otherwise exact reservation.id",
+          "MATCH NO_MATCH STOPPED exact terminal evaluator branch",
+          "provenactualunits or fullreservedupper on ambiguouscrash",
+          "wholeplan actioncount onlyMATCH else0",
+          "evaluation_plan.id onlyMATCH elseNULL",
+          "MATCH: actual same-TX registered terminal domain EventRecord.id allocated in existing domain event budget. NO_MATCH/STOPPED: alias exact same-TX local AuditEvent.id also stored in audit_event_id; this is a LOCAL_AUDIT_COMPLETION witness, NOT a domain event/outbox record and allocates zero domain events. Cross-field owner check requires equality for NO_MATCH/STOPPED; no synthetic domain EventRecord or new causal root.",
+          "same tx redacted audit_event.id",
+          "server terminal commitUTC"
+        ]
       },
       "writes": [
         {
@@ -13822,7 +14694,7 @@
           "schema_pointer": "schemas/evaluation_commit.entity.schema.json#/properties/completed_event_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "same tx registered terminal event.id"
+          "assignment": "MATCH: actual same-TX registered terminal domain EventRecord.id allocated in existing domain event budget. NO_MATCH/STOPPED: alias exact same-TX local AuditEvent.id also stored in audit_event_id; this is a LOCAL_AUDIT_COMPLETION witness, NOT a domain event/outbox record and allocates zero domain events. Cross-field owner check requires equality for NO_MATCH/STOPPED; no synthetic domain EventRecord or new causal root."
         },
         {
           "field": "audit_event_id",
@@ -13898,7 +14770,22 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "trusted normalizer verified tenant_id from active binding and membership context",
+          "TENANT orRESOURCE exact accounting ledger scope",
+          "trusted tenant.id or resource.id",
+          "UTC floor of admission clock to minute",
+          "old+upperhold at E1 then subtract settledhold at E2/R",
+          "old+provenactual or fullambiguous upper at E2/R",
+          "whole MATCH plan admission reservation under same lock",
+          "old+whole committed plan count at E2",
+          "minute_start+60s+7days"
+        ]
       },
       "writes": [
         {
@@ -14053,7 +14940,19 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified reminder membership tenant",
+          "verified reminder membership community",
+          "verified episode subject",
+          "server Operation admission commitUTC orNULL beforefirst",
+          "lastaccepted+86400seconds;firstdue on create",
+          "atomically admitted reminder Operation.id orNULL beforefirst"
+        ]
       },
       "writes": [
         {
@@ -14212,7 +15111,27 @@
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
-        "expected_version": "locked positive revision"
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG opaque id allocated once at aggregate creation",
+          "1 on create otherwise locked previous version+1 under expected-version CAS",
+          "authoritative server UTC creation instant, immutable on update",
+          "authoritative server UTC successful commit instant",
+          "verified live invitation or transfer tenant",
+          "authenticated addressed recipient subject",
+          "verified recipient session audience",
+          "validated exact parent discriminator TEAM_INVITATION orOWNER_TRANSFER",
+          "locked team_invitation.id onlyTEAM_INVITATION elseNULL",
+          "locked owner_transfer.id onlyOWNER_TRANSFER elseNULL",
+          "locked parent current version",
+          "parent verified issuer/currentowner subject",
+          "current parent issuer authority epoch",
+          "min(servernow+300s,parent.expires_at)",
+          "new consuming PENDING factor_enrollment.id elseNULL",
+          "begin commitUTC elseNULL",
+          "revocation commitUTC elseNULL",
+          "ISSUED onadmit CONSUMED onbegin EXPIRED orREVOKED exactparent lifecycle"
+        ]
       },
       "writes": [
         {
@@ -14447,7 +15366,45 @@
       },
       "inputs": {
         "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
-        "expected_version": "positivecurrentversion orabsentcreate1"
+        "expected_version": "positivecurrentversion orabsentcreate1",
+        "source_records": [
+          "serverCSPRNG opaqueid once",
+          "1create otherwiseexpectedversionCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "verified authorized target tenant",
+          "verified session actor",
+          "verified expected bot/session audience",
+          "authorized target Resource.id",
+          "authorized target binding.id orNULL forstage",
+          "validated intake purposeSTAGE/ROTATE",
+          "verified immutable strong-proof-bound intent.id",
+          "locked binding.version at admission",
+          "locked binding.credential_epoch at admission",
+          "validated scoped intake key",
+          "HMAC-SHA256 keyed custody MAC over canonical secret semantic payload",
+          "configured custody MAC key revision",
+          "samepreIOcommit sealed_credential.id",
+          "finalverifiedcommit custody_receipt.id elseNULL",
+          "trusted getMe bot.id only after successful validation elseNULL",
+          "authenticated custody worker instance",
+          "servernow+bounded configured validation lease",
+          "oldfence+1 on leaseCAS",
+          "admissionnow+300seconds",
+          "PENDING_VALIDATION VERIFYING VERIFIED REJECTED RETRYABLE_VALIDATION EXPIRED REVOKED exact lifecycle",
+          "allowlisted safe validation/admission code withoutproviderURL",
+          "validated fresh intent-bound StepUpProof.id",
+          "COMMITTED at T0realadmissionreceipt/proofbinding;TERMINATED failedcontinuation;RESERVEDnotemitted",
+          "T0durable local admission mutation_receipt.id boundoncebeforeI/O",
+          "verified current resource control receipt.id lockedT0",
+          "locked control receipt.version T0, recheckedT1andconsume",
+          "constant1 exactcanonical secretsemantics HMACpreimageversion",
+          "0atT0 thenleasedvalidationstartCAS+1 bounded5",
+          "validated intake request.request_id immutable safe locator",
+          "verified signed external PrepareCase.prepare_ref persistedT0 required;usedexactconfirm/status",
+          "ST-249 internal.custody.validation.attestation.persist.v1 VERIFYINGselfCAS stores exact immutable signed GetMeVerificationAttestation before externalrecordappend;currentlease/fence,prepare_ref/T0receipt tuple;identical replayonly",
+          "ST-250 internal.custody.validation.phase.persist.v1 VERIFYINGselfCAS stores verified signed uniquephase_ref afterverified.admit and BEFOREphaseReserve/Seal;requires persistedattestation and exactparent/version2;identical replayonly"
+        ]
       },
       "writes": [
         {
@@ -14804,7 +15761,34 @@
       },
       "inputs": {
         "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
-        "expected_version": "positivecurrentversion orabsentcreate1"
+        "expected_version": "positivecurrentversion orabsentcreate1",
+        "source_records": [
+          "serverCSPRNG opaqueid once",
+          "1create otherwiseexpectedversionCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "custody_intake.tenant_id",
+          "custody_intake.id",
+          "custody_intake.binding_id orNULL",
+          "custody_intake.purpose",
+          "trusted getMe bot.id aftervalidation elseNULL",
+          "custodian sealed ciphertext forlive states;NULL onlyREVOKED/EXPIRED purged tombstone retaining externalfences",
+          "random96candidate accepted and durably reserved by external custodian ReserveNonce; never locally constructedprefixcounter",
+          "trusted custodian immutable PRODUCT_DEK material version; never mounted KEK encryption",
+          "1forT0parent immutablepayload;2onlyoneadmitted VERIFIED_RESEALphase samecredential aftersignedgetMeattestation;no automaticversion3",
+          "SHA256 canonical nonsecret tenant/resource/intake/purpose/bot/version/object/externalgeneration AAD",
+          "server preIO commitUTC",
+          "candidate:fixed intake.expires_at<=T0+300s;ACTIVE:NULL;transitionfromACTIVEtoREVOKED:set expires_at=revoked_at commitUTC;purge by this terminalinstant+60s",
+          "localrevoke commitUTC elseNULL",
+          "PENDING_VALIDATION STAGED ACTIVE REVOKED EXPIRED exact lifecycle",
+          "signed ReserveNonce result.reservation_id",
+          "trusted active PRODUCT_DEK key.id",
+          "verified external PRODUCT_DEK key_generation",
+          "signed external current store_generation",
+          "trusted immutable WrappedKeyMaterial.material_version",
+          "signed ReserveNonce result.allocation_sequence",
+          "canonical(credential_id,1)fromparent forT0;canonical(samecredential_id,2)fromoneverifiedphase forT1;nevercallerincrement"
+        ]
       },
       "writes": [
         {
@@ -15081,7 +16065,30 @@
       },
       "inputs": {
         "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
-        "expected_version": "positivecurrentversion orabsentcreate1"
+        "expected_version": "positivecurrentversion orabsentcreate1",
+        "source_records": [
+          "serverCSPRNG opaqueid once",
+          "1create otherwiseexpectedversionCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "custody_intake.tenant_id",
+          "verified custody_intake.id",
+          "verified resealed credential.id",
+          "custody_intake.actor_id",
+          "custody_intake.audience",
+          "custody_intake.resource_id",
+          "custody_intake.binding_id",
+          "trusted getMe verifiedbot.id",
+          "custody_intake.purpose",
+          "custody_intake.intent_id",
+          "rechecked binding.version",
+          "rechecked binding.credential_epoch",
+          "configured custodyissuer revision",
+          "min(finalnow+300seconds,intake.expires_at)",
+          "stage/rotate consume commitUTC elseNULL",
+          "revoke commitUTC elseNULL",
+          "ISSUED CONSUMED EXPIRED REVOKED exact lifecycle"
+        ]
       },
       "writes": [
         {
@@ -15309,7 +16316,16 @@
       },
       "inputs": {
         "trusted_context": "verified actor/tenant/audience/control/proof/currentbindingepochs",
-        "expected_version": "positivecurrentversion orabsentcreate1"
+        "expected_version": "positivecurrentversion orabsentcreate1",
+        "source_records": [
+          "returned external CUSTODY-LEDGER-1 head reference for keyversion projection",
+          "1create otherwiseexpectedversionCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "trusted custodian immutable PRODUCT_DEK material version; never mounted KEK encryption",
+          "non-authoritative external head displaymetadata,notnonceconstruction",
+          "signed external head.allocation_highwatermark projection,neverallocator"
+        ]
       },
       "writes": [
         {
@@ -15398,7 +16414,24 @@
       ],
       "inputs": {
         "trusted_context": "verified resource/mode/episode/authority snapshots",
-        "expected_version": "locked current modeversion"
+        "expected_version": "locked current modeversion",
+        "source_records": [
+          "serveropaqueid onceuniqueproducer",
+          "1immutablefact orparentCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "verifiedcurrentresource tenant",
+          "verifiedtargetresource.id",
+          "verified observed local subject",
+          "verified membership observed episode.id",
+          "verified current BotBinding.binding_epoch",
+          "trusted join/admission observation event.id",
+          "canonical binding/chat/provider join identity",
+          "verified provider joinUTC,never inferred absenthistory",
+          "immutable DBUTC firstreceivedjoin",
+          "observed_join_at+86400seconds",
+          "verified observation aggregate.version"
+        ]
       },
       "writes": [
         {
@@ -15586,7 +16619,28 @@
       ],
       "inputs": {
         "trusted_context": "verified resource/mode/episode/authority snapshots",
-        "expected_version": "locked current modeversion"
+        "expected_version": "locked current modeversion",
+        "source_records": [
+          "serveropaqueid onceuniqueproducer",
+          "1immutablefact orparentCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "verifiedcurrentresource tenant",
+          "verifiedtargetresource.id",
+          "verified resource community.id",
+          "verified observed local subject",
+          "locked active protection_mode.id",
+          "locked resource prior protection generation+1 onSTART;unchangedonfact",
+          "verified membership observed episode.id",
+          "locked protection_mode.version",
+          "verified observation commitUTC",
+          "min(active mode.expires_at,newcomer_until)",
+          "NEWCOMER_PROTECTION_REVIEW",
+          "OBSERVED_ONLY initial;LIMITED when100minute/1000mode cap reached",
+          "newcomer_observation.verified_join_event_id",
+          "verified independent observation causalroot.id",
+          "successfulrolling PROTECTION suppression claim"
+        ]
       },
       "writes": [
         {
@@ -15802,7 +16856,19 @@
       ],
       "inputs": {
         "trusted_context": "verified resource/mode/episode/authority snapshots",
-        "expected_version": "locked current modeversion"
+        "expected_version": "locked current modeversion",
+        "source_records": [
+          "serveropaqueid onceuniqueproducer",
+          "1immutablefact orparentCAS+1",
+          "serverimmutablecreateUTC",
+          "servercommitUTC",
+          "verifiedcurrentresource tenant",
+          "locked active protection_mode.id",
+          "locked resource prior protection generation+1 onSTART;unchangedonfact",
+          "verified membership observed episode.id",
+          "samecommit protection_fact.id",
+          "NEWCOMER_REVIEW"
+        ]
       },
       "writes": [
         {
@@ -16550,7 +17616,7 @@
     "storage": "COLD_RESTORE_STORAGE.md",
     "schemas": "schemas/cold-restore.schema.json",
     "authority": "Independent current custody DB and same pinned OP roots/head; no local op_private dependency",
-    "readiness": "Current RecoveryControl NORMAL and exact current-generation RecoveryReadyAck before ordinary OP/product/worker use"
+    "readiness": "Current head/control same generation and NORMAL. Genesis fence0/caseNULL/leaseNULL needs no RecoveryReadyAck; after any fence>=1 exact completed-case/current-target/current-generation ACK required. Never reset to genesis."
   },
   "provider_control_ports": [
     {

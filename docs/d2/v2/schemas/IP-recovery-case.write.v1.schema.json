@@ -569,7 +569,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -613,7 +613,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -657,7 +657,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -701,7 +701,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "subject_id": {
               "type": "object",
@@ -745,7 +745,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified claimant subject from trusted recovery adapter identity/control evidence; no reviewer or selector substitution"
+              "description": "Trusted owner computes: verified claimant subject from trusted recovery adapter identity/control evidence; no reviewer or selector substitution"
             },
             "case_reference": {
               "type": "object",
@@ -789,7 +789,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: server generated opaque recovery case locator, unique in owning scoped ledger and stable on replay"
+              "description": "Trusted owner computes: server generated opaque recovery case locator, unique in owning scoped ledger and stable on replay"
             },
             "provider_proof_ref": {
               "type": "object",
@@ -833,7 +833,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted recovery adapter proof receipt reference verified for the same claimant/case/audience; not user supplied token"
+              "description": "Trusted owner computes: trusted recovery adapter proof receipt reference verified for the same claimant/case/audience; not user supplied token"
             },
             "reviewer_ids": {
               "type": "object",
@@ -877,7 +877,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: append authenticated scoped independent reviewer subject once per committed decision; reject claimant/duplicate; first approval pending, second distinct approval may finalize"
+              "description": "Trusted owner computes: append authenticated scoped independent reviewer subject once per committed decision; reject claimant/duplicate; first approval pending, second distinct approval may finalize"
             },
             "decision_reason": {
               "type": "object",
@@ -921,7 +921,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated decide.input.reason_code attached to committed reviewer decision with actor/correlation, no raw provider evidence"
+              "description": "Trusted owner computes: validated decide.input.reason_code attached to committed reviewer decision with actor/correlation, no raw provider evidence"
             },
             "state": {
               "type": "object",
@@ -965,7 +965,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+              "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
             }
           },
           "required": [
@@ -1011,57 +1011,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "recovery_case.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "recovery_case.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "recovery_case.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "recovery_case.entity.schema.json#/properties/updated_at"
-            },
-            "subject_id": {
-              "$ref": "recovery_case.entity.schema.json#/properties/subject_id"
-            },
-            "case_reference": {
-              "$ref": "recovery_case.entity.schema.json#/properties/case_reference"
-            },
-            "provider_proof_ref": {
-              "$ref": "recovery_case.entity.schema.json#/properties/provider_proof_ref"
-            },
-            "reviewer_ids": {
-              "$ref": "recovery_case.entity.schema.json#/properties/reviewer_ids"
-            },
-            "decision_reason": {
-              "$ref": "recovery_case.entity.schema.json#/properties/decision_reason"
-            },
-            "state": {
-              "$ref": "recovery_case.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "subject_id",
-            "case_reference",
-            "provider_proof_ref",
-            "reviewer_ids",
-            "decision_reason",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "recovery_case.entity.schema.json"
-            }
-          ]
+          "$ref": "recovery_case.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

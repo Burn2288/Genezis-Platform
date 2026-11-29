@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: initiating verified Session.audience frozen at browser start and compared on return"
+              "description": "Trusted owner computes: initiating verified Session.audience frozen at browser start and compared on return"
             },
             "state_digest": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: SHA256 CSPRNG single-use browser state"
+              "description": "Trusted owner computes: SHA256 CSPRNG single-use browser state"
             },
             "completion_ref": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted MFA adapter confirmation reference after callback verification"
+              "description": "Trusted owner computes: trusted MFA adapter confirmation reference after callback verification"
             },
             "id": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "subject_id": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: initiating verified Session.subject_id,never callback actor parameter"
+              "description": "Trusted owner computes: initiating verified Session.subject_id,never callback actor parameter"
             },
             "session_id": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: initiating authenticated Session.id frozen at browser start"
+              "description": "Trusted owner computes: initiating authenticated Session.id frozen at browser start"
             },
             "challenge_id": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked live same-session AuthChallenge.id whose intent/scope/audience match browser start"
+              "description": "Trusted owner computes: locked live same-session AuthChallenge.id whose intent/scope/audience match browser start"
             },
             "intent_id": {
               "type": "object",
@@ -1006,7 +1006,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: AuthChallenge.intent_id frozen at browser start;callback cannot replace"
+              "description": "Trusted owner computes: AuthChallenge.intent_id frozen at browser start;callback cannot replace"
             },
             "expires_at": {
               "type": "object",
@@ -1050,7 +1050,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: min(browser startUTC+120seconds,AuthChallenge.expires_at,Session.expires_at)"
+              "description": "Trusted owner computes: min(browser startUTC+120seconds,AuthChallenge.expires_at,Session.expires_at)"
             },
             "state": {
               "type": "object",
@@ -1094,7 +1094,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-128: CR-14.assurance.browser.start.v1 ABSENT -> PENDING; ST-129: CR-14.assurance.browser.complete.v1 PENDING -> CONSUMED; ST-188: internal.browserflow.expired.v1 PENDING -> EXPIRED; ST-189: internal.browserflow.revoked.v1 PENDING -> REVOKED"
+              "description": "Trusted owner computes: ST-128: CR-14.assurance.browser.start.v1 ABSENT -> PENDING; ST-129: CR-14.assurance.browser.complete.v1 PENDING -> CONSUMED; ST-188: internal.browserflow.expired.v1 PENDING -> EXPIRED; ST-189: internal.browserflow.revoked.v1 PENDING -> REVOKED"
             }
           },
           "required": [
@@ -1143,69 +1143,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "audience": {
-              "$ref": "browser_flow.entity.schema.json#/properties/audience"
-            },
-            "state_digest": {
-              "$ref": "browser_flow.entity.schema.json#/properties/state_digest"
-            },
-            "completion_ref": {
-              "$ref": "browser_flow.entity.schema.json#/properties/completion_ref"
-            },
-            "id": {
-              "$ref": "browser_flow.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "browser_flow.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "browser_flow.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "browser_flow.entity.schema.json#/properties/updated_at"
-            },
-            "subject_id": {
-              "$ref": "browser_flow.entity.schema.json#/properties/subject_id"
-            },
-            "session_id": {
-              "$ref": "browser_flow.entity.schema.json#/properties/session_id"
-            },
-            "challenge_id": {
-              "$ref": "browser_flow.entity.schema.json#/properties/challenge_id"
-            },
-            "intent_id": {
-              "$ref": "browser_flow.entity.schema.json#/properties/intent_id"
-            },
-            "expires_at": {
-              "$ref": "browser_flow.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "browser_flow.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "audience",
-            "state_digest",
-            "completion_ref",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "subject_id",
-            "session_id",
-            "challenge_id",
-            "intent_id",
-            "expires_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "browser_flow.entity.schema.json"
-            }
-          ]
+          "$ref": "browser_flow.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

@@ -567,7 +567,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -611,7 +611,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +655,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +699,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "subject_id": {
               "type": "object",
@@ -743,7 +743,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified provider identity subject"
+              "description": "Trusted owner computes: verified provider identity subject"
             },
             "audience": {
               "type": "object",
@@ -787,7 +787,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified configured bootstrap audience"
+              "description": "Trusted owner computes: verified configured bootstrap audience"
             },
             "prospective_project_id": {
               "type": "object",
@@ -831,7 +831,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: signed nomination assigned project id"
+              "description": "Trusted owner computes: signed nomination assigned project id"
             },
             "issuer_id": {
               "type": "object",
@@ -875,7 +875,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified nomination issuer"
+              "description": "Trusted owner computes: verified nomination issuer"
             },
             "issuer_key_version": {
               "type": "object",
@@ -919,7 +919,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted configured issuer key revision"
+              "description": "Trusted owner computes: trusted configured issuer key revision"
             },
             "nomination_digest": {
               "type": "object",
@@ -963,7 +963,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: SHA256 canonical verified signed nomination claims"
+              "description": "Trusted owner computes: SHA256 canonical verified signed nomination claims"
             },
             "reviewer_id": {
               "type": "object",
@@ -1007,7 +1007,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: independent verified control review actor"
+              "description": "Trusted owner computes: independent verified control review actor"
             },
             "issued_at": {
               "type": "object",
@@ -1051,7 +1051,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: signed verified nomination issue UTC"
+              "description": "Trusted owner computes: signed verified nomination issue UTC"
             },
             "expires_at": {
               "type": "object",
@@ -1095,7 +1095,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: signed verified nomination expiry UTC"
+              "description": "Trusted owner computes: signed verified nomination expiry UTC"
             },
             "revoked_at": {
               "type": "object",
@@ -1139,7 +1139,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted revocation UTC orNULL"
+              "description": "Trusted owner computes: trusted revocation UTC orNULL"
             },
             "state": {
               "type": "object",
@@ -1183,7 +1183,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
+              "description": "Trusted owner computes: ISSUED at verified signed nomination intake;REVIEWED independent control review;CONSUMED at CR-14.bootstrap.admit restricted permit issue (ST-210);EXPIRED/REVOKED terminal"
             }
           },
           "required": [
@@ -1234,77 +1234,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/updated_at"
-            },
-            "subject_id": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/subject_id"
-            },
-            "audience": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/audience"
-            },
-            "prospective_project_id": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/prospective_project_id"
-            },
-            "issuer_id": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/issuer_id"
-            },
-            "issuer_key_version": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/issuer_key_version"
-            },
-            "nomination_digest": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/nomination_digest"
-            },
-            "reviewer_id": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/reviewer_id"
-            },
-            "issued_at": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/issued_at"
-            },
-            "expires_at": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/expires_at"
-            },
-            "revoked_at": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/revoked_at"
-            },
-            "state": {
-              "$ref": "bootstrap_nomination.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "subject_id",
-            "audience",
-            "prospective_project_id",
-            "issuer_id",
-            "issuer_key_version",
-            "nomination_digest",
-            "reviewer_id",
-            "issued_at",
-            "expires_at",
-            "revoked_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "bootstrap_nomination.entity.schema.json"
-            }
-          ]
+          "$ref": "bootstrap_nomination.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

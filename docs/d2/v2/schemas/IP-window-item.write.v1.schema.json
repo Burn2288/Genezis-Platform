@@ -567,7 +567,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -611,7 +611,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -655,7 +655,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -699,7 +699,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -743,7 +743,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted normalizer verified tenant_id from active binding and membership context"
+              "description": "Trusted owner computes: trusted normalizer verified tenant_id from active binding and membership context"
             },
             "window_id": {
               "type": "object",
@@ -787,7 +787,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked moderation_window.id"
+              "description": "Trusted owner computes: locked moderation_window.id"
             },
             "provider_message_key": {
               "type": "object",
@@ -831,7 +831,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: message_dedup.provider_message_key"
+              "description": "Trusted owner computes: message_dedup.provider_message_key"
             },
             "first_received_at": {
               "type": "object",
@@ -875,7 +875,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: message_dedup.first_received_at"
+              "description": "Trusted owner computes: message_dedup.first_received_at"
             },
             "ingress_sequence": {
               "type": "object",
@@ -919,7 +919,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: message_dedup.ingress_sequence"
+              "description": "Trusted owner computes: message_dedup.ingress_sequence"
             },
             "source_event_id": {
               "type": "object",
@@ -963,7 +963,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: message_dedup.source_event_id"
+              "description": "Trusted owner computes: message_dedup.source_event_id"
             },
             "expires_at": {
               "type": "object",
@@ -1007,7 +1007,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: first_received_at+10seconds"
+              "description": "Trusted owner computes: first_received_at+10seconds"
             }
           },
           "required": [
@@ -1054,61 +1054,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "window_item.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "window_item.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "window_item.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "window_item.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "window_item.entity.schema.json#/properties/tenant_id"
-            },
-            "window_id": {
-              "$ref": "window_item.entity.schema.json#/properties/window_id"
-            },
-            "provider_message_key": {
-              "$ref": "window_item.entity.schema.json#/properties/provider_message_key"
-            },
-            "first_received_at": {
-              "$ref": "window_item.entity.schema.json#/properties/first_received_at"
-            },
-            "ingress_sequence": {
-              "$ref": "window_item.entity.schema.json#/properties/ingress_sequence"
-            },
-            "source_event_id": {
-              "$ref": "window_item.entity.schema.json#/properties/source_event_id"
-            },
-            "expires_at": {
-              "$ref": "window_item.entity.schema.json#/properties/expires_at"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "window_id",
-            "provider_message_key",
-            "first_received_at",
-            "ingress_sequence",
-            "source_event_id",
-            "expires_at"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "window_item.entity.schema.json"
-            }
-          ]
+          "$ref": "window_item.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

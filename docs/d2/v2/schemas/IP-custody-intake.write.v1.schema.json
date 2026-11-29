@@ -570,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: serverCSPRNG opaqueid once"
+              "description": "Trusted owner computes: serverCSPRNG opaqueid once"
             },
             "version": {
               "type": "object",
@@ -614,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1create otherwiseexpectedversionCAS+1"
+              "description": "Trusted owner computes: 1create otherwiseexpectedversionCAS+1"
             },
             "created_at": {
               "type": "object",
@@ -658,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: serverimmutablecreateUTC"
+              "description": "Trusted owner computes: serverimmutablecreateUTC"
             },
             "updated_at": {
               "type": "object",
@@ -702,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: servercommitUTC"
+              "description": "Trusted owner computes: servercommitUTC"
             },
             "tenant_id": {
               "type": "object",
@@ -746,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified authorized target tenant"
+              "description": "Trusted owner computes: verified authorized target tenant"
             },
             "actor_id": {
               "type": "object",
@@ -790,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified session actor"
+              "description": "Trusted owner computes: verified session actor"
             },
             "audience": {
               "type": "object",
@@ -834,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified expected bot/session audience"
+              "description": "Trusted owner computes: verified expected bot/session audience"
             },
             "resource_id": {
               "type": "object",
@@ -878,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authorized target Resource.id"
+              "description": "Trusted owner computes: authorized target Resource.id"
             },
             "binding_id": {
               "type": "object",
@@ -922,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authorized target binding.id orNULL forstage"
+              "description": "Trusted owner computes: authorized target binding.id orNULL forstage"
             },
             "purpose": {
               "type": "object",
@@ -966,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated intake purposeSTAGE/ROTATE"
+              "description": "Trusted owner computes: validated intake purposeSTAGE/ROTATE"
             },
             "intent_id": {
               "type": "object",
@@ -1010,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified immutable strong-proof-bound intent.id"
+              "description": "Trusted owner computes: verified immutable strong-proof-bound intent.id"
             },
             "expected_binding_version": {
               "type": "object",
@@ -1054,7 +1054,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked binding.version at admission"
+              "description": "Trusted owner computes: locked binding.version at admission"
             },
             "expected_credential_epoch": {
               "type": "object",
@@ -1098,7 +1098,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked binding.credential_epoch at admission"
+              "description": "Trusted owner computes: locked binding.credential_epoch at admission"
             },
             "idempotency_key": {
               "type": "object",
@@ -1142,7 +1142,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated scoped intake key"
+              "description": "Trusted owner computes: validated scoped intake key"
             },
             "payload_mac": {
               "type": "object",
@@ -1186,7 +1186,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: HMAC-SHA256 keyed custody MAC over canonical secret semantic payload"
+              "description": "Trusted owner computes: HMAC-SHA256 keyed custody MAC over canonical secret semantic payload"
             },
             "mac_key_version": {
               "type": "object",
@@ -1230,7 +1230,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: configured custody MAC key revision"
+              "description": "Trusted owner computes: configured custody MAC key revision"
             },
             "credential_id": {
               "type": "object",
@@ -1274,7 +1274,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: samepreIOcommit sealed_credential.id"
+              "description": "Trusted owner computes: samepreIOcommit sealed_credential.id"
             },
             "receipt_id": {
               "type": "object",
@@ -1318,7 +1318,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: finalverifiedcommit custody_receipt.id elseNULL"
+              "description": "Trusted owner computes: finalverifiedcommit custody_receipt.id elseNULL"
             },
             "verified_bot_id": {
               "type": "object",
@@ -1362,7 +1362,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: trusted getMe bot.id only after successful validation elseNULL"
+              "description": "Trusted owner computes: trusted getMe bot.id only after successful validation elseNULL"
             },
             "lease_owner": {
               "type": "object",
@@ -1406,7 +1406,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authenticated custody worker instance"
+              "description": "Trusted owner computes: authenticated custody worker instance"
             },
             "lease_until": {
               "type": "object",
@@ -1450,7 +1450,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: servernow+bounded configured validation lease"
+              "description": "Trusted owner computes: servernow+bounded configured validation lease"
             },
             "fencing_token": {
               "type": "object",
@@ -1494,7 +1494,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: oldfence+1 on leaseCAS"
+              "description": "Trusted owner computes: oldfence+1 on leaseCAS"
             },
             "expires_at": {
               "type": "object",
@@ -1538,7 +1538,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: admissionnow+300seconds"
+              "description": "Trusted owner computes: admissionnow+300seconds"
             },
             "state": {
               "type": "object",
@@ -1582,7 +1582,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: PENDING_VALIDATION VERIFYING VERIFIED REJECTED RETRYABLE_VALIDATION EXPIRED REVOKED exact lifecycle"
+              "description": "Trusted owner computes: PENDING_VALIDATION VERIFYING VERIFIED REJECTED RETRYABLE_VALIDATION EXPIRED REVOKED exact lifecycle"
             },
             "reason_code": {
               "type": "object",
@@ -1626,7 +1626,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: allowlisted safe validation/admission code withoutproviderURL"
+              "description": "Trusted owner computes: allowlisted safe validation/admission code withoutproviderURL"
             },
             "proof_id": {
               "type": "object",
@@ -1670,7 +1670,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated fresh intent-bound StepUpProof.id"
+              "description": "Trusted owner computes: validated fresh intent-bound StepUpProof.id"
             },
             "proof_reservation_state": {
               "type": "object",
@@ -1714,7 +1714,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: COMMITTED at T0realadmissionreceipt/proofbinding;TERMINATED failedcontinuation;RESERVEDnotemitted"
+              "description": "Trusted owner computes: COMMITTED at T0realadmissionreceipt/proofbinding;TERMINATED failedcontinuation;RESERVEDnotemitted"
             },
             "mutation_receipt_id": {
               "type": "object",
@@ -1758,7 +1758,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: T0durable local admission mutation_receipt.id boundoncebeforeI/O"
+              "description": "Trusted owner computes: T0durable local admission mutation_receipt.id boundoncebeforeI/O"
             },
             "control_evidence_id": {
               "type": "object",
@@ -1802,7 +1802,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified current resource control receipt.id lockedT0"
+              "description": "Trusted owner computes: verified current resource control receipt.id lockedT0"
             },
             "control_evidence_revision": {
               "type": "object",
@@ -1846,7 +1846,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: locked control receipt.version T0, recheckedT1andconsume"
+              "description": "Trusted owner computes: locked control receipt.version T0, recheckedT1andconsume"
             },
             "input_identity_version": {
               "type": "object",
@@ -1890,7 +1890,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: constant1 exactcanonical secretsemantics HMACpreimageversion"
+              "description": "Trusted owner computes: constant1 exactcanonical secretsemantics HMACpreimageversion"
             },
             "validation_attempts": {
               "type": "object",
@@ -1934,7 +1934,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 0atT0 thenleasedvalidationstartCAS+1 bounded5"
+              "description": "Trusted owner computes: 0atT0 thenleasedvalidationstartCAS+1 bounded5"
             },
             "original_request_id": {
               "type": "object",
@@ -1978,7 +1978,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: validated intake request.request_id immutable safe locator"
+              "description": "Trusted owner computes: validated intake request.request_id immutable safe locator"
             },
             "prepare_ref": {
               "type": "object",
@@ -2022,7 +2022,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified signed external PrepareCase.prepare_ref persistedT0 required;usedexactconfirm/status"
+              "description": "Trusted owner computes: verified signed external PrepareCase.prepare_ref persistedT0 required;usedexactconfirm/status"
             },
             "verification_attestation": {
               "type": "object",
@@ -2066,7 +2066,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-249 internal.custody.validation.attestation.persist.v1 VERIFYINGselfCAS stores exact immutable signed GetMeVerificationAttestation before externalrecordappend;currentlease/fence,prepare_ref/T0receipt tuple;identical replayonly"
+              "description": "Trusted owner computes: ST-249 internal.custody.validation.attestation.persist.v1 VERIFYINGselfCAS stores exact immutable signed GetMeVerificationAttestation before externalrecordappend;currentlease/fence,prepare_ref/T0receipt tuple;identical replayonly"
             },
             "verified_phase_ref": {
               "type": "object",
@@ -2110,7 +2110,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: ST-250 internal.custody.validation.phase.persist.v1 VERIFYINGselfCAS stores verified signed uniquephase_ref afterverified.admit and BEFOREphaseReserve/Seal;requires persistedattestation and exactparent/version2;identical replayonly"
+              "description": "Trusted owner computes: ST-250 internal.custody.validation.phase.persist.v1 VERIFYINGselfCAS stores verified signed uniquephase_ref afterverified.admit and BEFOREphaseReserve/Seal;requires persistedattestation and exactparent/version2;identical replayonly"
             }
           },
           "required": [
@@ -2182,161 +2182,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "custody_intake.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "custody_intake.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "custody_intake.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/tenant_id"
-            },
-            "actor_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/actor_id"
-            },
-            "audience": {
-              "$ref": "custody_intake.entity.schema.json#/properties/audience"
-            },
-            "resource_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/resource_id"
-            },
-            "binding_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/binding_id"
-            },
-            "purpose": {
-              "$ref": "custody_intake.entity.schema.json#/properties/purpose"
-            },
-            "intent_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/intent_id"
-            },
-            "expected_binding_version": {
-              "$ref": "custody_intake.entity.schema.json#/properties/expected_binding_version"
-            },
-            "expected_credential_epoch": {
-              "$ref": "custody_intake.entity.schema.json#/properties/expected_credential_epoch"
-            },
-            "idempotency_key": {
-              "$ref": "custody_intake.entity.schema.json#/properties/idempotency_key"
-            },
-            "payload_mac": {
-              "$ref": "custody_intake.entity.schema.json#/properties/payload_mac"
-            },
-            "mac_key_version": {
-              "$ref": "custody_intake.entity.schema.json#/properties/mac_key_version"
-            },
-            "credential_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/credential_id"
-            },
-            "receipt_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/receipt_id"
-            },
-            "verified_bot_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/verified_bot_id"
-            },
-            "lease_owner": {
-              "$ref": "custody_intake.entity.schema.json#/properties/lease_owner"
-            },
-            "lease_until": {
-              "$ref": "custody_intake.entity.schema.json#/properties/lease_until"
-            },
-            "fencing_token": {
-              "$ref": "custody_intake.entity.schema.json#/properties/fencing_token"
-            },
-            "expires_at": {
-              "$ref": "custody_intake.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "custody_intake.entity.schema.json#/properties/state"
-            },
-            "reason_code": {
-              "$ref": "custody_intake.entity.schema.json#/properties/reason_code"
-            },
-            "proof_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/proof_id"
-            },
-            "proof_reservation_state": {
-              "$ref": "custody_intake.entity.schema.json#/properties/proof_reservation_state"
-            },
-            "mutation_receipt_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/mutation_receipt_id"
-            },
-            "control_evidence_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/control_evidence_id"
-            },
-            "control_evidence_revision": {
-              "$ref": "custody_intake.entity.schema.json#/properties/control_evidence_revision"
-            },
-            "input_identity_version": {
-              "$ref": "custody_intake.entity.schema.json#/properties/input_identity_version"
-            },
-            "validation_attempts": {
-              "$ref": "custody_intake.entity.schema.json#/properties/validation_attempts"
-            },
-            "original_request_id": {
-              "$ref": "custody_intake.entity.schema.json#/properties/original_request_id"
-            },
-            "prepare_ref": {
-              "$ref": "custody_intake.entity.schema.json#/properties/prepare_ref"
-            },
-            "verification_attestation": {
-              "$ref": "custody_intake.entity.schema.json#/properties/verification_attestation"
-            },
-            "verified_phase_ref": {
-              "$ref": "custody_intake.entity.schema.json#/properties/verified_phase_ref"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "actor_id",
-            "audience",
-            "resource_id",
-            "binding_id",
-            "purpose",
-            "intent_id",
-            "expected_binding_version",
-            "expected_credential_epoch",
-            "idempotency_key",
-            "payload_mac",
-            "mac_key_version",
-            "credential_id",
-            "receipt_id",
-            "verified_bot_id",
-            "lease_owner",
-            "lease_until",
-            "fencing_token",
-            "expires_at",
-            "state",
-            "reason_code",
-            "proof_id",
-            "proof_reservation_state",
-            "mutation_receipt_id",
-            "control_evidence_id",
-            "control_evidence_revision",
-            "input_identity_version",
-            "validation_attempts",
-            "original_request_id",
-            "prepare_ref",
-            "verification_attestation",
-            "verified_phase_ref"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "custody_intake.entity.schema.json"
-            }
-          ]
+          "$ref": "custody_intake.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

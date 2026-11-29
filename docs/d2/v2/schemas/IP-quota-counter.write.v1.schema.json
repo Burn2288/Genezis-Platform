@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: resolved entitlement feature key"
+              "description": "Trusted owner computes: resolved entitlement feature key"
             },
             "window_start": {
               "type": "object",
@@ -610,7 +610,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: UTC floor of server admission time to configured window"
+              "description": "Trusted owner computes: UTC floor of server admission time to configured window"
             },
             "window_end": {
               "type": "object",
@@ -654,7 +654,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: window_start plus configured duration"
+              "description": "Trusted owner computes: window_start plus configured duration"
             },
             "used": {
               "type": "object",
@@ -698,7 +698,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: prior used plus committed admitted usage minus authorized release"
+              "description": "Trusted owner computes: prior used plus committed admitted usage minus authorized release"
             },
             "reserved": {
               "type": "object",
@@ -742,7 +742,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: prior reserved plus atomic reservation minus committed consume or release"
+              "description": "Trusted owner computes: prior reserved plus atomic reservation minus committed consume or release"
             },
             "id": {
               "type": "object",
@@ -786,7 +786,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -874,7 +874,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -918,7 +918,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             }
           },
           "required": [
@@ -1008,57 +1008,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "feature": {
-              "$ref": "quota_counter.entity.schema.json#/properties/feature"
-            },
-            "window_start": {
-              "$ref": "quota_counter.entity.schema.json#/properties/window_start"
-            },
-            "window_end": {
-              "$ref": "quota_counter.entity.schema.json#/properties/window_end"
-            },
-            "used": {
-              "$ref": "quota_counter.entity.schema.json#/properties/used"
-            },
-            "reserved": {
-              "$ref": "quota_counter.entity.schema.json#/properties/reserved"
-            },
-            "id": {
-              "$ref": "quota_counter.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "quota_counter.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "quota_counter.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "quota_counter.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "quota_counter.entity.schema.json#/properties/tenant_id"
-            }
-          },
-          "required": [
-            "feature",
-            "window_start",
-            "window_end",
-            "used",
-            "reserved",
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "quota_counter.entity.schema.json"
-            }
-          ]
+          "$ref": "quota_counter.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

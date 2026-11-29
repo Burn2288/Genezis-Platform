@@ -572,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -616,7 +616,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -660,7 +660,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -704,7 +704,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -748,7 +748,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -792,7 +792,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity."
+              "description": "Trusted owner computes: On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity."
             },
             "audience": {
               "type": "object",
@@ -836,7 +836,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience."
+              "description": "Trusted owner computes: On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience."
             },
             "session_epoch": {
               "type": "object",
@@ -880,7 +880,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
+              "description": "Trusted owner computes: Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore"
             },
             "expires_at": {
               "type": "object",
@@ -924,7 +924,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps."
+              "description": "Trusted owner computes: On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps."
             },
             "state": {
               "type": "object",
@@ -968,7 +968,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             },
             "scope_kind": {
               "type": "object",
@@ -1012,7 +1012,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
+              "description": "Trusted owner computes: verified context tagged scope discriminator TENANT or GLOBAL_OWNER"
             },
             "global_owner_id": {
               "type": "object",
@@ -1056,7 +1056,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
+              "description": "Trusted owner computes: verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT"
             },
             "purpose": {
               "type": "object",
@@ -1100,7 +1100,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
+              "description": "Trusted owner computes: BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD"
             },
             "bootstrap_nomination_id": {
               "type": "object",
@@ -1144,7 +1144,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified persisted bootstrap_nomination.id orNULL"
+              "description": "Trusted owner computes: verified persisted bootstrap_nomination.id orNULL"
             }
           },
           "required": [
@@ -1194,73 +1194,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "session.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "session.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "session.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "session.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "session.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "session.entity.schema.json#/properties/subject_id"
-            },
-            "audience": {
-              "$ref": "session.entity.schema.json#/properties/audience"
-            },
-            "session_epoch": {
-              "$ref": "session.entity.schema.json#/properties/session_epoch"
-            },
-            "expires_at": {
-              "$ref": "session.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "session.entity.schema.json#/properties/state"
-            },
-            "scope_kind": {
-              "$ref": "session.entity.schema.json#/properties/scope_kind"
-            },
-            "global_owner_id": {
-              "$ref": "session.entity.schema.json#/properties/global_owner_id"
-            },
-            "purpose": {
-              "$ref": "session.entity.schema.json#/properties/purpose"
-            },
-            "bootstrap_nomination_id": {
-              "$ref": "session.entity.schema.json#/properties/bootstrap_nomination_id"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "audience",
-            "session_epoch",
-            "expires_at",
-            "state",
-            "scope_kind",
-            "global_owner_id",
-            "purpose",
-            "bootstrap_nomination_id"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "session.entity.schema.json"
-            }
-          ]
+          "$ref": "session.entity.schema.json"
         },
         "committed_at": {
           "type": "string",

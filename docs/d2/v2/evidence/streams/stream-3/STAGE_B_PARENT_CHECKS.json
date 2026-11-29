@@ -2,7 +2,7 @@
   "scope": "CURRENT_SCHEMA_META_LOCAL_REFS_DICTIONARY_WRITER_JOINS_AND_BOUNDED_SCAN_NOT_RUNTIME",
   "counts": {
     "schema_count": 347,
-    "local_refs_and_pointers": 6461,
+    "local_refs_and_pointers": 5216,
     "dictionary_fields": 1333,
     "entity_count": 99,
     "writer_protocols": 99,

@@ -570,7 +570,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: CSPRNG opaque id allocated once at aggregate creation"
+              "description": "Trusted owner computes: CSPRNG opaque id allocated once at aggregate creation"
             },
             "version": {
               "type": "object",
@@ -614,7 +614,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: 1 on create otherwise locked previous version+1 under expected-version CAS"
+              "description": "Trusted owner computes: 1 on create otherwise locked previous version+1 under expected-version CAS"
             },
             "created_at": {
               "type": "object",
@@ -658,7 +658,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
             },
             "updated_at": {
               "type": "object",
@@ -702,7 +702,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: authoritative server UTC successful commit instant"
+              "description": "Trusted owner computes: authoritative server UTC successful commit instant"
             },
             "tenant_id": {
               "type": "object",
@@ -746,7 +746,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
             },
             "subject_id": {
               "type": "object",
@@ -790,7 +790,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Invitation acceptance: locked TeamInvitation.target_subject_id must equal current Session.subject_id; first-owner activation: verified nomination subject equal Session.subject_id; owner-transfer: locked OwnerTransfer.target_subject_id equal accepting session subject. Copy the selected verified InternalIdentity.id."
+              "description": "Trusted owner computes: Invitation acceptance: locked TeamInvitation.target_subject_id must equal current Session.subject_id; first-owner activation: verified nomination subject equal Session.subject_id; owner-transfer: locked OwnerTransfer.target_subject_id equal accepting session subject. Copy the selected verified InternalIdentity.id."
             },
             "resource_id": {
               "type": "object",
@@ -834,7 +834,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Invitation acceptance copies selected closed TeamInvitation.capabilities entry.resource_id after current issuer grant tenant/resource-subset validation. First-owner projectwide owner root uses NULL; resource-scoped grants require existing same-tenant Resource.id. Do not re-read lost invitation HTTP input."
+              "description": "Trusted owner computes: Invitation acceptance copies selected closed TeamInvitation.capabilities entry.resource_id after current issuer grant tenant/resource-subset validation. First-owner projectwide owner root uses NULL; resource-scoped grants require existing same-tenant Resource.id. Do not re-read lost invitation HTTP input."
             },
             "action": {
               "type": "object",
@@ -878,7 +878,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Invitation acceptance copies entry.action from immutable TeamInvitation.capabilities closed permission entry after active server capability catalog and issuer.action subset check. First-owner activation uses server owner-root capability code from accepted role catalog, not client role text."
+              "description": "Trusted owner computes: Invitation acceptance copies entry.action from immutable TeamInvitation.capabilities closed permission entry after active server capability catalog and issuer.action subset check. First-owner activation uses server owner-root capability code from accepted role catalog, not client role text."
             },
             "parent_grant_id": {
               "type": "object",
@@ -922,7 +922,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Invitation acceptance copies TeamInvitation.issuer_grant_id after locking that current active same-tenant issuer CapabilityGrant and validating action/resource/expiry subset. First-owner root has NULL. Owner-transfer root follows selected ownership root replacement transaction; no arbitrary client parent."
+              "description": "Trusted owner computes: Invitation acceptance copies TeamInvitation.issuer_grant_id after locking that current active same-tenant issuer CapabilityGrant and validating action/resource/expiry subset. First-owner root has NULL. Owner-transfer root follows selected ownership root replacement transaction; no arbitrary client parent."
             },
             "expires_at": {
               "type": "object",
@@ -966,7 +966,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Delegated grant expiry=min(selected TeamInvitation.capabilities entry.expires_at, current issuer CapabilityGrant.expires_at) over finite values; NULL only when both permit unbounded authority. Invitation.expires_at is independently checked at acceptance and is not substituted for intended grant lifetime. First-owner root NULL unless explicit owner policy limits it."
+              "description": "Trusted owner computes: Delegated grant expiry=min(selected TeamInvitation.capabilities entry.expires_at, current issuer CapabilityGrant.expires_at) over finite values; NULL only when both permit unbounded authority. Invitation.expires_at is independently checked at acceptance and is not substituted for intended grant lifetime. First-owner root NULL unless explicit owner policy limits it."
             },
             "state": {
               "type": "object",
@@ -1010,7 +1010,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: Use exact target state from authorized action-specific transition ST-024,ST-025,ST-117, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
+              "description": "Trusted owner computes: Use exact target state from authorized action-specific transition ST-024,ST-025,ST-117, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias."
             }
           },
           "required": [
@@ -1057,61 +1057,7 @@
           "minimum": 1
         },
         "write_set": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "capability_grant.entity.schema.json#/properties/id"
-            },
-            "version": {
-              "$ref": "capability_grant.entity.schema.json#/properties/version"
-            },
-            "created_at": {
-              "$ref": "capability_grant.entity.schema.json#/properties/created_at"
-            },
-            "updated_at": {
-              "$ref": "capability_grant.entity.schema.json#/properties/updated_at"
-            },
-            "tenant_id": {
-              "$ref": "capability_grant.entity.schema.json#/properties/tenant_id"
-            },
-            "subject_id": {
-              "$ref": "capability_grant.entity.schema.json#/properties/subject_id"
-            },
-            "resource_id": {
-              "$ref": "capability_grant.entity.schema.json#/properties/resource_id"
-            },
-            "action": {
-              "$ref": "capability_grant.entity.schema.json#/properties/action"
-            },
-            "parent_grant_id": {
-              "$ref": "capability_grant.entity.schema.json#/properties/parent_grant_id"
-            },
-            "expires_at": {
-              "$ref": "capability_grant.entity.schema.json#/properties/expires_at"
-            },
-            "state": {
-              "$ref": "capability_grant.entity.schema.json#/properties/state"
-            }
-          },
-          "required": [
-            "id",
-            "version",
-            "created_at",
-            "updated_at",
-            "tenant_id",
-            "subject_id",
-            "resource_id",
-            "action",
-            "parent_grant_id",
-            "expires_at",
-            "state"
-          ],
-          "additionalProperties": false,
-          "allOf": [
-            {
-              "$ref": "capability_grant.entity.schema.json"
-            }
-          ]
+          "$ref": "capability_grant.entity.schema.json"
         },
         "committed_at": {
           "type": "string",
