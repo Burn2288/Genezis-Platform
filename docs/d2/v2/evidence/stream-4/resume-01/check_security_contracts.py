@@ -117,8 +117,10 @@ def diagnostics(w):
             binding['action']==action,binding['phase']==phase,binding['case_id']==c['id'],
             binding['target_id']==receipt['target_id']==target,binding['target_version']==version,
             binding['intent_digest']==receipt['intent_digest'],receipt['command_id']==command,
+            stamp(proof['created_at'])<=stamp(proof['bound_at'])==stamp(receipt['committed_at'])<stamp(proof['expires_at']),
             receipt['result_ref']==g['id'],
         ]):return False
+    if not (g['created_at']==a['created_at']==w['request_receipt']['committed_at'] and stamp(a['expires_at'])<=stamp(a['created_at'])+900 and stamp(g['expires_at'])<=stamp(g['created_at'])+1800):return False
     for scope in [g['scope'],c['scope']]:
         if scope['scope']['tenant_id']!=c['tenant_id'] or 'diagnostics.read' not in scope['actions']:return False
     if w['requested_operation_id'] is not None:
@@ -206,5 +208,5 @@ def main():
           'runtime':'NOT_RUN','SQL':'NOT_RUN','provider_IO':'NOT_RUN','cryptography':'NOT_RUN',
           'shape_and_full_records':count,'closed_wire_denials':wire_denials,'redacted_projection_rows':len(projected),'bootstrap_negative_models':len(d['bootstrap_negative_models']),
           'OP_negative_models':len(d['OP_CASE_negative_models']),'cold_cases':len(d['cold_predicate_cases']),
-          'input_sha256':hashes,'dependencies':deps,'python':__import__('sys').version},indent=2))
+          'input_sha256':hashes,'dependencies':deps,'python':__import__('sys').version,'python_executable_sha256':hashlib.sha256(Path(__import__('sys').executable).read_bytes()).hexdigest()},indent=2))
 if __name__=='__main__':main()
