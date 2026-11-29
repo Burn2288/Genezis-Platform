@@ -1,0 +1,116 @@
+{
+  "status": "ACTUAL_S4_BOOTSTRAP_BUILD_READINESS_PUBLISHED_FOR_REVERSE_READBACK_NOT_DONE",
+  "S4_source": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+  "S4_tree": "3a40a67b1235ad0ff4c605b8553575a7bf17741d",
+  "chief_source": "c3fcc0ad0f7948e18e37687aa47dc6db93fd25bc",
+  "accepted_into_own_docs": [
+    "Required STATIC bootstrap policy ref/hash contract, verified registered platform client/origin and current purpose-scoped sources, no BYOB/caller identity",
+    "Actual RS256/profile.id/nonce→candidate/nomination/bind→same-primary consume owner/UOW",
+    "One exact ordinary readiness predicate: initial valid genesis without nonexistent ACK vs retained post-cold current target/generation/receipt/ACK and barriers",
+    "Current S3 STAGED mapping result observed in chief, previous source delta not silently assumed unintegrated"
+  ],
+  "still_required": [
+    {
+      "id": "S1-CONFIG-AUTH",
+      "witness": "S4 OpAuthFdEnvelope.command remains const ConfigMigrate; no ConfigRead/Propose/Apply native codec. Need actual request/private output/frame/intent/proof/receipt/replay/activation owner bindings."
+    },
+    {
+      "id": "S1-PROCESS-MODE",
+      "witness": "S4 operational inventory still ingress|worker|all while actual schema/DDL include op-auth; inventory-only correction required."
+    },
+    {
+      "id": "S1-RELEASE-SWITCH",
+      "witness": "S4 execution receipt remains migration/SQL-step; need exact fixed host activation authority and audit/receipt/target/rollback/lost-response interface, no arbitrary shell or SQL-receipt host permission."
+    }
+  ],
+  "next_input": "Chief supplies integrated common S3 source and S4 reverse readback on this actual build/readiness SHA plus three missing interfaces. No re-run of105journeys/211sources.",
+  "inputs": [
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "bytes": 21910,
+      "sha256": "04b4e54500da8c5739cb084617fdd1e37999fc71476a38a63416ec67cfc1125d"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "bytes": 48098,
+      "sha256": "b5a91d96a31ad63645b1bbec38a643051049a2a86983c003eff886d810954715"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "bytes": 32570,
+      "sha256": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "bytes": 52049,
+      "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "bytes": 33699,
+      "sha256": "2a90cfb0f50d1abe60bef7f7060214602d5893dfe9c2fdfbee5b7db481616da8"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/OP_INVENTORY.json",
+      "bytes": 161538,
+      "sha256": "ad27c4826f5b1d747e004c554c39bb5c4467c037b5b65a4c853c31eaed41179a"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "bytes": 48110,
+      "sha256": "d037171028baf2151c5173979922bf6b35014e9c7e9323372c8b34f90b26bc28"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "bytes": 89619,
+      "sha256": "665f7f92cccacef6221ef643fc8807f6a01a327b11e2a68daad800a5f8501d93"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/schemas/op-security.schema.json",
+      "bytes": 128390,
+      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+    },
+    {
+      "source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "bytes": 9276,
+      "sha256": "88a61781721757da257ff53214d7918dd9e2b7ed8c47a2b1e6d834b1359203e0"
+    },
+    {
+      "source_sha": "c3fcc0ad0f7948e18e37687aa47dc6db93fd25bc",
+      "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
+      "bytes": 6436,
+      "sha256": "ab4e3baa429cf20b43a4e1a2b42d35b6d44d559d8eea11ce71d91fb0685f6697"
+    },
+    {
+      "source_sha": "c3fcc0ad0f7948e18e37687aa47dc6db93fd25bc",
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "bytes": 40316,
+      "sha256": "9c3818e96b4a38c79db47e2a524ee0ec4986fa16ac7fd51d20beda1538f913fe"
+    },
+    {
+      "source_sha": "c3fcc0ad0f7948e18e37687aa47dc6db93fd25bc",
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "bytes": 26386,
+      "sha256": "95e6c2db1e970dce38f08316c3e82852377ad27b0c343b11fe265cbf8ebb7e8e"
+    },
+    {
+      "source_sha": "c3fcc0ad0f7948e18e37687aa47dc6db93fd25bc",
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "bytes": 72714,
+      "sha256": "e4f7e49391c82fa120e9ea13a1563b556a153114bb0a3898c699d672b7b4ab24"
+    }
+  ],
+  "authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION; S4 security semantics retained, S1 transport/build inclusion only",
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE"
+}
