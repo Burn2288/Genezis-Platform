@@ -1,0 +1,48 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "baseline_sha": "71c2a6cd592db5027d84ff147ec9cb209fd3b11c",
+  "component_source_sha": "bd942dbf15ccdd92e23fc47c053608c1dd3aede1",
+  "component_source_tree": "e376ea8dda2d0f9bc67701cb823e4ff95cf1f6bc",
+  "actual_lock_source_sha": "1c091f67d174c181ae2555d110ee3ca8ba9686eb",
+  "scratch_composition": true,
+  "inputs_sha256": {
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:Cargo.toml": "dc3219181e96040ae0c21be7a90524db936c48b4d8572f27dae580e40e4239f2",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:rust-toolchain.toml": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/Cargo.toml": "c44eb521c61e9b30d521a0ff96dfbab43a334af110f9cd47ff796aca8a173f25",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/src/lib.rs": "3f26426379e1eb77b7ab5b50195457fa3b66a90e2d286e761a5e8a3dfa496a9d",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/src/positive_integer.rs": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/src/release_manifest/mod.rs": "92bd9e0a1c9a5bc09d7f544bb7ca4a496edd10866bd50ca36e4c4d68bb42932c",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/src/release_manifest/json.rs": "ece9ac3c3bbc4b085ca62f4289e848504f33b9db5fca71d2b5cdb61a06af601d",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/tests/opaque_id.rs": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/tests/positive_integer.rs": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/tests/positive_integer_minimum.rs": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343",
+    "bd942dbf15ccdd92e23fc47c053608c1dd3aede1:crates/contracts/tests/release_manifest.rs": "40011aba33191db08c27d61494c21c63052d41a45cbe49854141bd37117df9c9",
+    "1c091f67d174c181ae2555d110ee3ca8ba9686eb:Cargo.lock": "79da0dc2ead0561bc1a94c6c8608ca0380cedf215c3ad498bcdd396610c0c32a"
+  },
+  "toolchain": "rustc1.85.0/cargo1.85.0",
+  "commands": [
+    {
+      "command": "cargo fmt -p genezis-contracts -- --check",
+      "exit": 0
+    },
+    {
+      "command": "cargo test --locked -p genezis-contracts",
+      "exit": 0,
+      "passed": 30,
+      "failed": 0,
+      "manifest_plan_tests": 13,
+      "preserved_primitive_tests": 17
+    },
+    {
+      "command": "cargo build --release --locked -p genezis-contracts",
+      "exit": 0
+    }
+  ],
+  "no_new_third_party_packages": true,
+  "root_manifest_lock_published_by_s2": false,
+  "blockers": [],
+  "remaining": "S3/S4/S5 composition and chief clean integrated qualification separate",
+  "achieved_level": "NONE",
+  "independent_pass": "NOT_ASSIGNED",
+  "overall_ready": "NOT_ASSIGNED"
+}
