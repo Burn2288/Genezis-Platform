@@ -1,0 +1,14 @@
+{
+  "source_sha": "28b236b573cda52d6abc63452f0d7d1d030f3eb9",
+  "source_tree": "4aea252ee2ed9217af2fbf0744804046012b785d",
+  "checked_input_count": 27,
+  "all_checked_input_bytes_unchanged": true,
+  "delivery_only_paths": [
+    "evidence/stream-4/resume-01/FINITE_CHECK_REPORT.json",
+    "evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
+    "evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
+    "evidence/stream-4/resume-01/PUBLICATION_REVIEW.json"
+  ],
+  "scope": "S4_FINITE_DOCUMENT_MODELS_ONLY",
+  "runtime": "NOT_RUN"
+}

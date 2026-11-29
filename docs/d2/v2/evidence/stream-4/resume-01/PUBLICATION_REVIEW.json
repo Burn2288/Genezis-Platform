@@ -1,0 +1,23 @@
+{
+  "source_sha": "28b236b573cda52d6abc63452f0d7d1d030f3eb9",
+  "reviewed_payloads": [
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/FINITE_CHECK_REPORT.json",
+      "sha256": "055c46789b74191897cee5ac99528d23f386c4dfedd646296ecf7d32fc79a489",
+      "findings": []
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
+      "sha256": "cb7f1e5531a0edc66a578df0456390bf5c93fd264e7bd83dc0031b57f87d1723",
+      "findings": []
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
+      "sha256": "a75b7a5c91735d759d0015bb73868680882f7fd4eabb35d02ea391e27655ce29",
+      "findings": []
+    }
+  ],
+  "content_review": "Report metadata, file/dependency digests, synthetic fixture results and precise repository source readback only. No real user payloads, credentials, contact details or private keys. Source payloads reviewed before each prior publication.",
+  "self_review": "This review file contains only these generic metadata and public source identifiers; self hash intentionally omitted.",
+  "conclusion": "No secrets or personal data detected in changed delivery payloads."
+}
