@@ -1,0 +1,257 @@
+{
+  "source_sha": "a32fd788b43bff19634e12fd5e50f46c78a7f331",
+  "source_tree": "b7d11f4d31e9325cfc65150d4fe3a4327bb34be4",
+  "steps": [
+    {
+      "id": "rustc_version",
+      "argv": [
+        "$CARGO_BIN/rustc",
+        "+1.85.0",
+        "--version",
+        "--verbose"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 0.022,
+      "stdout_sha256": "be9e105cd61ce407c0e06d80a25240f93cc48de72942117e1886f09aa08f9a2a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "cargo_version",
+      "argv": [
+        "$CARGO_BIN/cargo",
+        "+1.85.0",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 0.014,
+      "stdout_sha256": "2d3bc7bb1b2e9f3bfeadb1b2a370e8462c3c3a0bc7481c2d8d5fa4e6953465bf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "workspace",
+      "argv": [
+        "$CARGO_BIN/cargo",
+        "+1.85.0",
+        "metadata",
+        "--no-deps",
+        "--format-version",
+        "1",
+        "--locked"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 0.012,
+      "stdout_sha256": "8e8156ad80fa567462ef7bf2285d670e40f89392c91a0f6c66f28108ed320d9f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "release_build",
+      "argv": [
+        "$CARGO_BIN/cargo",
+        "+1.85.0",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 20.332,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "5d38a2b9c94c484151f93336aa56b5f8140034d0a530569eef0aeaa691cb5753"
+    },
+    {
+      "id": "help",
+      "argv": [
+        "/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/release/genezis-core",
+        "--help"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 0.003,
+      "stdout_sha256": "a5c272c82f04550100fb8ddfa0fcaf93ab5e82449b3d858d30cf6230786761d9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "version",
+      "argv": [
+        "/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/release/genezis-core",
+        "--version"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 0.001,
+      "stdout_sha256": "5a8464c06e22762dfe47b139681ac19733043be767486b6c01ac3602d1396c6e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "serve",
+      "argv": [
+        "/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/release/genezis-core",
+        "serve"
+      ],
+      "expected_exit": 64,
+      "actual_exit": 64,
+      "matched": true,
+      "elapsed_seconds": 0.001,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "id": "unknown",
+      "argv": [
+        "/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/release/genezis-core",
+        "__dev01_unsupported__"
+      ],
+      "expected_exit": 64,
+      "actual_exit": 64,
+      "matched": true,
+      "elapsed_seconds": 0.002,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "id": "unknown_option",
+      "argv": [
+        "/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/release/genezis-core",
+        "--__dev01_unsupported__"
+      ],
+      "expected_exit": 64,
+      "actual_exit": 64,
+      "matched": true,
+      "elapsed_seconds": 0.001,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "id": "empty",
+      "argv": [
+        "/workspace/scratch/79af9559e060/dev01-audit-work/replay/target/release/genezis-core"
+      ],
+      "expected_exit": 64,
+      "actual_exit": 64,
+      "matched": true,
+      "elapsed_seconds": 0.002,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8a3be6724245c2efe9de6ce60d9bb3ac1062bcf71044978e55a14f04c13eeeaf"
+    },
+    {
+      "id": "workspace_tests",
+      "argv": [
+        "$CARGO_BIN/cargo",
+        "+1.85.0",
+        "test",
+        "--workspace",
+        "--locked",
+        "--",
+        "--test-threads=1"
+      ],
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matched": true,
+      "elapsed_seconds": 10.598,
+      "stdout_sha256": "5085d5fe906dd730ea9fe1368414c4182969bacb6903683d782ecb7625de45dc",
+      "stderr_sha256": "367cf4be207a5273cb58dfce71b6693cbac61c5be899d4aca4a5646026ea42fb"
+    }
+  ],
+  "source_archive_sha256": "424f697f915e8d776bad7b935bfc41091dd1d3edc95e2588c4f31eca978814f7",
+  "runner_sha256": "390616f4c9e2cd8f89f0c01325c7b35f858b7598745855ceec61bf8669cf500c",
+  "scratch_instrumentation": "NONE",
+  "independent_audit": "CHIEF_AUDITOR_EXECUTED_REVIEWED_RUNNER_AND_EXTERNAL_PROBES",
+  "audit_2": "UNASSIGNED",
+  "boundary": "Build/CLI/static config engineering verification only; no DB/listener/serve/readiness/domain/live/deploy/purchases. No bitwise reproducibility claim.",
+  "binary": {
+    "sha256": "05677c835372d1a90b045011183faf006947f07ff65ec32366c6aebddd939fae",
+    "bytes": 440784,
+    "version": "0.1.0"
+  },
+  "config_coverage": {
+    "valid_defaults": {
+      "tests": [
+        "config::tests::defaults_and_reader_port_are_real_static_results",
+        "config::tests::closed_required_surface_and_all_schema_defaults"
+      ],
+      "all_passed": true,
+      "assertion_review": "from_reader(VALID).unwrap() checks static fields, all listed defaults and File/Default provenance; schema properties.default loop checks every declared default. Synthetic fixture load must succeed."
+    },
+    "duplicate_key": {
+      "tests": [
+        "config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected"
+      ],
+      "all_passed": true,
+      "assertion_review": "Appends duplicate deployment_id, escaped decoded deployment_\\u0069d, and nested x duplicates; unwrap_err().code must equal DuplicateKey. Trailing second document must be InvalidJson."
+    },
+    "unknown_key": {
+      "tests": [
+        "config::tests::closed_required_surface_and_all_schema_defaults"
+      ],
+      "all_passed": true,
+      "assertion_review": "Inserts direct_password with sentinel; unwrap_err().code equals UnknownField and Debug/Display must not disclose sentinel."
+    },
+    "missing_required": {
+      "tests": [
+        "config::tests::closed_required_surface_and_all_schema_defaults"
+      ],
+      "all_passed": true,
+      "assertion_review": "Iterates actual frozen deployment schema.required; independently removes each key from the otherwise valid fixture; every load must return Err."
+    },
+    "wrong_type": {
+      "tests": [
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked",
+        "config::tests::json_schema_integer_semantics_do_not_round_through_f64"
+      ],
+      "all_passed": true,
+      "assertion_review": "Sets every declared property to null and requires Err. Numeric controls reject strings and booleans; integer controls reject fractional/overflow values without f64 rounding while accepting mathematically integral JSON numbers."
+    },
+    "oversize": {
+      "tests": [
+        "config::tests::reader_stops_after_one_byte_over_limit"
+      ],
+      "all_passed": true,
+      "assertion_review": "Infinite Read must stop at MAX_CONFIG_BYTES+1 and return TooLarge. Exact 65536-byte padded valid JSON succeeds; one additional byte returns TooLarge."
+    },
+    "invalid_utf8": {
+      "tests": [
+        "config::tests::io_and_utf8_fail_without_retaining_errors"
+      ],
+      "all_passed": true,
+      "assertion_review": "from_bytes([0xff]).unwrap_err().code equals InvalidUtf8. Broken reader returns Io and diagnostics omit private sentinel."
+    },
+    "enum": {
+      "tests": [
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked"
+      ],
+      "all_passed": true,
+      "assertion_review": "Rejects environment production, process_mode op-auth, log_level DEBUG and invalid fixed profiles; changes are applied independently to the valid synthetic fixture."
+    },
+    "bounds": {
+      "tests": [
+        "config::tests::property_types_bounds_enums_and_optionals_are_checked",
+        "config::tests::json_schema_integer_semantics_do_not_round_through_f64"
+      ],
+      "all_passed": true,
+      "assertion_review": "For queue_per_tenant, worker_concurrency, ingress_max_bytes and max_attempts rejects min-1/max+1 and accepts min/max. Also rejects empty provider,129-character operator and invalid config_version, preserving exact 9007199254740993.0 without rounding."
+    },
+    "static_combination": {
+      "tests": [
+        "config::tests::static_profile_pair_and_separate_op_origin_constraints"
+      ],
+      "all_passed": true,
+      "assertion_review": "Rejects effects enabled in synthetic, campaign ref/digest present alone, and pilot lacking required provider/operator/TLS fields. Completed pilot-shaped fixture succeeds only statically; equivalent tenant/OP origins after case/default-port normalization reject."
+    }
+  },
+  "source_files_changed": [],
+  "input_manifest_sha256": "9e49522792da486d03dae087cd5a39e699c40458026167c31f6a507f84e7c14d",
+  "source_input_count": 1873,
+  "execution_actor": "CHIEF_AUDITOR",
+  "raw_runner_status": "S5_ENGINEERING_CHECKS_COMPLETE",
+  "independent_verdict": "CHANGES_REQUIRED_FOR_DEV_01"
+}
