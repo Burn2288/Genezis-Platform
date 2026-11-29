@@ -1,0 +1,947 @@
+{
+  "kind": "S5_RESIDUAL_TEST_PLAN_NOT_A_SECOND_CURRENT_REGISTRY",
+  "status": "PREVIEW_INPUT_REQUIRED_NOT_COMPLETED_QUALIFICATION",
+  "base_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "base_tree": "b5c3be19cf5bfc235b4940d45354f15fb871f20e",
+  "registry": "docs/d2/v2/CORRECTION_MAP.md",
+  "authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION; doc-only check design under D2-RESUME-01",
+  "preservation": "105notes/315criteria/59gap rows/15initialroutes/19latertraces remain distinct source-cut evidence. No full rereview or silent result transfer.",
+  "checks": [
+    {
+      "registry_id": "DOC-P01",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "CE25(a): literal provider writer requires active application BotBinding/initData before first owner control.",
+      "affected_paths": [
+        "RESOURCE_ADMISSION.md",
+        "12_AUTH_PRIVACY.md",
+        "OP_INTEGRATION.md",
+        "INTERNAL_PROTOCOLS.json",
+        "COMMAND_CATALOG.json",
+        "DATA_DICTIONARY.csv",
+        "09_DATA.md",
+        "schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+        "schemas/IP-provider-binding.write.v1.schema.json"
+      ],
+      "finite_positive_controls": [
+        "Trace actual independent Telegram identity assertion -> pinned verifier -> typed receipt -> exact admitted caller -> ProviderBinding writer -> same UOW/receipt replay -> first owner -> first control -> R2; freeze actual IDs/epochs/expiry/audience across links.",
+        "Validate full records/requests/results and first-control readback using actual accepted branch, never seeded preconditions."
+      ],
+      "finite_negative_controls": [
+        "Client UID without verified receipt; token/getMe-only identity; wrong subject/audience/issuer/expiry; replay or already consumed receipt; substituted identity/provider; active application binding unavailable; failure before atomic commit produces no partial binding."
+      ],
+      "required_closure": "Named producer/read/authority/transaction semantics and corresponding typed witnesses agree; schema success alone is insufficient.",
+      "doc_areas": [
+        "DOC-02",
+        "DOC-03",
+        "DOC-04",
+        "DOC-06",
+        "DOC-07",
+        "DOC-08",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "D2-A01",
+        "D2-A09"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P02",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "CE29: OP_CASE adapter has four mutation branches; status/diagnostics readers use tenant cookie. Deployment OP_JIT read is a separate scope.",
+      "affected_paths": [
+        "OP_SECURITY.md",
+        "OP_INTEGRATION.md",
+        "COMMAND_CATALOG.json",
+        "CAPABILITY_MATRIX.csv",
+        "schemas/op-tenant-case-adapter.schema.json",
+        "schemas/op-security.schema.json",
+        "07_SUPPORT_ENTITLEMENTS_UX.md"
+      ],
+      "finite_positive_controls": [
+        "Actual private transport -> verified OpSession -> case-scoped JitGrant selector -> authoritative case/principal/scope/version -> redacted response; verify normal owner reads stay reachable."
+      ],
+      "finite_negative_controls": [
+        "Tenant cookie as OP credential; foreign case/principal/tenant; expired/revoked JIT/session; missing selected justification/authority; arbitrary tenant content; deployment JIT widened to product case read; unsafe diagnostic fields."
+      ],
+      "required_closure": "Named private reader/DTO/adapter or exact equivalent reaches correct product record with closed redaction/authority; no implicit promotion.",
+      "doc_areas": [
+        "DOC-02",
+        "DOC-03",
+        "DOC-04",
+        "DOC-07",
+        "DOC-09",
+        "DOC-11",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "D2-A01",
+        "D2-A09"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P03",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "24 preserved WIP drafts and ancestors are not qualified by source3b7047d; missing download.issue fixture and further producer/read joins.",
+      "affected_paths": [
+        "COMMAND_CATALOG.json",
+        "INTERNAL_PROTOCOLS.json",
+        "DATA_DICTIONARY.csv",
+        "09_DATA.md",
+        "STATE_TRANSITIONS.csv",
+        "EVENT_CATALOG.json",
+        "IP_TRANSITION_BINDINGS.csv",
+        "STATE_SCHEMA_BINDINGS.csv",
+        "TRANSITION_RESULT_TARGETS.csv",
+        "AUTOMATA_INVENTORY.csv",
+        "CAPABILITY_MATRIX.csv",
+        "schemas",
+        "examples",
+        "evidence/streams/stream-3/OWNER_PAUSE_FILES.json",
+        "evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+        "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json"
+      ],
+      "finite_positive_controls": [
+        "Check S3 per-file/ancestor integrate/fix/reject against raw WIP bytes; derive actual field/entity/operation/transition universe from accepted input, no fixed143/144 ceiling.",
+        "Map actual DDL columns/type/nullability/keys and internal assignments -> state/event/result/read; full fixtures for export.download.issue/redemption and every changed aggregate.",
+        "Targeted joins: prestart rules; ru/en editor; nested answers/self-report; reuse/reentry/attribution; analytics cohort/asOf/cursor/privacy; queue actions; hidden resource candidate catalog and grant-skip receipts; detector exception publisher/message-author bot; ticket visibility; absent profile create/active-owner uniqueness; session activity/refresh/reuse/expiry; handle reviewer locator/independence; export TTL/redemption; zero-plan completed_event_id."
+      ],
+      "finite_negative_controls": [
+        "Field, writer, transition, fixture, result mapping and event-join omissions; schema-valid but unproduced field; stale/foreign references; old expectation changed without explicit normative disposition; invalid cursor/privacy cohort; nested JSON stringified; zero-plan terminal without actual event witness."
+      ],
+      "required_closure": "Each changed source join has exact accepted producer/input/store/guard/TX/output/readback and finite controls; declined WIP has owner rationale, no stale fixtures.",
+      "doc_areas": [
+        "DOC-03",
+        "DOC-04",
+        "DOC-05",
+        "DOC-06",
+        "DOC-07",
+        "DOC-09",
+        "DOC-10",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "D2-A03",
+        "D2-A04",
+        "D2-A05",
+        "D2-A06",
+        "D2-A07",
+        "D2-A08"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P04",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "Canonical readiness unconditionally requires restore ACK although accepted genesis NORMAL/fence0/NULLcase has no restore lease.",
+      "affected_paths": [
+        "08_CONTRACTS.md",
+        "OP_INTEGRATION.md",
+        "COLD_RESTORE.md",
+        "INTERNAL_PROTOCOLS.json",
+        "COLD_RESTORE_PORTS.json",
+        "COLD_RESTORE_INVENTORY.json",
+        "schemas/cold-restore.schema.json",
+        "BUILD_RUN_CONFIG.md"
+      ],
+      "finite_positive_controls": [
+        "Genesis NORMAL/fence0/caseNULL/leaseNULL without fabricated ACK is eligible only under exact accepted readiness predicate.",
+        "After actual cold lease require exact current target/generation/manifest/sealed quorum/ACK/readiness; compare all canonical predicates."
+      ],
+      "finite_negative_controls": [
+        "Nonzero fence or active/previous cold case incorrectly treated as genesis; missing/stale/wrong-generation/wrong-scope/wrong-target ACK; unsealed quorum; deletion/revocation barrier bypass.",
+        "Retain two calls_writer,5 numeric types,39 OP timestamp fixes, both secret-intake policy branches and both realm/outbox narrative dispositions."
+      ],
+      "required_closure": "First normal setup and restored start both reachable on correct authority; ACK exception is exact, no blanket restore bypass.",
+      "doc_areas": [
+        "DOC-02",
+        "DOC-04",
+        "DOC-05",
+        "DOC-06",
+        "DOC-07",
+        "DOC-11",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "D2-A04",
+        "D2-A09"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P05",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "UX paths and59 gap dispositions are tied to earlier catalog; backend gaps cannot be replaced by buttons.",
+      "affected_paths": [
+        "05_UX.md",
+        "06_ONBOARDING.md",
+        "07_SUPPORT_ENTITLEMENTS_UX.md",
+        "UX_ACTIONS.csv",
+        "SCREEN_CATALOG.csv",
+        "evidence/streams/stream-2/PERSONAL_105_GAP_DISPOSITIONS.csv",
+        "COMMAND_CATALOG.json",
+        "INTERNAL_PROTOCOLS.json"
+      ],
+      "finite_positive_controls": [
+        "For changed journeys compare actor/capability -> actual screen/action -> request fields/nullability/localization -> command/state/error -> result/readback; update only affected105-note chains/19trace continuations.",
+        "Keep105 notes,59 gap rows,15 original routes,19 later flows as distinct source sets; preserve original texts/IDs."
+      ],
+      "finite_negative_controls": [
+        "UI-only missing producer; forbidden hidden selectors exposed; stale capability actions treated as authority; untranslated localized DTO/body; normal owner reader removed by private OP change; no-rule-body start; outdated migration notices/UNKNOWN claim."
+      ],
+      "required_closure": "S2 final accepted-source readback plus S5 affected-path evidence; unchanged reviews reused only with input proof.",
+      "doc_areas": [
+        "DOC-04",
+        "DOC-07",
+        "DOC-09",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "D2-A01",
+        "D2-A07",
+        "D2-A08"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P06",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "Prior12430/1593/2871 results apply only to named source/dependencies; final source/checkers/generated inputs not yet frozen.",
+      "affected_paths": [
+        "COMMAND_CATALOG.json",
+        "INTERNAL_PROTOCOLS.json",
+        "DATA_DICTIONARY.csv",
+        "09_DATA.md",
+        "STATE_TRANSITIONS.csv",
+        "EVENT_CATALOG.json",
+        "IP_TRANSITION_BINDINGS.csv",
+        "STATE_SCHEMA_BINDINGS.csv",
+        "TRANSITION_RESULT_TARGETS.csv",
+        "AUTOMATA_INVENTORY.csv",
+        "CAPABILITY_MATRIX.csv",
+        "FIELD_ACCEPTANCE_MATRIX.csv",
+        "15_ACCEPTANCE.md",
+        "IMPLEMENTATION_LEVEL_MATRIX.csv",
+        "REQUIREMENTS_TRACEABILITY.csv",
+        "evidence/stream-5/checks",
+        "schemas",
+        "examples"
+      ],
+      "finite_positive_controls": [
+        "Freeze concrete chief source_sha including accepted source/checkers/fixtures/helpers; collect all inspected inputs/discovery memberships/external versions.",
+        "Rebuild affected full field/internal/operational fixtures, run strict bindings/storage/realm scope/full contexts/finite narrative controls; retain630baseline identities/constraints,263/264 history,57+3 and14payload/2event dispositions."
+      ],
+      "finite_negative_controls": [
+        "Missing helper/schema/fixture/input hash; new file unnoticed by discovery glob; stale report transferred to changed input; expected field/value/ID silently replaced; missing intended-negative validator; strict disabled."
+      ],
+      "required_closure": "Exact source and delivery applicability, affected checks repeated when actual input changes; levels NONE/runtimeNOT_RUN/independentPASS not assigned.",
+      "doc_areas": [
+        "DOC-03",
+        "DOC-04",
+        "DOC-05",
+        "DOC-06",
+        "DOC-07",
+        "DOC-08",
+        "DOC-09",
+        "DOC-10",
+        "DOC-11",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "D2-A01",
+        "D2-A02",
+        "D2-A03",
+        "D2-A04",
+        "D2-A05",
+        "D2-A06",
+        "D2-A07",
+        "D2-A08",
+        "D2-A09",
+        "D2-A10"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P07",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "Historical A01..A10/O-01/GOV-01,24gates/30checklist rows require current evidence; chief owns sole registry.",
+      "affected_paths": [
+        "CORRECTION_MAP.md",
+        "INTEGRATION_REVIEW.md",
+        "evidence/stream-5/GATES_24_SEED.csv",
+        "evidence/stream-5/CLOSURE_30_SEED.csv",
+        "INDEX.md",
+        "CHANGELOG.md"
+      ],
+      "finite_positive_controls": [
+        "Provide per-item evidence to chief existing registry; distinguish author assertion, S5 observation and independent auditor role; historical statuses retained.",
+        "Map applicable evidence to12 DOC areas weights7/8/12/14/8/10/10/8/8/5/6/4 without selfpercentage;30 rows are requirements/history, not processes."
+      ],
+      "finite_negative_controls": [
+        "Mass rename OPEN toPASS; infer peer DONE from artifact; obsolete source cut called current; create parallel registry; engineer choice called owner-personally-approved."
+      ],
+      "required_closure": "Chief integrates precise current dispositions/evidence; S5 cannot assign process completion or independent acceptance.",
+      "doc_areas": [
+        "DOC-01",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "O-01",
+        "GOV-01"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    },
+    {
+      "registry_id": "DOC-P08",
+      "registry_authority": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "original_counterexample": "Final delivery/applicability/five-stream completion is chief-owned, not inferable from S5 preview.",
+      "affected_paths": [
+        "MANIFEST.json",
+        "MACHINE_READABLE_INDEX.json",
+        "CORRECTION_MAP.md",
+        "evidence/chief/PAUSE_PROCESS_LEDGER.json",
+        "SOURCE_REGISTER.md"
+      ],
+      "finite_positive_controls": [
+        "Compare source/delivery raw Git mode/kind/blob/hash for complete used inputs including scripts/imported helpers/schemas/generated fixtures and discovery membership; only explicitly listed report additions may differ.",
+        "Read remote commit/tree after every publication; protect historical sources; typed launch inputs specify type/source/validation/required phase/missing behavior."
+      ],
+      "finite_negative_controls": [
+        "Unlisted input change accepted as report-only; source/delivery confused; unpublished branch treated as delivered; unavailable legacy checkout called restored; runtime or achieved level fabricated."
+      ],
+      "required_closure": "Chief proves coherent delivery and all five actual readbacks before overallREADY; S5 remains partial until exact integrated input is supplied.",
+      "doc_areas": [
+        "DOC-01",
+        "DOC-11",
+        "DOC-12"
+      ],
+      "audit_findings": [
+        "O-01",
+        "GOV-01",
+        "D2-A10"
+      ],
+      "qualification": "PLANNED_NOT_EXECUTED_ON_FINAL_INPUT"
+    }
+  ],
+  "WIP_source_sha": "e0777cfa792a884062cfe9397a687d69dad029dd",
+  "WIP_tree": "a24dee775ae84e3ceac76a88b4b989a1c39dea89",
+  "WIP_24_raw_bytes_verified": [
+    {
+      "path": "docs/d2/v2/09_DATA.md",
+      "sha256": "2f9c92e9273d5b5eb2ceed148fc29ea478d0fb42c39d788890a02f6c4233b584",
+      "bytes": 198830,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/AUTOMATA_INVENTORY.csv",
+      "sha256": "984f0456661bf6e38c438d8986327f9721c103f3fcee95f06b19363b5cb781f4",
+      "bytes": 49252,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "sha256": "5436bd1c6a5bc8bb370106c5b2ff2513c9f282ce7eafac74e8a3f63ef2f53f02",
+      "bytes": 1041942,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/DATA_DICTIONARY.csv",
+      "sha256": "24f4fbe8a8740b81d90ccb7bd383787fa49fab6737ed1942f4af34cc140cbac5",
+      "bytes": 429834,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb",
+      "bytes": 1438624,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "sha256": "8c2c558a6614f6b879b9d46662ce89045b2731daa834909e97d0dcbf61860161",
+      "bytes": 1010266,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
+      "sha256": "9339b909236840ead15d3cf4bb27ea5ec906f872e17f18d01d49fdf5fe4c0eba",
+      "bytes": 70051,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
+      "sha256": "8de974cf5fe0bb5151368c3d3e3b1b7632e895ccca982dcec031ae405b2c982e",
+      "bytes": 18433,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/STATE_TRANSITIONS.csv",
+      "sha256": "a631a1aa370a924d75749f56ffee0dfa1282c6720be747d167c4fb25b1e9586b",
+      "bytes": 239710,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "sha256": "148e06466c5ad28c4aea5eeca7d773d006811d643f88354d2d66be37aba8c503",
+      "bytes": 56201,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/FULL_STATE_RECORD_VALIDATION.json",
+      "sha256": "8bfb1b3a36510ffc81b913aedb59e65438a856670770099ea97aa4d78b4f0d8b",
+      "bytes": 1052748,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/checks/check_full_state_records.py",
+      "sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc",
+      "bytes": 35895,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-02.bootstrap.session.establish.v1.schema.json",
+      "sha256": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28",
+      "bytes": 6664,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-03.home.read.v1.schema.json",
+      "sha256": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
+      "bytes": 22086,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-04.form.preview.v1.schema.json",
+      "sha256": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4",
+      "bytes": 7821,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/CR-05.analytics.read.v1.schema.json",
+      "sha256": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+      "bytes": 9908,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-provider-binding.write.v1.schema.json",
+      "sha256": "28eed69c939ef93e05d3a3b799617effe6168e628d28e0afcf8fe93986d504e2",
+      "bytes": 37703,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-session.write.v1.schema.json",
+      "sha256": "c8ee60257b075472ffa7f64d209e2c8adde7af5ef05ecd47a333d0cacc6534d8",
+      "bytes": 67469,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
+      "sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10",
+      "bytes": 29911,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/IP-analytics-projection-head.write.v1.schema.json",
+      "sha256": "57eae3ea2615763b5d519caec59379f02f8ca7fca0d19b2a955dde6793bae62f",
+      "bytes": 35907,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/analytics-cursor.schema.json",
+      "sha256": "63f853d3790e964d0d2a659d17e01dcc7fab88002e5e444b83a8ff35fdf4e99a",
+      "bytes": 4048,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/analytics_projection_head.entity.schema.json",
+      "sha256": "c2b12982c8acb88134604e9d20a705fe20efe84f96b0e4952d25d08661914550",
+      "bytes": 1251,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "sha256": "a7e3a63b2567f2a75a3be726db733cf539c772e0485ddbc490ff8f49c3508c19",
+      "bytes": 12616,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    },
+    {
+      "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
+      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046",
+      "bytes": 952,
+      "disposition_owner": "S3; security meaning S4",
+      "S5_test_groups": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "acceptance": "NOT_ACCEPTED_BY_S5_PREVIEW"
+    }
+  ],
+  "WIP_ancestor_inputs": [
+    "f25f74b2663d87748095a87da3f3425c4c4d50c6",
+    "593fc6adaa9581222a973f7e76024677a6a9715c",
+    "72ec7965956ac482e6b8ce332289bfa52e6435de"
+  ],
+  "inspected_base_inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "22c7a110ff12ce3316297c6c85876b1460ee97df2d88d42fdfa8d2a26fdbdc43",
+      "bytes": 11035
+    },
+    {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+      "sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d",
+      "bytes": 33910
+    },
+    {
+      "path": "docs/d2/v2/CORRECTION_MAP.md",
+      "sha256": "3b0a1df3a0651ab56df28e774d6170cfc3261f032015994ca54809909c4ff105",
+      "bytes": 15943
+    },
+    {
+      "path": "docs/d2/v2/PAUSE_HANDOFF_2026-11-29.md",
+      "sha256": "ef12ed0fe3539f3735ad6a58710ca8f9e64dfedacf26f8cb0647fb791c3e40cf",
+      "bytes": 26443
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "sha256": "fbd8377ba9561b0582e2a8ea73f6dbe3ea8e4e03dc4a961e6b7d86a45cab39a3",
+      "bytes": 21708
+    },
+    {
+      "path": "docs/d2/v2/evidence/chief/SOURCE_RECHECK.md",
+      "sha256": "2c42239e3a403222b51431f4812153544ca852aeea3f866d6bca9947144d4b40",
+      "bytes": 6386
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CHECKPOINT_3b7047d.md",
+      "sha256": "1419468f5f7d13d3b365e21e97cbbd8ab39f137b14df8208d2c025ea75ba114e",
+      "bytes": 6136
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+      "sha256": "45ff29f27a4fe69dfab3841e19593d0b83668b469d023fc8559d8f2752214520",
+      "bytes": 255204
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_GAP_DISPOSITIONS_ba41de7.json",
+      "sha256": "98f37aaa9cfc1b3c58d129fb337c8863ec271a936c924a0545a072ed0a288efd",
+      "bytes": 89066
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/FINALQ_CLEANROOM_TRACES_4d7cae5.json",
+      "sha256": "313f218604cbaea96fe262a79173051a7604da45c95b32a0e798ac57c1fe2003",
+      "bytes": 217281
+    }
+  ],
+  "input_request": {
+    "INPUT_REQUIRED_SHA": "Chief-published common integrated source commit, fixed after S1/S2/S3/S4 interfaces accepted; not known yet",
+    "paths": "Accepted changed paths in check groups including exact S4-to-S3 bootstrap/OP_CASE/cold interfaces, S3 per-file+ancestor dispositions/product fixtures, S2 actual catalog readback, S1 build/genesis joins; integrate this checkplan/helper before final source freeze.",
+    "next": "Read actual changed source, adjudicate finite counterexamples, update only affected owned acceptance/trace/field/realm artifacts, run affected checks, send chief final source readback."
+  },
+  "runtime": "NOT_RUN",
+  "levels": "NONE",
+  "independent_acceptance": "NOT_ASSIGNED",
+  "other_AI_sessions": 0,
+  "doc_area_evidence_plan": [
+    {
+      "area_id": "DOC-01",
+      "area": "Нормативная база и состав",
+      "weight": 7,
+      "applicable_checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-02",
+      "area": "Архитектура и компоненты",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P04"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-03",
+      "area": "Данные и хранение",
+      "weight": 12,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-04",
+      "area": "Команды API события",
+      "weight": 14,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-05",
+      "area": "Состояния и алгоритмы",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-06",
+      "area": "Конкуренция и доставка",
+      "weight": 10,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-07",
+      "area": "Identity auth permissions",
+      "weight": 10,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-08",
+      "area": "Telegram и интеграции",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-09",
+      "area": "Mini App и пути",
+      "weight": 8,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-10",
+      "area": "Правила и модерация",
+      "weight": 5,
+      "applicable_checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-11",
+      "area": "Сборка и эксплуатация",
+      "weight": 6,
+      "applicable_checks": [
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P06",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    },
+    {
+      "area_id": "DOC-12",
+      "area": "NFR и приёмка",
+      "weight": 4,
+      "applicable_checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P05",
+        "DOC-P06",
+        "DOC-P07",
+        "DOC-P08"
+      ],
+      "evidence": "Original counterexample + accepted source fix + targeted finite closure + exact input hash applicability; final evidence pending source readback",
+      "score": "NOT_ASSIGNED"
+    }
+  ],
+  "historical_audit_disposition_readback_inputs": [
+    {
+      "id": "D2-A01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A02",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A03",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A04",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P04",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A05",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A06",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A07",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A08",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P03",
+        "DOC-P05",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A09",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P01",
+        "DOC-P02",
+        "DOC-P04",
+        "DOC-P06"
+      ]
+    },
+    {
+      "id": "D2-A10",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P06",
+        "DOC-P08"
+      ]
+    },
+    {
+      "id": "O-01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ]
+    },
+    {
+      "id": "GOV-01",
+      "source_ref": "CORRECTION_MAP.md at 7000614147ee37b1b3ea297880a5f8a4b232acf3",
+      "S5_observation": "Historical source-cut disposition preserved; targeted residual checks required after accepted integration, not automatically OPEN or CLOSED",
+      "checks": [
+        "DOC-P07",
+        "DOC-P08"
+      ]
+    }
+  ]
+}
