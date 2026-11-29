@@ -13,6 +13,27 @@ use serde_json::Value;
 use crate::{OpaqueId, PositiveInteger};
 use json::Node;
 
+const ROOT_FIELDS: &[&str] = &[
+    "release_id",
+    "source_commit",
+    "source_tree",
+    "backend_lock_sha256",
+    "frontend_lock_sha256",
+    "assets_sha256",
+    "schema_min",
+    "schema_max",
+    "migration_target",
+    "target",
+    "toolchain_revision",
+    "built_at",
+    "files",
+    "vendor_lock_sha256",
+    "phase0_checksum",
+    "op_auth_schema_version",
+    "recovery_schema_version",
+];
+const FILE_FIELDS: &[&str] = &["path", "sha256", "bytes"];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ManifestError {
     InvalidJson,
@@ -100,28 +121,7 @@ impl ReleaseManifest {
     pub fn parse(input: &[u8]) -> Result<Self, ManifestError> {
         let root = json::parse(input)?;
         let fields = object(&root)?;
-        closed(
-            fields,
-            &[
-                "release_id",
-                "source_commit",
-                "source_tree",
-                "backend_lock_sha256",
-                "frontend_lock_sha256",
-                "assets_sha256",
-                "schema_min",
-                "schema_max",
-                "migration_target",
-                "target",
-                "toolchain_revision",
-                "built_at",
-                "files",
-                "vendor_lock_sha256",
-                "phase0_checksum",
-                "op_auth_schema_version",
-                "recovery_schema_version",
-            ],
-        )?;
+        closed(fields, ROOT_FIELDS)?;
         let release_id = OpaqueId::try_from(string(field(fields, "release_id")?)?.to_owned())
             .map_err(|_| ManifestError::Schema)?;
         for key in ["source_commit", "source_tree"] {
@@ -167,7 +167,7 @@ impl ReleaseManifest {
         let mut files = Vec::with_capacity(entries.len());
         for entry in entries {
             let item = object(entry)?;
-            closed(item, &["path", "sha256", "bytes"])?;
+            closed(item, FILE_FIELDS)?;
             let path = string(field(item, "path")?)?;
             if !schema_path(path) {
                 return Err(ManifestError::Schema);
@@ -261,9 +261,19 @@ fn exact(token: &str) -> Result<Option<PositiveInteger>, ManifestError> {
 }
 fn numeric(token: &str) -> Result<(Option<PositiveInteger>, Value, Vec<u8>), ManifestError> {
     let original = exact(token)?;
+    // Binary64 is the RFC8785 boundary, not schema integer validation.
+    // Require exact original == canonical decimal value before accepting it.
     let f = token
         .parse::<f64>()
         .map_err(|_| ManifestError::Canonicalization)?;
+    if !f.is_finite() {
+        return Err(ManifestError::Canonicalization);
+    }
+    // JCS spelling alone is insufficient: it can spell a binary64 integer as
+    // a different nearby decimal integer. Check both independent equalities.
+    if f.fract() != 0.0 || exact(&format!("{f:.0}"))? != original {
+        return Err(ManifestError::InexactNumber);
+    }
     let n = serde_json::Number::from_f64(f).ok_or(ManifestError::Canonicalization)?;
     let value = Value::Number(n);
     let bytes =
