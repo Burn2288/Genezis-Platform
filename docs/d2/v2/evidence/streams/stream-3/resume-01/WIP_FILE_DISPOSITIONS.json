@@ -43,7 +43,7 @@
       "disposition": "fix",
       "reason": "Preserve accepted source change; reconcile current DDL/keys and complete source-to-reader joins, then validate on exact integrated inputs.",
       "integration_status": "INTEGRATED_OR_FIXED_CURRENT_COMMON_CANDIDATE; actual validation and reverse peer readback are separate gates",
-      "current_sha256": "40e9eda91786338509f92142aeb48f006350fcaaefc1b2282a77990d23cec154",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",
@@ -171,7 +171,7 @@
       "disposition": "reject",
       "reason": "294/101/1BLOCKED cannot certify later fields/handlers/source. Actual download.issue fixture exists and complete current report replaces it with explicit source applicability.",
       "integration_status": "REJECTED_STALE_SOURCE_CUT_REPORT; original e077 blob retained; current report regenerated from current inputs",
-      "current_sha256": "394e3b005a5adff9026456d6eb76750aadee40a851557dcdbc47830a52faa1ee",
+      "current_sha256": null,
       "proofs": [
         "PRODUCT_SOURCE_CHECK.json",
         "SECURITY_JOIN_CHECK.json",

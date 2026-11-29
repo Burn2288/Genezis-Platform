@@ -1,0 +1,15 @@
+{
+  "scope": "Source assignment equality for two previously missing positives; schema result is separately in pinned R1 report",
+  "checks": [
+    {
+      "protocol_id": "IP-bootstrap-nomination.write.v1",
+      "write_set_matches_source_values": true,
+      "has_actual_source": true
+    },
+    {
+      "protocol_id": "IP-jit-grant.write.v1",
+      "write_set_matches_source_values": true,
+      "has_actual_source": true
+    }
+  ]
+}

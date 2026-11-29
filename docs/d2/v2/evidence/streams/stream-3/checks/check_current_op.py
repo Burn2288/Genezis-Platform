@@ -3,6 +3,8 @@ import argparse,csv,hashlib,json,sys
 from pathlib import Path
 from datetime import datetime
 import jsonschema
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]/"evidence/stream-4/checks"))
 sys.dont_write_bytecode=True
 import op_predicates as model
@@ -10,7 +12,12 @@ import op_predicates as model
 r=Path(__file__).resolve().parents[4]
 load=lambda p:json.loads(p.read_text())
 s=load(r/'schemas/op-security.schema.json');d=s['$defs'];v=load(r/'evidence/stream-4/OP_BOUNDARY_VECTORS.json');contracts=load(r/'OP_CONTRACTS.json')['operations'];inv=load(r/'OP_INVENTORY.json')['records'];ports=load(r/'OP_INTERNAL_PORTS.json')['ports']
-def validate(n,x):jsonschema.Draft202012Validator({**d[n],'$defs':d},format_checker=jsonschema.FormatChecker()).validate(x)
+# Closed local registry resolves newly introduced native relative refs without IO.
+registry=Registry()
+for path in (r/'schemas').glob('*.json'):
+ schema=load(path);schema['$id']=path.resolve().as_uri()
+ registry=registry.with_resource(path.resolve().as_uri(),Resource.from_contents(schema,default_specification=DRAFT202012))
+def validate(n,x):jsonschema.Draft202012Validator({'$ref':(r/'schemas/op-security.schema.json').resolve().as_uri()+'#/$defs/'+n},registry=registry,format_checker=jsonschema.FormatChecker()).validate(x)
 def pointer(q,ptr):
  for k in ptr.lstrip('/').split('/'):q=q[k.replace('~1','/').replace('~0','~')]
  return q

@@ -71,7 +71,7 @@
       "disposition": "fix",
       "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
       "ancestor_sha256": "86f08f52b12ad1cbc4270a33388c2b88865ae252234554f2710fdbcb6e712aba",
-      "current_sha256": "40e9eda91786338509f92142aeb48f006350fcaaefc1b2282a77990d23cec154",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
       "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
     },
     {
@@ -107,7 +107,7 @@
       "disposition": "reject",
       "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
       "ancestor_sha256": "f56b4c6fb10ac8d7f311fc359722471973f303d8c0a3d7abb199246463f1839f",
-      "current_sha256": "e35afbff02d764b22b4b1a1baf39fb0f3c5898af85d25bb2d595cb644f6fb7ff",
+      "current_sha256": "626bbcbe8ce9d819a7c04812bf8997989c3ab10fda64ea3b8b33def7b5cd2d44",
       "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained"
     },
     {
@@ -125,7 +125,7 @@
       "disposition": "reject",
       "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
       "ancestor_sha256": "effe771154cf9b5af5ba126a1c4e5945c742d0d5e554136be6f36b099d506352",
-      "current_sha256": "effe771154cf9b5af5ba126a1c4e5945c742d0d5e554136be6f36b099d506352",
+      "current_sha256": null,
       "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
       "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
     },
@@ -153,7 +153,7 @@
       "disposition": "reject",
       "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
       "ancestor_sha256": "a616ead5246e671cfade2cb74a0a5fce46dfb3d06d335f62986c05a364eae8a5",
-      "current_sha256": "b5060c665f42b6fd9faeb365d38f46a8456116d5d7650bb85db07ae1846de02e",
+      "current_sha256": null,
       "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
       "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
     },
@@ -1099,7 +1099,7 @@
       "disposition": "fix",
       "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
       "ancestor_sha256": "7d54b3df047be681ab8fc8c14e181f05fa0a94e9563a328f2132ae9237929588",
-      "current_sha256": "40e9eda91786338509f92142aeb48f006350fcaaefc1b2282a77990d23cec154",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
       "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
     },
     {
@@ -1171,7 +1171,7 @@
       "disposition": "reject",
       "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
       "ancestor_sha256": "186294972f7c2d4171d6d443ddbfcf92cc175e85945de25c6f61ced9050ba235",
-      "current_sha256": "b5060c665f42b6fd9faeb365d38f46a8456116d5d7650bb85db07ae1846de02e",
+      "current_sha256": null,
       "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
       "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
     },
@@ -1451,7 +1451,7 @@
       "disposition": "fix",
       "reason": "Review endpoint WIP delta, retain chief corrections, validate affected exact source joins; never cherry-pick whole ancestor.",
       "ancestor_sha256": "b0120530d80e1cef87bbf9fd2b470a4e03d857937669a2bd0c936c1d8eb2b1cc",
-      "current_sha256": "40e9eda91786338509f92142aeb48f006350fcaaefc1b2282a77990d23cec154",
+      "current_sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a",
       "integration_status": "ENDPOINT_PRODUCT_SOURCE_RECONCILED; field/schema/binding identity/current fixtures checked, historical payloads retained"
     },
     {
@@ -1541,7 +1541,7 @@
       "disposition": "reject",
       "reason": "Do not apply ancestor blob: other editor/process/historical evidence; exact S4/S1 source via chief required where semantic dependency exists.",
       "ancestor_sha256": "fdcc27cd97c520286381e0e01b80ed015d914666dd879ee4195bbbc328de777d",
-      "current_sha256": "b5060c665f42b6fd9faeb365d38f46a8456116d5d7650bb85db07ae1846de02e",
+      "current_sha256": null,
       "integration_status": "NO_BLIND_ANCESTOR_APPLICATION; actual owned source dependency/history or process pins retained",
       "current_hash_boundary": "Derived/historical report, not a checked source input; current output hashes are in FINAL_VALIDATION"
     },
