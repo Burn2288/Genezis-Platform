@@ -38,7 +38,13 @@ for x in v['complete_public_envelopes']:validate(x['schema'].split('/')[-1],x['i
 for x in v['complete_first_migration_records']:validate(x['record'],x['instance'])
 for x in contracts:jsonschema.Draft202012Validator(load(r/'schemas/op-registry-descriptor.schema.json')).validate(x['registry_descriptor'])
 for e in inv:
- q=d[e['record']];assert set(q['properties'])=={f['name'] for f in e['fields']}
+ q=d[e['record']]
+ if e['record']=='OpAuthFdEnvelope':
+  assert e['fields_apply_to']=='ConfigMigrateFdEnvelope unchanged migration-only arm'
+  assert [v['$ref'] for v in q['oneOf']]==['#/$defs/ConfigMigrateFdEnvelope','op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope','op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope']
+  assert e['codec_variants']==['schemas/op-security.schema.json#/$defs/ConfigMigrateFdEnvelope','schemas/op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope','schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope']
+  q=d['ConfigMigrateFdEnvelope']
+ assert set(q['properties'])=={f['name'] for f in e['fields']}
  for f in e['fields']:assert f['schema']==q['properties'][f['name']] and f['required']==(f['name'] in q['required'])
  assert e['writer'] and e['state_disposition']
 for e in ports:
