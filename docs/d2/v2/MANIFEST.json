@@ -1,5 +1,5 @@
 {
-  "status": "PAUSED_BY_OWNER_PARTIAL",
+  "status": "RESUME_IN_PROGRESS",
   "scope": "EXACT_GIT_INDEX_BYTES_DOCUMENTS_ONLY",
   "audit_base": "ea3167e7b4751532341fb3df81c72e1861ae2130",
   "self_excluded": "docs/d2/v2/MANIFEST.json",
@@ -9,21 +9,24 @@
     "AGENTS.md",
     "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
     "CURRENT_D2R1_TASK.md",
+    "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
     "CURRENT_D2R1_RECOVERY_TASK.md"
   ],
   "owner_directive_source": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+  "resume_directive_source": "64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a",
   "additional_pinned_sources": {
-    "AGENTS.md": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
+    "AGENTS.md": "64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a",
     "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md": "8f8a08cf593b5a858bf1b907b5c8930bc57c5a71",
     "CURRENT_D2R1_TASK.md": "cd4096ba08bf4c8bb325a7682feb438eb55160f8",
+    "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt": "64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a",
     "CURRENT_D2R1_RECOVERY_TASK.md": "b32429d07bd99ed9bd5a1184bd885f2258651f5c"
   },
   "files": [
     {
       "path": "AGENTS.md",
-      "bytes": 4587,
-      "sha256": "0f1b61b3f00072c0cd963d313a764bda62f074e656f5a139e5691e64b8a9c8c6",
-      "git_blob_sha": "9833de4e2d84c6a95d5195923939ef79da964730"
+      "bytes": 11035,
+      "sha256": "22c7a110ff12ce3316297c6c85876b1460ee97df2d88d42fdfa8d2a26fdbdc43",
+      "git_blob_sha": "0428d9c17da22d3bfbbffcafbcf06eee6f4ed5a9"
     },
     {
       "path": "CURRENT_D2R1_RECOVERY_TASK.md",
@@ -44,10 +47,16 @@
       "git_blob_sha": "8039e9aad9587ee18cca37bdc849f8ba1f645f72"
     },
     {
+      "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt",
+      "bytes": 33910,
+      "sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d",
+      "git_blob_sha": "4035df73fec4cb882e901a024f07e62149da72f3"
+    },
+    {
       "path": "docs/d2/INDEX.md",
-      "bytes": 1213,
-      "sha256": "c279bbe80ea64182feaac098666f4e64bcb8a8383ffeb6ac5768f2a15aedecb4",
-      "git_blob_sha": "1de831640c456daaf1a86d3c9190e03cf08f9898"
+      "bytes": 1320,
+      "sha256": "0dbdbb5093e5e64e60079c43e31bc2e3a8d9697fc30e4b7593baa883b6bad4fc",
+      "git_blob_sha": "277347d2182ec93537ee78b013229866caf37987"
     },
     {
       "path": "docs/d2/v2/01_MANIFEST.md",
@@ -213,9 +222,9 @@
     },
     {
       "path": "docs/d2/v2/CORRECTION_MAP.md",
-      "bytes": 8406,
-      "sha256": "c55c0faca69ad6a0c9f81bebde2719a40bb80dcaf45265727167b63f206c2684",
-      "git_blob_sha": "456f8a53c5041c4967626c92f62a8f6de2461fe6"
+      "bytes": 15943,
+      "sha256": "3b0a1df3a0651ab56df28e774d6170cfc3261f032015994ca54809909c4ff105",
+      "git_blob_sha": "e15e95864bfd8bd464270065f2ae0641c532e3de"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
@@ -261,9 +270,9 @@
     },
     {
       "path": "docs/d2/v2/INDEX.md",
-      "bytes": 9850,
-      "sha256": "967241854b260a2bb0f1c2dc7de5da67e11e88ee54d0501cb08b48751dddbc9c",
-      "git_blob_sha": "3b163b3ed49fa406d10fcd29d3a9d87523afb406"
+      "bytes": 9967,
+      "sha256": "0fa611f39eb1f91bb9b4e9e8899946fd0ca4d56beff2c75b144e091b19094d17",
+      "git_blob_sha": "51e5fb29347d6737a9e2ab93fe0c348a559af2f9"
     },
     {
       "path": "docs/d2/v2/INTEGRATION_FOUNDATIONS.md",
@@ -291,9 +300,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 63267,
-      "sha256": "59cebde36f03a150615c25085ae9fceac46e0f55d7e2aec24bb7ec9343c1e096",
-      "git_blob_sha": "96213096b9efebf4db438079b3afb729a4f929ad"
+      "bytes": 63400,
+      "sha256": "8a24be89ff28f665a758699a6713bb461358aee7031c290b1bce908cf8922c02",
+      "git_blob_sha": "b710ac1999fb34503d2eb5e83a38d1fe781498df"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -777,9 +786,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/check_delivery_manifest.py",
-      "bytes": 4647,
-      "sha256": "283a187785a924eb86adec69b70d31486cf9de5d9aebe873d88d77333dc60dcf",
-      "git_blob_sha": "04c7722dd2cadd2868abe85550b1702ec2d02567"
+      "bytes": 4922,
+      "sha256": "19af5f68806f7708f39c77ef2a5644e6480e25490944db2ae3db21ee9014f706",
+      "git_blob_sha": "174b004751420da6bcef5df31b1a74e62b0603a2"
     },
     {
       "path": "docs/d2/v2/evidence/chief/check_document_links.py",

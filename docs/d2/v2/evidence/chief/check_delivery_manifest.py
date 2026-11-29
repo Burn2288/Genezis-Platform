@@ -34,6 +34,12 @@ manifest_path = 'docs/d2/v2/MANIFEST.json'
 extras = {'docs/d2/INDEX.md', 'AGENTS.md',
           'docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md'}
 source_pins = {p: owner_sha for p in extras - {'docs/d2/INDEX.md'}}
+resume_path = 'docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt'
+resume_source = '64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a'
+if resume_path in head:
+    extras.add(resume_path)
+    source_pins[resume_path] = resume_source
+    source_pins['AGENTS.md'] = resume_source
 if 'CURRENT_D2R1_TASK.md' in head:
     extras.add('CURRENT_D2R1_TASK.md')
     source_pins['CURRENT_D2R1_TASK.md'] = 'cd4096ba08bf4c8bb325a7682feb438eb55160f8'
