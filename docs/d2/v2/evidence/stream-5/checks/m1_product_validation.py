@@ -85,9 +85,16 @@ def run(args):
     elif isinstance(value,list):
      for v in value:refs(v,resolver)
    refs(schema,registry.resolver(name))
+  public_examples_path=root/'evidence/streams/stream-3/R1_PUBLIC_VECTORS.json'
+  public_examples=read(public_examples_path).get('vectors',[]) if public_examples_path.exists() else []
+  public_example_map={r['operation_id']:(i,r)for i,r in enumerate(public_examples)if 'operation_id'in r}
   for operation in operations:
    for part in ['request','result','error']:
     value=operation.get('examples',{}).get('valid_'+part)
+    if value is None and operation['id'] in public_example_map:
+     index,published=public_example_map[operation['id']]
+     value=published.get('examples',{}).get(part,{}).get('positive')
+     if value is not None:maps.append({'operation_id':operation['id'],'part':part,'fixture_pointer':str(public_examples_path.relative_to(root))+'#/vectors/'+str(index)+'/examples/'+part+'/positive','binding':'EXACT_PUBLISHED_FULL_PUBLIC_INSTANCE_NO_CATALOG_EMBEDDED_EXAMPLE'})
     if value is None:issue('PUBLIC_POSITIVE_MISSING',operation=operation['id'],part=part)
     else:check_value(operation['id']+':'+part,operation[part+'_schema'],value);counts['public_positive_instances']+=1
   for control in fields:

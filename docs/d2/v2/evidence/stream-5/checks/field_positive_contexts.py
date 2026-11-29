@@ -81,6 +81,22 @@ def select_context(entity, field, value, base, published_records):
                          tenant_id=None if global_scope else 'fixture_tenant',
                          global_owner_id='fixture_global_owner' if global_scope else None)
         notes = 'entity allOf owner-scope branch: exactly one tenant/global owner'
+    elif entity == 'resource_control_attempt':
+        binding_fields = {'binding_id','binding_version','binding_epoch','credential_epoch'}
+        existing = candidate.get('source_kind') == 'EXISTING_BINDING'
+        if field == 'source_kind': existing = value == 'EXISTING_BINDING'
+        elif field in binding_fields: existing = value is not None
+        candidate.update(source_kind='EXISTING_BINDING' if existing else 'CANDIDATE_TOKEN',
+                         binding_id='fixture_current_binding' if existing else None,
+                         binding_version=1 if existing else None,
+                         binding_epoch=1 if existing else None,
+                         credential_epoch=1 if existing else None,
+                         created_at='2026-11-28T20:00:00Z',
+                         deadline='2026-11-28T20:00:30Z')
+        if field == 'evidence_id' and value is not None:
+            candidate.update(state='VERIFIED',reason_code='VERIFIED',version=2,
+                             updated_at='2026-11-28T20:00:10Z')
+        notes = 'resource-control source XOR: existing current binding tuple versus ephemeral candidate; VERIFIED evidence reference only after terminal T1. Synthetic IDs do not prove FK/provider/authority.'
     elif entity == 'step_up_proof':
         kind = candidate['binding_kind']
         if field == 'state' and value == 'BOUND': kind = 'LOCAL_MUTATION'

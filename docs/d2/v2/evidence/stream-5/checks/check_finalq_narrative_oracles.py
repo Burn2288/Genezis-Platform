@@ -34,6 +34,15 @@ def local_tuple(kind,receipt):return dict(kind=kind,mutation_receipt_id=receipt 
 checks=[check('local.first',local_consume(False,'k1'),'COMMIT_LOCAL',dict(proof='ACTIVE',rule_version=3)),check('local.replay',local_consume(True,'k1'),'REPLAY_ORIGINAL',dict(proof='BOUND',key='k1')),check('local.new-key',local_consume(True,'k2'),'DENY_BOUND',dict(proof='BOUND',key='k2')),check('local.binding-xor',local_tuple('LOCAL_MUTATION','mr1'),dict(kind='LOCAL_MUTATION',mutation_receipt_id='mr1',operation_id=None),dict(selected_local_TX=True))]
 assign('R1-A02-LOCAL-CONSUME',checks,[[checks[0],checks[3]],[checks[1]],[checks[2]]],['12_AUTH_PRIVACY.md#Proof consume and terminal invariants','13_RULESPEC.md#Commands, failures and events','09_DATA.md#TX-R1-02'],['Actual proof/receipt/rule CAS+audit/domain event transaction, idempotency visibility and concurrent replay remain NOT_RUN.'])
 conflicts['R1-A02-LOCAL-CONSUME']=[dict(kind='OUTBOX_SCOPE_REQUIRES_ADJUDICATION',original_text='first receipt success; no Operation or outbox',current_source='13_RULESPEC selected publish transaction includes audit and outbox; local publication forbids external Operation/effect outbox, but domain event publication is independently declared.',required='Preserve old literal and explicitly select external-effect versus all-domain-outbox meaning/current source disposition; do not silently weaken expectation.')]
+# Close only exact explicit source dispositions; retain historical literals in original_vector.
+for narrative in narratives:
+ id=narrative['id']; disposition=narrative.get('source_disposition',{})
+ selected={'R1-A01-ADDITIONAL-RECOVERY':('CORRECTED_REALM_LABEL','historical_source_steps','loss of all OP factors requires two distinct authorized reviews','product Identity'), 'R1-A02-LOCAL-CONSUME':('CORRECTED_OVERBROAD_OUTBOX_WORDING','historical_source_expected','first receipt success; no Operation or outbox','domain-event delivery')}.get(id)
+ if selected:
+  status,key,old,marker=selected
+  if disposition.get('status')==status and old in narrative.get(key,[]) and marker in str(narrative.get('steps',[])+narrative.get('expected',[])) and disposition.get('normative_refs'):
+   del conflicts[id]
+   refs[id].extend(disposition['normative_refs'])
 # Typed full-record enum controls below provide the actual schema oracle for this case.
 checks=[check('enums.source-machines-present',all(any(s['machine']==m for s in states)for m in ['StepUpProof','FactorEnrollment','BotBinding']),True,dict(machines=['StepUpProof','FactorEnrollment','BotBinding']))]
 assign('R1-A03-ENUMS',checks,[[checks[0]],[checks[0]],[checks[0]]],['STATE_TRANSITIONS.csv','schemas/step_up_proof.entity.schema.json','schemas/factor_enrollment.entity.schema.json','schemas/bot_binding.entity.schema.json'],['Expiry/revocation workers and actual non-send classification remain NOT_RUN; schema rejection is no worker execution.'])

@@ -1,0 +1,106 @@
+{
+  "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+  "source_tree": "3b7a07bee252473b38dbfc8a29520b9bfd884b8b",
+  "raw_snapshot_manifest_sha256": "b42f17e7bd1cc4d786f05e0d480a86c4bbcd681bc12f15cacedae373b0b94aa1",
+  "closed_writer_edges": [
+    {
+      "id": "IP-resource-control-attempt.write.v1",
+      "status": "FIXED_DOCUMENTARY_SOURCE",
+      "actual_coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-attempt.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource-control-attempt.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      }
+    },
+    {
+      "id": "IP-resource-control-evidence.write.v1",
+      "status": "FIXED_DOCUMENTARY_SOURCE",
+      "actual_coordinator": {
+        "coordinator_id": "COORD-resource.admission.v1",
+        "owner_module": "MOD-01",
+        "input_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-resource-control-evidence.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-01.resource.control.verify.v1"
+        ],
+        "producer_ports": [
+          "MOD03.resource.control.observe.v1",
+          "MOD01.resource.control.expire.v1"
+        ],
+        "calls_writer": "IP-resource-control-evidence.write.v1",
+        "allowed_actions": [
+          "CR-01.resource.control.verify.v1",
+          "internal.resource.control.commit.v1",
+          "internal.resource.control.finish.v1"
+        ]
+      }
+    }
+  ],
+  "storage": {
+    "status": "FIXED_DOCUMENTARY_SOURCE",
+    "report": "FINALQ_PRODUCT_STORAGE_RESULT_3b7047d.json",
+    "product_fields": 1333,
+    "type_questions": 0
+  },
+  "narrative": {
+    "status": "EXPLICIT_SOURCE_DISPOSITIONS_CHECKED",
+    "report": "FINALQ_NARRATIVE_ORACLES_3b7047d.json",
+    "vectors": 12,
+    "historical_literals": "Retained in source historical_source_steps/historical_source_expected and old ba41 evidence; no runtime claim"
+  },
+  "open": [
+    {
+      "id": "CE25(a)",
+      "status": "OPEN",
+      "coordinator": {
+        "coordinator_id": "COORD-provider-binding.v1",
+        "owner_module": "MOD-02",
+        "input_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [],
+        "producer_ports": [
+          "MOD-06 verified ingress/application scheduler"
+        ],
+        "calls_writer": "IP-provider-binding.write.v1",
+        "allowed_actions": [
+          "internal.provider.bind.v1",
+          "internal.provider.revoke.v1"
+        ]
+      },
+      "assignments": {
+        "audience": "server selected active BotBinding.provider_bot_id",
+        "provider_subject": "cryptographically verified initData.user.id converted losslessly"
+      },
+      "required": "Independent bootstrap verified Telegram ProviderBinding producer; no seed identity/getMe inference."
+    },
+    {
+      "id": "CE29",
+      "status": "OPEN",
+      "report": "FINALQ_OP_TENANT_STATUS_READ_3b7047d.json",
+      "required": "Reachable private OP_CASE product JitGrant status/diagnostics readers; no cookie promotion or deployment JIT widening."
+    }
+  ],
+  "unchanged_scope": "Original105 notes/315 criteria/19 source4d7 cleanroom traces remain valid historical source-cut evidence. Remaining59-gap/82-component dispositions are not blanket-closed or freshly requalified by this bounded checkpoint.",
+  "next": "CONTINUE_AFTER_NEW_S3_SOURCE",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "independent_acceptance": "NOT_ASSIGNED"
+}

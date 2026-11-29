@@ -1,0 +1,54 @@
+{
+  "source": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+  "scope": "Literal design column/type-family/nullability mapping, not SQL parsing/execution, FK/unique/transaction/role or semantic PASS. Root product dictionary stays separate from OP/cold/private inventories.",
+  "counts": {
+    "product_fields": 1333,
+    "product_entities": 99,
+    "mapped_columns": 1333,
+    "source_alignment_questions": 0,
+    "extra_product_DDL_columns": 0
+  },
+  "gaps": [],
+  "extra_product_DDL_columns": [],
+  "provenance": {
+    "source_set": [
+      "3b7047dcf637c3b68dd15f132794af9af28c44da"
+    ],
+    "inventory": [
+      {
+        "path": "09_DATA.md",
+        "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+        "git_path": "docs/d2/v2/09_DATA.md",
+        "sha256": "7ec515d07b9cfc480369932aeedd105a8d03037f8e21bf32f77590e8cefd9ab1",
+        "source_blob_equal": true
+      },
+      {
+        "path": "DATA_DICTIONARY.csv",
+        "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+        "git_path": "docs/d2/v2/DATA_DICTIONARY.csv",
+        "sha256": "965952ed624026796e702403043bd31adb1fd89a13b795c3fad7d075a1f3011c",
+        "source_blob_equal": true
+      },
+      {
+        "path": "RESOURCE_STORAGE.sql.md",
+        "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+        "git_path": "docs/d2/v2/RESOURCE_STORAGE.sql.md",
+        "sha256": "45dd60ad2ca9704cd47bd4a266ea60c704898d2005f5b827ccf71a82385395d9",
+        "source_blob_equal": true
+      },
+      {
+        "path": "SEMANTIC_STORAGE.sql.md",
+        "source_sha": "3b7047dcf637c3b68dd15f132794af9af28c44da",
+        "git_path": "docs/d2/v2/SEMANTIC_STORAGE.sql.md",
+        "sha256": "9a720d287057fc726270f81e6e476672b03aa700cca3a29f756dbba473ee5d6f",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "field_matrix_sha256": "f4bf1cb05e87e7933780708d1f58d23592ee9d3a0b222e540b8f6e0676cbb4af",
+  "checker_sha256": "16ff3ff16c7e433712c2c1cc0ccd1a441d5ee16ec4a8ea84287185dd90bcd1fe",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN"
+}
