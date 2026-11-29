@@ -38,3 +38,8 @@ Chief `2a5d004` исправил39 `length(timestamptz)` в OP design DDL на f
 
 
 D2-RESUME-01 integration: reviewed S3 endpoints and exact common preview443334a integrated; S1 addressed storage8a94278 incorporated. Canonical INDEX/INTEGRATION_REVIEW current pause wording replaced by explicit resume authority; historical pause evidence preserved. Root manifest raw Git check onfa09dda:1063 payloads,580 historical entries unchanged,0 byte/path/history failures. This is not whole-graph semantic qualification or final completion.
+
+
+## D2-RESUME-01 — согласованный нормативный остаток
+
+Сохранены исходные211 archive payloads и supplement provenance,24 WIP/295 ancestor dispositions,105journeys/59gaps,15original routes/19later traces. Добавлены independent Telegram first-control source/receipt/UOW; private OP_CASE readers и реальные Approval transitions; canonical genesis/postcold; current Session/cookie/restore, Campaign storage, native config/release switch. Исходные39 timestamp/5nullable numeric/2calls_writer/2SECRET policies и CE26/27/28 сохранены. Исправлены фактические issuer/TTL/clock/LOGIN/causality counterexamples и duplicate result bindings; schemas/expected outcomes не ослаблялись. S1/S2/S4 final readback опубликованы; S3 final peer acceptance и S5 common qualification отражаются в едином итоговом handoff. Все12 DOC evidence areas сохраняют веса; новый процент/independent PASS не назначен. Проверяемые input scripts/helpers/dependency closure фиксируются до final source; only12 explicit unconsumed reports допускают source→delivery без полной повторной регрессии при доказанной неизменности входов.

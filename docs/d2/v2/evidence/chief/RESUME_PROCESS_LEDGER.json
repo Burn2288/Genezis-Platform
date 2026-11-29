@@ -1,5 +1,5 @@
 {
-  "status": "RESUME_IN_PROGRESS_NOT_FINAL_COMPLETION",
+  "status": "PREQUALIFICATION_SOURCE_SNAPSHOT_FINAL_EXECUTION_STATUS_IN_SINGLE_HANDOFF",
   "date": "2026-11-29",
   "coordinator_thread_id": "01a21ec7-1f13-73b3-8597-a9e8da16e344",
   "policy": "EXACTLY_FIVE_EXISTING_INDEPENDENT_CLOUD_CHATS_NO_ADDITIONAL_AI_EXECUTORS",
@@ -15,9 +15,9 @@
       "name": "Genezis_Platform_Stream 1",
       "thread_id": "6b09de0f-9c64-83ed-b293-91d7b7436047",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a22762-2829-74c4-bc0a-1bf1be6612b9",
-      "component_status": "COMPLETE_OWN_SCOPE_S4_REVERSE_CONFIRMED_964b2ef9",
-      "last_published_checkpoint": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "latest_observed_turn_id": "01a22798-9e45-70ff-bc0c-c74b1b0c6656",
+      "component_status": "OWN_SCOPE_COMPLETE_STOPPED",
+      "last_published_checkpoint": "6a36e5284a75ef0211eafcb49558e5425503b2c6",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": true
     },
@@ -25,41 +25,41 @@
       "name": "Genezis_Platform_Stream 2",
       "thread_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a2273b-31a0-7323-a5f7-8c007aa8f8db",
-      "component_status": "PRODUCER_READBACK_CHECKED_TWO_PRIVATE_SCHEMA_DISPOSITIONS_PENDING",
-      "last_published_checkpoint": "8cf3e4e85c1482d72ad9b4c817431a78bb3bd77f",
+      "latest_observed_turn_id": "01a22798-8b06-74ed-a407-8e711fe6145e",
+      "component_status": "OWN_SCOPE_COMPLETE_STOPPED",
+      "last_published_checkpoint": "5a7848a32a13a16cabcd090bfedece0be300e240",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
-      "final_completion": false
+      "final_completion": true
     },
     {
       "name": "Genezis_Platform_Stream 3",
       "thread_id": "6b09df8f-bdec-83ed-94b8-b8a858f44078",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a2273a-4cfa-75df-9ec1-d72c7b5b7f27",
-      "component_status": "ACTUAL_COMMON_SOURCE_PUBLISHED_FIXTURES_AND_AFFECTED_CHECKS_IN_PROGRESS",
-      "last_published_checkpoint": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "latest_observed_turn_id": "01a2279d-46f9-7087-a147-459a5534d355",
+      "component_status": "OWN_SCOPE_COMPLETE_STOPPED",
+      "last_published_checkpoint": "66c610134e45f3ec7c655161db568091e3a2415c",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
-      "final_completion": false
+      "final_completion": true
     },
     {
       "name": "Genezis_Platform_Stream 4",
       "thread_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a22761-6845-71eb-b3e5-bd657a5aece8",
-      "component_status": "OWN_SOURCE_CURRENT_CHECKED_S1_REVERSE_CONFIRMED_S3_REVERSE_PENDING",
-      "last_published_checkpoint": "964b2ef9f26ff4a1858bc2db427c72aa4401ad7b",
+      "latest_observed_turn_id": "01a22797-13e7-7401-88f7-ab164822e2ac",
+      "component_status": "OWN_SCOPE_COMPLETE_STOPPED",
+      "last_published_checkpoint": "5626d73fc2e58bf92e46cc8acb1efb248412f218",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
-      "final_completion": false
+      "final_completion": true
     },
     {
       "name": "Genezis_Platform_Stream 5",
       "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a22743-3cd6-76cd-a3a9-aa2fad8486c9",
-      "component_status": "OUTPUT_SPLIT_CHECKED_PRIVATE_NATIVE_AFFECTED_PREPARATION_IN_PROGRESS",
-      "last_published_checkpoint": "2fa0f7cca78a0714b9c9e7383a48c3da18032e76",
+      "latest_observed_turn_id": "01a2278d-cf81-76db-8b59-deb4554343d1",
+      "component_status": "PREQUALIFICATION_AFFECTED_INPUT_AND_ACTUAL_DEPENDENCY_CAPTURE",
+      "last_published_checkpoint": "8d2be4e7939e90d32b239acde059c5f7465f21fd",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
-      "final_completion": false
+      "final_completion": "FINAL_EXECUTION_STATUS_RECORDED_IN_HANDOFF_AFTER_FROZEN_SOURCE_CHECKS"
     }
   ],
   "delivery_failures": [
@@ -68,8 +68,25 @@
       "reason": "turn already active",
       "disposition": "NOT_DELIVERED_NOT_ACKNOWLEDGED; published exact Git artifacts and relay after checkpoint",
       "network_cause": "UNKNOWN"
+    },
+    {
+      "operation": "S3 long turn result",
+      "observation": "Returned unrelated greeting instead of completion; same chat restored with exact Git checkpoint; f595 source preserved; final accepted S3 66c6101",
+      "network_cause": "UNKNOWN_NO_PROVEN_CAUSATION",
+      "disposition": "RESOLVED_SAME_CHAT_NO_REPLACEMENT_AI"
     }
   ],
   "runtime": "NOT_RUN",
-  "local_agent_observation": "collaboration.list_agents: only /root running; no local child agents in current tree"
+  "local_agent_observation": "collaboration.list_agents: only /root running; no local child agents in current tree",
+  "final_execution_status_ref": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
+  "auditor_resume_ref": {
+    "commit": "e19d2d343c2d21c961cc73705ba5006cbf0f8ec8",
+    "tree": "95d338ee45df84271ec8ebc17cacda6087943319",
+    "discovery": "Later fetch; origin and diff inspected; not silently adopted as source base",
+    "prompt_sha256": "854e5db1bb84c4c86c2bddd7fad3c3a6aa03fe2bf1bca1dfe21ac88d95f8a8fe",
+    "accepted_attachment_sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d",
+    "raw_bytes_equal": false,
+    "decoded_lines_without_EOL_equal": true,
+    "disposition": "Same task text; accepted exact attachment retained in owner directives, stronger full principle in current AGENTS; no CRLF rewrite"
+  }
 }

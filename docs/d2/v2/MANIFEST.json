@@ -54,9 +54,9 @@
     },
     {
       "path": "docs/d2/INDEX.md",
-      "bytes": 1320,
-      "sha256": "0dbdbb5093e5e64e60079c43e31bc2e3a8d9697fc30e4b7593baa883b6bad4fc",
-      "git_blob_sha": "277347d2182ec93537ee78b013229866caf37987"
+      "bytes": 1410,
+      "sha256": "c226a56142923df5a73e14868d8b74f7b5beb38957f0f3e3a40d78e1df81f881",
+      "git_blob_sha": "e2f65febe9893ffdf78a5270174ab760b17901e3"
     },
     {
       "path": "docs/d2/v2/01_MANIFEST.md",
@@ -192,9 +192,9 @@
     },
     {
       "path": "docs/d2/v2/CHANGELOG.md",
-      "bytes": 8061,
-      "sha256": "e3ce47b0be56ade8c779026d0f60b14aab1039c9ea150c1aa12808c90d324856",
-      "git_blob_sha": "ee36befdec7df8e5d4bcd6b9cd1c43adbf3e7132"
+      "bytes": 9445,
+      "sha256": "52cbc2e1a6755d61c78655b5fdb70203df471383579ce36ea62936bbf5da63a4",
+      "git_blob_sha": "6349c788a2cbd43f06e5f8dfc9e324d0fba06820"
     },
     {
       "path": "docs/d2/v2/COLD_RESTORE.md",
@@ -228,9 +228,9 @@
     },
     {
       "path": "docs/d2/v2/CORRECTION_MAP.md",
-      "bytes": 41171,
-      "sha256": "dfe303ec4624db6362923e8f7d1bf8d1e5d2dc045ae4e90bfa42279ad3a0ff5d",
-      "git_blob_sha": "eb08e49abc3f569b82b03a4dc3ebf0eadec8199f"
+      "bytes": 16924,
+      "sha256": "9153376a7fdfbe72af3df9bbe320de52795f10b7cbe0c2117ce9532b88468bb3",
+      "git_blob_sha": "d4a45518a98a84dd042227ae5b64280edd885e0e"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
@@ -276,9 +276,9 @@
     },
     {
       "path": "docs/d2/v2/INDEX.md",
-      "bytes": 9910,
-      "sha256": "f3700ee40158fa461fdd3ff650b04227dd6be79910cde9b4b0d71daf83eacaf7",
-      "git_blob_sha": "1b2fe3eda3a37f5df2fc10b4e0e616b7ee0ef077"
+      "bytes": 9876,
+      "sha256": "67e539e61ef79b69ef2af536d8debba9d1284ad045509cc011d3163ddc7b81a5",
+      "git_blob_sha": "90184a8cba0f62f019ce125167ccae1099197ce2"
     },
     {
       "path": "docs/d2/v2/INTEGRATION_FOUNDATIONS.md",
@@ -288,9 +288,9 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 29945,
-      "sha256": "2080d5e3b80544af0791f8e579b4db5c044cf97337aa5ab69746ef94e8c45510",
-      "git_blob_sha": "983a56673bd5af2a12f619f4c294960594ccd309"
+      "bytes": 28928,
+      "sha256": "7513d3ece50541a5f1e6d492439bd3e93598591ccc4db3649ef3d24f436efa21",
+      "git_blob_sha": "e75323528c9a60aa4b080bc19298965be33d482b"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -714,9 +714,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/DOC_AREA_EVIDENCE.json",
-      "bytes": 6131,
-      "sha256": "d2a7449b8f13ff4e297f9c8827d576e95ea92659efa8aa52ca97c3221cc75235",
-      "git_blob_sha": "c85934c52168e3b0720315e37618033a5047e5d1"
+      "bytes": 15624,
+      "sha256": "90138e74f1b3b72b5b37eaf4d2cca01357a933a2a917c60f94e5085623b64ea5",
+      "git_blob_sha": "92bdcc276dec501418f8ba6c93a7624ad68db52b"
     },
     {
       "path": "docs/d2/v2/evidence/chief/F595_OWNER_DEPENDENCY_RESOLUTION.json",
@@ -804,9 +804,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_PROCESS_LEDGER.json",
-      "bytes": 3555,
-      "sha256": "518cc69927e3fac38b22345dbc141a622c1679081bd221c357f759321f0b826f",
-      "git_blob_sha": "7f7f466ca2022adc8ee46bb81716dca0c6637204"
+      "bytes": 4511,
+      "sha256": "91f18e34afd75c74b247576c2f1f50865d3e011992d4e4dc5648af07eb6d5335",
+      "git_blob_sha": "b90e79ecf90ba1c5646f45211bcd7f07ef925d4d"
     },
     {
       "path": "docs/d2/v2/evidence/chief/S3_MERGE_DISPOSITION.md",

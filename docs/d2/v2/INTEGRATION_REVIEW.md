@@ -1,8 +1,6 @@
 # Перекрёстная проверка главного инженера
 
-**D2-RESUME-01: RESUME_IN_PROGRESS.** Владелец разрешил только остаток документации. Текущий статус DOC-P01…DOC-P08 определяется [единой картой](CORRECTION_MAP.md), а не историческими OPEN ниже. [Отчёт паузы](PAUSE_HANDOFF_2026-11-29.md) и [pause ledger](evidence/chief/PAUSE_PROCESS_LEDGER.json) сохраняют событие остановки до нового распоряжения. Новое распоряжение опубликовано exact source64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a. S3 WIP не сливался вслепую: приняты конкретные reviewed common endpoints из443334a, неполные security-ссылки остаются явно pending полной private поставки S4. S1 storage correction8a94278 включена по source disposition, а её common/inventory deltas переданы единственным редакторам. Итогового READY/PASS пока нет.
-
-Применимость проверок определяется их source inputs. Исторические263264/3b7047d проверки не распространяются на поздний WIP или новые private interfaces. Перед final qualification необходимо заморозить scripts, fixtures и реально потребляемые отчёты как входы. Изменение только явных непотребляемых report outputs требует доказательства source→delivery, а не бесконечной полной регрессии.
+Текущий нормативный результат и DOC-P01…P08 — [единая карта](CORRECTION_MAP.md); окончательный source/delivery/check status — [единый handoff](evidence/chief/RESUME_01_FINAL_HANDOFF.md). Все наблюдения ниже исторические и сохраняют собственные source cuts, не текущий OPEN/запрет работы. WIP reviewed per-file; exact sole-owner integration S1/S4 разрешила восемь конфликтов устаревших peer dependencies. Accepted S4 actual reverse5626d73 и S1/S2 final readbacks включены; product/runtime NOT_RUN.
 
 ## Исторический срез до D2-RESUME-01, 2026-11-29
 
