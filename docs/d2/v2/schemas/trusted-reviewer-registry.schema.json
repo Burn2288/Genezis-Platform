@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:genezis:d2:trusted-reviewer-registry:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "reviewers"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reviewers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "identity_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "scopes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "Approver",
+                "RecoveryReviewer",
+                "ConfigApprover"
+              ]
+            }
+          },
+          "not_before": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reviewer_id",
+          "identity_ref",
+          "scopes",
+          "roles",
+          "not_before",
+          "expires_at",
+          "revoked"
+        ]
+      }
+    }
+  }
+}

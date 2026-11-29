@@ -93,6 +93,83 @@
           "type": "null"
         }
       ]
+    },
+    "last_activity_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "hard_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "inactivity_seconds": {
+      "type": "integer",
+      "enum": [
+        900,
+        86400
+      ]
+    },
+    "authority_class": {
+      "enum": [
+        "PRIVILEGED",
+        "MEMBER",
+        "BOOTSTRAP"
+      ]
+    },
+    "access_token_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "refresh_token_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "credential_hash_key_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "refresh_generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "identity_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "binding_epoch": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "privacy_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "audience_source_kind": {
+      "enum": [
+        "BOT_BINDING",
+        "INDEPENDENT_BOOTSTRAP"
+      ]
+    },
+    "audience_binding_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -109,7 +186,20 @@
     "scope_kind",
     "global_owner_id",
     "purpose",
-    "bootstrap_nomination_id"
+    "bootstrap_nomination_id",
+    "last_activity_at",
+    "hard_expires_at",
+    "inactivity_seconds",
+    "authority_class",
+    "access_token_hash",
+    "refresh_token_hash",
+    "credential_hash_key_version",
+    "refresh_generation",
+    "identity_epoch",
+    "binding_epoch",
+    "privacy_epoch",
+    "audience_source_kind",
+    "audience_binding_id"
   ],
   "additionalProperties": false,
   "allOf": [
@@ -139,6 +229,43 @@
             "type": "null"
           },
           "global_owner_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "audience_source_kind": {
+            "const": "BOT_BINDING"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "audience_binding_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "binding_epoch": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "audience_binding_id": {
+            "type": "null"
+          },
+          "binding_epoch": {
+            "type": "null"
+          },
+          "bootstrap_nomination_id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128

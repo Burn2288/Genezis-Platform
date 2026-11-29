@@ -892,6 +892,27 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/271/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/272/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/273/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/274/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/275/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/276/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/277/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/278/schema/properties/payload"
         }
       ]
     }

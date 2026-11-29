@@ -126,7 +126,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "resource_setup_semantics": "Fresh preparation returns resource_setup; historical receipts predating CE22 may omit. project.read includes setup for an unverified primary; current registered ACTIVE primary uses resource.read. Initial logical primary is STAGED, UNVERIFIED_TELEGRAM, null provider_chat_id/control_evidence_id; no provider/control prerequisite."
+      "resource_setup_semantics": "Fresh preparation returns resource_setup; historical receipts predating CE22 may omit. project.read includes setup for an unverified primary; current registered ACTIVE primary uses resource.read. Initial logical primary is STAGED, UNVERIFIED_TELEGRAM, null provider_chat_id/control_evidence_id; no provider/control prerequisite.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.project.read.v1",
@@ -241,7 +242,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "resource_setup_semantics": "Fresh preparation returns resource_setup; historical receipts predating CE22 may omit. project.read includes setup for an unverified primary; current registered ACTIVE primary uses resource.read. Initial logical primary is STAGED, UNVERIFIED_TELEGRAM, null provider_chat_id/control_evidence_id; no provider/control prerequisite."
+      "resource_setup_semantics": "Fresh preparation returns resource_setup; historical receipts predating CE22 may omit. project.read includes setup for an unverified primary; current registered ACTIVE primary uses resource.read. Initial logical primary is STAGED, UNVERIFIED_TELEGRAM, null provider_chat_id/control_evidence_id; no provider/control prerequisite.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.project.list.v1",
@@ -350,7 +352,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.stage.v1",
@@ -476,7 +479,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.activate.v1",
@@ -606,7 +610,8 @@
         "branch_guard": "BINDING requires TENANT current binding authority; FIRST_OWNER requires GLOBAL_OWNER restricted nominated session and exact staged project permit/enrollment ownership, no tenant general authority."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.rotate.v1",
@@ -732,7 +737,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.transfer.v1",
@@ -860,7 +866,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.disconnect.v1",
@@ -984,7 +991,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.list.v1",
@@ -1095,7 +1103,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-02.session.establish.v1",
@@ -1218,7 +1227,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Actual private access/refresh cookies are distinct CSPRNG values, hashes/generation/current epochs persisted on Session; no secret in public DTO/session_id. Fresh read/establish/refresh emits actual Session.version for refresh CAS. Access900s, privileged hard8h/idle15m, member hard7d/idle24h (bootstrap authority separately capped300s; restricted authentication hard8h is not a permit); DB last_activity_at only authenticated transport metadata. Refresh owner consumes old cookie into immutable SessionRefreshUse and rotates current hashes/generation/version+1 atomically with receipt; old token new key means reuse->revoke/session_epoch+1. Exact lost-response same-key retry returns original safe result but never re-emits secret; if new Set-Cookie was lost, explicit verified login is required. Client serializes refresh, no concurrent fresh-key retries. Missing current privacy/revocation/binding authority closes use; no copying newer epochs to revive old session. Existing first-owner promotion keeps authenticated nominee cookie material/generation and original8h hard bound, while current Session purpose/permission epoch changes under its exact proof/review UOW. No new-secret response-loss cycle; expired nomination never authorizes bootstrap operations.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-02.session.refresh.v1",
@@ -1337,7 +1348,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Actual private access/refresh cookies are distinct CSPRNG values, hashes/generation/current epochs persisted on Session; no secret in public DTO/session_id. Fresh read/establish/refresh emits actual Session.version for refresh CAS. Access900s, privileged hard8h/idle15m, member hard7d/idle24h (bootstrap authority separately capped300s; restricted authentication hard8h is not a permit); DB last_activity_at only authenticated transport metadata. Refresh owner consumes old cookie into immutable SessionRefreshUse and rotates current hashes/generation/version+1 atomically with receipt; old token new key means reuse->revoke/session_epoch+1. Exact lost-response same-key retry returns original safe result but never re-emits secret; if new Set-Cookie was lost, explicit verified login is required. Client serializes refresh, no concurrent fresh-key retries. Missing current privacy/revocation/binding authority closes use; no copying newer epochs to revive old session. Existing first-owner promotion keeps authenticated nominee cookie material/generation and original8h hard bound, while current Session purpose/permission epoch changes under its exact proof/review UOW. No new-secret response-loss cycle; expired nomination never authorizes bootstrap operations.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-02.session.revoke.v1",
@@ -1456,7 +1469,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Revoke Session.state/session_epoch under current self authority, invalidates both current cookies, linked proofs and unstarted intents; historical SessionRefreshUse remains non-authorizing. Possible prior provider send stays UNKNOWN. Identity/profile deletion is not bypassed by retained refresh history.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-02.session.read.v1",
@@ -1566,7 +1581,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Actual private access/refresh cookies are distinct CSPRNG values, hashes/generation/current epochs persisted on Session; no secret in public DTO/session_id. Fresh read/establish/refresh emits actual Session.version for refresh CAS. Access900s, privileged hard8h/idle15m, member hard7d/idle24h (bootstrap authority separately capped300s; restricted authentication hard8h is not a permit); DB last_activity_at only authenticated transport metadata. Refresh owner consumes old cookie into immutable SessionRefreshUse and rotates current hashes/generation/version+1 atomically with receipt; old token new key means reuse->revoke/session_epoch+1. Exact lost-response same-key retry returns original safe result but never re-emits secret; if new Set-Cookie was lost, explicit verified login is required. Client serializes refresh, no concurrent fresh-key retries. Missing current privacy/revocation/binding authority closes use; no copying newer epochs to revive old session. Existing first-owner promotion keeps authenticated nominee cookie material/generation and original8h hard bound, while current Session purpose/permission epoch changes under its exact proof/review UOW. No new-secret response-loss cycle; expired nomination never authorizes bootstrap operations.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-03.home.read.v1",
@@ -1692,7 +1709,8 @@
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
       "source_correction": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance.",
-      "all105_source_semantics": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance. Fresh Home.rules resolves current same-Community PUBLISHED FormVersion body/locale under public rules visibility, before onboarding.start with no submission_id. No current publication => rulesNULL and START unavailable, no fabricated revision/body. Top rules_version matches selected publication. Current personal projection remains session scoped; no grant inferred from reading public rules."
+      "all105_source_semantics": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance. Fresh Home.rules resolves current same-Community PUBLISHED FormVersion body/locale under public rules visibility, before onboarding.start with no submission_id. No current publication => rulesNULL and START unavailable, no fabricated revision/body. Top rules_version matches selected publication. Current personal projection remains session scoped; no grant inferred from reading public rules.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-03.spaces.list.v1",
@@ -1803,7 +1821,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.onboarding.start.v1",
@@ -1920,7 +1939,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Same episode returns one existing admission. Confirmed reentry always gets new frozen entry_generation and new admission receipt. IF_RULES_CHANGED unchanged rules may return server-created SUBMITTED receipt with immutable reused_from_submission_id, not new form UI/answer; EVERY_CONFIRMED_REENTRY or changed rules IN_PROGRESS. Mere App open or UNKNOWN provider history creates no reentry. Current eligibility/defaults/sanctions still gate every grant; no staff capability."
+      "all105_source_semantics": "Same episode returns one existing admission. Confirmed reentry always gets new frozen entry_generation and new admission receipt. IF_RULES_CHANGED unchanged rules may return server-created SUBMITTED receipt with immutable reused_from_submission_id, not new form UI/answer; EVERY_CONFIRMED_REENTRY or changed rules IN_PROGRESS. Mere App open or UNKNOWN provider history creates no reentry. Current eligibility/defaults/sanctions still gate every grant; no staff capability.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.onboarding.resume.v1",
@@ -2048,7 +2068,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.form.read.v1",
@@ -2162,7 +2183,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules."
+      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.form.publish.v1",
@@ -2290,7 +2312,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions."
+      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-05.source.submit.v1",
@@ -2436,7 +2459,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-05.source.read.v1",
@@ -2552,7 +2576,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-05.analytics.read.v1",
@@ -2669,7 +2694,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Population=known confirmed membership/entry_generation episodes whose FIRST admission receipt.created_at is in [from,to). Require from<to<=as_of; absent as_of freezes DB UTC read time, snapshot_watermark<=as_of. eligible_count=count cohort; answered_count=count SAME cohort with authorized SUBMITTED receipt.submitted_at<=as_of, including explicit policy reuse; unknown_count disjoint unavailable evidence category, never submissions from before cohort window. Suppression protects whole population/residuals; suppressed cells return zero placeholders. Late correction/deletion invalidates projection before read. A starts before window/submits inside and B starts inside/unfinished => completion0/1, not1/1. Optional new output metadata mandatory fresh; old receipts historical."
+      "all105_source_semantics": "Population=known local admission episodes (membership_id,entry_generation), initial authenticated attempt or later confirmed reentry whose FIRST admission receipt.created_at is in [from,to). Require from<to<=as_of; absent as_of freezes DB UTC read time, snapshot_watermark<=as_of. eligible_count=count cohort; answered_count=count SAME cohort with authorized SUBMITTED receipt.submitted_at<=as_of, including explicit policy reuse; unknown_count disjoint unavailable evidence category, never submissions from before cohort window. Suppression protects whole population/residuals; suppressed cells return zero placeholders. Late correction/deletion invalidates projection before read. A starts before window/submits inside and B starts inside/unfinished => completion0/1, not1/1. Optional new output metadata mandatory fresh; old receipts historical. Fresh source_groups are versioned frozen form/choice/campaign-revision aggregates of the same cohort/asOf. No individual answer/provider subject or inferred cross-version label merge; missing route/answer is explicit unknown. Stable immutable choice IDs/order and frozen labels define the version crosswalk, different IDs never silently coalesce by equal text. Whole small-cell/residual suppression policy applies before page/count; suppressed cells/whole projection zero placeholders. MAC cursor binds actor/scope/from/to/asOf/snapshot watermark/last key/expiry15min, max100 groups per page; expired/stale privacy watermark requires a fresh snapshot, not a mixed numerator.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.access.request.v1",
@@ -2788,7 +2814,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.access.cancel.v1",
@@ -2905,7 +2932,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.access.list.v1",
@@ -3017,7 +3045,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Fresh item.allowed_actions is exact current server CorePDP preflight on this request/resource/version, own cancel vs independently granted reviewer decide/override. No foreign request disclosure; hidden item excluded before count/page. Recheck actual action/proof/epochs at mutation; hint never grants authority. Missing historical field means unknown UI, not permission."
+      "all105_source_semantics": "Fresh item.allowed_actions is exact current server CorePDP preflight on this request/resource/version, own cancel vs independently granted reviewer decide/override. No foreign request disclosure; hidden item excluded before count/page. Recheck actual action/proof/epochs at mutation; hint never grants authority. Missing historical field means unknown UI, not permission.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-07.request.decide.v1",
@@ -3138,7 +3167,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-07.request.override.v1",
@@ -3259,7 +3289,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.grant.grant.v1",
@@ -3383,7 +3414,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.grant.revoke.v1",
@@ -3507,7 +3539,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.grant.expire.v1",
@@ -3631,7 +3664,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-09.rule.draft.save.v1",
@@ -3793,7 +3827,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position."
+      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-09.rule.preview.v1",
@@ -3915,7 +3950,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-09.rule.publish.v1",
@@ -4042,7 +4078,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position."
+      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-09.rule.rollback.v1",
@@ -4169,7 +4206,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position."
+      "source_correction": "RuleSpec.priority configurable integer0..1000; omitted legacy input normalizes0 before digest/store. RuleVersion.spec JSONB is authoritative; copy exact from validated draft, immutable published version. Evaluation selects priority DESC, ruleId lexical ASC, version ASC before shared E1 quota; no reordering by retry or client list position.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-09.rule.disable.v1",
@@ -4289,7 +4327,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-09.rule.list.v1",
@@ -4400,7 +4439,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-10.operation.read.v1",
@@ -4523,7 +4563,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-10.operation.cancel.v1",
@@ -4646,7 +4687,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-10.operation.reconcile.v1",
@@ -4774,7 +4816,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.create.v1",
@@ -4895,7 +4938,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.assign.v1",
@@ -5020,7 +5064,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.reply.v1",
@@ -5150,7 +5195,8 @@
       "branch_contracts": {
         "PUBLIC": "current ticket.reply own author or scoped staff; current visibility",
         "STAFF_ONLY": "current ticket.reply AND ticket.resolve grant from existing CR12 protected staff invitation/acceptance ancestry; exact tenant/resource; no implicit public profile privilege"
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.close.v1",
@@ -5267,7 +5313,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.reopen.v1",
@@ -5386,7 +5433,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.read.v1",
@@ -5512,7 +5560,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.list.v1",
@@ -5625,7 +5674,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-12.capability.invite.v1",
@@ -5752,7 +5802,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-12.capability.accept.v1",
@@ -5874,7 +5925,8 @@
       "branch_contracts": {
         "privileged_role": "Server-resolved Admin/Moderator: current ACTIVE factor+fresh intentboundproof+independent approval required; no activegrant before commit.",
         "other_role": "Current addressed invitation and delegation policy; no privilege inferred from session."
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-12.capability.revoke.v1",
@@ -6002,7 +6054,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-12.team.list.v1",
@@ -6113,7 +6166,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-13.submission.correct.v1",
@@ -6237,7 +6291,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-13.submission.delete.v1",
@@ -6355,7 +6410,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-13.export.request.v1",
@@ -6475,7 +6531,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-13.export.read.v1",
@@ -6593,7 +6650,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Pure own authorized current status snapshot. download_receipt_id is an already issued live receipt for exact current Session/job only, otherwise NULL even if READY. download_available means current READY artifact/policy allows explicit CR-13.export.download.issue.v1; no concealed receipt insertion by read. Fresh version enables issue expected Job.version. Artifact TTL24h from READY; safe failure_code, no path/content or stale receipt from revoked/expired job.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-14.assurance.evaluate.v1",
@@ -6736,7 +6795,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "limited_reauth_policy": "Only verified SESSION_REAUTH_CONTINUATION may enter this exact own-session refresh proof chain under INTERNAL_PROTOCOLS.limited_session_reauth. Never generic expired-session authentication, nonself target, role change, OP proof or renewed hard lifetime.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.establish.v1",
@@ -6861,7 +6922,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "limited_reauth_policy": "Only verified SESSION_REAUTH_CONTINUATION may enter this exact own-session refresh proof chain under INTERNAL_PROTOCOLS.limited_session_reauth. Never generic expired-session authentication, nonself target, role change, OP proof or renewed hard lifetime.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.approve.v1",
@@ -6987,7 +7050,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.revoke.v1",
@@ -7106,7 +7170,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.jit.request.v1",
@@ -7557,7 +7622,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Lock authenticated InternalIdentity row before absence check; partial UNIQUE(owner_identity_id) WHERE state<>DELETED serializes different create keys. No guessed target/caller owner UID. Duplicate same-key returns authorized original outcome, different-key existing owner profile returns INVALID_STATE."
+      "all105_source_semantics": "Lock authenticated InternalIdentity row before absence check; partial UNIQUE(owner_identity_id) WHERE state<>DELETED serializes different create keys. No guessed target/caller owner UID. Duplicate same-key returns authorized original outcome, different-key existing owner profile returns INVALID_STATE.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.read.v1",
@@ -7671,7 +7737,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only."
+      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.update.v1",
@@ -7798,7 +7865,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.publish.v1",
@@ -7935,7 +8003,8 @@
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
       "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only.",
-      "all105_source_semantics": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only. Already PUBLISHED edit requiring republication follows explicit unpublish -> update -> publish under fresh returned CAS/proofs; no unstated PUBLISHED->PUBLISHED publication edge."
+      "all105_source_semantics": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only. Already PUBLISHED edit requiring republication follows explicit unpublish -> update -> publish under fresh returned CAS/proofs; no unstated PUBLISHED->PUBLISHED publication edge.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.unpublish.v1",
@@ -8048,7 +8117,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.delete.v1",
@@ -8168,7 +8238,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "result.operation_id is durable ProfileDeletionJob.id, not DeliveryOperation. Read via CR-15.profile.deletion.read.v1 GLOBAL_OWNER current owner identity. Exact store ACK quorum unchanged."
+      "source_correction": "result.operation_id is durable ProfileDeletionJob.id, not DeliveryOperation. Read via CR-15.profile.deletion.read.v1 GLOBAL_OWNER current owner identity. Exact store ACK quorum unchanged.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.lookup.v1",
@@ -8281,7 +8352,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only."
+      "source_correction": "Fresh profile publication/read emits lookup_generation=Profile.privacy_epoch. lookup input generation means that privacy/publication epoch, including no-handle publication; it is NOT HandleReservation.generation. Private/deleted/outdated epoch/context denies with no redirect. Handle lookup path independently checks handle generation. Visible selected handle is derived only from same owner/profile current ACTIVE reservation plus published_fields and visibility; never client input or stale handle. Normalized stored profile fields have no null members; fresh outputs carry authorized selected fields only.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-16.handle.availability.v1",
@@ -8390,7 +8462,25 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Validate closed raw request with ASCII surrounding-whitespace-only candidate<=128 bytes, then server trim ASCII space/tab/CR/LF and lowercase, canonical [a-z][a-z0-9_]{2,23} length3..24 before semantic key/digest/unique lookup. Unicode/confusables/internal whitespace denied. Alpha and spaced alpha share canonical semantic target; raw Alpha-space is not claimed valid under ancestor strict schema. Current availability remains generic AVAILABLE/UNAVAILABLE, no owner UID or foreign metadata; actual claim CAS decides. OWN_STATUS is authenticated current identity-owned reservations only (protected owner pointer retained through cooldown); no foreign ID lookup. REVIEW_QUEUE requires current trusted Reviewer registry Approver+exact HANDLE_REISSUE scope, current active phishing-resistant platform factor/session and exact config digest. Queue returns only cooled/review-eligible reservation metadata, never former owner/profile IDs. Scoped MAC cursor binds actor/registry version/filter/watermark/15min, unknown/revoked reviewer denied before listing.",
+      "registry_descriptor": {
+        "command_id": "CR-16.handle.availability.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-16.handle.availability.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD02.handle.status.scope.resolve.v1",
+        "capability": "handle.self",
+        "assurance_policy": "SESSION",
+        "port_ids": [
+          "COORD-handle-status.v1"
+        ],
+        "handler_reference": "COORD-handle-status.v1",
+        "dispatch_lane": "NORMAL"
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-16.handle.claim.v1",
@@ -8504,7 +8594,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Validate closed raw request with ASCII surrounding-whitespace-only candidate<=128 bytes, then server trim ASCII space/tab/CR/LF and lowercase, canonical [a-z][a-z0-9_]{2,23} length3..24 before semantic key/digest/unique lookup. Unicode/confusables/internal whitespace denied. Alpha and spaced alpha share canonical semantic target; raw Alpha-space is not claimed valid under ancestor strict schema. Current availability remains generic AVAILABLE/UNAVAILABLE, no owner UID or foreign metadata; actual claim CAS decides. Fresh own successful result returns reservation_id/normalized_handle/state/eligible_at from exact row, not old S4 DTO aliases. Historical receipt only disclosable while same current owner/generation; otherwise neutral unavailable/own status, never stale ownership affirmation. OWN_STATUS recovers own reservation/cooldown ID and current CAS safely.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-16.handle.release.v1",
@@ -8620,7 +8712,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Validate closed raw request with ASCII surrounding-whitespace-only candidate<=128 bytes, then server trim ASCII space/tab/CR/LF and lowercase, canonical [a-z][a-z0-9_]{2,23} length3..24 before semantic key/digest/unique lookup. Unicode/confusables/internal whitespace denied. Alpha and spaced alpha share canonical semantic target; raw Alpha-space is not claimed valid under ancestor strict schema. Current availability remains generic AVAILABLE/UNAVAILABLE, no owner UID or foreign metadata; actual claim CAS decides. Fresh own successful result returns reservation_id/normalized_handle/state/eligible_at from exact row, not old S4 DTO aliases. Historical receipt only disclosable while same current owner/generation; otherwise neutral unavailable/own status, never stale ownership affirmation. OWN_STATUS recovers own reservation/cooldown ID and current CAS safely.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-17.registry.register.v1",
@@ -8737,7 +8831,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-17.registry.dispatch.v1",
@@ -8858,7 +8953,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-18.rule.evaluate.v1",
@@ -8989,7 +9085,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "NO_MATCH/STOPPED completed_event_id is explicit local audit completion ID alias=audit_event_id, no domain event emission or event-unit allocation. MATCH terminal domain event remains within existing bounded plan budget. Read outcome uses EvaluationCommit.status, not inferred event dispatch."
+      "all105_source_semantics": "NO_MATCH/STOPPED completed_event_id is explicit local audit completion ID alias=audit_event_id, no domain event emission or event-unit allocation. MATCH terminal domain event remains within existing bounded plan budget. Read outcome uses EvaluationCommit.status, not inferred event dispatch.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.resource.update.v1",
@@ -9145,7 +9242,8 @@
         "CONFIGURE": "resource.manage, existing shared configuration CAS and expected_policy_revision=Community.version.",
         "PROTECTION_START": "moderation.protection.manage + AUTH01 strong proof/applicable approval; expected_version selects resource snapshot, expected_mode_generation selects current terminal generation or0absent; server locks resource and current generation.",
         "PROTECTION_STOP": "moderation.protection.manage + AUTH01, selected mode_id/generation, expected_version=selected mode.version; stop CAS and dependent unsent generation fence."
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.settings.read.v1",
@@ -9256,7 +9354,8 @@
         "SETTINGS": "Original current scoped settings.read; omitted view defaultsSETTINGS.",
         "PROTECTION": "moderation.protection.read in current resource scope; no subject list, no proof consumption or mutation."
       },
-      "all105_source_semantics": "DETECTOR_EXCEPTIONS own resource config view requires current settings.configure and rule.publish visibility, no member disclosure of exception subject selectors. S2 uses exact tagged branch, not a nonexistent RuleSpec draft exception field."
+      "all105_source_semantics": "DETECTOR_EXCEPTIONS own resource config view requires current settings.configure and rule.publish visibility, no member disclosure of exception subject selectors. S2 uses exact tagged branch, not a nonexistent RuleSpec draft exception field.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.settings.update.v1",
@@ -9380,7 +9479,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "DETECTOR_EXCEPTIONS is protected current settings.configure AND rule.publish scoped preflight, fresh exact proof/approval; expected_version selects ACTIVE DetectorPolicy.version, exact resource match. MOD01 typed handler -> MOD05 COORD-settings.detector.v1 -> IP-detector-policy.write.v1 in same PG UOW; policyCAS+1/event/audit/LOCAL_MUTATION receipt/idempotency. Fixed >5/10s clock/ceilings unchanged. No arbitrary numeric threshold/window override. Old pending facts keep provenance but dispatch rechecks current exception/policy version; definitely unsent cancels on mismatch, possible prior send remains UNKNOWN."
+      "all105_source_semantics": "DETECTOR_EXCEPTIONS is protected current settings.configure AND rule.publish scoped preflight, fresh exact proof/approval; expected_version selects ACTIVE DetectorPolicy.version, exact resource match. MOD01 typed handler -> MOD05 COORD-settings.detector.v1 -> IP-detector-policy.write.v1 in same PG UOW; policyCAS+1/event/audit/LOCAL_MUTATION receipt/idempotency. Fixed >5/10s clock/ceilings unchanged. No arbitrary numeric threshold/window override. Old pending facts keep provenance but dispatch rechecks current exception/policy version; definitely unsent cancels on mismatch, possible prior send remains UNKNOWN.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-02.preferences.read.v1",
@@ -9489,7 +9589,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-02.preferences.update.v1",
@@ -9609,7 +9710,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "Absent row under unique(scope_kind,scope_owner,subject_id), expected_version1 creates stored version1; existing current row writes previous+1. Virtual default revision1 is not a persisted row. Replay never increments."
+      "source_correction": "Absent row under unique(scope_kind,scope_owner,subject_id), expected_version1 creates stored version1; existing current row writes previous+1. Virtual default revision1 is not a persisted row. Replay never increments.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-03.entitlements.read.v1",
@@ -9718,7 +9820,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "usage.limit finite nonnegative integer or NULL for currently approved MANUAL unbounded grant only. NULL never0; independent technical/security ceilings remain. resets_at is actual window end for windowed quota or NULL for concurrent/nonwindowed stock; no invented midnight reset. Current signed Plan/default/manual authority producer selected in SEMANTIC_SOURCE_CORRECTIONS.md."
+      "source_correction": "usage.limit finite nonnegative integer or NULL for currently approved MANUAL unbounded grant only. NULL never0; independent technical/security ceilings remain. resets_at is actual window end for windowed quota or NULL for concurrent/nonwindowed stock; no invented midnight reset. Current signed Plan/default/manual authority producer selected in SEMANTIC_SOURCE_CORRECTIONS.md.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.form.draft.save.v1",
@@ -9843,7 +9946,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions."
+      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.form.preview.v1",
@@ -9959,7 +10063,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules."
+      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.onboarding.draft.save.v1",
@@ -10082,7 +10187,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.plan.v1",
@@ -10231,7 +10337,8 @@
           "creates": "DRAFT MigrationPlan + immutable eligible cohort + initial progress/cursors",
           "effects": 0
         }
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.start.v1",
@@ -10360,7 +10467,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.pause.v1",
@@ -10483,7 +10591,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.resume.v1",
@@ -10610,7 +10719,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.restriction.apply.v1",
@@ -10735,7 +10845,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.restriction.lift.v1",
@@ -10854,7 +10965,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-10.diagnostics.read.v1",
@@ -10979,7 +11091,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "MODERATION_FACT event view requires existing independent diagnostics.read scope, same-tenant/resource visible event, safe FALSE/TRUE/UNKNOWN Telegram observation only. Actual producer MOD03.verified_telegram.user_observe.v1 authenticates configured webhook secret/current bot binding/provider subject/dedup before MOD05 immutable fact append. Raw IDs/content/profile data omitted. Missing/unresolvable source UNKNOWN; FALSE is Telegram flag=false, not proof of human/legitimate behavior. No effect/Operation required just to inspect a fact."
+      "all105_source_semantics": "MODERATION_FACT event view requires existing independent diagnostics.read scope, same-tenant/resource visible event, safe FALSE/TRUE/UNKNOWN Telegram observation only. Actual producer MOD03.verified_telegram.user_observe.v1 authenticates configured webhook secret/current bot binding/provider subject/dedup before MOD05 immutable fact append. Raw IDs/content/profile data omitted. Missing/unresolvable source UNKNOWN; FALSE is Telegram flag=false, not proof of human/legitimate behavior. No effect/Operation required just to inspect a fact.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-14.assurance.factor.enroll.v1",
@@ -11099,7 +11212,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.factor.revoke.v1",
@@ -11217,7 +11331,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.recovery.start.v1",
@@ -11335,7 +11450,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.browser.start.v1",
@@ -11457,7 +11573,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "limited_reauth_policy": "Only verified SESSION_REAUTH_CONTINUATION may enter this exact own-session refresh proof chain under INTERNAL_PROTOCOLS.limited_session_reauth. Never generic expired-session authentication, nonself target, role change, OP proof or renewed hard lifetime.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.browser.complete.v1",
@@ -11584,7 +11702,9 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "limited_reauth_policy": "Only verified SESSION_REAUTH_CONTINUATION may enter this exact own-session refresh proof chain under INTERNAL_PROTOCOLS.limited_session_reauth. Never generic expired-session authentication, nonself target, role change, OP proof or renewed hard lifetime.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-11.ticket.start_review.v1",
@@ -11701,7 +11821,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.resolve.v1",
@@ -11823,7 +11944,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.escalate.v1",
@@ -11944,7 +12066,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.link_diagnostic.v1",
@@ -12062,7 +12185,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.list_messages.v1",
@@ -12173,7 +12297,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.list_assignees.v1",
@@ -12284,7 +12409,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-11.ticket.get_availability.v1",
@@ -12397,7 +12523,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.binding.read.v1",
@@ -12517,7 +12644,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-03.interests.update.v1",
@@ -12655,7 +12783,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Absent virtual revision1 -> first stored version2; current min2 result preserved. Unique(tenant_id,community_id,subject_id), serialized owner absence-check; stale/different-key contender sees real2 and VERSION_CONFLICT. Interests never grant access."
+      "all105_source_semantics": "Absent virtual revision1 -> first stored version2; current min2 result preserved. Unique(tenant_id,community_id,subject_id), serialized owner absence-check; stale/different-key contender sees real2 and VERSION_CONFLICT. Interests never grant access.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-03.interests.read.v1",
@@ -12786,7 +12915,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-04.form.versions.list.v1",
@@ -12917,7 +13047,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.grant.read.v1",
@@ -13056,7 +13187,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-08.grant.list.v1",
@@ -13186,7 +13318,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-10.operation.list.v1",
@@ -13316,7 +13449,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-11.appeal.review.v1",
@@ -13456,7 +13590,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-12.owner.transfer.v1",
@@ -13608,7 +13743,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-13.correction.read.v1",
@@ -13746,7 +13882,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-14.assurance.read.v1",
@@ -13889,7 +14026,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-12.owner.transfer.accept.v1",
@@ -14034,7 +14172,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-14.assurance.factor.enrollment.begin.v1",
@@ -14182,7 +14321,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.approval.revoke.v1",
@@ -14306,7 +14446,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-14.assurance.jit.decide.v1",
@@ -14766,7 +14907,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-16.handle.reissue.review.v1",
@@ -14893,10 +15035,29 @@
         "allowed_kinds": [
           "GLOBAL_OWNER"
         ],
-        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID.",
+        "action_specific_target": "GLOBAL_OWNER belongs to authenticated reviewer actor; exact foreign HandleReservation target permitted only by current purpose-specific trusted reviewer registry policy, no other foreign-owner read/write exception."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Action-specific nonowner policy: current signed config pins trusted_reviewer_registry_ref+sha256 bytes; registry Approver with exact HANDLE_REISSUE scope and identity_ref=current verified InternalIdentity grants only handle.reissue.review under current CorePDP. It is not a tenant owner/OP promotion or generic foreign GLOBAL_OWNER access. Reviewer factor has actual existing platform enrollment lineage (e.g. invited FIRST_FACTOR then verified factor); no preseeded factor assertion. Current ordinary GLOBAL_OWNER session remains actor scope; foreign cooled handle ID is exact immutable proof target, not scope-owner impersonation. Fresh phishing-resistant proof binds reviewer/target ID/generation/row version/decision digest; current trust/epochs/privacy and protected former-owner inequality rechecked under lock. Actor never chosen from client UID. Typed REVIEW_QUEUE supplies real reservation locator. APPROVE sets eligibility only; new claimant also must differ from reviewer and cooldown must have elapsed. REJECT never releases key. Audit failure closes mutation; no profile data disclosed.",
+      "registry_descriptor": {
+        "command_id": "CR-16.handle.reissue.review.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-16.handle.reissue.review.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD02.handle.review.scope.resolve.v1",
+        "capability": "handle.reissue.review",
+        "assurance_policy": "STEP_UP",
+        "port_ids": [
+          "COORD-handle-reservation.v1"
+        ],
+        "handler_reference": "COORD-handle-reservation.v1",
+        "dispatch_lane": "NORMAL"
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-02.bootstrap.session.establish.v1",
@@ -15013,7 +15174,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-14.bootstrap.admit.v1",
@@ -15133,7 +15295,8 @@
       "branch_contracts": {
         "FIRST_OWNER": "Current signed nomination+independent control review as existing initial owner procedure.",
         "INVITED_FIRST_FACTOR": "Verified addressed zero-factor session; server-resolved approved current parent/issuer authority, no existing-factor proof required; only narrow enrollment permit."
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-14.assurance.recovery.authorization.read.v1",
@@ -15259,7 +15422,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-01.initial_spaces.publish.v1",
@@ -15382,7 +15546,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.initial_spaces.read.v1",
@@ -15518,7 +15683,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "all105_source_semantics": "Configuration reads current immutable policy/Community shared CAS; hidden candidates come from explicit resource.read OWNER_CANDIDATES, not member spaces.list. Actual per-entrant grant/skip receipt is AdmissionSpaceGrant RECORDED, own read via Home.onboarding.initial_space_results after completion; prior receipt never revives later revoked grant."
+      "all105_source_semantics": "Configuration reads current immutable policy/Community shared CAS; hidden candidates come from explicit resource.read OWNER_CANDIDATES, not member spaces.list. Actual per-entrant grant/skip receipt is AdmissionSpaceGrant RECORDED, own read via Home.onboarding.initial_space_results after completion; prior receipt never revives later revoked grant.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.cancel.v1",
@@ -15636,7 +15802,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.finish.v1",
@@ -15754,7 +15921,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-06.migration.read.v1",
@@ -15900,7 +16068,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.custody.intake.v1",
@@ -16110,7 +16279,8 @@
           "duplicate_json_keys": "REJECT",
           "request_compression": "REJECT"
         }
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.custody.status.v1",
@@ -16280,7 +16450,8 @@
         ],
         "handler_reference": "MOD-01.custody.status.v1",
         "dispatch_lane": "NORMAL"
-      }
+      },
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     },
     {
       "id": "CR-02.op.challenge.begin.v1",
@@ -16915,7 +17086,8 @@
           "correlation_id": "x",
           "retryable": false
         }
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.resource.control.verify.v1",
@@ -17043,7 +17215,8 @@
           "correlation_id": "x",
           "retryable": false
         }
-      }
+      },
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-01.resource.read.v1",
@@ -17152,7 +17325,8 @@
           "retryable": false
         }
       },
-      "all105_source_semantics": "Current same-tenant resource setup/control and own lost-response attempt read; IDs never confer access; evidence expiry/epochs checked at read. OWNER_CANDIDATES is explicitly tenant-wide resource.configure/initial_spaces.publish authority preflight plus binding.read; body resource scope cannot widen it. Includes same-Community hidden/unpublished resources only for that authorized owner config view, with current eligibility/control/type/name and generic safe reason. Page cursor binds actor/Community/filter/watermark. Members spaces.list never gains hidden candidates. Initial publish repeats actual eligibility/CAS."
+      "all105_source_semantics": "Current same-tenant resource setup/control and own lost-response attempt read; IDs never confer access; evidence expiry/epochs checked at read. OWNER_CANDIDATES is explicitly tenant-wide resource.configure/initial_spaces.publish authority preflight plus binding.read; body resource scope cannot widen it. Includes same-Community hidden/unpublished resources only for that authorized owner config view, with current eligibility/control/type/name and generic safe reason. Page cursor binds actor/Community/filter/watermark. Members spaces.list never gains hidden candidates. Initial publish repeats actual eligibility/CAS.",
+      "session_activity_class": "BUSINESS"
     },
     {
       "id": "CR-15.profile.deletion.read.v1",
@@ -17235,7 +17409,79 @@
           "correlation_id": "x",
           "retryable": false
         }
-      }
+      },
+      "session_activity_class": "AUTH_OR_BACKGROUND"
+    },
+    {
+      "id": "CR-13.export.download.issue.v1",
+      "family": "CR-13",
+      "kind": "mutation",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/contracts/CR-13.export.download.issue.v1",
+        "content_type": "application/json",
+        "authentication": "HttpOnly Secure session cookie; mutation CSRF token header X-CSRF-Token; provider ingress separately authenticated",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        }
+      },
+      "owner": "MOD-04",
+      "capability": "data.export",
+      "assurance": "SESSION",
+      "allowed_state": "CURRENT",
+      "request_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",
+      "transaction": "Lock current ExportJob and Session; check expected Job.version, current policy and privacy; create receipt ISSUED v1 + local receipt/audit/idempotency same TX, ExportJob.version unchanged",
+      "semantics": "Issue a session-bound short-lived protected receipt only for own current READY unexpired export and actual current scope/privacy policy. No artifact path/body in DTO. See ALL105 source protocol.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "ALL105 FC-DATA-EXPORT accepted protected download source"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "manifest2 + scope/actor/child/target/key; normalized semantic input and expected_version; retention selected7d, durable domain uniqueness may persist longer; same key payload conflict IDEMPOTENCY_CONFLICT; replay rechecks current visibility and never re-consumes admission proof/permit",
+      "concurrency": "expected_version=visible ExportJob.version read snapshot; new receipt version1, max5 live receipts per job/session under same lock; same semantic key replay never rebinds to a new Session or renews TTL",
+      "pagination": null,
+      "delivery": "Local receipt issuance only; actual protected POST redemption consumes once before private byte stream. REDEEMED is not confirmation of delivered bytes. No Telegram Operation/outbox/automatic retry or raw object URL.",
+      "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
+      "postcondition": {
+        "version_class": "CREATE_RECEIPT_WITH_EXISTING_READ_CAS",
+        "fresh_commit_rule": "New receipt ISSUEDv1, expires=min(now+300s,job expiry,current session access/policy expiry), existing job unchanged; authorized replay returns original current-disclosable receipt only"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "registry_descriptor": {
+        "command_id": "CR-13.export.download.issue.v1",
+        "contract_version": 1,
+        "module_id": "MOD-04",
+        "request_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-13.export.download.issue.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD04.export.download.scope.resolve.v1",
+        "capability": "data.export",
+        "assurance_policy": "SESSION",
+        "port_ids": [
+          "COORD-export-download-receipt.v1"
+        ],
+        "handler_reference": "COORD-export-download-receipt.v1",
+        "dispatch_lane": "NORMAL"
+      },
+      "session_activity_class": "BUSINESS"
     }
   ],
   "aliases": [

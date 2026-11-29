@@ -82,6 +82,30 @@
         "REISSUE_ELIGIBLE",
         "RESERVED"
       ]
+    },
+    "reviewed_by_identity_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reviewed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -96,7 +120,9 @@
     "generation",
     "cooldown_until",
     "review_state",
-    "state"
+    "state",
+    "reviewed_by_identity_id",
+    "reviewed_at"
   ],
   "additionalProperties": false
 }

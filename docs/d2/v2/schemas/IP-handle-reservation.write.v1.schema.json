@@ -213,6 +213,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -454,6 +455,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -1010,7 +1012,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
+              "description": "Trusted owner computes: Release/reset generation PENDING; exact current independent authorized reviewer decision stores APPROVED/REJECTED and reviewed_by_identity_id/reviewed_at under expected row version/generation. Claim from cooled eligible handle requires elapsed original cooldown, APPROVED same generation and claimant!=reviewed_by_identity_id; atomically new generation/owner/profile and invalidate old links. No early claim or owner self-review."
             },
             "state": {
               "type": "object",
@@ -1055,6 +1057,94 @@
               ],
               "additionalProperties": false,
               "description": "Trusted owner computes: to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+            },
+            "reviewed_by_identity_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "handle_reservation.entity.schema.json#/properties/reviewed_by_identity_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Verified current independent reviewer InternalIdentity.id on APPROVE/REJECT, retained exact generation; actor differs from protected former owner. Release or new claim generation resets reviewer pointer/review_state to PENDING. Eligible subsequent claimant must differ from this reviewer, preventing self-approved reissue."
+            },
+            "reviewed_at": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "handle_reservation.entity.schema.json#/properties/reviewed_at"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: DB UTC successful exact-generation review commit time; never client time. NULL before review or after generation reset; preserve immutable audit receipt history separately."
             }
           },
           "required": [
@@ -1069,7 +1159,9 @@
             "generation",
             "cooldown_until",
             "review_state",
-            "state"
+            "state",
+            "reviewed_by_identity_id",
+            "reviewed_at"
           ],
           "additionalProperties": false
         }

@@ -1,0 +1,47 @@
+{
+  "scope": "OPERATIONAL_INPUTS_NOT_PRODUCT_ENTITIES",
+  "records": [
+    {
+      "record": "ConfigRevision",
+      "schema": "schemas/current-config-source.schema.json#/$defs/ConfigRevision",
+      "physical": "Existing primary PG operational config tables, exact S4 source5bad91c",
+      "writer": "Existing MOD06 verified install/ConfigApply/activate owner",
+      "read": "Exact ActiveConfig generation/version and ProcessConfigApplication READY/applied version; current configured private input bytes/ref/digest",
+      "state": "Exact imported definition; no duplicate product dictionary/actor permission"
+    },
+    {
+      "record": "ActiveConfig",
+      "schema": "schemas/current-config-source.schema.json#/$defs/ActiveConfig",
+      "physical": "Existing primary PG operational config tables, exact S4 source5bad91c",
+      "writer": "Existing MOD06 verified install/ConfigApply/activate owner",
+      "read": "Exact ActiveConfig generation/version and ProcessConfigApplication READY/applied version; current configured private input bytes/ref/digest",
+      "state": "Exact imported definition; no duplicate product dictionary/actor permission"
+    },
+    {
+      "record": "ProcessConfigApplication",
+      "schema": "schemas/current-config-source.schema.json#/$defs/ProcessConfigApplication",
+      "physical": "Existing primary PG operational config tables, exact S4 source5bad91c",
+      "writer": "Existing MOD06 verified install/ConfigApply/activate owner",
+      "read": "Exact ActiveConfig generation/version and ProcessConfigApplication READY/applied version; current configured private input bytes/ref/digest",
+      "state": "Exact imported definition; no duplicate product dictionary/actor permission"
+    },
+    {
+      "record": "ConfigAudit",
+      "schema": "schemas/current-config-source.schema.json#/$defs/ConfigAudit",
+      "physical": "Existing primary PG operational config tables, exact S4 source5bad91c",
+      "writer": "Existing MOD06 verified install/ConfigApply/activate owner",
+      "read": "Exact ActiveConfig generation/version and ProcessConfigApplication READY/applied version; current configured private input bytes/ref/digest",
+      "state": "Exact imported definition; no duplicate product dictionary/actor permission"
+    },
+    {
+      "record": "CampaignMappingRevision",
+      "schema": "schemas/campaign-mapping-source.schema.json#/$defs/CampaignMappingRevision",
+      "physical": "primary PG campaign_mapping_revision",
+      "writer": "MOD06.config.campaign.publish.v1 under exact verified candidate/current ConfigRevision and approval",
+      "key": "deployment_id,tenant_id,community_id,revision; immutable digest, duplicate route_fingerprint forbidden",
+      "read": "Current ActiveConfig digest/ref selects one verified row; never an arbitrary client campaign ID",
+      "retention": "90d plus every linked touch/config/backup/replay reference; erased personal data never reconstructed from mapping",
+      "state": "N/A_IMMUTABLE_APPEND; no authority by retained file/row alone"
+    }
+  ]
+}

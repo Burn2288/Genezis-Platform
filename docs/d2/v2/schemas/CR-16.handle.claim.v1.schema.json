@@ -28,8 +28,8 @@
             "handle": {
               "type": "string",
               "minLength": 3,
-              "maxLength": 24,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]{2,23}$"
+              "maxLength": 128,
+              "pattern": "^[ \\t\\r\\n]*[A-Za-z][A-Za-z0-9_]{2,23}[ \\t\\r\\n]*$"
             }
           },
           "required": [
@@ -81,6 +81,34 @@
             "version": {
               "type": "integer",
               "minimum": 1
+            },
+            "reservation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "normalized_handle": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{2,23}$"
+            },
+            "state": {
+              "enum": [
+                "RESERVED",
+                "COOLDOWN",
+                "REISSUE_ELIGIBLE"
+              ]
+            },
+            "eligible_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [

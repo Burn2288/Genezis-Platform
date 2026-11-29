@@ -209,6 +209,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -450,6 +451,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -698,7 +700,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: server completion plus approved artifact TTL"
+              "description": "Trusted owner computes: READY commit DB UTC+86400 seconds, fixed24h artifact TTL; NULL before READY/terminal failure, original deadline retained on EXPIRED. Current privacy/revocation can deny immediately without waiting TTL; purge scan<=60s after deadline, no usable receipt from expired artifact."
             },
             "id": {
               "type": "object",
@@ -963,6 +965,94 @@
               ],
               "additionalProperties": false,
               "description": "Trusted owner computes: ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
+            },
+            "artifact_sha256": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "export_job.entity.schema.json#/properties/artifact_sha256"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL while QUEUED/FAILED/EXPIRED. On READY, worker hashes actual complete policy-redacted protected artifact bytes and stores that digest with artifact_ref/version; never client digest or an unvalidated file path."
+            },
+            "failure_code": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "export_job.entity.schema.json#/properties/failure_code"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL before failure/success; fixed owner worker safe terminal code on QUEUED->FAILED after actual failure, no raw SQL/content/error string. No phantom READY receipt on failure."
             }
           },
           "required": [
@@ -975,7 +1065,9 @@
             "created_at",
             "updated_at",
             "tenant_id",
-            "state"
+            "state",
+            "artifact_sha256",
+            "failure_code"
           ],
           "additionalProperties": false
         }

@@ -89,6 +89,39 @@
                 "null"
               ],
               "maxLength": 128
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "artifact_expires_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "failure_code": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "BUILD_FAILED",
+                    "EXPORT_TOO_LARGE",
+                    "SOURCE_UNAVAILABLE"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "download_available": {
+              "type": "boolean"
             }
           },
           "required": [

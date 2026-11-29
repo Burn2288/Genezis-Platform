@@ -209,6 +209,7 @@
                     "CR-12.owner.transfer.v1",
                     "CR-12.team.list.v1",
                     "CR-13.correction.read.v1",
+                    "CR-13.export.download.issue.v1",
                     "CR-13.export.read.v1",
                     "CR-13.export.request.v1",
                     "CR-13.submission.correct.v1",
@@ -450,6 +451,7 @@
                       "CR-12.owner.transfer.v1",
                       "CR-12.team.list.v1",
                       "CR-13.correction.read.v1",
+                      "CR-13.export.download.issue.v1",
                       "CR-13.export.read.v1",
                       "CR-13.export.request.v1",
                       "CR-13.submission.correct.v1",
@@ -610,7 +612,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: previous episode generation plus one under membership row lock"
+              "description": "Trusted owner computes: Initial onboarding.start owner UOW: absent/pre-admission0 -> first PENDING admission generation1 under exact Community/subject lock. Later increment only after a previously authoritative external ABSENT/LEFT observation and fresh authenticated current PRESENT read with unchanged binding/observation fences; local state LEFT->PENDING. App open/resume, repeated PRESENT or UNKNOWN/stale history never increments. Local PENDING does not assert Telegram membership."
             },
             "id": {
               "type": "object",

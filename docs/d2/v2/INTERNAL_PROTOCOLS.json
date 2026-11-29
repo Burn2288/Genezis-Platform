@@ -1189,7 +1189,7 @@
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
           "current verified tenant subject",
-          "previous episode generation plus one under membership row lock",
+          "Initial onboarding.start owner UOW: absent/pre-admission0 -> first PENDING admission generation1 under exact Community/subject lock. Later increment only after a previously authoritative external ABSENT/LEFT observation and fresh authenticated current PRESENT read with unchanged binding/observation fences; local state LEFT->PENDING. App open/resume, repeated PRESENT or UNKNOWN/stale history never increments. Local PENDING does not assert Telegram membership.",
           "CSPRNG opaque id allocated once at aggregate creation",
           "1 on create otherwise locked previous version+1 under expected-version CAS",
           "authoritative server UTC creation instant, immutable on update",
@@ -1212,7 +1212,7 @@
           "schema_pointer": "schemas/community_membership.entity.schema.json#/properties/entry_generation",
           "sql_type": "bigint",
           "nullable": false,
-          "assignment": "previous episode generation plus one under membership row lock"
+          "assignment": "Initial onboarding.start owner UOW: absent/pre-admission0 -> first PENDING admission generation1 under exact Community/subject lock. Later increment only after a previously authoritative external ABSENT/LEFT observation and fresh authenticated current PRESENT read with unchanged binding/observation fences; local state LEFT->PENDING. App open/resume, repeated PRESENT or UNKNOWN/stale history never increments. Local PENDING does not assert Telegram membership."
         },
         {
           "field": "id",
@@ -1279,7 +1279,8 @@
         "ST-153",
         "ST-154",
         "ST-155",
-        "ST-156"
+        "ST-156",
+        "ST-275"
       ],
       "acceptance_ids": [
         "A-01",
@@ -1305,16 +1306,21 @@
         "input_schema": "schemas/IP-community-membership.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-community-membership.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-04.onboarding.start.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "MOD04.onboarding.start.admit.v1",
+          "MOD04.membership.confirmed-reentry.v1"
         ],
         "calls_writer": "IP-community-membership.write.v1",
         "allowed_actions": [
           "internal.membership.activate.v1",
           "internal.membership.begin.v1",
           "internal.membership.leave.v1",
-          "internal.membership.revoke.v1"
+          "internal.membership.revoke.v1",
+          "internal.membership.reentry.begin.v1"
         ]
       }
     },
@@ -1570,7 +1576,7 @@
           "assignment": "Immutable revision of current verified configured CampaignMappingBundle selected by trusted ingress route fingerprint at acceptance; NULL if no verified mapping. No later mapping reinterpretation; campaign_id/revision are one pair from typed deployment input."
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence. Admission uniqueness is (membership_id,entry_generation). Reentry must be actual verified LEFT->PRESENT episode, duplicate provider event/no history never invents a generation. IF_RULES_CHANGED may reuse only same-owner prior SUBMITTED unchanged form/rules with current privacy and consent, creating distinct server receipt; otherwise explicit form required.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence. Admission uniqueness is (membership_id,entry_generation). Reentry must have authoritative external prior ABSENT/LEFT and fresh verified current PRESENT (query outside SQL, source/binding/version fences at commit), local LEFT->PENDING episode, duplicate provider event/no history never invents a generation. IF_RULES_CHANGED may reuse only same-owner prior SUBMITTED unchanged form/rules with current privacy and consent, creating distinct server receipt; otherwise explicit form required. Current signed config generation snapshot and actual confirmed episode/source ancestry are checked before commit. Attribution acceptance order immutable created_at/id, campaign pair exact pinned mapping revision; source.submit changes only validated self-report, never observed route history.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -1619,7 +1625,8 @@
         "producer_ports": [
           "MOD-06 verified ingress/application scheduler",
           "MOD04.onboarding.start.admit.v1",
-          "MOD04.membership.confirmed-reentry.v1"
+          "MOD04.membership.confirmed-reentry.v1",
+          "MOD04.admission.initial-spaces.reduce.v1"
         ],
         "calls_writer": "IP-attribution-touch.write.v1",
         "allowed_actions": [
@@ -3613,13 +3620,15 @@
           "authenticated requester subject",
           "intersection of requested export and current purpose-bound capability",
           "protected object-store locator returned by trusted writer",
-          "server completion plus approved artifact TTL",
+          "READY commit DB UTC+86400 seconds, fixed24h artifact TTL; NULL before READY/terminal failure, original deadline retained on EXPIRED. Current privacy/revocation can deny immediately without waiting TTL; purge scan<=60s after deadline, no usable receipt from expired artifact.",
           "CSPRNG opaque id allocated once at aggregate creation",
           "1 on create otherwise locked previous version+1 under expected-version CAS",
           "authoritative server UTC creation instant, immutable on update",
           "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
-          "ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
+          "ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED",
+          "NULL while QUEUED/FAILED/EXPIRED. On READY, worker hashes actual complete policy-redacted protected artifact bytes and stores that digest with artifact_ref/version; never client digest or an unvalidated file path.",
+          "NULL before failure/success; fixed owner worker safe terminal code on QUEUED->FAILED after actual failure, no raw SQL/content/error string. No phantom READY receipt on failure."
         ]
       },
       "writes": [
@@ -3649,7 +3658,7 @@
           "schema_pointer": "schemas/export_job.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": true,
-          "assignment": "server completion plus approved artifact TTL"
+          "assignment": "READY commit DB UTC+86400 seconds, fixed24h artifact TTL; NULL before READY/terminal failure, original deadline retained on EXPIRED. Current privacy/revocation can deny immediately without waiting TTL; purge scan<=60s after deadline, no usable receipt from expired artifact."
         },
         {
           "field": "id",
@@ -3692,6 +3701,20 @@
           "sql_type": "text",
           "nullable": false,
           "assignment": "ST-094: internal.export.build.v1 QUEUED -> READY; ST-095: internal.export.invalidate.v1 QUEUED|READY -> EXPIRED; ST-118: CR-13.export.request.v1 ABSENT -> QUEUED"
+        },
+        {
+          "field": "artifact_sha256",
+          "schema_pointer": "schemas/export_job.entity.schema.json#/properties/artifact_sha256",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "NULL while QUEUED/FAILED/EXPIRED. On READY, worker hashes actual complete policy-redacted protected artifact bytes and stores that digest with artifact_ref/version; never client digest or an unvalidated file path."
+        },
+        {
+          "field": "failure_code",
+          "schema_pointer": "schemas/export_job.entity.schema.json#/properties/failure_code",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "NULL before failure/success; fixed owner worker safe terminal code on QUEUED->FAILED after actual failure, no raw SQL/content/error string. No phantom READY receipt on failure."
         }
       ],
       "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
@@ -3708,7 +3731,8 @@
       "state_transitions": [
         "ST-094",
         "ST-095",
-        "ST-118"
+        "ST-118",
+        "ST-273"
       ],
       "acceptance_ids": [
         "A-22",
@@ -3744,7 +3768,8 @@
         "allowed_actions": [
           "CR-13.export.request.v1",
           "internal.export.build.v1",
-          "internal.export.invalidate.v1"
+          "internal.export.invalidate.v1",
+          "internal.export.fail.v1"
         ]
       }
     },
@@ -7749,7 +7774,7 @@
           "assignment": "safe denial reason on DENIED branch otherwise NULL"
         }
       ],
-      "guard": "TX-R1-04 exact admission/lease/authority/uniqueness checks; client selectors confer no authority",
+      "guard": "TX-R1-04 exact admission/lease/authority/uniqueness checks; client selectors confer no authority Current signed config generation snapshot and actual confirmed episode/source ancestry are checked before commit. Attribution acceptance order immutable created_at/id, campaign pair exact pinned mapping revision; source.submit changes only validated self-report, never observed route history. Reducer runs only after actual current main Community admission is separately authorized by existing policy/request decision, not merely SUBMITTED receipt or external PRESENT. Reuse creates answer/admission candidate only; manual revocation/sanction/expired authority still denies. Own Home shows no grant/skip result until that actual reduction commits.",
       "transaction": "TX-R1-04 complete named atomic write set in09_DATA; expected_version CAS and event/audit/receipt commit together",
       "errors": [
         "NOT_FOUND",
@@ -7784,10 +7809,12 @@
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [
           "CR-05.source.submit.v1",
-          "CR-07.request.decide.v1"
+          "CR-07.request.decide.v1",
+          "CR-04.onboarding.start.v1"
         ],
         "producer_ports": [
-          "MOD04.admission.initial-spaces.reduce.v1"
+          "MOD04.admission.initial-spaces.reduce.v1",
+          "MOD04.membership.confirmed-reentry.v1"
         ],
         "calls_writer": "IP-admission-space-grant.write.v1",
         "allowed_actions": [
@@ -8874,12 +8901,25 @@
           "On establish copy MOD-02 verified provider/assertion receipt resolved InternalIdentity.id after trusted audience/signature/nonce check; on refresh preserve locked Session.subject_id, never input subject. First-owner promotion preserves this identity.",
           "On establish use configured verified ingress bot/RP audience matched exactly to the authenticated assertion; on refresh/promotion copy locked Session.audience unchanged; reject client-selected foreign audience.",
           "Owner increments authoritative session.session_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore",
-          "On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps.",
+          "Access credential expiry=min(issue DB UTC+900 seconds,hard_expires_at,last_activity_at+inactivity_seconds). Refresh requires current original lineage/identity/binding/privacy and idle/hard gates before issuing a new access expiry; never now+hard lifetime.",
           "Use exact target state from authorized action-specific transition ST-007,ST-008,ST-111,ST-183, after source-state/authority/CAS guards; SAME means preserve actual persisted source state, never store SAME/CURRENT alias.",
           "verified context tagged scope discriminator TENANT or GLOBAL_OWNER",
           "verified Identity owner reference only for GLOBAL_OWNER; NULL for TENANT",
           "BOOTSTRAP_RESTRICTED for nomination session otherwise STANDARD",
-          "verified persisted bootstrap_nomination.id orNULL"
+          "verified persisted bootstrap_nomination.id orNULL",
+          "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata.",
+          "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it.",
+          "Current server authority class: PRIVILEGED/BOOTSTRAP900 seconds, MEMBER86400; never client clock/profile label.",
+          "Current admitted scoped management capabilities and session purpose, server policy only; every request repeats actual authority, stale saved class never widens expiry.",
+          "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft.",
+          "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused.",
+          "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation.",
+          "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation.",
+          "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs.",
+          "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience.",
+          "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke.",
+          "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted.",
+          "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch."
         ]
       },
       "writes": [
@@ -8944,7 +8984,7 @@
           "schema_pointer": "schemas/session.entity.schema.json#/properties/expires_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "On establish commit_at+900seconds access lifetime; refresh min(commit_at+900seconds, Session.created_at+current-role hard lifetime [admin8hours, member7days], verified provider/refresh authority expiry when finite). Revoke/expiry never extends existing deadline. Member inactivity24hours/admin15minutes are additional current authoritative activity guards, not inferred from client timestamps."
+          "assignment": "Access credential expiry=min(issue DB UTC+900 seconds,hard_expires_at,last_activity_at+inactivity_seconds). Refresh requires current original lineage/identity/binding/privacy and idle/hard gates before issuing a new access expiry; never now+hard lifetime."
         },
         {
           "field": "state",
@@ -8980,9 +9020,100 @@
           "sql_type": "varchar(128)",
           "nullable": true,
           "assignment": "verified persisted bootstrap_nomination.id orNULL"
+        },
+        {
+          "field": "last_activity_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/last_activity_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC GREATEST(current,now) by fixed authenticated transport component only for normal authorized BUSINESS request admission (after strict body/current auth/PDP preflight), never client timestamp. Refresh/read-status/background polling or limited reauth challenge alone does not reset idle. Successful actual fresh-factor session reauth may reset idle inside refresh UOW. No hard expiry extension, Session.version unchanged for activity-only metadata."
+        },
+        {
+          "field": "hard_expires_at",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/hard_expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "At independently verified session establish: original created_at+8h PRIVILEGED or BOOTSTRAP, +7d MEMBER. Restricted bootstrap authentication is not a nomination/permit: every bootstrap authority still requires separate current300s nomination/permit lineage and whitelist. First-owner promotion preserves original8h hard bound, not a new login lifetime. Later privilege gain can only shorten original bound or require verified new login; generic refresh never renews it."
+        },
+        {
+          "field": "inactivity_seconds",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/inactivity_seconds",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Current server authority class: PRIVILEGED/BOOTSTRAP900 seconds, MEMBER86400; never client clock/profile label."
+        },
+        {
+          "field": "authority_class",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/authority_class",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Current admitted scoped management capabilities and session purpose, server policy only; every request repeats actual authority, stale saved class never widens expiry."
+        },
+        {
+          "field": "access_token_hash",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/access_token_hash",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Keyed HMAC of server CSPRNG256-bit access cookie under purpose SESSION_ACCESS_V1, private hash service; raw cookie only protected HttpOnly Secure SameSite Set-Cookie, no JSON/log/argv/draft."
+        },
+        {
+          "field": "refresh_token_hash",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/refresh_token_hash",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Keyed HMAC of distinct CSPRNG256-bit refresh cookie SESSION_REFRESH_V1; replaces only on successful guarded refresh/establish, never custody/session keys reused."
+        },
+        {
+          "field": "credential_hash_key_version",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/credential_hash_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Private purpose-separated current session hash key version, validated service config; retained valid verification keys cannot override current revocation."
+        },
+        {
+          "field": "refresh_generation",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/refresh_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 at establish; successful refresh CAS previous+1 and append previous token hash SessionRefreshUse same TX; exact idempotent replay no new secret/generation."
+        },
+        {
+          "field": "identity_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/identity_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Frozen admitted identity snapshot; every use requires current equality. The exact verified FIRST_FACTOR bootstrap continuation may atomically adopt an identity epoch advanced by that same successful ceremony for its own unchanged subject/signed parent only; no unrelated revoke/recovery/identity merge can refresh an old session. Ordinary refresh never copies newer epochs."
+        },
+        {
+          "field": "binding_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/binding_epoch",
+          "sql_type": "bigint",
+          "nullable": true,
+          "assignment": "BOT_BINDING audience: frozen actual audience_binding_id BotBinding.binding_epoch, exact current equality each use; INDEPENDENT_BOOTSTRAP: NULL only with genuine retained signed nomination/first-owner management lineage. Scope kind alone never invents an epoch or audience."
+        },
+        {
+          "field": "privacy_epoch",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/privacy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke."
+        },
+        {
+          "field": "audience_source_kind",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/audience_source_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted."
+        },
+        {
+          "field": "audience_binding_id",
+          "schema_pointer": "schemas/session.entity.schema.json#/properties/audience_binding_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Access and refresh require immutable issued identity/binding/privacy equality, current purpose/authority class and exclusive access/idle/hard deadlines. Session ID is never a bearer credential. Successful transport activity touches only last_activity_at; hard lifetime never renews.",
       "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
       "errors": [
         "NOT_FOUND",
@@ -8997,7 +9128,8 @@
         "ST-007",
         "ST-008",
         "ST-111",
-        "ST-183"
+        "ST-183",
+        "ST-274"
       ],
       "acceptance_ids": [
         "D2-A03"
@@ -9019,13 +9151,16 @@
           "CR-02.session.read.v1",
           "CR-02.bootstrap.session.establish.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "MOD02.authenticated.transport.activity.v1"
+        ],
         "calls_writer": "IP-session.write.v1",
         "allowed_actions": [
           "CR-02.bootstrap.session.establish.v1",
           "CR-02.session.establish.v1",
           "CR-02.session.refresh.v1",
-          "CR-02.session.revoke.v1"
+          "CR-02.session.revoke.v1",
+          "internal.session.refresh.reuse.revoke.v1"
         ]
       },
       "first_owner_coordinator": {
@@ -9052,7 +9187,9 @@
           "TEMPORARILY_UNAVAILABLE"
         ],
         "replay": "same intent returns authorized receipt; another key cannot create second owner grant or consume same proof; all partial local writes rollback on failure"
-      }
+      },
+      "metadata_component": "internal.session.activity.touch.v1 is monotonic last_activity_at only under authenticated owner row lock, domain Session.version unchanged; no public authority/result mutation. Generic update-version rule applies to refresh/revoke/promotion, not this explicit transport metadata component.",
+      "reauthentication_policy": "If current authenticated refresh cookie is present and identity/binding/privacy/hard bounds remain valid but idle expired, middleware grants only SESSION_REAUTH_CONTINUATION, no content/capability action. Existing assurance.evaluate STEP_UP for exact CR-02.session.refresh.v1/current Session.id/version -> browser.start/complete -> establish verifies actual current own FIDO2 and issues proof for that one target only. Refresh with that fresh proof may reset idle/access and rotate cookies/ledger in one UOW, original hard_expires_at unchanged. No proof => STEP_UP_REQUIRED. Missing factor or hard expiry => fresh verified ordinary provider login, never extend old hard lineage or revive a revoked row. Authenticated initial bootstrap cookie may live8h but nomination/permit authority300s remains separate; expired nominal authority never reenrolls or activates."
     },
     {
       "protocol_id": "IP-capability-grant.write.v1",
@@ -10009,7 +10146,7 @@
           "assignment": "NULL for explicit form admission. IF_RULES_CHANGED confirmed reentry with identical current rules/form: previous same-owner/Community SUBMITTED receipt ID, after current privacy/consent/history checks. New server receipt, never reuse prior episode key or claim a fresh user answer; immutable ancestry. EVERY_CONFIRMED_REENTRY or changed rules requires new IN_PROGRESS explicit form."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Admission uniqueness is (membership_id,entry_generation). Reentry must be actual verified LEFT->PRESENT episode, duplicate provider event/no history never invents a generation. IF_RULES_CHANGED may reuse only same-owner prior SUBMITTED unchanged form/rules with current privacy and consent, creating distinct server receipt; otherwise explicit form required.",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Admission uniqueness is (membership_id,entry_generation). Reentry must have authoritative external prior ABSENT/LEFT and fresh verified current PRESENT (query outside SQL, source/binding/version fences at commit), local LEFT->PENDING episode, duplicate provider event/no history never invents a generation. IF_RULES_CHANGED may reuse only same-owner prior SUBMITTED unchanged form/rules with current privacy and consent, creating distinct server receipt; otherwise explicit form required. Current signed config generation snapshot and actual confirmed episode/source ancestry are checked before commit. Attribution acceptance order immutable created_at/id, campaign pair exact pinned mapping revision; source.submit changes only validated self-report, never observed route history.",
       "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
       "errors": [
         "NOT_FOUND",
@@ -10053,7 +10190,8 @@
         ],
         "producer_ports": [
           "MOD04.onboarding.start.admit.v1",
-          "MOD04.membership.confirmed-reentry.v1"
+          "MOD04.membership.confirmed-reentry.v1",
+          "MOD04.admission.initial-spaces.reduce.v1"
         ],
         "calls_writer": "IP-onboarding-submission.write.v1",
         "allowed_actions": [
@@ -11125,8 +11263,10 @@
           "validated claimed profile owned by same identity/current audience, unique namespace linkage",
           "new claim allocates prior stored generation+1 under namespace lock; release/review require supplied generation==current and preserve generation",
           "release commit time+30days; claim null; review/replay preserves original cooldown deadline",
-          "release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim",
-          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+          "Release/reset generation PENDING; exact current independent authorized reviewer decision stores APPROVED/REJECTED and reviewed_by_identity_id/reviewed_at under expected row version/generation. Claim from cooled eligible handle requires elapsed original cooldown, APPROVED same generation and claimant!=reviewed_by_identity_id; atomically new generation/owner/profile and invalidate old links. No early claim or owner self-review.",
+          "to_state of exact authorized transition in canonical STATE_TRANSITIONS row",
+          "Verified current independent reviewer InternalIdentity.id on APPROVE/REJECT, retained exact generation; actor differs from protected former owner. Release or new claim generation resets reviewer pointer/review_state to PENDING. Eligible subsequent claimant must differ from this reviewer, preventing self-approved reissue.",
+          "DB UTC successful exact-generation review commit time; never client time. NULL before review or after generation reset; preserve immutable audit receipt history separately."
         ]
       },
       "writes": [
@@ -11205,7 +11345,7 @@
           "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/review_state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "release requires independent review; trusted scoped nonowner review decision APPROVE→APPROVED / REJECT→REJECTED; no immediate claim"
+          "assignment": "Release/reset generation PENDING; exact current independent authorized reviewer decision stores APPROVED/REJECTED and reviewed_by_identity_id/reviewed_at under expected row version/generation. Claim from cooled eligible handle requires elapsed original cooldown, APPROVED same generation and claimant!=reviewed_by_identity_id; atomically new generation/owner/profile and invalidate old links. No early claim or owner self-review."
         },
         {
           "field": "state",
@@ -11213,6 +11353,20 @@
           "sql_type": "text",
           "nullable": false,
           "assignment": "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
+        },
+        {
+          "field": "reviewed_by_identity_id",
+          "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/reviewed_by_identity_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Verified current independent reviewer InternalIdentity.id on APPROVE/REJECT, retained exact generation; actor differs from protected former owner. Release or new claim generation resets reviewer pointer/review_state to PENDING. Eligible subsequent claimant must differ from this reviewer, preventing self-approved reissue."
+        },
+        {
+          "field": "reviewed_at",
+          "schema_pointer": "schemas/handle_reservation.entity.schema.json#/properties/reviewed_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "DB UTC successful exact-generation review commit time; never client time. NULL before review or after generation reset; preserve immutable audit receipt history separately."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -17670,6 +17824,413 @@
           "internal.resource.control.finish.v1"
         ]
       }
+    },
+    {
+      "protocol_id": "IP-session-refresh-use.write.v1",
+      "entity": "session_refresh_use",
+      "owner_module": "MOD-02",
+      "callers": [
+        "COORD-session-refresh-use.v1"
+      ],
+      "inputs": {
+        "trusted_context": "verified scoped actor/authority and source revisions",
+        "expected_version": "locked positive revision",
+        "source_records": [
+          "CSPRNG server allocation once under immutable semantic unique key",
+          "Immutable append version1; replay returns original, no update",
+          "DB UTC immutable committed append instant",
+          "Equal immutable created_at",
+          "Locked current Session.id whose authenticated refresh cookie hash is being consumed",
+          "Exact locked Session.scope_kind",
+          "Session.tenant_id for TENANT otherwise NULL",
+          "Session.global_owner_id for GLOBAL_OWNER otherwise NULL, exact null-safe scope XOR",
+          "Locked previous Session.refresh_generation, immutable once consumed",
+          "Previous current Session.refresh_token_hash, never raw refresh material",
+          "Exact Session.credential_hash_key_version used for this prior token",
+          "Server keyed digest of exact scoped root refresh idempotency key, not client authority",
+          "Canonical private semantic request MAC binding root child/version/session/expected_version/current generation; no raw cookie/public token digest",
+          "Actual committed next refresh_generation=previous+1, same TX as rotation/receipt",
+          "DB UTC successful rotation commit time",
+          "Original Session.hard_expires_at+7d security replay retention, no renewed authority; longer referenced restore/audit horizon preserved without reusable credential"
+        ]
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "CSPRNG server allocation once under immutable semantic unique key"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Immutable append version1; replay returns original, no update"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC immutable committed append instant"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Equal immutable created_at"
+        },
+        {
+          "field": "session_id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/session_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked current Session.id whose authenticated refresh cookie hash is being consumed"
+        },
+        {
+          "field": "scope_kind",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/scope_kind",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact locked Session.scope_kind"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/tenant_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Session.tenant_id for TENANT otherwise NULL"
+        },
+        {
+          "field": "global_owner_id",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/global_owner_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "Session.global_owner_id for GLOBAL_OWNER otherwise NULL, exact null-safe scope XOR"
+        },
+        {
+          "field": "generation",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked previous Session.refresh_generation, immutable once consumed"
+        },
+        {
+          "field": "token_hash",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/token_hash",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Previous current Session.refresh_token_hash, never raw refresh material"
+        },
+        {
+          "field": "hash_key_version",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/hash_key_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Exact Session.credential_hash_key_version used for this prior token"
+        },
+        {
+          "field": "request_key_digest",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/request_key_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Server keyed digest of exact scoped root refresh idempotency key, not client authority"
+        },
+        {
+          "field": "request_payload_digest",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/request_payload_digest",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Canonical private semantic request MAC binding root child/version/session/expected_version/current generation; no raw cookie/public token digest"
+        },
+        {
+          "field": "result_generation",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/result_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Actual committed next refresh_generation=previous+1, same TX as rotation/receipt"
+        },
+        {
+          "field": "used_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/used_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC successful rotation commit time"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/session_refresh_use.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "Original Session.hard_expires_at+7d security replay retention, no renewed authority; longer referenced restore/audit horizon preserved without reusable credential"
+        }
+      ],
+      "guard": "Only MOD02.session.refresh owner after private cookie HMAC verification, semantic key claim and current locked Session epoch/purpose/expiry. Unique(session_id,generation) and unique(hash_key_version,token_hash). Existing exact same request replays safe status without Set-Cookie; changed-key use of consumed cookie atomically revokes session/session_epoch+1 and descendants. Current access never accepts an old refresh hash.",
+      "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
+      "errors": [
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
+      "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
+      "state_transitions": [
+        "N/A_IMMUTABLE_APPEND"
+      ],
+      "acceptance_ids": [
+        "D2-A03"
+      ],
+      "runtime_status": "NOT_RUN",
+      "request_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/error",
+      "coordinator": {
+        "coordinator_id": "COORD-session-refresh-use.v1",
+        "owner_module": "MOD-02",
+        "input_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-session-refresh-use.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-02.session.refresh.v1"
+        ],
+        "producer_ports": [],
+        "calls_writer": "IP-session-refresh-use.write.v1",
+        "allowed_actions": [
+          "CR-02.session.refresh.v1"
+        ]
+      },
+      "first_owner_coordinator": {
+        "coordinator_id": "COORD-first-owner.activate.v1",
+        "public_root": "CR-01.binding.activate.v1",
+        "request_schema": "schemas/CR-01.binding.activate.v1.schema.json#/$defs/request",
+        "intent_discriminator": "FIRST_OWNER",
+        "inputs": "project_id,bootstrap_permit_id,verified_enrollment_id from exact request input; security references separately resolve fresh proof and independent approval",
+        "guards": "GLOBAL_OWNER restricted session matches nomination/permit/enrollment subject and audience; tenant STAGED at expected_version; nomination current and project exact; enrollment VERIFIED and factor ACTIVE; permit consumed by this exact enrollment; fresh strong proof and independent approval bind FIRST_OWNER intent and current epochs",
+        "atomic_writes": [
+          "tenant STAGED->ACTIVE version+1 owner_subject_id verified claimant",
+          "first owner CapabilityGrant ACTIVE version1 with source ownership epoch and full own-tenant scope only",
+          "session restricted bootstrap->ACTIVE STANDARD tenant scoped version+1 current epoch",
+          "mutation_receipt committed local intent and idempotency/audit/event",
+          "proof ACTIVE UNBOUND->BOUND LOCAL_MUTATION receipt XOR operationNULL"
+        ],
+        "effects": "no BotBinding activation and no external Operation in FIRST_OWNER branch",
+        "errors": [
+          "NOT_FOUND",
+          "VERSION_CONFLICT",
+          "INVALID_STATE",
+          "STEP_UP_REQUIRED",
+          "APPROVAL_REQUIRED",
+          "TEMPORARILY_UNAVAILABLE"
+        ],
+        "replay": "same intent returns authorized receipt; another key cannot create second owner grant or consume same proof; all partial local writes rollback on failure"
+      },
+      "metadata_component": "internal.session.activity.touch.v1 is monotonic last_activity_at only under authenticated owner row lock, domain Session.version unchanged; no public authority/result mutation. Generic update-version rule applies to refresh/revoke/promotion, not this explicit transport metadata component."
+    },
+    {
+      "protocol_id": "IP-export-download-receipt.write.v1",
+      "entity": "export_download_receipt",
+      "inputs": {
+        "trusted_context": "verified actor/tenant/audience and required epochs",
+        "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
+        "source_records": [
+          "CSPRNG server allocation once under immutable semantic unique key",
+          "1 at issue; exact owner state CAS previous+1; immutable binding tuple/epochs/artifact digest never switch",
+          "DB UTC immutable committed append instant",
+          "DB UTC actual state commit; creation time immutable",
+          "Exact current own ExportJob.tenant_id equals verified TENANT scope; no synthetic tenant/global substitution",
+          "Current authenticated subject equals ExportJob.subject_id, current requested_scope intersection and original export authority",
+          "Exact currently authenticated Session.id, never receipt ID as bearer authority",
+          "Frozen current Session.session_epoch, equality required at redemption",
+          "Frozen admitted current InternalIdentity.identity_epoch; changed authority never refreshes receipt snapshot",
+          "Frozen current export subject/scope privacy barrier; current equality/complete consumers required at redeem and bounded stream continuation",
+          "Locked READY own ExportJob.id, exact public issue selector",
+          "Locked actual READY ExportJob.version equals issue expected_version; job unchanged by issuance",
+          "Exact current validated ExportJob.artifact_sha256 from complete protected redacted artifact, reverified before streaming",
+          "min(issue DB UTC+300s, original job expiry, current Session access expiry and applicable policy/proof deadlines); never renewed on replay",
+          "ISSUED on create, REDEEMED only on current guarded pre-stream atomic consume, EXPIRED/REVOKED denial terminal; source transitions declared separately",
+          "NULL at issue/expire/revoke, DB UTC actual pre-stream consume commit on REDEEMED; does not prove bytes delivered"
+        ]
+      },
+      "writes": [
+        {
+          "field": "id",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "CSPRNG server allocation once under immutable semantic unique key"
+        },
+        {
+          "field": "version",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "1 at issue; exact owner state CAS previous+1; immutable binding tuple/epochs/artifact digest never switch"
+        },
+        {
+          "field": "created_at",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/created_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC immutable committed append instant"
+        },
+        {
+          "field": "updated_at",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/updated_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "DB UTC actual state commit; creation time immutable"
+        },
+        {
+          "field": "tenant_id",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/tenant_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact current own ExportJob.tenant_id equals verified TENANT scope; no synthetic tenant/global substitution"
+        },
+        {
+          "field": "subject_id",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/subject_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Current authenticated subject equals ExportJob.subject_id, current requested_scope intersection and original export authority"
+        },
+        {
+          "field": "session_id",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/session_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact currently authenticated Session.id, never receipt ID as bearer authority"
+        },
+        {
+          "field": "session_epoch",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/session_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Frozen current Session.session_epoch, equality required at redemption"
+        },
+        {
+          "field": "identity_epoch",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/identity_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Frozen admitted current InternalIdentity.identity_epoch; changed authority never refreshes receipt snapshot"
+        },
+        {
+          "field": "privacy_epoch",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/privacy_epoch",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Frozen current export subject/scope privacy barrier; current equality/complete consumers required at redeem and bounded stream continuation"
+        },
+        {
+          "field": "export_job_id",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/export_job_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Locked READY own ExportJob.id, exact public issue selector"
+        },
+        {
+          "field": "export_job_version",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/export_job_version",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Locked actual READY ExportJob.version equals issue expected_version; job unchanged by issuance"
+        },
+        {
+          "field": "artifact_sha256",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/artifact_sha256",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact current validated ExportJob.artifact_sha256 from complete protected redacted artifact, reverified before streaming"
+        },
+        {
+          "field": "expires_at",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/expires_at",
+          "sql_type": "timestamptz",
+          "nullable": false,
+          "assignment": "min(issue DB UTC+300s, original job expiry, current Session access expiry and applicable policy/proof deadlines); never renewed on replay"
+        },
+        {
+          "field": "state",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/state",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "ISSUED on create, REDEEMED only on current guarded pre-stream atomic consume, EXPIRED/REVOKED denial terminal; source transitions declared separately"
+        },
+        {
+          "field": "redeemed_at",
+          "schema_pointer": "schemas/export_download_receipt.entity.schema.json#/properties/redeemed_at",
+          "sql_type": "timestamptz",
+          "nullable": true,
+          "assignment": "NULL at issue/expire/revoke, DB UTC actual pre-stream consume commit on REDEEMED; does not prove bytes delivered"
+        }
+      ],
+      "guard": "Fixed owner current export/session/identity/privacy/Job version+artifact digest+expiry gates; IDs alone never authorize. Immutable binding columns; only state/redeemed_at/version/updated_at change. No external I/O under SQL.",
+      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+      "errors": [
+        "NOT_FOUND for hidden/absent reference",
+        "VERSION_CONFLICT for stale visible target or changed authority",
+        "INVALID_STATE for inactive source",
+        "TEMPORARILY_UNAVAILABLE when authoritative source cannot be verified",
+        "IDEMPOTENCY_CONFLICT for different semantic payload under same key"
+      ],
+      "retry": "Same key and same semantic source snapshot reauthorizes visibility then returns recorded receipt. A changed source version requires fresh intent; no blind overwrite or external resend.",
+      "restore": "Apply latest privacy/revocation/binding epochs before this procedure or serving its output. Append-only facts retain origin; stale projections/jobs rebuild or cancel. Missing authoritative watermark closes affected scope.",
+      "state_transitions": [
+        "ST-269",
+        "ST-270",
+        "ST-271",
+        "ST-272"
+      ],
+      "acceptance_ids": [
+        "A-22",
+        "A-23",
+        "A-24",
+        "A-25",
+        "A-30",
+        "A-36",
+        "A-38"
+      ],
+      "runtime_status": "NOT_RUN",
+      "algorithm_reference": "09_DATA.md#internal-field-writers-and-link-derivation",
+      "owner_module": "MOD-04",
+      "callers": [
+        "COORD-export-download-receipt.v1"
+      ],
+      "caller_semantics": "CR names are registered child operations; internal names identify trusted-only port entry points, not public Registry registrations. Internal callers carry validated context and cannot be invoked from the HTTP envelope.",
+      "request_schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/error",
+      "source_schema_semantics": "source_records is a closed field-keyed trusted snapshot; each source_value is typed by exact authoritative target field schema pointer and computed by its listed assignment from referenced owner records. authority_record_id/version bind source read, nullable only for constants/server-generated values or derived committed snapshots. Cross-field equality and state guards are semantic requirements, not implemented by JSON Schema.",
+      "coordinator": {
+        "coordinator_id": "COORD-export-download-receipt.v1",
+        "owner_module": "MOD-04",
+        "input_schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/request",
+        "output_schema": "schemas/IP-export-download-receipt.write.v1.schema.json#/$defs/result",
+        "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
+        "root_commands": [
+          "CR-13.export.download.issue.v1",
+          "internal.export.download.consume.v1",
+          "internal.export.download.expire.v1",
+          "internal.export.download.revoke.v1"
+        ],
+        "producer_ports": [
+          "MOD04.export.download.serve.v1",
+          "MOD04.export.download.expire.v1"
+        ],
+        "calls_writer": "IP-export-download-receipt.write.v1",
+        "allowed_actions": [
+          "CR-13.export.download.issue.v1",
+          "internal.export.download.consume.v1",
+          "internal.export.download.expire.v1",
+          "internal.export.download.revoke.v1"
+        ]
+      }
     }
   ],
   "closure_status": "CLOSED_EDITOR_SPEC",
@@ -17717,5 +18278,82 @@
       "read": "CR-10.diagnostics.read.v1 MODERATION_FACT; RuleSpec subject.isBot from exact source-event fact only",
       "restriction": "Bot flag alone authorizes review only; restriction still needs actual admitted violation evidence and independent current authority. Unknown leaf is not fabricated false evidence."
     }
-  ]
+  ],
+  "session_activity_port": {
+    "id": "internal.session.activity.touch.v1",
+    "caller": "MOD02.authenticated.transport.activity.v1",
+    "owner": "MOD-02",
+    "request_schema": "schemas/session-activity.schema.json#/$defs/request",
+    "result_schema": "schemas/session-activity.schema.json#/$defs/result",
+    "error_schema": "schemas/common.schema.json#/$defs/Error",
+    "guard": "NORMAL_AUTH, strict body and current scope/PDP preflight, trusted catalog BUSINESS activity class only; no AUTH/status polling/refresh/limited reauth touch. DB UTC under exact Session row lock, not client clock. Current epochs and effective idle/hard deadline checked first; expired credential cannot keep itself alive.",
+    "write": "Only monotonic last_activity_at under Session row lock, never hard_expires_at/session_epoch/domain version; no domain event or grant",
+    "classification": "Trusted current catalog session_activity_class, not a public header/body field or role claim. This measures authenticated request activity, not proof of physical human presence."
+  },
+  "handle_review_authority": {
+    "publisher": "MOD06 current verified ConfigApply/initial signed installation config pins immutable reviewer-registry private ref/version/digest; no caller-created row grants authority",
+    "source_schema": "schemas/trusted-reviewer-registry.schema.json",
+    "predicate": "Current Approver, scope HANDLE_REISSUE, identity_ref matches verified platform actor; unexpired/unrevoked digest-bound registry and active current phishing-resistant platform factor",
+    "target": "Only exact cooled/reissue HandleReservation ID/gen/CAS from protected REVIEW_QUEUE; actor GLOBAL_OWNER scope stays own identity",
+    "writer": "IP-handle-reservation.write.v1, exact independent proof/LOCAL_MUTATION receipt/audit in same PG UOW",
+    "not_inherited": "No tenant ownership/install credential/OP roster by itself; no generic profile/membership read privilege"
+  },
+  "protected_download_transport": {
+    "path": "POST /v2/exports/download",
+    "request_schema": "schemas/export-download-transport.schema.json#/$defs/request",
+    "response_schema": "schemas/export-download-transport.schema.json#/$defs/response_metadata",
+    "error_schema": "schemas/common.schema.json#/$defs/Error",
+    "caller": "Authenticated same-origin browser/native session with X-CSRF-Token; fixed MOD04.export.download.serve.v1",
+    "guard": "Current same Session and subject/tenant, immutable epochs, job READY/version/hash, exact requested scope, current complete privacy/revocation barrier, exclusive receipt/job/session deadlines. Wrong/hidden reference NOT_FOUND, expired/reused neutral deny. No cookie/secret/body/path logging. No public GET/raw object URL/CORS/Range.",
+    "consume": "ISSUED->REDEEMED/version+1 and real local redemption receipt/audit before stream; REDEEMED means gate consumed, not delivered bytes. Lost response no automatic consume/replay/file effect; explicit new issue intent may obtain another receipt only after fresh current authorization.",
+    "stream": "Fixed protected artifact resolver verifies actual bytes/hash, max64MiB, application/zip, fixed safe filename genezis-export.zip, private/no-store/nosniff. Check current session/privacy before each<=1MiB chunk; revocation stops future chunks, already delivered bytes are history. No SQL lock spans file/network I/O. Oversize build goes FAILED/EXPORT_TOO_LARGE, never silent truncation.",
+    "retention": "Artifact READY+24h, expiry purge scan<=60s; receipt300s cap sources, redacted receipt/audit90d plus unresolved reference/restore horizon; artifact storage backup lifecycle separately encrypted30d, expired copies never downloadable."
+  },
+  "session_cookie_codec": {
+    "schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame",
+    "source": "MOD02 verified establish/refresh/promotion owner; private key from strict session_credential_hash_key_ref/version resolver, distinct OP/custody/dedup purpose",
+    "MAC": "Private HMAC binds cookie-name ACCESS/REFRESH purpose, codec, session_id, credential_generation and raw secret. Private header generation equals current Session.refresh_generation before admission; session permission epoch is server current context for proof fences, never client authority. Refresh rotates credential generation/hashes. First-owner scope/purpose promotion keeps same authenticated nominee credential material/generation and original8h hard bound; no lost new-secret bootstrap cycle. Current purpose, identity/binding/privacy snapshot and all current capabilities are rechecked from server rows.",
+    "restore": "Before ordinary readiness, actual restored Session rows permanently REVOKED (or epoch advanced with both credentials invalidated) and old proofs fenced under current revocation/deletion watermarks. Old backup state cannot mint a current login; new login uses new ID/secrets and currently verified provider/factor lineage.",
+    "lost_response": "No secret re-emission from idempotency/status; lost rotated cookie needs explicit verified login. Old token exact saved request gives safe original result only; different request reuse revokes current lineage.",
+    "promotion": "Existing FIRST_OWNER proof+independent review/lineage UOW promotes Session purpose/scope/state/version/session_epoch, original authenticated subject/secret unchanged. This is actual selected owner activation, not client role claims. Exact own FIRST_FACTOR continuation may update a snapshot epoch only if that same validated ceremony advances it; generic revocation never refreshes. Refresh/revoke still rotates or invalidates secrets. Restricted authentication8h is distinct from300s nomination/permit authorization; expired bootstrap authority yields only own safe status/deny, never renewed enrollment/project permission."
+  },
+  "current_configuration_source": {
+    "schemas": "schemas/current-config-source.schema.json#/$defs",
+    "records": [
+      "ConfigRevision",
+      "ActiveConfig",
+      "ProcessConfigApplication",
+      "ConfigAudit"
+    ],
+    "physical_domain": "Existing primary PG operational config tables; exact S4 definitions imported, no duplicate product table/dictionary fields",
+    "read_guard": "Verified immutable file bytes/ref/digest loaded before SQL; ProcessConfigApplication.applied_version equals current locked ActiveConfig.version and READY, referenced ConfigRevision.ACTIVE/digest/normalized_config exact. SHARE-lock ActiveConfig generation/version through admission commit; stale process/config closes caller. No file/network I/O under SQL. Initial signed install follows existing InstallationIssuer/release/config receipt path, no product/OP role bypass.",
+    "uses": [
+      "CampaignMappingBundle",
+      "EntitlementPolicyBundle",
+      "TrustedReviewerRegistry HANDLE_REISSUE purpose",
+      "SessionCredentialHashKey private input"
+    ],
+    "retention": "Immutable referenced config revisions/digest-bound input bytes90d plus linked records/restore horizons; newer mapping never rewrites existing touch evidence"
+  },
+  "campaign_mapping_publisher": {
+    "id": "MOD06.config.campaign.publish.v1",
+    "request_schema": "schemas/campaign-mapping-source.schema.json#/$defs/PublishRequest",
+    "result_schema": "schemas/campaign-mapping-source.schema.json#/$defs/PublishResult",
+    "authority": "Existing independently approved ConfigApply or exact signed initial install; bundle bytes bound by config ref/hash, no containing-config hash inside bundle/circular digest",
+    "writer": "Operational immutable mapping by(tenant_id,community_id,revision); exact same digest replayUNCHANGED, changed bytes/reused revision conflict; each route fingerprint unique, current Tenant/Community references validated",
+    "consumer": "MOD04.onboarding.start.admit.v1 and MOD04.membership.confirmed-reentry.v1 read exact current ActiveConfig/Process applied generation and verified Telegram route fingerprint outside public body; copy opaque route_id/campaign_id/revision once into new touch. Absent mapping/unobserved route=NULL campaign/revision and unknown evidence, not inferred self-report.",
+    "privacy": "No raw invite URL/token; permitted route ID/digest only. Read analytics aggregates/crosswalk under current authorization/privacy/suppression, not per-person source disclosure."
+  },
+  "limited_session_reauth": {
+    "source": "Actual valid private refresh-cookie HMAC/current original Session lineage; idle expiry alone, not identity/binding/privacy revoke or hard expiry",
+    "only_chain": [
+      "CR-14.assurance.evaluate.v1 action_id=CR-02.session.refresh.v1 target_id=own Session.id target_version=current version purpose=STEP_UP",
+      "CR-14.assurance.browser.start.v1 exact saved challenge/intent",
+      "CR-14.assurance.browser.complete.v1 trusted actual verifier receipt, no client boolean",
+      "CR-14.assurance.establish.v1 exact same frozen challenge",
+      "CR-02.session.refresh.v1 fresh own bound proof and same current Session/version/refresh generation"
+    ],
+    "closed_boundary": "No other action/target/challenge/read admitted; current refresh possession identifies actor, not a RoleGrant. Origin/CSRF nonce bound to current session and challenge. Cookie material stripped before DTO/logs. Actual prior active platform FIDO credential is mandatory; no seeded credential or OP/installation fallback.",
+    "commit": "Bind proof LOCAL_MUTATION/receipt, rotate generation/hashes+append old hash SessionRefreshUse, last_activity_at now, access<=900s, original hard bound unchanged; changed/revoked source denies before any authority"
+  }
 }
