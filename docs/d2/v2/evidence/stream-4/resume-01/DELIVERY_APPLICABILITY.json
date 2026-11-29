@@ -1,15 +1,18 @@
 {
-  "source_sha": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
-  "source_tree": "812440b919c6566f045580803f7b9055d7e6f0c3",
-  "checked_input_count": 15,
+  "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+  "source_tree": "492ef1474b841874530828f6081320ce556847ea",
+  "common_source_sha": "f5959d0e9a68708fb1bb523f24177d340fec7943",
+  "common_tree": "a3d742ea6f7c45ab24cf39b3ed054a0328d7b1a3",
+  "checked_input_count_actual_common": 171,
+  "checked_input_count_session": 15,
   "all_checked_input_bytes_unchanged": true,
   "delivery_only_paths": [
+    "evidence/stream-4/resume-01/ACTUAL_COMMON_SECURITY_CHECK.json",
     "evidence/stream-4/resume-01/CURRENT_SESSION_CHECK_REPORT.json",
     "evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
     "evidence/stream-4/resume-01/DELIVERY_APPLICABILITY.json",
     "evidence/stream-4/resume-01/PUBLICATION_REVIEW.json"
   ],
-  "scope": "AFFECTED_BOOTSTRAP_FULL_RECORDS_AND_CURRENT_SESSION_ONLY",
-  "prior_reports": "Historical source cuts only; not current full Session qualification.",
+  "scope": "Affected actual common security reverse readback with latest private definitions and own current bootstrap Session records only. Does not claim global graph/current whole-project PASS.",
   "runtime": "NOT_RUN"
 }

@@ -1,7 +1,7 @@
 {
-  "status": "PARTIAL_S1_REVERSE_CLOSED_S3_ACTUAL_INTEGRATION_PENDING",
+  "status": "PARTIAL_ACTUAL_S3_READBACK_COUNTEREXAMPLES",
   "author": "STREAM_4_PERSONAL_DOCUMENT_REVIEW",
-  "source_sha": "3473285f40152fa8d718f02ba48c5e27cd08451e",
+  "source_sha": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
   "achieved_level": "NONE",
   "inputs": {
     "S3": {
@@ -49,6 +49,170 @@
         "OPERATIONAL_STORAGE.md": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7",
         "14_OPERATIONS.md": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
       }
+    },
+    "S3_actual_security": {
+      "source_sha": "f5959d0e9a68708fb1bb523f24177d340fec7943",
+      "tree": "a3d742ea6f7c45ab24cf39b3ed054a0328d7b1a3",
+      "input_sha256": {
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json": "a0dcc182a9f7aa7b088f9c836d08a5cce776b4786a24fa5b0df64740a5f2265c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/internal_identity.entity.schema.json": "66a174731d8485de8868f9329f4a878894ac5590d42ea2cc3139cfad8f925895",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/provider_binding.entity.schema.json": "a551b7e8b61d2d98149443003fea2f62f04e848312277f2e0a3bab9baeed48ce",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/bootstrap_nomination.entity.schema.json": "b204de5c9a0e5e2a37c5353502d79969d91145ec4ec87b8018733d7a75ef77be",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/session.entity.schema.json": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/mutation_receipt.entity.schema.json": "dfa727f98864433be83429c828592715d1e27d62a1571d4278c89e4c9c062110",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/audit_event.entity.schema.json": "974c1222de533463598aaade0ce7a5c8f3f0ec8e395dc6856435dc2477f29cdf",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/idempotency_record.entity.schema.json": "ba1ee51687fa2b10da5355ea8599af8d7d04d6ed5c15329fa9ef8a6c1d1cb0fa",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.project.create.v1.schema.json": "e44fb9ef78202a0eebb4674051cf0b455780dbc5e2d34546657f35ea16da9b74",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.project.read.v1.schema.json": "36787b53d1aa7e9a6b2bfcf7997136aea05b244c55f9fea3d056af2a9a2a15de",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.project.list.v1.schema.json": "cd77a3e5444148f9d7a630dff11049bfabc1ff2c35f54cbb2a1ae2dab5b38180",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.stage.v1.schema.json": "992be5d57facacdaff3ad9f340994a86a0e8aa8afea1cc93dc0ef92404be633c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.activate.v1.schema.json": "d54a06a9d1795cb166e9a16d23b04ef5789dab48363d6502656ea4bf6b0d43a8",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.rotate.v1.schema.json": "cfc98f7df1884855e7d79037816283fb260c11f55285b7adefb2aa33e89a63fd",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.transfer.v1.schema.json": "d9b60113755cd16ea39b18cf4aa29a2babe88524d6135e3ef60a6ecb1c448d1c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.disconnect.v1.schema.json": "f55285490d802220b4aba0e636603f9d91709a4dddfa9fde361b3a3f45309157",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.list.v1.schema.json": "e93bb080698ccc5408a1cbda8f768c39e8b60f414425a6c1eb774ff5f8a5d5bf",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.session.establish.v1.schema.json": "d07b7c075270bca62b089c5f880fd3714cd245d21b705f14d71b8171718abfdf",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.session.refresh.v1.schema.json": "a90e79c53935ae88303de8486dc91e519f1168d31585d8bb3c9ccbf7a7a183ef",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.session.revoke.v1.schema.json": "8a42dec5d13c550adbc47a0db4902a31a296308a7c37f5319b2d2f33e4ba790b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.session.read.v1.schema.json": "d2ecbf5d3527c3fdc28440e22282cee086a047a49c4f18bb56ea458de04f9d15",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-03.home.read.v1.schema.json": "0433faa6c5e2c62f774c857d6f56b8841d2516f81a4d7460a06553e41c217596",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-03.spaces.list.v1.schema.json": "eee7ee4b78fe7fa75412917e29c8bb3716f294f08ad42a05d084ba1f0ff94285",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.onboarding.start.v1.schema.json": "e4a9040ce5ca274697c53e805432959924361fbde256ed0b9cfc7c2479d5c5e6",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.onboarding.resume.v1.schema.json": "9e87b1a53ed27e8278ba15d189e52dc4d5404b9421fb44c5172cb202efa99064",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.form.read.v1.schema.json": "f5f162e29a3847d667a31f7ab12ef75cce44b955e5c8a27a401a9ec61289e221",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.form.publish.v1.schema.json": "f80155ebf1f403dfe874f178e3b23f69ed48767e0847c2258c7d613a9b37cb83",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-05.source.submit.v1.schema.json": "ed19a700745244bb708e5a113590b3dc7e5211feb3466dc2fdbc03105f9e04d6",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-05.source.read.v1.schema.json": "12ca20860d0c168f30e503e953651a8a92cfacedf97492da81fa5c75677a75f6",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-05.analytics.read.v1.schema.json": "c08d9e993d31e220087c1993803b7c7518a90a31b4fa2a1fe2e0b54115465ac4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.access.request.v1.schema.json": "c4b452d8cb80dfa47594b43ce71baec085a499b220b042d094a0d1e696645c17",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.access.cancel.v1.schema.json": "9361c8853341cf51b0626b3860bde15915c53189fbe78f84a8a3dc18a79f8a57",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.access.list.v1.schema.json": "e9e0a98a59f021f803faf13f6dffe57de299b3849cb17fc7cd9117c0dbccbfcd",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-07.request.decide.v1.schema.json": "6c8289128d0ed6c77ce33e5a1d5f70fb1442e9dac2036ba4a194c90ffb247af5",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-07.request.override.v1.schema.json": "f63f376145838519d9c9e5bfdc1a85a03e11ee4ffd4258fd06128bb8974de27b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.grant.grant.v1.schema.json": "c4d83e426aa116719457f22a9edaf456000ff21a11a9cb6d1c6781bc0283c74e",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.grant.revoke.v1.schema.json": "b476cb405f221de7bd281eb1fa4326083feec5d3883e6f996133e3304ab02de7",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.grant.expire.v1.schema.json": "46f67910a71b529f254267e1093d493c5f43f5c1a84672cbd11820cc10e98c20",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-09.rule.draft.save.v1.schema.json": "a184497cd61f53ffe1e2e90c41746fde528b10499e347ca468c41439955e98c6",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-09.rule.preview.v1.schema.json": "c670db14149dbbc2983654068c7f5291eae0878f6caabb0b6028face1993c3db",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-09.rule.publish.v1.schema.json": "9540aa7ba8b2555d5090722c76e34a6cccb83b96220df2d9059ecc4d3740862d",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-09.rule.rollback.v1.schema.json": "f164b4d0bbedad0294f654211196f7e867d47692a0b4785f32c7b8be370f1d1c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-09.rule.disable.v1.schema.json": "711aade7ac2fcb0cd307cec4b774e31180463f48ab292799ba28903929d6c130",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-09.rule.list.v1.schema.json": "1d5c37a9ff37ec004d50c88c9035831548b76f044771d4678127dfe585aa2163",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-10.operation.read.v1.schema.json": "4c022fd12045c8a82a69d7eb6ec06df2876e0d6658ae62b49e804719c203a44c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-10.operation.cancel.v1.schema.json": "17ada955b198aea942cf541f88e9e069406e8d23b184c5b81dfa2028a4358fe1",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-10.operation.reconcile.v1.schema.json": "5e704e75fc7c21078b8e3f1d7587d279ea5fb24672cbd58f2c8eab4dee431538",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.create.v1.schema.json": "ba61959da1a180dd8997217c485de2ff932cea80fc8966c1c6f34fb0decac1e2",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.assign.v1.schema.json": "a51011d1d0465b166a55edf89db62f61ab7c87b6813b169f77b422ef28712533",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.reply.v1.schema.json": "b87eacd604725e9080d2ee4e267eca0d3f1018a4cb886e0cba7a48df5f39e689",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.close.v1.schema.json": "879c69dcddf7dd062e9bf1ddaf448151be1345edcbd8b53a05367067ae1d854e",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.reopen.v1.schema.json": "df5354ec9fb12973ca49ef2b7763b814197104b83b9e469adb0e6a1453e4eaeb",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.read.v1.schema.json": "49c273d311af06634f05f5fc8527d7c0d381d696c5b32fbd206e7b447cca1c58",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.list.v1.schema.json": "99f5c54263bae820429a1460b05482ce14bc01f306b5e0a10553264d44dfc47b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-12.capability.invite.v1.schema.json": "c069b06c824dbbf53c74e467aa5f73b4e660689b01207145d6022a585b2a2638",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-12.capability.accept.v1.schema.json": "7d94685eb1d101913d1b207aa45e54a53a9887c862706c73321df9784e3bd005",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-12.capability.revoke.v1.schema.json": "1b4cd9c0239d573bfc0c5cefbb1418717089a915d8b6eda155b5f5e8e40d27c0",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-12.team.list.v1.schema.json": "4a42bff18d0cbb8eab7b7a74fcf68173f79db4b159637e5625185576a93df415",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-13.submission.correct.v1.schema.json": "6bc0ac55b50e28995e3efdc1e452fe5a11bcec58021d72956f1f89c4682975d3",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-13.submission.delete.v1.schema.json": "bd4632698ca959f0d0267bad0d2911611d6f9ad9466e6dcc7f76777796fbac2b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-13.export.request.v1.schema.json": "61fe4174395dfe366da1b8374116dac73408b14b2502561b25cd8c0d2d4d0ca6",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-13.export.read.v1.schema.json": "7b1265c5b0613309996aa7ab9c4dabe44fa83c86c49cb9a1b4e131508f6c3a33",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.evaluate.v1.schema.json": "9d8e7247eddc83061f9927fe3c04899f77a49176ec062894f6dd21b4d0b30cdd",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.establish.v1.schema.json": "d21e60a1f1d021a3908957dba6f6578397d4bea7549c58c8920879782466016d",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.approve.v1.schema.json": "69c84eaf3444146562b61e6502d0dcb83e0ebe2b1e1e90e755237af9bd450934",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.revoke.v1.schema.json": "a05c9c610c390358662e5dcdb019a1eeca1185e2f3fffcefdddecec6fad476e6",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.jit.request.v1.schema.json": "01dbeda110e9986842fb4537c93478c53bd076dae1ed75b3866724cc7fad9f57",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.jit.close.v1.schema.json": "308a427c2e0eec6e26a873d1184502eff19e29ab9fb4f1495f042ab461449690",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.create.v1.schema.json": "aeb7cc4d7e0cdb750775c0f60ebb61de8882e2929a22c2077ccac484ae9fa417",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.read.v1.schema.json": "9376993808ea38b0856ad5d653925b01208b438ec189e90ff184963187400384",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.update.v1.schema.json": "96d211ef196d9cc8577fc7bcb93c4559f0f92d783e113335f1d44d9a67a628c7",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.publish.v1.schema.json": "7e571259faf63a5d1633fd7602d230d284ba6c307840b8e14cf1db0e9fa0b4c3",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.unpublish.v1.schema.json": "5bfd968ea197b5c990e3d06b3d8e55a5dddd06d0d2a85097c579ab50098d3899",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.delete.v1.schema.json": "c4baa660aba0a110eafe15c0802d50bdfc78bfdb08226b98f691939847ea5741",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-15.profile.lookup.v1.schema.json": "5d50fe419d641b674ccdb8b9ebc9c3127fa70d30c64eb41cb2337b25d56b33c1",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-16.handle.availability.v1.schema.json": "143d69e1552de024975936dcd61ea7c0dff38a755865d0981c81d9f8579ce697",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-16.handle.claim.v1.schema.json": "4eebe12d0ce22f65ceab7bdcff2f2d53c911a9f1278af8b3ba189dd90991620b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-16.handle.release.v1.schema.json": "749cee7aac102f05e25367f42fd8babc39b1aee33cc8cf759f2d9151af472b68",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-17.registry.register.v1.schema.json": "92a2aba639d443ed53ddff68f1f2a121252f537141a448928f9ad0d6232703bc",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-17.registry.dispatch.v1.schema.json": "097a8af616d81fee4d52f445e43c227d45bd4a018bf89b8fddf38f266a3c90c4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-18.rule.evaluate.v1.schema.json": "97386eff244325dac5606017c0d1a6611f0436d093396762e0bb40cf7932d255",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.resource.update.v1.schema.json": "45e4cc9e75a294fe8328a69d6a0ae7dd9c791997e490981a8c1f1c6c9648f482",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.settings.read.v1.schema.json": "aa08a7fe269064d628eb1080d47916cfa3f67e9557f9f021aac4c5ae411be991",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.settings.update.v1.schema.json": "8f13a5e65d548cb071d4470141b0af0cbd0c25899bd5e9b89fecaa7e7aab47c0",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.preferences.read.v1.schema.json": "251997b379a0b4dd1a5652739eb6816de673bdba9430e5ee9d8420c842337cfc",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.preferences.update.v1.schema.json": "4a13eb40d507c2908e9b5cf212530ab289f08a24f7decd61136cf767765c390b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-03.entitlements.read.v1.schema.json": "cad44b26e432cbd45b757fe4058093bf6cf8005f150e95a0bec19dc606e199a9",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.form.draft.save.v1.schema.json": "97a0550186a58487fb83368e887f42b9605fb9e575336a7db5708d5d0e2edb9b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.form.preview.v1.schema.json": "0dfd8954ded4b77395bf4426ac7a5906ba1418abdb1877c909c2e19433a7b8e4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.onboarding.draft.save.v1.schema.json": "b934dc6a8c1f7241d4423b56dbe89b1e779ac980762e28623c9fda70d11a2573",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.migration.plan.v1.schema.json": "9684a6d8a730121d99a55ab832a54492b1bf58c563399248d079c3691c029352",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.migration.start.v1.schema.json": "f2c2d1a523430730d86eac0d6c9280889bc756a12fc1d1fa82cba3b277aebabe",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.migration.pause.v1.schema.json": "085c7349b9028cb8358db571d49af6a13d893b8208483f146c8172e43251eec5",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-06.migration.resume.v1.schema.json": "3565a7a5d8166ec11b0b5320bdcaaf002415e86921085401837baae2e2faae29",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.restriction.apply.v1.schema.json": "cde07140a693ff3a8eb1b1196d870a87b7837d449f7cdfa213da24130501c8d4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.restriction.lift.v1.schema.json": "3295dadd0f3a5b9c26a1b2b8a0ab8fccd8691ebdb36b1e75b12fa02091a703b4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-10.diagnostics.read.v1.schema.json": "1ba042c941b199f0dae6f58ba065aef905a1573cd0ebc3467a7cf2281313e58e",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.factor.enroll.v1.schema.json": "7c49e730a36816673787f24d1103bfeb3535438c63de4bc1bb0da09b33e089be",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.factor.revoke.v1.schema.json": "57aa972c0cc466a0c2620c358c6efdeff36d9ca74c267d25236c969551ca689c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.recovery.start.v1.schema.json": "d83c9a934f14da0172f50c00314f0312767c7afc39332ea1447026558ca13053",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.browser.start.v1.schema.json": "375a49cef806197ddbf6cf6a895cb82ce8a65f2f9e85be091d17fff800b9f000",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.browser.complete.v1.schema.json": "7218b4f5b7bd14a1245ffcaf4c7f7e2788d5aca466b8b3abdf3fb17d48e00f46",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.start_review.v1.schema.json": "5e549e316dd6d3098533488636c2a0c1aa0e7f8bacba022b98a66def65d76c4a",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.resolve.v1.schema.json": "187300a38098fd607932dab4ad2b07c7fcd18d6a4c23eaa965f699d790c135e1",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.escalate.v1.schema.json": "4fdabc5b02f51ce4a9fe32eb0f42ae58b4c967e1e436f43dddd886a4ca93378b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.link_diagnostic.v1.schema.json": "491feb6ff6278f3e423607d93eb0b898c8a2fcfc7d83e00ed7ea82b52ae180b4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.list_messages.v1.schema.json": "87c5a6bc381a4c672edca837bb87a68aa0f6729d3b9c27831e7746750a0825db",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.list_assignees.v1.schema.json": "35f8fd1e163405e6167be31e85154b35e3b09d9d41c5dd8c06cfb7c614a828c1",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.ticket.get_availability.v1.schema.json": "dcdfb8cb98564f8bb4975a1d0f028954dbf73fce0453ab2b8f83d65d8efe34d2",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-01.binding.read.v1.schema.json": "2e30e16072ffc6090d29250e1ea34080d788a19a33afb4c54a521a196cdf7ebc",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-03.interests.update.v1.schema.json": "3f4f0d027d993e5121df886a0b7f2914e963efb46d6360ee553b96f54e1cc016",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-03.interests.read.v1.schema.json": "391dd5fcc0d242b1afbdcc6b7a5c67b1eb25a04ff7133c20d68e0c7aa880f437",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-04.form.versions.list.v1.schema.json": "ffe0e39c16191f35d0a713cdda10aa7adbe972580424312bc9418936e43e4bcc",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.grant.read.v1.schema.json": "fc8a10262dfcacb1cc2246277fbe1006b6d0fda967182cbdaf32c6548c6d0778",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-08.grant.list.v1.schema.json": "71dd31924a058de7fff9b81ebfd12463e2501da82eecd4122358d4b0e57d5ae7",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-10.operation.list.v1.schema.json": "1c21c2ccf494da7042e2472d29a936adbb4a811c22ca23342130a5ba113a51ea",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-11.appeal.review.v1.schema.json": "78e8043714feb11f14fc5a3d4a92aaf8b2645de47f39132eccb47aa09cb24309",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-12.owner.transfer.v1.schema.json": "a0c500586dc17cdda7b14bbdb1cbdf0a54970c14ed6aed1b4f6508d715a15373",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-13.correction.read.v1.schema.json": "6847f2a6cb0f670563336bc9e79b875a418bf345ed2554db9d04d826a3a07472",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.read.v1.schema.json": "9ffba742f8e3c429e7599cd17541a9e8b67022ef3bf7e043a78f6a104bb2cd88",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-12.owner.transfer.accept.v1.schema.json": "61a4e70cc48a13e2596ec087ff887426b25cbbe23a54bcaf0ee2f5da707d43cd",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.factor.enrollment.begin.v1.schema.json": "3fc6d6c436af2ba7707f643b5b60ad16a54e6d0d8b18af1ddd370204a964dc89",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.approval.revoke.v1.schema.json": "8b190ae4d41fdcfccd078d6c1bcec884accb751e09761210339d15c5671b354b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.jit.decide.v1.schema.json": "2ae2a629befaa5036eb583e75c59ddece82d26b5e2edcfd017f1732e09ff980c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.jit.revoke.v1.schema.json": "dcb3e576bd4580642b99640c99d35785e80e8ebed94bec4ac40e81522db926b4",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-14.assurance.recovery.decide.v1.schema.json": "51624cda094149b5eb77e357dd9e3ab233ab02532307e6a0297c3c4d9dcb1906",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-16.handle.reissue.review.v1.schema.json": "e9409fc29834414e5502973a2b2913f2788a864e492aaa04ef280c67a0b57a3e",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/CR-02.bootstrap.session.establish.v1.schema.json": "b011cfecf8c682eabea7785e745a01aa4773023a8f35594107ea059ce2a14f28",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/bootstrap-dispatch-source.schema.json": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-internal-identity.write.v1.schema.json": "b279177024925ef32684c8df10271fba6104ba7579051eae6704c4b4c00fbbf8",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/common.schema.json": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-provider-binding.write.v1.schema.json": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-bootstrap-nomination.write.v1.schema.json": "f5ab4eb472125e4a71ee1bd49547a39d02090daa83bc33069aa8f134b84c8741",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-session.write.v1.schema.json": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-mutation-receipt.write.v1.schema.json": "af372e4c684401d81a598ae3dc7abd08f766f2512d22fb8261b2f26089d7cfc0",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-audit-event.write.v1.schema.json": "3f96e9b8fde93beb08ccde4e881cad6abea73b2d5eb86f90932ab6ba5c9e25fd",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-idempotency-record.write.v1.schema.json": "56d61abc62dfd4902e4aee4b870dfc79dec57bc1f2fb0b65df860ebfb57be303",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/trusted-reviewer-registry.schema.json": "df662ec81a3ed7e6c38a35daa05e245d8d254a2ff644e154a0dc1eac7f9d9e99",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/operator_case.entity.schema.json": "4b50e32443537793d4c782c492ed400952b17c22f3187ff68ca2619ef2b1086b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/approval.entity.schema.json": "1947384597e752d6b32e7ec490c0dc720fce4442bfe1752252499748f9007549",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/jit_grant.entity.schema.json": "023e49e74a33b66674f2c323ce6a1a107c1370d62eff9ce9ea7ba56f47cdf84d",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/diagnostic-record.schema.json": "c0965c311005805b61ed58c854a5f61d40b78b55022d5697529f0ae5e9b1b522",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/operation.entity.schema.json": "cbf63a43e594b871f30b2b5d4fff47ac6c1c4f9401ff235f52eeb68063c03a68",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/operation_attempt.entity.schema.json": "d8d978f64eb470d5414182604b7889f8678784aab03f304538f5580139fcaa38",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/op-case-source.schema.json": "82fcc31e5812a20efe9b0c4b299bdd10520a5df1dadded40acaf72cd4cd776ce",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-jit-grant.write.v1.schema.json": "3a167fc5c798c5c3bfbe50dde1614da719395e57448deb251d4bd59290866fa1",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/IP-approval.write.v1.schema.json": "73fd36adb45b249b56f5e4d5a081f2a68b60758826f5348d6f9f52f0eedb797b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/deployment-config.schema.json": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:evidence/streams/stream-3/resume-01/SECURITY_CROSS_RECORD_FIXTURE.json": "d70bb5655ad0b8d42c6b57731a62fce2c77d961111b186041ff9f61ec676d7c8",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json": "af3c3d6272145d6ff84cf7de75615b3af8be30c49c377d98e930940901c8f618",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:COMMAND_CATALOG.json": "a6db2c046ce3e593b5a8ac990f66e7ef370793b09cc4b12a8e4a9e89c07c7b87",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:INTERNAL_PROTOCOLS.json": "802646c6660f8740def96f6a84aa8e2af0db23e44b06a5c08250ad1aa63ae40c",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:STATE_TRANSITIONS.csv": "d2eaa2c46dbe6e19588568aa3bd2a9e37916560645fe2068ffa8773202b8a68b",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:EVENT_CATALOG.json": "1961f679644e03f25eb8899700bfe7ad205681aa9457a3b87c876ec67c10aa47",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:DATA_DICTIONARY.csv": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:IP_TRANSITION_BINDINGS.csv": "794cf54dccafe6670e7804f03c23774f1f19095b345244b92e193120c20d7b3d",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/registry-descriptor.schema.json": "5826b9737c856211b0e7cb082b1c3a6e14a8172de0f940cf72c1b04acc1b8204",
+        "f5959d0e9a68708fb1bb523f24177d340fec7943:schemas/op-tenant-case-adapter.schema.json": "88851d77d3de2dd4d6f2a767a0b3b9ccb2a8d4fcd356a44eb495f6de96e66433"
+      }
     }
   },
   "observed_in_actual_S3": [
@@ -64,35 +228,13 @@
     "BUILD_RUN_CONFIG176-196 closes two required static private-policy inputs, missing-input fail-closed loader/current key/registry checks, and common readiness gate.",
     "Genesis NORMAL/fence0/null case+lease/never-restored history has no nonexistent ACK; postcold requires retained completed case and current generation ACK; bootstrap restored generations invalidated."
   ],
-  "required_S3_delta_from_source28b236b": [
-    {
-      "path": "12_AUTH_PRIVACY.md",
-      "change": "Import ESTABLISHED identity correction and exact received RS256 signing-input byte precision."
-    },
-    {
-      "path": "schemas/op-case-reader.schema.json",
-      "change": "Import OpDiagnosticRow nullable Operation/state relation; no fake Operation for control diagnostics."
-    },
-    {
-      "path": "COMMAND_CATALOG.json",
-      "selectors": [
-        "CR-14.assurance.jit.read.v1",
-        "CR-10.op.case.diagnostics.read.v1"
-      ],
-      "change": "scope_policy.allowed_kinds exactly TENANT, authority private OpSession/OpPrincipal and actual assigned case, not ordinary/global owner session."
-    },
-    {
-      "path": "COMMAND_CATALOG.json",
-      "selector": "CR-02.bootstrap.session.establish.v1/all105_source_semantics",
-      "change": "Remove concrete generic-issuer producer branch; retain generic schema only as historical compatibility. Selected producer uses exact two modes and verified TELEGRAM source."
-    }
-  ],
+  "required_S3_delta_from_source28b236b": [],
   "not_claimed": [
     "No final combined semantic closure until actual corrected S3 SHA is read back.",
     "No independent auditor PASS, implementation/runtime/SQL/provider/JWKS/crypto/deploy/live verification.",
     "Finite models exercise declared predicates and synthetic trusted-verifier prerequisites; they do not validate real signatures or service behavior."
   ],
-  "next_input": "Addressable corrected actual S3 integration SHA and affected paths. S1 two reverse follow-ups closed on d0d1db8. No all-DONE wait.",
+  "next_input": "Short affected-only readback of actual corrected S3 SHA; not only generic literal remains. Full component not complete until source/witness counterexamples are resolved.",
   "native_source": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
   "validation_input_source": "3473285f40152fa8d718f02ba48c5e27cd08451e",
   "addressed_continuation": {
@@ -108,8 +250,7 @@
     "not_closed": "Actual S1/S3 reverse readback after inclusion of latest owned source and prior exact catalog/identity/diagnostic deltas; not component completion"
   },
   "INPUT_REQUIRED_SHA": {
-    "S3": "New exact commit importing latest owned codecs/private schema/inventory/ports, missing cookie/restore ref dependencies, prior TENANT-only reader policy/generic concrete-producer corrections/ESTABLISHED/diagnostic nullable Operation relation/RS256 exact-byte precision.",
-    "readback_policy": "Read actual affected files and source joins personally; do not wait all-stream DONE or claim final closure from recommendation/source publication alone."
+    "S3": "Corrected actual common/source-fixture SHA addressing five exact findings and two LOGIN principal-null shape mismatches in ACTUAL_COMMON_SECURITY_CHECK.json/OP_S3_DELTA. No private schema relaxation; regenerate derived copies. S1 reverse readback already closed."
   },
   "WIP_codec_inputs": {
     "session-cookie-private.schema.json": {
@@ -136,6 +277,99 @@
     "Actual d0d1db8 follow-up personally read: three runbooks share exact STATUS/EXECUTE exclusive lock and evidence-before-unlock/no SQL lock across file IO. Native outputs restricted to protected --out-fd; stdout rule limited to artifact/install/migration compatibility."
   ],
   "required_S1_followup_after_actual_f7f49dd": [],
-  "current_session_source": "bb3ef52f392d2c4b7fba8575c25f308206443bd7",
-  "historical_report_applicability": "FINITE_CHECK_REPORT source3473285 and earlier28b remain historical pinned reports. Their old full Session shape is NOT current Session qualification. CURRENT_SESSION_CHECK_REPORT applies only declared affected records/groups on imported byte-exact110ad669 dependencies."
+  "current_session_source": "a9925f83ae0e2afeb007e2a6539b1d573a2c0f8e",
+  "historical_report_applicability": "FINITE_CHECK_REPORT source3473285 and earlier28b remain historical pinned reports. Their old full Session shape is NOT current Session qualification. CURRENT_SESSION_CHECK_REPORT applies only declared affected records/groups on imported byte-exact110ad669 dependencies.",
+  "observed_in_actual_S3_current": [
+    "Both OP_CASE reader scope policies now TENANT/current private OpSession and actual assignment.",
+    "Actual pending Approval and Grant plus distinct preassigned OpPrincipal; request/decision receipt/proof/target/intent/actor/bind-time joins checked in complete witness.",
+    "ST-277/278 and private control events close PENDING/APPROVED/DECLINED; ordinary approval writer realm fence denies JIT-linked row even with ID collision. Own close admitted_proof=NULL, no fake proof/Approval writer.",
+    "Read audit accepts null preauth identity/scope only as denied source; private metadata/event projections excluded from ordinary tenant/global-owner exports/log/rules.",
+    "Shared normal prerequisites/genesis noACK vs retained postcold current ACK/barriers present. Latest sole-owner private/cookie/native and S1 definitions supersede stale peer copies.",
+    "Canonical identity ESTABLISHED, product Approval DECLINED vs JitGrant REJECTED, stored restricted Session BOOTSTRAP/public ACTIVE purpose-restricted projection explicitly accepted."
+  ],
+  "remaining_S3_findings": [
+    {
+      "id": "S4-RB-GENERIC",
+      "path": "COMMAND_CATALOG/CR-02.bootstrap.session.establish.v1/all105_source_semantics",
+      "observed": "Concrete generic authentication remains permitted in this field despite selected producer denial.",
+      "required": "Remove concrete generic new-write/auth branch; compatibility shape may remain non-authorizing."
+    },
+    {
+      "id": "S4-RB-NOMINATION-ISSUER",
+      "path": "SECURITY_CROSS_RECORD_FIXTURE/bootstrap/nomination/issuer_id",
+      "observed": {
+        "stored": "x",
+        "verified_signature_issuer": "fixture"
+      },
+      "required": "Output actual verified signed nomination issuer; derived field equality, not shape-only value."
+    },
+    {
+      "id": "S4-RB-SESSION-CLOCK",
+      "path": "SECURITY_CROSS_RECORD_FIXTURE/bootstrap/session/expires_at + FIRST_CONTROL_BOOTSTRAP_BRIDGE/restricted_session",
+      "observed": {
+        "actual": "2026-11-29T12:05:00Z",
+        "expected_epoch": 1795954510.0,
+        "source": "IP-session.write.v1/expires_at"
+      },
+      "required": "Use exact current access expiry=min(issue+900s,hard,idle); nomination expiry separately gates bootstrap actions, never substitutes authentication expiry."
+    },
+    {
+      "id": "S4-RB-PROVIDER-TTL",
+      "path": "SECURITY_CROSS_RECORD_FIXTURE/op_case/assertions + generated R1_SECURITY_FULL_VECTORS",
+      "observed": [
+        {
+          "assertion_id": "op-login-assert1",
+          "seconds": 120.0
+        },
+        {
+          "assertion_id": "op-login-assert2",
+          "seconds": 120.0
+        },
+        {
+          "assertion_id": "op-request-assert1",
+          "seconds": 120.0
+        },
+        {
+          "assertion_id": "op-decision-assert1",
+          "seconds": 120.0
+        }
+      ],
+      "required": "Actual OP provider assertion import max60s. Local OpProof may be120s; do not confuse these two clocks. Correct inputs and derived vector copies together."
+    },
+    {
+      "id": "S4-RB-FIRST-OWNER-CAUSALITY",
+      "path": "FIRST_CONTROL_BOOTSTRAP_BRIDGE/after_accepted_first_owner",
+      "observed": [
+        {
+          "record": "capability_grant",
+          "created_at": "2026-11-28T20:00:00Z",
+          "identity_created_at": "2026-11-29T12:00:10Z"
+        },
+        {
+          "record": "factor_registration",
+          "created_at": "2026-11-28T20:00:00Z",
+          "identity_created_at": "2026-11-29T12:00:10Z"
+        }
+      ],
+      "required": "For fresh CREATE_RESERVED identity, factor/enrollment and first owner grant occur after identity establish and actual respective ceremony/coordinator; use coherent causal timestamps and exact accepted prerequisite links, no pre-existing factor/grant for nonexistent identity."
+    }
+  ],
+  "remaining_S3_shape_mismatches": [
+    {
+      "case": "actual consumed OP challenge op-login-challenge1",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        "'op-requester1' is not of type 'null'"
+      ]
+    },
+    {
+      "case": "actual consumed OP challenge op-login-challenge2",
+      "expected": true,
+      "actual": false,
+      "errors": [
+        "'op-approver1' is not of type 'null'"
+      ]
+    }
+  ]
 }
