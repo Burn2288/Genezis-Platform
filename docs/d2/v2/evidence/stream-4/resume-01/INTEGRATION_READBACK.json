@@ -1,0 +1,77 @@
+{
+  "status": "PARTIAL_PENDING_S3_READBACK",
+  "author": "STREAM_4_PERSONAL_DOCUMENT_REVIEW",
+  "source_sha": "28b236b573cda52d6abc63452f0d7d1d030f3eb9",
+  "achieved_level": "NONE",
+  "inputs": {
+    "S3": {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "tree": "678d7df502ca8ac48752dae749b216e4824cc28d",
+      "input_sha256": {
+        "COMMAND_CATALOG.json": "11108dcf32e168a8498653640084e874c152e0c421106aa17ffebed0dfbee341",
+        "INTERNAL_PROTOCOLS.json": "cb934e4834384a7dc4d1c88129d2c37d094dc41e83714a0ff138ac6c160bc0ae",
+        "DATA_DICTIONARY.csv": "ae0b16526d7202d1aab32bd6cb0756bee5c4a67676b74cfd38fcceae0bfd4ff3",
+        "schemas/bootstrap-dispatch-source.schema.json": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c",
+        "schemas/op-case-source.schema.json": "218ba63a999de90b61e618a913d5b78f0907c0a6be6f095e8d0b68c4a437cc35",
+        "schemas/IP-provider-binding.write.v1.schema.json": "3c133e061295f22148003fb1132da5b05d49da39baff333f9045004664f79670",
+        "schemas/IP-internal-identity.write.v1.schema.json": "b49d708b1ac8fc4a6733a3e539e1ab7953b60768bc95846ab290e1e9d4f96179",
+        "schemas/IP-bootstrap-nomination.write.v1.schema.json": "f5ab4eb472125e4a71ee1bd49547a39d02090daa83bc33069aa8f134b84c8741",
+        "schemas/IP-session.write.v1.schema.json": "2337ba7e972124b9a99a741d6f5e5b21637a2709189a7505bb136bdc6b841231",
+        "schemas/IP-approval.write.v1.schema.json": "1189d616947147a821466d9cae5f11bf532378b9ec1ad02ada03043f75335eb9",
+        "schemas/IP-jit-grant.write.v1.schema.json": "ebc396f6b31a11ae3cbb3b18c9e4c755efa3e753553cff702a3fa62f1dab85ff",
+        "schemas/deployment-config.schema.json": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69",
+        "schemas/registry-descriptor.schema.json": "21be4767853aed1a3f1acfd49b1e3bc366806b8aec491f52c83f9892471a1bf0",
+        "schemas/op-tenant-case-adapter.schema.json": "88851d77d3de2dd4d6f2a767a0b3b9ccb2a8d4fcd356a44eb495f6de96e66433"
+      }
+    },
+    "S1": {
+      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "tree": "032a4d0ec42807114104396c3f092765f899c5ba",
+      "input_sha256": {
+        "BUILD_RUN_CONFIG.md": "2cc2e6c848914fbb8dfc68902287a5eccafb5820a03d91673db3bb6b0c9967bd"
+      }
+    }
+  },
+  "observed_in_actual_S3": [
+    "Bootstrap handler supplies sealed cookie/Origin/CSRF context and fixed private receipt.read/consume; common provider writer root includes existing bootstrap child.",
+    "Provider audience and decimal Telegram profile.id assignments distinguish independent bootstrap from ACTIVE BYOB initData.",
+    "CREATE_RESERVED/EXISTING_EXACT_BINDING only; same-primary lock order and atomic identity/binding/ISSUED nomination/restricted session/MutationReceipt/private consume/audit/idempotency specified.",
+    "Canonical internal identity writer already uses ST-146 ESTABLISHED.",
+    "Two actual OP_CASE queries/handlers/schemas and six-arm adapter are present. Status has no ACTIVE-JIT prerequisite; diagnostics requires exact product grant/approval/source chains.",
+    "Actual PENDING Approval creation and request/decision OpMutationReceipt/bound OpProof join guards included in common writers; ordinary owner diagnostics preserved.",
+    "Common deployment schema requires both bootstrap policy reference and digest."
+  ],
+  "observed_in_actual_S1": [
+    "BUILD_RUN_CONFIG176-196 closes two required static private-policy inputs, missing-input fail-closed loader/current key/registry checks, and common readiness gate.",
+    "Genesis NORMAL/fence0/null case+lease/never-restored history has no nonexistent ACK; postcold requires retained completed case and current generation ACK; bootstrap restored generations invalidated."
+  ],
+  "required_S3_delta_from_source28b236b": [
+    {
+      "path": "12_AUTH_PRIVACY.md",
+      "change": "Import ESTABLISHED identity correction and exact received RS256 signing-input byte precision."
+    },
+    {
+      "path": "schemas/op-case-reader.schema.json",
+      "change": "Import OpDiagnosticRow nullable Operation/state relation; no fake Operation for control diagnostics."
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "selectors": [
+        "CR-14.assurance.jit.read.v1",
+        "CR-10.op.case.diagnostics.read.v1"
+      ],
+      "change": "scope_policy.allowed_kinds exactly TENANT, authority private OpSession/OpPrincipal and actual assigned case, not ordinary/global owner session."
+    },
+    {
+      "path": "COMMAND_CATALOG.json",
+      "selector": "CR-02.bootstrap.session.establish.v1/all105_source_semantics",
+      "change": "Remove concrete generic-issuer producer branch; retain generic schema only as historical compatibility. Selected producer uses exact two modes and verified TELEGRAM source."
+    }
+  ],
+  "not_claimed": [
+    "No final combined semantic closure until actual corrected S3 SHA is read back.",
+    "No independent auditor PASS, implementation/runtime/SQL/provider/JWKS/crypto/deploy/live verification.",
+    "Finite models exercise declared predicates and synthetic trusted-verifier prerequisites; they do not validate real signatures or service behavior."
+  ],
+  "next_input": "Addressable S3 commit containing exact OP_S3_DELTA after28b236b; personally reread changed catalog/owned imported payload and affected joins only."
+}
