@@ -1,0 +1,74 @@
+{
+  "scope": "DOCUMENT_VALIDATORS_ONLY",
+  "validated_source_checkpoint": "bfa29b1 plus final policy/fixture/metadata corrections",
+  "checks": [
+    {
+      "checker": "check_auth_status_schema.py",
+      "exit": 0,
+      "output": "statuspositive 42 fail 0 negative 4 fail 0\n"
+    },
+    {
+      "checker": "check_current_event_graph.py",
+      "exit": 0,
+      "output": "{'counts': {'canonical_events': 270, 'transition_rows': 266, 'event_controls': 6}, 'errors': []}\n"
+    },
+    {
+      "checker": "check_current_op.py",
+      "exit": 0,
+      "output": "{\"scope\": \"CURRENT_OP_SHAPES_INVENTORY_PORTS_AND_FINITE_SOURCE_PREDICATES_NOT_RUNTIME\", \"upstream\": \"b32429d07bd99ed9bd5a1184bd885f2258651f5c\", \"record_fixtures\": 26, \"public_envelopes\": 20, \"first_migration_snapshots\": 32, \"login_negative_models\": 15, \"execution_negative_models\": 16, \"operational_records\": 26, \"operational_ports\": 22, \"exact_catalog_descriptors\": 10, \"current_capability_rows\": 143, \"errors\": [], \"runtime\": \"NOT_RUN\", \"sql\": \"NOT_RUN\", \"cryptographic_verification\": \"NOT_RUN\"}\n"
+    },
+    {
+      "checker": "check_current_r1_corpora.py",
+      "exit": 0,
+      "output": "{\"corpora\": 9, \"cases\": 1573, \"matched\": 1573, \"mismatches\": 0, \"gaps\": 0}\n[]\n"
+    },
+    {
+      "checker": "check_custody_continuation.py",
+      "exit": 0,
+      "output": "{'cases': 25, 'pass': 25, 'fail': 0}\n"
+    },
+    {
+      "checker": "check_postb_contracts.py",
+      "exit": 0,
+      "output": "{\n  \"scope\": \"Post-B complete contract records/refs, exact current source dispositions, cross-scope RESTORE quorum, immutable proof commitments and exact imported S4 continuation shapes\",\n  \"base_counts\": {\n    \"schemas\": 347,\n    \"public_positive\": 429,\n    \"public_negative\": 429,\n    \"internal_positive\": 297,\n    \"internal_negative\": 297,\n    \"entity_records\": 99,\n    \"branch_vectors\": 49,\n    \"phase_records\": 15,\n    \"calendar_negative\": 1\n  },\n  \"postb_counts\": {\n    \"contract_assignment_rows\": 64,\n    \"all_assignment_rows\": 193,\n    \"restore_shapes\": 8,\n    \"proof_records\": 4,\n    \"s4_port_shapes\": 20,\n    \"exact_imported_defs\": 8\n  },\n  \"public_operations\": 143,\n  \"entities\": 99,\n  \"dictionary_fields\": 1333,\n  \"errors\": [],\n  \"runtime\": \"NOT_RUN\",\n  \"sql\": \"NOT_RUN\",\n  \"external_provider_or_custodian\": \"NOT_RUN\"\n}\n"
+    },
+    {
+      "checker": "check_postb_source_review.py",
+      "exit": 0,
+      "output": "{\"scope\": \"EXACT_CURRENT_SOURCE_REVIEW_12_FINDINGS_193_ASSIGNMENTS_NOT_RUNTIME\", \"root_authority\": \"5ab1c8abdded9347c9df9afc81d1693b2ea48848\", \"s5_review\": \"72a3b22c875ca9cb9267df55b41933c11cbd9eb6\", \"assignment_rows\": 193, \"finding_rows\": 12, \"assignment_dispositions\": {\"SOURCE_CLARIFIED_EXACT\": 62, \"PERSONAL_CURRENT_SOURCE_CORRECTED\": 3, \"EXISTING_FORMULA_CONFIRMED\": 2, \"EXPLICIT_CURRENT_SOURCE_FORMULA_CONFIRMED\": 53, \"EXACT_TRANSITION_SOURCE_CONFIRMED\": 9, \"FIXED_CURRENT_SOURCE\": 46, \"EXISTING_SOURCE_SUBSTANTIATED\": 18}, \"literal_changed_since_postB\": 173, \"literal_unchanged_substantiated\": 20, \"current_writer_sha256\": \"a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225\", \"root_custody_ADR_sha256\": \"0e30fe406adc97610c01b58fea5263e8f549746ae86e6ba3535fdc4a67f666a9\", \"errors\": [], \"limit\": \"Review pattern matches are not automatically defects. Changed literal wording may clarify existing sources; no193-defect claim or runtime execution/independent D2 PASS.\"}\n"
+    },
+    {
+      "checker": "check_postb_state_protocols.py",
+      "exit": 0,
+      "output": "{'cases': 56, 'pass': 56, 'fail': 0}\n"
+    },
+    {
+      "checker": "check_resource_source_semantics.py",
+      "exit": 0,
+      "output": "{\"scope\": \"FINITE_DOCUMENT_SCHEMA_AND_SELECTED_SOURCE_PREDICATES_ONLY\", \"count\": 183, \"mismatches\": 0, \"runtime\": \"NOT_RUN\", \"SQL\": \"NOT_RUN\", \"provider_IO\": \"NOT_RUN\", \"crypto\": \"NOT_RUN\", \"limitation\": \"Models are explicit documentary witnesses, not implementation tests, distributed atomicity proof or independent acceptance.\"}\n[]\n"
+    },
+    {
+      "checker": "check_stage_b_parent.py",
+      "exit": 0,
+      "output": "{\"scope\": \"CURRENT_SCHEMA_META_LOCAL_REFS_DICTIONARY_WRITER_JOINS_AND_BOUNDED_SCAN_NOT_RUNTIME\", \"counts\": {\"schema_count\": 347, \"local_refs_and_pointers\": 6458, \"dictionary_fields\": 1333, \"entity_count\": 99, \"writer_protocols\": 99, \"field_writer_joins\": 1333, \"IP_schema_joins\": 198, \"public_operations\": 143, \"explicit_registry_descriptors\": 19, \"transition_rows\": 266, \"credential_pattern_hits\": 0}, \"rules_schema_sha256\": \"cb178fd6ac420cd568f5e9cbaad56b48de4936cf195f1ee6d8c2f3828fddfc41\", \"errors\": [], \"runtime\": \"NOT_RUN\", \"limit\": \"No business handler/cryptography/transaction execution or overall PASS; source/whole-record fixture checks reported separately.\"}\n"
+    },
+    {
+      "checker": "check_stage_b_source_contracts.py",
+      "exit": 0,
+      "output": "{\"writer_cases\": 5, \"original_invalid_states\": 7, \"full_reservation_cases\": 3, \"zero_budget_schema_valid\": true, \"errors\": []}\n"
+    }
+  ],
+  "additional_current_reports": [
+    "PERSONAL_RESOURCE_SOURCE_CHECKS.json count200 mismatch0",
+    "FULL_STATE_RECORD_VALIDATION.json transition286 entity99 zero failures/blocked",
+    "PERSONAL_EVENT_GRAPH_CHECKS.json270events266rows",
+    "PERSONAL_R1_CURRENT_VALIDATION.json1573 current matched plus16history32named3scope",
+    "PERSONAL_OP_CURRENT_CHECK.json exact10 descriptors and operational26records22ports",
+    "evidence/stream-4/COLD_RESTORE_CHECK.json63definitions29lifecycle17boundtrace22execution7lease5readiness"
+  ],
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "independent_acceptance": "NOT_CLAIMED",
+  "validation_source": "Final selected S3 file bytes; schema/reference/source controls after policy binding correction; no product execution"
+}

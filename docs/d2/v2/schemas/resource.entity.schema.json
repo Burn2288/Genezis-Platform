@@ -40,7 +40,8 @@
         "FORUM_TOPIC",
         "PRIVATE_CHAT",
         "CHANNEL",
-        "DISCUSSION"
+        "DISCUSSION",
+        "UNVERIFIED_TELEGRAM"
       ]
     },
     "provider_chat_id": {
@@ -58,12 +59,25 @@
       "type": "string",
       "enum": [
         "ACTIVE",
-        "DISABLED"
+        "DISABLED",
+        "STAGED"
       ]
     },
     "name": {
       "type": "string",
       "maxLength": 2048
+    },
+    "control_evidence_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -76,7 +90,48 @@
     "kind",
     "provider_chat_id",
     "state",
-    "name"
+    "name",
+    "control_evidence_id"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "STAGED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "UNVERIFIED_TELEGRAM"
+          },
+          "provider_chat_id": {
+            "type": "null"
+          },
+          "control_evidence_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "UNVERIFIED_TELEGRAM"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "STAGED"
+          }
+        }
+      }
+    }
+  ]
 }

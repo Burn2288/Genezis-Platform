@@ -1,0 +1,632 @@
+{
+  "source_checkpoint": "74aee17e8eced4898561bb8f051833d5085cc028",
+  "source_positive_expectations_unchanged": true,
+  "current_source_rule": "Explicit CE22/S5 required storage/source snapshots; optional setup IDs preserve historical receipt",
+  "changes": [
+    {
+      "id": "CR-01.project.create.v1",
+      "part": "result",
+      "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+      "old_source_expected_valid": true,
+      "old_expected_current_schema_valid": true,
+      "current_expected_valid": true,
+      "old_value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "id": "demo_id",
+          "version": 1,
+          "state": "STAGED"
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "current_value": {
+        "request_id": "fixture_request_id",
+        "result": {
+          "id": "demo_id",
+          "version": 1,
+          "state": "STAGED",
+          "resource_setup": {
+            "community_id": "setup-community",
+            "community_version": 1,
+            "primary_resource_id": "setup-primary",
+            "resource_version": 1,
+            "state": "STAGED",
+            "kind": "UNVERIFIED_TELEGRAM"
+          }
+        },
+        "correlation_id": "fixture_correlation_id"
+      },
+      "reason": "Fresh project setup IDs surfaced; old historical receipt remains compatible optional projection"
+    },
+    {
+      "id": "IP-resource.write.v1",
+      "part": "request",
+      "schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
+      "old_source_expected_valid": true,
+      "old_expected_current_schema_valid": false,
+      "current_expected_valid": true,
+      "old_value": {
+        "procedure_id": "IP-resource.write.v1",
+        "caller_id": "COORD-resource.v1",
+        "target_id": "x",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "actor_fixture",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "module_id": "MOD-01",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "INTERNAL_SERVICE",
+          "command_id": null,
+          "contract_version": null,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": null,
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "community_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "kind": {
+            "source_value": "APP_SECTION",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "provider_chat_id": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "tenant_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "state": {
+            "source_value": "ACTIVE",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "name": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          }
+        }
+      },
+      "current_value": {
+        "procedure_id": "IP-resource.write.v1",
+        "caller_id": "COORD-resource.v1",
+        "target_id": "x",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "actor_fixture",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "module_id": "MOD-01",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "INTERNAL_SERVICE",
+          "command_id": null,
+          "contract_version": null,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": null,
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "community_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "kind": {
+            "source_value": "APP_SECTION",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "provider_chat_id": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "tenant_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "state": {
+            "source_value": "ACTIVE",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "name": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "control_evidence_id": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          }
+        }
+      },
+      "reason": "New exact required resource control pointer/provider snapshot or support named-storage fields; old complete record is retained history, no longer current write shape"
+    },
+    {
+      "id": "IP-resource.write.v1",
+      "part": "result",
+      "schema": "schemas/IP-resource.write.v1.schema.json#/$defs/result",
+      "old_source_expected_valid": true,
+      "old_expected_current_schema_valid": false,
+      "current_expected_valid": true,
+      "old_value": {
+        "procedure_id": "IP-resource.write.v1",
+        "target_id": "x",
+        "committed_version": 1,
+        "write_set": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "community_id": "x",
+          "kind": "APP_SECTION",
+          "provider_chat_id": null,
+          "state": "ACTIVE",
+          "name": "x"
+        },
+        "committed_at": "2026-11-28T20:00:00Z",
+        "correlation_id": "correlation_fixture",
+        "external_effect_count": 0
+      },
+      "current_value": {
+        "procedure_id": "IP-resource.write.v1",
+        "target_id": "x",
+        "committed_version": 1,
+        "write_set": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "community_id": "x",
+          "kind": "APP_SECTION",
+          "provider_chat_id": null,
+          "state": "ACTIVE",
+          "name": "x",
+          "control_evidence_id": null
+        },
+        "committed_at": "2026-11-28T20:00:00Z",
+        "correlation_id": "correlation_fixture",
+        "external_effect_count": 0
+      },
+      "reason": "New exact required resource control pointer/provider snapshot or support named-storage fields; old complete record is retained history, no longer current write shape"
+    },
+    {
+      "id": "IP-ticket.write.v1",
+      "part": "request",
+      "schema": "schemas/IP-ticket.write.v1.schema.json#/$defs/request",
+      "old_source_expected_valid": true,
+      "old_expected_current_schema_valid": false,
+      "current_expected_valid": true,
+      "old_value": {
+        "procedure_id": "IP-ticket.write.v1",
+        "caller_id": "CR-11.ticket.create.v1",
+        "target_id": "x",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "actor_fixture",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "module_id": "MOD-04",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "REGISTRY",
+          "command_id": "CR-11.ticket.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": "x",
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "tenant_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "subject_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "resource_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "assignee_id": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "related_restriction_id": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "state": {
+            "source_value": "ASSIGNED",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          }
+        }
+      },
+      "current_value": {
+        "procedure_id": "IP-ticket.write.v1",
+        "caller_id": "CR-11.ticket.create.v1",
+        "target_id": "x",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "actor_fixture",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "module_id": "MOD-04",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "REGISTRY",
+          "command_id": "CR-11.ticket.create.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": "x",
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "tenant_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "subject_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "resource_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "assignee_id": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "related_restriction_id": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "state": {
+            "source_value": "ASSIGNED",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "kind": {
+            "source_value": "HELP",
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "target_queue_id": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "review_decision": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "review_reason": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "participant_outcome": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "resolution_outcome": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "resolved_at": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "closed_at": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "operation_id": {
+            "source_value": null,
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "diagnostic_links": {
+            "source_value": [],
+            "authority_record_id": null,
+            "authority_record_version": null,
+            "observed_at": "2026-11-28T20:00:00Z"
+          }
+        }
+      },
+      "reason": "New exact required resource control pointer/provider snapshot or support named-storage fields; old complete record is retained history, no longer current write shape"
+    },
+    {
+      "id": "IP-ticket.write.v1",
+      "part": "result",
+      "schema": "schemas/IP-ticket.write.v1.schema.json#/$defs/result",
+      "old_source_expected_valid": true,
+      "old_expected_current_schema_valid": false,
+      "current_expected_valid": true,
+      "old_value": {
+        "procedure_id": "IP-ticket.write.v1",
+        "target_id": "x",
+        "committed_version": 1,
+        "write_set": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "subject_id": "x",
+          "resource_id": "x",
+          "assignee_id": null,
+          "related_restriction_id": null,
+          "state": "ASSIGNED"
+        },
+        "committed_at": "2026-11-28T20:00:00Z",
+        "correlation_id": "correlation_fixture",
+        "external_effect_count": 0
+      },
+      "current_value": {
+        "procedure_id": "IP-ticket.write.v1",
+        "target_id": "x",
+        "committed_version": 1,
+        "write_set": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "subject_id": "x",
+          "resource_id": "x",
+          "assignee_id": null,
+          "related_restriction_id": null,
+          "state": "ASSIGNED",
+          "target_queue_id": null,
+          "review_decision": null,
+          "review_reason": null,
+          "participant_outcome": null,
+          "resolution_outcome": null,
+          "resolved_at": null,
+          "closed_at": null,
+          "operation_id": null,
+          "kind": "HELP",
+          "diagnostic_links": []
+        },
+        "committed_at": "2026-11-28T20:00:00Z",
+        "correlation_id": "correlation_fixture",
+        "external_effect_count": 0
+      },
+      "reason": "New exact required resource control pointer/provider snapshot or support named-storage fields; old complete record is retained history, no longer current write shape"
+    }
+  ],
+  "added_public_ids": [
+    "CR-02.op.challenge.begin.v1",
+    "CR-02.op.session.establish.v1",
+    "CR-02.op.session.read.v1",
+    "CR-02.op.session.revoke.v1",
+    "CR-14.op.proof.establish.v1",
+    "CR-14.op.case.open.v1",
+    "CR-14.op.jit.request.v1",
+    "CR-14.op.jit.decide.v1",
+    "CR-14.op.jit.read.v1",
+    "CR-14.op.jit.revoke.v1",
+    "CR-01.resource.register.v1",
+    "CR-01.resource.control.verify.v1",
+    "CR-01.resource.read.v1",
+    "CR-15.profile.deletion.read.v1"
+  ],
+  "runtime": "NOT_RUN"
+}

@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resource-control-provider.schema.json",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fencing_token": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ephemeral_credential_handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider_binding_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_provider_id": {
+          "type": "string",
+          "pattern": "^-?[1-9][0-9]{0,19}$",
+          "maxLength": 21
+        },
+        "selected_chat_id": {
+          "type": "string",
+          "pattern": "^-?[1-9][0-9]{0,19}$",
+          "maxLength": 21
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "fencing_token",
+        "ephemeral_credential_handle",
+        "provider_binding_id",
+        "actor_provider_id",
+        "selected_chat_id",
+        "deadline"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "attempt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "fencing_token": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "get_me": {
+              "type": "object",
+              "properties": {
+                "bot_id": {
+                  "type": "string",
+                  "pattern": "^-?[1-9][0-9]{0,19}$",
+                  "maxLength": 21
+                },
+                "is_bot": {
+                  "const": true
+                }
+              },
+              "required": [
+                "bot_id",
+                "is_bot"
+              ],
+              "additionalProperties": false
+            },
+            "get_chat": {
+              "type": "object",
+              "properties": {
+                "chat_id": {
+                  "type": "string",
+                  "pattern": "^-?[1-9][0-9]{0,19}$",
+                  "maxLength": 21
+                },
+                "kind": {
+                  "enum": [
+                    "BASIC_GROUP",
+                    "SUPERGROUP",
+                    "CHANNEL"
+                  ]
+                }
+              },
+              "required": [
+                "chat_id",
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "actor_member": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "string",
+                  "pattern": "^-?[1-9][0-9]{0,19}$",
+                  "maxLength": 21
+                },
+                "status": {
+                  "enum": [
+                    "creator",
+                    "administrator",
+                    "member",
+                    "restricted",
+                    "left",
+                    "kicked"
+                  ]
+                },
+                "can_manage_chat": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_invite_users": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_restrict_members": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_delete_messages": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_post_messages": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "user_id",
+                "status",
+                "can_manage_chat",
+                "can_invite_users",
+                "can_restrict_members",
+                "can_delete_messages",
+                "can_post_messages"
+              ],
+              "additionalProperties": false
+            },
+            "bot_member": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "string",
+                  "pattern": "^-?[1-9][0-9]{0,19}$",
+                  "maxLength": 21
+                },
+                "status": {
+                  "enum": [
+                    "creator",
+                    "administrator",
+                    "member",
+                    "restricted",
+                    "left",
+                    "kicked"
+                  ]
+                },
+                "can_manage_chat": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_invite_users": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_restrict_members": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_delete_messages": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "can_post_messages": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "user_id",
+                "status",
+                "can_manage_chat",
+                "can_invite_users",
+                "can_restrict_members",
+                "can_delete_messages",
+                "can_post_messages"
+              ],
+              "additionalProperties": false
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "adapter_receipt_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "attempt_id",
+            "fencing_token",
+            "get_me",
+            "get_chat",
+            "actor_member",
+            "bot_member",
+            "observed_at",
+            "adapter_receipt_digest"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "attempt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "fencing_token": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "failure": {
+              "enum": [
+                "TIMEOUT",
+                "PROVIDER_ERROR",
+                "INCOMPLETE",
+                "PROCESS_LOST"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "attempt_id",
+            "fencing_token",
+            "failure",
+            "observed_at"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_REQUEST",
+            "UNAUTHENTICATED",
+            "INVALID_CONTEXT",
+            "NOT_FOUND",
+            "FORBIDDEN",
+            "VERSION_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "INVALID_STATE",
+            "EXPIRED",
+            "RATE_LIMITED",
+            "TEMPORARILY_UNAVAILABLE",
+            "STEP_UP_REQUIRED",
+            "STEP_UP_EXPIRED",
+            "APPROVAL_REQUIRED",
+            "JIT_REQUIRED",
+            "HANDLE_UNAVAILABLE",
+            "UNSUPPORTED_COMMAND_VERSION",
+            "UNKNOWN_COMMAND",
+            "REGISTRY_CONFLICT",
+            "RULE_INVALID",
+            "BUDGET_EXCEEDED",
+            "RULE_RECURSION_BLOCKED",
+            "RULE_DISABLED",
+            "ENTITLEMENT_LIMIT",
+            "SESSION_EXPIRED",
+            "SUBMISSION_EXPIRED",
+            "ASSIGNEE_NOT_ELIGIBLE",
+            "MFA_REJECTED",
+            "CHALLENGE_EXPIRED",
+            "PROOF_BOUND_TO_OTHER_OPERATION",
+            "SELF_APPROVAL_DENIED",
+            "APPROVAL_EXPIRED",
+            "FACTOR_REJECTED",
+            "LAST_FACTOR_REQUIRES_RECOVERY",
+            "RECOVERY_NOT_ELIGIBLE",
+            "JIT_CASE_CLOSED",
+            "AUDIT_UNAVAILABLE",
+            "NORMALIZATION_VERSION_UNSUPPORTED",
+            "PREVIEW_REQUIRED",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "GRACE_NOT_COMPLETE",
+            "ENFORCEMENT_NOT_AUTHORIZED"
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "field_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "REQUIRED",
+                  "TYPE",
+                  "RANGE",
+                  "FORMAT",
+                  "UNKNOWN_FIELD"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "code",
+        "correlation_id",
+        "retryable"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

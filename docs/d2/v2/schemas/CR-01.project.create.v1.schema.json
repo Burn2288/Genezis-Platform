@@ -81,6 +81,44 @@
             "state": {
               "type": "string",
               "const": "STAGED"
+            },
+            "resource_setup": {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "community_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "primary_resource_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "resource_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "const": "STAGED"
+                },
+                "kind": {
+                  "const": "UNVERIFIED_TELEGRAM"
+                }
+              },
+              "required": [
+                "community_id",
+                "community_version",
+                "primary_resource_id",
+                "resource_version",
+                "state",
+                "kind"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [

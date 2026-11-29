@@ -173,6 +173,38 @@
                 ]
               },
               "maxItems": 6
+            },
+            "permitted_actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "command_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "resource_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id",
+                  "resource_id"
+                ],
+                "additionalProperties": false
+              },
+              "uniqueItems": true,
+              "maxItems": 256
             }
           },
           "required": [

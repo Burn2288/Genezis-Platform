@@ -1,0 +1,3328 @@
+{
+  "scope": "FINITE_DOCUMENT_SCHEMA_AND_SELECTED_SOURCE_PREDICATES_ONLY",
+  "checks": [
+    {
+      "case": "first setup server IDs/no existing binding",
+      "expected": [
+        "STAGED",
+        "UNVERIFIED_TELEGRAM"
+      ],
+      "actual": [
+        "STAGED",
+        "UNVERIFIED_TELEGRAM"
+      ],
+      "matched": true,
+      "witness": {
+        "community_id": "setup-community",
+        "community_version": 1,
+        "primary_resource_id": "setup-primary",
+        "resource_version": 1,
+        "state": "STAGED",
+        "kind": "UNVERIFIED_TELEGRAM"
+      }
+    },
+    {
+      "case": "first logical resource complete",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "setup-primary",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "community_id": "x",
+          "kind": "UNVERIFIED_TELEGRAM",
+          "provider_chat_id": null,
+          "state": "STAGED",
+          "name": "x",
+          "control_evidence_id": null
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "unverified cannot claim ACTIVE",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "setup-primary",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "community_id": "x",
+          "kind": "UNVERIFIED_TELEGRAM",
+          "provider_chat_id": null,
+          "state": "ACTIVE",
+          "name": "x",
+          "control_evidence_id": null
+        },
+        "errors": [
+          "'STAGED' was expected"
+        ]
+      }
+    },
+    {
+      "case": "CR-01.resource.register.v1:request",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.resource.register.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          },
+          "input": {
+            "community_id": "community1",
+            "name": "x"
+          },
+          "idempotency_key": "x",
+          "expected_version": 7
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "R2 same existing tenant",
+      "expected": "CREATED_SECONDARY",
+      "actual": "CREATED_SECONDARY",
+      "matched": true,
+      "witness": [
+        7,
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "case": "resource-only grant cannot create R2",
+      "expected": "FORBIDDEN",
+      "actual": "FORBIDDEN",
+      "matched": true,
+      "witness": [
+        7,
+        7,
+        1,
+        2,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "foreign Community",
+      "expected": "FORBIDDEN",
+      "actual": "FORBIDDEN",
+      "matched": true,
+      "witness": [
+        7,
+        7,
+        1,
+        2,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case": "stale shared Community CAS",
+      "expected": "VERSION_CONFLICT",
+      "actual": "VERSION_CONFLICT",
+      "matched": true,
+      "witness": [
+        8,
+        7,
+        1,
+        2
+      ]
+    },
+    {
+      "case": "STAGED counts against finite limit",
+      "expected": "ENTITLEMENT_LIMIT",
+      "actual": "ENTITLEMENT_LIMIT",
+      "matched": true,
+      "witness": [
+        7,
+        7,
+        2,
+        2
+      ]
+    },
+    {
+      "case": "approved manual unbounded stock",
+      "expected": "CREATED_SECONDARY",
+      "actual": "CREATED_SECONDARY",
+      "matched": true,
+      "witness": [
+        7,
+        7,
+        200,
+        null
+      ]
+    },
+    {
+      "case": "R2 preserves primary and creates no new tenant/grant",
+      "expected": [
+        "resource1",
+        false,
+        false
+      ],
+      "actual": [
+        "resource1",
+        false,
+        false
+      ],
+      "matched": true,
+      "witness": {
+        "primary": "resource1",
+        "new_secondary": "resource2",
+        "resulting_tenant": "tenant1",
+        "rule": "only Resource+Community CAS, no membership/grant/transfer writer"
+      }
+    },
+    {
+      "case": "CR-01.resource.control.verify.v1:request",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "resource1",
+            "provider_chat_id": "-1001",
+            "source": {
+              "kind": "CANDIDATE_TOKEN",
+              "token": "SYNTHETIC_TOKEN"
+            }
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "CR-01.resource.control.verify.v1:request",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "resource1",
+            "provider_chat_id": "-1001",
+            "source": {
+              "kind": "EXISTING_BINDING",
+              "binding_id": "binding1",
+              "expected_binding_version": 3,
+              "binding_epoch": 2,
+              "credential_epoch": 4
+            }
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "oversize token",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "resource1",
+            "provider_chat_id": "-1001",
+            "source": {
+              "kind": "CANDIDATE_TOKEN",
+              "token": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+            }
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "errors": [
+          "{'kind': 'CANDIDATE_TOKEN', 'token': 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'} is not valid under any of the given schemas"
+        ]
+      }
+    },
+    {
+      "case": "client actor ID",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "resource1",
+            "provider_chat_id": "-1001",
+            "source": {
+              "kind": "CANDIDATE_TOKEN",
+              "token": "SYNTHETIC_TOKEN"
+            },
+            "actor_provider_id": "1"
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "errors": [
+          "Additional properties are not allowed ('actor_provider_id' was unexpected)"
+        ]
+      }
+    },
+    {
+      "case": "mixed source/token",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.resource.control.verify.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "x"
+          },
+          "input": {
+            "resource_id": "resource1",
+            "provider_chat_id": "-1001",
+            "source": {
+              "kind": "CANDIDATE_TOKEN",
+              "token": "SYNTHETIC_TOKEN",
+              "binding_id": "foreign-binding"
+            }
+          },
+          "idempotency_key": "x",
+          "expected_version": 1
+        },
+        "errors": [
+          "{'kind': 'CANDIDATE_TOKEN', 'token': 'SYNTHETIC_TOKEN', 'binding_id': 'foreign-binding'} is not valid under any of the given schemas"
+        ]
+      }
+    },
+    {
+      "case": "full normalized provider observation",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource-control-provider.schema.json#/$defs/result",
+        "instance": {
+          "attempt_id": "attempt1",
+          "fencing_token": 1,
+          "get_me": {
+            "bot_id": "2001",
+            "is_bot": true
+          },
+          "get_chat": {
+            "chat_id": "-1001",
+            "kind": "SUPERGROUP"
+          },
+          "actor_member": {
+            "user_id": "1001",
+            "status": "creator",
+            "can_manage_chat": null,
+            "can_invite_users": null,
+            "can_restrict_members": null,
+            "can_delete_messages": null,
+            "can_post_messages": null
+          },
+          "bot_member": {
+            "user_id": "2001",
+            "status": "administrator",
+            "can_manage_chat": true,
+            "can_invite_users": true,
+            "can_restrict_members": null,
+            "can_delete_messages": null,
+            "can_post_messages": null
+          },
+          "observed_at": "2026-11-29T12:00:01Z",
+          "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "candidate first control without ACTIVE app binding",
+      "expected": "VERIFIED",
+      "actual": "VERIFIED",
+      "matched": true,
+      "witness": {
+        "source": "CANDIDATE_TOKEN",
+        "app_binding_required": false,
+        "normalized_observation": {
+          "attempt_id": "attempt1",
+          "fencing_token": 1,
+          "get_me": {
+            "bot_id": "2001",
+            "is_bot": true
+          },
+          "get_chat": {
+            "chat_id": "-1001",
+            "kind": "SUPERGROUP"
+          },
+          "actor_member": {
+            "user_id": "1001",
+            "status": "creator",
+            "can_manage_chat": null,
+            "can_invite_users": null,
+            "can_restrict_members": null,
+            "can_delete_messages": null,
+            "can_post_messages": null
+          },
+          "bot_member": {
+            "user_id": "2001",
+            "status": "administrator",
+            "can_manage_chat": true,
+            "can_invite_users": true,
+            "can_restrict_members": null,
+            "can_delete_messages": null,
+            "can_post_messages": null
+          },
+          "observed_at": "2026-11-29T12:00:01Z",
+          "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "current": {
+          "tenant": "tenant1",
+          "resource_tenant": "tenant1",
+          "binding_tenant": "tenant1",
+          "resource_version": 1,
+          "expected_resource_version": 1,
+          "epochs_current": true,
+          "proof_admission_current": true,
+          "fence": 1,
+          "now": 2,
+          "deadline": 30,
+          "selected_chat": "-1001",
+          "confirmed_chat": null,
+          "selected_bot": "2001",
+          "trusted_actor": "1001"
+        }
+      }
+    },
+    {
+      "case": "foreign binding",
+      "expected": "FORBIDDEN",
+      "actual": "FORBIDDEN",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant2",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "stale resource",
+      "expected": "FENCED",
+      "actual": "FENCED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 2,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "revocation before T1",
+      "expected": "FENCED",
+      "actual": "FENCED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": false,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "proof admission withdrawn",
+      "expected": "FENCED",
+      "actual": "FENCED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": false,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "stale fence",
+      "expected": "FENCED",
+      "actual": "FENCED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 2,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "exclusive deadline",
+      "expected": "EXPIRED",
+      "actual": "EXPIRED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 30,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "chat migration cannot retarget",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1002",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "confirmed coordinate immutable",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": "-1002",
+        "selected_bot": "2001",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "provider actor mismatch",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1002"
+      }
+    },
+    {
+      "case": "existing binding bot mismatch",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2002",
+        "trusted_actor": "1001"
+      }
+    },
+    {
+      "case": "timeout no fact",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "matched": true,
+      "witness": {
+        "tenant": "tenant1",
+        "resource_tenant": "tenant1",
+        "binding_tenant": "tenant1",
+        "resource_version": 1,
+        "expected_resource_version": 1,
+        "epochs_current": true,
+        "proof_admission_current": true,
+        "fence": 1,
+        "now": 2,
+        "deadline": 30,
+        "selected_chat": "-1001",
+        "confirmed_chat": null,
+        "selected_bot": "2001",
+        "trusted_actor": "1001",
+        "failure": true
+      }
+    },
+    {
+      "case": "independent admin manage+invite",
+      "expected": "VERIFIED",
+      "actual": "VERIFIED",
+      "matched": true,
+      "witness": {
+        "attempt_id": "attempt1",
+        "fencing_token": 1,
+        "get_me": {
+          "bot_id": "2001",
+          "is_bot": true
+        },
+        "get_chat": {
+          "chat_id": "-1001",
+          "kind": "SUPERGROUP"
+        },
+        "actor_member": {
+          "user_id": "1001",
+          "status": "administrator",
+          "can_manage_chat": true,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "bot_member": {
+          "user_id": "2001",
+          "status": "administrator",
+          "can_manage_chat": true,
+          "can_invite_users": true,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "observed_at": "2026-11-29T12:00:01Z",
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "case": "missing actor right UNKNOWN not positive",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "matched": true,
+      "witness": {
+        "attempt_id": "attempt1",
+        "fencing_token": 1,
+        "get_me": {
+          "bot_id": "2001",
+          "is_bot": true
+        },
+        "get_chat": {
+          "chat_id": "-1001",
+          "kind": "SUPERGROUP"
+        },
+        "actor_member": {
+          "user_id": "1001",
+          "status": "administrator",
+          "can_manage_chat": true,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "bot_member": {
+          "user_id": "2001",
+          "status": "administrator",
+          "can_manage_chat": true,
+          "can_invite_users": true,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "observed_at": "2026-11-29T12:00:01Z",
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "case": "getMe token identity without bot admin denied",
+      "expected": "REJECTED",
+      "actual": "REJECTED",
+      "matched": true,
+      "witness": {
+        "attempt_id": "attempt1",
+        "fencing_token": 1,
+        "get_me": {
+          "bot_id": "2001",
+          "is_bot": true
+        },
+        "get_chat": {
+          "chat_id": "-1001",
+          "kind": "SUPERGROUP"
+        },
+        "actor_member": {
+          "user_id": "1001",
+          "status": "creator",
+          "can_manage_chat": null,
+          "can_invite_users": null,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "bot_member": {
+          "user_id": "2001",
+          "status": "member",
+          "can_manage_chat": true,
+          "can_invite_users": true,
+          "can_restrict_members": null,
+          "can_delete_messages": null,
+          "can_post_messages": null
+        },
+        "observed_at": "2026-11-29T12:00:01Z",
+        "adapter_receipt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "case": "same key response loss/conflict never reruns provider",
+      "expected": [
+        "PENDING",
+        "REPLAY_NO_PROVIDER",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "actual": [
+        "PENDING",
+        "REPLAY_NO_PROVIDER",
+        "IDEMPOTENCY_CONFLICT"
+      ],
+      "matched": true,
+      "witness": {
+        "provider_sequences": 1
+      }
+    },
+    {
+      "case": "one bounded sequence",
+      "expected": 1,
+      "actual": 1,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "crash cannot resume ephemeral token",
+      "expected": "UNKNOWN/PROCESS_LOST",
+      "actual": "UNKNOWN/PROCESS_LOST",
+      "matched": true,
+      "witness": {
+        "durable_fields": [
+          "id",
+          "version",
+          "created_at",
+          "updated_at",
+          "tenant_id",
+          "resource_id",
+          "actor_id",
+          "provider_binding_id",
+          "original_request_id",
+          "source_kind",
+          "binding_id",
+          "binding_version",
+          "binding_epoch",
+          "credential_epoch",
+          "expected_resource_version",
+          "policy_epoch",
+          "session_id",
+          "session_epoch",
+          "identity_epoch",
+          "privacy_epoch",
+          "proof_id",
+          "mutation_receipt_id",
+          "semantic_mac",
+          "mac_key_version",
+          "selected_chat_id",
+          "deadline",
+          "fencing_token",
+          "state",
+          "reason_code",
+          "evidence_id",
+          "provider_binding_version",
+          "actor_provider_id"
+        ],
+        "no_token_or_ciphertext": true
+      }
+    },
+    {
+      "case": "durable attempt/evidence no secret fields",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "CR-02.preferences.update.v1:result",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-02.preferences.update.v1.schema.json#/$defs/result",
+        "instance": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "locale": "ru",
+            "reduced_motion": false,
+            "version": 1
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "profile clear normalized storage",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/common.schema.json#/$defs/ProfileFields",
+        "instance": {
+          "display_name": "Synthetic"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "literal null still rejected",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/common.schema.json#/$defs/ProfileFields",
+        "instance": {
+          "bio": null
+        },
+        "errors": [
+          "None is not of type 'string'"
+        ]
+      }
+    },
+    {
+      "case": "derived selected handle output",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/common.schema.json#/$defs/PublishedProfileFields",
+        "instance": {
+          "handle": "alpha"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "priority source accepted",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/rules.schema.json",
+        "instance": {
+          "ruleId": "rule_demo",
+          "tenantId": "tenant_demo",
+          "resourceId": "resource_demo",
+          "version": 1,
+          "enabled": true,
+          "trigger": "MESSAGE",
+          "predicate": {
+            "op": "eq",
+            "field": "subject.isNewcomer",
+            "value": true
+          },
+          "actions": [
+            {
+              "type": "review"
+            }
+          ],
+          "limitsVersion": 2,
+          "priority": 25
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "deterministic priority ordering",
+      "expected": [
+        "b",
+        "a",
+        "c"
+      ],
+      "actual": [
+        "b",
+        "a",
+        "c"
+      ],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "protection default900 deadline",
+      "expected": "2026-11-29T12:15:00+00:00",
+      "actual": "2026-11-29T12:15:00+00:00",
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "ordinary FLOOD needs no ProtectionMode",
+      "expected": 86400,
+      "actual": 86400,
+      "matched": true,
+      "witness": {
+        "notice_type": "FLOOD",
+        "mode": null,
+        "eligibility": "last_accepted_at+86400"
+      }
+    },
+    {
+      "case": "CR-03.entitlements.read.v1:result",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-03.entitlements.read.v1.schema.json#/$defs/result",
+        "instance": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "plan": "FREE",
+            "version": 1,
+            "usage": [
+              {
+                "quota_id": "resources_per_tenant",
+                "used": 2,
+                "limit": null,
+                "resets_at": null
+              }
+            ]
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "historical generic minimum1 not current E1 write",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/evaluation_reservation.entity.schema.json",
+        "instance": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "root_id": "x",
+          "evaluation_id": "x",
+          "compute_units": 10000,
+          "action_units": 0,
+          "state": "CLOSED",
+          "lease_owner": null,
+          "lease_until": null,
+          "fencing_token": 1,
+          "committed_plan_id": null,
+          "expires_at": "2026-11-28T20:00:00Z",
+          "event_units": 0,
+          "compute_debited": 10000,
+          "compute_upper_bound": 10000,
+          "actual_compute_units": null,
+          "compute_refunded": 0,
+          "completion_proven": false,
+          "tenant_window_id": "x",
+          "resource_window_id": "x"
+        },
+        "errors": [
+          "10000 was expected"
+        ]
+      }
+    },
+    {
+      "case": "current10000 original liability",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/evaluation_reservation.entity.schema.json",
+        "instance": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "x",
+          "root_id": "x",
+          "evaluation_id": "x",
+          "compute_units": 10000,
+          "action_units": 0,
+          "state": "CLOSED",
+          "lease_owner": null,
+          "lease_until": null,
+          "fencing_token": 1,
+          "committed_plan_id": null,
+          "expires_at": "2026-11-28T20:00:00Z",
+          "event_units": 0,
+          "compute_debited": 10000,
+          "compute_upper_bound": 10000,
+          "actual_compute_units": null,
+          "compute_refunded": 0,
+          "completion_proven": false,
+          "tenant_window_id": "x",
+          "resource_window_id": "x"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "global deletion status no tenant",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "CR-15.profile.deletion.read.v1:request",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-15.profile.deletion.read.v1.schema.json#/$defs/request",
+        "instance": {
+          "request_id": "x",
+          "scope": {
+            "kind": "GLOBAL_OWNER"
+          },
+          "input": {
+            "operation_id": "x"
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "no-handle lookup generation source",
+      "expected": 7,
+      "actual": 7,
+      "matched": true,
+      "witness": {
+        "Profile.privacy_epoch": 7,
+        "HandleReservation": null,
+        "publish/read.lookup_generation": 7,
+        "lookup.input.generation": 7,
+        "stale_generation_denied": true
+      }
+    },
+    {
+      "case": "resource UOW actual caller resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller community",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller binding_resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller mutation_receipt",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller step_up_proof",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller idempotency_record",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller audit_event",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "resource UOW actual caller outbox",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "ticket reassignment retains both accepted states",
+      "expected": [
+        "ASSIGNED",
+        "IN_REVIEW"
+      ],
+      "actual": [
+        "ASSIGNED",
+        "IN_REVIEW"
+      ],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete producer trace first_resource/community",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/community.entity.schema.json",
+        "instance": {
+          "id": "community1",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant1",
+          "name": "x",
+          "state": "ACTIVE",
+          "primary_resource_id": "resource1",
+          "entry_policy_id": "x",
+          "entry_policy_revision": 1,
+          "initial_space_policy_id": "x",
+          "initial_space_policy_revision": 1,
+          "description": "x"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace first_resource/initial_resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "resource1",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:00Z",
+          "tenant_id": "tenant1",
+          "community_id": "community1",
+          "kind": "UNVERIFIED_TELEGRAM",
+          "provider_chat_id": null,
+          "state": "STAGED",
+          "name": "x",
+          "control_evidence_id": null
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace first_resource/T0_attempt",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_attempt.entity.schema.json",
+        "instance": {
+          "id": "attempt1",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:00Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "actor_id": "owner1",
+          "provider_binding_id": "provider1",
+          "original_request_id": "attempt1-request",
+          "source_kind": "CANDIDATE_TOKEN",
+          "binding_id": null,
+          "binding_version": null,
+          "binding_epoch": null,
+          "credential_epoch": null,
+          "expected_resource_version": 1,
+          "policy_epoch": 1,
+          "session_id": "session1",
+          "session_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "proof_id": "attempt1-proof",
+          "mutation_receipt_id": "attempt1-receipt",
+          "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "selected_chat_id": "-1001",
+          "deadline": "2026-11-29T12:00:30Z",
+          "fencing_token": 1,
+          "state": "PENDING",
+          "reason_code": "PENDING",
+          "evidence_id": null,
+          "provider_binding_version": 1,
+          "actor_provider_id": "1001"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace first_resource/T1_attempt",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_attempt.entity.schema.json",
+        "instance": {
+          "id": "attempt1",
+          "version": 2,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "actor_id": "owner1",
+          "provider_binding_id": "provider1",
+          "original_request_id": "attempt1-request",
+          "source_kind": "CANDIDATE_TOKEN",
+          "binding_id": null,
+          "binding_version": null,
+          "binding_epoch": null,
+          "credential_epoch": null,
+          "expected_resource_version": 1,
+          "policy_epoch": 1,
+          "session_id": "session1",
+          "session_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "proof_id": "attempt1-proof",
+          "mutation_receipt_id": "attempt1-receipt",
+          "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "selected_chat_id": "-1001",
+          "deadline": "2026-11-29T12:00:30Z",
+          "fencing_token": 1,
+          "state": "VERIFIED",
+          "reason_code": "VERIFIED",
+          "evidence_id": "evidence1",
+          "provider_binding_version": 1,
+          "actor_provider_id": "1001"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace first_resource/T1_evidence",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_evidence.entity.schema.json",
+        "instance": {
+          "id": "evidence1",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:02Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "attempt_id": "attempt1",
+          "provider_binding_id": "provider1",
+          "actor_provider_id": "1001",
+          "provider_bot_id": "2001",
+          "provider_chat_id": "-1001",
+          "kind": "SUPERGROUP",
+          "binding_id": null,
+          "binding_epoch": null,
+          "credential_epoch": null,
+          "policy_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "observed_at": "2026-11-29T12:00:01Z",
+          "expires_at": "2026-11-29T12:05:01Z",
+          "state": "VERIFIED",
+          "actor_control": "CREATOR",
+          "bot_rights": {
+            "is_administrator": true,
+            "can_invite_users": true,
+            "can_restrict_members": null,
+            "can_delete_messages": null,
+            "can_post_messages": null
+          },
+          "adapter_receipt_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "provider_binding_version": 1
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace first_resource/T1_resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "resource1",
+          "version": 2,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "community_id": "community1",
+          "kind": "SUPERGROUP",
+          "provider_chat_id": "-1001",
+          "state": "ACTIVE",
+          "name": "x",
+          "control_evidence_id": "evidence1"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/preexisting_binding",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/bot_binding.entity.schema.json",
+        "instance": {
+          "id": "binding1",
+          "version": 3,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant1",
+          "provider_bot_id": "2001",
+          "secret_ref": "x",
+          "binding_epoch": 2,
+          "credential_epoch": 4,
+          "state": "ACTIVE"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/community_before",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/community.entity.schema.json",
+        "instance": {
+          "id": "community1",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant1",
+          "name": "x",
+          "state": "ACTIVE",
+          "primary_resource_id": "resource1",
+          "entry_policy_id": "x",
+          "entry_policy_revision": 1,
+          "initial_space_policy_id": "x",
+          "initial_space_policy_revision": 1,
+          "description": "x"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/community_after",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/community.entity.schema.json",
+        "instance": {
+          "id": "community1",
+          "version": 2,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": "tenant1",
+          "name": "x",
+          "state": "ACTIVE",
+          "primary_resource_id": "resource1",
+          "entry_policy_id": "x",
+          "entry_policy_revision": 1,
+          "initial_space_policy_id": "x",
+          "initial_space_policy_revision": 1,
+          "description": "x"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/registered_resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "resource2",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:00Z",
+          "tenant_id": "tenant1",
+          "community_id": "community1",
+          "kind": "UNVERIFIED_TELEGRAM",
+          "provider_chat_id": null,
+          "state": "STAGED",
+          "name": "x",
+          "control_evidence_id": null
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/T0_attempt",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_attempt.entity.schema.json",
+        "instance": {
+          "id": "attempt2",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:00Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource2",
+          "actor_id": "owner1",
+          "provider_binding_id": "provider1",
+          "original_request_id": "attempt2-request",
+          "source_kind": "EXISTING_BINDING",
+          "binding_id": "binding1",
+          "binding_version": 3,
+          "binding_epoch": 2,
+          "credential_epoch": 4,
+          "expected_resource_version": 1,
+          "policy_epoch": 1,
+          "session_id": "session1",
+          "session_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "proof_id": "attempt2-proof",
+          "mutation_receipt_id": "attempt2-receipt",
+          "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "selected_chat_id": "-1002",
+          "deadline": "2026-11-29T12:00:30Z",
+          "fencing_token": 1,
+          "state": "PENDING",
+          "reason_code": "PENDING",
+          "evidence_id": null,
+          "provider_binding_version": 1,
+          "actor_provider_id": "1001"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/T1_attempt",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_attempt.entity.schema.json",
+        "instance": {
+          "id": "attempt2",
+          "version": 2,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource2",
+          "actor_id": "owner1",
+          "provider_binding_id": "provider1",
+          "original_request_id": "attempt2-request",
+          "source_kind": "EXISTING_BINDING",
+          "binding_id": "binding1",
+          "binding_version": 3,
+          "binding_epoch": 2,
+          "credential_epoch": 4,
+          "expected_resource_version": 1,
+          "policy_epoch": 1,
+          "session_id": "session1",
+          "session_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "proof_id": "attempt2-proof",
+          "mutation_receipt_id": "attempt2-receipt",
+          "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "selected_chat_id": "-1002",
+          "deadline": "2026-11-29T12:00:30Z",
+          "fencing_token": 1,
+          "state": "VERIFIED",
+          "reason_code": "VERIFIED",
+          "evidence_id": "evidence2",
+          "provider_binding_version": 1,
+          "actor_provider_id": "1001"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/T1_evidence",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_evidence.entity.schema.json",
+        "instance": {
+          "id": "evidence2",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:02Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource2",
+          "attempt_id": "attempt2",
+          "provider_binding_id": "provider1",
+          "actor_provider_id": "1001",
+          "provider_bot_id": "2001",
+          "provider_chat_id": "-1002",
+          "kind": "SUPERGROUP",
+          "binding_id": "binding1",
+          "binding_epoch": 2,
+          "credential_epoch": 4,
+          "policy_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "observed_at": "2026-11-29T12:00:01Z",
+          "expires_at": "2026-11-29T12:05:01Z",
+          "state": "VERIFIED",
+          "actor_control": "CREATOR",
+          "bot_rights": {
+            "is_administrator": true,
+            "can_invite_users": true,
+            "can_restrict_members": null,
+            "can_delete_messages": null,
+            "can_post_messages": null
+          },
+          "adapter_receipt_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "provider_binding_version": 1
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/T1_resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "resource2",
+          "version": 2,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "community_id": "community1",
+          "kind": "SUPERGROUP",
+          "provider_chat_id": "-1002",
+          "state": "ACTIVE",
+          "name": "x",
+          "control_evidence_id": "evidence2"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace second_resource/T1_binding_resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/binding_resource.entity.schema.json",
+        "instance": {
+          "id": "link-r2",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:02Z",
+          "updated_at": "2026-11-29T12:00:02Z",
+          "tenant_id": "tenant1",
+          "binding_id": "binding1",
+          "resource_id": "resource2",
+          "rights_snapshot": {
+            "is_administrator": true,
+            "can_invite_users": true,
+            "can_restrict_members": false,
+            "can_delete_messages": false,
+            "can_post_messages": false,
+            "guard_assigned": false,
+            "checked_at": "2026-11-29T12:00:01Z"
+          },
+          "observed_at": "2026-11-29T12:00:01Z"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace unknown_trace/attempt",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource_control_attempt.entity.schema.json",
+        "instance": {
+          "id": "attempt1",
+          "version": 2,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:31Z",
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "actor_id": "owner1",
+          "provider_binding_id": "provider1",
+          "original_request_id": "attempt1-request",
+          "source_kind": "CANDIDATE_TOKEN",
+          "binding_id": null,
+          "binding_version": null,
+          "binding_epoch": null,
+          "credential_epoch": null,
+          "expected_resource_version": 1,
+          "policy_epoch": 1,
+          "session_id": "session1",
+          "session_epoch": 1,
+          "identity_epoch": 1,
+          "privacy_epoch": 1,
+          "proof_id": "attempt1-proof",
+          "mutation_receipt_id": "attempt1-receipt",
+          "semantic_mac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mac_key_version": 1,
+          "selected_chat_id": "-1001",
+          "deadline": "2026-11-29T12:00:30Z",
+          "fencing_token": 1,
+          "state": "UNKNOWN",
+          "reason_code": "PROCESS_LOST",
+          "evidence_id": null,
+          "provider_binding_version": 1,
+          "actor_provider_id": "1001"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete producer trace unknown_trace/resource",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/resource.entity.schema.json",
+        "instance": {
+          "id": "resource1",
+          "version": 1,
+          "created_at": "2026-11-29T12:00:00Z",
+          "updated_at": "2026-11-29T12:00:00Z",
+          "tenant_id": "tenant1",
+          "community_id": "community1",
+          "kind": "UNVERIFIED_TELEGRAM",
+          "provider_chat_id": null,
+          "state": "STAGED",
+          "name": "x",
+          "control_evidence_id": null
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "first exact T0/T1 record joins",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "first control TTL300",
+      "expected": 300,
+      "actual": 300.0,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "second exact T0/T1 record joins",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "second control TTL300",
+      "expected": 300,
+      "actual": 300.0,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "first positive creates no BindingResource",
+      "expected": null,
+      "actual": null,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "R2 uses same unchanged ACTIVE binding",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "R2 Community shared CAS and primary unchanged",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "R2 no implicit owner/membership/new tenant",
+      "expected": 0,
+      "actual": 0,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields access_grant",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields access_request",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields admission_space_grant",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields approval",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields attribution_touch",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields audit_event",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields auth_challenge",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields automation_window",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields binding_resource",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields bootstrap_nomination",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields bootstrap_permit",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields bot_binding",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields browser_flow",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields capability_grant",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields causal_root",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields command_registration",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields community",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields community_membership",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields community_preferences",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields consumer_application",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields correction_job",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields custody_intake",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields custody_nonce_counter",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields custody_receipt",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields detector_cursor",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields detector_policy",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields effect_plan_item",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields entitlement",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields entitlement_grant",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields entry_policy",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields evaluation_commit",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields evaluation_plan",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields evaluation_reservation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields event_record",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields export_job",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields factor_enrollment",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields factor_registration",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields flood_observation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields flood_window",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields form_version",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields handle_reservation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields idempotency_record",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields inbox",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields initial_space_item",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields initial_space_policy",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields interest_definition",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields internal_identity",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields invited_factor_permit",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields jit_grant",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields membership_observation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields message_dedup",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields migration_checkpoint",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields migration_cohort",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields migration_plan",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields migration_progress",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields moderation_fact",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields moderation_restriction",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields moderation_window",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields mutation_receipt",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields newcomer_observation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields notice_suppression",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields notification_suppression",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields onboarding_reminder",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields onboarding_submission",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields operation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields operation_attempt",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields operator_case",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields outbox",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields owner_transfer",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields plan",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields presentation_preferences",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields privacy_store_ack",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields privacy_watermark",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields profile",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields profile_deletion_job",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields protection_fact",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields protection_mode",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields protection_mode_item",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields provider_binding",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields quota_counter",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields read_projection",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields recovery_authorization",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields recovery_case",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields reminder_suppression",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields resource",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields resource_control_attempt",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields resource_control_evidence",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields retention_policy",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields rule_evaluation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields rule_version",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields sealed_credential",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields session",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields step_up_proof",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields team_invitation",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields tenant",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields tenant_subject",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields ticket",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields ticket_message",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields window_item",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "retained old source CR-01.project.create.v1:result",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+        "instance": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "id": "demo_id",
+            "version": 1,
+            "state": "STAGED"
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "current source CR-01.project.create.v1:result",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/CR-01.project.create.v1.schema.json#/$defs/result",
+        "instance": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "id": "demo_id",
+            "version": 1,
+            "state": "STAGED",
+            "resource_setup": {
+              "community_id": "setup-community",
+              "community_version": 1,
+              "primary_resource_id": "setup-primary",
+              "resource_version": 1,
+              "state": "STAGED",
+              "kind": "UNVERIFIED_TELEGRAM"
+            }
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "retained old source IP-resource.write.v1:request",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
+        "instance": {
+          "procedure_id": "IP-resource.write.v1",
+          "caller_id": "COORD-resource.v1",
+          "target_id": "x",
+          "expected_version": 1,
+          "idempotency_key": "internal_key_fixture",
+          "trusted_context": {
+            "actor_id": "actor_fixture",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "module_id": "MOD-01",
+            "audience": "audience_fixture",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "trusted_ingress_id": null,
+            "dispatch_origin": "INTERNAL_SERVICE",
+            "command_id": null,
+            "contract_version": null,
+            "manifest_version": 2,
+            "target_key": null,
+            "session_id": null,
+            "subject_id": null,
+            "identity_epoch": 1,
+            "membership_epoch": null
+          },
+          "old_target": null,
+          "source_records": {
+            "community_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "kind": {
+              "source_value": "APP_SECTION",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "provider_chat_id": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "tenant_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "state": {
+              "source_value": "ACTIVE",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "name": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            }
+          }
+        },
+        "errors": [
+          "'control_evidence_id' is a required property"
+        ]
+      }
+    },
+    {
+      "case": "current source IP-resource.write.v1:request",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-resource.write.v1.schema.json#/$defs/request",
+        "instance": {
+          "procedure_id": "IP-resource.write.v1",
+          "caller_id": "COORD-resource.v1",
+          "target_id": "x",
+          "expected_version": 1,
+          "idempotency_key": "internal_key_fixture",
+          "trusted_context": {
+            "actor_id": "actor_fixture",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "module_id": "MOD-01",
+            "audience": "audience_fixture",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "trusted_ingress_id": null,
+            "dispatch_origin": "INTERNAL_SERVICE",
+            "command_id": null,
+            "contract_version": null,
+            "manifest_version": 2,
+            "target_key": null,
+            "session_id": null,
+            "subject_id": null,
+            "identity_epoch": 1,
+            "membership_epoch": null
+          },
+          "old_target": null,
+          "source_records": {
+            "community_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "kind": {
+              "source_value": "APP_SECTION",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "provider_chat_id": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "tenant_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "state": {
+              "source_value": "ACTIVE",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "name": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "control_evidence_id": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            }
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "retained old source IP-resource.write.v1:result",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-resource.write.v1.schema.json#/$defs/result",
+        "instance": {
+          "procedure_id": "IP-resource.write.v1",
+          "target_id": "x",
+          "committed_version": 1,
+          "write_set": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "community_id": "x",
+            "kind": "APP_SECTION",
+            "provider_chat_id": null,
+            "state": "ACTIVE",
+            "name": "x"
+          },
+          "committed_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "external_effect_count": 0
+        },
+        "errors": [
+          "'control_evidence_id' is a required property"
+        ]
+      }
+    },
+    {
+      "case": "current source IP-resource.write.v1:result",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-resource.write.v1.schema.json#/$defs/result",
+        "instance": {
+          "procedure_id": "IP-resource.write.v1",
+          "target_id": "x",
+          "committed_version": 1,
+          "write_set": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "community_id": "x",
+            "kind": "APP_SECTION",
+            "provider_chat_id": null,
+            "state": "ACTIVE",
+            "name": "x",
+            "control_evidence_id": null
+          },
+          "committed_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "external_effect_count": 0
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "retained old source IP-ticket.write.v1:request",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-ticket.write.v1.schema.json#/$defs/request",
+        "instance": {
+          "procedure_id": "IP-ticket.write.v1",
+          "caller_id": "CR-11.ticket.create.v1",
+          "target_id": "x",
+          "expected_version": 1,
+          "idempotency_key": "internal_key_fixture",
+          "trusted_context": {
+            "actor_id": "actor_fixture",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "module_id": "MOD-04",
+            "audience": "audience_fixture",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "trusted_ingress_id": null,
+            "dispatch_origin": "REGISTRY",
+            "command_id": "CR-11.ticket.create.v1",
+            "contract_version": 1,
+            "manifest_version": 2,
+            "target_key": null,
+            "session_id": null,
+            "subject_id": "x",
+            "identity_epoch": 1,
+            "membership_epoch": null
+          },
+          "old_target": null,
+          "source_records": {
+            "id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "tenant_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "subject_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "resource_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "assignee_id": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "related_restriction_id": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "state": {
+              "source_value": "ASSIGNED",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            }
+          }
+        },
+        "errors": [
+          "'kind' is a required property",
+          "'target_queue_id' is a required property",
+          "'review_decision' is a required property",
+          "'review_reason' is a required property",
+          "'participant_outcome' is a required property",
+          "'resolution_outcome' is a required property",
+          "'resolved_at' is a required property",
+          "'closed_at' is a required property",
+          "'operation_id' is a required property",
+          "'diagnostic_links' is a required property"
+        ]
+      }
+    },
+    {
+      "case": "current source IP-ticket.write.v1:request",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-ticket.write.v1.schema.json#/$defs/request",
+        "instance": {
+          "procedure_id": "IP-ticket.write.v1",
+          "caller_id": "CR-11.ticket.create.v1",
+          "target_id": "x",
+          "expected_version": 1,
+          "idempotency_key": "internal_key_fixture",
+          "trusted_context": {
+            "actor_id": "actor_fixture",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "x"
+            },
+            "module_id": "MOD-04",
+            "audience": "audience_fixture",
+            "session_epoch": 1,
+            "binding_epoch": 1,
+            "privacy_epoch": 1,
+            "authorization_revision": 1,
+            "commit_at": "2026-11-28T20:00:00Z",
+            "correlation_id": "correlation_fixture",
+            "trusted_ingress_id": null,
+            "dispatch_origin": "REGISTRY",
+            "command_id": "CR-11.ticket.create.v1",
+            "contract_version": 1,
+            "manifest_version": 2,
+            "target_key": null,
+            "session_id": null,
+            "subject_id": "x",
+            "identity_epoch": 1,
+            "membership_epoch": null
+          },
+          "old_target": null,
+          "source_records": {
+            "id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "version": {
+              "source_value": 1,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "created_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "updated_at": {
+              "source_value": "2026-11-28T20:00:00Z",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "tenant_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "subject_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "resource_id": {
+              "source_value": "x",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "assignee_id": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "related_restriction_id": {
+              "source_value": null,
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "state": {
+              "source_value": "ASSIGNED",
+              "authority_record_id": "x",
+              "authority_record_version": 1,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "kind": {
+              "source_value": "HELP",
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "target_queue_id": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "review_decision": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "review_reason": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "participant_outcome": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "resolution_outcome": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "resolved_at": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "closed_at": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "operation_id": {
+              "source_value": null,
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            },
+            "diagnostic_links": {
+              "source_value": [],
+              "authority_record_id": null,
+              "authority_record_version": null,
+              "observed_at": "2026-11-28T20:00:00Z"
+            }
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "retained old source IP-ticket.write.v1:result",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-ticket.write.v1.schema.json#/$defs/result",
+        "instance": {
+          "procedure_id": "IP-ticket.write.v1",
+          "target_id": "x",
+          "committed_version": 1,
+          "write_set": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "subject_id": "x",
+            "resource_id": "x",
+            "assignee_id": null,
+            "related_restriction_id": null,
+            "state": "ASSIGNED"
+          },
+          "committed_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "external_effect_count": 0
+        },
+        "errors": [
+          "'kind' is a required property",
+          "'target_queue_id' is a required property",
+          "'review_decision' is a required property",
+          "'review_reason' is a required property",
+          "'participant_outcome' is a required property",
+          "'resolution_outcome' is a required property",
+          "'resolved_at' is a required property",
+          "'closed_at' is a required property",
+          "'operation_id' is a required property",
+          "'diagnostic_links' is a required property"
+        ]
+      }
+    },
+    {
+      "case": "current source IP-ticket.write.v1:result",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/IP-ticket.write.v1.schema.json#/$defs/result",
+        "instance": {
+          "procedure_id": "IP-ticket.write.v1",
+          "target_id": "x",
+          "committed_version": 1,
+          "write_set": {
+            "id": "x",
+            "version": 1,
+            "created_at": "2026-11-28T20:00:00Z",
+            "updated_at": "2026-11-28T20:00:00Z",
+            "tenant_id": "x",
+            "subject_id": "x",
+            "resource_id": "x",
+            "assignee_id": null,
+            "related_restriction_id": null,
+            "state": "ASSIGNED",
+            "target_queue_id": null,
+            "review_decision": null,
+            "review_reason": null,
+            "participant_outcome": null,
+            "resolution_outcome": null,
+            "resolved_at": null,
+            "closed_at": null,
+            "operation_id": null,
+            "kind": "HELP",
+            "diagnostic_links": []
+          },
+          "committed_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "external_effect_count": 0
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete trusted entitlement policy bundle",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/plan-policy-source.schema.json#/$defs/EntitlementPolicyBundle",
+        "instance": {
+          "policy": {
+            "plan_code": "DEFAULT",
+            "policy_revision": 1,
+            "features": [
+              {
+                "feature": "resources_per_tenant",
+                "finite_default": 2
+              }
+            ],
+            "effective_at": "2026-11-29T12:00:00Z"
+          },
+          "manual_directives": [
+            {
+              "directive_id": "manual1",
+              "tenant_id": "tenant1",
+              "resource_id": null,
+              "feature": "resources_per_tenant",
+              "limit_value": null,
+              "unlimited": true,
+              "expires_at": "2026-11-30T12:00:00Z"
+            }
+          ]
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "complete trusted entitlement PublishRequest",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/plan-policy-source.schema.json#/$defs/PublishRequest",
+        "instance": {
+          "configuration_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "authorization_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "policy_bundle_sha256": "3b6b40a179857ecd3044a3eb579e73dbf8190be3a571c9af99095a231c0a968d",
+          "policy_bundle": {
+            "policy": {
+              "plan_code": "DEFAULT",
+              "policy_revision": 1,
+              "features": [
+                {
+                  "feature": "resources_per_tenant",
+                  "finite_default": 2
+                }
+              ],
+              "effective_at": "2026-11-29T12:00:00Z"
+            },
+            "manual_directives": [
+              {
+                "directive_id": "manual1",
+                "tenant_id": "tenant1",
+                "resource_id": null,
+                "feature": "resources_per_tenant",
+                "limit_value": null,
+                "unlimited": true,
+                "expires_at": "2026-11-30T12:00:00Z"
+              }
+            ]
+          }
+        },
+        "errors": []
+      }
+    },
+    {
+      "case": "NULL limit without explicit unlimited denied",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": {
+        "schema": "schemas/plan-policy-source.schema.json#/$defs/EntitlementPolicyBundle",
+        "instance": {
+          "policy": {
+            "plan_code": "DEFAULT",
+            "policy_revision": 1,
+            "features": [
+              {
+                "feature": "resources_per_tenant",
+                "finite_default": 2
+              }
+            ],
+            "effective_at": "2026-11-29T12:00:00Z"
+          },
+          "manual_directives": [
+            {
+              "directive_id": "manual1",
+              "tenant_id": "tenant1",
+              "resource_id": null,
+              "feature": "resources_per_tenant",
+              "limit_value": null,
+              "unlimited": false,
+              "expires_at": "2026-11-30T12:00:00Z"
+            }
+          ]
+        },
+        "errors": [
+          "None is not of type 'integer'"
+        ]
+      }
+    },
+    {
+      "case": "signed config binds actual policy bytes",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "changed policy bytes cannot reuse approved config hash",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "policy has no circular containing config/authorization hashes",
+      "expected": false,
+      "actual": false,
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "config requires exact private policy ref and digest",
+      "expected": true,
+      "actual": true,
+      "matched": true,
+      "witness": null
+    }
+  ],
+  "count": 200,
+  "mismatches": 0,
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "provider_IO": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "limitation": "Models are explicit documentary witnesses, not implementation tests, distributed atomicity proof or independent acceptance."
+}

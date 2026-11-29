@@ -1,0 +1,17 @@
+{
+  "scope": "CURRENT_OP_SHAPES_INVENTORY_PORTS_AND_FINITE_SOURCE_PREDICATES_NOT_RUNTIME",
+  "upstream": "b32429d07bd99ed9bd5a1184bd885f2258651f5c",
+  "record_fixtures": 26,
+  "public_envelopes": 20,
+  "first_migration_snapshots": 32,
+  "login_negative_models": 15,
+  "execution_negative_models": 16,
+  "operational_records": 26,
+  "operational_ports": 22,
+  "exact_catalog_descriptors": 10,
+  "current_capability_rows": 143,
+  "errors": [],
+  "runtime": "NOT_RUN",
+  "sql": "NOT_RUN",
+  "cryptographic_verification": "NOT_RUN"
+}

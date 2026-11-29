@@ -134,6 +134,9 @@
                     "CR-01.project.create.v1",
                     "CR-01.project.list.v1",
                     "CR-01.project.read.v1",
+                    "CR-01.resource.control.verify.v1",
+                    "CR-01.resource.read.v1",
+                    "CR-01.resource.register.v1",
                     "CR-01.resource.update.v1",
                     "CR-01.settings.read.v1",
                     "CR-01.settings.update.v1",
@@ -237,6 +240,7 @@
                     "CR-14.bootstrap.admit.v1",
                     "CR-15.profile.create.v1",
                     "CR-15.profile.delete.v1",
+                    "CR-15.profile.deletion.read.v1",
                     "CR-15.profile.lookup.v1",
                     "CR-15.profile.publish.v1",
                     "CR-15.profile.read.v1",
@@ -371,6 +375,9 @@
                       "CR-01.project.create.v1",
                       "CR-01.project.list.v1",
                       "CR-01.project.read.v1",
+                      "CR-01.resource.control.verify.v1",
+                      "CR-01.resource.read.v1",
+                      "CR-01.resource.register.v1",
                       "CR-01.resource.update.v1",
                       "CR-01.settings.read.v1",
                       "CR-01.settings.update.v1",
@@ -474,6 +481,7 @@
                       "CR-14.bootstrap.admit.v1",
                       "CR-15.profile.create.v1",
                       "CR-15.profile.delete.v1",
+                      "CR-15.profile.deletion.read.v1",
                       "CR-15.profile.lookup.v1",
                       "CR-15.profile.publish.v1",
                       "CR-15.profile.read.v1",
@@ -872,7 +880,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: At start freeze Community.entry_policy_id\u2192PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
+              "description": "Computed inside trusted owner: At start freeze Community.entry_policy_id→PUBLISHED EntryPolicy.rules_version from locked accepted policy; preserve on draft/resume/submit/correction and compare consent against this version."
             },
             "answers": {
               "type": "object",
@@ -960,7 +968,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Computed inside trusted owner: NULL for new/draft submission; set commit_at only on first accepted submit DRAFT\u2192SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
+              "description": "Computed inside trusted owner: NULL for new/draft submission; set commit_at only on first accepted submit DRAFT→SUBMITTED. Corrections preserve original submitted_at and record updated_at/revision; resume/read does not change it."
             },
             "state": {
               "type": "object",

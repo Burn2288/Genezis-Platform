@@ -1,0 +1,19 @@
+{
+  "ports": [
+    {
+      "id": "COORD-op.tenant-case.v1",
+      "caller": "OP_CASE_DISPATCH fixed descriptor selection",
+      "owner": "MOD-02",
+      "request_schema": "schemas/op-tenant-case-adapter.schema.json#/$defs/request",
+      "result_schema": "schemas/op-tenant-case-adapter.schema.json#/$defs/result",
+      "error_schema": "schemas/op-tenant-case-adapter.schema.json#/$defs/error",
+      "writes": [
+        "product JitGrant existing narrow target owner port",
+        "op_private.OpProof",
+        "op_private.OpMutationReceipt"
+      ],
+      "guard": "OP_INTEGRATION.md exact current OP realm/target-case/digest/independence guard",
+      "transaction": "primary PG target owner UOW; no external I/O under locks"
+    }
+  ]
+}

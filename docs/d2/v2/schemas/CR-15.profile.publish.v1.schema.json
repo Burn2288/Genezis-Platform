@@ -117,9 +117,13 @@
               "const": "PUBLISHED"
             },
             "fields": {
-              "$ref": "common.schema.json#/$defs/ProfileFields"
+              "$ref": "common.schema.json#/$defs/PublishedProfileFields"
             },
             "privacy_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lookup_generation": {
               "type": "integer",
               "minimum": 1
             }

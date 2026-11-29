@@ -70,6 +70,150 @@
         "OPEN",
         "RESOLVED"
       ]
+    },
+    "kind": {
+      "enum": [
+        "HELP",
+        "COMPLAINT",
+        "APPEAL"
+      ]
+    },
+    "target_queue_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_decision": {
+      "anyOf": [
+        {
+          "enum": [
+            "UPHOLD",
+            "CHANGE",
+            "LIFT"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "participant_outcome": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolution_outcome": {
+      "anyOf": [
+        {
+          "enum": [
+            "ANSWERED",
+            "UPHELD",
+            "MODIFY",
+            "REVOKE"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolved_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "closed_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "operation_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "diagnostic_links": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "linked_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "linked_by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "link_id",
+          "operation_id",
+          "linked_at",
+          "linked_by"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -82,7 +226,17 @@
     "resource_id",
     "assignee_id",
     "related_restriction_id",
-    "state"
+    "state",
+    "kind",
+    "target_queue_id",
+    "review_decision",
+    "review_reason",
+    "participant_outcome",
+    "resolution_outcome",
+    "resolved_at",
+    "closed_at",
+    "operation_id",
+    "diagnostic_links"
   ],
   "additionalProperties": false
 }

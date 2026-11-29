@@ -5,16 +5,17 @@
   "assignment_rows": 193,
   "finding_rows": 12,
   "assignment_dispositions": {
-    "SOURCE_CLARIFIED_EXACT": 63,
+    "SOURCE_CLARIFIED_EXACT": 62,
+    "PERSONAL_CURRENT_SOURCE_CORRECTED": 3,
     "EXISTING_FORMULA_CONFIRMED": 2,
-    "EXPLICIT_CURRENT_SOURCE_FORMULA_CONFIRMED": 55,
+    "EXPLICIT_CURRENT_SOURCE_FORMULA_CONFIRMED": 53,
     "EXACT_TRANSITION_SOURCE_CONFIRMED": 9,
     "FIXED_CURRENT_SOURCE": 46,
     "EXISTING_SOURCE_SUBSTANTIATED": 18
   },
   "literal_changed_since_postB": 173,
   "literal_unchanged_substantiated": 20,
-  "current_writer_sha256": "ed69a5e53e05bae1916e51f74a9ee822e3f1fe430c9d7c4e3912a48a07361820",
+  "current_writer_sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225",
   "root_custody_ADR_sha256": "0e30fe406adc97610c01b58fea5263e8f549746ae86e6ba3535fdc4a67f666a9",
   "errors": [],
   "limit": "Review pattern matches are not automatically defects. Changed literal wording may clarify existing sources; no193-defect claim or runtime execution/independent D2 PASS."

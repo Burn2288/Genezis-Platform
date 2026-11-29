@@ -1,0 +1,140 @@
+{
+  "source_sha": "5a983936d45b536fe924039f7e95c1f7183d3cae",
+  "cases": [
+    {
+      "id": "Q-SOURCE-RESOURCE-01",
+      "source_status": "CONCRETE_DOCUMENTED_PRODUCER_GAP_REQUIRES_OWNER_STREAM_REVIEW",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "RESOURCE_ADMISSION.md",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PREFERENCES-01",
+      "source_status": "CONCRETE_FIRST_SAVE_RESULT_CONFLICT",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/CR-02.preferences.update.v1.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-HOME-ACTIONS-01",
+      "source_status": "DECLARED_ROLE_MENU_READ_PROJECTION_GAP_NOT_A_PDP_BYPASS",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/CR-03.home.read.v1.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-RULE-PRIORITY-01",
+      "source_status": "ACCEPTED_CONFIGURATION_UNREPRESENTED",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/rules.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROTECTION-EXPIRY-01",
+      "source_status": "LITERAL_WRITER_SOURCE_CONFLICT_NOT_RUNTIME_BYPASS",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "INTERNAL_PROTOCOLS.json#IP-protection-mode.write.v1",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-NOTICE-WRITER-01",
+      "source_status": "LITERAL_WRITER_SOURCE_CONFLICT_NOT_RUNTIME_BYPASS",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "INTERNAL_PROTOCOLS.json#IP-notice-suppression.write.v1",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-TICKET-DATA-01",
+      "source_status": "REQUIRED_SUPPORT_FACTS_AUTHORITATIVE_MAPPING_GAP",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/ticket.entity.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-TICKET-REASSIGN-01",
+      "source_status": "DECLARED_REASSIGNMENT_EDGES_MISSING",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "STATE_TRANSITIONS.csv#ST-264;ST-265",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-TICKET-RESOLVED-UX-01",
+      "source_status": "CURRENT_UX_PROSE_STALE_AFTER_SCHEMA_CORRECTION",
+      "current_disposition": "EXISTING_STATE_CONFIRMED_AND_S2_PROSE_DELTA_SELECTED",
+      "current_source": "SEMANTIC_SOURCE_CORRECTIONS.md#S2-exact-UX-delta",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROFILE-FIELDS-01",
+      "source_status": "PROFILE_INPUT_NORMALIZATION_AND_SELECTED_HANDLE_PROJECTION_GAPS",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/common.schema.json#/$defs/PublishedProfileFields",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-PROFILE-LOOKUP-GEN-01",
+      "source_status": "UNDECLARED_LOOKUP_TOKEN_FOR_PROFILE_WITHOUT_HANDLE",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "COMMAND_CATALOG.json#CR-15.profile.lookup.v1",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-GLOBAL-DELETION-STATUS-01",
+      "source_status": "GLOBAL_CLEANUP_STATUS_LOCATOR_SCOPE_MAPPING_GAP",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/CR-15.profile.deletion.read.v1.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-ENTITLEMENT-PROJECTION-01",
+      "source_status": "SUPPORTED_UNBOUNDED_LIMIT_NOT_REPRESENTABLE_IN_PUBLIC_DTO",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/CR-03.entitlements.read.v1.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    },
+    {
+      "id": "Q-SOURCE-EVAL-POSITIVE-DOMAIN-01",
+      "source_status": "CURRENT_WRITE_DOMAIN_VS_GENERIC_SHAPE_BOUNDARY_NEEDS_EXPLICIT_SOURCE_SPLIT",
+      "current_disposition": "SOURCE_CORRECTED",
+      "current_source": "schemas/evaluation_reservation.entity.schema.json",
+      "explanation": "SEMANTIC_SOURCE_CORRECTIONS.md",
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "complete_input_reads": [
+    {
+      "file": "QUALIFICATION_SOURCE_c55cb12.json",
+      "sha256": "eb8e9990391e35aa4c4cfcab064d2c95ab1266bd8b68a139611c843b60e04c78",
+      "bytes": 386475
+    },
+    {
+      "file": "QUALIFICATION_RESOURCE_PRODUCER_REPRODUCTION_c55cb12.json",
+      "sha256": "c51c0e04b60833417923ef6b852fccf6f271ae99453a112f04490430f936d573",
+      "bytes": 32122
+    },
+    {
+      "file": "QUALIFICATION_PERSONAL_FEATURE_NOTES.json",
+      "sha256": "0e7e97acf8e7fdcff98c1fb481c78f7d1017ce000965b76cb2bb076f2d6ef6b6",
+      "bytes": 144926
+    },
+    {
+      "file": "QUALIFICATION_SOURCE_COUNTEREXAMPLES.json",
+      "sha256": "e151e48f088afbf5742dc1f7be0e25b2919a31b00e838307cdf911d364c5345b",
+      "bytes": 49112
+    }
+  ],
+  "scope": "DOCUMENTARY_SOURCE_RECONCILIATION_NOT_14_RUNTIME_BUGS"
+}

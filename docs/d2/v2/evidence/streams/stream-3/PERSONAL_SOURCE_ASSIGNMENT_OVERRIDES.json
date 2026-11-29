@@ -1,0 +1,32 @@
+{
+  "source_checkpoint": "74aee17",
+  "overrides": [
+    {
+      "field_id": "FIELD-016",
+      "historical_review_file": "POSTB_ASSIGNMENTS_DATA.csv",
+      "historical_assignment": "ST-122: CR-01.resource.update.v1 ACTIVE -> ACTIVE",
+      "current_assignment": "STAGED on logical create; ACTIVE only fenced positive control T1; existing ACTIVE->ACTIVE CONFIGURE preserves control history",
+      "controlling_source": "RESOURCE_ADMISSION.md;SEMANTIC_SOURCE_CORRECTIONS.md;OP_INTEGRATION.md",
+      "rationale": "Personal current CE22/S5 source correction; original source-pinned CSV retained unchanged, current overlay applied by validator",
+      "disposition": "PERSONAL_CURRENT_SOURCE_CORRECTED"
+    },
+    {
+      "field_id": "FIELD-108",
+      "historical_review_file": "POSTB_ASSIGNMENTS_CONTRACTS.csv",
+      "historical_assignment": "Copy current separately verified OP InternalIdentity.id and require equality to operator_case.operator_identity_id; ordinary tenant actor/session cannot nominate an OP identity.",
+      "current_assignment": "Current op_private.OpPrincipal.id resolved from private OpSession on op_public_origin through COORD-op.tenant-case.v1; never tenant InternalIdentity/Session/owner/install alias",
+      "controlling_source": "RESOURCE_ADMISSION.md;SEMANTIC_SOURCE_CORRECTIONS.md;OP_INTEGRATION.md",
+      "rationale": "Personal current CE22/S5 source correction; original source-pinned CSV retained unchanged, current overlay applied by validator",
+      "disposition": "PERSONAL_CURRENT_SOURCE_CORRECTED"
+    },
+    {
+      "field_id": "FIELD-168",
+      "historical_review_file": "POSTB_ASSIGNMENTS_CONTRACTS.csv",
+      "historical_assignment": "CREATE/UPDATE draft stores exact normalized schema-valid bounded RuleSpec from input.rule (OTHER plaintext data never executable code), with tenant/resource/rule/version set from validated authoritative target. Publish freezes selected DRAFT.spec; rollback clones authorized historical spec into new target revision and recomputes version/digest, never mutates history.",
+      "current_assignment": "CREATE/UPDATE draft stores exact normalized schema-valid bounded RuleSpec from input.rule (OTHER plaintext data never executable code), with tenant/resource/rule/version set from validated authoritative target. Publish freezes selected DRAFT.spec; rollback clones authorized historical spec into new target revision and recomputes version/digest, never mutates history. Normalize optional legacy priority to0, otherwise validated integer0..1000; store in spec before digest, evaluation order priority DESC/ruleId ASC/version ASC.",
+      "controlling_source": "RESOURCE_ADMISSION.md;SEMANTIC_SOURCE_CORRECTIONS.md;OP_INTEGRATION.md",
+      "rationale": "Personal current CE22/S5 source correction; original source-pinned CSV retained unchanged, current overlay applied by validator",
+      "disposition": "PERSONAL_CURRENT_SOURCE_CORRECTED"
+    }
+  ]
+}

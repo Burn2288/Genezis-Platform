@@ -3,10 +3,12 @@ import contextlib,copy,csv,hashlib,io,json,pathlib,runpy
 E=pathlib.Path(__file__).resolve().parent.parent;R=E.parents[2];S=R/'schemas'
 with contextlib.redirect_stdout(io.StringIO()):base=runpy.run_path(str(E/'checks/check_stage_b_contracts.py'))
 validate=base['validate'];counts={'contract_assignment_rows':0,'all_assignment_rows':0,'restore_shapes':0,'proof_records':0,'s4_port_shapes':0,'exact_imported_defs':0}
-source=json.loads((R/'INTERNAL_PROTOCOLS.json').read_text());protocols={p['protocol_id']:p for p in source['protocols']};allrows=[]
+source=json.loads((R/'INTERNAL_PROTOCOLS.json').read_text());protocols={p['protocol_id']:p for p in source['protocols']};allrows=[];overrides={x['field_id']:x for x in json.loads((E/'PERSONAL_SOURCE_ASSIGNMENT_OVERRIDES.json').read_text())['overrides']}
 for name,expected in [('POSTB_ASSIGNMENTS_DATA.csv',65),('POSTB_ASSIGNMENTS_CONTRACTS.csv',64),('POSTB_ASSIGNMENTS_STATES.csv',64)]:
  rows=list(csv.DictReader((E/name).open()));assert len(rows)==expected
  for row in rows:
+  if row['field_id'] in overrides:
+   x=overrides[row['field_id']];assert row['current_assignment']==x['historical_assignment'];row['current_assignment']=x['current_assignment']
   field=row['entity_field'].split('.',1)[1];actual=next(w['assignment']for w in protocols[row['protocol_id']]['writes']if w['field']==field);assert row['current_assignment']==actual,(name,row['field_id'],'stale assignment')
  allrows+=rows
  if name=='POSTB_ASSIGNMENTS_CONTRACTS.csv':assert rows[0]['field_id']=='FIELD-050'and rows[-1]['field_id']=='FIELD-175';counts['contract_assignment_rows']=len(rows)
@@ -29,5 +31,5 @@ imp=json.loads((S/'custody-preparation-continuation.schema.json').read_text())
 for name,definition in imp['$defs'].items():assert hashlib.sha256(json.dumps(definition,sort_keys=True,separators=(',',':')).encode()).hexdigest()==imp['x_source']['definition_sha256'][name];counts['exact_imported_defs']+=1
 for case in json.loads((E/'POSTB_S4_CONTINUATION_VECTORS.json').read_text())['cases']:
  path,definition=case['schema'].split('#/$defs/');validate(pathlib.Path(path),case['value'],case['expected_schema_valid'],definition);counts['s4_port_shapes']+=1
-report={'scope':'Post-B complete contract records/refs, exact current source dispositions, cross-scope RESTORE quorum, immutable proof commitments and exact imported S4 continuation shapes','base_counts':base['counts'],'postb_counts':counts,'public_operations':129,'entities':97,'dictionary_fields':1265,'errors':[],'runtime':'NOT_RUN','sql':'NOT_RUN','external_provider_or_custodian':'NOT_RUN'}
+report={'scope':'Post-B complete contract records/refs, exact current source dispositions, cross-scope RESTORE quorum, immutable proof commitments and exact imported S4 continuation shapes','base_counts':base['counts'],'postb_counts':counts,'public_operations':len(base['catalog']['operations']),'entities':len(source['protocols']),'dictionary_fields':base['iv']['typed_write_field_count'],'errors':[],'runtime':'NOT_RUN','sql':'NOT_RUN','external_provider_or_custodian':'NOT_RUN'}
 print(json.dumps(report,indent=2))
