@@ -1,3 +1,17 @@
+# D2-RESUME-01 — текущий checkpoint X1
+
+**RESUME_IN_PROGRESS — CHANGES_REQUIRED, общего READY нет.**
+
+Source X1: `fde19bb45007a91afefead3e53cd10fddaa49a4c`, tree `473709fe12e630531a35a47d2ddd42c31915fddd`. Report delivery `55d88d7659164e10955c19996bde43bcef694df4`, tree `e163e82de925b60c0e85b76e6b3dc20bde545291`. Source inputs не менялись;978 selected inputs/discovery неизменны, actual dependency reuse0changes.
+
+Шаги1–2 прошли:12940schema instances/0failures/gaps,65finite relations/0mismatches. Шаг3 выявил `S5-X1-CURRENT-SESSION-STATE-01`: собственный S5 predicate ошибочно требует stored ACTIVE от restricted bootstrap Session. Принятые ST-183/writer/S4fixture требуют BOOTSTRAP; ACTIVE только после отдельного ST-220 binding.activate. Это stale QA predicate, не разрешение менять producer/схему.8следующих шагов NOT_RUN. S5 назначена только stage-specific correction checker/negative witness с exactBOOTSTRAP и отказом prematureACTIVE; остальныеguards сохраняются. Новый source X2 будет явно frozenchief до global execution.4завершённых потока не перезапускаются.
+
+Первый scratch attempt X1 имел FileNotFoundError из-за служебного SOURCE_MANIFEST.json не по ожидаемому пути; preparation исправлена из точныхGitbytes, source X1/скрипты не менялись. Его нельзя считать semantic failure/успешной квалификацией.
+
+Ниже — сохранённая история первого X, не текущий открытый дефект negative annotations: он уже corrected11f0780/fe9dd83 и прошёл X1step1. Общая поставка ожидает завершения всего обязательного плана, fresh final byte/applicability checks и независимого аудита.
+
+## Исторический checkpoint X
+
 # D2-RESUME-01 — текущий интеграционный checkpoint
 
 **RESUME_IN_PROGRESS — FINAL_QUALIFICATION_CHANGES_REQUIRED. Общего READY нет.** Это текущий отчётный output, не новая версия нормативных входов. Работа продолжается адресно; окончательный отчёт будет в этом же файле после фактического завершения.
