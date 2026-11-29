@@ -13,7 +13,7 @@
 Документарная база принята: `PASS_FOR_D2_DOCUMENTATION_SCOPE`.
 Владелец 2026-11-29 разрешил разработку: `DEVELOPMENT_AUTHORIZED_CONTROLLED_PACKAGES`.
 
-**Активный пакет — [DEV-02, проверка ReleaseAuthorization](docs/development/DEV-02/README.md).**
+**Активный пакет — [DEV-03, целостность release snapshot](docs/development/DEV-03/README.md).**
 
 [Распоряжение о начале разработки](docs/auditor/OWNER_DIRECTIVES/2026-11-29_START_DEVELOPMENT_DEV_01.md) снимает прежнее ожидание команды только в рамках контролируемых пакетов. DEV-01 покрывает подготовительную часть задачи1 и первый проход задачи2. Продуктовые задачи ещё не приняты, достигнутые уровни —NONE. Main, live и deployment не входят в первый проход.
 

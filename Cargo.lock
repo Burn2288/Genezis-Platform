@@ -169,9 +169,11 @@ dependencies = [
 name = "genezis-contracts"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "num-bigint",
  "serde",
  "serde_json",
+ "serde_json_canonicalizer",
 ]
 
 [[package]]
