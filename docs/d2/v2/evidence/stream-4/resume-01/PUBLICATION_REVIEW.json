@@ -124,7 +124,7 @@
     {
       "source_sha": "REPORT_ONLY_DELIVERY",
       "path": "docs/d2/v2/evidence/stream-4/resume-01/INTEGRATION_READBACK.json",
-      "sha256": "d53b8a1af5969a3fe47bf0693e0872e893d1e71300105bea523fc7e1f97a9a6d",
+      "sha256": "8aa305473c1cd7ad4c0b9c301406cbd8eabe36fbe65fe66f0a4afece48cc0a4d",
       "findings": []
     },
     {
@@ -134,7 +134,7 @@
       "findings": []
     }
   ],
-  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here.",
+  "content_review": "Every changed native/source and report payload reviewed: specifications/design DDL/private codecs, synthetic fixtures/finite checkers, file/dependency hashes and public source references. No real people/account payloads/contact details/private keys/provider tokens. Before-publication scans for each source batch were performed; source hashes rechecked here. Actual S1f7f49dd reverse readback added; only public hashes and bounded normative corrections, no people/secrets.",
   "self_review": "This review contains generic metadata and public source IDs/digests only; no self SHA/hash.",
   "conclusion": "No secrets or personal data detected; no executed product/SQL/host/provider/crypto claim."
 }
