@@ -804,9 +804,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_HANDOFF.md",
-      "bytes": 21413,
-      "sha256": "b5aa2d273635d96d65f1618db768da5934ec9a8be4a883c40e72124dc1b68b4c",
-      "git_blob_sha": "8d1facd4ba575b5198fef9e661999f2f5577d600"
+      "bytes": 22034,
+      "sha256": "9de2181da97dd256abb3772c58d658c29320c5ddfd8c15edfd478cd1d6c8ca66",
+      "git_blob_sha": "9433c7cb2fbd301cab5690affc269594b9c39aea"
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_01_FINAL_PACKAGING_CHECK.json",
