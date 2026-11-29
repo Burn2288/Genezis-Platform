@@ -14,12 +14,16 @@
       "sha256": "64fd83ad32156f5b491211289e490a52c6930859020cb1d543cc4c80823d0ae0"
     },
     {
+      "path": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "sha256": "8f387737644407774326039c19369b8d57e236e7002b8161ecee3dabb8bfe6ca"
+    },
+    {
       "path": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
       "sha256": "6e15c45e2c3b97479c58f882d14f48f27709f0ae60c28b6455001aee1acaf721"
     },
     {
       "path": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
-      "sha256": "f52d53457051e5dffdbd7ea5cc0f2e0d3cd5fb3d22f047b8a030123284cb797b"
+      "sha256": "325e66fa413fb973ccaec95c7cd476a19b96cd5ace52b7c7fa549df85b95eb95"
     },
     {
       "path": "evidence/streams/stream-3/R1_LIFECYCLE_VECTORS.json",
@@ -27,11 +31,11 @@
     },
     {
       "path": "evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
-      "sha256": "97016613d9bf0d7d4c26722e754de23bcc1c1fe1909f46a8768bfbf4a705af80"
+      "sha256": "f54d1af88dc7b2980bad5fc1fcad1bb8ea9cdf300c2abd4794d88f4858904e2c"
     },
     {
       "path": "evidence/streams/stream-3/R1_REMAINING_BRANCH_VECTORS.json",
-      "sha256": "64f23d48163e34d37beb8d28d2bc168330c68ffb014da81ea97393fe02f98858"
+      "sha256": "6681f813cef917ce52f02a11613d2bf904cd11b6d760004ac4cdc63babe48ddc"
     },
     {
       "path": "evidence/streams/stream-3/R1_RETRY_VECTORS.json",
@@ -39,7 +43,7 @@
     },
     {
       "path": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "sha256": "8c10ab6323451c0441ae0e7d37316d38b96f8ce537726ceab8c8ff389b535646"
+      "sha256": "f279adef7dee940a54c1038e5af9da7098e9f7d507a03a41d296d503de308c23"
     },
     {
       "path": "evidence/streams/stream-3/R1_VERSION_CLASS_VECTORS.json",
@@ -47,10 +51,10 @@
     }
   ],
   "counts": {
-    "corpora": 11,
-    "cases": 1715,
-    "matched": 1713,
-    "mismatches": 2,
+    "corpora": 12,
+    "cases": 1736,
+    "matched": 1736,
+    "mismatches": 0,
     "gaps": 0
   },
   "cases": [
@@ -879,6 +883,127 @@
           "message": "{'kind': 'EXTERNAL_OPERATION', 'operation_id': 'historical_ref', 'mutation_receipt_id': 'wrong'} is not valid under any of the given schemas"
         }
       ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/0",
+      "label": "actual bootstrap first-control bridge provider_binding0:",
+      "schema": "schemas/provider_binding.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "d195caa2144476059502d73f4168e74539312c5a5b04169d1c4473ce0493966e",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/1",
+      "label": "actual bootstrap first-control bridge session1:",
+      "schema": "schemas/session.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "681ba4bcbff3fb6912b8f63cb8d751ed21b2b36bdcdc8278ce0079cfb204042a",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/2",
+      "label": "actual bootstrap first-control bridge tenant2:",
+      "schema": "schemas/tenant.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "07dda618a19bf63bf740e509895ff03a86588a4abc322dbb5460893368f5658e",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/3",
+      "label": "actual bootstrap first-control bridge capability_grant3:",
+      "schema": "schemas/capability_grant.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "6e79fe9e127579e18510edb82cfb864d4ebfdc23ef020f94a7024aa3510a0cd1",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/4",
+      "label": "actual bootstrap first-control bridge factor_registration4:",
+      "schema": "schemas/factor_registration.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "0e354012936cb3fe8403f77467a3146c6c11d4c2bbb5fc1a03d3859517a6a3fc",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/5",
+      "label": "actual bootstrap first-control bridge community5:",
+      "schema": "schemas/community.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "523481855e33c3b414f033781d169818fd29b8cacb8b4821b47c00788057a2b8",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/6",
+      "label": "actual bootstrap first-control bridge resource6:",
+      "schema": "schemas/resource.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "14af3dae683229f5170220182541be5e1f8de06a8eb02ad6b37ce8ecaca2414b",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/7",
+      "label": "actual bootstrap first-control bridge resource_control_attempt7:",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "3c8d47f5c4079f6573d697e115b98ce95caa2e9a3d9ad0174ce029c0d1d06e7f",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/8",
+      "label": "actual bootstrap first-control bridge resource_control_attempt8:",
+      "schema": "schemas/resource_control_attempt.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "c04fdf0e52d51c0eb31ac8fb645d150b9b5103c85f4e304efa03c96b26c9531d",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/9",
+      "label": "actual bootstrap first-control bridge resource_control_evidence9:",
+      "schema": "schemas/resource_control_evidence.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "4b141e95df5fe6ec9015fd7ba32039787b34120b2a47d2eedbd9a33c92492f29",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "pointer": "/vectors/10",
+      "label": "actual bootstrap first-control bridge resource10:",
+      "schema": "schemas/resource.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "f1d5f0c8d5f0bbd6ebb83fbb70fb1aadbdbcad7e386ccb07e6080382c7ad796c",
+      "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
@@ -6096,7 +6221,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "a32d75634c1da8573170203a4f6723d2af4ce00d7f2c357e1a5a41d430d65f71",
+      "value_sha256": "530182c3ace2da1047c8003c8f1c213c7b72e1da2a15c6d2bf0b377a57486a31",
       "errors": []
     },
     {
@@ -7913,7 +8038,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "6f8b8af0b38d12aeea95c3b983982db76a4e4b023366db89692eff673d327d71",
+      "value_sha256": "80b08b0f1703e5e5c8e42825494574501a7e476ed26a59c2c59ce27d7371e513",
       "errors": []
     },
     {
@@ -7948,7 +8073,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "51e1945e73be8ce4c840ae8888275dc310a975520db98f5314cd408973d79799",
+      "value_sha256": "fd79f3680cef00c7a35ddbeb9cfb394a9ac9265dfa5e5adc5d6c95d24e873184",
       "errors": []
     },
     {
@@ -11741,7 +11866,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "3b5ec7417f457d82e3a44da98e1e50f5371a19894447a2932672778c8009e334",
+      "value_sha256": "7a2a71006e10550199784269ef50efb869c1cfa9fcf252cb6ea08ee84841b475",
       "errors": []
     },
     {
@@ -11768,7 +11893,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "52d8c79e428484d0f91012488c3ff5a1854a25bfa876ab471fdd0ccd1058f67e",
+      "value_sha256": "18da93d7ad527a3bf6a22f79fa39406dcba3a038045a4509872d8fcf2da4a19f",
       "errors": []
     },
     {
@@ -14738,7 +14863,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "3fa82635103405e2514e0ee3ccc5cf8500bc1430e0bb9e2990a3656760c9231d",
+      "value_sha256": "c4b2d254f11c45b86466581c854f2b6b33ff1d21d631d05acd9a2c27cd482bfc",
       "errors": []
     },
     {
@@ -14765,7 +14890,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "f7d9b88ee9e7ce7b1c8cbd3f78db7afe29834f37edbf4838911d3d6780830740",
+      "value_sha256": "e41861f406f30fdc593e756588cbf6bcc7aedd6d88b10eec8023174b8d7e2ea2",
       "errors": []
     },
     {
@@ -14819,7 +14944,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "e2f064000be366cfeb5f29833b79ffd217e77f20f03ef7e03719ae7ff98f702d",
+      "value_sha256": "848fd0d580bf37416c413508d9ff39d065655960e740c8ca59398f998dbc6858",
       "errors": []
     },
     {
@@ -14846,7 +14971,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "14c30dceda83aac0a02325bf8981b49f131973323ae9accad1c3cd03afd888d5",
+      "value_sha256": "cd22df3b4a6152366ea0fa5c8ca65a17eb4e1b00fc08c1f7c53c7377d5d2b4cd",
       "errors": []
     },
     {
@@ -19359,7 +19484,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "5bcbff8fc9fccad305a456b8b0faf497c58f6a8e58ea23170a09623ae62354c8",
+      "value_sha256": "15a430be9bf5497283742fea9eece05334d71a7ef876fb0ffad1c4f5b80e49be",
       "errors": []
     },
     {
@@ -19386,7 +19511,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "577382bc21e19af814f1551bcfd3b974a2f04ec9204cb9a25139e024f0d5fa52",
+      "value_sha256": "187241c6ee3344faf28cf877a9a62bbe925456995f94a431ad56bade07d90423",
       "errors": []
     },
     {
@@ -19440,7 +19565,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "d1e8eebdcfd46d3403d6253e6338036dbe71dc6c2c362963446a87cde82f1f16",
+      "value_sha256": "8c54a25e447a89d36a561c8379b36b51158b639129023a68d93135dfa363d228",
       "errors": []
     },
     {
@@ -19467,7 +19592,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "bb0a25f3282e582f0eaf3877ac8b44c59279e8a182a0b6faf0df866410eb49cf",
+      "value_sha256": "e367ced3044a69f04db7bf45161f4864777111b3fca7897013d33c5320b0e733",
       "errors": []
     },
     {
@@ -21934,15 +22059,10 @@
       "label": "CR-03.home.read.v1:exact optional/tagged branch 0",
       "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
       "expected_valid": true,
-      "actual_valid": false,
-      "matched": false,
-      "value_sha256": "5881abade0bbb04b46804a5113b57999fef9202b05b5d78f045c039304c14938",
-      "errors": [
-        {
-          "pointer": "/result",
-          "message": "{'community_id': 'fixture', 'name': 'fixture', 'description': 'fixture', 'rules_version': 1, 'onboarding': {'state': 'NOT_STARTED', 'submission_id': 'fixture'}, 'grant': {'state': 'NONE', 'version': 'fixture'}, 'observation': 'PRESENT', 'observed_at': None, 'actions': []} is not valid under any of the given schemas"
-        }
-      ]
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "ace8ff2c02c40ae317a87c58df781fc759b1394607804edd81f88d5643445ec6",
+      "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_REMAINING_BRANCH_VECTORS.json",
@@ -21950,15 +22070,10 @@
       "label": "CR-03.home.read.v1:exact optional/tagged branch 1",
       "schema": "schemas/CR-03.home.read.v1.schema.json#/$defs/result",
       "expected_valid": true,
-      "actual_valid": false,
-      "matched": false,
-      "value_sha256": "911bdddf5c69781d6e1095ef9848efd3196f25684006cf10dfa3522475c5f8b6",
-      "errors": [
-        {
-          "pointer": "/result",
-          "message": "{'community_id': 'fixture', 'name': 'fixture', 'description': 'fixture', 'rules_version': None, 'onboarding': {'state': 'NOT_STARTED', 'submission_id': 'fixture'}, 'grant': {'state': 'NONE', 'version': 'fixture'}, 'observation': 'PRESENT', 'observed_at': None, 'actions': [], 'publication_state': 'UNCONFIGURED', 'rules': None} is not valid under any of the given schemas"
-        }
-      ]
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "96d3d078dba37368411cc99d40a18e0f0c7e48e3b2b55e92fed03389bdb893de",
+      "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_REMAINING_BRANCH_VECTORS.json",
@@ -22023,7 +22138,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "96e8c47e5212aead60455e08c8a12ff3b70d80eb25f7aa7d683842bf341efb5c",
+      "value_sha256": "673251cea43b2797b58c5788c2acab080517e255c1bf80059e27a9ecfb8e343e",
       "errors": []
     },
     {
@@ -22034,7 +22149,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "0d0b0994e90e673932de41d41b157fc19510ccd12686eeba85038c44c2b0fddb",
+      "value_sha256": "0049a30b18dfaa89d99840360b1fb4775990ed0b39cd2227f2796770818e7bd0",
       "errors": []
     },
     {
@@ -22204,7 +22319,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "6ac3eff3ce8d7d53e7c33d47cb6164c1f1234dc9cdfd1cde1bb9deb7757f4f5a",
+      "value_sha256": "31359b6030a35eab437e123f8ceecabbcd76c76fa51607a0086a84b8188bf449",
       "errors": []
     },
     {
@@ -22215,7 +22330,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "14acc9a9ad15e7b04d96bec8c940c85cf47578e536891c11a26fb9a5aa2636ef",
+      "value_sha256": "f3606b462f87277d758883ebf8341256642e146745c907c717311634247c3065",
       "errors": []
     },
     {
@@ -22226,7 +22341,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "b4585eb62df8074d01683e38bb356abe57366014fd8d00cbfbc8b278fb2f3253",
+      "value_sha256": "8e646fb74608b9e33cddfead17db08356b10a122b577730995d05d5a380f5b01",
       "errors": []
     },
     {
@@ -22237,7 +22352,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "012f57ccb3511f0a6b490ebe6cb4e07669ae7b6074e94ff2dee61381fda58195",
+      "value_sha256": "449e63e4759ee7c57b919554a1b77da7b72dbca0e711c838cf38fcdb054238fc",
       "errors": []
     },
     {
@@ -22248,7 +22363,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "bdc655aa39ca9e82715b8dcd7638307beadcfe45e0d981ff235901d2d31320ab",
+      "value_sha256": "18f31c2082d5abcc7fff11f76414a0a6bd9dd2056e7eff40bfb3122dd6dac64d",
       "errors": []
     },
     {
@@ -22389,7 +22504,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "496b27bad26ae1a6eb32bb7ba95a74f0ffc185998de6def8930de3d11ea4c16c",
+      "value_sha256": "310d2b75ed6124c01d4395c7df0cf97325f9f5bda6afba5571cf8e2206322867",
       "errors": []
     },
     {
@@ -22400,7 +22515,7 @@
       "expected_valid": false,
       "actual_valid": false,
       "matched": true,
-      "value_sha256": "4a56708329863c1be7ae58a5862f640c563343e456ff9c5fc7e4bd482ecd55e8",
+      "value_sha256": "06b3477ed25c005ab08adcf003dc2249501c061b2546cda768d244b515e1f23f",
       "errors": [
         {
           "pointer": "/",
@@ -22416,7 +22531,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "4e3f4c2b45d273a3c931325f3e678ecfb9b0dfbcd1b49b13d753475a9c6fcfc6",
+      "value_sha256": "418802342e274e010a3fc3165916ce9c56a866442b361722fc4dd87afe3fe7ce",
       "errors": []
     },
     {
@@ -22427,7 +22542,7 @@
       "expected_valid": false,
       "actual_valid": false,
       "matched": true,
-      "value_sha256": "b1f6477cefac662510929e6b36b9bef5e487a185c6c94366d86821c33dbda5af",
+      "value_sha256": "a9f67f22076417c94fd4d9923ee5dd242ec1c2384d293f774971fa3e84d87db9",
       "errors": [
         {
           "pointer": "/",
@@ -22443,7 +22558,7 @@
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "30e419167b6ac232843ef8cbf5337b878412ec32ab7ef1eca36feefd410d6606",
+      "value_sha256": "09ec892dea937d00699c712a0740c9c2045e85b8e4770ee5bbd81704fd5767cc",
       "errors": []
     },
     {
@@ -22454,7 +22569,7 @@
       "expected_valid": false,
       "actual_valid": false,
       "matched": true,
-      "value_sha256": "b5306ed7f0029a1afeafdb0152d2e15cb358c95dcead907f60c0bfc0c80fe4ac",
+      "value_sha256": "3d89f513a6931ef452a4a6331b487a13851754338155154ec92fc06ebbadb475",
       "errors": [
         {
           "pointer": "/",
@@ -22465,50 +22580,94 @@
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/30",
-      "label": "actual assertion snapshot op-login-assert1:",
-      "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
+      "label": "actual consumed OP challenge op-login-challenge1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallenge",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "acc2ace9f6b37b40ec2f1904a5fadea87f969b8cbc8a600965829f3f8b388657",
+      "value_sha256": "b1211ebefb69db2bec27357bba8ea1f5bb8a02a33afbbddc82437c4bdbac4c1b",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/31",
-      "label": "actual assertion snapshot op-login-assert2:",
+      "label": "actual assertion snapshot op-login-assert1:",
       "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "f6e3db7527cba9da630b109082d3c133c564489fdd0750aa87959970f1128d0a",
+      "value_sha256": "05e2115619e7a12e00003d5f8588f9d1c937768c8613b4c2ec38c036c675f42a",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/32",
-      "label": "actual assertion snapshot op-request-assert1:",
-      "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
+      "label": "actual consumed OP challenge op-login-challenge2:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallenge",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "e756423b883d27e0d9f539e8864b2b6efc750b9901e38121ec99ea02d9e817e6",
+      "value_sha256": "b308abea4fd4b01dc7901030e00e40b3e236b8b0fc11340095cbbe7072925e1f",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/33",
-      "label": "actual assertion snapshot op-decision-assert1:",
+      "label": "actual assertion snapshot op-login-assert2:",
       "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "1bc7f44a11ae59804cbc0e93a36095ca10213cf376aa071cc7173929a710b635",
+      "value_sha256": "b0af08308e31f06b5c9853cc838b65377bdc726906af4461e8838ef551382aca",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/34",
+      "label": "actual consumed OP challenge op-request-challenge1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallenge",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "82d5492ce0f306b9fb5b3dc6649057708597f46020278c9dbdb83d30b1e4bfbf",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/35",
+      "label": "actual assertion snapshot op-request-assert1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "2b3b2752a434021d0a154d8953db3c2a668b44f826190724ff711f8d378b4d2a",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/36",
+      "label": "actual consumed OP challenge op-decision-challenge1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpChallenge",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "f0a7bcf4f36d4a8084e92456cf191cbeaf942e1ba7462b67b73a9ebfbe4c84c0",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/37",
+      "label": "actual assertion snapshot op-decision-assert1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProviderAssertion",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "78e7e8b445083f4f2703674da3127dba15b44234dfefca329bc94212fda6bcfc",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/38",
       "label": "current provider key snapshot:",
       "schema": "schemas/op-security.schema.json#/$defs/ProviderKey",
       "expected_valid": true,
@@ -22519,7 +22678,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/35",
+      "pointer": "/vectors/39",
       "label": "actual independent factor op-factor1:",
       "schema": "schemas/op-security.schema.json#/$defs/OpFactor",
       "expected_valid": true,
@@ -22530,7 +22689,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/36",
+      "pointer": "/vectors/40",
       "label": "actual independent factor op-factor2:",
       "schema": "schemas/op-security.schema.json#/$defs/OpFactor",
       "expected_valid": true,
@@ -22541,7 +22700,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/37",
+      "pointer": "/vectors/41",
       "label": "actual scoped reviewer registry:",
       "schema": "schemas/trusted-reviewer-registry.schema.json",
       "expected_valid": true,
@@ -22552,7 +22711,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/38",
+      "pointer": "/vectors/42",
       "label": "actual OP source OpPrincipal:op-requester1:",
       "schema": "schemas/op-security.schema.json#/$defs/OpPrincipal",
       "expected_valid": true,
@@ -22563,7 +22722,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/39",
+      "pointer": "/vectors/43",
       "label": "actual OP source OpPrincipal:op-approver1:",
       "schema": "schemas/op-security.schema.json#/$defs/OpPrincipal",
       "expected_valid": true,
@@ -22574,7 +22733,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/40",
+      "pointer": "/vectors/44",
       "label": "actual OP source OpSession:op-session1:",
       "schema": "schemas/op-security.schema.json#/$defs/OpSession",
       "expected_valid": true,
@@ -22585,7 +22744,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/41",
+      "pointer": "/vectors/45",
       "label": "actual OP source OpSession:op-session2:",
       "schema": "schemas/op-security.schema.json#/$defs/OpSession",
       "expected_valid": true,
@@ -22596,106 +22755,106 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/42",
+      "pointer": "/vectors/46",
       "label": "actual OP source OpProof:op-request-proof1:",
       "schema": "schemas/op-security.schema.json#/$defs/OpProof",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "7a51a10c9650c4aa313ecf346cb46402f1db33b3122e6d685a9edd05016c2722",
-      "errors": []
-    },
-    {
-      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/43",
-      "label": "actual OP source OpProof:op-decision-proof1:",
-      "schema": "schemas/op-security.schema.json#/$defs/OpProof",
-      "expected_valid": true,
-      "actual_valid": true,
-      "matched": true,
-      "value_sha256": "0ebafcc3dd96c3433c144b9b82e7d95ad6c774770aa2a5b853af0afe51773768",
-      "errors": []
-    },
-    {
-      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/44",
-      "label": "actual OP source OpMutationReceipt:op-request-receipt1:",
-      "schema": "schemas/op-security.schema.json#/$defs/OpMutationReceipt",
-      "expected_valid": true,
-      "actual_valid": true,
-      "matched": true,
-      "value_sha256": "6178281036f283100ab9a1a4d2d0fae10d26144e3d8ede0b6f632670a8592524",
-      "errors": []
-    },
-    {
-      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/45",
-      "label": "actual OP source OpMutationReceipt:op-decision-receipt1:",
-      "schema": "schemas/op-security.schema.json#/$defs/OpMutationReceipt",
-      "expected_valid": true,
-      "actual_valid": true,
-      "matched": true,
-      "value_sha256": "5636cefc7c8f6299cc4b95390d891e8bf1ce66e30b92d4a69f474548fa19e628",
-      "errors": []
-    },
-    {
-      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/46",
-      "label": "case product operator_case:OPEN:",
-      "schema": "schemas/operator_case.entity.schema.json",
-      "expected_valid": true,
-      "actual_valid": true,
-      "matched": true,
-      "value_sha256": "c4068d55d49e00cac6df81954ef3522f730b37d839988e53cb003f0fdce8a972",
+      "value_sha256": "c8a0717e204f01fb69c054eb748141b14f6f7925da69f04ea631b9f5e0a5c38d",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/47",
-      "label": "case product approval:PENDING:",
-      "schema": "schemas/approval.entity.schema.json",
+      "label": "actual OP source OpProof:op-decision-proof1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpProof",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "26b9958e5ba9c7d1c38266bccf073090851272ce613746961bb897dad7153643",
+      "value_sha256": "d8c9d8bc60d9dd91c9cc0f9fd12270d235c9df5143c76cb6fb43ba615f040895",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/48",
-      "label": "case product approval:APPROVED:",
-      "schema": "schemas/approval.entity.schema.json",
+      "label": "actual OP source OpMutationReceipt:op-request-receipt1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpMutationReceipt",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "5eda115d31ec086ebcca492fafeb4a2397cf702e281f9358fed234b6173faa48",
+      "value_sha256": "c47365efd8a0f5547b315cba2dd57bd7cf25d45fd0b4ed1407b8b6b591c403b2",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/49",
-      "label": "case product jit_grant:PENDING:",
-      "schema": "schemas/jit_grant.entity.schema.json",
+      "label": "actual OP source OpMutationReceipt:op-decision-receipt1:",
+      "schema": "schemas/op-security.schema.json#/$defs/OpMutationReceipt",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "0cc123cb2ed47206e688f247112aa1fea0d152293b8e41d9bb97d93b72d0758c",
+      "value_sha256": "8c5ceace9bd07623800072683c8264b58653c975f099154e67fe554fe7d41f25",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/50",
-      "label": "case product jit_grant:ACTIVE:",
-      "schema": "schemas/jit_grant.entity.schema.json",
+      "label": "case product operator_case:OPEN:",
+      "schema": "schemas/operator_case.entity.schema.json",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "f4b7c3e61b1407a64eb08d1a1a918e9e84d690ec835a1923bff2668d6a174c76",
+      "value_sha256": "5f18dd1ac42fd46f2f9ddd4dd88696ea92f60388239cdd8ba4e8c322dd3da4f2",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
       "pointer": "/vectors/51",
+      "label": "case product approval:PENDING:",
+      "schema": "schemas/approval.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "e56bf90f3b51cfe8de3c0d44439eeead4131d9aaa9481de269cd1edb4e826a37",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/52",
+      "label": "case product approval:APPROVED:",
+      "schema": "schemas/approval.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "e388fbdf430f3a8ff674cc73ea5cb02f2562f529917db41a82f1e36cd3e1b1a3",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/53",
+      "label": "case product jit_grant:PENDING:",
+      "schema": "schemas/jit_grant.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "4475a7685de6eb9e5006ba271c2f447382ce3dfe1a185525cfcaae6e1085ca4a",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/54",
+      "label": "case product jit_grant:ACTIVE:",
+      "schema": "schemas/jit_grant.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "5d333760ddc80bbb4e51518cb2a608b4629a605d9503890ef5dff229c0354ffb",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/55",
       "label": "read OpCaseJitReadRequest:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadRequest",
       "expected_valid": true,
@@ -22706,7 +22865,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/52",
+      "pointer": "/vectors/56",
       "label": "read OpCaseJitReadResult:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
       "expected_valid": true,
@@ -22717,7 +22876,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/53",
+      "pointer": "/vectors/57",
       "label": "read OpCaseJitReadResult absent:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseJitReadResult",
       "expected_valid": true,
@@ -22728,7 +22887,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/54",
+      "pointer": "/vectors/58",
       "label": "read OpCaseDiagnosticsReadRequest:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
       "expected_valid": true,
@@ -22739,7 +22898,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/55",
+      "pointer": "/vectors/59",
       "label": "read OpCaseDiagnosticsReadResult:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadResult",
       "expected_valid": true,
@@ -22750,7 +22909,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/56",
+      "pointer": "/vectors/60",
       "label": "complete safe read audit:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseReadAudit",
       "expected_valid": true,
@@ -22761,29 +22920,29 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/57",
+      "pointer": "/vectors/61",
       "label": "existing audit_event full OP_CASE projection:",
       "schema": "schemas/audit_event.entity.schema.json",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "d660570f65b754f70ec8656bac734f322c1f49b9637d0bc483221f22c598d75f",
+      "value_sha256": "af19d7bab6146fb8d580f174b38918a2cd748757d56bc79459364ca3eeee8c7a",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/58",
+      "pointer": "/vectors/62",
       "label": "denied self-audit no selector leak:",
       "schema": "schemas/audit_event.entity.schema.json",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "953e71740ce663af2e652eb2fb87a06a1c2459c3b2d0c8daffdc6b7d368d9a2c",
+      "value_sha256": "d15afef27aba7e89753b7fe0c4d00842dc580d5c18cdf135e09134135eef60ba",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/59",
+      "pointer": "/vectors/63",
       "label": "actual trusted reader wrapper:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/PrivateReadRequest",
       "expected_valid": true,
@@ -22794,35 +22953,35 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/60",
+      "pointer": "/vectors/64",
       "label": "actual decision owner source:",
       "schema": "schemas/op-case-source.schema.json#/$defs/OpCaseMutationSource",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "a2a6c6da2240b8b84b76c475f289ec96a18e5e8f6b4aea06dd9881a8f31959e7",
+      "value_sha256": "b84250be703d97a362bb798656b240ca93d0a890f1bef4ea8470189f5eef1d74",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/61",
+      "pointer": "/vectors/65",
       "label": "real decision writer jit_grant:",
       "schema": "schemas/IP-jit-grant.write.v1.schema.json#/$defs/request",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "c2bec5b93cd08d63658036607beac008e40b234e830e25ae32e4144f8aa59f3b",
+      "value_sha256": "11a0161eef2b55b48bc4df41aa81c41ee007a2189d53c40f857657554efb0178",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/62",
+      "pointer": "/vectors/66",
       "label": "reject missing case source jit_grant:",
       "schema": "schemas/IP-jit-grant.write.v1.schema.json#/$defs/request",
       "expected_valid": false,
       "actual_valid": false,
       "matched": true,
-      "value_sha256": "d18fcc72b358135ef2d395c6ffac599b81d9ab314230a9a7b625f4d95fd22ed8",
+      "value_sha256": "1f30f417e91da66c625c74fb52cf051d4abf2160b5382aea6f5a03b172efa3eb",
       "errors": [
         {
           "pointer": "/",
@@ -22832,24 +22991,24 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/63",
+      "pointer": "/vectors/67",
       "label": "real decision writer approval:",
       "schema": "schemas/IP-approval.write.v1.schema.json#/$defs/request",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
-      "value_sha256": "3cb5a39b393401940c109d008027d09757da682aba905598aa412fb04259244a",
+      "value_sha256": "7043bcc94cd55207b035d6c35fbf80d7c9339df9891125578928c5ade504b5fc",
       "errors": []
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/64",
+      "pointer": "/vectors/68",
       "label": "reject missing case source approval:",
       "schema": "schemas/IP-approval.write.v1.schema.json#/$defs/request",
       "expected_valid": false,
       "actual_valid": false,
       "matched": true,
-      "value_sha256": "625bd2dffce8d986a7e70ac9ca3c5fa3b408ad82573cfe0c4ab86c0edcd20066",
+      "value_sha256": "815f35c536ebb0ba527d3abd6d820bf87c004f513cac50c0687632ffd580f632",
       "errors": [
         {
           "pointer": "/",
@@ -22859,7 +23018,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/65",
+      "pointer": "/vectors/69",
       "label": "unsupported explicit link:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
       "expected_valid": false,
@@ -22875,7 +23034,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/66",
+      "pointer": "/vectors/70",
       "label": "missing required nullable operation:",
       "schema": "schemas/op-case-reader.schema.json#/$defs/OpCaseDiagnosticsReadRequest",
       "expected_valid": false,
@@ -22891,7 +23050,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/67",
+      "pointer": "/vectors/71",
       "label": "actual context phase begin:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
       "expected_valid": true,
@@ -22902,7 +23061,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/68",
+      "pointer": "/vectors/72",
       "label": "actual context phase verified:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
       "expected_valid": true,
@@ -22913,7 +23072,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/69",
+      "pointer": "/vectors/73",
       "label": "actual context phase bound:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
       "expected_valid": true,
@@ -22924,7 +23083,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/70",
+      "pointer": "/vectors/74",
       "label": "actual context phase consumed:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramContext",
       "expected_valid": true,
@@ -22935,7 +23094,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/71",
+      "pointer": "/vectors/75",
       "label": "actual consumed admission:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapTelegramAdmission",
       "expected_valid": true,
@@ -22946,7 +23105,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/72",
+      "pointer": "/vectors/76",
       "label": "actual verifier assertion replay use:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapAssertionUse",
       "expected_valid": true,
@@ -22957,7 +23116,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/73",
+      "pointer": "/vectors/77",
       "label": "immutable private receipt record CANDIDATE:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapReceiptRecord",
       "expected_valid": true,
@@ -22968,7 +23127,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/74",
+      "pointer": "/vectors/78",
       "label": "immutable private receipt record NOMINATION:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapReceiptRecord",
       "expected_valid": true,
@@ -22979,7 +23138,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/75",
+      "pointer": "/vectors/79",
       "label": "immutable private receipt record FINAL:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapReceiptRecord",
       "expected_valid": true,
@@ -22990,7 +23149,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/76",
+      "pointer": "/vectors/80",
       "label": "fixed producer port BootstrapBeginRequest:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBeginRequest",
       "expected_valid": true,
@@ -23001,7 +23160,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/77",
+      "pointer": "/vectors/81",
       "label": "fixed producer port BootstrapBeginResult:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBeginResult",
       "expected_valid": true,
@@ -23012,7 +23171,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/78",
+      "pointer": "/vectors/82",
       "label": "fixed producer port TelegramLoginVerificationRequest:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationRequest",
       "expected_valid": true,
@@ -23023,7 +23182,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/79",
+      "pointer": "/vectors/83",
       "label": "fixed producer port TelegramLoginVerificationResult:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/TelegramLoginVerificationResult",
       "expected_valid": true,
@@ -23034,7 +23193,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/80",
+      "pointer": "/vectors/84",
       "label": "fixed producer port BootstrapNominationIssueRequest:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationIssueRequest",
       "expected_valid": true,
@@ -23045,7 +23204,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/81",
+      "pointer": "/vectors/85",
       "label": "fixed producer port BootstrapNominationIssueResult:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapNominationIssueResult",
       "expected_valid": true,
@@ -23056,7 +23215,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/82",
+      "pointer": "/vectors/86",
       "label": "fixed producer port BootstrapBindRequest:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBindRequest",
       "expected_valid": true,
@@ -23067,7 +23226,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/83",
+      "pointer": "/vectors/87",
       "label": "fixed producer port BootstrapBindResult:",
       "schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/BootstrapBindResult",
       "expected_valid": true,
@@ -23078,7 +23237,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/84",
+      "pointer": "/vectors/88",
       "label": "strict deployment policy source:",
       "schema": "schemas/deployment-config.schema.json",
       "expected_valid": true,
@@ -23089,7 +23248,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/85",
+      "pointer": "/vectors/89",
       "label": "pilot config shape with bootstrap policy origin, no actual keys/provider provisioned:",
       "schema": "schemas/deployment-config.schema.json",
       "expected_valid": true,
@@ -23100,7 +23259,7 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/86",
+      "pointer": "/vectors/90",
       "label": "restored user invalidation closed result:",
       "schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult",
       "expected_valid": true,
@@ -23111,13 +23270,84 @@
     },
     {
       "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "pointer": "/vectors/87",
+      "pointer": "/vectors/91",
       "label": "synthetic private frame never public DTO:",
       "schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame",
       "expected_valid": true,
       "actual_valid": true,
       "matched": true,
       "value_sha256": "03c5e5b62a02a131bc18155336d2d80a3c945e1b611a91fcb8fb1bb79966f3b5",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/92",
+      "label": "real fixed read-audit owner request authorized:",
+      "schema": "schemas/IP-audit-event.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "767a3747faa253a4f350d91559187ae4d419259a71437081b1a4c188cfe23c22",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/93",
+      "label": "real fixed read-audit owner request preauth denied:",
+      "schema": "schemas/IP-audit-event.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "8f8426b1940c2c2cb39fb1194e322aa45b4a6434c971056beaea88d954493344",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/94",
+      "label": "reject preauth raw case selector in read audit:",
+      "schema": "schemas/IP-audit-event.write.v1.schema.json#/$defs/request",
+      "expected_valid": false,
+      "actual_valid": false,
+      "matched": true,
+      "value_sha256": "c388382a0da3b64a6f424a43746282053fe0baa46c7eb56b76d922918de59e19",
+      "errors": [
+        {
+          "pointer": "/op_case_read_source/audit/operator_case_id",
+          "message": "'unresolved-client-case' is not of type 'null'"
+        }
+      ]
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/95",
+      "label": "own close current private session source no new proof:",
+      "schema": "schemas/op-case-source.schema.json#/$defs/OpCaseMutationSource",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "3fd521d34de2b1a1360ec9cca05b59e033f2108fe8c64ac51434a499239cc19a",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/96",
+      "label": "own close complete Grant record:",
+      "schema": "schemas/jit_grant.entity.schema.json",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "a414e503474eb7bcec571ee6e8649c23439bdf73642b3ef73d0fb41f3eced3e0",
+      "errors": []
+    },
+    {
+      "file": "evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
+      "pointer": "/vectors/97",
+      "label": "actual own close writer request no proof:",
+      "schema": "schemas/IP-jit-grant.write.v1.schema.json#/$defs/request",
+      "expected_valid": true,
+      "actual_valid": true,
+      "matched": true,
+      "value_sha256": "5c1a3b0d67a799bb9179af28a5dbef15d453a64c202c7e40e7beeb2df6381cc2",
       "errors": []
     },
     {

@@ -1,0 +1,53 @@
+{
+  "status": "OWN_AFFECTED_CAUSAL_VALIDATION_COMPLETE_WAITING_S4_CORRECTED_SOURCE_READBACK",
+  "source_sha": "30374e575e6c05207bf1192d477b65e3c2ceceff",
+  "source_tree": "ec08a18fdb8cfbd62a2df6e4033ffdd24aefe392",
+  "supersedes_groups": [
+    "security_joins",
+    "r1_corpora"
+  ],
+  "results": [
+    {
+      "group": "security_joins",
+      "exit_code": 0,
+      "summary": {
+        "cases": 114,
+        "mismatches": 0
+      },
+      "report": "docs/d2/v2/evidence/streams/stream-3/resume-01/SECURITY_JOIN_CHECK.json",
+      "report_sha256": "ff9104911806d6ed7d5ede5ddc55da7b8ffaca5977846166947f0b37ed35c112"
+    },
+    {
+      "group": "r1_corpora",
+      "exit_code": 0,
+      "summary": {
+        "corpora": 12,
+        "cases": 1736,
+        "matched": 1736,
+        "mismatches": 0,
+        "gaps": 0
+      },
+      "report": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_R1_CURRENT_VALIDATION.json",
+      "report_sha256": "240282787c9e6fb15f1a8be506d37b83a823bb81fddab8953f55c7126a48d44c"
+    }
+  ],
+  "source_delta_paths": [
+    "docs/d2/v2/evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+    "docs/d2/v2/evidence/streams/stream-3/resume-01/CREATE_RESERVED_CAUSALITY_DISPOSITION.json",
+    "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
+    "docs/d2/v2/evidence/streams/stream-3/resume-01/build_first_control_bridge.py",
+    "docs/d2/v2/evidence/streams/stream-3/resume-01/check_security_joins.py"
+  ],
+  "scope_reason": "Exact chief follow-up on all fresh CREATE_RESERVED facts. Bridge T1 Resource creation must equal project-preparation original. Added complete fresh stage ledger and19 causal guards; no schema/catalog/TTL/expected-validity changes. Only security guard and R1 corpus consumers affected. Other group inputs/checkers unchanged; no full regression repeated.",
+  "applicability": "All captured non-output input bytes in FINAL_VALIDATION_security_joins_r1_corpora.inputs are unchanged through report-only delivery; interpreter/package hashes captured there.",
+  "prior_delivery": "5256408df3594099a886818a9114c68b41b2a0d0",
+  "actual_S4_readback": "f5b3e053738ad6d1a571c1782a924d6914c25442",
+  "remaining_gate": "No acceptance of corrected30374e5 source by S4 yet observed. Chief relay required.",
+  "achieved_level": "NONE",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "provider_IO": "NOT_RUN",
+  "deploy": "NOT_RUN",
+  "global_READY": false
+}

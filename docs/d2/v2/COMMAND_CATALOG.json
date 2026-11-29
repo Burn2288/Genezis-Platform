@@ -15259,7 +15259,7 @@
             "scope_kind": "GLOBAL_OWNER",
             "version": 1,
             "state": "ACTIVE",
-            "expires_at": "2026-11-29T12:05:00Z",
+            "expires_at": "2026-11-29T12:15:10Z",
             "purpose": "BOOTSTRAP_RESTRICTED",
             "bootstrap_nomination_id": "nomination1",
             "telegram_identity_verified": true
@@ -15317,7 +15317,7 @@
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
       "session_activity_class": "BUSINESS",
-      "all105_source_semantics": "Actual private provider_assertion_receipt_id is resolved from fixed configured identity issuer, same pre-session cookie/nonce/origin+CSRF/current signed nomination/audience. Genuine closed INDEPENDENT_TELEGRAM_BOOTSTRAP receipt -> Identity owner + COORD-provider-binding.v1 -> IP-provider-binding.write.v1 VERIFIED tuple/current identity, and restricted Session/nomination/audit/receipt in same primary UOW. No active Tenant BotBinding/resource required. GENERIC_VERIFIED_IDENTITY can authenticate only its restricted subject, emits telegram_identity_verified=false and creates no invented Telegram binding/control. First-resource control remains denied until actual existing verified Telegram source completes; ordinary active-BYOB initData arm remains separate. No new public route, automatic identity merge, role/grant or token-as-ownership proof.",
+      "all105_source_semantics": "Actual private provider_assertion_receipt_id is resolved from fixed configured identity issuer, same pre-session cookie/nonce/origin+CSRF/current signed nomination/audience. Genuine closed INDEPENDENT_TELEGRAM_BOOTSTRAP receipt -> Identity owner + COORD-provider-binding.v1 -> IP-provider-binding.write.v1 VERIFIED tuple/current identity, and restricted Session/nomination/audit/receipt in same primary UOW. No active Tenant BotBinding/resource required. The selected concrete producer permits only CREATE_RESERVED or EXISTING_EXACT_BINDING from actual nonce-bound RS256 signed Telegram profile.id, sealed context, current nomination and final receipt. GENERIC_VERIFIED_IDENTITY remains a historical compatibility shape only, never an enabled authentication or write arm; EXPLICIT_LINK is denied. First-resource control remains denied until actual existing verified Telegram source completes; ordinary active-BYOB initData arm remains separate. No new public route, automatic identity merge, role/grant or token-as-ownership proof.",
       "handler_reference": "COORD-bootstrap-session.v1",
       "dispatch_binding": {
         "kind": "FIXED_EXISTING_BOOTSTRAP_ROOT",

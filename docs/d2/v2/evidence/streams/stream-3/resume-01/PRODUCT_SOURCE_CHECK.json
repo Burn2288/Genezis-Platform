@@ -16,9 +16,9 @@
     }
   ],
   "scope": "DOCUMENTARY_PRODUCT_SOURCE_COHERENCE_NOT_SQL_OR_RUNTIME",
-  "source_sha": null,
-  "source_parent_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
-  "all_inputs_identical_to_source_commit": false,
+  "source_sha": "e8e4abf9c4a2558ac680fb9ffbc378758f4ed7e8",
+  "source_parent_sha": "e8e4abf9c4a2558ac680fb9ffbc378758f4ed7e8",
+  "all_inputs_identical_to_source_commit": true,
   "inputs": [
     {
       "path": "AGENTS.md",
@@ -37,12 +37,40 @@
       "sha256": "bb489b5bb95c32d94ddf25474ef90a5102a3fdf3229fc5d50bc8b02c888d922d"
     },
     {
+      "path": "docs/d2/v2/03_ARCHITECTURE.md",
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
+    },
+    {
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
+    },
+    {
       "path": "docs/d2/v2/09_DATA.md",
-      "sha256": "6dc468903802f88729c1cbdd2faa9e5dfe846d4965e7cf634358c98d3e5e65d6"
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
+    },
+    {
+      "path": "docs/d2/v2/12_AUTH_PRIVACY.md",
+      "sha256": "38c8dd54858c49008ffb6e54c96972a0f66116569f262be54099f0e356426394"
+    },
+    {
+      "path": "docs/d2/v2/14_OPERATIONS.md",
+      "sha256": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
+    },
+    {
+      "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
+    },
+    {
+      "path": "docs/d2/v2/CAPABILITY_MATRIX.csv",
+      "sha256": "c4cad90dd7eaf3ec228d90edc2e527e2c41cab6214b1747dbaaee37bf48f5468"
+    },
+    {
+      "path": "docs/d2/v2/COLD_RESTORE.md",
+      "sha256": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3"
     },
     {
       "path": "docs/d2/v2/COMMAND_CATALOG.json",
-      "sha256": "8e0f73cf90b7b62046bba078c44a17f56f3940fefd466d9ec28dfbd4a4fae06f"
+      "sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
@@ -50,23 +78,103 @@
     },
     {
       "path": "docs/d2/v2/DATA_DICTIONARY.csv",
-      "sha256": "621061030717df880fc310489c1aebb3ad9663ea74f8bec36588cd2e2f8a7206"
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456"
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
-      "sha256": "087c20ed59c48ccecb07d81592ef3d612cd3378912bf0cb01d0b8352c2ac3fbb"
+      "sha256": "1b16c12baba06ccee260cd0be73afe82192950a20cdcbe017aed612452c095ee"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "sha256": "0b2ee120ce021d94df30689b89d25db1e1a45a42e19c7ac7e605f4842b8297e7"
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
+    },
+    {
+      "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
+    },
+    {
+      "path": "docs/d2/v2/OP_CONTRACTS.json",
+      "sha256": "e81f67ebd61bf11bcc540c75c9035b47d0f5bd7c856316cc3f31e2b20a1930df"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTEGRATION.md",
+      "sha256": "d12b8f970e8838163a4f57e69b8f514dd2b9e8f41b0a80bc6a3923af68cbb8a1"
+    },
+    {
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "sha256": "4815c84dfb91364c2fddc1ecad84fa80c5a3c1094e124470e85c28084e0d571d"
+    },
+    {
+      "path": "docs/d2/v2/OP_INVENTORY.json",
+      "sha256": "80fb9e9c81589278627288251002c1675342e696372beb51d0f732da4c251e9a"
+    },
+    {
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "sha256": "626bbcbe8ce9d819a7c04812bf8997989c3ab10fda64ea3b8b33def7b5cd2d44"
+    },
+    {
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "sha256": "cf731e2a210b82bb0eb3820b933e103c4dfda57ddf61f3784e13802da2a2aec5"
     },
     {
       "path": "docs/d2/v2/OP_STORAGE.md",
-      "sha256": "781b940bfd0adfc18ca5c6977ec28966d825fee05f25fb1568e4889fb3699981"
+      "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0"
+    },
+    {
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "sha256": "8d0221ad79b4c9bff2c774cc6dde863f68d3c059ac897bfc8b44ea86de601952"
+    },
+    {
+      "path": "docs/d2/v2/SOURCE_REGISTER.md",
+      "sha256": "5be007dc58ce839ea50828693195e5e8c1b621d2ff48e7d5e9f815c8a1ca7034"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_CHECK.json",
+      "sha256": "c9eff625b19c14a3a145166285cb4d508cc1dd5ef2bd6206965d11bdbc8c2089"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_READBACK.json",
+      "sha256": "b5704ce3696ed541fc0a991a51c7fefe343c085d72121db65752bec782af8c0a"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
+      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
+      "sha256": "3be88e24973c3c7b064bebac16e259e8bcd9447c1589d44ef41dd1a614ffd702"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "sha256": "761fd037fb5fda22a53b76a070d52f942a84707d3351dad6aab410ce49b5cff6"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/INTERFACE_PREVIEW.md",
+      "sha256": "d4638ce0b57795d0299f71d568160e07a28b72e7ea7aaa500746ad653b55fe77"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/OFFICIAL_PROVIDER_SOURCE.md",
+      "sha256": "8ef547b9d3fdd57b44043fdac105fb6657334d605c5f196eac3b0f70f682660b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-4/resume-01/WIP_SECURITY_DISPOSITION.md",
+      "sha256": "9737c1fec99cb2044376b6802e913a6be543fe6535c6da05032776feb4f344c8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_SEMANTIC_TRACES.json",
+      "sha256": "627e9422cd7a5f38154df53f82d1ed6e70090524f4085afa82d616dc2c990cae"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/S1_DEPENDENCIES.json",
+      "sha256": "7e22f65ef7659032fd74b79fb5900764e36a386afacc5d9107d6a2f0a7504319"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/S4_DEPENDENCIES.json",
+      "sha256": "98f4f75976b1fda953e837bf24cae38b51ad564c6f8a7c6997f2d3a99636b0ba"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_sources.py",
-      "sha256": "d116dab860500bbc902e79a71fa80895838ce840f209080e71998023b7ca3323"
+      "sha256": "2f3a3f66050d92dcdde1629eb52412e6df263aa42e5ac8fce380db21d7dfd3e0"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/preservation_boundary.py",
@@ -634,7 +742,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
-      "sha256": "1189d616947147a821466d9cae5f11bf532378b9ec1ad02ada03043f75335eb9"
+      "sha256": "73fd36adb45b249b56f5e4d5a081f2a68b60758826f5348d6f9f52f0eedb797b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
@@ -642,7 +750,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
-      "sha256": "965aa5f8c9fecc8924eb41b2da1fe33990bbbbee18f402d4cd291289c9c875de"
+      "sha256": "3f96e9b8fde93beb08ccde4e881cad6abea73b2d5eb86f90932ab6ba5c9e25fd"
     },
     {
       "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
@@ -818,7 +926,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
-      "sha256": "ebc396f6b31a11ae3cbb3b18c9e4c755efa3e753553cff702a3fa62f1dab85ff"
+      "sha256": "3a167fc5c798c5c3bfbe50dde1614da719395e57448deb251d4bd59290866fa1"
     },
     {
       "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
@@ -1206,7 +1314,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
-      "sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10"
+      "sha256": "6c51a2d200e6ae34edf226c5feabf15d862dc6ab217757bd456ae3a6bdb34ca4"
     },
     {
       "path": "docs/d2/v2/schemas/export-download-transport.schema.json",
@@ -1346,11 +1454,15 @@
     },
     {
       "path": "docs/d2/v2/schemas/op-case-reader.schema.json",
-      "sha256": "b2c36b152525783255610e8cf63dc61fc71214c48f7631b59b8ae31bfdbe3b5a"
+      "sha256": "209ae0bf8726180518aa817dd0ed083a5e0cc22dd3410f9bdb80918ef0dc3c18"
     },
     {
       "path": "docs/d2/v2/schemas/op-case-source.schema.json",
-      "sha256": "218ba63a999de90b61e618a913d5b78f0907c0a6be6f095e8d0b68c4a437cc35"
+      "sha256": "82fcc31e5812a20efe9b0c4b299bdd10520a5df1dadded40acaf72cd4cd776ce"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-config-native.schema.json",
+      "sha256": "a88129c9d3b85fb36ad053da0fdbe68b11a65d7e696d88802ff505cd9b2a068d"
     },
     {
       "path": "docs/d2/v2/schemas/op-registry-descriptor.schema.json",
@@ -1358,7 +1470,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/op-security.schema.json",
-      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+      "sha256": "69a22ac664b5a4cc5bf8f30fab6de8a94226741edb7f41ab0e945bd00c612eb6"
     },
     {
       "path": "docs/d2/v2/schemas/op-tenant-case-adapter.schema.json",
@@ -1454,7 +1566,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
-      "sha256": "21be4767853aed1a3f1acfd49b1e3bc366806b8aec491f52c83f9892471a1bf0"
+      "sha256": "5826b9737c856211b0e7cb082b1c3a6e14a8172de0f940cf72c1b04acc1b8204"
     },
     {
       "path": "docs/d2/v2/schemas/release-authorization.schema.json",
@@ -1510,11 +1622,11 @@
     },
     {
       "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
-      "sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a"
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
     },
     {
       "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
-      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046"
+      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974"
     },
     {
       "path": "docs/d2/v2/schemas/session.entity.schema.json",
@@ -1571,7 +1683,7 @@
     "referencing": "0.37.0"
   },
   "summary": {
-    "checks": 7211,
+    "checks": 8284,
     "failures": 0
   },
   "checks": [
@@ -5316,6 +5428,11 @@
       "details": null
     },
     {
+      "check": "local ref IP-approval.write.v1.schema.json op-security.schema.json#/$defs/OpProof",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "local ref IP-approval.write.v1.schema.json approval.entity.schema.json",
       "valid": true,
       "details": null
@@ -5527,6 +5644,16 @@
     },
     {
       "check": "local ref IP-audit-event.write.v1.schema.json bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-audit-event.write.v1.schema.json op-security.schema.json#/$defs/OpInternalContext",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-audit-event.write.v1.schema.json op-case-reader.schema.json#/$defs/OpCaseReadAudit",
       "valid": true,
       "details": null
     },
@@ -10142,6 +10269,11 @@
     },
     {
       "check": "local ref IP-jit-grant.write.v1.schema.json op-case-source.schema.json#/$defs/OpCaseMutationSource",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref IP-jit-grant.write.v1.schema.json op-security.schema.json#/$defs/OpProof",
       "valid": true,
       "details": null
     },
@@ -18196,6 +18328,16 @@
       "details": null
     },
     {
+      "check": "local ref event_record.entity.schema.json ../EVENT_CATALOG.json#/events/280/schema/properties/payload",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref event_record.entity.schema.json ../EVENT_CATALOG.json#/events/281/schema/properties/payload",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "schema meta export-download-transport.schema.json",
       "valid": true,
       "details": null
@@ -19166,6 +19308,46 @@
       "details": null
     },
     {
+      "check": "schema meta op-config-native.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json op-security.schema.json#/$defs/OpTarget",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json op-security.schema.json#/$defs/OpTarget",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json #/$defs/ReleaseSwitchRequest",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json #/$defs/ConfigNativeRequest",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json #/$defs/ConfigNativeResult",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json #/$defs/HostReleasePointer",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-config-native.schema.json #/$defs/HostReleasePointer",
+      "valid": true,
+      "details": null
+    },
+    {
       "check": "schema meta op-registry-descriptor.schema.json",
       "valid": true,
       "details": null
@@ -19256,7 +19438,17 @@
       "details": null
     },
     {
-      "check": "local ref op-security.schema.json #/$defs/OpTarget",
+      "check": "local ref op-security.schema.json #/$defs/ConfigMigrateFdEnvelope",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-security.schema.json op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-security.schema.json op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
       "valid": true,
       "details": null
     },
@@ -19637,6 +19829,11 @@
     },
     {
       "check": "local ref op-security.schema.json #/$defs/OpExecutionReceipt",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "local ref op-security.schema.json #/$defs/OpTarget",
       "valid": true,
       "details": null
     },
@@ -37559,6 +37756,5286 @@
     {
       "check": "preserve finite timestamp and nullability op_private.op_session.updated_at",
       "valid": true
+    },
+    {
+      "check": "capability matrix exact current IDs",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.create.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.create.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.create.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.create.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.create.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.create.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.project.create.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.project.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.project.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.project.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.stage.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.stage.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.stage.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.stage.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.stage.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.stage.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.stage.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.activate.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.activate.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.activate.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.activate.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.activate.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.activate.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.activate.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.rotate.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.rotate.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.rotate.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.rotate.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.rotate.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.rotate.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.rotate.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.transfer.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.transfer.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.transfer.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.transfer.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.transfer.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.transfer.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.transfer.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.disconnect.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.disconnect.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.disconnect.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.disconnect.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.disconnect.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.disconnect.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.disconnect.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.establish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.establish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.establish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.establish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.establish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.establish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.session.establish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.refresh.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.refresh.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.refresh.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.refresh.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.refresh.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.refresh.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.session.refresh.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.session.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.session.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.session.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.home.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.home.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.home.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.home.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.home.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.home.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-03.home.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.spaces.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.spaces.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.spaces.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.spaces.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.spaces.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.spaces.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-03.spaces.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.start.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.start.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.start.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.start.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.start.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.start.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.onboarding.start.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.resume.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.resume.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.resume.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.resume.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.resume.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.resume.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.onboarding.resume.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.form.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.publish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.publish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.publish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.publish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.publish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.publish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.form.publish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.submit.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.submit.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.submit.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.submit.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.submit.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.submit.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-05.source.submit.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.source.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-05.source.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.analytics.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.analytics.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.analytics.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.analytics.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.analytics.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-05.analytics.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-05.analytics.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.request.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.request.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.request.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.request.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.request.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.request.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.access.request.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.cancel.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.cancel.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.cancel.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.cancel.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.cancel.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.cancel.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.access.cancel.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.access.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.access.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.decide.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.decide.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.decide.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.decide.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.decide.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.decide.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-07.request.decide.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.override.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.override.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.override.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.override.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.override.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-07.request.override.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-07.request.override.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.grant.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.grant.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.grant.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.grant.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.grant.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.grant.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.grant.grant.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.grant.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.expire.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.expire.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.expire.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.expire.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.expire.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.expire.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.grant.expire.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.draft.save.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.draft.save.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.draft.save.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.draft.save.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.draft.save.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.draft.save.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-09.rule.draft.save.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.preview.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.preview.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.preview.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.preview.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.preview.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.preview.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-09.rule.preview.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.publish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.publish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.publish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.publish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.publish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.publish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-09.rule.publish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.rollback.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.rollback.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.rollback.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.rollback.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.rollback.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.rollback.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-09.rule.rollback.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.disable.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.disable.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.disable.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.disable.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.disable.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.disable.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-09.rule.disable.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-09.rule.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-09.rule.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-10.operation.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.cancel.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.cancel.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.cancel.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.cancel.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.cancel.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.cancel.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-10.operation.cancel.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.reconcile.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.reconcile.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.reconcile.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.reconcile.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.reconcile.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.reconcile.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-10.operation.reconcile.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.create.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.create.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.create.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.create.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.create.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.create.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.create.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.assign.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.assign.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.assign.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.assign.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.assign.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.assign.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.assign.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reply.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reply.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reply.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reply.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reply.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reply.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.reply.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.close.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.close.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.close.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.close.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.close.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.close.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.close.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reopen.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reopen.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reopen.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reopen.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reopen.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.reopen.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.reopen.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.invite.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.invite.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.invite.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.invite.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.invite.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.invite.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-12.capability.invite.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.accept.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.accept.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.accept.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.accept.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.accept.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.accept.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-12.capability.accept.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.capability.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-12.capability.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.team.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.team.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.team.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.team.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.team.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.team.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-12.team.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.correct.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.correct.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.correct.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.correct.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.correct.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.correct.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-13.submission.correct.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.delete.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.delete.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.delete.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.delete.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.delete.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.submission.delete.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-13.submission.delete.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.request.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.request.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.request.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.request.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.request.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.request.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-13.export.request.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-13.export.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.evaluate.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.evaluate.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.evaluate.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.evaluate.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.evaluate.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.evaluate.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.evaluate.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.establish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.establish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.establish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.establish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.establish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.establish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.establish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approve.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approve.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approve.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approve.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approve.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approve.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.approve.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.request.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.request.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.request.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.request.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.request.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.request.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.jit.request.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.close.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.close.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.close.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.close.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.close.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.close.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.jit.close.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.create.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.create.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.create.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.create.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.create.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.create.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.create.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.update.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.update.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.update.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.update.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.update.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.update.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.update.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.publish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.publish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.publish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.publish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.publish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.publish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.publish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.unpublish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.unpublish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.unpublish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.unpublish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.unpublish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.unpublish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.unpublish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.delete.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.delete.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.delete.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.delete.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.delete.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.delete.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.delete.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.lookup.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.lookup.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.lookup.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.lookup.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.lookup.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.lookup.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.lookup.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.availability.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.availability.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.availability.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.availability.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.availability.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.availability.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-16.handle.availability.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.claim.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.claim.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.claim.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.claim.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.claim.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.claim.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-16.handle.claim.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.release.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.release.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.release.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.release.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.release.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.release.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-16.handle.release.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.register.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.register.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.register.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.register.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.register.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.register.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-17.registry.register.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.dispatch.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.dispatch.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.dispatch.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.dispatch.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.dispatch.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-17.registry.dispatch.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-17.registry.dispatch.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-18.rule.evaluate.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-18.rule.evaluate.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-18.rule.evaluate.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-18.rule.evaluate.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-18.rule.evaluate.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-18.rule.evaluate.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-18.rule.evaluate.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.update.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.update.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.update.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.update.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.update.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.update.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.resource.update.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.settings.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.update.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.update.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.update.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.update.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.update.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.settings.update.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.settings.update.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.preferences.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.update.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.update.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.update.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.update.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.update.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.preferences.update.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.preferences.update.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.entitlements.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.entitlements.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.entitlements.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.entitlements.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.entitlements.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.entitlements.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-03.entitlements.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.draft.save.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.draft.save.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.draft.save.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.draft.save.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.draft.save.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.draft.save.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.form.draft.save.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.preview.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.preview.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.preview.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.preview.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.preview.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.preview.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.form.preview.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.draft.save.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.draft.save.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.draft.save.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.draft.save.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.draft.save.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.onboarding.draft.save.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.onboarding.draft.save.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.plan.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.plan.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.plan.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.plan.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.plan.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.plan.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.plan.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.start.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.start.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.start.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.start.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.start.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.start.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.start.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.pause.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.pause.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.pause.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.pause.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.pause.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.pause.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.pause.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.resume.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.resume.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.resume.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.resume.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.resume.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.resume.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.resume.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.apply.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.apply.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.apply.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.apply.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.apply.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.apply.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.restriction.apply.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.lift.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.lift.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.lift.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.lift.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.lift.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.restriction.lift.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.restriction.lift.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.diagnostics.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.diagnostics.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.diagnostics.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.diagnostics.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.diagnostics.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.diagnostics.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-10.diagnostics.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enroll.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enroll.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enroll.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enroll.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enroll.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enroll.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.factor.enroll.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.factor.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.start.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.start.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.start.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.start.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.start.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.start.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.recovery.start.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.start.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.start.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.start.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.start.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.start.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.start.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.browser.start.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.complete.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.complete.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.complete.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.complete.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.complete.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.browser.complete.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.browser.complete.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.start_review.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.start_review.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.start_review.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.start_review.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.start_review.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.start_review.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.start_review.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.resolve.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.resolve.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.resolve.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.resolve.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.resolve.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.resolve.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.resolve.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.escalate.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.escalate.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.escalate.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.escalate.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.escalate.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.escalate.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.escalate.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.link_diagnostic.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.link_diagnostic.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.link_diagnostic.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.link_diagnostic.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.link_diagnostic.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.link_diagnostic.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.link_diagnostic.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_messages.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_messages.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_messages.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_messages.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_messages.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_messages.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.list_messages.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_assignees.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_assignees.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_assignees.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_assignees.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_assignees.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.list_assignees.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.list_assignees.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.get_availability.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.get_availability.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.get_availability.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.get_availability.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.get_availability.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.ticket.get_availability.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.ticket.get_availability.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.binding.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.binding.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.update.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.update.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.update.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.update.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.update.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.update.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-03.interests.update.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-03.interests.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-03.interests.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.versions.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.versions.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.versions.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.versions.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.versions.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-04.form.versions.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-04.form.versions.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.grant.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-08.grant.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-08.grant.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.list.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.list.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.list.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.list.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.list.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.operation.list.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-10.operation.list.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.appeal.review.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.appeal.review.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.appeal.review.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.appeal.review.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.appeal.review.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-11.appeal.review.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-11.appeal.review.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-12.owner.transfer.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.correction.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.correction.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.correction.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.correction.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.correction.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.correction.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-13.correction.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.accept.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.accept.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.accept.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.accept.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.accept.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-12.owner.transfer.accept.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-12.owner.transfer.accept.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enrollment.begin.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enrollment.begin.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enrollment.begin.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enrollment.begin.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enrollment.begin.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.factor.enrollment.begin.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.factor.enrollment.begin.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approval.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approval.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approval.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approval.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approval.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.approval.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.approval.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.decide.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.decide.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.decide.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.decide.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.decide.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.decide.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.jit.decide.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.jit.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.decide.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.decide.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.decide.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.decide.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.decide.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.decide.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.recovery.decide.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.reissue.review.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.reissue.review.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.reissue.review.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.reissue.review.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.reissue.review.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-16.handle.reissue.review.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-16.handle.reissue.review.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.bootstrap.session.establish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.bootstrap.session.establish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.bootstrap.session.establish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.bootstrap.session.establish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.bootstrap.session.establish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.bootstrap.session.establish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.bootstrap.session.establish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.bootstrap.admit.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.bootstrap.admit.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.bootstrap.admit.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.bootstrap.admit.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.bootstrap.admit.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.bootstrap.admit.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.bootstrap.admit.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.authorization.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.authorization.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.authorization.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.authorization.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.authorization.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.recovery.authorization.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.recovery.authorization.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.publish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.publish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.publish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.publish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.publish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.publish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.initial_spaces.publish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.initial_spaces.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.initial_spaces.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.cancel.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.cancel.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.cancel.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.cancel.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.cancel.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.cancel.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.cancel.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.finish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.finish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.finish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.finish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.finish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.finish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.finish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-06.migration.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-06.migration.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.intake.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.intake.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.intake.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.intake.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.intake.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.intake.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.custody.intake.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.status.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.status.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.status.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.status.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.status.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.custody.status.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.custody.status.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.challenge.begin.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.challenge.begin.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.challenge.begin.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.challenge.begin.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.challenge.begin.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.challenge.begin.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.op.challenge.begin.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.establish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.establish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.establish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.establish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.establish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.establish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.op.session.establish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.op.session.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-02.op.session.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-02.op.session.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.proof.establish.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.proof.establish.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.proof.establish.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.proof.establish.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.proof.establish.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.proof.establish.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.op.proof.establish.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.case.open.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.case.open.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.case.open.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.case.open.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.case.open.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.case.open.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.op.case.open.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.request.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.request.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.request.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.request.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.request.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.request.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.op.jit.request.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.decide.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.decide.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.decide.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.decide.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.decide.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.decide.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.op.jit.decide.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.op.jit.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.revoke.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.revoke.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.revoke.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.revoke.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.revoke.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.op.jit.revoke.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.op.jit.revoke.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.register.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.register.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.register.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.register.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.register.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.register.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.resource.register.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.control.verify.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.control.verify.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.control.verify.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.control.verify.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.control.verify.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.control.verify.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.resource.control.verify.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-01.resource.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-01.resource.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.deletion.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.deletion.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.deletion.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.deletion.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.deletion.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-15.profile.deletion.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-15.profile.deletion.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.download.issue.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.download.issue.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.download.issue.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.download.issue.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.download.issue.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-13.export.download.issue.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-13.export.download.issue.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-14.assurance.jit.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-14.assurance.jit.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.op.case.diagnostics.read.v1 owner",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.op.case.diagnostics.read.v1 assurance",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.op.case.diagnostics.read.v1 request_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.op.case.diagnostics.read.v1 result_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.op.case.diagnostics.read.v1 error_schema",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "matrix CR-10.op.case.diagnostics.read.v1 capability",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "shared exact readiness bound CR-10.op.case.diagnostics.read.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/12_AUTH_PRIVACY.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/COLD_RESTORE.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_CONTRACTS.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_INTEGRATION.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_INVENTORY.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_S3_DELTA.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_SECURITY.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OP_STORAGE.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/RELEASE_TRUST.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/stream-4/resume-01/CHECKPOINT.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/stream-4/resume-01/INTERFACE_PREVIEW.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/stream-4/resume-01/OFFICIAL_PROVIDER_SOURCE.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/stream-4/resume-01/WIP_SECURITY_DISPOSITION.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/schemas/op-case-reader.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/schemas/op-config-native.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/schemas/op-registry-descriptor.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/schemas/session-cookie-private.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/schemas/session-restore-result.schema.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/03_ARCHITECTURE.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/14_OPERATIONS.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/BUILD_RUN_CONFIG.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/OPERATIONAL_STORAGE.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/SOURCE_REGISTER.md",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_CHECK.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_READBACK.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "exact owner dependency docs/d2/v2/evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "preserve exact isolated secret policy CR-01.custody.intake.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "preserve exact isolated secret policy CR-01.resource.control.verify.v1",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "preserve two narrative source dispositions",
+      "valid": true,
+      "details": null
+    },
+    {
+      "check": "preserve original narrative-vector payload bytes",
+      "valid": true,
+      "details": null
     },
     {
       "check": "download issue has complete examples",

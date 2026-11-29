@@ -23608,7 +23608,7 @@
                 "observed_at": "2026-11-29T12:00:10Z"
               },
               "issuer_id": {
-                "source_value": "x",
+                "source_value": "fixture",
                 "authority_record_id": "admission1",
                 "authority_record_version": 1,
                 "observed_at": "2026-11-29T12:00:10Z"
@@ -23995,7 +23995,7 @@
               "subject_id": "identity1",
               "audience": "bootstrap-audience1",
               "prospective_project_id": "project1",
-              "issuer_id": "x",
+              "issuer_id": "fixture",
               "issuer_key_version": 1,
               "nomination_digest": "82abd83bf2e3114c5509188642fc72d93773d23a2071581519079fea23497884",
               "reviewer_id": "reviewer1",

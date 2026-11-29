@@ -1,49 +1,57 @@
 {
   "scope": "FINITE_DOCUMENTARY_SECURITY_CROSS_RECORD_GUARDS_NOT_CRYPTO_SQL_OR_PRODUCT",
   "semantic_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
-  "source_sha": null,
-  "source_parent_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
-  "all_inputs_identical_to_source_commit": false,
+  "source_sha": "30374e575e6c05207bf1192d477b65e3c2ceceff",
+  "source_parent_sha": "30374e575e6c05207bf1192d477b65e3c2ceceff",
+  "all_inputs_identical_to_source_commit": true,
   "inputs": [
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_security_joins.py",
-      "sha256": "3c0d63efcda568a1cddf4beccc392861cf2ed99d04a8deb6d3a6823b7e4337b4"
+      "sha256": "25e8f769b3f88015108fe81c6223331d4e621895018aee4c6a43b7098e24ed2f"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/SECURITY_CROSS_RECORD_FIXTURE.json",
-      "sha256": "ddc30e907d037bc8e4338228b31635219dad43fc60f22e035d35d62f27a4aa97"
+      "sha256": "87bb8c54462c127b706c7fefb16f96f49faa43062683cf139dae2bd975028c96"
     },
     {
       "path": "docs/d2/v2/COMMAND_CATALOG.json",
-      "sha256": "8e0f73cf90b7b62046bba078c44a17f56f3940fefd466d9ec28dfbd4a4fae06f"
+      "sha256": "cc82a17329ed74849fdf1f9fd3ec570cce52c67e3ce03af1322f2460b2c6f50a"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "sha256": "0b2ee120ce021d94df30689b89d25db1e1a45a42e19c7ac7e605f4842b8297e7"
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
     },
     {
       "path": "docs/d2/v2/DATA_DICTIONARY.csv",
-      "sha256": "621061030717df880fc310489c1aebb3ad9663ea74f8bec36588cd2e2f8a7206"
+      "sha256": "06ff2fa39c3ed746baa4c9e1b30bb94be3136cd398cb0f211bed15cbca2cf456"
     },
     {
       "path": "docs/d2/v2/08_CONTRACTS.md",
-      "sha256": "f01ad5ec18552353ac93bef2d78cca39e0edf22349bc8f52b3f3e104083ab946"
+      "sha256": "e5d1c10a908284917b2fa841681b78842452252ee4db7af371a449b6bf5e7ee7"
     },
     {
       "path": "docs/d2/v2/09_DATA.md",
-      "sha256": "6dc468903802f88729c1cbdd2faa9e5dfe846d4965e7cf634358c98d3e5e65d6"
+      "sha256": "ab08ab22392087e960f2abd4317da9672ddada95f5285261c762fd4acc45fed8"
     },
     {
       "path": "docs/d2/v2/10_DELIVERY_STATES.md",
-      "sha256": "a0f8f34e13a52ecca182ecbe7d6ed83e3b0c9a7fba5e13231b28642a3d71b69a"
+      "sha256": "645ebc15a0c77d39d9b407c0f966d196f0c63ca69037f5e19741eb79d03c19bf"
     },
     {
       "path": "docs/d2/v2/RESOURCE_ADMISSION.md",
-      "sha256": "e1eed06a398428d8cd5f1e1a6a859138eff27d6fdd93cd0f9bcf5b9b25e1da22"
+      "sha256": "34f9ec27aceea2fd727528582a557450c254e7f411fd1de882f0b2edb5b8f13c"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/S4_DEPENDENCIES.json",
-      "sha256": "7cd4c8c5a114a2c850980590a675e131834ce61aacaa9760acc42bd428aff6cb"
+      "sha256": "98f4f75976b1fda953e837bf24cae38b51ad564c6f8a7c6997f2d3a99636b0ba"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
+      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
+    },
+    {
+      "path": "docs/d2/v2/EVENT_CATALOG.json",
+      "sha256": "1b16c12baba06ccee260cd0be73afe82192950a20cdcbe017aed612452c095ee"
     },
     {
       "path": "docs/d2/v2/schemas/CR-01.binding.activate.v1.schema.json",
@@ -607,7 +615,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-approval.write.v1.schema.json",
-      "sha256": "1189d616947147a821466d9cae5f11bf532378b9ec1ad02ada03043f75335eb9"
+      "sha256": "73fd36adb45b249b56f5e4d5a081f2a68b60758826f5348d6f9f52f0eedb797b"
     },
     {
       "path": "docs/d2/v2/schemas/IP-attribution-touch.write.v1.schema.json",
@@ -615,7 +623,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-audit-event.write.v1.schema.json",
-      "sha256": "965aa5f8c9fecc8924eb41b2da1fe33990bbbbee18f402d4cd291289c9c875de"
+      "sha256": "3f96e9b8fde93beb08ccde4e881cad6abea73b2d5eb86f90932ab6ba5c9e25fd"
     },
     {
       "path": "docs/d2/v2/schemas/IP-auth-challenge.write.v1.schema.json",
@@ -791,7 +799,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/IP-jit-grant.write.v1.schema.json",
-      "sha256": "ebc396f6b31a11ae3cbb3b18c9e4c755efa3e753553cff702a3fa62f1dab85ff"
+      "sha256": "3a167fc5c798c5c3bfbe50dde1614da719395e57448deb251d4bd59290866fa1"
     },
     {
       "path": "docs/d2/v2/schemas/IP-membership-observation.write.v1.schema.json",
@@ -1179,7 +1187,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/event_record.entity.schema.json",
-      "sha256": "dd184354805477dbb918a1ec2fea4874255b63462ad10a853175831b3c6e5e10"
+      "sha256": "6c51a2d200e6ae34edf226c5feabf15d862dc6ab217757bd456ae3a6bdb34ca4"
     },
     {
       "path": "docs/d2/v2/schemas/export-download-transport.schema.json",
@@ -1319,11 +1327,15 @@
     },
     {
       "path": "docs/d2/v2/schemas/op-case-reader.schema.json",
-      "sha256": "b2c36b152525783255610e8cf63dc61fc71214c48f7631b59b8ae31bfdbe3b5a"
+      "sha256": "209ae0bf8726180518aa817dd0ed083a5e0cc22dd3410f9bdb80918ef0dc3c18"
     },
     {
       "path": "docs/d2/v2/schemas/op-case-source.schema.json",
-      "sha256": "218ba63a999de90b61e618a913d5b78f0907c0a6be6f095e8d0b68c4a437cc35"
+      "sha256": "82fcc31e5812a20efe9b0c4b299bdd10520a5df1dadded40acaf72cd4cd776ce"
+    },
+    {
+      "path": "docs/d2/v2/schemas/op-config-native.schema.json",
+      "sha256": "a88129c9d3b85fb36ad053da0fdbe68b11a65d7e696d88802ff505cd9b2a068d"
     },
     {
       "path": "docs/d2/v2/schemas/op-registry-descriptor.schema.json",
@@ -1331,7 +1343,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/op-security.schema.json",
-      "sha256": "d05e261709b3ee034f44f3b69d6eac1dbbc0d742b7889a2bc1216d30866b9196"
+      "sha256": "69a22ac664b5a4cc5bf8f30fab6de8a94226741edb7f41ab0e945bd00c612eb6"
     },
     {
       "path": "docs/d2/v2/schemas/op-tenant-case-adapter.schema.json",
@@ -1427,7 +1439,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/registry-descriptor.schema.json",
-      "sha256": "21be4767853aed1a3f1acfd49b1e3bc366806b8aec491f52c83f9892471a1bf0"
+      "sha256": "5826b9737c856211b0e7cb082b1c3a6e14a8172de0f940cf72c1b04acc1b8204"
     },
     {
       "path": "docs/d2/v2/schemas/release-authorization.schema.json",
@@ -1483,11 +1495,11 @@
     },
     {
       "path": "docs/d2/v2/schemas/session-cookie-private.schema.json",
-      "sha256": "437faa27aca9613390b80607967c3be1bb10a4042e93fa866ca16c3182e53c3a"
+      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
     },
     {
       "path": "docs/d2/v2/schemas/session-restore-result.schema.json",
-      "sha256": "ac40768b147aeb014aca79f7b1d3e3a2148753af455890821fbe015ecefa5046"
+      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974"
     },
     {
       "path": "docs/d2/v2/schemas/session.entity.schema.json",
@@ -1550,12 +1562,16 @@
       "sha256": "64fd83ad32156f5b491211289e490a52c6930859020cb1d543cc4c80823d0ae0"
     },
     {
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
+      "sha256": "8f387737644407774326039c19369b8d57e236e7002b8161ecee3dabb8bfe6ca"
+    },
+    {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
       "sha256": "6e15c45e2c3b97479c58f882d14f48f27709f0ae60c28b6455001aee1acaf721"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
-      "sha256": "f52d53457051e5dffdbd7ea5cc0f2e0d3cd5fb3d22f047b8a030123284cb797b"
+      "sha256": "325e66fa413fb973ccaec95c7cd476a19b96cd5ace52b7c7fa549df85b95eb95"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_LIFECYCLE_VECTORS.json",
@@ -1563,7 +1579,11 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_PUBLIC_VECTORS.json",
-      "sha256": "97016613d9bf0d7d4c26722e754de23bcc1c1fe1909f46a8768bfbf4a705af80"
+      "sha256": "f54d1af88dc7b2980bad5fc1fcad1bb8ea9cdf300c2abd4794d88f4858904e2c"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_REMAINING_BRANCH_VECTORS.json",
+      "sha256": "6681f813cef917ce52f02a11613d2bf904cd11b6d760004ac4cdc63babe48ddc"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_RETRY_VECTORS.json",
@@ -1571,7 +1591,7 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_SECURITY_FULL_VECTORS.json",
-      "sha256": "8ecb3bbc97b8b80595e0b05ccbdd6df6fbfdfc7f169357a96624e4181ada5d80"
+      "sha256": "f279adef7dee940a54c1038e5af9da7098e9f7d507a03a41d296d503de308c23"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_VERSION_CLASS_VECTORS.json",
@@ -1584,7 +1604,7 @@
     "referencing": "0.37.0"
   },
   "summary": {
-    "cases": 65,
+    "cases": 114,
     "mismatches": 0
   },
   "checks": [
@@ -1695,12 +1715,12 @@
       "expected": [
         "session1",
         "mutation1",
-        "2026-11-29T12:05:00Z"
+        "2026-11-29T12:15:10Z"
       ],
       "actual": [
         "session1",
         "mutation1",
-        "2026-11-29T12:05:00Z"
+        "2026-11-29T12:15:10Z"
       ],
       "matches": true
     },
@@ -1984,6 +2004,300 @@
       "case": "contradictory genesis case denies",
       "expected": false,
       "actual": false,
+      "matches": true
+    },
+    {
+      "case": "actual TENANT_CASE digest join request",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "actual TENANT_CASE digest join decision",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "first-control actual source T0_attempt",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "first-control actual source T1_attempt",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "first-control actual source T1_evidence",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "first-control no customer BotBinding prerequisite",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "provider bot is not actor identity",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "candidate proof creates no BindingResource",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "canonical initial Identity state preserved",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "every private bootstrap error has closed public mapping",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap transport does not require an existing Session",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "own close no fresh-proof requirement",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "actual closed public reader baseline shape",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "public reader body cannot supply authority field tenant_session_id",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "case": "public reader body cannot supply authority field installation_role",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "case": "public reader body cannot supply authority field verified_context",
+      "expected": false,
+      "actual": false,
+      "matches": true
+    },
+    {
+      "case": "no ordinary projection of OP audit even actor-ID collision",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "private control consumers only OpCaseApprovalRequested.v1",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "private control consumers only OpCaseApprovalDecided.v1",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "stored nomination issuer is actual signed issuer",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "restricted session current access clock",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "session authentication may outlive nomination without renewed bootstrap authority",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "provider assertion at most60 seconds op-login-assert1",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "provider assertion at most60 seconds op-login-assert2",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "provider assertion at most60 seconds op-request-assert1",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "provider assertion at most60 seconds op-decision-assert1",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "LOGIN challenge has no established principal op-login-challenge1",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "LOGIN challenge has no established principal op-login-challenge2",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "factor enrollment follows identity establish and precedes FIRST_OWNER grant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "promoted session follows actual first-owner grant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock identity",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock binding",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock nomination",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock session",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock mutation_receipt",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child tenant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child session",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child capability_grant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child factor_registration",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "project preparation precedes verified factor",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "first owner Session and tenant commit share actual grant time",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "Session promotion retains original bootstrap creation",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "project prepared child community",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "project prepared child initial_resource",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "control attempt after FIRST_OWNER",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "T1 attempt retains original creation",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "observation before evidence commit",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "resource control retains project preparation creation",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "resource control update follows evidence",
+      "expected": true,
+      "actual": true,
       "matches": true
     }
   ],

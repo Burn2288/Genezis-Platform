@@ -1,9 +1,9 @@
 {
-  "checked_at_utc": "2026-11-29T12:18:59.891727Z",
+  "checked_at_utc": "2026-11-29T13:45:00.399000Z",
   "scope": "COMPLETE_DOCUMENT_SCHEMA_RECORDS_NOT_RUNTIME",
   "resolver": "local referencing.Registry; network forbidden",
   "format_checker": "jsonschema.FormatChecker",
-  "transition_count": 275,
+  "transition_count": 277,
   "alias_count": 1,
   "aliases": [
     {
@@ -18,7 +18,7 @@
       "external_effect": "none",
       "error": "INVALID_STATE",
       "ui": "Refresh scoped view",
-      "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected",
+      "authorization": "server actor/scope/capability; current session and binding epochs; CR-14 where protected Shared DOC-P04.ordinary-readiness guard (exact genesis/post-cold branch) before ordinary admission; no bootstrap/OP bypass.",
       "concurrency": "expected_version CAS; aggregate version +1; same semantic idempotency key returns prior visible result",
       "retry_recovery": "no automatic replay of possible external effect; restore applies deletion/revocation watermarks before reads or dispatch",
       "audit": "event ID + actor reference + reason code + correlation; no raw credentials/content",
@@ -6860,19 +6860,19 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/request",
           "fixture": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.decide.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "decision": "APPROVE"
             },
-            "idempotency_key": "demo_idempotency_key",
+            "idempotency_key": "CR-14.assurance.jit.decide.v1-key",
             "expected_version": 1,
             "security_references": {
-              "proof_id": "proof_demo"
+              "proof_id": "op-decision-proof1"
             }
           },
           "errors": []
@@ -6881,14 +6881,14 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/result",
           "fixture": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.decide.v1-request",
             "result": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "version": 2,
               "state": "ACTIVE",
-              "expires_at": "2026-11-28T20:30:00Z"
+              "expires_at": "2026-11-29T12:10:00Z"
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "errors": []
         },
@@ -6993,15 +6993,15 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/request",
           "fixture": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.close.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id"
+              "jit_id": "grant1"
             },
-            "idempotency_key": "demo_idempotency_key",
+            "idempotency_key": "CR-14.assurance.jit.close.v1-key",
             "expected_version": 1
           },
           "errors": []
@@ -7010,14 +7010,14 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.close.v1.schema.json#/$defs/result",
           "fixture": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.close.v1-request",
             "result": {
-              "reference_id": "demo_reference_id",
+              "reference_id": "grant1",
               "state": "CLOSED",
-              "expires_at": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-11-29T12:10:00Z",
               "version": 2
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "errors": []
         },
@@ -8765,24 +8765,27 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/request",
           "fixture": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.request.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "case_id": "demo_case_id",
+              "case_id": "case1",
               "purpose": "demo_purpose",
-              "resource_id": "demo_resource_id",
+              "resource_id": "resource1",
               "actions": [
                 "diagnostics.read"
               ],
               "resource_ids": [
-                "resource_demo"
+                "resource1"
               ]
             },
-            "idempotency_key": "demo_idempotency_key",
-            "expected_version": 1
+            "idempotency_key": "CR-14.assurance.jit.request.v1-key",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "op-request-proof1"
+            }
           },
           "errors": []
         },
@@ -8790,14 +8793,14 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.request.v1.schema.json#/$defs/result",
           "fixture": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.request.v1-request",
             "result": {
-              "reference_id": "demo_reference_id",
+              "reference_id": "grant1",
               "state": "PENDING",
-              "expires_at": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-11-29T12:10:00Z",
               "version": 1
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "errors": []
         },
@@ -8902,19 +8905,19 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/request",
           "fixture": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.decide.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "decision": "APPROVE"
             },
-            "idempotency_key": "demo_idempotency_key",
+            "idempotency_key": "CR-14.assurance.jit.decide.v1-key",
             "expected_version": 1,
             "security_references": {
-              "proof_id": "proof_demo"
+              "proof_id": "op-decision-proof1"
             }
           },
           "errors": []
@@ -8923,14 +8926,14 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.decide.v1.schema.json#/$defs/result",
           "fixture": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.decide.v1-request",
             "result": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "version": 2,
               "state": "REJECTED",
-              "expires_at": "2026-11-28T20:30:00Z"
+              "expires_at": "2026-11-29T12:10:00Z"
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "errors": []
         },
@@ -9035,19 +9038,19 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/request",
           "fixture": {
-            "request_id": "demo_request_id",
+            "request_id": "CR-14.assurance.jit.revoke.v1-request",
             "scope": {
               "kind": "TENANT",
-              "tenant_id": "fixture_tenant_id"
+              "tenant_id": "tenant1"
             },
             "input": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "reason_code": "demo_reason_code"
             },
-            "idempotency_key": "demo_idempotency_key",
+            "idempotency_key": "CR-14.assurance.jit.revoke.v1-key",
             "expected_version": 1,
             "security_references": {
-              "proof_id": "proof_demo"
+              "proof_id": "op-revoke-proof1"
             }
           },
           "errors": []
@@ -9056,13 +9059,13 @@
           "status": "PASS",
           "schema": "schemas/CR-14.assurance.jit.revoke.v1.schema.json#/$defs/result",
           "fixture": {
-            "request_id": "fixture_request_id",
+            "request_id": "CR-14.assurance.jit.revoke.v1-request",
             "result": {
-              "jit_id": "demo_jit_id",
+              "jit_id": "grant1",
               "version": 2,
               "state": "REVOKED"
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "errors": []
         },
@@ -18482,16 +18485,16 @@
           "status": "PASS",
           "schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/request",
           "fixture": {
-            "request_id": "demo_request_id",
+            "request_id": "bootstrap-request1",
             "scope": {
               "kind": "GLOBAL_OWNER"
             },
             "input": {
-              "provider_assertion_receipt_id": "fixture_provider_assertion_receipt_id",
-              "bootstrap_audience": "fixture_bootstrap_audience",
-              "nomination_receipt_id": "fixture_nomination_receipt_id"
+              "provider_assertion_receipt_id": "final1",
+              "bootstrap_audience": "bootstrap-audience1",
+              "nomination_receipt_id": "nomination1"
             },
-            "idempotency_key": "demo_idempotency_key",
+            "idempotency_key": "bootstrap-key1",
             "expected_version": 1
           },
           "errors": []
@@ -18500,18 +18503,19 @@
           "status": "PASS",
           "schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/result",
           "fixture": {
-            "request_id": "fixture_request_id",
+            "request_id": "bootstrap-request1",
             "result": {
-              "session_id": "fixture_session_id",
-              "subject_id": "fixture_subject_id",
+              "session_id": "session1",
+              "subject_id": "identity1",
               "scope_kind": "GLOBAL_OWNER",
               "version": 1,
               "state": "ACTIVE",
-              "expires_at": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-11-29T12:15:10Z",
               "purpose": "BOOTSTRAP_RESTRICTED",
-              "bootstrap_nomination_id": "fixture_bootstrap_nomination_id"
+              "bootstrap_nomination_id": "nomination1",
+              "telegram_identity_verified": true
             },
-            "correlation_id": "fixture_correlation_id"
+            "correlation_id": "correlation1"
           },
           "errors": []
         },
@@ -26721,6 +26725,168 @@
       }
     },
     {
+      "transition_id": "ST-277",
+      "entity": "approval",
+      "target_state": "PENDING",
+      "status": "PASS",
+      "schema": "schemas/approval.entity.schema.json",
+      "fixture": {
+        "id": "approval1",
+        "version": 1,
+        "created_at": "2026-11-29T12:00:10Z",
+        "updated_at": "2026-11-29T12:00:10Z",
+        "tenant_id": "tenant1",
+        "intent_id": "grant1",
+        "approver_subject_id": "op-approver1",
+        "expires_at": "2026-11-29T12:10:00Z",
+        "state": "PENDING"
+      },
+      "errors": [],
+      "guard_review": "Actual authenticated OP_CASE request/decision coordinator only; real preassigned independent scoped OpPrincipal Approval.intent_id=allocated JitGrant.id; exact private receipt/proof/session/actor/source/current epochs. Create requires absent row and registry-qualified distinct assignee, no prior active JIT. Decision requires current PENDING Approval exact assignee/current strong OpProof, not case requester predicate.",
+      "atomic_review": "Same primary JIT request/decision UOW: actual Approval PENDING create v1 or exact PENDING->APPROVED/DECLINED CAS+1, registered private control event, actual request/decision OpMutationReceipt+OpProof bind/audit/idempotency; root Grant write/event in same transaction. Rollback all. No query-created rows, public approval alias, Operation/outbox effect or authority renewal.",
+      "event_schema": "EVENT_CATALOG.json OpCaseApprovalRequested.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "OpCaseApprovalRequested.v1",
+          "schema_version": 1,
+          "aggregate_id": "approval1",
+          "aggregate_version": 1,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "approval1",
+            "previous_state": "ABSENT",
+            "state": "PENDING",
+            "reason_code": "OP_CASE_APPROVAL_PENDING"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.op_case.approval.create.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-278",
+      "entity": "approval",
+      "target_state": "APPROVED",
+      "status": "PASS",
+      "schema": "schemas/approval.entity.schema.json",
+      "fixture": {
+        "id": "approval1",
+        "version": 2,
+        "created_at": "2026-11-29T12:00:10Z",
+        "updated_at": "2026-11-29T12:00:30Z",
+        "tenant_id": "tenant1",
+        "intent_id": "grant1",
+        "approver_subject_id": "op-approver1",
+        "expires_at": "2026-11-29T12:10:00Z",
+        "state": "APPROVED"
+      },
+      "errors": [],
+      "guard_review": "Actual authenticated OP_CASE request/decision coordinator only; real preassigned independent scoped OpPrincipal Approval.intent_id=allocated JitGrant.id; exact private receipt/proof/session/actor/source/current epochs. Create requires absent row and registry-qualified distinct assignee, no prior active JIT. Decision requires current PENDING Approval exact assignee/current strong OpProof, not case requester predicate.",
+      "atomic_review": "Same primary JIT request/decision UOW: actual Approval PENDING create v1 or exact PENDING->APPROVED/DECLINED CAS+1, registered private control event, actual request/decision OpMutationReceipt+OpProof bind/audit/idempotency; root Grant write/event in same transaction. Rollback all. No query-created rows, public approval alias, Operation/outbox effect or authority renewal.",
+      "event_schema": "EVENT_CATALOG.json OpCaseApprovalDecided.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "OpCaseApprovalDecided.v1",
+          "schema_version": 1,
+          "aggregate_id": "approval1",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "approval1",
+            "previous_state": "PENDING",
+            "state": "APPROVED",
+            "reason_code": "OP_CASE_APPROVAL_DECIDED"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.op_case.approval.decide.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
+      "transition_id": "ST-278",
+      "entity": "approval",
+      "target_state": "DECLINED",
+      "status": "PASS",
+      "schema": "schemas/approval.entity.schema.json",
+      "fixture": {
+        "id": "approval1",
+        "version": 2,
+        "created_at": "2026-11-29T12:00:10Z",
+        "updated_at": "2026-11-29T12:00:30Z",
+        "tenant_id": "tenant1",
+        "intent_id": "grant1",
+        "approver_subject_id": "op-approver1",
+        "expires_at": "2026-11-29T12:10:00Z",
+        "state": "DECLINED"
+      },
+      "errors": [],
+      "guard_review": "Actual authenticated OP_CASE request/decision coordinator only; real preassigned independent scoped OpPrincipal Approval.intent_id=allocated JitGrant.id; exact private receipt/proof/session/actor/source/current epochs. Create requires absent row and registry-qualified distinct assignee, no prior active JIT. Decision requires current PENDING Approval exact assignee/current strong OpProof, not case requester predicate.",
+      "atomic_review": "Same primary JIT request/decision UOW: actual Approval PENDING create v1 or exact PENDING->APPROVED/DECLINED CAS+1, registered private control event, actual request/decision OpMutationReceipt+OpProof bind/audit/idempotency; root Grant write/event in same transaction. Rollback all. No query-created rows, public approval alias, Operation/outbox effect or authority renewal.",
+      "event_schema": "EVENT_CATALOG.json OpCaseApprovalDecided.v1",
+      "event_defined": true,
+      "full_event_check": {
+        "fixture": {
+          "event_id": "x",
+          "event_type": "OpCaseApprovalDecided.v1",
+          "schema_version": 1,
+          "aggregate_id": "approval1",
+          "aggregate_version": 2,
+          "tenant_id": "tenant1",
+          "resource_id": "resource1",
+          "correlation_id": "x",
+          "causation_id": null,
+          "occurred_at": "2026-11-28T20:00:00Z",
+          "recorded_at": "2026-11-28T20:00:00Z",
+          "payload": {
+            "aggregate_id": "approval1",
+            "previous_state": "PENDING",
+            "state": "DECLINED",
+            "reason_code": "OP_CASE_APPROVAL_DECIDED"
+          },
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant1"
+          }
+        },
+        "errors": [],
+        "status": "PASS"
+      },
+      "operation_link": {
+        "internal_procedure": "internal.op_case.approval.decide.v1",
+        "typed_owner_protocol": "INTERNAL_PROTOCOLS.json; transition exact guards/atomic set"
+      }
+    },
+    {
       "transition_id": "ST-029",
       "entity": "step_up_proof",
       "target_state": "REVOKED",
@@ -31364,7 +31530,7 @@
     }
   ],
   "summary": {
-    "transition_PASS": 296,
+    "transition_PASS": 299,
     "transition_FAIL": 0,
     "transition_BLOCKED": 0,
     "entity_PASS": 102,

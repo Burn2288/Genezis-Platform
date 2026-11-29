@@ -78,8 +78,8 @@
       "value": {
         "id": "owner-binding-manage1",
         "version": 1,
-        "created_at": "2026-11-28T20:00:00Z",
-        "updated_at": "2026-11-28T20:00:00Z",
+        "created_at": "2026-11-29T12:00:40Z",
+        "updated_at": "2026-11-29T12:00:40Z",
         "tenant_id": "project1",
         "subject_id": "identity1",
         "resource_id": null,
@@ -97,13 +97,13 @@
       "value": {
         "id": "owner-factor1",
         "version": 1,
-        "created_at": "2026-11-28T20:00:00Z",
-        "updated_at": "2026-11-28T20:00:00Z",
+        "created_at": "2026-11-29T12:00:25Z",
+        "updated_at": "2026-11-29T12:00:25Z",
         "subject_id": "identity1",
         "provider_ref": "x",
         "credential_ref": "x",
         "assurance": "STRONG_MFA",
-        "enrolled_at": "2026-11-28T20:00:00Z",
+        "enrolled_at": "2026-11-29T12:00:25Z",
         "revoked_at": null,
         "state": "ACTIVE"
       },
@@ -275,7 +275,7 @@
       "value": {
         "id": "resource1",
         "version": 2,
-        "created_at": "2026-11-29T12:01:00Z",
+        "created_at": "2026-11-29T12:00:15Z",
         "updated_at": "2026-11-29T12:01:02Z",
         "tenant_id": "project1",
         "community_id": "community1",

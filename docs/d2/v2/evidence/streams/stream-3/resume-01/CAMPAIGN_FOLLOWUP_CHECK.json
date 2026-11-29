@@ -739,8 +739,8 @@
   ],
   "scope": "TARGETED_CAMPAIGN_SOURCE_AND_PRESERVATION_BOUNDARY_ONLY",
   "semantic_source_sha": "8a9427856dc5ded821d5bd3460635331a5e9a437",
-  "source_sha": "68cd3a3cb9c84b29a9dfdc063afffc6ed2a9192a",
-  "source_parent_sha": "68cd3a3cb9c84b29a9dfdc063afffc6ed2a9192a",
+  "source_sha": "e8e4abf9c4a2558ac680fb9ffbc378758f4ed7e8",
+  "source_parent_sha": "e8e4abf9c4a2558ac680fb9ffbc378758f4ed7e8",
   "all_inputs_identical_to_source_commit": true,
   "inputs": [
     {
@@ -753,7 +753,7 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_sources.py",
-      "sha256": "d116dab860500bbc902e79a71fa80895838ce840f209080e71998023b7ca3323"
+      "sha256": "2f3a3f66050d92dcdde1629eb52412e6df263aa42e5ac8fce380db21d7dfd3e0"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CAMPAIGN_FINITE_CASES.json",
@@ -765,11 +765,11 @@
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "sha256": "315536eecde84883496f96dd00d8c56b19041b6d675fcab82998a423758b9e0a"
+      "sha256": "23d43877a2288f74f859c15b027d4fcbca170c5bc090147b802881e040de35da"
     },
     {
       "path": "docs/d2/v2/OP_STORAGE.md",
-      "sha256": "6f603281698dfab3574546b6e3842892d1d902f5369fa2753f548670c95505f7"
+      "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0"
     },
     {
       "path": "AGENTS.md",

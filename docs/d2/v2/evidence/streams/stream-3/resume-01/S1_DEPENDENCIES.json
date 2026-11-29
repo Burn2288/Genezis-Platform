@@ -1,51 +1,53 @@
 {
-  "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
-  "reason": "Actual owner build/policy/readiness and campaign storage dependency inclusion, not replacement of pinned start/base or ownership of these files. Remaining S1 security interfaces stay explicit in its readback.",
+  "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+  "reason": "Exact current owner source accepted through chief f636e7e; prior source remains historical provenance, never copied over latest owner files.",
   "byte_exact_dependencies": [
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "sha256": "c4a396d413370f98fcbdd18040de8e5e0014867898f5de3a1b2d0043544108a1"
+      "sha256": "ac66b2c65187ee56d09f722840c37b169ea5fa9b618c066d59e285a4eeb44962"
     },
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/14_OPERATIONS.md",
-      "sha256": "25e794a89f8e07d7e21963bba3bbb84ffafd24a45a33cb5fc6539dbdbcb30e61"
+      "sha256": "f6e3d1df95ec2667090279ef0dbc45f366954fa6c814ff494bc0b558aba58fc9"
     },
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/BUILD_RUN_CONFIG.md",
-      "sha256": "2cc2e6c848914fbb8dfc68902287a5eccafb5820a03d91673db3bb6b0c9967bd"
+      "sha256": "a38cbadccb1864c9cdd3e60999dc06c6d5023e0e769f86f38c387c11c0fb6b30"
     },
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
-      "sha256": "fb46cdf0ea30f5c323e1ffed722dce59ecdd1ade379db2a9a8738960ff5c4c37"
+      "sha256": "9247fab5892fda17ae7bd48c6978d76885619726451028dbd579a87688411ab7"
     },
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "sha256": "17be726cceef424527bff7dd0a9a92c08497cc61404399dfa57e8f521a771a00"
+      "sha256": "5be007dc58ce839ea50828693195e5e8c1b621d2ff48e7d5e9f815c8a1ca7034"
     },
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
-      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
-    },
-    {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
-      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_READBACK.json",
-      "sha256": "b5704ce3696ed541fc0a991a51c7fefe343c085d72121db65752bec782af8c0a"
-    },
-    {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_CHECK.json",
       "sha256": "c9eff625b19c14a3a145166285cb4d508cc1dd5ef2bd6206965d11bdbc8c2089"
     },
     {
-      "source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_S4_ACTUAL_READBACK.json",
+      "sha256": "b5704ce3696ed541fc0a991a51c7fefe343c085d72121db65752bec782af8c0a"
+    },
+    {
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
+      "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_SOURCE_STORAGE_DISPOSITION.json",
+      "sha256": "a8057eb8793fdee1a4d49fd265abb5953d0a7352cd90fe6ef4eae4b923bcb56b"
+    },
+    {
+      "source_sha": "d0d1db8a843bd4c3a7f50c82147278d5b3f2979b",
       "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/check_s4_build_readiness.py",
       "sha256": "3be88e24973c3c7b064bebac16e259e8bcd9447c1589d44ef41dd1a614ffd702"
     }
-  ]
+  ],
+  "historical_source_sha": "f8702eb6165a0827c2edd722a1d954fe8cd8e17b",
+  "tree": "3dc8f14d8f9a1c382d971aeb74a313780063fff0"
 }

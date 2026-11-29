@@ -3,6 +3,8 @@ import argparse,csv,hashlib,json,sys
 from pathlib import Path
 from datetime import datetime
 import jsonschema
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
 sys.path.insert(0,str(Path(__file__).resolve().parents[4]/"evidence/stream-4/checks"))
 sys.dont_write_bytecode=True
 import op_predicates as model
@@ -10,7 +12,12 @@ import op_predicates as model
 r=Path(__file__).resolve().parents[4]
 load=lambda p:json.loads(p.read_text())
 s=load(r/'schemas/op-security.schema.json');d=s['$defs'];v=load(r/'evidence/stream-4/OP_BOUNDARY_VECTORS.json');contracts=load(r/'OP_CONTRACTS.json')['operations'];inv=load(r/'OP_INVENTORY.json')['records'];ports=load(r/'OP_INTERNAL_PORTS.json')['ports']
-def validate(n,x):jsonschema.Draft202012Validator({**d[n],'$defs':d},format_checker=jsonschema.FormatChecker()).validate(x)
+# Closed local registry resolves newly introduced native relative refs without IO.
+registry=Registry()
+for path in (r/'schemas').glob('*.json'):
+ schema=load(path);schema['$id']=path.resolve().as_uri()
+ registry=registry.with_resource(path.resolve().as_uri(),Resource.from_contents(schema,default_specification=DRAFT202012))
+def validate(n,x):jsonschema.Draft202012Validator({'$ref':(r/'schemas/op-security.schema.json').resolve().as_uri()+'#/$defs/'+n},registry=registry,format_checker=jsonschema.FormatChecker()).validate(x)
 def pointer(q,ptr):
  for k in ptr.lstrip('/').split('/'):q=q[k.replace('~1','/').replace('~0','~')]
  return q
@@ -31,7 +38,13 @@ for x in v['complete_public_envelopes']:validate(x['schema'].split('/')[-1],x['i
 for x in v['complete_first_migration_records']:validate(x['record'],x['instance'])
 for x in contracts:jsonschema.Draft202012Validator(load(r/'schemas/op-registry-descriptor.schema.json')).validate(x['registry_descriptor'])
 for e in inv:
- q=d[e['record']];assert set(q['properties'])=={f['name'] for f in e['fields']}
+ q=d[e['record']]
+ if e['record']=='OpAuthFdEnvelope':
+  assert e['fields_apply_to']=='ConfigMigrateFdEnvelope unchanged migration-only arm'
+  assert [v['$ref'] for v in q['oneOf']]==['#/$defs/ConfigMigrateFdEnvelope','op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope','op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope']
+  assert e['codec_variants']==['schemas/op-security.schema.json#/$defs/ConfigMigrateFdEnvelope','schemas/op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope','schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope']
+  q=d['ConfigMigrateFdEnvelope']
+ assert set(q['properties'])=={f['name'] for f in e['fields']}
  for f in e['fields']:assert f['schema']==q['properties'][f['name']] and f['required']==(f['name'] in q['required'])
  assert e['writer'] and e['state_disposition']
 for e in ports:
@@ -49,8 +62,14 @@ assert any(t['bound'][k]!=t['invalid_clear'][k] for k in keys)
 
 current=load(r/'COMMAND_CATALOG.json')['operations'];by={x['id']:x for x in current};rows=list(csv.DictReader((r/'CAPABILITY_MATRIX.csv').open()))
 assert len(rows)==len(current) and {x['operation_id'] for x in rows}==set(by)
-for x in contracts:assert by[x['id']]==x,('exact OP upstream descriptor changed',x['id'])
+for x in contracts:
+ actual=by[x['id']]
+ assert actual['ordinary_readiness_ref']=='INTERNAL_PROTOCOLS.json#/ordinary_readiness_guard'
+ assert {k:v for k,v in actual.items() if k!='ordinary_readiness_ref'}==x,('exact OP upstream descriptor changed',x['id'])
 for row in rows:
- for k in ['request_schema','result_schema','error_schema','capability','assurance']:assert row[k]==by[row['operation_id']][k]
+ for k in ['request_schema','result_schema','error_schema','assurance']:assert row[k]==by[row['operation_id']][k]
+ expected_capability=by[row['operation_id']]['capability']
+ if row['operation_id']=='CR-01.settings.update.v1':expected_capability+='; DETECTOR_EXCEPTIONS additionally rule.publish on actual resource'
+ assert row['capability']==expected_capability
 report={'scope':'CURRENT_OP_SHAPES_INVENTORY_PORTS_AND_FINITE_SOURCE_PREDICATES_NOT_RUNTIME','upstream':'b32429d07bd99ed9bd5a1184bd885f2258651f5c','record_fixtures':len(v['complete_record_fixtures']),'public_envelopes':len(v['complete_public_envelopes']),'first_migration_snapshots':len(v['complete_first_migration_records']),'login_negative_models':len(v['login_negatives']),'execution_negative_models':len(v['execution_negative_models']),'operational_records':len(inv),'operational_ports':len(ports),'exact_catalog_descriptors':len(contracts),'current_capability_rows':len(rows),'errors':[],'runtime':'NOT_RUN','sql':'NOT_RUN','cryptographic_verification':'NOT_RUN'}
 (r/'evidence/streams/stream-3/PERSONAL_OP_CURRENT_CHECK.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
