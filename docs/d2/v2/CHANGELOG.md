@@ -18,7 +18,7 @@
 
 Существенно расширены полные public/internal DTO, authoritative fields, typed writers/producer ports, автоматы, events и result/state bindings. Внесены явные first-owner activation и invited first-factor пути, local-only proof/receipt semantics, tenant/global privacy и RESTORE completion, null-safe consumer dedup и сериализация semantic replay key. Для evaluator выбран reserve-before-compute с durable outcomes и whole-plan action/event commit. Stateful moderation задаёт sliding receive-time window, отдельные message/delivery identities и rolling notification suppression. Initial-space policy и migration имеют сохранённые revisions/cohorts/progress/restart semantics.
 
-First-resource/R2 admission и14 дополнительных source cases личной квалификации S5 находятся в текущей интеграции S3. До опубликованного полного source, синхронизации UX и peer readback эти изменения не считаются завершённым общим closure.
+First-resource/R2 admission и14 дополнительных source cases личной квалификации S5 опубликованы S3 `d8cd637367ebb8db611f03a4d026ace0c518b357` и интегрированы chief `ba41de7`. Полный результат S5 `5acf723` содержит105 личных notes и315 критериев, включая дополнительные concrete gaps сверх14 central cases. Их current-source disposition, cold-genesis canonical join, синхронизация UX и peer readback продолжаются; общая готовность не установлена.
 
 ## OP, custody и эксплуатация
 
