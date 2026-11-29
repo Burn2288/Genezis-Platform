@@ -228,9 +228,9 @@
     },
     {
       "path": "docs/d2/v2/CORRECTION_MAP.md",
-      "bytes": 18650,
-      "sha256": "7227e6422213a52df90f6be4cc23f90713cd966b087262dff5670edc6fecc86a",
-      "git_blob_sha": "8690a583c2a238e8f8b211dc7aaba569e0addf0b"
+      "bytes": 19607,
+      "sha256": "21583cb4737ae3153db065a55ad5198308af62a25997a5cdcf59844e0ca84a39",
+      "git_blob_sha": "f2235c536ae7247bc1b1b127678998f09e9ad931"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
@@ -306,9 +306,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 82558,
-      "sha256": "e39e93356a9ba95cf3b16694a9eed90a7043cb273a2841550d0f7c7f911ef2e7",
-      "git_blob_sha": "4dff922f4b3d2f30f0189f5e155b6310bafa4e94"
+      "bytes": 82803,
+      "sha256": "3930ba53a8497b9772878199c36d4104c4b2e82d044818fa96463e039e531261",
+      "git_blob_sha": "4d5cb47635539a6368dafa41e8995844dbacd315"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -714,9 +714,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/DOC_AREA_EVIDENCE.json",
-      "bytes": 15778,
-      "sha256": "f184873baee58d3bdff2d2898d94de995f2a6cb411e55fddee6d1e31ef2de666",
-      "git_blob_sha": "7c6bd71ea4b68eb8ef934fe20641695ecbd08b60"
+      "bytes": 15950,
+      "sha256": "f4acc974eab597125db75c7762af436b8d576441ba9f214fac03c13e3f0b1b34",
+      "git_blob_sha": "6bfd603c3d69938c4e047f51860f1ff9a269d48f"
     },
     {
       "path": "docs/d2/v2/evidence/chief/F595_OWNER_DEPENDENCY_RESOLUTION.json",
@@ -804,9 +804,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/chief/RESUME_PROCESS_LEDGER.json",
-      "bytes": 5646,
-      "sha256": "0e193ab79e2bbb6cbc0b06ae1bbdf6786e7e0ba9e746a29c8deef9e3b34b575a",
-      "git_blob_sha": "62540adc1d2fc8bff32032996f49c35820ba7480"
+      "bytes": 6204,
+      "sha256": "b1fda9b2270aaa896949630ff06b49a14288cf11aae8683dbe9c0ff44bc7a440",
+      "git_blob_sha": "e19960a2b96394fa309ccb99c55bc624bfa87973"
     },
     {
       "path": "docs/d2/v2/evidence/chief/S3_MERGE_DISPOSITION.md",
@@ -2669,6 +2669,18 @@
       "git_blob_sha": "f6eab70589f0f5c16f30bcf61eec0ae954277aea"
     },
     {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_BOOTSTRAP_SESSION_CORRECTION.md",
+      "bytes": 2318,
+      "sha256": "4660d2d82ecdf6bc27d4f740af8d7cdd80525152757aca8df76f44f5b374f9e5",
+      "git_blob_sha": "25f522b46cd5fde87dcaa004c10d0623a0e61874"
+    },
+    {
+      "path": "docs/d2/v2/evidence/stream-5/RESUME_01_BOOTSTRAP_SESSION_CORRECTION_PROOF.json",
+      "bytes": 597450,
+      "sha256": "b29d8f16f947f08fa1c8fa5be129b6d41baf7b6ed8f052a67dd5fababea5c6d0",
+      "git_blob_sha": "61d4c2b576fba5bc5ef01b1fd84df71a07c96ed4"
+    },
+    {
       "path": "docs/d2/v2/evidence/stream-5/RESUME_01_CHANGED_INPUT_DEPENDENCIES.json",
       "bytes": 699,
       "sha256": "ff574627f7a5a01cd85d5044795f078706635459eaaaddda1836899b1de31dc2",
@@ -3197,6 +3209,12 @@
       "git_blob_sha": "981f2a2cad883a20da05b732b0db643d5877ef24"
     },
     {
+      "path": "docs/d2/v2/evidence/stream-5/checks/check_bootstrap_session_correction.py",
+      "bytes": 7073,
+      "sha256": "88095258d8c23a338441f369977348844c5d5f76290913dd5971d4af073a12e9",
+      "git_blob_sha": "ef59902ee303851e4800210cdcbfa2cd76dcf874"
+    },
+    {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_build_document_controls.py",
       "bytes": 5523,
       "sha256": "85f2ac5b9c07bb3398b926ef669d5f33e64e0fa77a337ed5d9e2dd6ee9f9c10d",
@@ -3312,9 +3330,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_native_witnesses.py",
-      "bytes": 7695,
-      "sha256": "54c5e4a9737c987e44e2d98a4223cb529d020c4d00b938397ab8d707390791c4",
-      "git_blob_sha": "207c70a36213acd8dfe1b1b4f47ddca1b1006e04"
+      "bytes": 7993,
+      "sha256": "0b92159b1b6596471f86731c30509591718f70f47286e16f1c249230076a515e",
+      "git_blob_sha": "726efc963cf63c98e013687775e1448f660b0fc1"
     },
     {
       "path": "docs/d2/v2/evidence/stream-5/checks/check_resume_private_facts.py",

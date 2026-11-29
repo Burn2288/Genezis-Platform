@@ -55,9 +55,9 @@
       "name": "Genezis_Platform_Stream 5",
       "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a227c2-c103-7780-aac8-a6d9cf1a9600",
-      "component_status": "INPUTS_READY_FOR_X1_NEGATIVE_ATTRIBUTION_CORRECTED_GLOBAL_CHECKS_PENDING",
-      "last_published_checkpoint": "fe9dd83bd4da54a8969a97e4a298eed8b5264058",
+      "latest_observed_turn_id": "01a227d0-6468-71c2-90a6-867dc82c0692",
+      "component_status": "INPUTS_READY_FOR_X2_BOOTSTRAP_CHECKER_ALIGNED_TO_ST183",
+      "last_published_checkpoint": "0948aa854819fbb223ba27d88b59aa8ed1ac41eb",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": "FINAL_EXECUTION_STATUS_RECORDED_IN_HANDOFF_AFTER_FROZEN_SOURCE_CHECKS"
     }
@@ -104,6 +104,15 @@
       "correction_input_source": "11f0780a4035c1adf959e75941e592580bb8db76",
       "schema_or_strict_checker_weakened": false,
       "next": "New unified X1, affected step1 then remaining10; final execution status in excluded handoff"
+    },
+    {
+      "source_sha": "fde19bb45007a91afefead3e53cd10fddaa49a4c",
+      "failure_delivery": "55d88d7659164e10955c19996bde43bcef694df4",
+      "status": "STEPS1_2_PASS_STEP3_STALE_QA_ACTIVE_VS_CANONICAL_BOOTSTRAP_STEPS4_11_NOT_RUN",
+      "correction_input_source": "8cd957963074e0e0b2c1b12f795dff2b5d402fca",
+      "product_norm_or_schema_or_fixture_changed": false,
+      "bounded_result": "19controls_62native_checks_0mismatches; same remaining guards, explicit prematureACTIVE denial",
+      "next": "Unified X2 frozen qualification; final execution in handoff"
     }
   ]
 }
