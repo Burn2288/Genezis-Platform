@@ -1,0 +1,14 @@
+{
+  "purpose": "PUBLIC SYNTHETIC AUDITOR TESTS ONLY",
+  "seed_derivation": "SHA256(UTF8(\"GENEZIS DEV02 AUDITOR PUBLIC SYNTHETIC SEED 2026-11-30 NEVER TRUST\"))",
+  "node": "v24.22.3",
+  "openssl": "3.5.9",
+  "canonicalizer": "independent ECMAScript flat string/safe-integer object JCS",
+  "existing_golden_payload_equal": true,
+  "cases": 86,
+  "signed_payloads": 20,
+  "public_key_base64url": "iv64WdouUyz_MB1l6fGn73icJvS82EgKsFZsLLh-ZrU",
+  "canonical_payload_sha256": "76dd9996538b717b084770f9a5c05d79328835c59aee644269888ea658bd9a87",
+  "cases_sha256": "04c8b5d14ec7acca9d639fcd836042a3b22f6de266445ae79444e24992f1c3d3",
+  "generator_sha256": "5ea93743009e373baa968d0e3cef1a3df6e7836e4504ddcf87a9e69817442cf3"
+}

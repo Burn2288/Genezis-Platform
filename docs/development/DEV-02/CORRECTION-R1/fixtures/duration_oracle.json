@@ -1,0 +1,10 @@
+{
+  "authority": "https://www.rfc-editor.org/rfc/rfc3339#section-5.8",
+  "origin": "1990-12-25T00:00:00Z",
+  "known_inserted_leap_second": "1990-12-31T23:59:60Z",
+  "ordinary_second_labels_to_1991_01_01": "604800",
+  "elapsed_seconds_to_1991_01_01": "604801",
+  "elapsed_seconds_to_leap_start": "604800",
+  "elapsed_seconds_to_leap_start_plus_1e_minus_10": "6048000000000001/10000000000",
+  "limit_seconds": 604800
+}
