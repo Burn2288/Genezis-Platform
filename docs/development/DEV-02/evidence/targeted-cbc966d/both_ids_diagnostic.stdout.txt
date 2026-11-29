@@ -1,0 +1,18 @@
+
+running 1 test
+test registry_issuer_and_key_ids_are_each_independently_unique ... FAILED
+
+failures:
+
+---- registry_issuer_and_key_ids_are_each_independently_unique stdout ----
+
+thread 'registry_issuer_and_key_ids_are_each_independently_unique' panicked at crates/runtime/tests/dev02_release_authorization.rs:212:5:
+independently accepted duplicate IDs: ["registry_duplicate_issuer_id_independent", "registry_duplicate_key_id_independent"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    registry_issuer_and_key_ids_are_each_independently_unique
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.03s
+

@@ -34,7 +34,7 @@ Preparation used `rfc8785==0.1.4` installed outside Git, existing Python cryptog
 
 Groups are named in test_requirements.json. The fixed integration target only calls `TrustedIssuerRegistry::from_trusted_json` and `verify`, using `ExpectedRelease` and KnownUtc/Uncertain from the approved seam. Public success construction/serialization and root provenance are not inferred from a fixture: S4's opaque type/provisioning boundary remain subject to source review.
 
-No Rust integration result is claimed yet: the release_authorization module is not in this assignment baseline. Do not use a stub to manufacture a passing test. Await actual component implementation and exact integrated chief X2. The prepared independent crypto vector is already a real verified fact; API conformance is pending real Rust execution.
+Targeted composition verification is now recorded in targeted-cbc966d/RESULT.json. Production source cbc966d894ec88c13644e47c3f0ca9f8bb6e655b plus only owned S5 overlays compiled with Rust1.85.0. Full targeted test:14passed/3failed, exit101. A follow-up diagnostic computed both constructor outcomes before one assertion: duplicate issuer_id and duplicate key_id are independently accepted; S4 currently checks only the pair. Chief/S4 receive exact source digest and proposed diff, not a competing product edit. Independent normative uniqueness is now explicitly covered by two distinct fixtures. The raw logs and source pins preserve both attempts. Full X2 qualification remains NOT_RUN pending S4 fix and chief exact X2.
 
 ## Final clean runner and additive allowlist
 
