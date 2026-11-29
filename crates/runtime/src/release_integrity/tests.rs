@@ -326,3 +326,28 @@ fn numeric_sequence_ten_sorts_after_two_and_retained_history_may_be_absent() {
     let raw = bytes(&manifest(&p, 10));
     assert!(verify_integrity(&snapshot(&p, &raw), 10).is_ok());
 }
+
+#[test]
+fn asset_encoding_uses_utf8_not_jcs_utf16_order_and_terminal_newlines() {
+    let mut p = fixture();
+    p.push(("web/assets/\u{e000}.js".into(), b"bmp".to_vec(), None));
+    p.push(("web/assets/\u{10000}.js".into(), b"astral".to_vec(), None));
+    let mut m = manifest(&p, 1);
+    let first = format!(
+        "assets/a.js\0{}\nassets/z.js\0{}\n",
+        digest(b"asset a"),
+        digest(b"asset z")
+    );
+    let bmp = format!("assets/\u{e000}.js\0{}\n", digest(b"bmp"));
+    let astral = format!("assets/\u{10000}.js\0{}\n", digest(b"astral"));
+    let correct = format!("{first}{bmp}{astral}");
+    m["assets_sha256"] = json!(digest(correct.as_bytes()));
+    let raw = bytes(&m);
+    assert!(verify_integrity(&snapshot(&p, &raw), 0).is_ok());
+    m["assets_sha256"] = json!(digest(format!("{first}{astral}{bmp}").as_bytes()));
+    let raw = bytes(&m);
+    reject(&snapshot(&p, &raw), 0, IntegrityError::AssetsMismatch);
+    m["assets_sha256"] = json!(digest(correct.trim_end_matches('\n').as_bytes()));
+    let raw = bytes(&m);
+    reject(&snapshot(&p, &raw), 0, IntegrityError::AssetsMismatch);
+}
