@@ -1,0 +1,127 @@
+{
+  "status": "ACTUAL_NATIVE_INTERFACES_INCLUDED_READY_FOR_REVERSE_PEER_READBACK",
+  "S4_source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+  "S4_tree": "cf28af812e430c1b36e6e74fa27e8d9e16406a10",
+  "S3_common_source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+  "dispositions": {
+    "S1-CONFIG-AUTH": "SOURCE_GAP_CLOSED_ACTUAL_CONFIG_NATIVE_V1_INCLUDED",
+    "S1-PROCESS-MODE": "SOURCE_GAP_CLOSED_ACTUAL_INVENTORY_ENUM_AND_MAPPING",
+    "S1-RELEASE-SWITCH": "SOURCE_GAP_CLOSED_ACTUAL_FIXED_HOST_JOURNAL_CAS_READBACK_INCLUDED"
+  },
+  "preserved": [
+    "Phase0",
+    "Original four Config records/owners/keys",
+    "ConfigMigrate legacy arm",
+    "Exact bootstrap policy/normal genesis/post-cold guards",
+    "Campaign immutable source/current-process admission",
+    "OPS-DAILY-UTC-1/3000RUB/Core-first/105 scope"
+  ],
+  "criterion": "Closed exact CLI→private request/FD→actual source authority→owner transaction→safe result/status; STATIC fresh activate; host proof/reservation→journal/pointer→evidence SQL; bridge-compatible upgrade/rollback; actual source bytes consumed. No source-gap closure by recommendation alone.",
+  "peer_boundary": "Source inclusion is not reverse S4 acceptance or full S3 fixture completion; chief must supply actual peer result. No overall READY or independent PASS.",
+  "inputs": [
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_S3_DELTA.md",
+      "bytes": 26858,
+      "sha256": "11fccada7e19109b76f4fd0d90322fee09b3d4f977836052df38e77cba77aa45"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_SECURITY.md",
+      "bytes": 61009,
+      "sha256": "d93477282a7af99caded5586e3bca5ab5cee2ad67a3b4c629c636e45788733de"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/RELEASE_TRUST.md",
+      "bytes": 16791,
+      "sha256": "adf350714b390b2d51adc6a75663b415ab75e6fe677c1b0aa0c9748330a99945"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_STORAGE.md",
+      "bytes": 41666,
+      "sha256": "08d6e7af1c14df597924f945a93eb3db700c5c3282090b0c7c389b692b3512c0"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+      "bytes": 37721,
+      "sha256": "4815c84dfb91364c2fddc1ecad84fa80c5a3c1094e124470e85c28084e0d571d"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OP_INVENTORY.json",
+      "bytes": 164158,
+      "sha256": "80fb9e9c81589278627288251002c1675342e696372beb51d0f732da4c251e9a"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/OPERATIONAL_INVENTORY.json",
+      "bytes": 92493,
+      "sha256": "e624dd981629ce2ac2d1369fa73defdea41a504cb02d7a04cc55b56442dfe870"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/op-config-native.schema.json",
+      "bytes": 27873,
+      "sha256": "a88129c9d3b85fb36ad053da0fdbe68b11a65d7e696d88802ff505cd9b2a068d"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/op-security.schema.json",
+      "bytes": 128876,
+      "sha256": "69a22ac664b5a4cc5bf8f30fab6de8a94226741edb7f41ab0e945bd00c612eb6"
+    },
+    {
+      "source_sha": "f8db843d0c9ea8fe8ac428f5db8c6772b2e8f84d",
+      "path": "docs/d2/v2/schemas/operational-records.schema.json",
+      "bytes": 80114,
+      "sha256": "a1d98f8c4edf5f585bec6183459b49027ed2096ca2b03390e1f4dfcdf8851a28"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "bytes": 8504,
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+      "bytes": 1025839,
+      "sha256": "cb934e4834384a7dc4d1c88129d2c37d094dc41e83714a0ff138ac6c160bc0ae"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/COMMAND_CATALOG.json",
+      "bytes": 1062207,
+      "sha256": "11108dcf32e168a8498653640084e874c152e0c421106aa17ffebed0dfbee341"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/08_CONTRACTS.md",
+      "bytes": 57127,
+      "sha256": "f01ad5ec18552353ac93bef2d78cca39e0edf22349bc8f52b3f3e104083ab946"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/10_DELIVERY_STATES.md",
+      "bytes": 41284,
+      "sha256": "a0f8f34e13a52ecca182ecbe7d6ed83e3b0c9a7fba5e13231b28642a3d71b69a"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/RESOURCE_ADMISSION.md",
+      "bytes": 14566,
+      "sha256": "e1eed06a398428d8cd5f1e1a6a859138eff27d6fdd93cd0f9bcf5b9b25e1da22"
+    },
+    {
+      "source_sha": "110ad669ccc18c992d1ff87a97052574f197bb06",
+      "path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+      "bytes": 2094,
+      "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE"
+}
