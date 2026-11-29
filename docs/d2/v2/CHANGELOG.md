@@ -35,3 +35,6 @@ Chief `2a5d004` исправил39 `length(timestamptz)` в OP design DDL на f
 Позднее распоряжение владельца `8f8a08cf593b5a858bf1b907b5c8930bc57c5a71` заменило прежнюю многоуровневую организацию: только пять существующих самостоятельных потоков, без новых/возобновлённых субагентов. Прежние30 requirements/work-package rows сохраняются как scope/history, не число обязательных автономных задач. Исторические дочерние контексты учитываются отдельно; idle metadata не присваивает им содержательную приёмку.
 
 Разработка, runtime/live, deployment, расходы и merge main не открыты. После полной независимой приёмки документации — `DOCUMENTATION_FROZEN_WAITING_OWNER_DEVELOPMENT_COMMAND`. Итоговый согласованный candidate и exact commit/tree будут переданы один раз после завершения назначенных работ и общей проверки.
+
+
+D2-RESUME-01 integration: reviewed S3 endpoints and exact common preview443334a integrated; S1 addressed storage8a94278 incorporated. Canonical INDEX/INTEGRATION_REVIEW current pause wording replaced by explicit resume authority; historical pause evidence preserved. Root manifest raw Git check onfa09dda:1063 payloads,580 historical entries unchanged,0 byte/path/history failures. This is not whole-graph semantic qualification or final completion.

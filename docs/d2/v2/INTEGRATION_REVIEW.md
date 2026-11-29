@@ -1,8 +1,10 @@
-# Текущая перекрёстная проверка главного инженера
+# Перекрёстная проверка главного инженера
 
-**2026-11-29: PAUSED_BY_OWNER_PARTIAL.** Все пять потоков завершили остановку/checkpoint по прямой команде владельца; продолжение до отдельного разрешения не допускается. [Отчёт аудитору](PAUSE_HANDOFF_2026-11-29.md) и [process ledger](evidence/chief/PAUSE_PROCESS_LEDGER.json) определяют текущий статус. S3 WIP e0777cf опубликован отдельно и не merged в canonical source. Ниже — история source corrections и открытых вопросов, не финальный PASS.
+**D2-RESUME-01: RESUME_IN_PROGRESS.** Владелец разрешил только остаток документации. Текущий статус DOC-P01…DOC-P08 определяется [единой картой](CORRECTION_MAP.md), а не историческими OPEN ниже. [Отчёт паузы](PAUSE_HANDOFF_2026-11-29.md) и [pause ledger](evidence/chief/PAUSE_PROCESS_LEDGER.json) сохраняют событие остановки до нового распоряжения. Новое распоряжение опубликовано exact source64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a. S3 WIP не сливался вслепую: приняты конкретные reviewed common endpoints из443334a, неполные security-ссылки остаются явно pending полной private поставки S4. S1 storage correction8a94278 включена по source disposition, а её common/inventory deltas переданы единственным редакторам. Итогового READY/PASS пока нет.
 
-## Текущий срез 2026-11-29
+Применимость проверок определяется их source inputs. Исторические263264/3b7047d проверки не распространяются на поздний WIP или новые private interfaces. Перед final qualification необходимо заморозить scripts, fixtures и реально потребляемые отчёты как входы. Изменение только явных непотребляемых report outputs требует доказательства source→delivery, а не бесконечной полной регрессии.
+
+## Исторический срез до D2-RESUME-01, 2026-11-29
 
 CE-R1-29 / private OP tenant-case read: S5 `14db278bf8816f108d8b32f3a74d4edec5116593` опубликовал [bounded witness](evidence/stream-5/FINALQ_OP_TENANT_STATUS_READ_4d7cae5.json). Chief подтвердил четыре mutation-only OP_CASE IDs в OP_INTEGRATION и cookie transport у CR-14.assurance.read.v1 / CR-10.diagnostics.read.v1. Для JitGrant, выданного текущему OpPrincipal через private OP_CASE, нужен достижимый case-scoped status reader; deployment OpJitReadRequest с OP_DEPLOYMENT не эквивалентен TENANT target. Аналогично нужен точный current OpSession→redacted case diagnostics transport/adapter. Нельзя превращать tenant cookie в OP, расширять deployment JIT до tenant content или выдумывать shared identity alias. Это OPEN документальный read mapping, не утверждение privilege bypass. Ответственный S3, peer S4/S5; требуется конкретный source disposition до READY.
 
