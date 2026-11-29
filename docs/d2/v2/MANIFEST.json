@@ -63,9 +63,9 @@
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 40445,
-      "sha256": "4d53d3b056442c08c2771518552f64070231e42dd65ec7e139e5c7d1e8b986bf",
-      "git_blob_sha": "ac56342e0bd626a1075485d47210cf201f29c739"
+      "bytes": 41586,
+      "sha256": "8e282c791de0569808ccb84bc86e308a12b3dd5bd6ce2109678c112e3baa639c",
+      "git_blob_sha": "665cce4cafcce65c49cac79c321c25bf0eaf9267"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
@@ -75,9 +75,9 @@
     },
     {
       "path": "docs/d2/v2/05_UX.md",
-      "bytes": 20182,
-      "sha256": "d0f1d0f2903ed9db39e3c8c4eb5563662b8d24809983975e79f409454d77873f",
-      "git_blob_sha": "144bd217a5146cc85b7487e0dff5f61cac0c5176"
+      "bytes": 23326,
+      "sha256": "ee82a504df38beddc4bc37a5cc729eaabce6135a71891bc1631a39b006bea991",
+      "git_blob_sha": "5fa5eff2734f655ba2d9e090beee682d96e640cf"
     },
     {
       "path": "docs/d2/v2/06_ONBOARDING.md",
@@ -87,9 +87,9 @@
     },
     {
       "path": "docs/d2/v2/07_SUPPORT_ENTITLEMENTS_UX.md",
-      "bytes": 35775,
-      "sha256": "bf8096ba84d706589f6187d7d53a78d1fadbf0b3e5ec15c0a818b1bc0e2ddb90",
-      "git_blob_sha": "b68727bc7739f660aba383909d155c464955dfe5"
+      "bytes": 36632,
+      "sha256": "0df6d29247129e1ae35fb634f4a8b5b2593268ab50a4dc7feb5ee6908e5c39ba",
+      "git_blob_sha": "151b109938e3917be9f1bd977b2f5354266f2192"
     },
     {
       "path": "docs/d2/v2/08_CONTRACTS.md",
@@ -249,9 +249,9 @@
     },
     {
       "path": "docs/d2/v2/INDEX.md",
-      "bytes": 8138,
-      "sha256": "3caa3976e54b51dfb1fa26398243bdb46283b6ec3ce7f56e0701853a1128fbd3",
-      "git_blob_sha": "542690737871e2a50668d6b227ffa43f6ed8c7e4"
+      "bytes": 8926,
+      "sha256": "6352ec1fe6c73626a87c87fbd988a6029fa77e228c5d274a4caad471aef61597",
+      "git_blob_sha": "9ab122bbdc464875d7f77aa3463699da077e7dd7"
     },
     {
       "path": "docs/d2/v2/INTEGRATION_FOUNDATIONS.md",
@@ -261,9 +261,9 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 18237,
-      "sha256": "88ef92ecd4fa798b989b62ee13d853f4f117b7325509a2f1bc2def798e002e6c",
-      "git_blob_sha": "a20091f63a27d3de33f5986dfc4f453bf143321e"
+      "bytes": 19923,
+      "sha256": "8ff17b11183ac23cada02655b3142546e714c0fad35dbabb126b1a5a403c0473",
+      "git_blob_sha": "b6649b211f4da8e87b510b048800bcced22cac13"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
@@ -279,9 +279,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 53059,
-      "sha256": "0c2f6f23388f7c96df454371a06b013209ad3426416e021dcfef6db4f09f2c1e",
-      "git_blob_sha": "fafeb7125a6ce52d85f2cfe7774c2f8aad59aed2"
+      "bytes": 53330,
+      "sha256": "df255cf89a090d11847f9573c75a74da96182eb8ef7527af0e13b21f22daa98c",
+      "git_blob_sha": "7c16d67c64c4cb9fc44977d388f59468bcbaf7c6"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -351,15 +351,15 @@
     },
     {
       "path": "docs/d2/v2/SCREEN_CATALOG.csv",
-      "bytes": 5964,
-      "sha256": "6f92b489ff1f52f2ff65feee476148c1a9f6bf47cfbbe1a9a4030c7e6d89259f",
-      "git_blob_sha": "9e16cff26919449d9e297595a1e0a2ec5da83cd6"
+      "bytes": 6474,
+      "sha256": "ea3dd4b94ff33645b19b03fdb5810fb835adefe5086d13632904d38a81501eee",
+      "git_blob_sha": "025d79a2b99ada7233253e560b817bbe850bf17b"
     },
     {
       "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 19395,
-      "sha256": "2fde8b4e76de68e601cf8bb204136554ccf95fea8d0af473c6b9ddd10ed5e65b",
-      "git_blob_sha": "6e0dd2ea2926d4e3722acac8f8317ff73450f3fb"
+      "bytes": 19802,
+      "sha256": "ed658ab6da1a98c16777f3a13a2e47911c7ae4fb60db47815d1eb82a79f2b898",
+      "git_blob_sha": "6c441982117b62b23a2cd65a5e5c553c1cc19fdf"
     },
     {
       "path": "docs/d2/v2/STATE_SCHEMA_BINDINGS.csv",
@@ -620,6 +620,12 @@
       "git_blob_sha": "e4a7f13a8d5d122c1619e805d012a27527e551cb"
     },
     {
+      "path": "docs/d2/v2/evidence/chief/INTERMEDIATE_COLD_DELIVERY_BYTES.json",
+      "bytes": 651,
+      "sha256": "573334bb51bfdff0a7e62a725d1422c26951f3d1c660fa083fd1c627c182dfc4",
+      "git_blob_sha": "6e5c5f59a3c941fba8e31657ebf8f67f1318e06f"
+    },
+    {
       "path": "docs/d2/v2/evidence/chief/INTERMEDIATE_CONFORMANCE_SUMMARY.json",
       "bytes": 7036,
       "sha256": "3d12c3e20682ca6bf9a680eb34874dedc882ee6f399ee56a2b6ab4df4018e894",
@@ -686,6 +692,18 @@
       "git_blob_sha": "0371ffe5e7413d40f642b6cde36c6b9bd6f3a24b"
     },
     {
+      "path": "docs/d2/v2/evidence/r1/stream-1/COLD_CHECK_REPRODUCTION.json",
+      "bytes": 566,
+      "sha256": "ffb7374be3d5f56aaf686881638618a5283484e057f625a71f8b8abd467f6a5c",
+      "git_blob_sha": "c6e2f7438c68d4673fb380666ad90b325d3c6391"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/COLD_RECOVERY_PEER_REVIEW.md",
+      "bytes": 4885,
+      "sha256": "c87b159c166dfb15a742d61fc2de5b85c9ae007ca384dfb64861adf85692b205",
+      "git_blob_sha": "8cd95ef27409700a85d1b5d14afb2c8cb80fc3ee"
+    },
+    {
       "path": "docs/d2/v2/evidence/r1/stream-1/CUSTODY_STAGE_A_REVIEW.md",
       "bytes": 2887,
       "sha256": "8078a799fd8c709a18fb632abb8c4036c1baa19756156cb58e83e3c7c2403576",
@@ -735,9 +753,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/MANIFEST.json",
-      "bytes": 10054,
-      "sha256": "6128a0f57560960fab0019c0a55bad9ba2ae287a747a81c362de997db3507094",
-      "git_blob_sha": "2298f62e36510fb2ffd6aae501451988ab3a495f"
+      "bytes": 10425,
+      "sha256": "6f7a36684d9903658226dfd2bc67d9bcc75ad899cae5c930a447c2a08a45b041",
+      "git_blob_sha": "d9ba026b3b4e03a1adb1c36da36833473ba674c9"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/OP_FIRST_LOGIN_CLEANROOM.md",
@@ -2162,10 +2180,16 @@
       "git_blob_sha": "25dd6b74bb0c39571684042ff0bb28e1d7c5df2a"
     },
     {
+      "path": "docs/d2/v2/evidence/streams/stream-2/COLD_NATIVE_MAP.csv",
+      "bytes": 9960,
+      "sha256": "5391de823638013231673438ee16c03f9b6c1b820269e863448c2b4ae15e5a8a",
+      "git_blob_sha": "df1980d6cdc48671b6863e395dd284c47b34fa89"
+    },
+    {
       "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_D2R1_TASK.md",
-      "bytes": 2689,
-      "sha256": "40a835dc664d9d6f89000c66f67cbe835272358140bb79aaad7dab20da4ce40a",
-      "git_blob_sha": "0e35b89568fbc1b0ba20c1f9300785063baf7aca"
+      "bytes": 3547,
+      "sha256": "3e7e51285b98a36130112be6c41bd59b6634158ac38ef1f0308f11d01c51f3d2",
+      "git_blob_sha": "5d457b2b9e3661ff9fcd01d071f1cd9eff3f3ccb"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/CURRENT_UX_PERSONAL_PASS.md",
@@ -2217,9 +2241,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/PUBLICATION_MANIFEST.json",
-      "bytes": 4866,
-      "sha256": "485fd3692874b4b252e97a431657f9dd77389b3e32bddd4e6dbd7eab9812063f",
-      "git_blob_sha": "d72220de73e9afdbc019439d0f8d854beea67709"
+      "bytes": 5057,
+      "sha256": "e2268bb917a94ab773665083abd33e3e32127f91900fd0dbf11a50545c56a4e3",
+      "git_blob_sha": "d6d036c97115d680212cf8c80318ef9b2b23401d"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-2/QUALIFICATION_14_REVIEW.csv",

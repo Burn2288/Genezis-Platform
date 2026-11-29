@@ -15,11 +15,14 @@
 | Машинные каталоги | [public commands](COMMAND_CATALOG.json), [internal protocols](INTERNAL_PROTOCOLS.json), [events](EVENT_CATALOG.json), [fields](DATA_DICTIONARY.csv), [transitions](STATE_TRANSITIONS.csv), [automata](AUTOMATA_INVENTORY.csv) |
 | Auth, privacy и правила | [12 Auth/privacy](12_AUTH_PRIVACY.md), [13 RuleSpec](13_RULESPEC.md), [capabilities](CAPABILITY_MATRIX.csv) |
 | Сборка и эксплуатация | [14 Operations](14_OPERATIONS.md), [Build/run/config](BUILD_RUN_CONFIG.md), [операционное хранение и установка](OPERATIONAL_STORAGE.md) |
+| Независимая OP-авторизация и аварийное восстановление | [OP security](OP_SECURITY.md), [OP storage](OP_STORAGE.md), [OP contracts](OP_CONTRACTS.json), [cold restore](COLD_RESTORE.md), [cold storage](COLD_RESTORE_STORAGE.md), [cold ports](COLD_RESTORE_PORTS.json) |
 | Приёмка и примеры | [15 Acceptance](15_ACCEPTANCE.md), [три уровня](IMPLEMENTATION_LEVEL_MATRIX.csv), [требования](REQUIREMENTS_TRACEABILITY.csv), [поля](FIELD_ACCEPTANCE_MATRIX.csv), [примеры](examples/INDEX.md) |
 
 Дополнительные принятые решения главного инженера: [compute reservation](decisions/CE-R1-EVAL-01.md), [первичный MFA](decisions/CE-R1-AUTH-01.md), [первый MFA приглашённых ролей](decisions/CE-R1-AUTH-02.md). Их автор — `CHIEF_ENGINEER_UNDER_OWNER_DELEGATION`. [Прямое подтверждение полномочий на публикации](decisions/OWNER_PUBLICATION_AUTHORITY.md) сохраняет точный текст владельца и разрешение технического отказа после проверки первичного human-источника.
 
 ## Доказательства и история
+
+Корневой [CURRENT_D2R1_RECOVERY_TASK.md](../../../CURRENT_D2R1_RECOVERY_TASK.md) — ненормативный checkpoint Stream4, exact source `b32429d07bd99ed9bd5a1184bd885f2258651f5c`. Он сохранён для происхождения cold-recovery поставки; её текущая peer-проверка и каноническая интеграция не выводятся из статуса этого исторического задания.
 
 Корневой [CURRENT_D2R1_TASK.md](../../../CURRENT_D2R1_TASK.md) сохраняется побайтово как task-checkpoint Stream4 из `cd4096ba08bf4c8bb325a7682feb438eb55160f8`. Это источник процессного evidence той поставки, не текущее задание главному инженеру и не нормативный статус всего проекта. Действующие организационные инструкции задаёт AGENTS.md, а текущую готовность — этот INDEX и единый итоговый handoff. Component manifests читаются на указанных source cuts; общий MANIFEST проверяет актуальную интегрированную поставку.
 

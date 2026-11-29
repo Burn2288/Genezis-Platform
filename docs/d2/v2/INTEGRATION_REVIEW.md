@@ -1,5 +1,13 @@
 # Текущая перекрёстная проверка главного инженера
 
+## Текущий срез 2026-11-29
+
+S4 `b32429d07bd99ed9bd5a1184bd885f2258651f5c` интегрирован в chief `76376b5812696178c08ac266d54bc546f69bbe7d`. S1 лично проверил его и опубликовал peer checkpoint `0c655ba2ab57fb8a931accf7c8a7a7bd600a177d`: OP-RECOVERY-01 документарно закрыт в явно ограниченном случае surviving custody/provider/host/verified backup. Это текущее уточнение CE-R1-23; ниже сохранён исходный контрпример до исправления. Canonical S3 joins, resource admission, финальные UX и S5 semantic dispositions остаются на интеграции. General READY не установлен.
+
+Главный инженер отдельно воспроизвёл cold shape/model checker:63 definitions,29 lifecycle shapes,17 bound-trace records,22 execution negatives,7 issuance negatives,5 readiness negatives;18 private ports,16 record/input types. SQL/crypto/runtime NOT_RUN; конечная модель не подтверждает фактическую работу инфраструктуры. Raw Git manifest `76376b5`, tree `0343ca637bff69c201e630ca24d43916f5aa18a7`, проверен:842 payloads,580 baseline entries mode/kind/blob без изменений,0 byte/path-set mismatches.
+
+Далее — журнал последовательных source cuts. Статусы ранних строк относятся к указанным SHA; окончательный текущий closure требует итогового интегрированного источника и peer readback.
+
 Актуальная peer-рецензия S1 `a02373d89ceda1f2abb3c491a27c906dd14078c1` закрывает first OP-entry только для healthy primary на S4 `cd4096b`. CE-R1-23 / OP-RECOVERY-01 остаётся OPEN: при потере primary исчезают local OP session/JIT/proof, поэтому обычная авторизация до cold restore циклична. S4 лично описывает независимый cold-only admission через сохранившуюся custody authority, без tenant/install promotion. S3 канонически интегрирует OP/resource; это не общий PASS.
 
 Личная квалификация S5 `5a983936d45b536fe924039f7e95c1f7183d3cae` завершила58/105 функциональных разборов и сохранила14 central source cases. Они переданы S3 как единый набор: каждое требует current-source disposition, а не автоматического признания14 runtime bugs. Остальные47 функций и clean-room продолжаются после восстановления checkpoint. Источник: `evidence/stream-5/QUALIFICATION_SOURCE_COUNTEREXAMPLES.json`; type/fixture успех не закрывает недостающие producers, поддержанные priority/unlimited cases или status/read paths.
