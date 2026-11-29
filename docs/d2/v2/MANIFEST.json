@@ -306,9 +306,9 @@
     },
     {
       "path": "docs/d2/v2/MACHINE_READABLE_INDEX.json",
-      "bytes": 79450,
-      "sha256": "6710477abe700e351e1b37080ff0d6332c8d34941126bca96b4d712e7ca7e0dc",
-      "git_blob_sha": "a50dbdc3c7ca306fbc6c7d780a3e36d87749506b"
+      "bytes": 79601,
+      "sha256": "a1457a742f63ee88d2eff67c94ad48a96b7353cb447e4110d1430c0e8cfeb401",
+      "git_blob_sha": "db251ca09fc7b8e4825efdd455f0e3d603c7e3ba"
     },
     {
       "path": "docs/d2/v2/OPERATIONAL_FIELD_ACCEPTANCE_MATRIX.csv",
@@ -959,6 +959,12 @@
       "git_blob_sha": "cdf0d44988fa16972b5dc48828ccb956f80e527d"
     },
     {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_VERSION_READBACK.json",
+      "bytes": 12613,
+      "sha256": "f83a4b68fcc9eff750977254e54d7642c0a079b525621286df113efa2dd140b1",
+      "git_blob_sha": "ba9eda25a9fb4010c1838e65234815e04442b9bf"
+    },
+    {
       "path": "docs/d2/v2/evidence/r1/stream-1/GOV01_CORRECTION.md",
       "bytes": 1909,
       "sha256": "568b9ae899749e7d467809e071763b7f81bd4c7ec0f987270c81a1a72141b5ed",
@@ -1026,9 +1032,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_CHECKPOINT.json",
-      "bytes": 3846,
-      "sha256": "e9cec5b001a4d4037ee62762bb687efb3cf069d58c9bac7d53c618f2b6b85f1b",
-      "git_blob_sha": "e4c4376da5da781b126271b8f3870083ac444578"
+      "bytes": 4191,
+      "sha256": "07fd0ff4f21c22c17cff398917beaeff5d63645a55f860a8d3ebf0c7d837e2ce",
+      "git_blob_sha": "c723202225cd5a1e173347d2f1c715f96e569a56"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_INPUTS.json",
@@ -1056,9 +1062,9 @@
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_PUBLICATION_REVIEW.json",
-      "bytes": 2449,
-      "sha256": "0b1eed511812545a0b116dbb10ec84f9d7111365989beae09ad5c75adbc95347",
-      "git_blob_sha": "2f7b5d561332a40a602628b0cef621b77432c007"
+      "bytes": 1795,
+      "sha256": "bf24a1be405a0810c2d37b01c915685c42c2654a1d6b652288235543a27888ad",
+      "git_blob_sha": "d4fba5234e83baf2a5df823576b8666ef28b8da3"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/RESUME_REVERSE_TWO_CHECK.json",
@@ -1119,6 +1125,12 @@
       "bytes": 7187,
       "sha256": "80fe3ba1ea10753a5847f67bc412b6ff07287ecb823eb9480c745b4792aa620c",
       "git_blob_sha": "60a97dbc8b8afbb7268fde54357bfcfc157ec4d8"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/resume_checks/final_architecture_readback.py",
+      "bytes": 8366,
+      "sha256": "5174e736e504bfa0ff2f8d1027fda3942a8cb76bb34d842c166f1da8adfd06a6",
+      "git_blob_sha": "ae2b6b60439ef870cde90f99868a5b3d544672d7"
     },
     {
       "path": "docs/d2/v2/evidence/stream-4/AUTH_DELTA.md",
