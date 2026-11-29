@@ -228,9 +228,9 @@
     },
     {
       "path": "docs/d2/v2/CORRECTION_MAP.md",
-      "bytes": 26032,
-      "sha256": "0341279e9c35048ab192a03fab76d1505b2cdb42d0e4b2e5fabbc140892d5ea8",
-      "git_blob_sha": "81330d9ed326458a64ff2bf388ff7e1450c5d934"
+      "bytes": 27375,
+      "sha256": "223024abb63966e459552536dfd163a573f40ffd04ee31bf030fd8b1cc42cc88",
+      "git_blob_sha": "60d5aad45e0ad06a7b841f8d2b8aadefd5ed6b62"
     },
     {
       "path": "docs/d2/v2/CURRENT_D2R1_TASK.md",
