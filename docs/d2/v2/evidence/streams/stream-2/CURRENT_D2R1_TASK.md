@@ -1,23 +1,9 @@
 # Stream2 current task process record
 
-Task is the same coherent final UX contract, executed personally under no-subagent owner directive8f8a08c. Status CHECKPOINT_OP_UPSTREAM_MAPPED_FINAL_S3_RESOURCE_OP_PENDING.
+Status CONTINUE_FROM_BLOCK_FINAL_UPSTREAM_READBACK. Personally executed under root AGENTS/no-subagents owner directive; no child AI session created or resumed.
 
-Current sources: S3 74aee17e8eced4898561bb8f051833d5085cc028, published S4 OP cd4096ba08bf4c8bb325a7682feb438eb55160f8; root0207f15 integration pending next upstream.139source-labelled UX mappings preserve105accepted journeys. Current custody readiness gate remains mandatory.
+Published base53d4195 and its cold recovery flow retained. Current readback S3 d8cd637367ebb8db611f03a4d026ace0c518b357; chief ba41de7 includes S4 34f4a80 and full S5 5acf723. Read all105 personal feature notes. PERSONAL_105_READBACK.csv preserves every full source row; PERSONAL_105_GAP_DISPOSITIONS.csv individually dispositions all59 concrete_gaps items. UX_ACTIONS exact143 Registry operations/429 schema targets;105 accepted journeys; cold18 private ports stay outside product denominator.
 
-Completed this block: exact OP upstream reading,10typed rows/OP_NATIVE surface, native privateFD/provider login and proof/case/JIT/controller walkthrough, finite3level oracles. No new AI sessions or children. Historical children remain completed history.
+Actual corrections: first/R2 resource/control admission+read recovery, advisory Home preflight, profile clear/handle/link generation/explicit unpublish-republish/global deletion status, preferences firstsave1, support durable fields/state-preserving reassign/RESOLVED reply, named trusted entitlement publisher and nullable unbounded/no-reset projections. 06 distinguishes accepted localized/cohort/prestart requirements from currently absent producer, corrects actual initial_spaces read pair and nested answer lineage. No DTO invented, no accepted feature removed.
 
-Next required source: S3 protected logical first/additional resource admission without preseed, then exact OP Registry/storage integration. Re-read final schemas/ports/transports and update true catalog denominator, full105journey/public-operation oracles, peer readback and final closure. No placeholder API invented. Actual issuer/provider/people/credentials remain deployment inputs. Global READY/PASS and achieved implementation are not assigned.
-
-## Qualification checkpoint after S5 5a983936
-
-Status PERSONAL_FUNCTIONAL_CHECKPOINT_SOURCE_GAPS_RECORDED. Read all14source cases individually and checked own current paragraphs, not only shape snapshots. QUALIFICATION_14_REVIEW.csv records every disposition. Corrected RESOLVED reply in primary ticket screen/table/action rule and support screen states, with no contradictory reopen requirement.105journey rows preserved and linked affected functions to exact current findings.
-
-Current functional checklist covers role/context menu and independent diagnostics, bootstrap/invited actor and first/R2 resource, tickets kind/queue/review/outcome/closure/links, profile null-clear/selected handle/no-handle generation/global cleanup progress, finite/unbounded entitlement semantics, onboarding frozen policy/migration, moderation and typed protection, custody readiness and OP native workflow. Each path preserves safe refusal, same-key readback, version conflict confirmation, RU/EN labels and accessible focus/reduced motion. Exact source deficiencies remain visible in the individual rows and14case ledger. No role-label/PDP bypass is alleged.
-
-Published inputs still S3 74aee17 and S4 OP cd4096b at this checkpoint. Final resource admission, integrated OP DTOs and OP cold-primary recovery remain pending exact publication. Do not infer cold restore authority from healthy-primary first login. Continue from this state when new source is available; do not restart completed mapping work.
-
-## Cold-recovery source block
-
-Read S4 b32429d COLD_RESTORE as separate private native operational flow; mapped all18private/service ports by exact schema refs in COLD_NATIVE_MAP.csv. Added COLD_NATIVE screen, with no addition to product Registry count. Healthy-primary OP vs cold missing-primary entry remain distinct. Independent custody authority/current trust/fencing, two-person lease and final ready acknowledgment preserve reachability without tenant/installation promotion.
-
-Current status CHECKPOINT_COLD_REVIEW_COMPLETE_WAITING_NEW_S3. Existing139source-labelled mappings and105journeys retained. Public S3 remains74aee17 at this read. Final logical first/R2 resource producer and integrated OP/profile/home/entitlement/ticket fixes must be read from next published source. No new AI/subagent/session, no code/runtime/live/deployment/main change.
+CONTINUE_FROM_BLOCK: next S3 publication must reconcile remaining exact dependencies in PERSONAL_105_GAP_DISPOSITIONS.csv: rules prestart body, localized form, attribution order/cohort/asOf/no-form reentry, exception/botflag input, ticket visibility policy, profile uniqueness, handle status/reviewer locator, session activity/reuse, local evaluation witness, queue actions, hidden candidates/skip receipts, interests firstsave, export protected redemption/TTL. Re-read only affected actual source definitions and update dispositions; do not repeat129+10/cold walkthrough or restart archive. S4 current handle table alignment remains source-specific. Runtime NONE; independent/global PASS not assigned. No runtime/live/deploy/main merge; only checked anonymous docs published.
