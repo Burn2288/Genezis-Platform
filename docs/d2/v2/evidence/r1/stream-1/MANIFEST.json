@@ -2,28 +2,28 @@
   "base_sha": "ea3167e7b4751532341fb3df81c72e1861ae2130",
   "subject_sha": "3564b6bc4273e6098aec05bdac487e7b91ca189b",
   "destination": "Burn2288/Genezis-Platform:docs/d2-r1-stream-1",
-  "checked_at_utc": "2026-11-29T08:54:46.846937+00:00",
+  "checked_at_utc": "2026-11-29T09:25:54.649200+00:00",
   "self_excluded": "docs/d2/v2/evidence/r1/stream-1/MANIFEST.json",
   "files": [
     {
       "path": "docs/d2/v2/01_MANIFEST.md",
-      "bytes": 34814,
-      "sha256": "dc70581e4059fbc86d6b25c16ac1a2b90f93e4fadc5defa0117c94d4fb24ef8d"
+      "bytes": 35921,
+      "sha256": "3e3c2938c704cd99054a84e5ffa49abf496c18332a5db17edbfb9dd85752fcfc"
     },
     {
       "path": "docs/d2/v2/02_DECISIONS.md",
-      "bytes": 12241,
-      "sha256": "a97c3e07aef3e481496d81c4e0184b4a8fa7d9a0239947c89921bdccbde35525"
+      "bytes": 13616,
+      "sha256": "fb6ee7900b1444e095d40099153fa850a0a8ef249f4aa8f87cea58077be29ef2"
     },
     {
       "path": "docs/d2/v2/03_ARCHITECTURE.md",
-      "bytes": 41586,
-      "sha256": "8e282c791de0569808ccb84bc86e308a12b3dd5bd6ce2109678c112e3baa639c"
+      "bytes": 46615,
+      "sha256": "fc0a55c57950f3f86baf3256e4851337dacf4e821e90dbc5c42a65b84d06f8a6"
     },
     {
       "path": "docs/d2/v2/04_GLOSSARY.md",
-      "bytes": 23438,
-      "sha256": "09b9533e7b7c75c3197b51aa37e6be63b36c5e8cd78c9c969cdc2e7289852d4b"
+      "bytes": 25688,
+      "sha256": "9b80bb0910ef1da99c1d8f93c582e36c4e82b28b6f6bb64a2cb1ad2e9e5536d9"
     },
     {
       "path": "docs/d2/v2/FEATURE_CATALOG.csv",
@@ -32,8 +32,8 @@
     },
     {
       "path": "docs/d2/v2/SOURCE_REGISTER.md",
-      "bytes": 19802,
-      "sha256": "ed658ab6da1a98c16777f3a13a2e47911c7ae4fb60db47815d1eb82a79f2b898"
+      "bytes": 21708,
+      "sha256": "fbd8377ba9561b0582e2a8ea73f6dbe3ea8e4e03dc4a961e6b7d86a45cab39a3"
     },
     {
       "path": "docs/d2/v2/decisions/CORE-STRATEGY.md",
@@ -202,8 +202,8 @@
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/CHECKPOINT.json",
-      "bytes": 489,
-      "sha256": "d86c718642bd5870e615cd691a585430ef0a743c1a23a9e6c3acca1f45f833ab"
+      "bytes": 1261,
+      "sha256": "fedd6ce74213e6a9341a4e5d4e13e91e90a941f137109b345a196d4ac9cf3872"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/COLD_CHECK_REPRODUCTION.json",
@@ -239,6 +239,26 @@
       "path": "docs/d2/v2/evidence/r1/stream-1/FEATURE_IMPACT.md",
       "bytes": 7032,
       "sha256": "43ccc3850159ba3397c6af8d84a0e782d2bb59737db399d1b6bc77dc0933346b"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_ARCHITECTURE_PEER_REVIEW.md",
+      "bytes": 15188,
+      "sha256": "c8f76aa61c2dfa38eed63d6f295c703f9b2b5f6a86e2edc877484a2a5d6e84b2"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_FEATURE_DISPOSITIONS.json",
+      "bytes": 109097,
+      "sha256": "0af78189e5d72083025824de30191360ab5a9076e331f272a52a49690e4e3b03"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_PUBLICATION_REVIEW.json",
+      "bytes": 2604,
+      "sha256": "6e21a41ef2fabd472cb911c31e179a00e5c662b67d1ab14988ad4cf7036debaf"
+    },
+    {
+      "path": "docs/d2/v2/evidence/r1/stream-1/FINAL_SOURCE_READBACK.json",
+      "bytes": 8195,
+      "sha256": "af0c822c601406ffc1887365efbf57bc284a1f6814ddbc2d0c495ee5db1fc430"
     },
     {
       "path": "docs/d2/v2/evidence/r1/stream-1/GOV01_CORRECTION.md",
@@ -282,7 +302,7 @@
     }
   ],
   "payload_review": "synthetic normative documents only, public Burn2288/Genezis-Platform docs/d2-r1-stream-1; no secrets or personal payload",
-  "publication_review": "Personally reviewed anonymous documentation, no real credentials/PII; Burn2288/Genezis-Platform docs/d2-r1-stream-1",
+  "publication_review": "FINAL_PUBLICATION_REVIEW.json: personally reviewed anonymous documentary payload; exact destination own docs/d2-r1-stream-1 branch",
   "organization_files": [
     {
       "path": "AGENTS.md",
@@ -292,5 +312,6 @@
       "path": "docs/auditor/OWNER_DIRECTIVES/2026-11-28_NO_SUBAGENTS.md",
       "sha256": "719c2853914fdd4e5d2ca8a15167c1e300196e3f0d13f3901039c0ae6ddfb115"
     }
-  ]
+  ],
+  "current_source_review": "FINAL_ARCHITECTURE_PEER_REVIEW.md; source refs/hashes in FINAL_SOURCE_READBACK.json"
 }
