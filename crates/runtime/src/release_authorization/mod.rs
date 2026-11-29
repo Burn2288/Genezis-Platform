@@ -177,6 +177,8 @@ impl TrustedIssuerRegistry {
             return Err(InvalidRegistry);
         }
         let mut entries = BTreeMap::new();
+        let mut issuer_ids = BTreeSet::new();
+        let mut key_ids = BTreeSet::new();
         for raw_entry in parsed.issuers {
             if !json_object(raw_entry.get().as_bytes()) {
                 return Err(InvalidRegistry);
@@ -187,6 +189,10 @@ impl TrustedIssuerRegistry {
                 || !opaque(&entry.key_id)
                 || entry.algorithm != "Ed25519"
                 || !(1..=64).contains(&entry.scopes.len())
+            {
+                return Err(InvalidRegistry);
+            }
+            if !issuer_ids.insert(entry.issuer_id.clone()) || !key_ids.insert(entry.key_id.clone())
             {
                 return Err(InvalidRegistry);
             }

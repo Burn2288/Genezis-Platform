@@ -584,3 +584,37 @@ fn schema_objects_cannot_be_supplied_as_positional_arrays() {
             .is_err()
     );
 }
+
+#[test]
+fn registry_ids_are_individually_unique_and_lookup_retains_the_pair() {
+    for changed_field in ["issuer_id", "key_id"] {
+        let mut r = registry_value();
+        let mut second = r["issuers"][0].clone();
+        second[changed_field] = json!("second-synthetic-id");
+        r["issuers"].as_array_mut().unwrap().push(second);
+        assert_eq!(
+            TrustedIssuerRegistry::from_trusted_json(&serde_json::to_vec(&r).unwrap()).unwrap_err(),
+            VerificationError::InvalidRegistry
+        );
+    }
+
+    let mut r = registry_value();
+    let mut second = r["issuers"][0].clone();
+    second["issuer_id"] = json!("second-issuer");
+    second["key_id"] = json!("second-key");
+    r["issuers"].as_array_mut().unwrap().push(second);
+    assert!(check(&document(), &r, NOW).is_ok());
+    let mut d = document();
+    d["issuer_id"] = json!("second-issuer");
+    assert_eq!(
+        check(&d, &r, NOW).unwrap_err(),
+        VerificationError::UnknownIssuer
+    );
+    d["key_id"] = json!("second-key");
+    assert!(check(&d, &r, NOW).is_ok());
+    d["issuer_id"] = json!("test-issuer");
+    assert_eq!(
+        check(&d, &r, NOW).unwrap_err(),
+        VerificationError::UnknownIssuer
+    );
+}
