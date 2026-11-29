@@ -148,7 +148,8 @@
         "mapping_sha256",
         "mapping"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "deployment_id is server-derived from the admitted ConfigRevision and pinned primary deployment marker, never a client assertion. Serialize (deployment_id,tenant_id,community_id,revision); verify canonical digest AND canonical content equality on replay."
     },
     "PublishResult": {
       "type": "object",
@@ -159,6 +160,7 @@
         },
         "state": {
           "enum": [
+            "STAGED",
             "ACTIVE",
             "UNCHANGED"
           ]
@@ -168,7 +170,8 @@
         "revision",
         "state"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Fresh prepublication returns STAGED and confers no current usability. Fresh ACTIVE requires exact current ACTIVE selected config/ref/digest and this admitting process own READY/current application. Identical composite-key/content replay returns UNCHANGED original immutable row, never renewed/current authority."
     },
     "CampaignMappingRevision": {
       "type": "object",
@@ -222,5 +225,5 @@
       "additionalProperties": false
     }
   },
-  "$comment": "Immutable signed-config-bound operational mapping, key(tenant_id,community_id,revision), content digest retained for90d plus every linked touch/restore reference. No user route/client campaign claim supplies authority; raw invite tokens not stored."
+  "$comment": "Immutable signed-config-bound operational mapping, key(deployment_id,tenant_id,community_id,revision), content digest retained for90d plus every linked touch/restore reference. No user route/client campaign claim supplies authority; raw invite tokens not stored."
 }

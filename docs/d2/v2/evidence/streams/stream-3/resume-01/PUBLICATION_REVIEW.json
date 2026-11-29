@@ -40,7 +40,7 @@
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "sha256": "1c428bdcf20be458655736a3417314ff340697df392c4b8e0d984498257a4b48"
+      "sha256": "315536eecde84883496f96dd00d8c56b19041b6d675fcab82998a423758b9e0a"
     },
     {
       "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",
@@ -91,8 +91,20 @@
       "sha256": "e72a71b44dfbf7fc3ce5b5d4972efaea7b78aeb8f20eb7d71ad49148c2d70ddc"
     },
     {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CAMPAIGN_FINITE_CASES.json",
+      "sha256": "cc623ac4dcae990988d752672a76384ffdc82074a4ddb2bb8ab90df0da5d2551"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CAMPAIGN_FOLLOWUP_CHECK.json",
+      "sha256": "d54d37c9228e57a92b06b381bb27887312f32c770af244e01f7116e129a9eed3"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CAMPAIGN_SOURCE_READBACK.json",
+      "sha256": "98d74b1482e4f8c4e585a5acf279d619f84c5e2b63d678d3c23c72f297c4b56a"
+    },
+    {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CHECKPOINT.md",
-      "sha256": "42cc4c74dcfa2581c6b31496ca6d34c0f2280ef79f4d2c9d4b781c897e4342a4"
+      "sha256": "9b2a898b1451e93dd5bcf8f8bea86294528346ad11b7554d9929a69f87c0e9eb"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CURRENT_FIXTURE_SOURCE_DISPOSITIONS.json",
@@ -143,6 +155,10 @@
       "sha256": "69d13ac9b6ac5acccaf796e558f6c906e41ca46f810c24700c4f4b3cc11dff42"
     },
     {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/authoring_scripts/s3-campaign-followup.py",
+      "sha256": "0e7e88b66e595dec6582964477f1f7995564cce3d71ea9a818afef1d8692b4a0"
+    },
+    {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/authoring_scripts/s3-resume-data.py",
       "sha256": "bb94f59238afdaf89ee3fca17e22fac699ee5d4b7a8ac5e2c3793912b57dbbf3"
     },
@@ -167,12 +183,16 @@
       "sha256": "a618378f0f06dba618f5c2b9caf6f092ef36332aea4831a24118734b91fb8876"
     },
     {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_campaign_followup.py",
+      "sha256": "aacc90ddb9d36e78f45ca241d18801dfb65f221d85cb9256eaa4c64ad27fee5d"
+    },
+    {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_finite.py",
       "sha256": "1870954639924c58c2893b230a8312c11b03e6fb86a1ae3844ca5c7102ca7eb8"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_sources.py",
-      "sha256": "449e1e44a7b54b0ffd1fe2dfef037cb26a4217f80a0e89e1acad2b33f2de69e0"
+      "sha256": "d116dab860500bbc902e79a71fa80895838ce840f209080e71998023b7ca3323"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-analytics-head.py",
@@ -225,6 +245,10 @@
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/historical_helpers/s3-all105-states.py",
       "sha256": "e47b4dd7e923c9044203b0f8398a7740b5d445ff3e421508e7d2370f8b4a905e"
+    },
+    {
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/preservation_boundary.py",
+      "sha256": "9e976f05f26749a60bef7dbfd98ee530f9a43e768d38feb7269d12044888941d"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/review_publication.py",
@@ -752,7 +776,7 @@
     },
     {
       "path": "docs/d2/v2/schemas/campaign-mapping-source.schema.json",
-      "sha256": "2c6dabb85e769b0aba82f3bce69d265f1cc78e136364b0022e9ed931a80751c0"
+      "sha256": "ab4e3baa429cf20b43a4e1a2b42d35b6d44d559d8eea11ce71d91fb0685f6697"
     },
     {
       "path": "docs/d2/v2/schemas/common.schema.json",

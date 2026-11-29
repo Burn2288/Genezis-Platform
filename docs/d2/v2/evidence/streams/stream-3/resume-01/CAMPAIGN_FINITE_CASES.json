@@ -1,0 +1,537 @@
+{
+  "semantic_source_sha": "8a9427856dc5ded821d5bd3460635331a5e9a437",
+  "source_path": "docs/d2/v2/OPERATIONAL_STORAGE.md",
+  "cases": [
+    {
+      "case": "fresh inert candidate",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "fresh selected current own READY",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "ACTIVE",
+        "usable": true,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "another READY process cannot substitute",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "same key replay not current",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": true,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "UNCHANGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "same bytes selected by later approved config",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": true,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 2
+      },
+      "expected": {
+        "state": "UNCHANGED",
+        "usable": true,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "forged equal digest different canonical bytes",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": true,
+        "digest_equal": true,
+        "content_equal": false,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "CONFLICT",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "same key changed digest",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": true,
+        "digest_equal": false,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "CONFLICT",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "reject authorized_config",
+      "input": {
+        "configured": true,
+        "authorized_config": false,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "DENIED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "reject deployment_matches",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": false,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "DENIED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "reject community_matches",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": false,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "DENIED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "reject input_valid",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": false,
+        "selected_ref_digest": true,
+        "own_ready": false,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": false,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "DENIED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "current gate selected_ref_digest",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": false,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "current gate own_applied_current",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": false,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "current gate own_release_mode_current",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": false,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "current gate effective",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": false,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "stale own heartbeat",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 31,
+        "effective": true,
+        "route_matches": true,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "STAGED",
+        "usable": false,
+        "config_version": 1
+      }
+    },
+    {
+      "case": "no trusted observed route",
+      "input": {
+        "configured": true,
+        "authorized_config": true,
+        "deployment_matches": true,
+        "community_matches": true,
+        "existing": false,
+        "digest_equal": true,
+        "content_equal": true,
+        "selected_current_config": true,
+        "selected_ref_digest": true,
+        "own_ready": true,
+        "own_applied_current": true,
+        "own_release_mode_current": true,
+        "heartbeat_age": 0,
+        "effective": true,
+        "route_matches": false,
+        "input_valid": true,
+        "original_config_version": 1,
+        "current_config_version": 1
+      },
+      "expected": {
+        "state": "ACTIVE",
+        "usable": false,
+        "config_version": 1
+      }
+    }
+  ],
+  "record_fixture": {
+    "deployment_id": "deployment1",
+    "tenant_id": "tenant1",
+    "community_id": "community1",
+    "revision": 1,
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "mapping": {
+      "revision": 1,
+      "tenant_id": "tenant1",
+      "community_id": "community1",
+      "effective_at": "2026-11-29T12:00:00Z",
+      "routes": [
+        {
+          "route_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route_id": "route1",
+          "campaign_id": "campaign1"
+        }
+      ]
+    },
+    "config_version": 1,
+    "created_at": "2026-11-29T12:00:00Z"
+  },
+  "publish_request_fixture": {
+    "configuration_version": 1,
+    "configuration_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "mapping_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "mapping": {
+      "revision": 1,
+      "tenant_id": "tenant1",
+      "community_id": "community1",
+      "effective_at": "2026-11-29T12:00:00Z",
+      "routes": [
+        {
+          "route_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route_id": "route1",
+          "campaign_id": "campaign1"
+        }
+      ]
+    }
+  },
+  "consumer_cases": [
+    {
+      "case": "mapping absent",
+      "configured": false,
+      "input_valid": false,
+      "expected": "UNKNOWN_PAIR"
+    },
+    {
+      "case": "configured invalid closes admission",
+      "configured": true,
+      "input_valid": false,
+      "expected": "DENY_SOURCE_ADMISSION"
+    }
+  ],
+  "boundary": "Synthetic hashes are placeholders, not a claimed RFC8785/crypto execution. Fixed ConfigApply authority remains dependent on S4 exact security source. No product/runtime/SQL."
+}

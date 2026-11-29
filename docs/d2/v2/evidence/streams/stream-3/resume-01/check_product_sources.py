@@ -50,8 +50,10 @@ for entity in sorted({v['entity']for v in dd}):
 for entity,fields in {'resource_control_attempt':['binding_version','binding_epoch','credential_epoch'],'resource_control_evidence':['binding_epoch','credential_epoch']}.items():
  for field in fields:
   v=next(x for x in dd if x['entity']==entity and x['field']==field);check('chief numeric nullable '+entity+'.'+field,v['sql_type']=='bigint'and v['nullable']=='True')
-for f in ['AGENTS.md','docs/auditor/OWNER_DIRECTIVES/2026-11-29_D2-RESUME-01.txt','CURRENT_D2R1_TASK.md','docs/d2/v2/CURRENT_D2R1_TASK.md','docs/d2/v2/MANIFEST.json','docs/d2/v2/MACHINE_READABLE_INDEX.json','docs/d2/v2/OP_STORAGE.md']:
- b=subprocess.check_output(['git','show','7000614147ee37b1b3ea297880a5f8a4b232acf3:'+f]);check('preserved chief/other editor bytes '+f,read(f)==b)
+from preservation_boundary import evaluate
+used.add(Path(__file__).with_name('preservation_boundary.py'))
+boundary_checks,declared_exclusions=evaluate(read)
+checks.extend(boundary_checks)
 # These prevent the formerly missing fixture and stale copy metadata from returning.
 export=ops['CR-13.export.download.issue.v1'];check('download issue has complete examples',all('valid_'+z in export.get('examples',{})for z in ['request','result','error']))
 check('download source not pure read',export['kind']=='mutation'and export['registry_descriptor']['handler_reference']=='COORD-export-download-receipt.v1')
@@ -67,5 +69,5 @@ exact=True
 for p in normalized:
  result=subprocess.run(['git','show',parent_sha+':'+str(p)],capture_output=True)
  if result.returncode or result.stdout!=p.read_bytes():exact=False
-report={'scope':'DOCUMENTARY_PRODUCT_SOURCE_COHERENCE_NOT_SQL_OR_RUNTIME','source_sha':parent_sha if exact else None,'source_parent_sha':parent_sha,'all_inputs_identical_to_source_commit':exact,'inputs':input_rows,'dependencies':{'python':sys.version,'jsonschema':importlib.metadata.version('jsonschema'),'referencing':importlib.metadata.version('referencing')},'summary':{'checks':len(checks),'failures':sum(not x['valid']for x in checks)},'checks':checks,'runtime':'NOT_RUN','SQL':'NOT_RUN','achieved_level':'NONE'}
+report={'declared_exclusions':declared_exclusions,'scope':'DOCUMENTARY_PRODUCT_SOURCE_COHERENCE_NOT_SQL_OR_RUNTIME','source_sha':parent_sha if exact else None,'source_parent_sha':parent_sha,'all_inputs_identical_to_source_commit':exact,'inputs':input_rows,'dependencies':{'python':sys.version,'jsonschema':importlib.metadata.version('jsonschema'),'referencing':importlib.metadata.version('referencing')},'summary':{'checks':len(checks),'failures':sum(not x['valid']for x in checks)},'checks':checks,'runtime':'NOT_RUN','SQL':'NOT_RUN','achieved_level':'NONE'}
 (O/'PRODUCT_SOURCE_CHECK.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(report['summary']);print(json.dumps([x for x in checks if not x['valid']],ensure_ascii=False)[:3000]);sys.exit(bool(report['summary']['failures']))
