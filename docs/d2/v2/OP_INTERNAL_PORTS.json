@@ -607,5 +607,89 @@
       ],
       "effect": "redacted immutable existing scoped audit only; failure denies response"
     }
+  },
+  "native_config_namespace": {
+    "request_schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeRequest",
+    "fd_schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeFdEnvelope",
+    "result_schema": "schemas/op-config-native.schema.json#/$defs/ConfigNativeResult",
+    "error_schema": "schemas/op-config-native.schema.json#/$defs/NativeError",
+    "transport": "existing fixed service-owned0600 Unix config controller socket; native private FDs only; no Registry/CORS/tenant/install fallback",
+    "ports": [
+      {
+        "id": "config.native.read.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigRead",
+        "phase": "READ",
+        "effect": "redacted current read/audit"
+      },
+      {
+        "id": "config.native.propose.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigPropose",
+        "phase": "PROPOSE",
+        "effect": "read-only full candidate validation, safe changed key names; no persisted revision"
+      },
+      {
+        "id": "config.native.apply.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigApply",
+        "phase": "APPLY",
+        "effect": "same-primary ConfigRevision/ActiveConfig when hot/ConfigAudit/OpMutationReceipt/ConfigNativeReceipt/proof/audit"
+      },
+      {
+        "id": "config.native.activate.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigApply",
+        "phase": "ACTIVATE",
+        "effect": "fresh independently current admission; same-primary pending activation CAS and receipt/proof/audit"
+      },
+      {
+        "id": "config.native.status.v1",
+        "owner": "MOD06/MOD02",
+        "command": "ConfigRead",
+        "phase": "STATUS",
+        "effect": "original request receipt/current active projection, no resume"
+      }
+    ],
+    "release_ports": [
+      {
+        "id": "MOD06.release.switch.prepare.v1",
+        "owner": "MOD06/MOD02",
+        "request_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRequest",
+        "fd_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
+        "result_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchResult",
+        "effect": "SQL authorization/receipt/proof bind only"
+      },
+      {
+        "id": "MOD06.release.switch.execute.v1",
+        "owner": "MOD06/MOD02",
+        "request_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRequest",
+        "fd_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
+        "result_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchResult",
+        "effect": "fixed controller trusted PREPARED record, current authority, host generation and durable journal/pointer CAS; never arbitrary caller"
+      },
+      {
+        "id": "MOD06.release.switch.status.v1",
+        "owner": "MOD06/MOD02",
+        "request_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchRequest",
+        "fd_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchFdEnvelope",
+        "result_schema": "schemas/op-config-native.schema.json#/$defs/ReleaseSwitchResult",
+        "effect": "current authenticated safe journal/pointer/SQL readback and evidence-only confirmation; no new host effect"
+      }
+    ],
+    "normative": "OP_SECURITY CONFIG-NATIVE-V1 and RELEASE_TRUST RELEASE-SWITCH-V1",
+    "limits": {
+      "request_bytes": 8192,
+      "FD_bytes": 8192,
+      "config_result_bytes": 16384,
+      "release_result_bytes": 8192,
+      "host_authorization_seconds": 5
+    }
+  },
+  "session_codec_namespace": {
+    "cookie_schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame",
+    "restore_schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult",
+    "producer": "Actual MOD02 establish/refresh owner; fixed cold target session.restore.invalidate owner respectively",
+    "guard": "OP_SECURITY accepted session codecs; source/current generation/SQL marker, never caller-shaped authority"
   }
 }

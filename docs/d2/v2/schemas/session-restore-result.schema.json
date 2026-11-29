@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "session-restore-result.schema.json",
+  "$defs": {
+    "SessionRestoreResult": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "const": "SESSION_REVOKE_V1"
+        },
+        "deployment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "target_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "auth_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "remaining_active": {
+          "const": 0
+        }
+      },
+      "required": [
+        "policy",
+        "deployment_id",
+        "target_sha256",
+        "fence",
+        "auth_generation",
+        "remaining_active"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Approved retained WIP codec. Only fixed target SQL owner may produce after actual zero-active-session check and SAME-UOW RecoveryTargetMarker; binding/current ticket/fence/generation checks in OP_SECURITY. A shape is not barrier evidence."
+}

@@ -446,7 +446,8 @@
             "enum": [
               "ingress",
               "worker",
-              "all"
+              "all",
+              "op-auth"
             ]
           },
           "required": true
@@ -3422,6 +3423,96 @@
       "authority": "trusted current verifier service assertion; parent/proof/context validated independently; no direct encryption or tenant privilege",
       "retention": "37d plus unresolved/reference horizon; expired signature cannot authorize use",
       "integration_status": "S3_PRODUCER_CALLER_PENDING"
+    },
+    {
+      "record": "CampaignMappingRevision",
+      "table": "campaign_mapping_revision",
+      "scope": "deployment/tenant/community",
+      "schema": "schemas/campaign-mapping-source.schema.json#/$defs/CampaignMappingRevision",
+      "fields": [
+        {
+          "name": "deployment_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "tenant_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "community_id",
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": true
+        },
+        {
+          "name": "revision",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "required": true
+        },
+        {
+          "name": "mapping",
+          "type": {
+            "$ref": "#/$defs/CampaignMappingBundle"
+          },
+          "required": true
+        },
+        {
+          "name": "config_version",
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "required": true
+        }
+      ],
+      "primary_key": [
+        "deployment_id",
+        "tenant_id",
+        "community_id",
+        "revision"
+      ],
+      "writer": "MOD06.config.campaign.publish.v1 under exact approved ConfigRevision",
+      "transaction_set": [
+        "config-campaign-publish"
+      ],
+      "lifecycle_reference": "OPERATIONAL_STORAGE.md CampaignMappingRevision accepted S1 source8a942785",
+      "retention": "90d minimum and while linked source/config/audit references or backup horizon require it",
+      "restore": "Inert restored row; latest privacy/config/source revisions before selection; cannot self-activate",
+      "module_owner": "MOD06",
+      "guard": "Immutable append; same key requires equal canonical digest AND content, returns original row/UNCHANGED. Original config_version is provenance, not later selection authority. Candidate publication STAGED; usable ACTIVE only exact current ACTIVE config refs/digest and own READY ProcessConfigApplication at current version. Missing configured source closes; absent optional mapping remains UNKNOWN. No extra Config authority/table."
     }
   ],
   "external_mappings": [
