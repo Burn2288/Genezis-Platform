@@ -26,8 +26,8 @@
       "thread_id": "6b09df4a-ced4-83eb-8ee3-346b45201072",
       "host_id": "durable",
       "latest_observed_turn_id": "01a2273b-31a0-7323-a5f7-8c007aa8f8db",
-      "component_status": "PRIVATE_UX_READBACK_COMPLETE_FINAL_COMMON_READBACK_IN_PROGRESS",
-      "last_published_checkpoint": "85bf932098371815a69ea0bbacbd0051ef506769",
+      "component_status": "PRODUCER_READBACK_CHECKED_TWO_PRIVATE_SCHEMA_DISPOSITIONS_PENDING",
+      "last_published_checkpoint": "8cf3e4e85c1482d72ad9b4c817431a78bb3bd77f",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": false
     },
@@ -46,8 +46,8 @@
       "thread_id": "6b09dfa8-96d0-83eb-bb63-c471c6eae077",
       "host_id": "durable",
       "latest_observed_turn_id": "01a22712-1381-75d7-8d28-4a5e95c94267",
-      "component_status": "PRIVATE_SOURCE_PUBLISHED_FULL_RECORD_MODELS_AND_PEER_READBACK_PENDING",
-      "last_published_checkpoint": "673a987ed51926452e4e9a107049bc1e5fb7e191",
+      "component_status": "FINITE_SOURCE_CHECKED_NEW_PRIVATE_DELTAS_AND_CURRENT_DEPENDENCIES_IN_PROGRESS",
+      "last_published_checkpoint": "a7423cb48563115a40fa585f76cbccb05448158c",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": false
     },
@@ -55,9 +55,9 @@
       "name": "Genezis_Platform_Stream 5",
       "thread_id": "6b09dff6-1da8-83ed-924c-d4fe64b7e064",
       "host_id": "durable",
-      "latest_observed_turn_id": "01a22712-2a1f-719f-9e78-48215972af4e",
-      "component_status": "PREPARATION_COMPLETE_FINAL_SOURCE_PENDING",
-      "last_published_checkpoint": "dcd089532dd67d38789c3c614870b05e2bbdb293",
+      "latest_observed_turn_id": "01a22743-3cd6-76cd-a3a9-aa2fad8486c9",
+      "component_status": "ACCEPTANCE_SOURCE_PREPARED_REPORT_ONLY_APPLICABILITY_CORRECTION_IN_PROGRESS",
+      "last_published_checkpoint": "e762161b43c674a5c25723dd0b694dffc1581848",
       "native_parent_id": "UNKNOWN_NOT_EXPOSED",
       "final_completion": false
     }
