@@ -30,7 +30,7 @@ for row in old:
   seen.add(tid)
  expected.append(row)
 check('only duplicate rows removed, all other bindings exact',bindings==expected)
-used.add(Path(__file__));sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();inputs=[]
+used.add(Path(__file__).resolve().relative_to(Path.cwd()));sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();inputs=[]
 for p in sorted(used):
  data=p.read_bytes();assert data==subprocess.check_output(['git','show',sha+':'+str(p)]),p;inputs.append({'path':str(p),'sha256':hashlib.sha256(data).hexdigest()})
 report={'source_sha':sha,'source_tree':subprocess.check_output(['git','rev-parse',sha+'^{tree}'],text=True).strip(),'chief_inspected_sha':chief,'scope':'ONLY_ST277_278_RESULT_BINDING_AND_EXISTING_FULL_WITNESSES','summary':{'checks':len(checks),'failures':sum(not x['valid']for x in checks)},'checks':checks,'inputs':inputs,'dependencies':{'python':sys.version,'jsonschema':importlib.metadata.version('jsonschema'),'referencing':importlib.metadata.version('referencing')},'achieved_level':'NONE','runtime':'NOT_RUN','SQL':'NOT_RUN','crypto':'NOT_RUN','deployment':'NOT_RUN'}
