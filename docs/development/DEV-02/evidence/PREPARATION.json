@@ -32,9 +32,9 @@
     "registry.json": "0181bea12056c7cc87d5cc43693fd263f458a801b855af025dec9d97d1299504",
     "expected.json": "177b44b5516918800c494885d066bfda97d593e034de915c0f1763b09bb16d40",
     "canonical_payload.json": "0406097769c5dbf827922327bd68c9c626352038e17ee28260be797b9d6659e5",
-    "vectors.json": "d25ab4ae43d5c563aae5f8fa44f3753be9913e8f55e9041e50ac04f91d8e7cd0"
+    "vectors.json": "945ccbdd2fd91da56f0d8006d7896997fabac8c75f912f30424d52309aec8295"
   },
-  "case_count": 149,
+  "case_count": 151,
   "groups": {
     "positive": 1,
     "canonical": 1,
@@ -43,7 +43,7 @@
     "closed_document": 29,
     "numbers": 14,
     "registry_number": 4,
-    "registry_invalid": 34,
+    "registry_invalid": 36,
     "trust": 12,
     "registry_boundary": 4,
     "signature": 10,
@@ -51,7 +51,7 @@
     "time": 19,
     "no_cap": 2
   },
-  "Rust_integration_test_functions": 16,
+  "Rust_integration_test_functions": 17,
   "Rust_tests_execution": "NOT_RUN_WAITING_IMPLEMENTATION_AND_CHIEF_X2",
   "final_clean_run": "NOT_RUN_PENDING_CHIEF_X2",
   "source_pinned_runner_ready": true,
@@ -64,5 +64,6 @@
   },
   "cryptography_version": "50.0.0",
   "jsonschema_version": "4.26.0",
-  "limits": "Primary schema validation is supplementary; actual ReleaseAuthorization accept/deny outcomes require Rust integration tests on X2. OpenSSL verified real Ed25519 signature, not product trust/provisioning or actual release authority. No overall READY/independent PASS."
+  "limits": "Primary schema validation is supplementary; actual ReleaseAuthorization accept/deny outcomes require Rust integration tests on X2. OpenSSL verified real Ed25519 signature, not product trust/provisioning or actual release authority. No overall READY/independent PASS.",
+  "registry_uniqueness": "issuer_id and key_id independently unique; two distinct vectors added beyond duplicate pair"
 }

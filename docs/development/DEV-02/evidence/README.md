@@ -21,12 +21,12 @@ Preparation used `rfc8785==0.1.4` installed outside Git, existing Python cryptog
 
 ## Rust assertions prepared, not yet executed
 
-16integration test functions iterate149pinned vectors. Each of the10ExpectedRelease fields has an independently changed expected-context denial while document/signature stay valid. Other groups cover:
+17integration test functions iterate151pinned vectors. Each of the10ExpectedRelease fields has an independently changed expected-context denial while document/signature stay valid. Other groups cover:
 
 - actual independently signed positive; wire order/whitespace/Unicode escape invariance;
 - all19required authorization fields, closed shape, duplicate decoded keys/malformed JSON;
 - canonical unsigned signed-number tokens and exact2^53-1 boundary; decimals/exponents rejected for signed fields;
-- registry raw PositiveInteger versions including7.0/70e-1 and enormous exponents, minimum revision, required fields/types/unknown keys, duplicate issuer-key pair/scopes,64/65scopes and1024/1025issuers;
+- registry raw PositiveInteger versions including7.0/70e-1 and enormous exponents, minimum revision, required fields/types/unknown keys, independently duplicate issuer_id, independently duplicate key_id, duplicate pair/scopes,64/65scopes and1024/1025issuers;
 - current key interval/revocation/algorithm, role and exact lowercase SHA256(UTF8) scopes, no Unicode normalization;
 - real wrong-key signature, stale signed-field tampering, canonical base64url tail bits, padded/bad length/alphabet, noncanonical Ed25519 scalar and weak identity forgery;
 - explicit missing registry/context/uncertain clock, future/expired/zero/reversed lifetime, exact7days and7days+subnanosecond, subnanosecond issue/expiry/key intervals;

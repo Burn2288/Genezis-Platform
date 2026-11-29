@@ -46,7 +46,8 @@
     "exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced",
     "no_unapproved_64k_cap_is_inherited_from_deployment_config",
     "registry_constructor_rejects_invalid_provisioning_input_itself",
-    "fixed_errors_do_not_echo_untrusted_marker_or_document"
+    "fixed_errors_do_not_echo_untrusted_marker_or_document",
+    "registry_issuer_and_key_ids_are_each_independently_unique"
   ],
   "DEV02_case_groups": {
     "positive": 1,
@@ -56,7 +57,7 @@
     "closed_document": 29,
     "numbers": 14,
     "registry_number": 4,
-    "registry_invalid": 34,
+    "registry_invalid": 36,
     "trust": 12,
     "registry_boundary": 4,
     "signature": 10,
@@ -64,6 +65,6 @@
     "time": 19,
     "no_cap": 2
   },
-  "DEV02_case_count": 149,
+  "DEV02_case_count": 151,
   "rule": "All named tests must actually pass in the new workspace run; old test results are never inherited. Every fixture group is iterated by a real Rust integration test. External R1 harness still executes all12unchanged audit inputs."
 }
