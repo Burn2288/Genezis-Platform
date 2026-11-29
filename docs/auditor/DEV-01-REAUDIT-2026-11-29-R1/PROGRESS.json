@@ -1,0 +1,55 @@
+{
+  "as_of": "2026-11-29 UTC",
+  "stage": "DEVELOPMENT_AUTHORIZED_CONTROLLED_PACKAGES",
+  "package": "DEV-01-CORRECTION-R1",
+  "verdict": "PASS_FOR_DEV_01_SCOPE",
+  "source_sha": "628af18056dfcfc08846f548ce890a5feec5dead",
+  "source_tree": "e72fe556c601249e9b7776d79383e8e9935d44d6",
+  "delivery_sha": "8df0d9d62f708e18dd28e694ce4bded86b760d28",
+  "delivery_tree": "76a11e9cdb36629193ddbdb2e11a095a9b5b8865",
+  "prior_audit_sha": "a71eb3e0cbef12a4dc711a72eda8827dfb6470c7",
+  "prior_verdict": "CHANGES_REQUIRED_FOR_DEV_01",
+  "audit_1": {
+    "identity": "GENEZIS_CHIEF_AUDITOR",
+    "status": "PASS",
+    "kind": "CONTINUATION_OF_AUDIT_1",
+    "accepted_weight_percent": 100,
+    "previous_percent": 75,
+    "delta_percentage_points": 25
+  },
+  "audit_2": {
+    "identity": null,
+    "status": "UNASSIGNED"
+  },
+  "achieved_level": "NONE",
+  "documentation_d2": {
+    "status": "PASS_FOR_D2_DOCUMENTATION_SCOPE",
+    "accepted_percent": 100,
+    "requalified": false,
+    "frozen_subtree_unchanged": true
+  },
+  "engineering_r1": {
+    "reported_percent": 100,
+    "independent_review_complete": true
+  },
+  "findings": {
+    "R1-01": "CLOSED",
+    "R1-02": "CLOSED"
+  },
+  "functional_test_finally_accepted": {
+    "accepted": 0,
+    "total": 105,
+    "percent": 0,
+    "meaning": "Requires two separately identified independent audits and confirmed authorized main merge; not a measure of work spent"
+  },
+  "main_observed": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "main_merge_performed": false,
+  "task_1": "OPEN_SECOND_AUDITOR_UNASSIGNED",
+  "task_2": "OPEN_FULL_CORE_SCAFFOLD_REMAINDER",
+  "FC-CORE-ARCH": "OPEN",
+  "milestone_19": "OPEN",
+  "next_engineering_package_assigned": null,
+  "DEV-02": "NOT_AUTHORIZED_BY_THIS_AUDIT",
+  "remaining_for_this_R1_correction": [],
+  "next_acceptance_dependency": "Separately assigned second independent auditor; no new AI session or auditor is appointed by this package"
+}

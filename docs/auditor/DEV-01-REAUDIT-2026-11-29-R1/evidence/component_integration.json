@@ -1,0 +1,561 @@
+{
+  "status": "PASS_FOR_INTEGRATED_CODE_AND_FINAL_EVIDENCE",
+  "method": "GitHub recursive trees; compare exact path/mode/type/blob against tested X-prime (S1-S4) or delivery D-prime (S5). Does not verify cloud chat telemetry.",
+  "limits": "Four component-local report files remain available at their pinned checkpoint commits and were read independently. They are not copied into X-prime and are not build/test/checker inputs. Final integrated qualification was independently replayed. No cloud-session telemetry was available.",
+  "components": [
+    {
+      "name": "S1",
+      "commit": "c7dc86fce40e061545168cfde437c14d5c4ff075",
+      "checkpoint_files_compared": 3,
+      "shared_paths_matched": 3,
+      "all_checkpoint_files_in_delivery": true,
+      "code_test_inputs_match": true,
+      "unexpected_differences": [],
+      "missing_from_component": [],
+      "report_only_referenced_not_copied": [],
+      "paths": [
+        {
+          "path": "Cargo.lock",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3310791f4c7b628e6dc706a29869e73d61499281"
+        },
+        {
+          "path": "Cargo.toml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "cf15cd4599655f1b7a090ea632769f43d6d3262d"
+        },
+        {
+          "path": "rust-toolchain.toml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3a445918b928d70cf7287b206623ae846e776cbc"
+        }
+      ]
+    },
+    {
+      "name": "S2",
+      "commit": "6111ad039c5fcec65410adcbef084ea8a201e7ce",
+      "checkpoint_files_compared": 8,
+      "shared_paths_matched": 6,
+      "all_checkpoint_files_in_delivery": false,
+      "code_test_inputs_match": true,
+      "unexpected_differences": [],
+      "missing_from_component": [],
+      "report_only_referenced_not_copied": [
+        {
+          "path": "crates/contracts/CORRECTION_R1.md",
+          "blob": "afa5710613b993be4f0b917e3646c675e52ebc54",
+          "disposition": "Read at pinned checkpoint; report-only, not needed to execute X-prime",
+          "url": "https://github.com/Burn2288/Genezis-Platform/blob/6111ad039c5fcec65410adcbef084ea8a201e7ce/crates/contracts/CORRECTION_R1.md"
+        },
+        {
+          "path": "crates/contracts/CORRECTION_R1_CHECKS.json",
+          "blob": "3ac677fdaea41629586c817ed19302a5610c8b03",
+          "disposition": "Read at pinned checkpoint; report-only, not needed to execute X-prime",
+          "url": "https://github.com/Burn2288/Genezis-Platform/blob/6111ad039c5fcec65410adcbef084ea8a201e7ce/crates/contracts/CORRECTION_R1_CHECKS.json"
+        }
+      ],
+      "paths": [
+        {
+          "path": "crates/contracts/CORRECTION_R1.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "afa5710613b993be4f0b917e3646c675e52ebc54"
+        },
+        {
+          "path": "crates/contracts/CORRECTION_R1_CHECKS.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3ac677fdaea41629586c817ed19302a5610c8b03"
+        },
+        {
+          "path": "crates/contracts/Cargo.toml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "938b78cbd00171d27be0dbf696d7ae2ba156888a"
+        },
+        {
+          "path": "crates/contracts/README.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8d9296ef0bee800c3900f603a6da442aa5516cb7"
+        },
+        {
+          "path": "crates/contracts/src/lib.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "955e6c7d99e263c678083a03bf3aa84a40d0c557"
+        },
+        {
+          "path": "crates/contracts/src/positive_integer.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "02dec2c1e9f1289261c2c2076cdbba36a35adec7"
+        },
+        {
+          "path": "crates/contracts/tests/opaque_id.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b49f012d0ad73c28372eaff68e885cdac6498ed4"
+        },
+        {
+          "path": "crates/contracts/tests/positive_integer.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "4e2f9ed3eb5a301deeefbeff633c8312383505cd"
+        }
+      ]
+    },
+    {
+      "name": "S3",
+      "commit": "826fbeb5a18d65d5af058e7ce0be2a9b96de153d",
+      "checkpoint_files_compared": 7,
+      "shared_paths_matched": 6,
+      "all_checkpoint_files_in_delivery": false,
+      "code_test_inputs_match": true,
+      "unexpected_differences": [],
+      "missing_from_component": [],
+      "report_only_referenced_not_copied": [
+        {
+          "path": "apps/core/DEV01_R1_READBACK.json",
+          "blob": "a30d0ddcd35321ee1a84d7148c65818ad3031a4c",
+          "disposition": "Read at pinned checkpoint; report-only, not needed to execute X-prime",
+          "url": "https://github.com/Burn2288/Genezis-Platform/blob/826fbeb5a18d65d5af058e7ce0be2a9b96de153d/apps/core/DEV01_R1_READBACK.json"
+        }
+      ],
+      "paths": [
+        {
+          "path": "apps/core/Cargo.toml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1a067ca6b3ebb8dfa681f0a431dd95b1e5dba722"
+        },
+        {
+          "path": "apps/core/DEV01_CHECKS.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "522312518d7bd99108f9c82fc803a9f38682e290"
+        },
+        {
+          "path": "apps/core/DEV01_R1_READBACK.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a30d0ddcd35321ee1a84d7148c65818ad3031a4c"
+        },
+        {
+          "path": "apps/core/src/main.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9d53b15e053ecc7ad0db95f2e61ba50334840128"
+        },
+        {
+          "path": "apps/core/tests/cli.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "77f52a1da1a48e37bdc47b6e6fa5c773365b8542"
+        },
+        {
+          "path": "crates/runtime/Cargo.toml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "02e20aa392ddc486bc93810d839427787d85425e"
+        },
+        {
+          "path": "crates/runtime/src/lib.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2b2e19eddb5704e1dcf7ad5d5c0bf1c0bc45c190"
+        }
+      ]
+    },
+    {
+      "name": "S4",
+      "commit": "4883cbe05b47263d1db5b22966a22587550c3f9d",
+      "checkpoint_files_compared": 8,
+      "shared_paths_matched": 7,
+      "all_checkpoint_files_in_delivery": false,
+      "code_test_inputs_match": true,
+      "unexpected_differences": [],
+      "missing_from_component": [],
+      "report_only_referenced_not_copied": [
+        {
+          "path": "crates/runtime/src/config/CORRECTION_R1_CHECK.json",
+          "blob": "ac15c0b5d68d247dfe858a1461f2ab2a73a5449b",
+          "disposition": "Read at pinned checkpoint; report-only, not needed to execute X-prime",
+          "url": "https://github.com/Burn2288/Genezis-Platform/blob/4883cbe05b47263d1db5b22966a22587550c3f9d/crates/runtime/src/config/CORRECTION_R1_CHECK.json"
+        }
+      ],
+      "paths": [
+        {
+          "path": "crates/runtime/src/config/COMPONENT_CHECK.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dbbbd99a21eb9dce5260ea8f9e49b750b80018cb"
+        },
+        {
+          "path": "crates/runtime/src/config/CORRECTION_R1_CHECK.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ac15c0b5d68d247dfe858a1461f2ab2a73a5449b"
+        },
+        {
+          "path": "crates/runtime/src/config/README.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8c03813a9b95ceed287d3b070f0a8063574d8680"
+        },
+        {
+          "path": "crates/runtime/src/config/fixtures/synthetic.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "55393402719ee36a6e8469f7afc346fcba3ae636"
+        },
+        {
+          "path": "crates/runtime/src/config/mod.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "54a3023f85557026405a9bcccab6b8830f877ea5"
+        },
+        {
+          "path": "crates/runtime/src/config/parse.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f1d75fd213875f155a8110c9757139a874add9bd"
+        },
+        {
+          "path": "crates/runtime/src/config/tests.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ebaee976fb7951054bbb1eee50e6ba6b09b3ad5a"
+        },
+        {
+          "path": "crates/runtime/src/config/validate.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "205fd04c96c7a2f0bf33d0ce71d56503032c74d6"
+        }
+      ]
+    },
+    {
+      "name": "S5",
+      "commit": "2478379a5037da3ee3a9138938c32d4cd9964442",
+      "checkpoint_files_compared": 51,
+      "shared_paths_matched": 51,
+      "all_checkpoint_files_in_delivery": true,
+      "code_test_inputs_match": true,
+      "unexpected_differences": [],
+      "missing_from_component": [],
+      "report_only_referenced_not_copied": [],
+      "paths": [
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/README.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bfb00159bfb7bf5db34c394c5f4451e964fba43a"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/artifact_paths.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ddde4a6a8cb109eabfadfa5f4a3e7eb22259e96b"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/RESULT.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bfc24707e3f47c333c2d9b0b621d747cc73c8691"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/cargo_version.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/cargo_version.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "32f32ad36b0d3d793d7ee3212fa69b43dce5cc7a"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/glibc.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/glibc.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9ca6ebd50be92af74015e4d3f70691db4ebafbc6"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/linux.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/linux.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "19af2b57a3b4f6c280ec1b4bee29b96a2793724b"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/probe_compile.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/probe_compile.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/probe_execute.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/probe_execute.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5375b9ee896c031006d4bc6a8f9202dc99533208"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/runtime_build.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "172d55f7bcb531c95323a7abaf54d2ddffbcb960"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/runtime_build.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/rustc_version.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/baseline/logs/rustc_version.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7f1ef9510e9efcf7f3b07e9eb97270bd417bf2ae"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/RESULT.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "cd7745ea3278fe1acb0a93b702b29db6ab742790"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/cargo_version.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/cargo_version.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "32f32ad36b0d3d793d7ee3212fa69b43dce5cc7a"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/empty.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "51ccc6e4662096f2d2087534f17af6cb31d0288e"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/empty.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/glibc.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/glibc.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9ca6ebd50be92af74015e4d3f70691db4ebafbc6"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/help.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/help.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f63e65e325b8acfa9d664cae5e5dd8df85089363"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/linux.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/linux.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "19af2b57a3b4f6c280ec1b4bee29b96a2793724b"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/probe_compile.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/probe_compile.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/probe_execute.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/probe_execute.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0ab9aab59fd65fcdcc166f003d2e4a1c29b99bba"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/release_build.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "367c5d8f59eb3deb8aa35160176e7d501d97eab1"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/release_build.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/rustc_version.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/rustc_version.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7f1ef9510e9efcf7f3b07e9eb97270bd417bf2ae"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/serve.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "51ccc6e4662096f2d2087534f17af6cb31d0288e"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/serve.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/unknown.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "51ccc6e4662096f2d2087534f17af6cb31d0288e"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/unknown.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/unknown_option.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "51ccc6e4662096f2d2087534f17af6cb31d0288e"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/unknown_option.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/version.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/version.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7843068557dfba0c23551978b930bc3718db01ea"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/workspace.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/workspace.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "11fd0b15a03d5b1d774706866f9fd698ac431a85"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/workspace_tests.stderr.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "440cadf3c03f514ba196ccb7d63327e0af93c7bf"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/final/logs/workspace_tests.stdout.txt",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "79c61f9d239e69b1320165d43894aa90c1de4bd7"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/probe.rs",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "f4cfdd2b19ff49ff50df409fbd8c4e9bb1351b1a"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/probe_cases.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ad07eac5e42228abdbc42f4bbdbfa5ec97966744"
+        },
+        {
+          "path": "docs/development/DEV-01/CORRECTION-R1/evidence/run_checks.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9c47fdea522181a94a9780c469004ff26b07d744"
+        }
+      ]
+    }
+  ]
+}
