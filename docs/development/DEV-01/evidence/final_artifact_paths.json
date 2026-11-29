@@ -1,0 +1,31 @@
+{
+  "status": "PROPOSED_EXACT_ADDITIVE_FINAL_REPORT_PATHS",
+  "source_inputs": "All code/lock/fixtures/tests/runner/coverage files frozen in chief X; none may change after X",
+  "paths": [
+    "docs/development/DEV-01/evidence/final/RESULT.json",
+    "docs/development/DEV-01/evidence/final/logs/rustc_version.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/rustc_version.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/cargo_version.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/cargo_version.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/workspace.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/workspace.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/release_build.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/release_build.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/help.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/help.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/version.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/version.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/serve.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/serve.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/unknown.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/unknown.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/unknown_option.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/unknown_option.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/empty.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/empty.stderr.txt",
+    "docs/development/DEV-01/evidence/final/logs/workspace_tests.stdout.txt",
+    "docs/development/DEV-01/evidence/final/logs/workspace_tests.stderr.txt"
+  ],
+  "path_count": 23,
+  "delivery_rule": "After X publish only new listed final evidence files; exact diff and consumed-input equality required. This list is not an exemption for arbitrary paths. No final run before chief authorization."
+}
