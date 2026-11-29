@@ -1,50 +1,26 @@
 {
   "status": "BOUNDED_PAYLOAD_SECRET_PII_REVIEW",
-  "base_sha": "5256408df3594099a886818a9114c68b41b2a0d0",
+  "base_sha": "fcd846753a21d6c480462ff6b863f11bc5e56078",
   "reviewed_payload": [
     {
-      "path": "docs/d2/v2/evidence/streams/stream-3/PERSONAL_R1_CURRENT_VALIDATION.json",
-      "sha256": "240282787c9e6fb15f1a8be506d37b83a823bb81fddab8953f55c7126a48d44c"
+      "path": "docs/d2/v2/TRANSITION_RESULT_TARGETS.csv",
+      "sha256": "578fa592a0b5215b9933fcb365854e52d0721fa101b69a6d003bc24e0c37668a"
     },
     {
-      "path": "docs/d2/v2/evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
-      "sha256": "8f387737644407774326039c19369b8d57e236e7002b8161ecee3dabb8bfe6ca"
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_CHECK.json",
+      "sha256": "872a56829e0adb00c49c5474ce4f57c1b7034e17f978e307ef451ae0dec24086"
     },
     {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CAUSALITY_FOLLOWUP_APPLICABILITY.json",
-      "sha256": "4e252a654c7fedd0c8ef41ca0f492966bbfd352a43a36a8fcac5378cb17e26e3"
-    },
-    {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/CREATE_RESERVED_CAUSALITY_DISPOSITION.json",
-      "sha256": "f1e4b2618e677dbaea361637e669670b02b9a790fb569c27f025d35b5470b782"
-    },
-    {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/DELIVERY_APPLICABILITY.json",
-      "sha256": "146957080e71579c4c87b03ab379bece42461ec3f637fbe6f28c44c912e21ac6"
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/APPROVAL_TRANSITION_FOLLOWUP_READBACK.json",
+      "sha256": "33b59045e80b0222c726faeff6367b91d6a0091d3631b73900bdcfaa872def59"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_HANDOFF.md",
-      "sha256": "702093f3ab9404e814d2463ab8efcf6d105b0937d77c76f1edf04ed3ad4e3212"
+      "sha256": "81a884c8fc11a243362aa6b4f320d8c206531065bd54dc1cf48e6097837509de"
     },
     {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FINAL_VALIDATION_security_joins_r1_corpora.json",
-      "sha256": "cfba48166f07e73678cdcb15f7053055053535a076f6e8bb485a4a64d9b1f08e"
-    },
-    {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
-      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
-    },
-    {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/SECURITY_JOIN_CHECK.json",
-      "sha256": "ff9104911806d6ed7d5ede5ddc55da7b8ffaca5977846166947f0b37ed35c112"
-    },
-    {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/build_first_control_bridge.py",
-      "sha256": "aa7c30fd4911f6c7ab2a1b1b59bd591c8ac2c69038322da9162b4e104b083065"
-    },
-    {
-      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_security_joins.py",
-      "sha256": "25e8f769b3f88015108fe81c6223331d4e621895018aee4c6a43b7098e24ed2f"
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_approval_transition_followup.py",
+      "sha256": "f69aa411f37d1437542d467dd249538dac8f6ca996a651140450ea4fa61a5ba0"
     }
   ],
   "pattern_hits": [],

@@ -11,3 +11,7 @@ Affected documentary observations: product source8284 checks0 failures; security
 ## Addressed chief causal clarification
 
 Latest input source `30374e575e6c05207bf1192d477b65e3c2ceceff` / tree `ec08a18fdb8cfbd62a2df6e4033ffdd24aefe392` supersedes prior410934b ONLY for first-control bridge causal fixture and its derived R1 copy. Preserved original T1 Resource creation across control update; every fresh bootstrap/product child now checked against its actual coordinator stage. Before/after in CREATE_RESERVED_CAUSALITY_DISPOSITION.json. Source committed/pushed before affected checks: security114/114 and R1 1736/1736,0gaps. CAUSALITY_FOLLOWUP_APPLICABILITY.json carries new source/report boundary; earlier group evidence retains exact earlier source, not renamed. Actual corrected-source S4 readback remains pending.
+
+## Actual S5 transition follow-up on chief8afbbc8
+
+The alleged missing full witnesses are already fixed in chief8afbbc8: FULL_STATE_RECORD_VALIDATION contains ST277 PENDING and ST278 APPROVED/DECLINED, all PASS, same bytes as this branch. Duplicate result bindings confirmed; removed exactly one identical row for each transition, no other row changed. Input source `54f917cfc4a1e6e7d37e3e766fdbd52da0fc9ab1`;19 targeted checks,0 failures. APPROVAL_TRANSITION_FOLLOWUP_READBACK.json preserves proof, dependency hashes and source/report boundary. No fresh full-record regeneration or whole-D2 regression needed. Actual S4 corrected30374 acceptance is still required before OWN_SCOPE_COMPLETE.
