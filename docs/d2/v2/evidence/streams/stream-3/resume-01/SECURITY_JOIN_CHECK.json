@@ -1,13 +1,13 @@
 {
   "scope": "FINITE_DOCUMENTARY_SECURITY_CROSS_RECORD_GUARDS_NOT_CRYPTO_SQL_OR_PRODUCT",
   "semantic_source_sha": "673a987ed51926452e4e9a107049bc1e5fb7e191",
-  "source_sha": "e8e4abf9c4a2558ac680fb9ffbc378758f4ed7e8",
-  "source_parent_sha": "e8e4abf9c4a2558ac680fb9ffbc378758f4ed7e8",
+  "source_sha": "30374e575e6c05207bf1192d477b65e3c2ceceff",
+  "source_parent_sha": "30374e575e6c05207bf1192d477b65e3c2ceceff",
   "all_inputs_identical_to_source_commit": true,
   "inputs": [
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_security_joins.py",
-      "sha256": "73ec5f569d52ee9c1e9ec524e587591bb4971d9e1d58f28418994a6e7a83fe91"
+      "sha256": "25e8f769b3f88015108fe81c6223331d4e621895018aee4c6a43b7098e24ed2f"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/SECURITY_CROSS_RECORD_FIXTURE.json",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/FIRST_CONTROL_BOOTSTRAP_BRIDGE.json",
-      "sha256": "e6e20b188d63bb5fd5871437d4002b8e10da5aef7dba6d7dc3fc5d9f9d40b9cb"
+      "sha256": "af3236d5d101d83f077b49a7fee361496c6c3bfb178928bd76a24cff56ee812d"
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
@@ -1563,7 +1563,7 @@
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_FIRST_CONTROL_BRIDGE_VECTORS.json",
-      "sha256": "39a43723c15fc96b156af89338e1efaddc9034478489cb11189b603f64ab3f3e"
+      "sha256": "8f387737644407774326039c19369b8d57e236e7002b8161ecee3dabb8bfe6ca"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/R1_FOCUSED_VECTORS.json",
@@ -1604,7 +1604,7 @@
     "referencing": "0.37.0"
   },
   "summary": {
-    "cases": 95,
+    "cases": 114,
     "mismatches": 0
   },
   "checks": [
@@ -2182,6 +2182,120 @@
     },
     {
       "case": "promoted session follows actual first-owner grant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock identity",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock binding",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock nomination",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock session",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "bootstrap fresh child causal clock mutation_receipt",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child tenant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child session",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child capability_grant",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "postidentity fresh child factor_registration",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "project preparation precedes verified factor",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "first owner Session and tenant commit share actual grant time",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "Session promotion retains original bootstrap creation",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "project prepared child community",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "project prepared child initial_resource",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "control attempt after FIRST_OWNER",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "T1 attempt retains original creation",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "observation before evidence commit",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "resource control retains project preparation creation",
+      "expected": true,
+      "actual": true,
+      "matches": true
+    },
+    {
+      "case": "resource control update follows evidence",
       "expected": true,
       "actual": true,
       "matches": true

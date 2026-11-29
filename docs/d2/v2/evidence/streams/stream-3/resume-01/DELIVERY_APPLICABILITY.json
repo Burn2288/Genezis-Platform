@@ -1930,5 +1930,7 @@
       "path": "docs/d2/v2/schemas/window_item.entity.schema.json",
       "sha256": "9402ffda6b6d43017b9799f820766b6e35da1706d4e5288db0a43d1504a05f90"
     }
-  ]
+  ],
+  "historical_before_causal_followup": true,
+  "current_status": "Superseded for security_joins and r1_corpora only by CAUSALITY_FOLLOWUP_APPLICABILITY.json; remaining groups retain declared source applicability. Prior410934b common equality is historical before corrected bridge Resource creation."
 }
