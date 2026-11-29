@@ -1,12 +1,12 @@
 {
   "scope": "FINITE_SYNTHETIC_DOCUMENTARY_MODELS_NOT_RUNTIME_OR_PROVIDER_PROOF",
-  "source_sha": null,
-  "source_parent_sha": "c19102d1cdb93bbb2cceec36e648e95994d17dcb",
-  "all_inputs_identical_to_source_commit": false,
+  "source_sha": "1c385ad158c532e8112f2665420dd298e61b28df",
+  "source_parent_sha": "1c385ad158c532e8112f2665420dd298e61b28df",
+  "all_inputs_identical_to_source_commit": true,
   "inputs": [
     {
-      "path": "/tmp/d2-resume-01-s3/docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_finite.py",
-      "sha256": "2c95fb5421cf395c184e3a91b0e388cfcfa9f0eb71221f4ffc647fc063feb587"
+      "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/check_product_finite.py",
+      "sha256": "1870954639924c58c2893b230a8312c11b03e6fb86a1ae3844ca5c7102ca7eb8"
     },
     {
       "path": "docs/d2/v2/evidence/streams/stream-3/resume-01/PRODUCT_FINITE_CASES.json",
@@ -14,15 +14,15 @@
     },
     {
       "path": "docs/d2/v2/COMMAND_CATALOG.json",
-      "sha256": "eb9d81f0421bf67fb29b164443450be7f11dd7ab3044e955a0741a09ca7a6d32"
+      "sha256": "79c615cc0138c5af480ed495a613cf1735bab12dc3e21bc6324a6ef83606ffa9"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "sha256": "99e4b51cae358c98f80be0165365cf4d33f2f91f96a9e0313fbad2e8b9321e6d"
+      "sha256": "1c428bdcf20be458655736a3417314ff340697df392c4b8e0d984498257a4b48"
     },
     {
       "path": "docs/d2/v2/DATA_DICTIONARY.csv",
-      "sha256": "d0b9032156fba18ec6b6466d50baacba6d70973288494bc0580dc0e6d4effb0d"
+      "sha256": "84f1df86f79263142f66e5ae9792f3d3126f3d006b1b933989d26b1b290a464c"
     },
     {
       "path": "docs/d2/v2/09_DATA.md",
