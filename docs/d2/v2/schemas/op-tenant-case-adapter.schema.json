@@ -99,6 +99,54 @@
             "request"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.read.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-14.assurance.jit.read.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-10.op.case.diagnostics.read.v1"
+            },
+            "caller_id": {
+              "const": "OP_CASE_DISPATCH"
+            },
+            "context": {
+              "$ref": "op-security.schema.json#/$defs/OpInternalContext"
+            },
+            "request": {
+              "$ref": "CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request"
+            }
+          },
+          "required": [
+            "command_id",
+            "caller_id",
+            "context",
+            "request"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -160,6 +208,38 @@
             },
             "response": {
               "$ref": "CR-14.assurance.jit.revoke.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-14.assurance.jit.read.v1"
+            },
+            "response": {
+              "$ref": "CR-14.assurance.jit.read.v1.schema.json#/$defs/result"
+            }
+          },
+          "required": [
+            "command_id",
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "const": "CR-10.op.case.diagnostics.read.v1"
+            },
+            "response": {
+              "$ref": "CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result"
             }
           },
           "required": [

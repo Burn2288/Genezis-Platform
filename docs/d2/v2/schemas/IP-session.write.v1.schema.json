@@ -189,6 +189,7 @@
                     "CR-09.rule.publish.v1",
                     "CR-09.rule.rollback.v1",
                     "CR-10.diagnostics.read.v1",
+                    "CR-10.op.case.diagnostics.read.v1",
                     "CR-10.operation.cancel.v1",
                     "CR-10.operation.list.v1",
                     "CR-10.operation.read.v1",
@@ -231,6 +232,7 @@
                     "CR-14.assurance.factor.revoke.v1",
                     "CR-14.assurance.jit.close.v1",
                     "CR-14.assurance.jit.decide.v1",
+                    "CR-14.assurance.jit.read.v1",
                     "CR-14.assurance.jit.request.v1",
                     "CR-14.assurance.jit.revoke.v1",
                     "CR-14.assurance.read.v1",
@@ -1751,6 +1753,9 @@
             "audience_binding_id"
           ],
           "additionalProperties": false
+        },
+        "bootstrap_receipt": {
+          "$ref": "bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt"
         }
       },
       "required": [
@@ -1763,7 +1768,40 @@
         "old_target",
         "source_records"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trusted_context": {
+                "properties": {
+                  "command_id": {
+                    "const": "CR-02.bootstrap.session.establish.v1"
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            },
+            "required": [
+              "trusted_context"
+            ]
+          },
+          "then": {
+            "required": [
+              "bootstrap_receipt"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bootstrap_receipt"
+              ]
+            }
+          }
+        }
+      ]
     },
     "result": {
       "type": "object",

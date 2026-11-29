@@ -490,7 +490,8 @@
           "cryptographically verified initData.user.id converted losslessly",
           "server verification completion UTC",
           "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
-        ]
+        ],
+        "bootstrap_receipt": "Trusted coordinator passes actual VerifiedTelegramBootstrapReceipt in request.bootstrap_receipt only for bootstrap root; no caller bool or generic issuer subject. Final private definition supplied by S4."
       },
       "writes": [
         {
@@ -505,21 +506,21 @@
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/provider",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "constant TELEGRAM for validated adapter"
+          "assignment": "Constant TELEGRAM only after normal actual verified BYOB initData or S4 nonce-bound RS256/profile.id bootstrap receipt verification; generic service/OIDC subject is not Telegram proof."
         },
         {
           "field": "audience",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/audience",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "server selected active BotBinding.provider_bot_id"
+          "assignment": "Normal verified ACTIVE application BotBinding.provider_bot_id; bootstrap exact independently provisioned identity client/audience from current signed S4 policy/receipt and nomination, no tenant application BotBinding assumed."
         },
         {
           "field": "provider_subject",
           "schema_pointer": "schemas/provider_binding.entity.schema.json#/properties/provider_subject",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "cryptographically verified initData.user.id converted losslessly"
+          "assignment": "Normal lossless verified initData.user.id; bootstrap lossless positive signed profile.id from current S4 VerifiedTelegramBootstrapReceipt, not OIDC sub/client UID/username/getMe bot ID."
         },
         {
           "field": "verified_at",
@@ -564,8 +565,8 @@
           "assignment": "ST-149: internal.provider.bind.v1 ABSENT -> VERIFIED; ST-150: internal.provider.revoke.v1 VERIFIED -> REVOKED"
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port.",
-      "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Bootstrap: exact S4 signed current final receipt under input bootstrap_receipt, tuple/identity/admission/nonce/nomination/policy/key/expiry/current revocation equality; separate normal ACTIVE BYOB initData arm, no implicit merge.",
+      "transaction": "Fixed private receipt lookup by input.provider_assertion_receipt_id resolves VerifiedTelegramBootstrapReceipt from S4 begin/verify/bind chain. In one primary PG UOW lock admission/provider tuple/identity/nomination, verify exact current signed nonce/policy/nomination/identity tuple and consume once, create/resolve InternalIdentity + VERIFIED TELEGRAM ProviderBinding + BootstrapNomination + BOOTSTRAP_RESTRICTED Session + audit/dedup. Rollback consumes none; no active Tenant capability or implicit identity merge.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
         "VERSION_CONFLICT for stale visible target or changed authority",
@@ -605,9 +606,13 @@
         "input_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-provider-binding.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-02.bootstrap.session.establish.v1",
+          "CR-02.session.establish.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "identity.bootstrap.telegram.bind.v1",
+          "MOD03.telegram.init_data.verify.v1"
         ],
         "calls_writer": "IP-provider-binding.write.v1",
         "allowed_actions": [
@@ -8929,7 +8934,8 @@
           "Authentication privacy fence is the explicit identity-wide revocation/deletion generation alias InternalIdentity.identity_epoch, not Profile.privacy_epoch or a fabricated universal watermark row. Per-target profile/submission/Tenant privacy watermarks and restore manifests are rechecked separately by each actual command. Profile deletion keeps own identity authentication for GLOBAL_OWNER cleanup status. Initial verified own bootstrap continuation may adopt only its same authorized ceremony identity generation, never an unrelated revoke. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
           "Server actual credential lineage: standard provider launch resolves current BotBinding; independent restricted nomination/first-owner promoted management Session retains verified bootstrap lineage, never pretends a BotBinding exists. No client discriminator accepted. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore.",
           "BOT_BINDING: exact verified launch BotBinding.id and frozen binding_epoch. INDEPENDENT_BOOTSTRAP: NULL with actual retained bootstrap_nomination_id/issuer lineage; first-owner promotion may keep independent management audience without fabricating bot epoch. Preserve this stored field on ordinary revoke/restore invalidation unless its explicitly described credential/authorized-bootstrap phase owns a change; never invent new cookie material during restore."
-        ]
+        ],
+        "bootstrap_receipt": "For bootstrap root only, exact same verified S4 final receipt supplied to ProviderBinding writer in the same coordinator/UOW; single replay consumption is shared, not a second independent consume."
       },
       "writes": [
         {
@@ -18541,5 +18547,48 @@
     "bound": "Ticket<=60s/current signed profile work limit; no network/file I/O under SQL locks. If work cannot complete within bound, rollback and remain closed; actual load/RTO capacity is future evidence, never promised by a shape check. Lost acknowledgment reads the exact target marker under existing cold protocol, not fresh invalidation or a second generation.",
     "ready": "Current non-genesis cold barrier evidence/ReadyAck must include this actual target marker/owner result digest alongside existing OP/privacy/consumer/UNKNOWN obligations. Before first NORMAL no active restored user session. After NORMAL legitimate NEW logins allowed; do not rerun blanket invalidation on ordinary restart or genesis fence0. Existing exact RESTORE/sealed consumer ACK quorum is unchanged.",
     "scope": "Service policy derives each row real TENANT/GLOBAL_OWNER scope and actual subject; no sentinel tenant/system owner or impersonated user authorization. No content/grant issued; ordinary current login is separately required."
-  }
+  },
+  "bootstrap_telegram_identity_source": {
+    "source_sha": "3d98f0279461010759d1ccc9b2d27fbe74bf9883",
+    "provider": "Nonce-bound Telegram Login library RS256, exact issuer/JWKS/client/current policy and signed profile.id, not legacy HMAC/OIDC sub",
+    "ports": [
+      "identity.bootstrap.telegram.begin.v1",
+      "identity.bootstrap.telegram.verify.v1",
+      "identity.bootstrap.telegram.bind.v1"
+    ],
+    "receipt_schema": "schemas/bootstrap-telegram-identity-source.schema.json#/$defs/VerifiedTelegramBootstrapReceipt",
+    "common_writer_property": "bootstrap_receipt",
+    "uow": "Fixed private receipt lookup by input.provider_assertion_receipt_id resolves VerifiedTelegramBootstrapReceipt from S4 begin/verify/bind chain. In one primary PG UOW lock admission/provider tuple/identity/nomination, verify exact current signed nonce/policy/nomination/identity tuple and consume once, create/resolve InternalIdentity + VERIFIED TELEGRAM ProviderBinding + BootstrapNomination + BOOTSTRAP_RESTRICTED Session + audit/dedup. Rollback consumes none; no active Tenant capability or implicit identity merge.",
+    "status": "FROZEN_COMMON_INTERFACE_AWAITING_COMPLETE_S4_PRIVATE_SCHEMA_STORE_AND_MODELS"
+  },
+  "op_case_reader_ports": [
+    {
+      "command_id": "CR-14.assurance.jit.read.v1",
+      "handler": "MOD02.op.case.jit.status.read.v1",
+      "request_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/result",
+      "sources": [
+        "Current separate OpPrincipal/OpSession/head/epochs",
+        "Existing MOD07 assigned OperatorCase",
+        "Existing primary product JitGrant request/decision lifecycle",
+        "Existing DiagnosticRecord and Operation through fixed redacted owner reader"
+      ],
+      "guard": "Private current OpSession header only. No tenant/install credential. JIT status requires actual assigned case, not ACTIVE JitGrant; diagnostics additionally exact ACTIVE approved product grant, operation/resource subset/current privacy. No fresh mutation proof consumption for read.",
+      "writes": "No product state write; required safe security read audit only"
+    },
+    {
+      "command_id": "CR-10.op.case.diagnostics.read.v1",
+      "handler": "MOD06.op.case.diagnostics.read.v1",
+      "request_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result",
+      "sources": [
+        "Current separate OpPrincipal/OpSession/head/epochs",
+        "Existing MOD07 assigned OperatorCase",
+        "Existing primary product JitGrant request/decision lifecycle",
+        "Existing DiagnosticRecord and Operation through fixed redacted owner reader"
+      ],
+      "guard": "Private current OpSession header only. No tenant/install credential. JIT status requires actual assigned case, not ACTIVE JitGrant; diagnostics additionally exact ACTIVE approved product grant, operation/resource subset/current privacy. No fresh mutation proof consumption for read.",
+      "writes": "No product state write; required safe security read audit only"
+    }
+  ]
 }

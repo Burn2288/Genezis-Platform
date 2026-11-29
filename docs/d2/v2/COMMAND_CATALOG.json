@@ -15088,8 +15088,8 @@
       "request_schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/request",
       "result_schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/result",
       "error_schema": "schemas/CR-02.bootstrap.session.establish.v1.schema.json#/$defs/error",
-      "transaction": "Verified bootstrap_nomination + restricted session linkage + audit/idempotency atomically; no Tenant capability",
-      "semantics": "Verify configured provider receipt and signed nomination for the same subject/audience, independent issuer registry, nonce/expiry/revoke/trust version before issuing restricted GLOBAL_OWNER session. Persist bootstrap_nomination claims/digest/prospective_project_id and session purpose BOOTSTRAP_RESTRICTED+nomination FK. Only staged create and own enrollment/admission/status whitelist; no tenant reads, owner grant, config publication or external effects; factor/proof not yet required.",
+      "transaction": "Fixed private receipt lookup by input.provider_assertion_receipt_id resolves VerifiedTelegramBootstrapReceipt from S4 begin/verify/bind chain. In one primary PG UOW lock admission/provider tuple/identity/nomination, verify exact current signed nonce/policy/nomination/identity tuple and consume once, create/resolve InternalIdentity + VERIFIED TELEGRAM ProviderBinding + BootstrapNomination + BOOTSTRAP_RESTRICTED Session + audit/dedup. Rollback consumes none; no active Tenant capability or implicit identity merge.",
+      "semantics": "Verify configured provider receipt and signed nomination for the same subject/audience, independent issuer registry, nonce/expiry/revoke/trust version before issuing restricted GLOBAL_OWNER session. Persist bootstrap_nomination claims/digest/prospective_project_id and session purpose BOOTSTRAP_RESTRICTED+nomination FK. Only staged create and own enrollment/admission/status whitelist; no tenant reads, owner grant, config publication or external effects; factor/proof not yet required. Exact provider source is nonce-bound Telegram Login library RS256 ID token verified server-side against fixed issuer/JWKS/client audience and current policy, signed profile.id (not OIDC sub). Independently provisioned platform identity application is not an ACTIVE tenant BotBinding. Public selectors confer no authority; raw JWT is never in this contract. See S4 preview 3d98f0279461010759d1ccc9b2d27fbe74bf9883.",
       "errors": [
         "INVALID_REQUEST",
         "UNAUTHENTICATED",
@@ -17558,6 +17558,200 @@
           "runtime_status": "NOT_RUN"
         }
       }
+    },
+    {
+      "id": "CR-14.assurance.jit.read.v1",
+      "family": "CR-14",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-14.assurance.jit.read.v1",
+        "content_type": "application/json",
+        "authentication": "Private Authorization: OpSession from native --session-fd on OP origin; stripped before handler, no ambient tenant/install cookie, no CORS or request/header capture",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        },
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "max_body_bytes": 8192
+      },
+      "owner": "MOD-02",
+      "capability": "operator.jit.status.read",
+      "assurance": "CURRENT_OP_SESSION_ASSIGNED_CASE_READ",
+      "allowed_state": "Current assigned MOD07 OperatorCase; own PENDING/terminal/no-grant status reachable without active JIT",
+      "request_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/error",
+      "transaction": "Read-only current case/grant/operation/diagnostic snapshot under current authority; required redacted security read audit failure denies. No product mutation/proof consume/JIT issuance/Operation/outbox.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Requested action/resource arrays are verified policy subsets. Legacy singular resource_id must be included in resource_ids, otherwise INVALID_REQUEST; immutable approved JIT scope uses these exact arrays.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "3d98f0279461010759d1ccc9b2d27fbe74bf9883:evidence/stream-4/resume-01/INTERFACE_PREVIEW.md"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "Read-only current reauthorization on every page; no mutation idempotency receipt or secret replay",
+      "concurrency": "Current OP head/session/principal/factor plus assigned case and exact version/current privacy; case diagnostics additionally current exact grant subset and approval; no deployment JIT substitute",
+      "pagination": null,
+      "delivery": "Bounded redacted JSON only <=8192 bytes; no conversation, answers, profile, UID/provider subject, secret, free text or raw JSON",
+      "security_reference_semantics": "Private current OpSession header only. No tenant/install credential. JIT status requires actual assigned case, not ACTIVE JitGrant; diagnostics additionally exact ACTIVE approved product grant, operation/resource subset/current privacy. No fresh mutation proof consumption for read.",
+      "postcondition": {
+        "version_class": "PURE_READ",
+        "rule": "No product write or new authority; each response is current scoped projection, required safe audit before release"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT",
+          "GLOBAL_OWNER"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "actor_policy": {
+        "namespace": "OP",
+        "principal": "op_private.op_principal",
+        "session": "op_private.op_session",
+        "factor": "op_private.op_factor",
+        "target": "MOD07 tenant OperatorCase assignment and exact target-only scope; never deployment OpCase permission",
+        "proof": "Read current OpSession + assigned MOD07 case; diagnostic content requires exact current product JitGrant and independent approval; no proof consumption"
+      },
+      "registry_descriptor": {
+        "command_id": "CR-14.assurance.jit.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-02",
+        "request_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-14.assurance.jit.read.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD02.op.case.read.scope.resolve.v1",
+        "capability": "operator.jit.status.read",
+        "assurance_policy": "CURRENT_OP_SESSION_ASSIGNED_CASE_READ",
+        "port_ids": [
+          "MOD02.op.case.jit.status.read.v1",
+          "MOD07.operator-case.assignment.read.v1",
+          "MOD02.op.current-context.read.v1"
+        ],
+        "handler_reference": "MOD02.op.case.jit.status.read.v1",
+        "dispatch_lane": "OP_CASE",
+        "op_case_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "tenant_scope_role": "TARGET_SELECTOR_ONLY",
+          "actor_source": "CURRENT_OP_SESSION_PRINCIPAL",
+          "proof_source": "CURRENT_OP_SESSION_AND_ASSIGNED_CASE_READ",
+          "ambient_cookie_auth": "DENIED",
+          "request_capture": "DISABLED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "max_request_bytes": 8192
+        }
+      },
+      "op_case_semantics": "OP_INTEGRATION.md exact fixed adapter; generic scope selects tenant case only, OP roster/session and case assignment supply actor authority; proof is namespace-separated OpProof. No deployment ConfigMigrate authorization.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
+    },
+    {
+      "id": "CR-10.op.case.diagnostics.read.v1",
+      "family": "CR-10",
+      "kind": "query",
+      "transport": {
+        "method": "POST",
+        "path": "/v2/op/contracts/CR-10.op.case.diagnostics.read.v1",
+        "content_type": "application/json",
+        "authentication": "Private Authorization: OpSession from native --session-fd on OP origin; stripped before handler, no ambient tenant/install cookie, no CORS or request/header capture",
+        "headers": {
+          "X-Contract-Manifest": "2",
+          "Content-Type": "application/json"
+        },
+        "origin": "op_public_origin",
+        "lane": "OP_CASE",
+        "max_body_bytes": 8192
+      },
+      "owner": "MOD-06",
+      "capability": "operator.case.diagnostics.read",
+      "assurance": "CURRENT_OP_SESSION_ASSIGNED_CASE_READ",
+      "allowed_state": "OPEN assigned case + ACTIVE exact product JitGrant/approval/action/resource/privacy",
+      "request_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request",
+      "result_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result",
+      "error_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/error",
+      "transaction": "Read-only current case/grant/operation/diagnostic snapshot under current authority; required redacted security read audit failure denies. No product mutation/proof consume/JIT issuance/Operation/outbox.",
+      "semantics": "Server binds subject/audience/action/intent/epochs. Proof consumed atomically by one mutation/Operation. Approval independent actor. OP separate identity and case-bound JIT; audit/MFA failure closes access. Requested action/resource arrays are verified policy subsets. Legacy singular resource_id must be included in resource_ids, otherwise INVALID_REQUEST; immutable approved JIT scope uses these exact arrays.",
+      "errors": [
+        "INVALID_REQUEST",
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "VERSION_CONFLICT",
+        "INVALID_STATE",
+        "TEMPORARILY_UNAVAILABLE"
+      ],
+      "source": [
+        "3d98f0279461010759d1ccc9b2d27fbe74bf9883:evidence/stream-4/resume-01/INTERFACE_PREVIEW.md"
+      ],
+      "implementation_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "idempotency": "Read-only current reauthorization on every page; no mutation idempotency receipt or secret replay",
+      "concurrency": "Current OP head/session/principal/factor plus assigned case and exact version/current privacy; case diagnostics additionally current exact grant subset and approval; no deployment JIT substitute",
+      "pagination": "limit<=10 plus8192-byte bound; cursor<=15min capped by all authority expiries, bound actor/session/case/grant versions/operation/filter/privacy; reauthorize every page",
+      "delivery": "Bounded redacted JSON only <=8192 bytes; no conversation, answers, profile, UID/provider subject, secret, free text or raw JSON",
+      "security_reference_semantics": "Private current OpSession header only. No tenant/install credential. JIT status requires actual assigned case, not ACTIVE JitGrant; diagnostics additionally exact ACTIVE approved product grant, operation/resource subset/current privacy. No fresh mutation proof consumption for read.",
+      "postcondition": {
+        "version_class": "PURE_READ",
+        "rule": "No product write or new authority; each response is current scoped projection, required safe audit before release"
+      },
+      "scope_policy": {
+        "allowed_kinds": [
+          "TENANT",
+          "GLOBAL_OWNER"
+        ],
+        "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
+      },
+      "manifest_version": 2,
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "actor_policy": {
+        "namespace": "OP",
+        "principal": "op_private.op_principal",
+        "session": "op_private.op_session",
+        "factor": "op_private.op_factor",
+        "target": "MOD07 tenant OperatorCase assignment and exact target-only scope; never deployment OpCase permission",
+        "proof": "Read current OpSession + assigned MOD07 case; diagnostic content requires exact current product JitGrant and independent approval; no proof consumption"
+      },
+      "registry_descriptor": {
+        "command_id": "CR-10.op.case.diagnostics.read.v1",
+        "contract_version": 1,
+        "module_id": "MOD-06",
+        "request_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/request",
+        "result_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/result",
+        "error_schema": "schemas/CR-10.op.case.diagnostics.read.v1.schema.json#/$defs/error",
+        "selector_resolver": "MOD02.op.case.read.scope.resolve.v1",
+        "capability": "operator.case.diagnostics.read",
+        "assurance_policy": "CURRENT_OP_SESSION_ASSIGNED_CASE_READ",
+        "port_ids": [
+          "MOD06.op.case.diagnostics.read.v1",
+          "MOD07.operator-case.assignment.read.v1",
+          "MOD02.op.current-context.read.v1"
+        ],
+        "handler_reference": "MOD06.op.case.diagnostics.read.v1",
+        "dispatch_lane": "OP_CASE",
+        "op_case_policy": {
+          "namespace": "OP",
+          "origin_ref": "op_public_origin",
+          "tenant_scope_role": "TARGET_SELECTOR_ONLY",
+          "actor_source": "CURRENT_OP_SESSION_PRINCIPAL",
+          "proof_source": "CURRENT_OP_SESSION_AND_ASSIGNED_CASE_READ",
+          "ambient_cookie_auth": "DENIED",
+          "request_capture": "DISABLED",
+          "auth_headers": "STRIP_BEFORE_HANDLER",
+          "max_request_bytes": 8192
+        }
+      },
+      "op_case_semantics": "OP_INTEGRATION.md exact fixed adapter; generic scope selects tenant case only, OP roster/session and case assignment supply actor authority; proof is namespace-separated OpProof. No deployment ConfigMigrate authorization.",
+      "session_activity_class": "AUTH_OR_BACKGROUND"
     }
   ],
   "aliases": [
