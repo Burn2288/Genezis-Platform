@@ -225,9 +225,9 @@
     },
     {
       "path": "docs/d2/v2/DATA_DICTIONARY.csv",
-      "bytes": 394428,
-      "sha256": "41319dd694560929338e2b1f95d399ae2d2c6d92509db273912d8a1dfae785ba",
-      "git_blob_sha": "fc7d683cc1ac686f45e80a0a8d62cf0280e8b59f"
+      "bytes": 394438,
+      "sha256": "965952ed624026796e702403043bd31adb1fd89a13b795c3fad7d075a1f3011c",
+      "git_blob_sha": "746e508aaed88cb74d06b0cd98a6618d6e326570"
     },
     {
       "path": "docs/d2/v2/EVENT_CATALOG.json",
@@ -267,15 +267,15 @@
     },
     {
       "path": "docs/d2/v2/INTEGRATION_REVIEW.md",
-      "bytes": 25571,
-      "sha256": "599456aca05c0dd5b09267851094e220850966f5dd45f085d14e9558b83ebd32",
-      "git_blob_sha": "b8842db355a4a3692c3f5d95cfad78a2fd83a365"
+      "bytes": 26509,
+      "sha256": "2e27c5eba2cf35a278a51b8e6bbb00c57a3d7f7dd30dc190365635dd3ab13054",
+      "git_blob_sha": "a6675a48fd3e770546673691347346b0a7e28d70"
     },
     {
       "path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
-      "bytes": 837171,
-      "sha256": "a62a0f86907c474349b6e4176b623af31288d8d6cf9a644f4598b7770cb45225",
-      "git_blob_sha": "cf8cc0524781f936699116d3ad1eef307d646e9e"
+      "bytes": 837214,
+      "sha256": "0983b89a13db7095de2f80a092e07680cb91da806bca2f8106fb133a4cf492b8",
+      "git_blob_sha": "b7b0968b03d10510759f735d555c0ed625face7b"
     },
     {
       "path": "docs/d2/v2/IP_TRANSITION_BINDINGS.csv",

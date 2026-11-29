@@ -16067,21 +16067,21 @@
         {
           "field": "binding_version",
           "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/binding_version",
-          "sql_type": "text",
+          "sql_type": "bigint",
           "nullable": true,
           "assignment": "EXISTING_BINDING locked BotBinding.version from input expected_binding_version; candidate NULL"
         },
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/binding_epoch",
-          "sql_type": "text",
+          "sql_type": "bigint",
           "nullable": true,
           "assignment": "EXISTING_BINDING: locked BotBinding.binding_epoch, immutable T0 snapshot/current at T1; candidate NULL"
         },
         {
           "field": "credential_epoch",
           "schema_pointer": "schemas/resource_control_attempt.entity.schema.json#/properties/credential_epoch",
-          "sql_type": "text",
+          "sql_type": "bigint",
           "nullable": true,
           "assignment": "EXISTING_BINDING: locked BotBinding.credential_epoch/current external credential head at T0/T1; candidate NULL"
         },
@@ -16260,7 +16260,7 @@
           "MOD03.resource.control.observe.v1",
           "MOD01.resource.control.expire.v1"
         ],
-        "calls_writer": "IP-resource.write.v1",
+        "calls_writer": "IP-resource-control-attempt.write.v1",
         "allowed_actions": [
           "CR-01.resource.control.verify.v1",
           "internal.resource.control.commit.v1",
@@ -16397,14 +16397,14 @@
         {
           "field": "binding_epoch",
           "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/binding_epoch",
-          "sql_type": "text",
+          "sql_type": "bigint",
           "nullable": true,
           "assignment": "EXISTING_BINDING: locked BotBinding.binding_epoch, immutable T0 snapshot/current at T1; candidate NULL"
         },
         {
           "field": "credential_epoch",
           "schema_pointer": "schemas/resource_control_evidence.entity.schema.json#/properties/credential_epoch",
-          "sql_type": "text",
+          "sql_type": "bigint",
           "nullable": true,
           "assignment": "EXISTING_BINDING: locked BotBinding.credential_epoch/current external credential head at T0/T1; candidate NULL"
         },
@@ -16524,7 +16524,7 @@
           "MOD03.resource.control.observe.v1",
           "MOD01.resource.control.expire.v1"
         ],
-        "calls_writer": "IP-resource.write.v1",
+        "calls_writer": "IP-resource-control-evidence.write.v1",
         "allowed_actions": [
           "CR-01.resource.control.verify.v1",
           "internal.resource.control.commit.v1",
