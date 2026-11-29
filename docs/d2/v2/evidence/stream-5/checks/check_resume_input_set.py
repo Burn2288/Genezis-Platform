@@ -9,7 +9,7 @@ import platform
 import subprocess
 import sys
 import sysconfig
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 def git(*args):
@@ -35,6 +35,10 @@ def inventory(sha, selection):
         prefix = directory.rstrip('/')+'/'
         discovery[directory] = sorted(p for p in entries if p.startswith(prefix))
         selected.update(discovery[directory])
+    for pattern in selection.get('globs', []):
+        key='glob:'+pattern
+        discovery[key]=sorted(p for p in entries if PurePosixPath(p).match(pattern))
+        selected.update(discovery[key])
     rows = []
     for path in sorted(selected):
         if path not in entries:
@@ -98,7 +102,7 @@ def main():
                   environment=environment(), missing_inputs=missing,
                   runtime='NOT_RUN', independent_acceptance='NOT_ASSIGNED',
                   boundary='Byte/dependency applicability only; no producer/reader/authority semantics verified.')
-    checker_path = Path(__file__).resolve().relative_to(Path(git('rev-parse', '--show-toplevel').decode().strip())).as_posix()
+    checker_path = 'docs/d2/v2/evidence/stream-5/checks/'+Path(__file__).name
     report['execution_checker_in_source_selection'] = any(r['path'] == checker_path and r.get('sha256') == report['checker_sha256'] for r in source['inputs'])
     if args.delivery_sha:
         delivery = inventory(args.delivery_sha, selection)

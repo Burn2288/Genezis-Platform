@@ -1,0 +1,80 @@
+{
+  "norm_source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+  "pending_external_inputs": [
+    {
+      "registry": "DOC-P03/DOC-P06",
+      "owner": "S3",
+      "issue": "Stale internal positive fixtures omit newly required private source/receipt",
+      "cases": [
+        {
+          "procedure_id": "IP-jit-grant.write.v1",
+          "kind": "UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR",
+          "error": "request: 'op_case_source' is a required property"
+        },
+        {
+          "procedure_id": "IP-bootstrap-nomination.write.v1",
+          "kind": "UNRESOLVED_OR_UNSAMPLED_INTERNAL_VECTOR",
+          "error": "request: 'bootstrap_source' is a required property; 'bootstrap_receipt' is a required property"
+        }
+      ]
+    },
+    {
+      "registry": "DOC-P03/DOC-P06",
+      "owner": "S3 common editor",
+      "issue": "Unresolved exact private source schema references",
+      "cases": [
+        {
+          "schema": "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame",
+          "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+          "reason": [
+            "schemas/session-cookie-private.schema.json#/$defs/PrivateCookieFrame"
+          ]
+        },
+        {
+          "schema": "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult",
+          "kind": "DISCOVERED_REALM_PUBLIC_PRIVATE_PORT",
+          "reason": [
+            "schemas/session-restore-result.schema.json#/$defs/SessionRestoreResult"
+          ]
+        }
+      ]
+    },
+    {
+      "registry": "DOC-P01/DOC-P02/DOC-P04",
+      "owner": "S4",
+      "issue": "Full-record cross-record models and reverse-peer readback still pending per chief;65 reduced relational models do not substitute for them"
+    },
+    {
+      "registry": "DOC-P04/DOC-P08",
+      "owner": "S1/S4 + S3 common editor",
+      "issue": "Three private Config/release delta contracts and inventory mapping pending per chief; final schemas/records/ports/DDL/producer/readiness inputs required",
+      "exact_ids": [
+        "S1-CONFIG-AUTH",
+        "S1-PROCESS-MODE",
+        "S1-RELEASE-SWITCH"
+      ],
+      "paths": [
+        "schemas/op-security.schema.json",
+        "OP_INTERNAL_PORTS.json",
+        "OP_INVENTORY.json",
+        "OPERATIONAL_INVENTORY.json",
+        "OP_STORAGE.md",
+        "OP_SECURITY.md",
+        "RELEASE_TRUST.md",
+        "BUILD_RUN_CONFIG.md",
+        "OPERATIONAL_STORAGE.md"
+      ]
+    }
+  ],
+  "current_preparation_counts": {
+    "fields": 1397,
+    "field_cases": 8389,
+    "internal_controls": 100,
+    "internal_gaps": 2,
+    "private_targets": 308,
+    "private_gaps": 2
+  },
+  "final_input_required": "Chief finalsource X after accepted deltas and SOURCE_PREPARATION_SHA integrated; do not run fullqualification now.",
+  "source_set_boundary": "No source9d successes silently apply to final X; frozen fixtures and model/checker code must all be present in X, then validate directly without consumed output reports.",
+  "runtime": "NOT_RUN"
+}

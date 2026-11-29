@@ -1,0 +1,561 @@
+{
+  "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+  "status": "DOCUMENTARY_PREPARATION_ONLY_FINAL_SOURCE_RERUN_REQUIRED",
+  "checks": [
+    {
+      "id": "CE25a-independent-before-appbinding",
+      "expected": true,
+      "observed": true,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-None-verified_signature",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-None-sealed_handle",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-None-ready",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-None-source",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-None-consumed",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-None-now",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-mode",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-subject",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-audience",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-context_id",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-nomination_receipt_id",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-generation",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-policy_version",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-identity_id",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-receipt-nonce_hash",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-reject-nomination-reviewer",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE25a-seven-owner-commit",
+      "expected": {
+        "writes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "consumed": true
+      },
+      "observed": {
+        "writes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "consumed": true
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-0",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-1",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-2",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-3",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-4",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-5",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE25a-rollback-before-owner-6",
+      "expected": {
+        "writes": [],
+        "consumed": false
+      },
+      "observed": {
+        "writes": [],
+        "consumed": false
+      },
+      "matched": true
+    },
+    {
+      "id": "CE29-pending-status-reachable",
+      "expected": true,
+      "observed": true,
+      "matched": true
+    },
+    {
+      "id": "CE29-pending-diagnostics-denied",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approved-redacted-diagnostics",
+      "expected": true,
+      "observed": true,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-lane",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-private_session",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-session_current",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-privacy_current",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-grant_case",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-assigned_principal",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-case_tenant",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-now",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-operation_resource",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-action",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-deny-grant_state",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-assigned-nonrequester-approver",
+      "expected": true,
+      "observed": true,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-reviewer",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-assigned_approver",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-approval_state",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-request_receipt_target",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-request_receipt_result",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-request_proof_receipt",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-proof_binding",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-decision_receipt_result",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-proof_target_version",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "CE29-approval-deny-decision_expires",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-no-nonexistent-ack",
+      "expected": true,
+      "observed": true,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-common_ready",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-roots_current",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-generation_current",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-state",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-lease",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-case",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-ever_cold",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "GENESIS-deny-fence",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "POST-COLD-exact-ack",
+      "expected": true,
+      "observed": true,
+      "matched": true
+    },
+    {
+      "id": "POST-COLD-deny-ack_target",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "POST-COLD-deny-ack_generation",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "POST-COLD-deny-signed_ack",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "POST-COLD-deny-barriers_current",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    },
+    {
+      "id": "POST-COLD-deny-case",
+      "expected": false,
+      "observed": false,
+      "matched": true
+    }
+  ],
+  "gaps": [],
+  "provenance": {
+    "source_set": [
+      "9d36d2e157225dceb39103c9ef66e8134c117481"
+    ],
+    "inventory": [
+      {
+        "path": "08_CONTRACTS.md",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/08_CONTRACTS.md",
+        "sha256": "f01ad5ec18552353ac93bef2d78cca39e0edf22349bc8f52b3f3e104083ab946",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COLD_RESTORE.md",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/COLD_RESTORE.md",
+        "sha256": "0d525c7165bf474f4d9f48ee23c253dfd89cc1cba16d8d80481f560d2633f8a3",
+        "source_blob_equal": true
+      },
+      {
+        "path": "COMMAND_CATALOG.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/COMMAND_CATALOG.json",
+        "sha256": "11108dcf32e168a8498653640084e874c152e0c421106aa17ffebed0dfbee341",
+        "source_blob_equal": true
+      },
+      {
+        "path": "INTERNAL_PROTOCOLS.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/INTERNAL_PROTOCOLS.json",
+        "sha256": "cb934e4834384a7dc4d1c88129d2c37d094dc41e83714a0ff138ac6c160bc0ae",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INTERNAL_PORTS.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/OP_INTERNAL_PORTS.json",
+        "sha256": "2a90cfb0f50d1abe60bef7f7060214602d5893dfe9c2fdfbee5b7db481616da8",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_INVENTORY.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/OP_INVENTORY.json",
+        "sha256": "ad27c4826f5b1d747e004c554c39bb5c4467c037b5b65a4c853c31eaed41179a",
+        "source_blob_equal": true
+      },
+      {
+        "path": "OP_SECURITY.md",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/OP_SECURITY.md",
+        "sha256": "d037171028baf2151c5173979922bf6b35014e9c7e9323372c8b34f90b26bc28",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/bootstrap-dispatch-source.schema.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/schemas/bootstrap-dispatch-source.schema.json",
+        "sha256": "95181f0dd53631e8d3e0efef67866471c82da577c055f16e8f500777e8696c9c",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/bootstrap-telegram-identity-source.schema.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/schemas/bootstrap-telegram-identity-source.schema.json",
+        "sha256": "9da9fa381c903cfd17ebcf14a2a7ded26b1d378231db37c11d77b9866dd8bb74",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-case-reader.schema.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/schemas/op-case-reader.schema.json",
+        "sha256": "b2c36b152525783255610e8cf63dc61fc71214c48f7631b59b8ae31bfdbe3b5a",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-case-source.schema.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/schemas/op-case-source.schema.json",
+        "sha256": "218ba63a999de90b61e618a913d5b78f0907c0a6be6f095e8d0b68c4a437cc35",
+        "source_blob_equal": true
+      },
+      {
+        "path": "schemas/op-tenant-case-adapter.schema.json",
+        "source_sha": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "git_path": "docs/d2/v2/schemas/op-tenant-case-adapter.schema.json",
+        "sha256": "88851d77d3de2dd4d6f2a767a0b3b9ccb2a8d4fcd356a44eb495f6de96e66433",
+        "source_blob_equal": true
+      }
+    ],
+    "failures": [],
+    "method": "ACTUAL_GIT_SHOW_BYTE_EQUALITY"
+  },
+  "fixture_sha256": "b76773f74476fa4a211139426712019c04f63bfc1cb11c66f5e2bc2feb901d51",
+  "checker_sha256": "98e919222391a663b8b4a64233bdee371499819d66726a4a86c969e32d7be26c",
+  "runtime": "NOT_RUN",
+  "SQL": "NOT_RUN",
+  "crypto": "NOT_RUN",
+  "limits": "Reduced relational model inputs are NOT schema-full authoritative records. Full typed examples are separately generated/validated. Signature flags represent unexecuted verifier obligations; no crypto authority is established. UOW failure witnesses model atomicity requirements, not a SQL transaction test. Actual source predicates/port joins require final source readback.",
+  "independent_acceptance": "NOT_ASSIGNED"
+}
