@@ -1,30 +1,11 @@
 {
-  "norm_source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
-  "closed_previous_internal_positive_gaps": [
-    "IP-jit-grant.write.v1",
-    "IP-bootstrap-nomination.write.v1"
+  "norm_source_sha": "ad8a825e196095fe263d3324f6ec3ac1113b08ae",
+  "current_source_gaps": [],
+  "closed_prior_gaps": [
+    "ST277/278 full records present with PENDING/APPROVED/DECLINED; single mapping each"
   ],
-  "current_source_gaps": [
-    {
-      "kind": "PRIVATE_RESULT_MAPPING_NOT_UNIQUE",
-      "id": "ST-277",
-      "count": 2
-    },
-    {
-      "kind": "SOURCE_PRIVATE_FULL_STATE_FIXTURE_ABSENT",
-      "id": "ST-277"
-    },
-    {
-      "kind": "PRIVATE_RESULT_MAPPING_NOT_UNIQUE",
-      "id": "ST-278",
-      "count": 2
-    },
-    {
-      "kind": "SOURCE_PRIVATE_FULL_STATE_FIXTURE_ABSENT",
-      "id": "ST-278"
-    }
-  ],
-  "remaining_peer_inputs": "Actual S3 literal generic bootstrap source/dynamic capability/pinned-check/current S4 dependency dispositions and actual S4/S2 common readbacks before chief freezes X.",
-  "scope": "Only new affected ST277/278 source gaps retained; no old missing schema/internal-fixture gap remains. No fullqualification or READY.",
+  "real_affected_input_fix": "Three own event payloads now use canonical exact reason codes/TENANT scope; prior PRIVATE_CONTROL payloads retained as current explicit const negatives",
+  "remaining_input": "Chief final source X only, after integrating0e583188 and this alignment; finalglobal qualification not yet authorized",
+  "peer_status_basis": "Chief declares S1 6a36e528/S2 5a7848a3/S3 66c61013/S4 5626d73f OWNCOMPLETE; no new peer work or AI session",
   "runtime": "NOT_RUN"
 }

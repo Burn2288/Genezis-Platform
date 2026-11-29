@@ -3,7 +3,7 @@ import argparse,csv,hashlib,json,re
 from pathlib import Path
 from source_provenance import verify
 from inventory_namespaces import inventory_records, inventory_ports
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--fields',type=Path,required=True);a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--source-sha',required=True);p.add_argument('--strict',action='store_true');p.add_argument('--output',type=Path,required=True);p.add_argument('--fields',type=Path,required=True);a=p.parse_args()
 files=[];records={};ports={};fields=[];gaps=[];sql_checks=[]
 def read(name):
  path=a.root/name
@@ -60,3 +60,5 @@ with a.fields.open('w')as out:
 provenance=verify(a.root,sorted(set(files)),a.source_sha,a.root/'SOURCE_MANIFEST.json')
 result=dict(source=a.source_sha,runtime='NOT_RUN',scope='Top-level inventory fields, exact schema/port refs and documented physical column mapping only; no SQL type/constraint/transaction/authority PASS.',counts=dict(records=len(records),fields=len(fields),ports=len(ports),mapping_gaps=len(gaps),static_sql_findings=len(sql_checks)),gaps=gaps,static_sql_findings=sql_checks,canonical_integration=integration,omission_probes=probes,provenance=provenance,fields_sha256=hashlib.sha256(a.fields.read_bytes()).hexdigest(),checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
 a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result['counts']))
+
+raise SystemExit(bool(a.strict and (gaps or sql_checks or integration or provenance['failures'])))
