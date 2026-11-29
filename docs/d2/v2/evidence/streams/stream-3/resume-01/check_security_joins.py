@@ -122,6 +122,20 @@ for c in o['challenges']:
 after=bridge['after_accepted_first_owner'];check('factor enrollment follows identity establish and precedes FIRST_OWNER grant',epoch(b['identity']['created_at'])<epoch(after['factor_registration']['enrolled_at'])<=epoch(after['capability_grant']['created_at']))
 check('promoted session follows actual first-owner grant',epoch(after['capability_grant']['created_at'])<=epoch(after['session']['updated_at']))
 
+# Every fresh CREATE_RESERVED child belongs to its actual coordinator stage.
+for name in ['identity','binding','nomination','session','mutation_receipt']:
+ record=b[name];check('bootstrap fresh child causal clock '+name,record['created_at']==b['identity']['created_at'] and record['updated_at']>=record['created_at'])
+for name,record in after.items():check('postidentity fresh child '+name,record['created_at']>=b['identity']['created_at'] and record['updated_at']>=record['created_at'])
+check('project preparation precedes verified factor',after['tenant']['created_at']<=after['factor_registration']['enrolled_at'])
+check('first owner Session and tenant commit share actual grant time',after['session']['updated_at']==after['tenant']['updated_at']==after['capability_grant']['created_at'])
+check('Session promotion retains original bootstrap creation',after['session']['created_at']==b['session']['created_at'])
+for name in ['community','initial_resource']:check('project prepared child '+name,first[name]['created_at']==after['tenant']['created_at'])
+check('control attempt after FIRST_OWNER',first['T0_attempt']['created_at']>=after['session']['updated_at'])
+check('T1 attempt retains original creation',first['T1_attempt']['created_at']==first['T0_attempt']['created_at'])
+check('observation before evidence commit',first['T1_attempt']['created_at']<=first['T1_evidence']['observed_at']<=first['T1_evidence']['created_at']==first['T1_attempt']['updated_at'])
+check('resource control retains project preparation creation',first['T1_resource']['created_at']==first['initial_resource']['created_at'])
+check('resource control update follows evidence',first['T1_resource']['updated_at']==first['T1_evidence']['created_at'])
+
 # Current source and source-pinned reports distinguish producer proof from shape/model evidence.
 paths=[Path(__file__).resolve().relative_to(Path.cwd()),O/'SECURITY_CROSS_RECORD_FIXTURE.json',R/'COMMAND_CATALOG.json',R/'INTERNAL_PROTOCOLS.json',R/'DATA_DICTIONARY.csv',R/'08_CONTRACTS.md',R/'09_DATA.md',R/'10_DELIVERY_STATES.md',R/'RESOURCE_ADMISSION.md',O/'S4_DEPENDENCIES.json',O/'FIRST_CONTROL_BOOTSTRAP_BRIDGE.json',R/'EVENT_CATALOG.json']
 paths+=sorted((R/'schemas').glob('*.json'));paths+=sorted((R/'evidence/streams/stream-3').glob('R1_*VECTORS.json'))

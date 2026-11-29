@@ -275,7 +275,7 @@
       "value": {
         "id": "resource1",
         "version": 2,
-        "created_at": "2026-11-29T12:01:00Z",
+        "created_at": "2026-11-29T12:00:15Z",
         "updated_at": "2026-11-29T12:01:02Z",
         "tenant_id": "project1",
         "community_id": "community1",

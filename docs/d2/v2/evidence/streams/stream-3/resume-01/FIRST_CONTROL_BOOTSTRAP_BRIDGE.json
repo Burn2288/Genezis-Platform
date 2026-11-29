@@ -124,7 +124,7 @@
     "actual_verified_adapter": "MOD03 control verifier after real read-only getMe/getChat/getChatMember; source fields are model observations, NOT_RUN"
   },
   "first_resource": {
-    "producer": "CR-01.project.create.v1 → FIRST_OWNER branch CR-01.binding.activate.v1 → CR-01.resource.control.verify.v1; then unchanged custody/stage/activate",
+    "producer": "CR-01.project.create.v1 \u2192 FIRST_OWNER branch CR-01.binding.activate.v1 \u2192 CR-01.resource.control.verify.v1; then unchanged custody/stage/activate",
     "project_result": {
       "request_id": "fixture_request_id",
       "result": {
@@ -274,7 +274,7 @@
     "T1_resource": {
       "id": "resource1",
       "version": 2,
-      "created_at": "2026-11-29T12:01:00Z",
+      "created_at": "2026-11-29T12:00:15Z",
       "updated_at": "2026-11-29T12:01:02Z",
       "tenant_id": "project1",
       "community_id": "community1",
@@ -300,5 +300,64 @@
   ],
   "runtime": "NOT_RUN",
   "provider_IO": "NOT_RUN",
-  "SQL": "NOT_RUN"
+  "SQL": "NOT_RUN",
+  "fresh_record_stages": {
+    "bootstrap_commit": {
+      "at": "2026-11-29T12:00:10Z",
+      "root_command": "CR-02.bootstrap.session.establish.v1",
+      "records": [
+        "identity1",
+        "provider-binding1",
+        "nomination1",
+        "session1",
+        "mutation1"
+      ],
+      "authority": "Actual sealed source and final receipt; initial nomination is ISSUED, no completed review or factor."
+    },
+    "project_preparation": {
+      "at": "2026-11-29T12:00:15Z",
+      "root_command": "CR-01.project.create.v1",
+      "records": [
+        "project1",
+        "community1",
+        "resource1"
+      ],
+      "authority": "Restricted nominated Session; STAGED project preparation, no ACTIVE owner grant."
+    },
+    "factor_verified": {
+      "at": "2026-11-29T12:00:25Z",
+      "root_command": "CR-14.assurance.factor.enroll.v1",
+      "records": [
+        "owner-factor1"
+      ],
+      "authority": "Poststate only after actual accepted independently reviewed bootstrap permit/verified enrollment; retained prerequisite fixtures do not themselves authenticate this synthetic actor."
+    },
+    "first_owner_commit": {
+      "at": "2026-11-29T12:00:40Z",
+      "root_command": "CR-01.binding.activate.v1",
+      "records": [
+        "project1",
+        "session1",
+        "owner-binding-manage1"
+      ],
+      "authority": "FIRST_OWNER UOW after verified factor, fresh bound proof and independent approval; original identity/session/resource creation times preserved."
+    },
+    "control_attempt": {
+      "at": "2026-11-29T12:01:00Z",
+      "root_command": "CR-01.resource.control.verify.v1",
+      "records": [
+        "attempt1"
+      ],
+      "authority": "Promoted current Session and owner binding.manage capability, actual verified Telegram ProviderBinding; provider adapter IO is NOT_RUN."
+    },
+    "control_evidence": {
+      "at": "2026-11-29T12:01:02Z",
+      "root_command": "CR-01.resource.control.verify.v1",
+      "records": [
+        "evidence1",
+        "resource1"
+      ],
+      "authority": "Evidence derives actual T1 attempt/observation and unchanged source binding/epochs; immutable resource creation remains project preparation."
+    }
+  }
 }
