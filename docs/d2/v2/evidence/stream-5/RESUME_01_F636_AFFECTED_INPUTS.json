@@ -1,0 +1,32 @@
+{
+  "norm_source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "changed_schema_files": [
+    "EVENT_CATALOG.json",
+    "schemas/IP-approval.write.v1.schema.json",
+    "schemas/IP-audit-event.write.v1.schema.json",
+    "schemas/IP-idempotency-record.write.v1.schema.json",
+    "schemas/IP-internal-identity.write.v1.schema.json",
+    "schemas/IP-jit-grant.write.v1.schema.json",
+    "schemas/IP-mutation-receipt.write.v1.schema.json",
+    "schemas/audit_event.entity.schema.json",
+    "schemas/event_record.entity.schema.json",
+    "schemas/op-case-source.schema.json",
+    "schemas/registry-descriptor.schema.json"
+  ],
+  "affected_internal_ids": [
+    "IP-approval.write.v1",
+    "IP-idempotency-record.write.v1",
+    "IP-audit-event.write.v1",
+    "IP-command-registration.write.v1",
+    "IP-event-record.write.v1",
+    "IP-mutation-receipt.write.v1",
+    "IP-internal-identity.write.v1",
+    "IP-jit-grant.write.v1",
+    "IP-bootstrap-nomination.write.v1"
+  ],
+  "affected_field_ids": [
+    "FIELD-282",
+    "FIELD-335"
+  ],
+  "scope": "Transitive raw schema refs plus actual protocol delta and previous missing bootstrap source fixture; no full graph qualification."
+}

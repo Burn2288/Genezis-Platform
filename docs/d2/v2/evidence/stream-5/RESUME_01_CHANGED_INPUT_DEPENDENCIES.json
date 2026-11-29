@@ -1,81 +1,30 @@
 {
-  "norm_source_sha": "58410fb027874fbff47317fe1379aab2b0a25add",
-  "closed_previous_dependencies": [
+  "norm_source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "closed_previous_internal_positive_gaps": [
+    "IP-jit-grant.write.v1",
+    "IP-bootstrap-nomination.write.v1"
+  ],
+  "current_source_gaps": [
     {
-      "path": "schemas/session-cookie-private.schema.json",
-      "status": "ACTUAL_APPROVED_SOURCE_PRESENT",
-      "sha256": "3f7aa8c0bc128c9fe960969fcce78c610bc26662c8f2d422bf33486c852d501b"
+      "kind": "PRIVATE_RESULT_MAPPING_NOT_UNIQUE",
+      "id": "ST-277",
+      "count": 2
     },
     {
-      "path": "schemas/session-restore-result.schema.json",
-      "status": "ACTUAL_APPROVED_SOURCE_PRESENT",
-      "sha256": "401a1b58b82e3cd27542e77af1fc67ecfb580225f62efbcd25bb0f32434d0974"
+      "kind": "SOURCE_PRIVATE_FULL_STATE_FIXTURE_ABSENT",
+      "id": "ST-277"
+    },
+    {
+      "kind": "PRIVATE_RESULT_MAPPING_NOT_UNIQUE",
+      "id": "ST-278",
+      "count": 2
+    },
+    {
+      "kind": "SOURCE_PRIVATE_FULL_STATE_FIXTURE_ABSENT",
+      "id": "ST-278"
     }
   ],
-  "unchanged_product_field_inputs": {
-    "schemas/common.schema.json": {
-      "unchanged_from_9d": true,
-      "sha256": "33e74b5c950e5c177d688deb1f11dbe38b6f68d3b20f675b68e3a34cad1f1c68"
-    },
-    "schemas/session.entity.schema.json": {
-      "unchanged_from_9d": true,
-      "sha256": "6411b264770cbbe5c79ac1ccebdc6e35010fdd833a5c15f38da7c6e8ce32c0e9"
-    },
-    "DATA_DICTIONARY.csv": {
-      "unchanged_from_9d": true,
-      "sha256": "ae0b16526d7202d1aab32bd6cb0756bee5c4a67676b74cfd38fcceae0bfd4ff3"
-    }
-  },
-  "pending_external_inputs": [
-    {
-      "owner": "S3",
-      "issue": "Exactly two source-owned R1_INTERNAL positive fixtures remain schema-rejected",
-      "cases": [
-        {
-          "procedure": "IP-jit-grant.write.v1",
-          "input_pointer": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/57/cases/request/positive",
-          "schema": "schemas/IP-jit-grant.write.v1.schema.json#/$defs/request",
-          "instance_sha256": "2a7c289d6f0e7bbf94f8f1f6627404ab6ecb618b245fab96775c600171424887",
-          "current_errors": [
-            {
-              "path": [],
-              "validator": "required",
-              "message": "'op_case_source' is a required property"
-            }
-          ],
-          "status": "SOURCE_OWNER_POSITIVE_REJECTED_STRICT_GAP_NOT_FILLED_BY_S5"
-        },
-        {
-          "procedure": "IP-bootstrap-nomination.write.v1",
-          "input_pointer": "evidence/streams/stream-3/R1_INTERNAL_VECTORS.json#/vectors/78/cases/request/positive",
-          "schema": "schemas/IP-bootstrap-nomination.write.v1.schema.json#/$defs/request",
-          "instance_sha256": "50390df628555e104c49d10cee800907ecb57084ff201b57753706452638d375",
-          "current_errors": [
-            {
-              "path": [],
-              "validator": "required",
-              "message": "'bootstrap_source' is a required property"
-            },
-            {
-              "path": [],
-              "validator": "required",
-              "message": "'bootstrap_receipt' is a required property"
-            }
-          ],
-          "status": "SOURCE_OWNER_POSITIVE_REJECTED_STRICT_GAP_NOT_FILLED_BY_S5"
-        }
-      ]
-    },
-    {
-      "owner": "S3 + S4 reverse reader",
-      "issue": "Actual S3 completed common norm/fixture/readback including own-close proof=NULL and latest TENANT-only reader/generic concrete producer deltas, followed by current S4 reverse readback; chief source freeze not supplied yet"
-    }
-  ],
-  "not_pending_any_more": [
-    "S1-CONFIG-AUTH native schemas/ports/receipt present",
-    "S1-PROCESS-MODE op-auth and Campaign inventory present",
-    "S1-RELEASE-SWITCH fixed journal/pointer/current authority/out-fd/shared-lock/terminal-before-unlock present"
-  ],
-  "scope": "Native affected preparation only; no final qualification/global READY. S3-owned values not invented.",
+  "remaining_peer_inputs": "Actual S3 literal generic bootstrap source/dynamic capability/pinned-check/current S4 dependency dispositions and actual S4/S2 common readbacks before chief freezes X.",
+  "scope": "Only new affected ST277/278 source gaps retained; no old missing schema/internal-fixture gap remains. No fullqualification or READY.",
   "runtime": "NOT_RUN"
 }

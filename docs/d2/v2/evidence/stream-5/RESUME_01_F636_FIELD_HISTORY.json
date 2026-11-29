@@ -1,0 +1,1085 @@
+{
+  "norm_source_sha": "f636e7eac724c6f9ae097d2c4ec8c9131c19c283",
+  "rows": [
+    {
+      "id": "FIELD-282",
+      "previous_vector": {
+        "id": "FIELD-282",
+        "entity": "audit_event",
+        "field": "safe_metadata",
+        "mappedField": "safe_metadata",
+        "canonicalSchemaCommit": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "schema": "schemas/audit_event.entity.schema.json",
+        "fieldSchemaPointer": "/properties/safe_metadata",
+        "fieldConstraints": {
+          "type": "object",
+          "properties": {
+            "reason_code": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "operation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "rule_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "result_code": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "runtimeStatus": "NOT_RUN",
+        "tests": [
+          {
+            "fullInstance": null,
+            "contextSelection": null,
+            "expectedValidators": null,
+            "mutation": "baseline",
+            "replacement": {},
+            "expectedSchemaValid": true,
+            "observedSchemaValid": true,
+            "fieldConstraintExpectedValid": true,
+            "wholeEntityObservedValid": true,
+            "supplementaryPropertyOnly": false,
+            "validationScope": "FULL_ENTITY",
+            "fullContextErrors": [],
+            "crossFieldConstraintAffectsExpectation": false,
+            "errors": []
+          },
+          {
+            "fullInstance": null,
+            "contextSelection": null,
+            "expectedValidators": null,
+            "mutation": "type_mismatch",
+            "replacement": 3,
+            "expectedSchemaValid": false,
+            "observedSchemaValid": false,
+            "fieldConstraintExpectedValid": false,
+            "wholeEntityObservedValid": false,
+            "supplementaryPropertyOnly": false,
+            "validationScope": "FULL_ENTITY",
+            "fullContextErrors": [],
+            "crossFieldConstraintAffectsExpectation": false,
+            "errors": [
+              {
+                "instancePointer": "/safe_metadata",
+                "schemaPointer": "/properties/safe_metadata/type",
+                "validator": "type",
+                "message": "3 is not of type 'object'"
+              }
+            ]
+          },
+          {
+            "fullInstance": null,
+            "contextSelection": null,
+            "expectedValidators": null,
+            "mutation": "required_missing",
+            "replacement": null,
+            "expectedSchemaValid": false,
+            "observedSchemaValid": false,
+            "fieldConstraintExpectedValid": false,
+            "wholeEntityObservedValid": false,
+            "supplementaryPropertyOnly": false,
+            "validationScope": "FULL_ENTITY",
+            "fullContextErrors": [],
+            "crossFieldConstraintAffectsExpectation": false,
+            "errors": [
+              {
+                "instancePointer": "",
+                "schemaPointer": "/required",
+                "validator": "required",
+                "message": "'safe_metadata' is a required property"
+              }
+            ]
+          }
+        ],
+        "baseSource": "published entity_cases fixture",
+        "historicalControlSource": "37f3f1235c09f7c519581235a39dbb3a9c419678 docs/d2/v2/examples/FIELD_VECTORS.json",
+        "wholeEntityValidationAvailable": true,
+        "baseEntity": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "actor_id": null,
+          "event_type": "x",
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "correlation_id": "x",
+          "safe_metadata": {}
+        },
+        "semanticGaps": [
+          "Schema evidence does not execute authority, CAS, unique constraints, state transition, replay or transaction."
+        ]
+      }
+    },
+    {
+      "id": "FIELD-335",
+      "previous_vector": {
+        "id": "FIELD-335",
+        "entity": "event_record",
+        "field": "payload",
+        "mappedField": "payload",
+        "canonicalSchemaCommit": "9d36d2e157225dceb39103c9ef66e8134c117481",
+        "schema": "schemas/event_record.entity.schema.json",
+        "fieldSchemaPointer": "/properties/payload",
+        "fieldConstraints": {
+          "anyOf": [
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/0/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/1/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/2/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/3/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/4/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/5/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/6/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/7/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/8/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/9/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/10/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/11/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/12/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/13/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/14/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/15/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/16/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/17/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/18/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/19/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/20/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/21/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/22/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/23/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/24/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/25/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/26/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/27/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/28/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/29/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/30/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/31/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/32/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/33/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/34/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/35/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/36/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/37/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/38/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/39/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/40/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/41/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/42/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/43/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/44/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/45/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/46/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/47/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/48/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/49/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/50/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/51/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/52/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/53/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/54/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/55/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/56/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/57/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/58/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/59/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/60/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/61/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/62/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/63/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/64/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/65/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/66/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/67/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/68/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/69/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/70/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/71/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/72/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/73/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/74/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/75/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/76/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/77/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/78/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/79/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/80/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/81/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/82/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/83/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/84/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/85/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/86/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/87/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/88/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/89/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/90/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/91/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/92/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/93/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/94/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/95/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/96/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/97/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/98/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/99/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/100/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/101/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/102/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/103/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/104/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/105/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/106/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/107/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/108/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/109/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/110/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/111/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/112/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/113/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/114/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/115/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/116/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/117/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/118/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/119/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/120/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/121/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/122/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/123/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/124/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/125/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/126/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/127/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/128/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/129/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/130/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/131/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/132/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/133/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/134/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/135/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/136/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/137/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/138/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/139/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/140/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/141/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/142/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/143/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/144/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/145/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/146/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/147/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/148/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/149/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/150/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/151/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/152/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/153/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/154/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/155/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/156/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/157/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/158/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/159/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/160/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/161/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/162/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/163/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/164/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/165/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/166/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/167/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/168/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/169/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/170/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/171/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/172/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/173/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/174/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/175/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/176/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/177/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/178/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/179/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/180/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/181/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/182/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/183/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/184/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/185/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/186/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/187/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/188/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/189/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/190/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/191/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/192/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/193/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/194/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/195/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/196/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/197/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/198/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/199/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/200/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/201/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/202/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/203/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/204/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/205/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/206/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/207/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/208/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/209/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/210/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/211/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/212/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/213/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/214/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/215/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/216/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/217/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/218/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/219/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/220/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/221/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/222/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/223/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/224/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/225/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/226/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/227/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/228/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/229/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/230/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/231/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/232/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/233/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/234/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/235/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/236/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/237/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/238/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/239/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/240/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/241/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/242/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/243/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/244/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/245/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/246/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/247/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/248/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/249/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/250/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/251/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/252/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/253/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/254/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/255/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/256/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/257/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/258/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/259/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/260/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/261/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/262/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/263/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/264/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/265/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/266/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/267/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/268/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/269/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/270/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/271/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/272/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/273/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/274/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/275/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/276/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/277/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/278/schema/properties/payload"
+            },
+            {
+              "$ref": "../EVENT_CATALOG.json#/events/279/schema/properties/payload"
+            }
+          ]
+        },
+        "runtimeStatus": "NOT_RUN",
+        "tests": [
+          {
+            "fullInstance": null,
+            "contextSelection": null,
+            "expectedValidators": null,
+            "mutation": "baseline",
+            "replacement": {
+              "aggregate_id": "x",
+              "previous_state": "ABSENT",
+              "state": "STAGED",
+              "reason_code": "x"
+            },
+            "expectedSchemaValid": true,
+            "observedSchemaValid": true,
+            "fieldConstraintExpectedValid": true,
+            "wholeEntityObservedValid": true,
+            "supplementaryPropertyOnly": false,
+            "validationScope": "FULL_ENTITY",
+            "fullContextErrors": [],
+            "crossFieldConstraintAffectsExpectation": false,
+            "errors": []
+          },
+          {
+            "fullInstance": null,
+            "contextSelection": null,
+            "expectedValidators": null,
+            "mutation": "enum_non_member_type",
+            "replacement": {
+              "unexpected": true
+            },
+            "expectedSchemaValid": false,
+            "observedSchemaValid": false,
+            "fieldConstraintExpectedValid": false,
+            "wholeEntityObservedValid": false,
+            "supplementaryPropertyOnly": false,
+            "validationScope": "FULL_ENTITY",
+            "fullContextErrors": [],
+            "crossFieldConstraintAffectsExpectation": false,
+            "errors": [
+              {
+                "instancePointer": "/payload",
+                "schemaPointer": "/properties/payload/anyOf",
+                "validator": "anyOf",
+                "message": "{'unexpected': True} is not valid under any of the given schemas"
+              }
+            ]
+          },
+          {
+            "fullInstance": null,
+            "contextSelection": null,
+            "expectedValidators": null,
+            "mutation": "required_missing",
+            "replacement": null,
+            "expectedSchemaValid": false,
+            "observedSchemaValid": false,
+            "fieldConstraintExpectedValid": false,
+            "wholeEntityObservedValid": false,
+            "supplementaryPropertyOnly": false,
+            "validationScope": "FULL_ENTITY",
+            "fullContextErrors": [],
+            "crossFieldConstraintAffectsExpectation": false,
+            "errors": [
+              {
+                "instancePointer": "",
+                "schemaPointer": "/required",
+                "validator": "required",
+                "message": "'payload' is a required property"
+              }
+            ]
+          }
+        ],
+        "baseSource": "published entity_cases fixture",
+        "historicalControlSource": "37f3f1235c09f7c519581235a39dbb3a9c419678 docs/d2/v2/examples/FIELD_VECTORS.json",
+        "wholeEntityValidationAvailable": true,
+        "baseEntity": {
+          "id": "x",
+          "version": 1,
+          "created_at": "2026-11-28T20:00:00Z",
+          "updated_at": "2026-11-28T20:00:00Z",
+          "tenant_id": null,
+          "event_type": "x",
+          "contract_version": 1,
+          "aggregate_id": "x",
+          "aggregate_version": 1,
+          "cause_id": null,
+          "root_id": null,
+          "payload": {
+            "aggregate_id": "x",
+            "previous_state": "ABSENT",
+            "state": "STAGED",
+            "reason_code": "x"
+          }
+        },
+        "semanticGaps": [
+          "Schema evidence does not execute authority, CAS, unique constraints, state transition, replay or transaction."
+        ]
+      }
+    }
+  ],
+  "disposition": "Original tested IDs/values/expectations retained; FIELD282 old type-mismatch3 remains explicit current rejection, plus closed private audit branch.1395 controls untouched."
+}

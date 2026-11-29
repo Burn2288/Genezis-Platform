@@ -1,0 +1,64 @@
+{
+  "status": "EXECUTED_DOCUMENT_VALIDATOR_DEPENDENCY_CONTROLS_ONLY",
+  "checks": [
+    {
+      "id": "actual-idna-import",
+      "matched": true
+    },
+    {
+      "id": "idna-distribution-files-byte-hashed",
+      "matched": true
+    },
+    {
+      "id": "actual-stdlib-json-file",
+      "matched": true
+    },
+    {
+      "id": "actual-native-module-file",
+      "matched": true
+    },
+    {
+      "id": "unchanged-closure",
+      "matched": true
+    },
+    {
+      "id": "changed-resource-rejected",
+      "matched": true
+    },
+    {
+      "id": "new-package-resource-rejected",
+      "matched": true
+    },
+    {
+      "id": "changed-imported-helper-rejected",
+      "matched": true
+    },
+    {
+      "id": "idna-expected-byte-mismatch-rejected",
+      "matched": true
+    },
+    {
+      "id": "optional-availability-change-rejected",
+      "matched": true
+    },
+    {
+      "id": "new-search-candidate-rejected",
+      "matched": true
+    },
+    {
+      "id": "restored-closure-valid",
+      "matched": true
+    },
+    {
+      "id": "uncaptured-child-rejected",
+      "matched": true
+    }
+  ],
+  "idna_version": "3.18",
+  "idna_recorded_files": 29,
+  "jsonschema_format_sha256": "96bb3553b892076657f59d846a5b113987909b577d91e7f0d822e8d3c1bc3f8b",
+  "actual_imported_modules": 234,
+  "actual_dependency_files": 1245,
+  "runtime": "NOT_RUN",
+  "scope": "No installed package modified: actual temp package/resource mutations, plus simulated expected-idna-hash/census mismatches. No product/network/SQL/provider/crypto execution."
+}
