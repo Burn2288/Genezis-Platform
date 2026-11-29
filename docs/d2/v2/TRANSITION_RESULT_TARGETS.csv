@@ -265,3 +265,5 @@ ST-263,ACTIVE,,ResourceControlEvidence,internal.resource.control.finish.v1,VERIF
 ST-264,ACTIVE,,Ticket,CR-11.ticket.assign.v1,ASSIGNED,ASSIGNED,Ticket,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
 ST-265,ACTIVE,,Ticket,CR-11.ticket.assign.v1,IN_REVIEW,IN_REVIEW,Ticket,SAME_AGGREGATE,/result/state,IDENTITY,/result/version,SAME_COMMIT,DEFAULT
 ST-266,ACTIVE,,Community,internal.community.resource.register.v1,ACTIVE,ACTIVE,Community,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-267,ACTIVE,,OnboardingSubmission,internal.onboarding.reentry.reuse.v1,ABSENT,SUBMITTED,OnboardingSubmission,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT
+ST-268,ACTIVE,,DetectorPolicy,internal.detector_policy.exceptions.configure.v1,ACTIVE,ACTIVE,DetectorPolicy,INTERNAL_RECORD,,INTERNAL_ONLY,,SAME_COMMIT,DEFAULT

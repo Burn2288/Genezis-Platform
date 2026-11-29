@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: closed canonical form schema validated by form compiler"
+              "description": "Trusted owner computes: Validated closed form draft/publication: stable choices and order, string ru fallback plus optional bounded rules_i18n/choice.label_i18n ru/en; ru equals legacy string, selected UI2..12 within API50, required OTHER/UNKNOWN and unique choice IDs. Persist full localized JSONB in DRAFT; publish freezes exact validated snapshot/version and Community pointer in same TX. Read locale from current presentation preference or tenant default, en absent falls back ru, not a claimed translation."
             },
             "notice_version": {
               "type": "object",

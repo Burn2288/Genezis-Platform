@@ -105,6 +105,16 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 128
+    },
+    "telegram_is_bot": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -128,7 +138,8 @@
     "kind",
     "notification_eligible",
     "episode_id",
-    "causal_root_id"
+    "causal_root_id",
+    "telegram_is_bot"
   ],
   "additionalProperties": false
 }

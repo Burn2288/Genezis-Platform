@@ -24,7 +24,7 @@ custody_intake,ENTITY,CustodyIntake,EXPIRED|PENDING_VALIDATION|REJECTED|RETRYABL
 custody_nonce_counter,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 custody_receipt,ENTITY,CustodyReceipt,CONSUMED|EXPIRED|ISSUED|REVOKED,ST-243;ST-244;ST-245;ST-246;ST-247,,owning module port; no client authority
 detector_cursor,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
-detector_policy,ENTITY,DetectorPolicy,ACTIVE|RETIRED,ST-213;ST-214,,owning module port; no client authority
+detector_policy,ENTITY,DetectorPolicy,ACTIVE|RETIRED,ST-213;ST-214;ST-268,,owning module port; no client authority
 effect_plan_item,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 entitlement,ENTITY,Entitlement,ACTIVE,ST-061,,owning module port; no client authority
 entitlement_grant,ENTITY,EntitlementGrant,ACTIVE|REVOKED,ST-175;ST-176,,owning module port; no client authority
@@ -62,7 +62,7 @@ newcomer_observation,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/p
 notice_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 notification_suppression,ENTITY,NO_SEPARATE_MACHINE,,,immutable fact/configuration/progress checkpoint or containing owner-transaction component; typed writer/unique key in INTERNAL_PROTOCOLS; no autonomous lifecycle transition,owning module port; no client authority
 onboarding_reminder,ENTITY,OnboardingReminder,ADMITTED|CANCELLED|EXPIRED|SCHEDULED,ST-199;ST-200;ST-201;ST-202,,owning module port; no client authority
-onboarding_submission,ENTITY,OnboardingSubmission,DELETED|DELETION_PENDING|EXPIRED|IN_PROGRESS|SUBMITTED,ST-009;ST-010;ST-011;ST-012;ST-013;ST-014;ST-126,,owning module port; no client authority
+onboarding_submission,ENTITY,OnboardingSubmission,DELETED|DELETION_PENDING|EXPIRED|IN_PROGRESS|SUBMITTED,ST-009;ST-010;ST-011;ST-012;ST-013;ST-014;ST-126;ST-267,,owning module port; no client authority
 operation,ENTITY,Operation,CANCELLED|CONFIRMED|EXPIRED|FAILED|QUEUED|RUNNING|SUPERSEDED|UNKNOWN,ST-043;ST-044;ST-045;ST-046;ST-047;ST-048;ST-049;ST-050;ST-051;ST-052;ST-191,,owning module port; no client authority
 operation_attempt,ENTITY,OperationAttempt,ACK_SUCCESS|AMBIGUOUS|DEFINITIVE_REFUSAL|PREPARED|SEND_STARTED,ST-160;ST-161;ST-162;ST-163;ST-164,,owning module port; no client authority
 operator_case,ENTITY,OperatorCase,CLOSED|OPEN,ST-169;ST-170,,owning module port; no client authority

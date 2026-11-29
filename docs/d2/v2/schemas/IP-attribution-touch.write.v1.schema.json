@@ -566,7 +566,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: optional invite link reported by verified Telegram update"
+              "description": "Trusted owner computes: Safe opaque route ID from verified provider ingress and current digest-bound CampaignMappingBundle; no raw invitation URL/token or client-reported campaign authority. Preserve observed evidence when source.submit updates self_report."
             },
             "campaign_id": {
               "type": "object",
@@ -830,7 +830,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: authoritative server UTC creation instant, immutable on update"
+              "description": "Trusted owner computes: DB UTC first accepted admission/confirmed-episode commit timestamp; immutable acceptedAt alias. Order first/last touch by (created_at,id) within exact subject/Community; observed_at is provider observation time, never acceptance ordering."
             },
             "updated_at": {
               "type": "object",
@@ -962,7 +962,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: locked subject-owned OnboardingSubmission.id from source.submit target after membership episode validation"
+              "description": "Trusted owner computes: Exact newly created admission receipt ID from onboarding.start or internal.onboarding.reentry.reuse.v1. No-form UI reentry still creates a new SUBMITTED receipt with reused_from_submission_id and frozen entry_generation; no preseeded resource or reused prior episode identity."
             },
             "self_report": {
               "type": "object",
@@ -1007,6 +1007,138 @@
               ],
               "additionalProperties": false,
               "description": "Trusted owner computes: INT-ONB-SOURCE-SUBMIT-v1: validated source.submit input.answer copied to attribution_touch.self_report on exact submission/membership episode, same owner TX as StoredSubmissionAnswers.source; provider observed_invite/campaign evidence stays independent and immutable. Missing self-report remains NULL."
+            },
+            "membership_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "attribution_touch.entity.schema.json#/properties/membership_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Exact new admission OnboardingSubmission.membership_id from locked current CommunityMembership, same tenant/Community/subject; trusted verified episode producer only"
+            },
+            "entry_generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "attribution_touch.entity.schema.json#/properties/entry_generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Exact immutable OnboardingSubmission.entry_generation; unique touch per membership/confirmed generation, not App open/query refresh"
+            },
+            "campaign_revision": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "attribution_touch.entity.schema.json#/properties/campaign_revision"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Immutable revision of current verified configured CampaignMappingBundle selected by trusted ingress route fingerprint at acceptance; NULL if no verified mapping. No later mapping reinterpretation; campaign_id/revision are one pair from typed deployment input."
             }
           },
           "required": [
@@ -1020,7 +1152,10 @@
             "updated_at",
             "tenant_id",
             "submission_id",
-            "self_report"
+            "self_report",
+            "membership_id",
+            "entry_generation",
+            "campaign_revision"
           ],
           "additionalProperties": false
         }

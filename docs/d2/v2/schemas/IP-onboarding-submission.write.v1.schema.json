@@ -1189,6 +1189,94 @@
               ],
               "additionalProperties": false,
               "description": "Trusted owner computes: last_written_at+604800seconds"
+            },
+            "entry_generation": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/entry_generation"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Freeze locked CommunityMembership.entry_generation for this admission at start/reentry; immutable thereafter, same member/community/subject. Unique(membership_id,entry_generation); different client keys cannot allocate a second admission."
+            },
+            "reused_from_submission_id": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "onboarding_submission.entity.schema.json#/properties/reused_from_submission_id"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: NULL for explicit form admission. IF_RULES_CHANGED confirmed reentry with identical current rules/form: previous same-owner/Community SUBMITTED receipt ID, after current privacy/consent/history checks. New server receipt, never reuse prior episode key or claim a fresh user answer; immutable ancestry. EVERY_CONFIRMED_REENTRY or changed rules requires new IN_PROGRESS explicit form."
             }
           },
           "required": [
@@ -1206,7 +1294,9 @@
             "initial_space_policy_id",
             "initial_space_policy_revision",
             "last_written_at",
-            "draft_expires_at"
+            "draft_expires_at",
+            "entry_generation",
+            "reused_from_submission_id"
           ],
           "additionalProperties": false
         }

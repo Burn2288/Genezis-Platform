@@ -1448,6 +1448,50 @@
               ],
               "additionalProperties": false,
               "description": "Trusted owner computes: verified independent ingress causal_root.id"
+            },
+            "telegram_is_bot": {
+              "type": "object",
+              "properties": {
+                "source_value": {
+                  "$ref": "moderation_fact.entity.schema.json#/properties/telegram_is_bot"
+                },
+                "authority_record_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authority_record_version": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              },
+              "required": [
+                "source_value",
+                "authority_record_id",
+                "authority_record_version",
+                "observed_at"
+              ],
+              "additionalProperties": false,
+              "description": "Trusted owner computes: Only kind TELEGRAM_BOT_FLAG: normalized Update.message.from.is_bot from authenticated exact Telegram ingress/event and same resolved provider subject. Missing from/is_bot or unresolved identity => UNKNOWN/NULL; never infer from name/language/silence/client field. Other fact kinds store NULL. Link source_event_id and current binding/ingress provenance; no restriction from this signal alone."
             }
           },
           "required": [
@@ -1471,7 +1515,8 @@
             "kind",
             "notification_eligible",
             "episode_id",
-            "causal_root_id"
+            "causal_root_id",
+            "telegram_is_bot"
           ],
           "additionalProperties": false
         }

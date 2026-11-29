@@ -1008,7 +1008,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: GRANTED after local admission commit while Telegram confirmation independent"
+              "description": "Trusted owner computes: Atomic immutable admission outcome receipt RECORDED for both GRANTED and DENIED; outcome_code differentiates actual local grant from skip. DENIED has NULL access_grant_id and safe denial_reason, creates no AccessGrant/Operation. Telegram membership confirmation remains separate."
             },
             "outcome_code": {
               "type": "object",
@@ -1052,7 +1052,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: GRANTED or DENIED from current eligibility check"
+              "description": "Trusted owner computes: Current eligibility reducer on frozen submission policy/resource: GRANTED only with actual same-TX local AccessGrant; DENIED for removed/unsupported/ineligible with explicit immutable skip receipt. Unique(tenant_id,submission_id,resource_id) and episode-unique submission prevent duplicate/reentry conflation; no generic-idempotency-only placeholder."
             },
             "denial_reason": {
               "type": "object",

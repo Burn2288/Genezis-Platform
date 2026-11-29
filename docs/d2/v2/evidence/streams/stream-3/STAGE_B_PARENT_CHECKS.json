@@ -1,19 +1,19 @@
 {
   "scope": "CURRENT_SCHEMA_META_LOCAL_REFS_DICTIONARY_WRITER_JOINS_AND_BOUNDED_SCAN_NOT_RUNTIME",
   "counts": {
-    "schema_count": 347,
-    "local_refs_and_pointers": 5216,
-    "dictionary_fields": 1333,
+    "schema_count": 348,
+    "local_refs_and_pointers": 5251,
+    "dictionary_fields": 1339,
     "entity_count": 99,
     "writer_protocols": 99,
-    "field_writer_joins": 1333,
+    "field_writer_joins": 1339,
     "IP_schema_joins": 198,
     "public_operations": 143,
     "explicit_registry_descriptors": 19,
-    "transition_rows": 266,
+    "transition_rows": 268,
     "credential_pattern_hits": 0
   },
-  "rules_schema_sha256": "cb178fd6ac420cd568f5e9cbaad56b48de4936cf195f1ee6d8c2f3828fddfc41",
+  "rules_schema_sha256": "16752201d9785e183f5a72814aa5d44dda475745db69cc369975e6f2cffe5af9",
   "errors": [],
   "runtime": "NOT_RUN",
   "limit": "No business handler/cryptography/transaction execution or overall PASS; source/whole-record fixture checks reported separately."

@@ -62,6 +62,28 @@
                 "original_request_id"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "view": {
+                  "const": "OWNER_CANDIDATES"
+                },
+                "page": {
+                  "$ref": "common.schema.json#/$defs/Page"
+                }
+              },
+              "required": [
+                "community_id",
+                "view",
+                "page"
+              ],
+              "additionalProperties": false
             }
           ]
         }
@@ -82,164 +104,247 @@
           "maxLength": 128
         },
         "result": {
-          "type": "object",
-          "properties": {
-            "resource_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "version": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "community_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "community_version": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "role": {
-              "enum": [
-                "PRIMARY",
-                "SECONDARY"
-              ]
-            },
-            "state": {
-              "type": "string",
-              "enum": [
-                "ACTIVE",
-                "DISABLED",
-                "STAGED"
-              ]
-            },
-            "kind": {
-              "enum": [
-                "APP_SECTION",
-                "BASIC_GROUP",
-                "SUPERGROUP",
-                "FORUM_TOPIC",
-                "PRIVATE_CHAT",
-                "CHANNEL",
-                "DISCUSSION",
-                "UNVERIFIED_TELEGRAM"
-              ]
-            },
-            "provider_chat_id": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^-?[1-9][0-9]{0,19}$",
-                  "maxLength": 21
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "control_current": {
-              "type": "boolean"
-            },
-            "control_expires_at": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "Z$"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "binding_id": {
-              "anyOf": [
-                {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "resource_id": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 128
                 },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "latest_attempt": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "attempt_id": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "community_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "role": {
+                  "enum": [
+                    "PRIMARY",
+                    "SECONDARY"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "DISABLED",
+                    "STAGED"
+                  ]
+                },
+                "kind": {
+                  "enum": [
+                    "APP_SECTION",
+                    "BASIC_GROUP",
+                    "SUPERGROUP",
+                    "FORUM_TOPIC",
+                    "PRIVATE_CHAT",
+                    "CHANNEL",
+                    "DISCUSSION",
+                    "UNVERIFIED_TELEGRAM"
+                  ]
+                },
+                "provider_chat_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?[1-9][0-9]{0,19}$",
+                      "maxLength": 21
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "control_current": {
+                  "type": "boolean"
+                },
+                "control_expires_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "binding_id": {
+                  "anyOf": [
+                    {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 128
                     },
-                    "resource_id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "state": {
-                      "enum": [
-                        "PENDING",
-                        "VERIFIED",
-                        "REJECTED",
-                        "UNKNOWN",
-                        "EXPIRED",
-                        "REVOKED"
-                      ]
-                    },
-                    "reason_code": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "evidence_id": {
-                      "anyOf": [
-                        {
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "latest_attempt": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "attempt_id": {
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 128
                         },
-                        {
-                          "type": "null"
+                        "resource_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "state": {
+                          "enum": [
+                            "PENDING",
+                            "VERIFIED",
+                            "REJECTED",
+                            "UNKNOWN",
+                            "EXPIRED",
+                            "REVOKED"
+                          ]
+                        },
+                        "reason_code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "evidence_id": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
-                      ]
+                      },
+                      "required": [
+                        "attempt_id",
+                        "resource_id",
+                        "state",
+                        "reason_code",
+                        "evidence_id"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
                     }
-                  },
-                  "required": [
-                    "attempt_id",
-                    "resource_id",
-                    "state",
-                    "reason_code",
-                    "evidence_id"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
+                  ]
                 }
-              ]
+              },
+              "required": [
+                "resource_id",
+                "version",
+                "community_id",
+                "community_version",
+                "role",
+                "state",
+                "kind",
+                "provider_chat_id",
+                "control_current",
+                "control_expires_at",
+                "binding_id",
+                "latest_attempt"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "const": "OWNER_CANDIDATES"
+                },
+                "community_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "community_version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "resource_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      "kind": {
+                        "$ref": "resource.entity.schema.json#/properties/kind"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "eligible": {
+                        "type": "boolean"
+                      },
+                      "reason_code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      }
+                    },
+                    "required": [
+                      "resource_id",
+                      "name",
+                      "kind",
+                      "version",
+                      "eligible",
+                      "reason_code"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "next_cursor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "view",
+                "community_id",
+                "community_version",
+                "items",
+                "next_cursor"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "resource_id",
-            "version",
-            "community_id",
-            "community_version",
-            "role",
-            "state",
-            "kind",
-            "provider_chat_id",
-            "control_current",
-            "control_expires_at",
-            "binding_id",
-            "latest_attempt"
-          ],
-          "additionalProperties": false
+          ]
         },
         "correlation_id": {
           "type": "string",

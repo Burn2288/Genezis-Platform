@@ -73,6 +73,26 @@
       "type": "string",
       "format": "date-time",
       "pattern": "Z$"
+    },
+    "membership_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "entry_generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "campaign_revision": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -86,7 +106,10 @@
     "campaign_id",
     "self_report",
     "evidence_quality",
-    "observed_at"
+    "observed_at",
+    "membership_id",
+    "entry_generation",
+    "campaign_revision"
   ],
   "additionalProperties": false
 }

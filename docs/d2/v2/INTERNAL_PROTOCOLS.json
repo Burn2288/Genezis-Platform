@@ -1325,7 +1325,7 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "closed canonical form schema validated by form compiler",
+          "Validated closed form draft/publication: stable choices and order, string ru fallback plus optional bounded rules_i18n/choice.label_i18n ru/en; ru equals legacy string, selected UI2..12 within API50, required OTHER/UNKNOWN and unique choice IDs. Persist full localized JSONB in DRAFT; publish freezes exact validated snapshot/version and Community pointer in same TX. Read locale from current presentation preference or tenant default, en absent falls back ru, not a claimed translation.",
           "current purpose/notice revision accepted for publication",
           "CSPRNG opaque id allocated once at aggregate creation",
           "1 on create otherwise locked previous version+1 under expected-version CAS",
@@ -1342,7 +1342,7 @@
           "schema_pointer": "schemas/form_version.entity.schema.json#/properties/schema",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "closed canonical form schema validated by form compiler"
+          "assignment": "Validated closed form draft/publication: stable choices and order, string ru fallback plus optional bounded rules_i18n/choice.label_i18n ru/en; ru equals legacy string, selected UI2..12 within API50, required OTHER/UNKNOWN and unique choice IDs. Persist full localized JSONB in DRAFT; publish freezes exact validated snapshot/version and Community pointer in same TX. Read locale from current presentation preference or tenant default, en absent falls back ru, not a claimed translation."
         },
         {
           "field": "notice_version",
@@ -1454,17 +1454,20 @@
         "trusted_context": "verified actor/tenant/audience and required epochs",
         "expected_version": "positive aggregate version for mutation; absent-create sentinel 1",
         "source_records": [
-          "optional invite link reported by verified Telegram update",
+          "Safe opaque route ID from verified provider ingress and current digest-bound CampaignMappingBundle; no raw invitation URL/token or client-reported campaign authority. Preserve observed evidence when source.submit updates self_report.",
           "server-resolved active campaign alias for target community",
           "enum OBSERVED when trusted route exists otherwise SELF_REPORTED or UNKNOWN with separate conflict marker",
           "trusted source observation UTC or explicit server receive UTC with provenance",
           "CSPRNG opaque id allocated once at aggregate creation",
           "1 on create otherwise locked previous version+1 under expected-version CAS",
-          "authoritative server UTC creation instant, immutable on update",
+          "DB UTC first accepted admission/confirmed-episode commit timestamp; immutable acceptedAt alias. Order first/last touch by (created_at,id) within exact subject/Community; observed_at is provider observation time, never acceptance ordering.",
           "authoritative server UTC successful commit instant",
           "verified trusted context tenant after exact owner-port scope check",
-          "locked subject-owned OnboardingSubmission.id from source.submit target after membership episode validation",
-          "INT-ONB-SOURCE-SUBMIT-v1: validated source.submit input.answer copied to attribution_touch.self_report on exact submission/membership episode, same owner TX as StoredSubmissionAnswers.source; provider observed_invite/campaign evidence stays independent and immutable. Missing self-report remains NULL."
+          "Exact newly created admission receipt ID from onboarding.start or internal.onboarding.reentry.reuse.v1. No-form UI reentry still creates a new SUBMITTED receipt with reused_from_submission_id and frozen entry_generation; no preseeded resource or reused prior episode identity.",
+          "INT-ONB-SOURCE-SUBMIT-v1: validated source.submit input.answer copied to attribution_touch.self_report on exact submission/membership episode, same owner TX as StoredSubmissionAnswers.source; provider observed_invite/campaign evidence stays independent and immutable. Missing self-report remains NULL.",
+          "Exact new admission OnboardingSubmission.membership_id from locked current CommunityMembership, same tenant/Community/subject; trusted verified episode producer only",
+          "Exact immutable OnboardingSubmission.entry_generation; unique touch per membership/confirmed generation, not App open/query refresh",
+          "Immutable revision of current verified configured CampaignMappingBundle selected by trusted ingress route fingerprint at acceptance; NULL if no verified mapping. No later mapping reinterpretation; campaign_id/revision are one pair from typed deployment input."
         ]
       },
       "writes": [
@@ -1473,7 +1476,7 @@
           "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/observed_invite",
           "sql_type": "text",
           "nullable": true,
-          "assignment": "optional invite link reported by verified Telegram update"
+          "assignment": "Safe opaque route ID from verified provider ingress and current digest-bound CampaignMappingBundle; no raw invitation URL/token or client-reported campaign authority. Preserve observed evidence when source.submit updates self_report."
         },
         {
           "field": "campaign_id",
@@ -1515,7 +1518,7 @@
           "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/created_at",
           "sql_type": "timestamptz",
           "nullable": false,
-          "assignment": "authoritative server UTC creation instant, immutable on update"
+          "assignment": "DB UTC first accepted admission/confirmed-episode commit timestamp; immutable acceptedAt alias. Order first/last touch by (created_at,id) within exact subject/Community; observed_at is provider observation time, never acceptance ordering."
         },
         {
           "field": "updated_at",
@@ -1536,7 +1539,7 @@
           "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/submission_id",
           "sql_type": "varchar(128)",
           "nullable": false,
-          "assignment": "locked subject-owned OnboardingSubmission.id from source.submit target after membership episode validation"
+          "assignment": "Exact newly created admission receipt ID from onboarding.start or internal.onboarding.reentry.reuse.v1. No-form UI reentry still creates a new SUBMITTED receipt with reused_from_submission_id and frozen entry_generation; no preseeded resource or reused prior episode identity."
         },
         {
           "field": "self_report",
@@ -1544,9 +1547,30 @@
           "sql_type": "jsonb",
           "nullable": true,
           "assignment": "INT-ONB-SOURCE-SUBMIT-v1: validated source.submit input.answer copied to attribution_touch.self_report on exact submission/membership episode, same owner TX as StoredSubmissionAnswers.source; provider observed_invite/campaign evidence stays independent and immutable. Missing self-report remains NULL."
+        },
+        {
+          "field": "membership_id",
+          "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/membership_id",
+          "sql_type": "text",
+          "nullable": false,
+          "assignment": "Exact new admission OnboardingSubmission.membership_id from locked current CommunityMembership, same tenant/Community/subject; trusted verified episode producer only"
+        },
+        {
+          "field": "entry_generation",
+          "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/entry_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Exact immutable OnboardingSubmission.entry_generation; unique touch per membership/confirmed generation, not App open/query refresh"
+        },
+        {
+          "field": "campaign_revision",
+          "schema_pointer": "schemas/attribution_touch.entity.schema.json#/properties/campaign_revision",
+          "sql_type": "bigint",
+          "nullable": true,
+          "assignment": "Immutable revision of current verified configured CampaignMappingBundle selected by trusted ingress route fingerprint at acceptance; NULL if no verified mapping. No later mapping reinterpretation; campaign_id/revision are one pair from typed deployment input."
         }
       ],
-      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence.",
+      "guard": "Validate each referenced record in trusted tenant; verify current capability, procedure-allowed lifecycle state from linked transitions and required assurance; source record version and all session/binding/privacy epochs must remain current at commit. Global identity tables only through Identity port. Historical source revisions remain valid facts after supersession; current privacy filtering governs delivery. Append duplicate key with different canonical payload digest is INVALID_STATE and quarantines producer evidence. Admission uniqueness is (membership_id,entry_generation). Reentry must be actual verified LEFT->PRESENT episode, duplicate provider event/no history never invents a generation. IF_RULES_CHANGED may reuse only same-owner prior SUBMITTED unchanged form/rules with current privacy and consent, creating distinct server receipt; otherwise explicit form required.",
       "transaction": "Lock target and referenced authority rows in stable id order; check expected_version; compute the listed assignments; CAS aggregate version; append registered event, redacted audit and idempotency receipt atomically. Immutable ingress/event/audit append uses unique provider/event key instead of update CAS. Exact write fields are only writes[].field and common aggregate version/updated_at plus event/audit/dedup; references listed in each assignment are read under the same snapshot/lock.",
       "errors": [
         "NOT_FOUND for hidden/absent reference",
@@ -1588,13 +1612,20 @@
         "input_schema": "schemas/IP-attribution-touch.write.v1.schema.json#/$defs/request",
         "output_schema": "schemas/IP-attribution-touch.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
-        "root_commands": [],
+        "root_commands": [
+          "CR-04.onboarding.start.v1",
+          "CR-05.source.submit.v1"
+        ],
         "producer_ports": [
-          "MOD-06 verified ingress/application scheduler"
+          "MOD-06 verified ingress/application scheduler",
+          "MOD04.onboarding.start.admit.v1",
+          "MOD04.membership.confirmed-reentry.v1"
         ],
         "calls_writer": "IP-attribution-touch.write.v1",
         "allowed_actions": [
-          "append unique immutable source fact with duplicate digest check"
+          "append unique immutable source fact with duplicate digest check",
+          "internal.onboarding.reentry.reuse.v1",
+          "internal.attribution.episode.admit.v1"
         ]
       },
       "no_machine_reason": "Immutable append fact; unique source identity and revision provenance, no mutable lifecycle"
@@ -7620,8 +7651,8 @@
           "onboarding_submission.initial_space_policy_revision",
           "frozen initial_space_item.resource_id",
           "AccessGrant.id only on GRANTED eligibility branch; NULL on DENIED",
-          "GRANTED after local admission commit while Telegram confirmation independent",
-          "GRANTED or DENIED from current eligibility check",
+          "Atomic immutable admission outcome receipt RECORDED for both GRANTED and DENIED; outcome_code differentiates actual local grant from skip. DENIED has NULL access_grant_id and safe denial_reason, creates no AccessGrant/Operation. Telegram membership confirmation remains separate.",
+          "Current eligibility reducer on frozen submission policy/resource: GRANTED only with actual same-TX local AccessGrant; DENIED for removed/unsupported/ineligible with explicit immutable skip receipt. Unique(tenant_id,submission_id,resource_id) and episode-unique submission prevent duplicate/reentry conflation; no generic-idempotency-only placeholder.",
           "safe denial reason on DENIED branch otherwise NULL"
         ]
       },
@@ -7701,14 +7732,14 @@
           "schema_pointer": "schemas/admission_space_grant.entity.schema.json#/properties/state",
           "sql_type": "text",
           "nullable": false,
-          "assignment": "GRANTED after local admission commit while Telegram confirmation independent"
+          "assignment": "Atomic immutable admission outcome receipt RECORDED for both GRANTED and DENIED; outcome_code differentiates actual local grant from skip. DENIED has NULL access_grant_id and safe denial_reason, creates no AccessGrant/Operation. Telegram membership confirmation remains separate."
         },
         {
           "field": "outcome_code",
           "sql_type": "text",
           "nullable": false,
           "schema_pointer": "schemas/admission_space_grant.entity.schema.json#/properties/outcome_code",
-          "assignment": "GRANTED or DENIED from current eligibility check"
+          "assignment": "Current eligibility reducer on frozen submission policy/resource: GRANTED only with actual same-TX local AccessGrant; DENIED for removed/unsupported/ineligible with explicit immutable skip receipt. Unique(tenant_id,submission_id,resource_id) and episode-unique submission prevent duplicate/reentry conflation; no generic-idempotency-only placeholder."
         },
         {
           "field": "denial_reason",
@@ -7755,7 +7786,9 @@
           "CR-05.source.submit.v1",
           "CR-07.request.decide.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "MOD04.admission.initial-spaces.reduce.v1"
+        ],
         "calls_writer": "IP-admission-space-grant.write.v1",
         "allowed_actions": [
           "typed field update under expected_version CAS without independent lifecycle state"
@@ -9850,7 +9883,9 @@
           "locked community.initial_space_policy_id at attempt creation",
           "locked community.initial_space_policy_revision at attempt creation",
           "server UTC successful draft mutation commit",
-          "last_written_at+604800seconds"
+          "last_written_at+604800seconds",
+          "Freeze locked CommunityMembership.entry_generation for this admission at start/reentry; immutable thereafter, same member/community/subject. Unique(membership_id,entry_generation); different client keys cannot allocate a second admission.",
+          "NULL for explicit form admission. IF_RULES_CHANGED confirmed reentry with identical current rules/form: previous same-owner/Community SUBMITTED receipt ID, after current privacy/consent/history checks. New server receipt, never reuse prior episode key or claim a fresh user answer; immutable ancestry. EVERY_CONFIRMED_REENTRY or changed rules requires new IN_PROGRESS explicit form."
         ]
       },
       "writes": [
@@ -9958,9 +9993,23 @@
           "sql_type": "timestamptz",
           "nullable": false,
           "assignment": "last_written_at+604800seconds"
+        },
+        {
+          "field": "entry_generation",
+          "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/entry_generation",
+          "sql_type": "bigint",
+          "nullable": false,
+          "assignment": "Freeze locked CommunityMembership.entry_generation for this admission at start/reentry; immutable thereafter, same member/community/subject. Unique(membership_id,entry_generation); different client keys cannot allocate a second admission."
+        },
+        {
+          "field": "reused_from_submission_id",
+          "schema_pointer": "schemas/onboarding_submission.entity.schema.json#/properties/reused_from_submission_id",
+          "sql_type": "text",
+          "nullable": true,
+          "assignment": "NULL for explicit form admission. IF_RULES_CHANGED confirmed reentry with identical current rules/form: previous same-owner/Community SUBMITTED receipt ID, after current privacy/consent/history checks. New server receipt, never reuse prior episode key or claim a fresh user answer; immutable ancestry. EVERY_CONFIRMED_REENTRY or changed rules requires new IN_PROGRESS explicit form."
         }
       ],
-      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
+      "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit Admission uniqueness is (membership_id,entry_generation). Reentry must be actual verified LEFT->PRESENT episode, duplicate provider event/no history never invents a generation. IF_RULES_CHANGED may reuse only same-owner prior SUBMITTED unchanged form/rules with current privacy and consent, creating distinct server receipt; otherwise explicit form required.",
       "transaction": "owner aggregate CAS + event/audit/idempotency receipt; field-specific source expressions below; external effect only via Operation/outbox",
       "errors": [
         "NOT_FOUND",
@@ -9978,7 +10027,8 @@
         "ST-012",
         "ST-013",
         "ST-014",
-        "ST-126"
+        "ST-126",
+        "ST-267"
       ],
       "acceptance_ids": [
         "D2-A03"
@@ -10001,7 +10051,10 @@
           "CR-13.submission.delete.v1",
           "CR-04.onboarding.draft.save.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "MOD04.onboarding.start.admit.v1",
+          "MOD04.membership.confirmed-reentry.v1"
+        ],
         "calls_writer": "IP-onboarding-submission.write.v1",
         "allowed_actions": [
           "CR-04.onboarding.draft.save.v1",
@@ -10010,7 +10063,9 @@
           "CR-13.submission.correct.v1",
           "CR-13.submission.delete.v1",
           "internal.onboarding.expire.v1",
-          "internal.submission.purge.complete.v1"
+          "internal.submission.purge.complete.v1",
+          "internal.onboarding.reentry.reuse.v1",
+          "internal.attribution.episode.admit.v1"
         ]
       }
     },
@@ -13354,7 +13409,9 @@
       "owner_module": "MOD-05",
       "callers": [
         "CR-09.rule.publish.v1",
-        "COORD-detector-policy.v1"
+        "COORD-detector-policy.v1",
+        "COORD-settings.detector.v1",
+        "COORD-resource.admission.v1"
       ],
       "inputs": {
         "trusted_context": "verified scoped actor/authority and source revisions",
@@ -13372,7 +13429,7 @@
           "constant128",
           "constant10000",
           "FLOOD",
-          "validated scoped owner exception IDs",
+          "Validated settings.update DETECTOR_EXCEPTIONS exact typed SUBJECT/ROLE-capability/DOMAIN selectors. Subject same-tenant visible identity; ROLE is live CorePDP predicate over required_capability request.decide/resource.manage/moderation.protection.manage at exact resource, never profile role label; DOMAIN lowercase canonical IDNA hostname exact match, no URL/path/port/wildcard. Configured exclusions do not grant capabilities or bypass other sanctions. Stable normalized set persisted before policy digest; unknown selector denies.",
           "constant2",
           "to_state of exact authorized transition in canonical STATE_TRANSITIONS row"
         ]
@@ -13467,7 +13524,7 @@
           "schema_pointer": "schemas/detector_policy.entity.schema.json#/properties/exceptions",
           "sql_type": "jsonb",
           "nullable": false,
-          "assignment": "validated scoped owner exception IDs"
+          "assignment": "Validated settings.update DETECTOR_EXCEPTIONS exact typed SUBJECT/ROLE-capability/DOMAIN selectors. Subject same-tenant visible identity; ROLE is live CorePDP predicate over required_capability request.decide/resource.manage/moderation.protection.manage at exact resource, never profile role label; DOMAIN lowercase canonical IDNA hostname exact match, no URL/path/port/wildcard. Configured exclusions do not grant capabilities or bypass other sanctions. Stable normalized set persisted before policy digest; unknown selector denies."
         },
         {
           "field": "limits_version",
@@ -13496,7 +13553,8 @@
       "retry": "same semantic key reauthorizes visible prior result; changed payload conflicts",
       "restore": "current privacy/revocation and lease generations before reads/effect; retain dedup through replay horizon",
       "state_transitions": [
-        "N/A_ATOMIC_VALUE_CAS"
+        "N/A_ATOMIC_VALUE_CAS",
+        "ST-268"
       ],
       "acceptance_ids": [
         "D2-A03"
@@ -13512,15 +13570,22 @@
         "output_schema": "schemas/IP-detector-policy.write.v1.schema.json#/$defs/result",
         "invocation": "Registered handler or authenticated scheduler/adapter calls this typed owner port with verified context and allowed source snapshot; it cannot be routed by HTTP command_id.",
         "root_commands": [
-          "CR-09.rule.publish.v1"
+          "CR-09.rule.publish.v1",
+          "CR-01.settings.update.v1",
+          "CR-01.resource.control.verify.v1"
         ],
-        "producer_ports": [],
+        "producer_ports": [
+          "MOD01.settings.detector.dispatch.v1",
+          "MOD05.resource.detector.defaults.v1"
+        ],
         "calls_writer": "IP-detector-policy.write.v1",
         "allowed_actions": [
-          "typed field update under expected_version CAS without independent lifecycle state"
+          "typed field update under expected_version CAS without independent lifecycle state",
+          "internal.detector_policy.exceptions.configure.v1"
         ]
       },
-      "no_machine_reason": "Value/configuration aggregate; only field CAS within parent command transaction, no independent state transition"
+      "no_machine_reason": "Value/configuration aggregate; only field CAS within parent command transaction, no independent state transition",
+      "default_source": "Same-PG resource first positive control T1 calls MOD05.resource.detector.defaults.v1: insert initial ACTIVE observation-only DetectorPolicy v1 once for Resource with exact AF-RECEIVE constants10000ms/threshold5/max128/active10000/clockOBSERVED_RECEIVE_TIME/noticeFLOOD/exceptions[]/limits2. No Rule or moderation effect/capability is created. Existing Resource reverify preserves current policy. Missing historical default is materialized only by this fixed owner port after current resource/control/tenant checks, never client whole-record source."
     },
     {
       "protocol_id": "IP-moderation-window.write.v1",
@@ -14250,7 +14315,8 @@
           "BELOW_THRESHOLD or FLOOD_THRESHOLD_EXCEEDED or LATE_IGNORED OVERFLOW EXEMPT from exact F branch",
           "atomic daily NoticeSuppression claim success",
           "moderation_window.episode_id",
-          "verified independent ingress causal_root.id"
+          "verified independent ingress causal_root.id",
+          "Only kind TELEGRAM_BOT_FLAG: normalized Update.message.from.is_bot from authenticated exact Telegram ingress/event and same resolved provider subject. Missing from/is_bot or unresolved identity => UNKNOWN/NULL; never infer from name/language/silence/client field. Other fact kinds store NULL. Link source_event_id and current binding/ingress provenance; no restriction from this signal alone."
         ]
       },
       "writes": [
@@ -14400,6 +14466,13 @@
           "sql_type": "varchar(128)",
           "nullable": false,
           "assignment": "verified independent ingress causal_root.id"
+        },
+        {
+          "field": "telegram_is_bot",
+          "schema_pointer": "schemas/moderation_fact.entity.schema.json#/properties/telegram_is_bot",
+          "sql_type": "boolean",
+          "nullable": true,
+          "assignment": "Only kind TELEGRAM_BOT_FLAG: normalized Update.message.from.is_bot from authenticated exact Telegram ingress/event and same resolved provider subject. Missing from/is_bot or unresolved identity => UNKNOWN/NULL; never infer from name/language/silence/client field. Other fact kinds store NULL. Link source_event_id and current binding/ingress provenance; no restriction from this signal alone."
         }
       ],
       "guard": "Exact authorized transition from STATE_TRANSITIONS; source tenant/global owner matches trusted scope, current epochs and privacy barriers verified before commit",
@@ -17631,6 +17704,18 @@
       "authority": "Fixed authenticated service adapter; ephemeral handle lookup requires matching attempt/fence/current credential resolver; trusted provider bytes strictly normalized, never public supplied fact",
       "io": "getMe/getChat/getChatMember(actor)/getChatMember(bot), 3s each outside SQL, no retry/mutation",
       "publication": "Fenced T1 rereads authority/source/version/deadline before any positive fact"
+    }
+  ],
+  "telegram_observation_ports": [
+    {
+      "id": "MOD03.verified_telegram.user_observe.v1",
+      "caller": "MOD03 authenticated Telegram ingress",
+      "schema": "schemas/telegram-bot-observation.schema.json#/$defs/observation",
+      "consumer": "MOD05.moderation.fact.admit.v1",
+      "guard": "Current webhook secret/bot audience/binding epoch and unique provider event; subject resolves exact verified provider binding; no public whole-fact admission",
+      "write": "IP-moderation-fact.write.v1, unique(source_event_id,subject_id,kind); bot fact non-window fields zero, episodeNULL, original causal root, actual observation time",
+      "read": "CR-10.diagnostics.read.v1 MODERATION_FACT; RuleSpec subject.isBot from exact source-event fact only",
+      "restriction": "Bot flag alone authorizes review only; restriction still needs actual admitted violation evidence and independent current authority. Unknown leaf is not fabricated false evidence."
     }
   ]
 }

@@ -1691,7 +1691,8 @@
       },
       "manifest_version": 2,
       "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
-      "source_correction": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance."
+      "source_correction": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance.",
+      "all105_source_semantics": "Fresh own Home includes permitted_actions from current CorePDP descriptor preflight, current capabilities/epochs and resource scope; diagnostics only independent diagnostic capability. It is a presentation hint, each actual command repeats PDP/assurance. Cache invalidated on capability/session/privacy/binding revision; refresh on FORBIDDEN/stale revision. Optional on historical receipts only; no client-side role derivation or OP inheritance. Fresh Home.rules resolves current same-Community PUBLISHED FormVersion body/locale under public rules visibility, before onboarding.start with no submission_id. No current publication => rulesNULL and START unavailable, no fabricated revision/body. Top rules_version matches selected publication. Current personal projection remains session scoped; no grant inferred from reading public rules."
     },
     {
       "id": "CR-03.spaces.list.v1",
@@ -1907,16 +1908,9 @@
       "delivery": "local audit/event and intent commit atomically; no external action before commit; possible sent effect => UNKNOWN; cancellation only unsent; authoritative restore reapplies revocations/deletions before read or worker resume",
       "security_reference_semantics": "Opaque client references are selectors only. Server loads authoritative proof/approval/JIT, requires matching subject, action, audience, scope, intent, expected version and current epochs, fresh expiry/revoke state. Missing required proof => STEP_UP_REQUIRED; missing applicable independent approval => APPROVAL_REQUIRED; missing OP case JIT => JIT_REQUIRED. No caller claim grants authority. References excluded from domain payload identity; authoritative admission binding tied to one intent/Operation and same scoped idempotency key. On retry different security references cannot replace consumed or expired proof; return original current status after visibility check or require new explicit intent. Missing security references remains schema-valid and yields the applicable semantic denial. A consumed proof bound to this exact admitted intent/Operation remains verifiable for that operation subject to current expiry/revocation/epochs; worker must not require an unrelated unused ACTIVE proof or allow consumption for another intent.",
       "postcondition": {
-        "audit_id": "CONT-SEM-08",
-        "fresh_result_state": {
-          "type": "string",
-          "const": "IN_PROGRESS"
-        },
-        "version_class": "CREATE_OR_ISSUE",
-        "version_field": "version",
-        "fresh_commit_rule": "New aggregate version=1; expected_version=1 is absent-object sentinel. Existing idempotent create/deduplicated start returns original authorized aggregate version, no increment. Ancillary existing aggregate CAS increments separately.",
-        "replay_exception": "Same scoped key/payload causes no new increment; after fresh authorization return the original typed postcondition result as historical receipt only if still disclosable. This receipt never authorizes renewed access or proves current membership. Current state obtained from own read operation. Privacy/reissue/expiry can suppress the old payload and require scoped status read; never coerce current lifecycle into a fresh mutation result schema.",
-        "schema_boundary": "JSON Schema validates shape/state domain/positive version; cross-document CAS+1 and state-dependent old→new relations are semantic constraints, checked here as document vectors, runtime NOT_RUN."
+        "version_class": "DISCRIMINATED_ADMISSION",
+        "EXPLICIT_FORM": "New IN_PROGRESS v1 for new confirmed episode; existing resume no new episode or claim",
+        "REUSED_FORM": "Service-confirmed IF_RULES_CHANGED unchanged rules creates distinct SUBMITTED receipt v1 with entry_generation/reused_from_submission_id, no form UI or new user answer; next_action NONE. Return exact receipt, not min2 submission update."
       },
       "scope_policy": {
         "allowed_kinds": [
@@ -1925,7 +1919,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Same episode returns one existing admission. Confirmed reentry always gets new frozen entry_generation and new admission receipt. IF_RULES_CHANGED unchanged rules may return server-created SUBMITTED receipt with immutable reused_from_submission_id, not new form UI/answer; EVERY_CONFIRMED_REENTRY or changed rules IN_PROGRESS. Mere App open or UNKNOWN provider history creates no reentry. Current eligibility/defaults/sanctions still gate every grant; no staff capability."
     },
     {
       "id": "CR-04.onboarding.resume.v1",
@@ -2166,7 +2161,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules."
     },
     {
       "id": "CR-04.form.publish.v1",
@@ -2293,7 +2289,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions."
     },
     {
       "id": "CR-05.source.submit.v1",
@@ -2671,7 +2668,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Population=known confirmed membership/entry_generation episodes whose FIRST admission receipt.created_at is in [from,to). Require from<to<=as_of; absent as_of freezes DB UTC read time, snapshot_watermark<=as_of. eligible_count=count cohort; answered_count=count SAME cohort with authorized SUBMITTED receipt.submitted_at<=as_of, including explicit policy reuse; unknown_count disjoint unavailable evidence category, never submissions from before cohort window. Suppression protects whole population/residuals; suppressed cells return zero placeholders. Late correction/deletion invalidates projection before read. A starts before window/submits inside and B starts inside/unfinished => completion0/1, not1/1. Optional new output metadata mandatory fresh; old receipts historical."
     },
     {
       "id": "CR-06.access.request.v1",
@@ -3018,7 +3016,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Fresh item.allowed_actions is exact current server CorePDP preflight on this request/resource/version, own cancel vs independently granted reviewer decide/override. No foreign request disclosure; hidden item excluded before count/page. Recheck actual action/proof/epochs at mutation; hint never grants authority. Missing historical field means unknown UI, not permission."
     },
     {
       "id": "CR-07.request.decide.v1",
@@ -9256,7 +9255,8 @@
       "branch_contracts": {
         "SETTINGS": "Original current scoped settings.read; omitted view defaultsSETTINGS.",
         "PROTECTION": "moderation.protection.read in current resource scope; no subject list, no proof consumption or mutation."
-      }
+      },
+      "all105_source_semantics": "DETECTOR_EXCEPTIONS own resource config view requires current settings.configure and rule.publish visibility, no member disclosure of exception subject selectors. S2 uses exact tagged branch, not a nonexistent RuleSpec draft exception field."
     },
     {
       "id": "CR-01.settings.update.v1",
@@ -9379,7 +9379,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "DETECTOR_EXCEPTIONS is protected current settings.configure AND rule.publish scoped preflight, fresh exact proof/approval; expected_version selects ACTIVE DetectorPolicy.version, exact resource match. MOD01 typed handler -> MOD05 COORD-settings.detector.v1 -> IP-detector-policy.write.v1 in same PG UOW; policyCAS+1/event/audit/LOCAL_MUTATION receipt/idempotency. Fixed >5/10s clock/ceilings unchanged. No arbitrary numeric threshold/window override. Old pending facts keep provenance but dispatch rechecks current exception/policy version; definitely unsent cancels on mismatch, possible prior send remains UNKNOWN."
     },
     {
       "id": "CR-02.preferences.read.v1",
@@ -9841,7 +9842,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "S2 ru/en codec: rules_text and choice.label are canonical ru fallback; optional rules_i18n/label_i18n closed ru,en maps must have matching ru. Missing en falls back to ru with fallback marker, never fake translation. Existing stable choice IDs/order retained. S2 editor supports2..12 choices as an explicit conservative UI subset of technical wire cap50; no claim that50 fits editor or that raw objects fit old string label. Compiler validates UNKNOWN/OTHER, unique IDs and frozen published revisions."
     },
     {
       "id": "CR-04.form.preview.v1",
@@ -9956,7 +9958,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Rules/choice strings are resolved from the exact frozen FormVersion.schema localized snapshot at current authorized locale. preview owning editor may inspect draft; member form.read uses own submission snapshot. Optional locale/fallback metadata is emitted on fresh response; old historical receipts may omit. No new submission needed for Home pre-start rules."
     },
     {
       "id": "CR-04.onboarding.draft.save.v1",
@@ -10975,7 +10978,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "MODERATION_FACT event view requires existing independent diagnostics.read scope, same-tenant/resource visible event, safe FALSE/TRUE/UNKNOWN Telegram observation only. Actual producer MOD03.verified_telegram.user_observe.v1 authenticates configured webhook secret/current bot binding/provider subject/dedup before MOD05 immutable fact append. Raw IDs/content/profile data omitted. Missing/unresolvable source UNKNOWN; FALSE is Telegram flag=false, not proof of human/legitimate behavior. No effect/Operation required just to inspect a fact."
     },
     {
       "id": "CR-14.assurance.factor.enroll.v1",
@@ -15513,7 +15517,8 @@
         "authority": "Server resolves actual scope from current session/actor/own object or OP case; request selector never authority. GLOBAL_OWNER owner is authenticated identity, no client UID."
       },
       "manifest_version": 2,
-      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION"
+      "decision_authority": "CHIEF_ENGINEER_UNDER_OWNER_DELEGATION",
+      "all105_source_semantics": "Configuration reads current immutable policy/Community shared CAS; hidden candidates come from explicit resource.read OWNER_CANDIDATES, not member spaces.list. Actual per-entrant grant/skip receipt is AdmissionSpaceGrant RECORDED, own read via Home.onboarding.initial_space_results after completion; prior receipt never revives later revoked grant."
     },
     {
       "id": "CR-06.migration.cancel.v1",
@@ -17146,7 +17151,8 @@
           "correlation_id": "x",
           "retryable": false
         }
-      }
+      },
+      "all105_source_semantics": "Current same-tenant resource setup/control and own lost-response attempt read; IDs never confer access; evidence expiry/epochs checked at read. OWNER_CANDIDATES is explicitly tenant-wide resource.configure/initial_spaces.publish authority preflight plus binding.read; body resource scope cannot widen it. Includes same-Community hidden/unpublished resources only for that authorized owner config view, with current eligibility/control/type/name and generic safe reason. Page cursor binds actor/Community/filter/watermark. Members spaces.list never gains hidden candidates. Initial publish repeats actual eligibility/CAS."
     },
     {
       "id": "CR-15.profile.deletion.read.v1",

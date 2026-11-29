@@ -59,8 +59,7 @@
       ]
     },
     "state": {
-      "type": "string",
-      "maxLength": 2048
+      "const": "RECORDED"
     },
     "outcome_code": {
       "enum": [

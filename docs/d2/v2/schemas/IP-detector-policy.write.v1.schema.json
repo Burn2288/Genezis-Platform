@@ -12,7 +12,9 @@
         "caller_id": {
           "enum": [
             "CR-09.rule.publish.v1",
-            "COORD-detector-policy.v1"
+            "COORD-detector-policy.v1",
+            "COORD-settings.detector.v1",
+            "COORD-resource.admission.v1"
           ]
         },
         "target_id": {
@@ -1095,7 +1097,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: validated scoped owner exception IDs"
+              "description": "Trusted owner computes: Validated settings.update DETECTOR_EXCEPTIONS exact typed SUBJECT/ROLE-capability/DOMAIN selectors. Subject same-tenant visible identity; ROLE is live CorePDP predicate over required_capability request.decide/resource.manage/moderation.protection.manage at exact resource, never profile role label; DOMAIN lowercase canonical IDNA hostname exact match, no URL/path/port/wildcard. Configured exclusions do not grant capabilities or bypass other sanctions. Stable normalized set persisted before policy digest; unknown selector denies."
             },
             "limits_version": {
               "type": "object",

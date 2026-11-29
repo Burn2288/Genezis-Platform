@@ -45,6 +45,11 @@
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
             }
           },
           "required": [
@@ -91,6 +96,19 @@
               "type": "boolean"
             },
             "coverage_start": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "population": {
+              "const": "FIRST_ADMISSION_ATTEMPT_COHORT"
+            },
+            "snapshot_watermark": {
               "type": "string",
               "format": "date-time",
               "pattern": "Z$"
