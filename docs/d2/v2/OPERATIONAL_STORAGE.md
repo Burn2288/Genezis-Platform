@@ -1,6 +1,6 @@
 # Operational persistence and phase-zero installation
 
-Normative documentary specification, owner Operations controller. Closed inventory of8 application operational tables plus S3-owned custody_nonce_counter projection,3 external custody tables and3 signed/snapshot external record types for build/config/installation/AEAD bookkeeping only; product aggregates remain S3-owned. All IDs opaque strings1…128, versions positive integers, times UTC. JSON records use [operational records schema](schemas/operational-records.schema.json). SQL below is design DDL, not executable migration delivery.
+Normative documentary specification, owner Operations controller. The phase-zero subset has8 application operational tables. Current OPERATIONAL_INVENTORY plus its explicit OP_INVENTORY/COLD_RESTORE_INVENTORY references define the full deployment inventory; historical counts of external record types are not a current denominator. S3 owns product aggregates and custody_nonce_counter projection. All IDs opaque strings1…128, versions positive integers, times UTC. JSON records use [operational records schema](schemas/operational-records.schema.json). SQL below is design DDL, not executable migration delivery.
 
 ## Inventory, keys, writers and lifetime
 
@@ -328,3 +328,9 @@ Never-active candidates retain validity<=300s, scan<=60s, hard T0+360s. A former
 ## Independent cold recovery — OP-RECOVERY-01
 
 Cold primary-loss authorization is COLD_RESTORE.md/COLD_RESTORE_STORAGE.md. Independent custody schema1 creates its own empty recovery control/records under trusted provisioning. It is not a ninth phase-zero primary table and is not writable by primary installation/restore roles. Product restore never rewinds control/head/pin/key/nonce/privacy authority.
+
+## D2-RESUME-01: physical ownership and continuation
+
+No new physical table/field is introduced by this S1 build/run revision. Existing schema_migrations/ConfigRevision/ActiveConfig/ProcessConfigApplication/ConfigAudit remain authoritative; OP proof/receipt joins use fixed owner ports in the same primary UOW. Independent custody/cold authority is outside that transaction and primary restore. A completed checksum prefix survives a later step denial; a lost reply reads the exact receipt/prefix, never reruns completed SQL. Installation receipt after expiry is read-only, not authorization to resume unfinished migration. Initial signed entitlement bytes are archived with current source provenance; current revocation/config authority takes precedence over restored projections.
+
+The physical ProcessConfigApplication.mode DDL includes op-auth, and linked schemas/operational-records.schema.json already agrees; only OPERATIONAL_INVENTORY at the resume base lists ingress/worker/all. S4 owns the inventory correction; no schema change is needed for this enum. This exact DOC-P03/P07 dependency is in RESUME_INTERFACE_DELTA.json; no competing S1 enum or inventory is created. Configuration non-migration auth codec and fixed host release activation audit/authority join require the same S4 confirmation before end-to-end closure. Chief is sole editor of the central DOC-P registry and package manifests.

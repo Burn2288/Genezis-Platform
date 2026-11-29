@@ -1,0 +1,99 @@
+{
+  "source_sha": "7000614147ee37b1b3ea297880a5f8a4b232acf3",
+  "scope": "Only affected architectural edges of DOC-P03/04/05/07, not a second central registry or repeat105 review",
+  "central_registry": "CORRECTION_MAP.md (chief sole editor)",
+  "edges": [
+    {
+      "doc_p": "DOC-P03",
+      "accepted_feature": "FC-CORE-ARCH",
+      "component": "MOD06 release composition + MOD09 bundle",
+      "input_output": "Pinned source/locks/vendor/toolchain → actual two artifacts/phase0/manifest/SBOM",
+      "dependency": "RELEASE_TRUST + release schema",
+      "finite_criterion": "Mutated signed payload denies before candidate execution",
+      "status": "LOCAL_DOC_UPDATED"
+    },
+    {
+      "doc_p": "DOC-P03",
+      "accepted_feature": "FC-CORE-ARCH",
+      "component": "MOD01 config + MOD02 authority + MOD06 UOW",
+      "input_output": "Materialized exact config + signed policy bytes → ConfigRevision/ActiveConfig/application status",
+      "dependency": "S1-CONFIG-AUTH; S1-PROCESS-MODE",
+      "finite_criterion": "All current config keys classified once; ConfigMigrate frame cannot be guessed into ConfigApply",
+      "status": "INPUT_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P03",
+      "accepted_feature": "FC-CORE-ARCH",
+      "component": "MOD06 installer/migration + MOD02 fixed proof owner",
+      "input_output": "Live installer/full plan or per-step OP proof → checksum prefix/receipt/READY",
+      "dependency": "Existing release/install/OP schemas; S4 source readback",
+      "finite_criterion": "Lost reply does not reexecute committed step; expired permit only reads existing receipt",
+      "status": "LOCAL_DOC_UPDATED_READBACK_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P05",
+      "accepted_feature": "FC-BYOB-VERIFY-OWNER",
+      "component": "MOD02 bootstrap + MOD01 project + MOD03 provider",
+      "input_output": "Independent verified platform receipt → first logical primary/control evidence",
+      "dependency": "DOC-P01 S4 semantic/S3 writer",
+      "finite_criterion": "No seed/client UID/token/getMe proof of actor; missing independent receipt stops",
+      "status": "INPUT_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P05",
+      "accepted_feature": "FC-BYOB-RESOURCE",
+      "component": "MOD01 Resource + MOD03 BotBinding + MOD06 UOW",
+      "input_output": "TENANT-wide binding.manage/entitlement/Community CAS + existing binding → R2 evidence/relation",
+      "dependency": "DOC-P01/03 accepted producer; signed plan source",
+      "finite_criterion": "FREE1 denies second stock; no new Tenant/grant/OwnerTransfer; stale version no relation",
+      "status": "INPUT_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P04",
+      "accepted_feature": "FC-DATA-RESTORE",
+      "component": "MOD03 independent custody + MOD02 proof + MOD06 target",
+      "input_output": "Pinned profile/policy/backup + two-person lease → marker/receipt/REOPEN_PENDING/ACK",
+      "dependency": "DOC-P04 canonical S4/S3 predicates",
+      "finite_criterion": "Genesis no ACK; any post-lease state requires current prescribed ACK; stale head closes",
+      "status": "INPUT_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P05",
+      "accepted_feature": "FC-OP-JIT",
+      "component": "MOD02 OP_CASE + MOD07 assigned case",
+      "input_output": "Private current OpSession/case scope → tenant-case status/diagnostics",
+      "dependency": "DOC-P02 exact private reader/joins",
+      "finite_criterion": "Deployment OP login or tenant cookie cannot supply missing case read authority",
+      "status": "INPUT_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P07",
+      "accepted_feature": "FC-CORE-ARCH",
+      "component": "MOD06 host release controller + MOD02 authority + MOD07 audit",
+      "input_output": "Signed compatible candidate/old manifest + schema/config/current case → actual pointer/readiness",
+      "dependency": "S1-RELEASE-SWITCH S4 exact authority/audit join",
+      "finite_criterion": "No rollback if old release excludes resulting schema; SQL receipt not arbitrary host permission",
+      "status": "INPUT_REQUIRED"
+    },
+    {
+      "doc_p": "DOC-P07",
+      "accepted_feature": "FC-DATA-RESTORE",
+      "component": "OPS-DAILY-UTC-1 runbook",
+      "input_output": "Verified backup cut/incident and support windows → RPO elapsed/RTO working duration",
+      "dependency": "Current signed backup/current barrier source",
+      "finite_criterion": "Friday14→Monday10 =4working h; Sunday00→Monday07 =0; late success retains breach",
+      "status": "LOCAL_DOC_UPDATED"
+    },
+    {
+      "doc_p": "DOC-P07",
+      "accepted_feature": "FC-OPS-BUDGET",
+      "component": "Operations launch gate",
+      "input_output": "Actual quote/provider/volume/legal/duty evidence → separately approved procurement",
+      "dependency": "3000RUB calendar-month ceiling; CORE FIRST",
+      "finite_criterion": "No fabricated price/staff/live evidence; no spending/development authority from documentation",
+      "status": "PRESERVED"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "achieved_level": "NONE"
+}
