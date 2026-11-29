@@ -1,0 +1,113 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test construction_and_deserialization_enforce_both_length_boundaries ... ok
+test json_non_strings_and_unpaired_surrogates_cannot_construct_an_id ... ok
+test length_counts_unicode_scalars_instead_of_bytes_or_graphemes ... ok
+test round_trip_preserves_whitespace_controls_and_normalization ... ok
+test validation_errors_do_not_echo_the_rejected_string ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test canonical_display_round_trips_and_debug_redacts_the_value ... ok
+test enormous_exponents_are_exact_and_remain_compact ... ok
+test equality_is_exact_beyond_u64_and_float_precision ... ok
+test exponent_near_the_config_file_budget_has_no_machine_integer_ceiling ... ok
+test rejects_invalid_json_number_tokens_in_full ... ok
+test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
+test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+
+running 5 tests
+test bounded_comparisons_match_native_ordering_across_decimal_lengths ... ok
+test equal_digit_counts_compare_virtual_trailing_zeros ... ok
+test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
+test huge_exponent_and_long_significand_do_not_need_expansion ... ok
+test minimum_zero_one_and_u64_boundary_are_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test help_and_version_are_information_only ... ok
+test non_utf8_argument_is_usage_error_not_panic ... ok
+test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 26 tests
+test config::tests::closed_required_surface_and_all_schema_defaults ... ok
+test config::tests::defaults_and_reader_port_are_real_static_results ... ok
+test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
+test config::tests::io_and_utf8_fail_without_retaining_errors ... ok
+test config::tests::property_types_bounds_enums_and_optionals_are_checked ... ok
+test config::tests::r1_auditor_canonical_probes_through_real_loader ... ok
+test config::tests::r1_number_syntax_and_private_marker_spoof_rejected ... ok
+test config::tests::r1_raw_origin_guard_prevents_normalization_bypassing_d2_gates ... ok
+test config::tests::r1_unbounded_versions_preserve_exact_positive_integer_values ... ok
+test config::tests::r1_whatwg_origin_aliases_case_default_ports_and_real_difference ... ok
+test config::tests::reader_stops_after_one_byte_over_limit ... ok
+test config::tests::references_paths_hashes_and_origins_do_not_resolve_files ... ok
+test config::tests::static_profile_pair_and_separate_op_origin_constraints ... ok
+test release_authorization::tests::canonical_unused_base64_bits_and_noncanonical_scalar_are_rejected ... ok
+test release_authorization::tests::current_key_registry_version_revocation_and_exact_scope_hashes ... ok
+test release_authorization::tests::every_expected_field_is_compared_without_normalization ... ok
+test release_authorization::tests::registry_duplicate_fields_cardinality_and_utc_subnanosecond_key_boundaries ... ok
+test release_authorization::tests::registry_ids_are_individually_unique_and_lookup_retains_the_pair ... ok
+test release_authorization::tests::registry_is_closed_unique_typed_and_independent_of_signed_document ... ok
+test release_authorization::tests::release_fields_are_closed_required_and_signature_binds_non_context_metadata ... ok
+test release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8_are_exact ... ok
+test release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok
+test release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok
+test release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok
+test release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok
+test release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+
+running 17 tests
+test absent_trust_context_and_uncertain_clock_fail_closed ... ok
+test binds_each_of_the_ten_expected_release_fields ... ok
+test closed_authorization_requires_every_field_and_rejects_extras ... ok
+test current_issuer_key_scope_revocation_and_raw_utf8_hashes_are_required ... ok
+test duplicate_decoded_document_keys_and_malformed_json_are_rejected ... ok
+test exact_utc_intervals_subnanoseconds_and_seven_day_limit_are_enforced ... ok
+test fixed_errors_do_not_echo_untrusted_marker_or_document ... ok
+test independently_signed_python_rfc8785_openssl_vector_accepts ... ok
+test no_unapproved_64k_cap_is_inherited_from_deployment_config ... ok
+test registry_constructor_rejects_invalid_provisioning_input_itself ... ok
+test registry_issuer_and_key_ids_are_each_independently_unique ... ok
+test registry_limits_accept_exact_boundary_and_reject_one_over ... ok
+test registry_revision_uses_exact_positive_integer_without_machine_exponent_limit ... ok
+test registry_schema_uniqueness_and_decoded_json_duplicates_are_closed ... ok
+test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
+test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
+test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
