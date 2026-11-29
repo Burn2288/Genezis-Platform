@@ -192,6 +192,7 @@ fn fixed_errors_do_not_echo_untrusted_marker_or_document() {
 #[test]
 fn registry_issuer_and_key_ids_are_each_independently_unique() {
     let cases: Value = serde_json::from_str(VECTOR_DATA).unwrap();
+    let mut accepted_duplicates = Vec::new();
     for id in [
         "registry_duplicate_issuer_id_independent",
         "registry_duplicate_key_id_independent",
@@ -202,10 +203,14 @@ fn registry_issuer_and_key_ids_are_each_independently_unique() {
             .iter()
             .find(|c| c["id"] == id)
             .expect("mandatory distinct uniqueness vector");
-        assert!(
-            TrustedIssuerRegistry::from_trusted_json(case["registry"].as_str().unwrap().as_bytes())
-                .is_err(),
-            "independent uniqueness: {id}"
-        );
+        if TrustedIssuerRegistry::from_trusted_json(case["registry"].as_str().unwrap().as_bytes())
+            .is_ok()
+        {
+            accepted_duplicates.push(id);
+        }
     }
+    assert!(
+        accepted_duplicates.is_empty(),
+        "independently accepted duplicate IDs: {accepted_duplicates:?}"
+    );
 }
