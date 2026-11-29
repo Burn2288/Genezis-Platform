@@ -1,0 +1,1957 @@
+{
+  "version": 1,
+  "date_utc": "2026-11-29",
+  "status": "PROPOSED_NAVIGATION_ONLY_WAITING_OWNER_DEVELOPMENT_COMMAND",
+  "accepted_delivery": "5d1c3262e936c5a2bb3f8cdb1743cee099103842",
+  "audit_commit": "5b4cd341bfb829abb09da851877c41a6587d1d2e",
+  "task_numbering": "1..36 stable; append new accepted tasks after36; never renumber existing tasks",
+  "canonical_task_cards": "docs/roadmap/TASKS.md",
+  "source_catalog": "https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/FEATURE_CATALOG.csv",
+  "source_level_matrix": "https://github.com/Burn2288/Genezis-Platform/blob/5d1c3262e936c5a2bb3f8cdb1743cee099103842/docs/d2/v2/IMPLEMENTATION_LEVEL_MATRIX.csv",
+  "accepted_product_features": 105,
+  "task_count": 36,
+  "coverage_semantics": "Navigation coverage only; multiple task numbers indicate multiple parts of one feature. No implementation completion or independent implementation PASS is claimed.",
+  "tasks": [
+    {
+      "number": 1,
+      "title": "Выбрать исходную базу и ограниченный первый пакет",
+      "depends_on": [],
+      "kind": "PREPARATION",
+      "feature_ids": []
+    },
+    {
+      "number": 2,
+      "title": "Создать собираемый каркас Core",
+      "depends_on": [
+        1
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-CORE-ARCH"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Реализовать транзакционную основу и аудит",
+      "depends_on": [
+        2
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": []
+    },
+    {
+      "number": 4,
+      "title": "Реализовать Registry и общую диспетчеризацию",
+      "depends_on": [
+        3
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-REG-REGISTER",
+        "FC-REG-DISPATCH",
+        "FC-REG-EXTEND"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Реализовать рабочую идентичность и сессии",
+      "depends_on": [
+        3,
+        4
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-IDENTITY-UID",
+        "FC-IDENTITY-AUDIENCE",
+        "FC-AUTH-SESSION"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Реализовать MFA, step-up и восстановление доступа",
+      "depends_on": [
+        5
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-AUTH-FACTOR",
+        "FC-AUTH-STEP-UP",
+        "FC-AUTH-DUAL",
+        "FC-AUTH-BROWSER",
+        "FC-AUTH-FAIL-CLOSED"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Реализовать серверную модель полномочий",
+      "depends_on": [
+        4,
+        5,
+        6
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-ACL-SCOPE"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Реализовать первый проект, владельца и команду",
+      "depends_on": [
+        6,
+        7
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-BYOB-VERIFY-OWNER",
+        "FC-TEAM-INVITE",
+        "FC-TEAM-GRANT"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Подключить BYOB-бота и ресурсы",
+      "depends_on": [
+        8
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-BYOB-BIND",
+        "FC-BYOB-RESOURCE",
+        "FC-BYOB-CUSTODY"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Реализовать смену, отключение и передачу привязки",
+      "depends_on": [
+        9
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-BYOB-ROTATE",
+        "FC-BYOB-DISCONNECT",
+        "FC-BYOB-TRANSFER"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Реализовать приём событий и наблюдаемые факты",
+      "depends_on": [
+        4,
+        9
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-DELIVERY-INBOX",
+        "FC-STATE-FACTS"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Реализовать очередь эффектов и UNKNOWN",
+      "depends_on": [
+        7,
+        10,
+        11
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-DELIVERY-OUTBOX",
+        "FC-DELIVERY-UNKNOWN",
+        "FC-ACL-EFFECT"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Реализовать язык правил и ограниченный evaluator",
+      "depends_on": [
+        4
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-RULE-GRAMMAR",
+        "FC-RULE-BUDGET"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Реализовать причинные бюджеты и остановку мер",
+      "depends_on": [
+        3,
+        11,
+        12,
+        13
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-RULE-CAUSAL",
+        "FC-RULE-ATOMIC-PLAN",
+        "FC-RULE-KILL"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Реализовать серверные обращения поддержки",
+      "depends_on": [
+        7,
+        8,
+        12
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-SUPPORT-CREATE",
+        "FC-SUPPORT-LIST",
+        "FC-SUPPORT-ASSIGN",
+        "FC-SUPPORT-REPLY",
+        "FC-SUPPORT-ESCALATE",
+        "FC-SUPPORT-CLOSE",
+        "FC-SUPPORT-REOPEN",
+        "FC-SUPPORT-HOURS"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Реализовать OP_CASE и безопасную диагностику",
+      "depends_on": [
+        6,
+        12,
+        15
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-OP-JIT",
+        "FC-DIAG-OWNER",
+        "FC-DIAG-REDACT",
+        "FC-DIAG-CASE-LINK"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "Реализовать приватность, экспорт и барьеры восстановления",
+      "depends_on": [
+        3,
+        5,
+        12,
+        16
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-DATA-REGISTER",
+        "FC-DATA-EXPORT",
+        "FC-DATA-RESTORE"
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Собрать тестовый запуск и эксплуатационные команды Core",
+      "depends_on": [
+        2,
+        10,
+        12,
+        14,
+        16,
+        17
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-CORE-ARCH",
+        "FC-OPS-BUDGET",
+        "FC-OPS-LAUNCH-GATES",
+        "FC-DATA-RESTORE"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Принять Core перед началом Mini App",
+      "depends_on": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "kind": "ACCEPTANCE_GATE",
+      "feature_ids": [
+        "FC-CORE-FIRST"
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Создать оболочку Mini App и ролевые стартовые экраны",
+      "depends_on": [
+        19
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-UX-SURFACE",
+        "FC-UX-ROLE-HOME",
+        "FC-UX-LOCALE",
+        "FC-UX-A11Y",
+        "FC-UX-MOTION"
+      ]
+    },
+    {
+      "number": 21,
+      "title": "Добавить управление проектом, командой и ботами в Mini App",
+      "depends_on": [
+        20
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-BYOB-VERIFY-OWNER",
+        "FC-TEAM-INVITE",
+        "FC-TEAM-GRANT",
+        "FC-BYOB-BIND",
+        "FC-BYOB-RESOURCE",
+        "FC-BYOB-CUSTODY",
+        "FC-BYOB-ROTATE",
+        "FC-BYOB-DISCONNECT",
+        "FC-BYOB-TRANSFER",
+        "FC-DIAG-OWNER"
+      ]
+    },
+    {
+      "number": 22,
+      "title": "Добавить страницу сообщества и формы вступления",
+      "depends_on": [
+        20,
+        21
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-ENTRY-HOME",
+        "FC-FORM-START",
+        "FC-FORM-RESUME",
+        "FC-FORM-SUBMIT",
+        "FC-FORM-CONFIG",
+        "FC-ATTR-CAPTURE"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "Добавить источник трафика и его показатели",
+      "depends_on": [
+        22
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-ATTR-CAPTURE",
+        "FC-ATTR-REENTRY",
+        "FC-ATTR-CORRECT",
+        "FC-ATTR-METRIC"
+      ]
+    },
+    {
+      "number": 24,
+      "title": "Добавить строгий и гибкий вход, guard и fallback",
+      "depends_on": [
+        22,
+        23
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-ENTRY-STRICT",
+        "FC-ENTRY-FLEXIBLE",
+        "FC-ENTRY-GUARD",
+        "FC-ENTRY-FALLBACK",
+        "FC-ENTRY-REMINDER"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "Добавить очередь заявок и решения владельца",
+      "depends_on": [
+        24
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-ACCESS-QUEUE",
+        "FC-ACCESS-DECIDE",
+        "FC-ACCESS-OVERRIDE"
+      ]
+    },
+    {
+      "number": 26,
+      "title": "Добавить стартовые пространства и дополнительные доступы",
+      "depends_on": [
+        25
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-SPACE-STARTER",
+        "FC-SPACE-INTEREST",
+        "FC-SPACE-REQUEST",
+        "FC-SPACE-GRANT",
+        "FC-SPACE-RESOURCE-GUARD"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "Добавить миграцию существующих участников",
+      "depends_on": [
+        24,
+        25,
+        26
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-ENTRY-MIGRATION"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "Добавить ручную модерацию и совместное действие мер",
+      "depends_on": [
+        20,
+        12,
+        14
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-MOD-MANUAL",
+        "FC-MOD-EFFECTIVE",
+        "FC-MOD-SIGNALS"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "Добавить редакторы правил и управление версиями",
+      "depends_on": [
+        20,
+        13,
+        14,
+        28
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-UX-SIMPLE-EDIT",
+        "FC-UX-ADVANCED-EDIT",
+        "FC-MOD-RULE",
+        "FC-MOD-PREVIEW",
+        "FC-MOD-PUBLISH",
+        "FC-MOD-ROLLBACK"
+      ]
+    },
+    {
+      "number": 30,
+      "title": "Добавить антиспам, антимат, антифлуд и защиту новичков",
+      "depends_on": [
+        28,
+        29
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-MOD-ANTI-SPAM",
+        "FC-MOD-ANTI-PROFANITY",
+        "FC-MOD-ANTI-FLOOD",
+        "FC-MOD-NEWCOMER-RAID"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "Добавить интерфейс поддержки и апелляций",
+      "depends_on": [
+        20,
+        15,
+        16,
+        28
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-SUPPORT-CREATE",
+        "FC-SUPPORT-LIST",
+        "FC-SUPPORT-ASSIGN",
+        "FC-SUPPORT-REPLY",
+        "FC-SUPPORT-ESCALATE",
+        "FC-SUPPORT-CLOSE",
+        "FC-SUPPORT-REOPEN",
+        "FC-SUPPORT-APPEAL",
+        "FC-SUPPORT-HOURS",
+        "FC-DIAG-CASE-LINK",
+        "FC-OP-JIT"
+      ]
+    },
+    {
+      "number": 32,
+      "title": "Добавить добровольный профиль и его приватность",
+      "depends_on": [
+        20,
+        17
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-PROFILE-CREATE",
+        "FC-PROFILE-READ",
+        "FC-PROFILE-UPDATE",
+        "FC-PROFILE-PUBLISH",
+        "FC-PROFILE-WITHDRAW",
+        "FC-PROFILE-DELETE"
+      ]
+    },
+    {
+      "number": 33,
+      "title": "Добавить глобальный Handle и повторную выдачу",
+      "depends_on": [
+        32
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-HANDLE-AVAILABILITY",
+        "FC-HANDLE-CLAIM",
+        "FC-HANDLE-RELEASE",
+        "FC-HANDLE-REISSUE"
+      ]
+    },
+    {
+      "number": 34,
+      "title": "Добавить freemium, квоты и изменение плана",
+      "depends_on": [
+        20,
+        21,
+        29
+      ],
+      "kind": "IMPLEMENTATION",
+      "feature_ids": [
+        "FC-PLAN-ENTITLEMENT",
+        "FC-PLAN-QUOTA",
+        "FC-PLAN-CHANGE"
+      ]
+    },
+    {
+      "number": 35,
+      "title": "Принять первый целостный функционально-тестовый билд",
+      "depends_on": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "kind": "ACCEPTANCE_GATE",
+      "feature_ids": []
+    },
+    {
+      "number": 36,
+      "title": "Разобрать первый билд с владельцем и выбрать следующий ограниченный этап",
+      "depends_on": [
+        35
+      ],
+      "kind": "OWNER_REVIEW",
+      "feature_ids": []
+    }
+  ],
+  "features": [
+    {
+      "feature_id": "FC-BYOB-VERIFY-OWNER",
+      "requirement_id": "O-01",
+      "behavior": "Создать tenant и доказать управление целевым ресурсом независимо от знания bot token.",
+      "task_numbers": [
+        8,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-VERIFY-OWNER-FUNCTIONAL_TEST",
+      "contract_families": "CR-02;CR-14;CR-01",
+      "acceptance_ids": "A-05;A-31",
+      "feature_operation_refs": "CR-02.bootstrap.session.establish.v1;CR-14.bootstrap.admit.v1;CR-01.project.create.v1;CR-01.binding.stage.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-BYOB-BIND",
+      "requirement_id": "O-01",
+      "behavior": "Активировать привязку бота только после проверок, обеспечив его принадлежность одному tenant.",
+      "task_numbers": [
+        9,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-BIND-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-05;A-31",
+      "feature_operation_refs": "CR-01.binding.activate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-BYOB-RESOURCE",
+      "requirement_id": "O-01",
+      "behavior": "Подключать несколько разрешённых ресурсов к одному tenant и показывать текущие права по каждому ресурсу.",
+      "task_numbers": [
+        9,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-RESOURCE-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-05;A-31",
+      "feature_operation_refs": "CR-01.resource.update.v1;CR-01.binding.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-BYOB-CUSTODY",
+      "requirement_id": "O-01",
+      "behavior": "Хранить секрет отдельно. Browser, аудит и диагностические ответы получают только безопасные ссылки или признаки.",
+      "task_numbers": [
+        9,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-CUSTODY-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-04;A-31;A-55",
+      "feature_operation_refs": "CR-01.binding.stage.v1;CR-01.binding.rotate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-BYOB-ROTATE",
+      "requirement_id": "O-01",
+      "behavior": "Обновить секрет с защитой от приёма старых callbacks и queued-эффектов.",
+      "task_numbers": [
+        10,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-ROTATE-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-05;A-31",
+      "feature_operation_refs": "CR-01.binding.rotate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-BYOB-DISCONNECT",
+      "requirement_id": "O-01",
+      "behavior": "Отключить и отозвать привязку, заблокировав новые эффекты и отдельно сверив ранее отправленные.",
+      "task_numbers": [
+        10,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-DISCONNECT-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-05;A-31",
+      "feature_operation_refs": "CR-01.binding.disconnect.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-BYOB-TRANSFER",
+      "requirement_id": "O-01",
+      "behavior": "Проверить полномочия на перенос привязки и изолировать предыдущую область.",
+      "task_numbers": [
+        10,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-BYOB-TRANSFER-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-08;A-09;A-55",
+      "feature_operation_refs": "CR-01.binding.transfer.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-OPS-BUDGET",
+      "requirement_id": "O-02",
+      "behavior": "Ограничить учтённую инфраструктуру 3000 RUB за календарный месяц с резервом, отдельно от AI/API, налогов и юридических услуг.",
+      "task_numbers": [
+        18
+      ],
+      "functional_test_row_id": "LEVEL-FC-OPS-BUDGET-FUNCTIONAL_TEST",
+      "contract_families": "CR-10",
+      "acceptance_ids": "A-35;A-36;A-40",
+      "feature_operation_refs": "CR-10.diagnostics.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-OPS-LAUNCH-GATES",
+      "requirement_id": "O-03-04.GATES",
+      "behavior": "Сохранить РФ первой и международную готовность. Оператор, регион, провайдер, расходы и реальные данные требуют самостоятельных допусков.",
+      "task_numbers": [
+        18
+      ],
+      "functional_test_row_id": "LEVEL-FC-OPS-LAUNCH-GATES-FUNCTIONAL_TEST",
+      "contract_families": "CR-10",
+      "acceptance_ids": "A-35;A-36;A-40",
+      "feature_operation_refs": "CR-10.diagnostics.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-HOURS",
+      "requirement_id": "O-03-04.SUPPORT",
+      "behavior": "Применять дневной профиль поддержки. Выводить состояние доступности и будущие критерии по одной действующей ревизии часов и часовой зоны.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-HOURS-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.get_availability.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-ROLE-HOME",
+      "requirement_id": "O-05.MINI-APP",
+      "behavior": "Дать каждой роли стартовый экран с серверно разрешёнными действиями.",
+      "task_numbers": [
+        20
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-ROLE-HOME-FUNCTIONAL_TEST",
+      "contract_families": "CR-03",
+      "acceptance_ids": "A-01;A-03",
+      "feature_operation_refs": "CR-03.home.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-SIMPLE-EDIT",
+      "requirement_id": "O-05.MINI-APP",
+      "behavior": "Редактировать шаблон SIMPLE поверх общего RuleSpec и сохранять сложную конфигурацию без скрытых потерь.",
+      "task_numbers": [
+        29
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-SIMPLE-EDIT-FUNCTIONAL_TEST",
+      "contract_families": "CR-09",
+      "acceptance_ids": "A-32;A-37;A-59",
+      "feature_operation_refs": "CR-09.rule.draft.save.v1;CR-09.rule.preview.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-ADVANCED-EDIT",
+      "requirement_id": "O-05.MINI-APP",
+      "behavior": "Редактировать разрешённые параметры того же RuleSpec в ADVANCED.",
+      "task_numbers": [
+        29
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-ADVANCED-EDIT-FUNCTIONAL_TEST",
+      "contract_families": "CR-09",
+      "acceptance_ids": "A-32;A-37;A-59",
+      "feature_operation_refs": "CR-09.rule.draft.save.v1;CR-09.rule.preview.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-LOCALE",
+      "requirement_id": "O-05.MINI-APP",
+      "behavior": "Переключать RU/EN для пользовательских экранов и диагностических сообщений с устойчивым fallback.",
+      "task_numbers": [
+        20
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-LOCALE-FUNCTIONAL_TEST",
+      "contract_families": "CR-02",
+      "acceptance_ids": "A-54",
+      "feature_operation_refs": "CR-02.preferences.read.v1;CR-02.preferences.update.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-A11Y",
+      "requirement_id": "SCOPE-MOBILE-L10N-A11Y",
+      "behavior": "Поддержать мобильный viewport, клавиатуру, фокус, подписи, состояния загрузки, пустоты, ошибки и ограниченного offline.",
+      "task_numbers": [
+        20
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-A11Y-FUNCTIONAL_TEST",
+      "contract_families": "CR-02",
+      "acceptance_ids": "A-54",
+      "feature_operation_refs": "CR-02.preferences.read.v1;CR-02.preferences.update.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-MOTION",
+      "requirement_id": "SRC-05.REDUCED-MOTION",
+      "behavior": "Соблюдать предпочтение reduced motion, сохраняя смысл состояния без анимации.",
+      "task_numbers": [
+        20
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-MOTION-FUNCTIONAL_TEST",
+      "contract_families": "CR-02",
+      "acceptance_ids": "A-54",
+      "feature_operation_refs": "CR-02.preferences.read.v1;CR-02.preferences.update.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ACL-SCOPE",
+      "requirement_id": "O-05.ROLES",
+      "behavior": "Проверять роль, действие, tenant, ресурс и условия для чтений и мутаций.",
+      "task_numbers": [
+        7
+      ],
+      "functional_test_row_id": "LEVEL-FC-ACL-SCOPE-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-06;A-07;A-10",
+      "feature_operation_refs": "CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-TEAM-INVITE",
+      "requirement_id": "U-04",
+      "behavior": "Создать, принять, отозвать приглашение в команду в пределах подтверждённой области.",
+      "task_numbers": [
+        8,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-TEAM-INVITE-FUNCTIONAL_TEST",
+      "contract_families": "CR-12",
+      "acceptance_ids": "A-06;A-07;A-10",
+      "feature_operation_refs": "CR-12.capability.invite.v1;CR-12.capability.accept.v1;CR-12.capability.revoke.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-TEAM-GRANT",
+      "requirement_id": "U-04",
+      "behavior": "Выдать, изменить или отозвать делегируемое полномочие с проверкой эскалации и аудитом.",
+      "task_numbers": [
+        8,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-TEAM-GRANT-FUNCTIONAL_TEST",
+      "contract_families": "CR-12",
+      "acceptance_ids": "A-06;A-07;A-10",
+      "feature_operation_refs": "CR-12.capability.invite.v1;CR-12.capability.revoke.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ACL-EFFECT",
+      "requirement_id": "SCOPE-SYSTEM-DENY",
+      "behavior": "Перепроверить системные запреты, scope и отзыв непосредственно перед внешним эффектом.",
+      "task_numbers": [
+        12
+      ],
+      "functional_test_row_id": "LEVEL-FC-ACL-EFFECT-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-16;A-29;A-31;A-60",
+      "feature_operation_refs": "CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-MANUAL",
+      "requirement_id": "O-05.MODERATION",
+      "behavior": "Просмотреть разрешённый сигнал нарушения, назначить меру с причиной и пересмотреть её.",
+      "task_numbers": [
+        28
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-MANUAL-FUNCTIONAL_TEST",
+      "contract_families": "CR-08",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-08.restriction.apply.v1;CR-08.restriction.lift.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-RULE",
+      "requirement_id": "O-05.MODERATION",
+      "behavior": "Настроить scope, триггер, условия, исключения, приоритет, меру, срок, уведомление и аудит.",
+      "task_numbers": [
+        29
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-RULE-FUNCTIONAL_TEST",
+      "contract_families": "CR-09",
+      "acceptance_ids": "A-32;A-37;A-59",
+      "feature_operation_refs": "CR-09.rule.draft.save.v1;CR-09.rule.publish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-PREVIEW",
+      "requirement_id": "SCOPE-POLICY",
+      "behavior": "Предпросмотр использует тот же evaluator без Operation, outbox и durable-квоты.",
+      "task_numbers": [
+        29
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-PREVIEW-FUNCTIONAL_TEST",
+      "contract_families": "CR-09",
+      "acceptance_ids": "A-32;A-37;A-59",
+      "feature_operation_refs": "CR-09.rule.preview.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-PUBLISH",
+      "requirement_id": "SCOPE-POLICY",
+      "behavior": "Публиковать проверенную версию с обычной проверкой полномочий и step-up.",
+      "task_numbers": [
+        29
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-PUBLISH-FUNCTIONAL_TEST",
+      "contract_families": "CR-09",
+      "acceptance_ids": "A-32;A-37;A-59",
+      "feature_operation_refs": "CR-09.rule.publish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-ROLLBACK",
+      "requirement_id": "SCOPE-POLICY",
+      "behavior": "Восстановить выбранную версию новым проверяемым изменением, сохранив историю применения.",
+      "task_numbers": [
+        29
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-ROLLBACK-FUNCTIONAL_TEST",
+      "contract_families": "CR-09",
+      "acceptance_ids": "A-32;A-37;A-59",
+      "feature_operation_refs": "CR-09.rule.rollback.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-EFFECTIVE",
+      "requirement_id": "SCOPE-RESTRICTIONS",
+      "behavior": "Рассчитывать совместное действие мер и снимать меру по собственному основанию.",
+      "task_numbers": [
+        28
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-EFFECTIVE-FUNCTIONAL_TEST",
+      "contract_families": "CR-08",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-08.restriction.apply.v1;CR-08.restriction.lift.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-SIGNALS",
+      "requirement_id": "U-06",
+      "behavior": "Различать наблюдаемые события, Telegram bot flag, подозрение и отсутствие наблюдений.",
+      "task_numbers": [
+        28
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-SIGNALS-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-SPAM",
+      "requirement_id": "U-06",
+      "behavior": "Описать защиту от спама по поддерживаемым наблюдениям с исключениями и ручным пересмотром.",
+      "task_numbers": [
+        30
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-ANTI-SPAM-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-PROFANITY",
+      "requirement_id": "U-06",
+      "behavior": "Описать антимат с локализованной политикой и решениями по ложным срабатываниям.",
+      "task_numbers": [
+        30
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-ANTI-PROFANITY-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-ANTI-FLOOD",
+      "requirement_id": "U-06",
+      "behavior": "Антифлуд выражает реакцию на историю наблюдений. Устойчивый учёт по субъекту и ресурсу различает первое и шестое сообщение, границы окна, повторы и рестарт; доступное мере намерение ограничено.",
+      "task_numbers": [
+        30
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-ANTI-FLOOD-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-MOD-NEWCOMER-RAID",
+      "requirement_id": "U-06",
+      "behavior": "Описать защиту от злоупотреблений новичков и массовых всплесков с ограниченным воздействием.",
+      "task_numbers": [
+        30
+      ],
+      "functional_test_row_id": "LEVEL-FC-MOD-NEWCOMER-RAID-FUNCTIONAL_TEST",
+      "contract_families": "CR-01;CR-18",
+      "acceptance_ids": "A-19;A-27;A-41;A-42;A-43;A-44",
+      "feature_operation_refs": "CR-01.resource.update.v1;CR-01.settings.read.v1;CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-CREATE",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Создать обращение с tenant scope и показать его автору.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-CREATE-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.create.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-LIST",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Получить список и детали своих или разрешённых обращений.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-LIST-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.list.v1;CR-11.ticket.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-ASSIGN",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Назначить или сменить ответственного с аудитом.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-ASSIGN-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.assign.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-REPLY",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Добавить сообщение с явной видимостью и сообщить об исходе участнику.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-REPLY-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.reply.v1;CR-11.ticket.list_messages.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-ESCALATE",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Эскалировать к разрешённому получателю с ограниченными свидетельствами.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-ESCALATE-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.escalate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-CLOSE",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Закрыть обращение, объяснив результат и сохранив историю.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-CLOSE-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.close.v1;CR-11.ticket.resolve.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-REOPEN",
+      "requirement_id": "O-05.TICKETS",
+      "behavior": "Переоткрыть обращение согласно политике с проверкой версии.",
+      "task_numbers": [
+        15,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-REOPEN-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.ticket.reopen.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SUPPORT-APPEAL",
+      "requirement_id": "U-06",
+      "behavior": "Обжаловать конкретную меру и рассмотреть апелляцию отдельно от состояния других мер.",
+      "task_numbers": [
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-SUPPORT-APPEAL-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-27;A-35;A-39",
+      "feature_operation_refs": "CR-11.appeal.review.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-IDENTITY-UID",
+      "requirement_id": "O-05.IDENTITY",
+      "behavior": "Создавать минимальную purpose-bound рабочую identity без требования публичного профиля.",
+      "task_numbers": [
+        5
+      ],
+      "functional_test_row_id": "LEVEL-FC-IDENTITY-UID-FUNCTIONAL_TEST",
+      "contract_families": "CR-02",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-02.session.establish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-IDENTITY-AUDIENCE",
+      "requirement_id": "U-03",
+      "behavior": "Проверять сервером новый bot audience и свежесть. Ограничивать reuse согласованной целью без раскрытия чужого членства.",
+      "task_numbers": [
+        5
+      ],
+      "functional_test_row_id": "LEVEL-FC-IDENTITY-AUDIENCE-FUNCTIONAL_TEST",
+      "contract_families": "CR-02",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-02.session.establish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PROFILE-CREATE",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Создать добровольный профиль с private default.",
+      "task_numbers": [
+        32
+      ],
+      "functional_test_row_id": "LEVEL-FC-PROFILE-CREATE-FUNCTIONAL_TEST",
+      "contract_families": "CR-15",
+      "acceptance_ids": "A-03;A-33;A-57",
+      "feature_operation_refs": "CR-15.profile.create.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PROFILE-READ",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Показать владельцу свой профиль и третьим лицам только разрешённую опубликованную проекцию.",
+      "task_numbers": [
+        32
+      ],
+      "functional_test_row_id": "LEVEL-FC-PROFILE-READ-FUNCTIONAL_TEST",
+      "contract_families": "CR-15",
+      "acceptance_ids": "A-03;A-33;A-57",
+      "feature_operation_refs": "CR-15.profile.read.v1;CR-15.profile.lookup.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PROFILE-UPDATE",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Изменить выбранные поля и audience с проверкой ожидаемой версии.",
+      "task_numbers": [
+        32
+      ],
+      "functional_test_row_id": "LEVEL-FC-PROFILE-UPDATE-FUNCTIONAL_TEST",
+      "contract_families": "CR-15",
+      "acceptance_ids": "A-03;A-33;A-57",
+      "feature_operation_refs": "CR-15.profile.update.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PROFILE-PUBLISH",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Опубликовать выбранный профиль в явной области видимости.",
+      "task_numbers": [
+        32
+      ],
+      "functional_test_row_id": "LEVEL-FC-PROFILE-PUBLISH-FUNCTIONAL_TEST",
+      "contract_families": "CR-15",
+      "acceptance_ids": "A-03;A-33;A-57",
+      "feature_operation_refs": "CR-15.profile.publish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PROFILE-WITHDRAW",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Снять публикацию и инвалидировать проекцию, сохранив активную рабочую identity и резерв handle.",
+      "task_numbers": [
+        32
+      ],
+      "functional_test_row_id": "LEVEL-FC-PROFILE-WITHDRAW-FUNCTIONAL_TEST",
+      "contract_families": "CR-15",
+      "acceptance_ids": "A-03;A-33;A-57",
+      "feature_operation_refs": "CR-15.profile.unpublish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PROFILE-DELETE",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Прекратить выдачу Profile независимо от operational UID и запустить lifecycle резерва. Глобальный watermark, полный набор потребителей и ACK в точной области определяют завершение очистки и возобновление чтения.",
+      "task_numbers": [
+        32
+      ],
+      "functional_test_row_id": "LEVEL-FC-PROFILE-DELETE-FUNCTIONAL_TEST",
+      "contract_families": "CR-15",
+      "acceptance_ids": "A-03;A-33;A-57",
+      "feature_operation_refs": "CR-15.profile.delete.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-HANDLE-AVAILABILITY",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Проверить доступность нормализованного ключа в пределах частоты и объёма без раскрытия владельца.",
+      "task_numbers": [
+        33
+      ],
+      "functional_test_row_id": "LEVEL-FC-HANDLE-AVAILABILITY-FUNCTIONAL_TEST",
+      "contract_families": "CR-16",
+      "acceptance_ids": "A-56;A-57",
+      "feature_operation_refs": "CR-16.handle.availability.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-HANDLE-CLAIM",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Атомарно зарезервировать глобально уникальное имя в реестре первичного региона.",
+      "task_numbers": [
+        33
+      ],
+      "functional_test_row_id": "LEVEL-FC-HANDLE-CLAIM-FUNCTIONAL_TEST",
+      "contract_families": "CR-16",
+      "acceptance_ids": "A-56;A-57",
+      "feature_operation_refs": "CR-16.handle.claim.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-HANDLE-RELEASE",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Прекратить резерв и применить ограничения повторной выдачи.",
+      "task_numbers": [
+        33
+      ],
+      "functional_test_row_id": "LEVEL-FC-HANDLE-RELEASE-FUNCTIONAL_TEST",
+      "contract_families": "CR-16",
+      "acceptance_ids": "A-56;A-57",
+      "feature_operation_refs": "CR-16.handle.release.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-HANDLE-REISSUE",
+      "requirement_id": "HANDLE-01",
+      "behavior": "Разрешать новое поколение только после lifecycle gate, защищая старые ссылки и кэш от перепривязки.",
+      "task_numbers": [
+        33
+      ],
+      "functional_test_row_id": "LEVEL-FC-HANDLE-REISSUE-FUNCTIONAL_TEST",
+      "contract_families": "CR-16",
+      "acceptance_ids": "A-56;A-57",
+      "feature_operation_refs": "CR-16.handle.reissue.review.v1;CR-16.handle.claim.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DIAG-OWNER",
+      "requirement_id": "O-05.DIAGNOSTICS",
+      "behavior": "Выводить владельцу состояние подключения, потери прав, операции и безопасные корреляции.",
+      "task_numbers": [
+        16,
+        21
+      ],
+      "functional_test_row_id": "LEVEL-FC-DIAG-OWNER-FUNCTIONAL_TEST",
+      "contract_families": "CR-10",
+      "acceptance_ids": "A-29;A-35;A-60",
+      "feature_operation_refs": "CR-10.diagnostics.read.v1;CR-10.operation.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DIAG-REDACT",
+      "requirement_id": "O-05.DIAGNOSTICS",
+      "behavior": "Исключать секреты и содержимое tenant из общих проекций, сохраняя воспроизводимые reason codes.",
+      "task_numbers": [
+        16
+      ],
+      "functional_test_row_id": "LEVEL-FC-DIAG-REDACT-FUNCTIONAL_TEST",
+      "contract_families": "CR-10",
+      "acceptance_ids": "A-29;A-35;A-60",
+      "feature_operation_refs": "CR-10.diagnostics.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DIAG-CASE-LINK",
+      "requirement_id": "O-05.DIAGNOSTICS",
+      "behavior": "Связывать SupportTicket с проверенной редактированной диагностикой без расширения видимости.",
+      "task_numbers": [
+        16,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-DIAG-CASE-LINK-FUNCTIONAL_TEST",
+      "contract_families": "CR-11",
+      "acceptance_ids": "A-29;A-35;A-60",
+      "feature_operation_refs": "CR-11.ticket.link_diagnostic.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PLAN-ENTITLEMENT",
+      "requirement_id": "O-05.FREEMIUM",
+      "behavior": "Применять plan entitlements отдельно от capability и эксплуатационных ограничений.",
+      "task_numbers": [
+        34
+      ],
+      "functional_test_row_id": "LEVEL-FC-PLAN-ENTITLEMENT-FUNCTIONAL_TEST",
+      "contract_families": "CR-03;CR-17",
+      "acceptance_ids": "A-53",
+      "feature_operation_refs": "CR-03.entitlements.read.v1;CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PLAN-QUOTA",
+      "requirement_id": "O-05.FREEMIUM",
+      "behavior": "Показывать доступную квоту и безопасно отказывать в действиях сверх лимита.",
+      "task_numbers": [
+        34
+      ],
+      "functional_test_row_id": "LEVEL-FC-PLAN-QUOTA-FUNCTIONAL_TEST",
+      "contract_families": "CR-03;CR-17",
+      "acceptance_ids": "A-53",
+      "feature_operation_refs": "CR-03.entitlements.read.v1;CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-PLAN-CHANGE",
+      "requirement_id": "O-05.FREEMIUM",
+      "behavior": "При смене плана сохранять данные и восстанавливать доступ после возврата entitlement.",
+      "task_numbers": [
+        34
+      ],
+      "functional_test_row_id": "LEVEL-FC-PLAN-CHANGE-FUNCTIONAL_TEST",
+      "contract_families": "CR-03",
+      "acceptance_ids": "A-53",
+      "feature_operation_refs": "CR-03.entitlements.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-AUTH-SESSION",
+      "requirement_id": "AUTH-01",
+      "behavior": "Выдать проверенную сессию с audience и epoch, отдельную от внешнего наблюдения.",
+      "task_numbers": [
+        5
+      ],
+      "functional_test_row_id": "LEVEL-FC-AUTH-SESSION-FUNCTIONAL_TEST",
+      "contract_families": "CR-02",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-02.session.establish.v1;CR-02.session.refresh.v1;CR-02.session.revoke.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-AUTH-FACTOR",
+      "requirement_id": "AUTH-01",
+      "behavior": "Поддерживать strong MFA в принятой admin/OP-области. Первичный MFA, обычное добавление фактора и recovery используют разные основания. Одноразовый bootstrap permit и состояние enrollment сохраняются и однозначно переживают рестарт. Эффективная активация следует за подтверждением фактора.",
+      "task_numbers": [
+        6
+      ],
+      "functional_test_row_id": "LEVEL-FC-AUTH-FACTOR-FUNCTIONAL_TEST",
+      "contract_families": "CR-02;CR-14",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-02.bootstrap.session.establish.v1;CR-14.bootstrap.admit.v1;CR-14.assurance.factor.enrollment.begin.v1;CR-14.assurance.factor.enroll.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-AUTH-STEP-UP",
+      "requirement_id": "AUTH-01",
+      "behavior": "Связать свежий proof с субъектом, сессией, audience и защищённым намерением. Локальная мутация потребляет proof один раз вместе с записью результата. Внешняя Operation использует отдельный вид привязки и повторную проверку перед эффектом.",
+      "task_numbers": [
+        6
+      ],
+      "functional_test_row_id": "LEVEL-FC-AUTH-STEP-UP-FUNCTIONAL_TEST",
+      "contract_families": "CR-14",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-14.assurance.evaluate.v1;CR-14.assurance.establish.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-AUTH-DUAL",
+      "requirement_id": "AUTH-01",
+      "behavior": "Проверить owner-specific dual/step-up при назначении admin и передаче владения.",
+      "task_numbers": [
+        6
+      ],
+      "functional_test_row_id": "LEVEL-FC-AUTH-DUAL-FUNCTIONAL_TEST",
+      "contract_families": "CR-14;CR-12",
+      "acceptance_ids": "A-08;A-09;A-55",
+      "feature_operation_refs": "CR-14.assurance.approve.v1;CR-12.owner.transfer.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-AUTH-BROWSER",
+      "requirement_id": "AUTH-01",
+      "behavior": "При ограничении WebView использовать проверенный browser flow с тем же backend.",
+      "task_numbers": [
+        6
+      ],
+      "functional_test_row_id": "LEVEL-FC-AUTH-BROWSER-FUNCTIONAL_TEST",
+      "contract_families": "CR-14",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-14.assurance.browser.start.v1;CR-14.assurance.browser.complete.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-OP-JIT",
+      "requirement_id": "AUTH-01",
+      "behavior": "Включать отдельный OP-доступ по случаю, с phishing-resistant MFA, ограниченным scope, истечением и отзывом.",
+      "task_numbers": [
+        16,
+        31
+      ],
+      "functional_test_row_id": "LEVEL-FC-OP-JIT-FUNCTIONAL_TEST",
+      "contract_families": "CR-14",
+      "acceptance_ids": "A-55;A-60",
+      "feature_operation_refs": "CR-14.assurance.jit.request.v1;CR-14.assurance.jit.decide.v1;CR-14.assurance.jit.revoke.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-AUTH-FAIL-CLOSED",
+      "requirement_id": "AUTH-01",
+      "behavior": "Блокировать защищённый доступ при сбое MFA либо обязательного аудита.",
+      "task_numbers": [
+        6
+      ],
+      "functional_test_row_id": "LEVEL-FC-AUTH-FAIL-CLOSED-FUNCTIONAL_TEST",
+      "contract_families": "CR-14;CR-17",
+      "acceptance_ids": "A-04;A-55;A-60",
+      "feature_operation_refs": "CR-14.assurance.establish.v1;CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-REG-REGISTER",
+      "requirement_id": "REG-01",
+      "behavior": "Регистрировать контракт и handler по стабильному ID/версии, отклоняя дубликаты.",
+      "task_numbers": [
+        4
+      ],
+      "functional_test_row_id": "LEVEL-FC-REG-REGISTER-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-58",
+      "feature_operation_refs": "CR-17.registry.register.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-REG-DISPATCH",
+      "requirement_id": "REG-01",
+      "behavior": "Выводить контекст на сервере, применять общий policy path и давать handler только scoped ports.",
+      "task_numbers": [
+        4
+      ],
+      "functional_test_row_id": "LEVEL-FC-REG-DISPATCH-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-58",
+      "feature_operation_refs": "CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-REG-EXTEND",
+      "requirement_id": "REG-01",
+      "behavior": "Подключить новый синтетический handler без изменения dispatcher и повторно авторизовать внешний эффект.",
+      "task_numbers": [
+        4
+      ],
+      "functional_test_row_id": "LEVEL-FC-REG-EXTEND-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-58",
+      "feature_operation_refs": "CR-17.registry.register.v1;CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-RULE-GRAMMAR",
+      "requirement_id": "RULE-BOUND-01",
+      "behavior": "Ограничить вход, schema, операторы и действия allowlist. Исключить код, imports и network.",
+      "task_numbers": [
+        13
+      ],
+      "functional_test_row_id": "LEVEL-FC-RULE-GRAMMAR-FUNCTIONAL_TEST",
+      "contract_families": "CR-09;CR-18",
+      "acceptance_ids": "A-59",
+      "feature_operation_refs": "CR-09.rule.publish.v1;CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-RULE-BUDGET",
+      "requirement_id": "RULE-BOUND-01",
+      "behavior": "Проверять стоимость предикатов, сложность и bounded regex в preview и runtime.",
+      "task_numbers": [
+        13
+      ],
+      "functional_test_row_id": "LEVEL-FC-RULE-BUDGET-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-59",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-RULE-CAUSAL",
+      "requirement_id": "RULE-BOUND-01",
+      "behavior": "Ограничивать причинную глубину и общую атомарную квоту параллельных последствий. Хранить принадлежность резерва, признак commit и маркер повторной оценки. Собственный возвращённый эффект сохраняет причинность, а неизвестная корреляция не даёт автоматического нового бюджета.",
+      "task_numbers": [
+        14
+      ],
+      "functional_test_row_id": "LEVEL-FC-RULE-CAUSAL-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-59",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-RULE-ATOMIC-PLAN",
+      "requirement_id": "RULE-BOUND-01",
+      "behavior": "При остановке оценки отклонить весь текущий план и зааудировать причину без отмены уже совершённых независимых эффектов.",
+      "task_numbers": [
+        14
+      ],
+      "functional_test_row_id": "LEVEL-FC-RULE-ATOMIC-PLAN-FUNCTIONAL_TEST",
+      "contract_families": "CR-18",
+      "acceptance_ids": "A-59",
+      "feature_operation_refs": "CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-RULE-KILL",
+      "requirement_id": "RULE-BOUND-01",
+      "behavior": "Проверить kill switch до выполнения queued-меры. При возможной прежней отправке сохранить UNKNOWN.",
+      "task_numbers": [
+        14
+      ],
+      "functional_test_row_id": "LEVEL-FC-RULE-KILL-FUNCTIONAL_TEST",
+      "contract_families": "CR-09;CR-18",
+      "acceptance_ids": "A-59",
+      "feature_operation_refs": "CR-09.rule.disable.v1;CR-18.rule.evaluate.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-UX-SURFACE",
+      "requirement_id": "U-02",
+      "behavior": "Сделать Mini App основной пользовательской поверхностью и показывать переходы к необходимым действиям вне неё.",
+      "task_numbers": [
+        20
+      ],
+      "functional_test_row_id": "LEVEL-FC-UX-SURFACE-FUNCTIONAL_TEST",
+      "contract_families": "CR-03",
+      "acceptance_ids": "A-01;A-03",
+      "feature_operation_refs": "CR-03.home.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-HOME",
+      "requirement_id": "SRC-05.HOME-BEFORE-FORM",
+      "behavior": "Показать целевое сообщество, назначение и правила до начала оформления.",
+      "task_numbers": [
+        22
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-HOME-FUNCTIONAL_TEST",
+      "contract_families": "CR-03",
+      "acceptance_ids": "A-11;A-12;A-14;A-26;A-28",
+      "feature_operation_refs": "CR-03.home.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-STRICT",
+      "requirement_id": "SRC-05.ENTRY-MODES",
+      "behavior": "Управлять допуском до вступления при поддерживаемой конфигурации.",
+      "task_numbers": [
+        24
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-STRICT-FUNCTIONAL_TEST",
+      "contract_families": "CR-04;CR-07",
+      "acceptance_ids": "A-11;A-12;A-14;A-26;A-28",
+      "feature_operation_refs": "CR-04.onboarding.start.v1;CR-07.request.decide.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-FLEXIBLE",
+      "requirement_id": "U-07",
+      "behavior": "При прямом входе применить поддерживаемые ограничения после наблюдения и показать окно гонки.",
+      "task_numbers": [
+        24
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-FLEXIBLE-FUNCTIONAL_TEST",
+      "contract_families": "CR-04;CR-08",
+      "acceptance_ids": "A-11;A-12;A-14;A-26;A-28",
+      "feature_operation_refs": "CR-04.onboarding.start.v1;CR-08.restriction.apply.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-GUARD",
+      "requirement_id": "SCOPE-ENTRY-GUARD",
+      "behavior": "Отдельно проверять способность guard и фактическое назначение, различать первичный deadline и время формы.",
+      "task_numbers": [
+        24
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-GUARD-FUNCTIONAL_TEST",
+      "contract_families": "CR-01;CR-04",
+      "acceptance_ids": "A-11;A-12;A-14;A-26;A-28",
+      "feature_operation_refs": "CR-01.binding.read.v1;CR-04.onboarding.start.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-FALLBACK",
+      "requirement_id": "SCOPE-ENTRY-GUARD",
+      "behavior": "Дать понятный маршрут при потере guard, Telegram-права, клиента или надёжного контекста.",
+      "task_numbers": [
+        24
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-FALLBACK-FUNCTIONAL_TEST",
+      "contract_families": "CR-04;CR-10",
+      "acceptance_ids": "A-11;A-12;A-14;A-26;A-28",
+      "feature_operation_refs": "CR-04.onboarding.resume.v1;CR-10.operation.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-REMINDER",
+      "requirement_id": "U-08",
+      "behavior": "При доступном событии или открытии интерфейса показать путь оформления с ограничением частоты.",
+      "task_numbers": [
+        24
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-REMINDER-FUNCTIONAL_TEST",
+      "contract_families": "CR-03;CR-04",
+      "acceptance_ids": "A-11;A-12;A-14;A-26;A-28",
+      "feature_operation_refs": "CR-03.home.read.v1;CR-04.onboarding.resume.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ENTRY-MIGRATION",
+      "requirement_id": "SCOPE-MIGRATION",
+      "behavior": "Миграция хранит версию, cohort и известный охват, прогресс и курсор. Пауза и перезапуск сохраняют связь с ранее выполненной работой и внешними Operations. Неизвестные участники остаются за пределами известного охвата.",
+      "task_numbers": [
+        27
+      ],
+      "functional_test_row_id": "LEVEL-FC-ENTRY-MIGRATION-FUNCTIONAL_TEST",
+      "contract_families": "CR-06",
+      "acceptance_ids": "A-15;A-25",
+      "feature_operation_refs": "CR-06.migration.plan.v1;CR-06.migration.start.v1;CR-06.migration.pause.v1;CR-06.migration.resume.v1;CR-06.migration.cancel.v1;CR-06.migration.finish.v1;CR-06.migration.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-FORM-START",
+      "requirement_id": "U-03",
+      "behavior": "Начать локальное оформление целевого сообщества с закреплённой версией правил и анкеты.",
+      "task_numbers": [
+        22
+      ],
+      "functional_test_row_id": "LEVEL-FC-FORM-START-FUNCTIONAL_TEST",
+      "contract_families": "CR-04",
+      "acceptance_ids": "A-01;A-02;A-13;A-22",
+      "feature_operation_refs": "CR-04.onboarding.start.v1;CR-04.form.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-FORM-RESUME",
+      "requirement_id": "U-03",
+      "behavior": "Возобновлять незавершённую форму после проверки сессии, контекста и политики смены версии.",
+      "task_numbers": [
+        22
+      ],
+      "functional_test_row_id": "LEVEL-FC-FORM-RESUME-FUNCTIONAL_TEST",
+      "contract_families": "CR-04",
+      "acceptance_ids": "A-01;A-02;A-13;A-22",
+      "feature_operation_refs": "CR-04.onboarding.resume.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-FORM-SUBMIT",
+      "requirement_id": "U-03",
+      "behavior": "Принять подтверждение правил и версионированный ответ об источнике отдельно от решения о допуске.",
+      "task_numbers": [
+        22
+      ],
+      "functional_test_row_id": "LEVEL-FC-FORM-SUBMIT-FUNCTIONAL_TEST",
+      "contract_families": "CR-05",
+      "acceptance_ids": "A-01;A-02;A-13;A-22",
+      "feature_operation_refs": "CR-05.source.submit.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-FORM-CONFIG",
+      "requirement_id": "U-03",
+      "behavior": "Настраивать, упорядочивать, публиковать и архивировать варианты с неизменным смыслом старых ответов.",
+      "task_numbers": [
+        22
+      ],
+      "functional_test_row_id": "LEVEL-FC-FORM-CONFIG-FUNCTIONAL_TEST",
+      "contract_families": "CR-04",
+      "acceptance_ids": "A-01;A-02;A-13;A-22",
+      "feature_operation_refs": "CR-04.form.draft.save.v1;CR-04.form.preview.v1;CR-04.form.publish.v1;CR-04.form.versions.list.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ATTR-CAPTURE",
+      "requirement_id": "SCOPE-ATTRIBUTION",
+      "behavior": "Хранить наблюдаемое приглашение, разрешённую кампанию и самоотчёт независимо с датой, версией и происхождением.",
+      "task_numbers": [
+        22,
+        23
+      ],
+      "functional_test_row_id": "LEVEL-FC-ATTR-CAPTURE-FUNCTIONAL_TEST",
+      "contract_families": "CR-05",
+      "acceptance_ids": "A-22;A-23;A-24;A-25;A-38",
+      "feature_operation_refs": "CR-05.source.submit.v1;CR-05.source.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ATTR-REENTRY",
+      "requirement_id": "SCOPE-ATTRIBUTION",
+      "behavior": "Записывать повторный вход без стирания первого касания, учитывая неизвестный или пересланный маршрут.",
+      "task_numbers": [
+        23
+      ],
+      "functional_test_row_id": "LEVEL-FC-ATTR-REENTRY-FUNCTIONAL_TEST",
+      "contract_families": "CR-04;CR-05",
+      "acceptance_ids": "A-22;A-23;A-24;A-25;A-38",
+      "feature_operation_refs": "CR-04.onboarding.start.v1;CR-05.source.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ATTR-CORRECT",
+      "requirement_id": "SCOPE-ATTRIBUTION",
+      "behavior": "Позволять разрешённое исправление и удаление данных с версионностью и повторной агрегацией.",
+      "task_numbers": [
+        23
+      ],
+      "functional_test_row_id": "LEVEL-FC-ATTR-CORRECT-FUNCTIONAL_TEST",
+      "contract_families": "CR-13",
+      "acceptance_ids": "A-22;A-23;A-24;A-25;A-38",
+      "feature_operation_refs": "CR-13.submission.correct.v1;CR-13.submission.delete.v1;CR-13.correction.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ATTR-METRIC",
+      "requirement_id": "SRC-05.METRIC-COVERAGE",
+      "behavior": "Показывать показатели с явно определённым знаменателем, покрытием и категорией неизвестных.",
+      "task_numbers": [
+        23
+      ],
+      "functional_test_row_id": "LEVEL-FC-ATTR-METRIC-FUNCTIONAL_TEST",
+      "contract_families": "CR-05",
+      "acceptance_ids": "A-22;A-23;A-24;A-25;A-38",
+      "feature_operation_refs": "CR-05.analytics.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ACCESS-QUEUE",
+      "requirement_id": "U-05",
+      "behavior": "Получить scoped список заявок, отобразить состояние и разрешённые действия команды.",
+      "task_numbers": [
+        25
+      ],
+      "functional_test_row_id": "LEVEL-FC-ACCESS-QUEUE-FUNCTIONAL_TEST",
+      "contract_families": "CR-06",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-06.access.list.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ACCESS-DECIDE",
+      "requirement_id": "U-05",
+      "behavior": "Решить заявку с причиной, ожидаемой версией и запретом на два конкурирующих финальных решения.",
+      "task_numbers": [
+        25
+      ],
+      "functional_test_row_id": "LEVEL-FC-ACCESS-DECIDE-FUNCTIONAL_TEST",
+      "contract_families": "CR-07",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-07.request.decide.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-ACCESS-OVERRIDE",
+      "requirement_id": "U-05",
+      "behavior": "Пересмотреть решение владельцем в своём scope, сохранив историю и повторно проверив внешние права.",
+      "task_numbers": [
+        25
+      ],
+      "functional_test_row_id": "LEVEL-FC-ACCESS-OVERRIDE-FUNCTIONAL_TEST",
+      "contract_families": "CR-07",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-07.request.override.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SPACE-STARTER",
+      "requirement_id": "U-09",
+      "behavior": "Стартовая конфигурация сохраняется версионно и читается после рестарта. Начальное назначение использует закреплённую редакцию политики, а смена defaults сохраняет выданные права.",
+      "task_numbers": [
+        26
+      ],
+      "functional_test_row_id": "LEVEL-FC-SPACE-STARTER-FUNCTIONAL_TEST",
+      "contract_families": "CR-01",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-01.resource.update.v1;CR-01.settings.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SPACE-INTEREST",
+      "requirement_id": "SRC-05.INTERESTS",
+      "behavior": "Записать выбранные интересы отдельно от выдачи доступа и анкеты источника.",
+      "task_numbers": [
+        26
+      ],
+      "functional_test_row_id": "LEVEL-FC-SPACE-INTEREST-FUNCTIONAL_TEST",
+      "contract_families": "CR-03",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-03.interests.update.v1;CR-03.interests.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SPACE-REQUEST",
+      "requirement_id": "U-09",
+      "behavior": "Подать самостоятельный запрос доступа к конкретному ресурсу и показывать своё состояние.",
+      "task_numbers": [
+        26
+      ],
+      "functional_test_row_id": "LEVEL-FC-SPACE-REQUEST-FUNCTIONAL_TEST",
+      "contract_families": "CR-06",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-06.access.request.v1;CR-06.access.cancel.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SPACE-GRANT",
+      "requirement_id": "U-09",
+      "behavior": "Одобрить, отклонить, отозвать или завершить по сроку собственный AccessGrant с объяснением и наблюдаемым результатом.",
+      "task_numbers": [
+        26
+      ],
+      "functional_test_row_id": "LEVEL-FC-SPACE-GRANT-FUNCTIONAL_TEST",
+      "contract_families": "CR-08",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-08.grant.grant.v1;CR-08.grant.revoke.v1;CR-08.grant.expire.v1;CR-08.grant.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-SPACE-RESOURCE-GUARD",
+      "requirement_id": "U-09",
+      "behavior": "Различать ACL Mini App, приватный Telegram-чат с наблюдением членства и обычную тему без индивидуального ACL.",
+      "task_numbers": [
+        26
+      ],
+      "functional_test_row_id": "LEVEL-FC-SPACE-RESOURCE-GUARD-FUNCTIONAL_TEST",
+      "contract_families": "CR-03;CR-08",
+      "acceptance_ids": "A-20;A-21;A-31",
+      "feature_operation_refs": "CR-03.spaces.list.v1;CR-08.grant.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-STATE-FACTS",
+      "requirement_id": "SCOPE-STATES",
+      "behavior": "Каждый разрешённый переход соответствует сохраняемому состоянию и согласованной проекции. Отзыв, timeout и неподдерживаемый переход дают определённый результат. Onboarding, локальный допуск, меры, Operation и Telegram-наблюдения остаются отдельными автоматами.",
+      "task_numbers": [
+        11
+      ],
+      "functional_test_row_id": "LEVEL-FC-STATE-FACTS-FUNCTIONAL_TEST",
+      "contract_families": "CR-10;CR-03",
+      "acceptance_ids": "A-17;A-18;A-29;A-36",
+      "feature_operation_refs": "CR-10.operation.read.v1;CR-03.home.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DELIVERY-INBOX",
+      "requirement_id": "SCOPE-RECOVERY",
+      "behavior": "Дедуплицировать вход по подтверждённой привязке. Устойчивый маркер применения каждого consumer фиксируется атомарно с его результатом, чтобы повтор после partial fan-out применял только недостающую часть.",
+      "task_numbers": [
+        11
+      ],
+      "functional_test_row_id": "LEVEL-FC-DELIVERY-INBOX-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-17;A-18;A-29;A-36",
+      "feature_operation_refs": "CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DELIVERY-OUTBOX",
+      "requirement_id": "SCOPE-RECOVERY",
+      "behavior": "Атомарно сохранять намерение с доменной мутацией, используя ограниченные lease, fencing и retry.",
+      "task_numbers": [
+        12
+      ],
+      "functional_test_row_id": "LEVEL-FC-DELIVERY-OUTBOX-FUNCTIONAL_TEST",
+      "contract_families": "CR-17;CR-10",
+      "acceptance_ids": "A-16;A-29;A-31;A-60",
+      "feature_operation_refs": "CR-17.registry.dispatch.v1;CR-10.operation.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DELIVERY-UNKNOWN",
+      "requirement_id": "SCOPE-RECOVERY",
+      "behavior": "После неоднозначной отправки сверить внешнее наблюдение перед повтором и честно сообщить UNKNOWN.",
+      "task_numbers": [
+        12
+      ],
+      "functional_test_row_id": "LEVEL-FC-DELIVERY-UNKNOWN-FUNCTIONAL_TEST",
+      "contract_families": "CR-10",
+      "acceptance_ids": "A-16;A-29;A-31;A-60",
+      "feature_operation_refs": "CR-10.operation.reconcile.v1;CR-10.operation.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DATA-REGISTER",
+      "requirement_id": "SCOPE-RETENTION",
+      "behavior": "Для данных определить цель, видимость, время хранения, исправление и удаление.",
+      "task_numbers": [
+        17
+      ],
+      "functional_test_row_id": "LEVEL-FC-DATA-REGISTER-FUNCTIONAL_TEST",
+      "contract_families": "CR-13",
+      "acceptance_ids": "A-30;A-36;A-57",
+      "feature_operation_refs": "CR-13.correction.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DATA-EXPORT",
+      "requirement_id": "SCOPE-RETENTION",
+      "behavior": "Выгружать только разрешённые данные своей области с redaction и аудитом.",
+      "task_numbers": [
+        17
+      ],
+      "functional_test_row_id": "LEVEL-FC-DATA-EXPORT-FUNCTIONAL_TEST",
+      "contract_families": "CR-13",
+      "acceptance_ids": "A-30;A-36;A-57",
+      "feature_operation_refs": "CR-13.export.request.v1;CR-13.export.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-DATA-RESTORE",
+      "requirement_id": "SCOPE-RETENTION",
+      "behavior": "Tenant- и global-очистка подтверждаются в точной области опечатанным набором обязательных consumers, включая восстановление. Чтение возобновляется после необходимых ACK и проверки поколения хранилища. Действующая ревизия эксплуатационного профиля задаёт соответствующие цели восстановления.",
+      "task_numbers": [
+        17,
+        18
+      ],
+      "functional_test_row_id": "LEVEL-FC-DATA-RESTORE-FUNCTIONAL_TEST",
+      "contract_families": "CR-13",
+      "acceptance_ids": "A-30;A-36;A-57",
+      "feature_operation_refs": "CR-13.correction.read.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-CORE-FIRST",
+      "requirement_id": "B-03",
+      "behavior": "Получить независимую приёмку ядра до реализации Mini App.",
+      "task_numbers": [
+        19
+      ],
+      "functional_test_row_id": "LEVEL-FC-CORE-FIRST-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-35;A-36;A-40",
+      "feature_operation_refs": "CR-17.registry.register.v1;CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    },
+    {
+      "feature_id": "FC-CORE-ARCH",
+      "requirement_id": "B-07",
+      "behavior": "Сохранить Rust modular monolith с десятью логическими модулями. Будущая поставка использует документированные входы и выходы сборки, запуск, миграции, serving Mini App, health/readiness и rollback. Приёмка Core предшествует реализации Mini App.",
+      "task_numbers": [
+        2,
+        18
+      ],
+      "functional_test_row_id": "LEVEL-FC-CORE-ARCH-FUNCTIONAL_TEST",
+      "contract_families": "CR-17",
+      "acceptance_ids": "A-58",
+      "feature_operation_refs": "CR-17.registry.register.v1;CR-17.registry.dispatch.v1",
+      "achieved_level": "NONE"
+    }
+  ]
+}
