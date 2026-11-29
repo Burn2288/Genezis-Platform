@@ -1,0 +1,285 @@
+{
+  "status": "OWN_SCOPE_COMPLETE",
+  "baseline": "71c2a6cd592db5027d84ff147ec9cb209fd3b11c",
+  "tested_owned_source": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+  "branch": "dev/dev-03-stream-3",
+  "temporary_composition": {
+    "contracts": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+    "release_verification": "9773c965d35fcbb8e3f5c107ebe10152bb041e1d",
+    "root_manifest_lock_toolchain": "43de353a0f59ca5d71645eda8b6ce9299758ce1f",
+    "other_inputs": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+    "boundary": "Only actual owner blobs overlaid in temporary archive outside published diff; no mock parser or verifier. This is not final integrated source/freeze or global qualification."
+  },
+  "inputs": [
+    {
+      "path": "Cargo.lock",
+      "source_sha": "43de353a0f59ca5d71645eda8b6ce9299758ce1f",
+      "sha256": "79da0dc2ead0561bc1a94c6c8608ca0380cedf215c3ad498bcdd396610c0c32a"
+    },
+    {
+      "path": "Cargo.toml",
+      "source_sha": "43de353a0f59ca5d71645eda8b6ce9299758ce1f",
+      "sha256": "dc3219181e96040ae0c21be7a90524db936c48b4d8572f27dae580e40e4239f2"
+    },
+    {
+      "path": "apps/core/Cargo.toml",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "6827f623d69b98a3eb84ff7af09c6b8b8d3be8a61618d0c3035b83c1d84c3a06"
+    },
+    {
+      "path": "apps/core/src/main.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "2afffe5755be869eb87a1e26a8193abe3bb6d01094cb8ff9622008b6615f822e"
+    },
+    {
+      "path": "apps/core/tests/cli.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "3cdab05ea8d3f1f939f0cc4afe71298683c502dfc0fc602831f16fdd442bcdb8"
+    },
+    {
+      "path": "crates/contracts/Cargo.toml",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "c44eb521c61e9b30d521a0ff96dfbab43a334af110f9cd47ff796aca8a173f25"
+    },
+    {
+      "path": "crates/contracts/src/lib.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "3f26426379e1eb77b7ab5b50195457fa3b66a90e2d286e761a5e8a3dfa496a9d"
+    },
+    {
+      "path": "crates/contracts/src/positive_integer.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "1e7776c7a6f6b8042bf098cfaa16314500ca70136b83b361d1940cae6ce1e77d"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/json.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "92549e8da7f2220a05d00811839544f7b79aed372c0272eaa089f7e00683ce77"
+    },
+    {
+      "path": "crates/contracts/src/release_manifest/mod.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "f94a846bf2a327fe6dd3f2a11caf9a033683eeb91534595f0ca632164e826a19"
+    },
+    {
+      "path": "crates/contracts/tests/opaque_id.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "01208c5e83b545b8dfb2c0247161df8c996e24ce69ebb90f8bce8e7035969044"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "aff42a58ffed3f28f2be53f29afe3d7d0a36f13f3287007c3cd4c70c00c1b761"
+    },
+    {
+      "path": "crates/contracts/tests/positive_integer_minimum.rs",
+      "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+      "sha256": "dac25b9d840b38a87f222ae28bb7396db13bad656baf8b4188136d120ac46343"
+    },
+    {
+      "path": "crates/runtime/Cargo.toml",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "bf44564f1cca5da3af9821072d5193c2d37379ee17161caf72bed4d0170df475"
+    },
+    {
+      "path": "crates/runtime/src/config/fixtures/synthetic.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "bf938f11bf6c8d9ca0ad213480ee5e0955d8412bf5e95b45d2058dba9119f160"
+    },
+    {
+      "path": "crates/runtime/src/config/mod.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "b7cd30c5ad268d18d26150513d44990c5ba09ea6cf7cfd4f1e9e76ad68dfe80b"
+    },
+    {
+      "path": "crates/runtime/src/config/parse.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "2ef436e6d77c143cc46b12c7505dac8a868498a028694855371958d6bed7cd63"
+    },
+    {
+      "path": "crates/runtime/src/config/tests.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "3f64118cbe7b4886c0ccf3dabc62e467cdb9ca17ff7e2d92f821cbd26b03daeb"
+    },
+    {
+      "path": "crates/runtime/src/config/validate.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "bc1ff121965ef095f837a561ac643cacb9d888e6f97575f3f212d54b237f4f03"
+    },
+    {
+      "path": "crates/runtime/src/lib.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "225f453a066c1321d3d1f749fe1df1a2e011f9f7761581287809050b7be66fc1"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/mod.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "747ae85a7921edbd60b7a0a0694cd7268060a0c2ec33ef37e3e1d6ce20cf1477"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/tests.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "175d1230dc07b7be4ef3e539adf5c83a427836f36fc710a1ece3ac9665331bb9"
+    },
+    {
+      "path": "crates/runtime/src/release_authorization/time.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "f815c775267f424da3bd7fb3edf5be7afee92df1089f62cc2e33fef85e583451"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/mod.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "6f00be1d1b5396607f2d2a378b31156f4bc9fd8b6cba736b1a524839e4a094b1"
+    },
+    {
+      "path": "crates/runtime/src/release_integrity/tests.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "42e36fd4197c0802ca3dcffc371abe9013b365f5aab29ceed78a013ae75d404a"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/mod.rs",
+      "source_sha": "9773c965d35fcbb8e3f5c107ebe10152bb041e1d",
+      "sha256": "9d0561c6cfcf06dbf67e4c691d53599443e864f1858290ebdafd600205051813"
+    },
+    {
+      "path": "crates/runtime/src/release_verification/tests.rs",
+      "source_sha": "9773c965d35fcbb8e3f5c107ebe10152bb041e1d",
+      "sha256": "0f4b72029a7022f0cf7c10f8abe48d602f826894fff843137c43ece48775a71c"
+    },
+    {
+      "path": "crates/runtime/tests/dev02_release_authorization.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "e2b984b688fcdb3d6a3dc344e9fb8631fec977c710815f1940d7834b0baee9d3"
+    },
+    {
+      "path": "docs/auditor/DEV-01-AUDIT-2026-11-29/evidence/probes/probe.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "e1f6a6b1f65a55eb9441a1c8bd32bcea325f46b7ad3a85445820bde7ef6724f8"
+    },
+    {
+      "path": "docs/auditor/DEV-01-AUDIT-2026-11-29/evidence/probes/probe_cases.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "5e03db008b758555606916c6087c941deb5c8ca24696c02c36cdb8c4c06298f7"
+    },
+    {
+      "path": "docs/auditor/DEV-01-REAUDIT-2026-11-29-R1/evidence/semantic/probe.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "1c6a916f087f42623fa9b63ba9dbfee4a13ca0935469527294a69c0e63b7dbfe"
+    },
+    {
+      "path": "docs/auditor/DEV-02-AUDIT-2026-11-30/evidence/independent/probe.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc"
+    },
+    {
+      "path": "docs/auditor/DEV-02-REAUDIT-2026-11-30-R1/evidence/independent/probe.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc"
+    },
+    {
+      "path": "docs/d2/v2/schemas/deployment-config.schema.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "22dd65d14d7a21a1fefcf86d14247055ba9876f09d5953165cafc21eabd09c69"
+    },
+    {
+      "path": "docs/development/DEV-01/CORRECTION-R1/evidence/probe.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "91503cf9770341e12c03091a04b45cf76d41281a62aad4a255c6038250f9d884"
+    },
+    {
+      "path": "docs/development/DEV-02/CORRECTION-R1/fixtures/probe.rs",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "15342d5ec9047b64577e505bc7a9f0accc269ae32c65a4fec1e98c4883983dcc"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/authorization.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "2a8944ef8f7d3739a8efb7a28d7c2c6977c60c4c7452a49a0f933b180d834f0e"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/expected.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "177b44b5516918800c494885d066bfda97d593e034de915c0f1763b09bb16d40"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/registry.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "0181bea12056c7cc87d5cc43693fd263f458a801b855af025dec9d97d1299504"
+    },
+    {
+      "path": "docs/development/DEV-02/fixtures/vectors.json",
+      "source_sha": "039d74067fa4aff70f7ba8b2de876113b7b2efdb",
+      "sha256": "945ccbdd2fd91da56f0d8006d7896997fabac8c75f912f30424d52309aec8295"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "source_sha": "43de353a0f59ca5d71645eda8b6ce9299758ce1f",
+      "sha256": "a9854d66e90bcd7a48c171a11c35d0990af44fd59c0a3239ebe2d2c3ab925356"
+    }
+  ],
+  "all_consumed_inputs_byte_exact_to_published_sources": true,
+  "rust": "rustc1.85.0/cargo1.85.0 via CARGO_HOME=/tmp/dev-01-s3-cargo RUSTUP_HOME=/tmp/dev-01-s3-rustup",
+  "target_dir": "/tmp/dev-03-s3-target",
+  "composition_root": "/tmp/dev-03-s3-verify",
+  "commands": [
+    {
+      "command": "cargo test -p genezis-runtime --lib release_integrity --locked",
+      "exit_code": 0,
+      "tests_passed": 9
+    },
+    {
+      "command": "cargo test -p genezis-runtime --lib release_verification --locked",
+      "exit_code": 0,
+      "tests_passed": 3
+    },
+    {
+      "command": "cargo build --workspace --release --locked",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test -p genezis-core --release --locked --test cli",
+      "exit_code": 0,
+      "tests_passed": 3
+    }
+  ],
+  "cli_smoke": [
+    {
+      "argv": [
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "--version"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "serve"
+      ],
+      "exit_code": 64
+    },
+    {
+      "argv": [],
+      "exit_code": 64
+    },
+    {
+      "argv": [
+        "artifact",
+        "verify"
+      ],
+      "exit_code": 64
+    }
+  ],
+  "binary_sha256": "2732744419b182142ea94d7172cc5d35546c138401aef73243fa795d909d9ba2",
+  "scope": "In-memory path/layout/coverage/bytes/vendor/phase0/assets/migration plan integrity; no OS adapter, CLI artifact verifier, SQL, startup, provisioning/live/deploy. No new dependencies or CLI changes.",
+  "foreign_observation": {
+    "source_sha": "c39edeb6f432dc6626e4f1f4c1ada1ee8c79b600",
+    "path": "crates/contracts/src/release_manifest/json.rs:3",
+    "finding": "Compiler unused import serde::Deserialize; nonblocking. Owner file not edited."
+  },
+  "delivery_boundary": "Only this new component report after039d740; owned code/test/readme/export inputs stay byte-identical. S5 owns unified freeze qualification.",
+  "implementation_acceptance": "No independent PASS/global READY assigned; worked personally with no extra AI/subagents/sessions."
+}
