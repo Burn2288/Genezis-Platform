@@ -1,6 +1,6 @@
 # Operational persistence and phase-zero installation
 
-Normative documentary specification, owner Operations controller. Closed inventory of8 application operational tables plus S3-owned custody_nonce_counter projection,3 external custody tables and3 signed/snapshot external record types for build/config/installation/AEAD bookkeeping only; product aggregates remain S3-owned. All IDs opaque strings1…128, versions positive integers, times UTC. JSON records use [operational records schema](schemas/operational-records.schema.json). SQL below is design DDL, not executable migration delivery.
+Normative documentary specification, owner Operations controller. The phase-zero subset has8 application operational tables. Current OPERATIONAL_INVENTORY plus its explicit OP_INVENTORY/COLD_RESTORE_INVENTORY references define the full deployment inventory; historical counts of external record types are not a current denominator. S3 owns product aggregates and custody_nonce_counter projection. All IDs opaque strings1…128, versions positive integers, times UTC. JSON records use [operational records schema](schemas/operational-records.schema.json). SQL below is design DDL, not executable migration delivery.
 
 ## Inventory, keys, writers and lifetime
 
@@ -328,3 +328,70 @@ Never-active candidates retain validity<=300s, scan<=60s, hard T0+360s. A former
 ## Independent cold recovery — OP-RECOVERY-01
 
 Cold primary-loss authorization is COLD_RESTORE.md/COLD_RESTORE_STORAGE.md. Independent custody schema1 creates its own empty recovery control/records under trusted provisioning. It is not a ninth phase-zero primary table and is not writable by primary installation/restore roles. Product restore never rewinds control/head/pin/key/nonce/privacy authority.
+
+## D2-RESUME-01: physical ownership and continuation
+
+No new physical table/field is introduced by this S1 build/run revision. Existing schema_migrations/ConfigRevision/ActiveConfig/ProcessConfigApplication/ConfigAudit remain authoritative; OP proof/receipt joins use fixed owner ports in the same primary UOW. Independent custody/cold authority is outside that transaction and primary restore. A completed checksum prefix survives a later step denial; a lost reply reads the exact receipt/prefix, never reruns completed SQL. Installation receipt after expiry is read-only, not authorization to resume unfinished migration. Initial signed entitlement bytes are archived with current source provenance; current revocation/config authority takes precedence over restored projections.
+
+The physical ProcessConfigApplication.mode DDL includes op-auth, and linked schemas/operational-records.schema.json already agrees; only OPERATIONAL_INVENTORY at the resume base lists ingress/worker/all. S4 owns the inventory correction; no schema change is needed for this enum. This exact DOC-P03/P07 dependency is in RESUME_INTERFACE_DELTA.json; no competing S1 enum or inventory is created. Configuration non-migration auth codec and fixed host release activation audit/authority join require the same S4 confirmation before end-to-end closure. Chief is sole editor of the central DOC-P registry and package manifests.
+
+## DOC-P03/P05 — current source input persistence (S1 disposition of saved WIP)
+
+Authority: CHIEF_ENGINEER_UNDER_OWNER_DELEGATION; documentation only. WIP e0777cf SOURCE_INPUT_STORAGE.md is ACCEPT_WITH_CORRECTIONS into this existing contract; SOURCE_INPUT_INVENTORY.json is ACCEPT_AS_MAPPING_WITH_CORRECTIONS, not a new authority/inventory root. Existing ConfigRevision/ActiveConfig/ProcessConfigApplication/ConfigAudit are the same primary-PG records, keys and owners above. S3 current-config-source.schema.json is a common consumer view of those exact records; it cannot create duplicate tables, writers or permission. Physical operational inventory remains S4 OPERATIONAL_INVENTORY, updated by its owner from the scoped delta in own evidence. No new public function or Config authority is added.
+
+### Immutable campaign mapping record
+
+CampaignMappingRevision is inert operational input for accepted source attribution, not a product identity/capability/entity. Fixed MOD06.config.campaign.publish.v1 receives schemas/campaign-mapping-source.schema.json PublishRequest under existing verified initial installation/config lineage or independently approved postREADY ConfigApply. That route remains conditional on S4's exact Config auth/activation interface; a source file/row or hash supplied by a client is never that authority. Initial signer/OP semantics from old WIP are not selected here.
+
+```sql
+-- Design DDL only; existing config_revision/community tables are not duplicated.
+CREATE TABLE campaign_mapping_revision (
+ deployment_id varchar(128) NOT NULL,
+ tenant_id varchar(128) NOT NULL,
+ community_id varchar(128) NOT NULL,
+ revision bigint NOT NULL CHECK(revision>=1),
+ digest char(64) NOT NULL CHECK(digest ~ '^[0-9a-f]{64}$'),
+ mapping jsonb NOT NULL CHECK(jsonb_typeof(mapping)='object'),
+ config_version bigint NOT NULL CHECK(config_version>=1),
+ created_at timestamptz NOT NULL CHECK(isfinite(created_at)),
+ PRIMARY KEY(deployment_id,tenant_id,community_id,revision),
+ FOREIGN KEY(tenant_id,community_id) REFERENCES community(tenant_id,id)
+   DEFERRABLE INITIALLY DEFERRED,
+ FOREIGN KEY(deployment_id,config_version) REFERENCES config_revision(deployment_id,version)
+   DEFERRABLE INITIALLY DEFERRED,
+ CHECK(mapping->>'tenant_id'=tenant_id AND mapping->>'community_id'=community_id)
+);
+```
+
+Before SQL, the fixed publisher validates closed CampaignMappingBundle, size<=1MiB for both raw input and canonical UTF8 bytes, UTC effective_at, bounded typed IDs/revision, max1000routes, unique route_fingerprint (not merely unique whole route objects), absence of raw invite URL/token and canonical digest. SHA256(RFC8785(bundle)) is mapping_sha256/digest; the bundle contains no hash of its enclosing config/approval. PublishRequest.configuration_version/sha256 must resolve the exact admitted ConfigRevision.version/digest and approved materialized bytes. deployment_id comes only from that verified revision and the pinned primary deployment marker; mapping.tenant_id/community_id resolve the actual same-tenant Community. Row revision equals body revision, row tenant/community equals body IDs. Referencing an existing Community or a digest alone grants nothing. ConfigAudit binds admitted config version/digest and actual existing authority_ref; no new campaign-specific credential is introduced.
+
+In one primary UOW serialize the candidate ConfigRevision and mapping composite key, validate references, insert inert row with DB UTC and original publication config_version. Candidate VALIDATED/PENDING_RESTART may prepublish the row, but returns no claim of current ingress usability. Existing identical key plus canonical digest AND canonical content returns original row/UNCHANGED, never rewrites created_at/config_version/mapping. Changed canonical content or digest at the same key is a conflict, even when a caller supplies a forged equal digest; resolve equality against stored verified content. A later revision is a distinct key, not UPDATE. Digest is not globally unique: deployment/tenant/community/revision identity remains explicit. Publisher compares exact same deployment through every join; cross-deployment ConfigRevision and foreign Community cannot satisfy admission. No file/network I/O occurs under SQL.
+
+### Current-config admission and immutable replay
+
+Mapping source is bounded configuration data, not a secret value: its purpose-specific immutable file loader shares strict URI/root/owner0600/no-symlink rules but permits at most1MiB raw bytes for this schema. The generic credential resolver retains8192-byte limit; no enlarged credential or key input is introduced. Reject duplicate keys, invalid UTF8/non-I-JSON numbers and unknown properties before canonicalization. Resolver verifies immutable ref/version and exact bundle bytes/digest outside SQL. Within the source acceptance UOW, SHARE-lock current ActiveConfig deployment/version/generation through commit. Its selected ConfigRevision must be ACTIVE, with current expected digest and materialized normalized_config; supplied stale version/digest is not upgraded silently. The actual admitting process's own ProcessConfigApplication must match deployment_id, process_instance_id, applied_version=current ActiveConfig.version, current release and READY; heartbeat must be current under the existing30s limit, and mode must support that caller (op-auth does not process product ingress). No arbitrary other READY process can stand in. Configuration activation takes conflicting exclusive/CAS lock, so the admission sees one coherent generation or retries under the current generation. Clock/restore/current authority barriers remain mandatory.
+
+Select the bundle only through that exact current normalized_config.campaign_mapping_ref plus campaign_mapping_sha256. Both optional fields are present together or both absent. Row deployment/tenant/community/body revision and verified digest/content must match the selected bundle, effective_at<=authoritative DB now and actual trusted incoming route fingerprint. Row.config_version retains the original publishing revision; it is provenance, not a demand that every later identical-byte reuse rewrite the row or have row.config_version equal current ActiveConfig.version. A later ACTIVE config may select the same immutable bundle/row after its own independent approval. Current ActiveConfig/process/ref/digest checks still apply to that later admission. Rejected/pending config alone, retained row, stale file, old process heartbeat, wrong deployment/community or mismatching selected digest cannot activate attribution.
+
+If no mapping is configured, or no eligible trusted observed route matches within its exact scope, campaign_id/campaign_revision remain NULL/UNKNOWN together. A configured required input that is missing, malformed, hash-mismatched or unavailable closes that source admission; never fall back to self-report or an arbitrary old row and label it observed. The single configured bundle applies only to its named tenant/Community; this contract invents no cross-tenant mapping list. On accepted new touch, existing MOD04 source writer copies campaign_id/revision as one provenance pair and preserves the independently observed route. A later config/mapping never reinterprets prior accepted touch pairs. Correction/privacy erase follow existing product writer/watermark rules, not a campaign table UPDATE.
+
+Retain immutable mapping/config source bytes and minimal row for90d plus all linked touch/config/backup/replay/unresolved references; expiry/GC never authorizes use or reconstructs erased personal data. Privacy retention takes precedence for actual personal content; this record stores only approved opaque route IDs/fingerprints/campaign IDs, not invitation secrets or user association. Restore reconciles current config/revocations/consumer barriers and the actual new process application before source admission; restored ACTIVE labels or mapping rows alone do not reopen it.
+
+TrustedReviewerRegistry and session-credential-key refs in common config schemas remain inputs to their existing security owners. This mapping-storage disposition does not accept old WIP reviewer/bootstrap/session key authority or supersede S4; S1-CONFIG-AUTH, S1-PROCESS-MODE and S1-RELEASE-SWITCH remain open.
+
+## DOC-P01 policy storage / bootstrap transaction owner boundary
+
+bootstrap_telegram_policy_ref plus bootstrap_telegram_policy_sha256 are required immutable STATIC inputs to the existing ConfigRevision.normalized_config/digest and ActiveConfig/process-application admission, not another Config table/controller. Exact bounded protected file, SHA256(RFC8785 closed BootstrapTelegramPolicy), current trusted provisioning/validity/deployment/origin/key/registry checks and missing-input refusal are specified in BUILD_RUN_CONFIG. Preserve independently current policy/signing authority and archive referenced source bytes under existing config/receipt/privacy/backup holds; archived hashes/receipts never override revocation. Do not republish old contexts under a new policy/version.
+
+The five restricted bootstrap record families are S4 OP_INVENTORY.bootstrap_namespace, stored in identity_private primary PG for shared final bootstrap UOW. Exact request/result/error/caller schema and eight ports are OP_INTERNAL_PORTS.bootstrap_namespace. S1 adds no table copy or generic writer. Context/admission/provider tuple reservation and consume/replay/receipt uniqueness, fixed lock order, current signatures/issuer scopes/policy/generation/identity/privacy checks and same-primary identity/ProviderBinding/nomination/Session/receipt/audit consume follow12_AUTH_PRIVACY673a987. No network/verification under SQL locks, no external custody transaction implied. Initial nominal reviewer_id assigns one distinct eligible registry actor while stateISSUED; independent current staged-project review remains downstream. Current key/candidate/nomination context expiry bounds final receipt, replay never renews it. Raw JWT is discarded; purpose-separated hashes/receipts retain S4 expiry+7d or redacted90d+reference/backup horizons with privacy precedence.
+
+Old WIP legacy HMAC login/EXISTING_EXPLICIT_LINK/generic receipt never produces this verified Telegram source. Exact-existing verified provider tuple is distinct from identity merge. Common product writer/source inclusion belongs S3 and needs exact integrated readback. This S1 inclusion does not close S1-CONFIG-AUTH, S1-PROCESS-MODE or S1-RELEASE-SWITCH.
+
+## DOC-P04 — exact ordinary readiness from S4 673a987
+
+One predicate applies to product startup/worker, OP entry, ordinary bootstrap and OP_CASE readers. First require independently current OpAnchorPin/OpAuthorityHead/RecoveryControl, matching valid policy/profile/current auth_generation, safe clock, existing verified installation/config/release/schema/current key/privacy/audit prerequisites and no unresolved restore/migration barrier. Missing current authority or state!=NORMAL denies; NORMAL alone is insufficient.
+
+- Genesis: NORMAL AND fence=0 AND case_id=NULL AND lease_id=NULL, with consistent never-restored history. No RecoveryReadyAck exists or is required. Any fence0 with nonnull case/lease or contradictory history is invalid, not fallback genesis.
+- Post-cold: NORMAL AND fence>=1 AND retained COMPLETED case/exact restored target, current-generation signed RecoveryReadyAck/exact final receipt+fence and current privacy/consumer/key/UNKNOWN/OP-invalidation evidence. Missing/wrong/stale evidence denies. RESTORE_LOCKED/REOPEN_PENDING deny even with an old ACK. Head/control generation mirrors update together in custody or readiness closes. Policy update/product snapshot cannot reset fence/history into genesis.
+
+Cold reconciliation also terminalizes restored unconsumed bootstrap context/admission/provider receipt generations and preserves consumed source bindings. A restored nonce/receipt cannot issue another Session; a cold receipt grants no ordinary OP_CASE diagnostic access. Cold proof/lease/ticket/marker/readback semantics remain S4-owned; product DB and external authority commits are separate. RPO24h/backup30d/RTO4 accumulated Mon–Fri07–15UTC hours and effects=false launch boundary remain unchanged.

@@ -1,0 +1,56 @@
+{
+  "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+  "old_examples": {
+    "valid_request": {
+      "request_id": "demo_request_id",
+      "scope": {
+        "kind": "TENANT",
+        "tenant_id": "fixture_tenant_id"
+      },
+      "input": {
+        "from": "2026-11-28T12:00:00Z",
+        "to": "2026-11-28T12:00:00Z"
+      }
+    },
+    "valid_result": {
+      "request_id": "fixture_request_id",
+      "result": {
+        "eligible_count": 1,
+        "answered_count": 1,
+        "unknown_count": 1,
+        "suppressed": false,
+        "coverage_start": "2026-11-28T00:00:00Z"
+      },
+      "correlation_id": "fixture_correlation_id"
+    },
+    "valid_error": {
+      "code": "FORBIDDEN",
+      "correlation_id": "correlation_demo",
+      "retryable": false
+    },
+    "schema_invalid": {
+      "value": {
+        "unexpected": true
+      },
+      "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+    },
+    "semantic_negative": {
+      "request": {
+        "request_id": "demo_request_id",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture_tenant_id"
+        },
+        "input": {
+          "from": "2026-11-28T12:00:00Z",
+          "to": "2026-11-28T12:00:00Z"
+        }
+      },
+      "precondition": "actor lacks capability source.aggregate.read or does not satisfy selected admission authority",
+      "expected_error": "FORBIDDEN",
+      "expected_effect_count": 0,
+      "runtime_status": "NOT_RUN"
+    }
+  },
+  "reason": "Affected cohort norm requires from<to<=as_of, coherent disjoint counts and k=5 small-cell safe aggregate; old shape-valid zero-width/mixed counts remain history, not fresh semantic witness. No schema weakening or validity expectation flips."
+}

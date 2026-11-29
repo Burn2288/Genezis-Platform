@@ -1,0 +1,248 @@
+{
+  "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+  "expected_validity_not_flipped": true,
+  "changes": [
+    {
+      "protocol_id": "IP-jit-grant.write.v1",
+      "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "old_positive_request": {
+        "procedure_id": "IP-jit-grant.write.v1",
+        "caller_id": "CR-14.assurance.jit.request.v1",
+        "target_id": "x",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "actor_fixture",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant_fixture"
+          },
+          "module_id": "MOD-02",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "REGISTRY",
+          "command_id": "CR-14.assurance.jit.request.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": null,
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "operator_case_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "operator_identity_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "approval_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "scope": {
+            "source_value": {
+              "scope": {
+                "kind": "TENANT",
+                "tenant_id": "x"
+              },
+              "actions": [
+                "x0"
+              ],
+              "resource_ids": []
+            },
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "expires_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "state": {
+            "source_value": "ACTIVE",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          }
+        }
+      },
+      "reason": "Current real root requires typed sealed/source witness; retain historical source payload, not null out command_id or weaken guard."
+    },
+    {
+      "protocol_id": "IP-bootstrap-nomination.write.v1",
+      "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+      "path": "docs/d2/v2/evidence/streams/stream-3/R1_INTERNAL_VECTORS.json",
+      "old_positive_request": {
+        "procedure_id": "IP-bootstrap-nomination.write.v1",
+        "caller_id": "CR-02.bootstrap.session.establish.v1",
+        "target_id": "x",
+        "expected_version": 1,
+        "idempotency_key": "internal_key_fixture",
+        "trusted_context": {
+          "actor_id": "actor_fixture",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "tenant_fixture"
+          },
+          "module_id": "MOD-02",
+          "audience": "audience_fixture",
+          "session_epoch": 1,
+          "binding_epoch": 1,
+          "privacy_epoch": 1,
+          "authorization_revision": 1,
+          "commit_at": "2026-11-28T20:00:00Z",
+          "correlation_id": "correlation_fixture",
+          "trusted_ingress_id": null,
+          "dispatch_origin": "REGISTRY",
+          "command_id": "CR-02.bootstrap.session.establish.v1",
+          "contract_version": 1,
+          "manifest_version": 2,
+          "target_key": null,
+          "session_id": null,
+          "subject_id": "x",
+          "identity_epoch": 1,
+          "membership_epoch": null
+        },
+        "old_target": null,
+        "source_records": {
+          "id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "created_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "updated_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "subject_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "audience": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "prospective_project_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "issuer_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "issuer_key_version": {
+            "source_value": 1,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "nomination_digest": {
+            "source_value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "reviewer_id": {
+            "source_value": "x",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "issued_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "expires_at": {
+            "source_value": "2026-11-28T20:00:00Z",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "revoked_at": {
+            "source_value": null,
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          },
+          "state": {
+            "source_value": "CONSUMED",
+            "authority_record_id": "x",
+            "authority_record_version": 1,
+            "observed_at": "2026-11-28T20:00:00Z"
+          }
+        }
+      },
+      "reason": "Current real root requires typed sealed/source witness; retain historical source payload, not null out command_id or weaken guard."
+    }
+  ],
+  "source_refinement": "S4 provider JWT issued/exp are integer epoch seconds; InternalIdentity live ACTIVE narrative maps existing ESTABLISHED product enum, no constraint relaxation."
+}

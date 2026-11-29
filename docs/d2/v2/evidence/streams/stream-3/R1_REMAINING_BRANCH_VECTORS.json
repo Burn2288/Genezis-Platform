@@ -1,0 +1,404 @@
+{
+  "source": "Current actual accepted product branches, S4 exact673a987 joins separate SECURITY vectors",
+  "boundary": "Documentary full shapes only; actual capabilities/producers/atomic/read relations constrained separately by protocols and finite source models",
+  "vectors": [
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "case": "exact optional/tagged branch 2",
+      "type": "request",
+      "value": {
+        "request_id": "fixture",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture"
+        },
+        "input": {
+          "intent": "DETECTOR_EXCEPTIONS",
+          "resource_id": "fixture",
+          "detector_policy_id": "fixture",
+          "exceptions": [
+            {
+              "kind": "SUBJECT",
+              "subject_id": "subject1"
+            },
+            {
+              "kind": "ROLE",
+              "required_capability": "request.decide"
+            },
+            {
+              "kind": "DOMAIN",
+              "domain": "example.invalid"
+            }
+          ]
+        },
+        "idempotency_key": "fixture",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.update.v1",
+      "case": "exact optional/tagged branch 1",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "intent": "DETECTOR_EXCEPTIONS",
+          "policy_id": "fixture",
+          "version": 1,
+          "state": "ACTIVE"
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.read.v1",
+      "case": "exact optional/tagged branch 2",
+      "type": "request",
+      "value": {
+        "request_id": "fixture",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture"
+        },
+        "input": {
+          "view": "DETECTOR_EXCEPTIONS",
+          "resource_id": "fixture"
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.settings.read.v1",
+      "case": "exact optional/tagged branch 2",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "view": "DETECTOR_EXCEPTIONS",
+          "resource_id": "fixture",
+          "policy_id": "fixture",
+          "version": 1,
+          "exceptions": []
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.read.v1",
+      "case": "exact optional/tagged branch 2",
+      "type": "request",
+      "value": {
+        "request_id": "fixture",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture"
+        },
+        "input": {
+          "community_id": "fixture",
+          "view": "OWNER_CANDIDATES",
+          "page": {}
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-01.resource.read.v1",
+      "case": "exact optional/tagged branch 1",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "view": "OWNER_CANDIDATES",
+          "community_id": "fixture",
+          "community_version": 1,
+          "items": [],
+          "next_cursor": null
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "case": "exact optional/tagged branch 0",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "community_id": "fixture",
+          "name": "fixture",
+          "description": "fixture",
+          "rules_version": 1,
+          "onboarding": {
+            "state": "NOT_STARTED",
+            "submission_id": null
+          },
+          "grant": {
+            "state": "NONE",
+            "version": null
+          },
+          "observation": "PRESENT",
+          "observed_at": null,
+          "actions": [],
+          "permitted_actions": [],
+          "publication_state": "PUBLISHED",
+          "rules": {
+            "form_id": "fixture",
+            "rules_version": 1,
+            "rules_text": "fixture",
+            "locale": "ru",
+            "locale_fallback": false
+          }
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-03.home.read.v1",
+      "case": "exact optional/tagged branch 1",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "community_id": "fixture",
+          "name": "fixture",
+          "description": "fixture",
+          "rules_version": null,
+          "onboarding": {
+            "state": "NOT_STARTED",
+            "submission_id": null
+          },
+          "grant": {
+            "state": "NONE",
+            "version": null
+          },
+          "observation": "PRESENT",
+          "observed_at": null,
+          "actions": [],
+          "publication_state": "UNCONFIGURED",
+          "rules": null,
+          "permitted_actions": []
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.onboarding.start.v1",
+      "case": "exact optional/tagged branch 1",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "admission_mode": "REUSED_FORM",
+          "submission_id": "reused-submission2",
+          "version": 1,
+          "form_version": 1,
+          "state": "SUBMITTED",
+          "next_action": "NONE",
+          "entry_generation": 2,
+          "reused_from_submission_id": "original-submission1",
+          "initial_space_policy_id": "fixture",
+          "initial_space_policy_revision": 1
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-16.handle.availability.v1",
+      "case": "exact optional/tagged branch 1",
+      "type": "request",
+      "value": {
+        "request_id": "fixture",
+        "scope": {
+          "kind": "GLOBAL_OWNER"
+        },
+        "input": {
+          "view": "OWN_STATUS",
+          "page": {}
+        }
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-16.handle.availability.v1",
+      "case": "exact optional/tagged branch 1",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "view": "OWN_STATUS",
+          "items": [],
+          "next_cursor": null
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-11.ticket.reply.v1",
+      "case": "explicit visibility PUBLIC",
+      "type": "request",
+      "value": {
+        "request_id": "fixture",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture"
+        },
+        "input": {
+          "ticket_id": "fixture",
+          "body": "fixture",
+          "visibility": "PUBLIC"
+        },
+        "idempotency_key": "fixture",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-11.ticket.reply.v1",
+      "case": "explicit visibility STAFF_ONLY",
+      "type": "request",
+      "value": {
+        "request_id": "fixture",
+        "scope": {
+          "kind": "TENANT",
+          "tenant_id": "fixture"
+        },
+        "input": {
+          "ticket_id": "fixture",
+          "body": "fixture",
+          "visibility": "STAFF_ONLY"
+        },
+        "idempotency_key": "fixture",
+        "expected_version": 1
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-05.analytics.read.v1",
+      "case": "fresh source/read metadata explicitly present",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "eligible_count": 10,
+          "answered_count": 5,
+          "unknown_count": 5,
+          "suppressed": false,
+          "coverage_start": "2026-11-29T12:00:00Z",
+          "population": "FIRST_ADMISSION_ATTEMPT_COHORT",
+          "snapshot_watermark": "2026-11-29T12:00:00Z",
+          "source_groups": [],
+          "next_cursor": null,
+          "coverage_complete": true,
+          "read_at": "2026-11-29T12:00:00Z"
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-13.export.read.v1",
+      "case": "fresh source/read metadata explicitly present",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "export_id": "fixture",
+          "state": "QUEUED",
+          "download_receipt_id": null,
+          "version": 1,
+          "artifact_expires_at": null,
+          "failure_code": null,
+          "download_available": false
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.preview.v1",
+      "case": "fresh source/read metadata explicitly present",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "form_id": "fixture",
+          "version": 1,
+          "rules_text": "fixture",
+          "choices": [],
+          "rules_i18n": {
+            "ru": "fixture"
+          },
+          "locale": "ru",
+          "locale_fallback": false
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "operation_id": "CR-04.form.read.v1",
+      "case": "fresh source/read metadata explicitly present",
+      "type": "result",
+      "value": {
+        "request_id": "fixture",
+        "result": {
+          "form_id": "fixture",
+          "version": 1,
+          "rules_text": "fixture",
+          "choices": [],
+          "locale": "ru",
+          "locale_fallback": false
+        },
+        "correlation_id": "fixture"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    },
+    {
+      "case_id": "denied initial-space outcome complete record",
+      "schema": "schemas/admission_space_grant.entity.schema.json",
+      "value": {
+        "id": "x",
+        "version": 1,
+        "created_at": "2026-11-28T20:00:00Z",
+        "updated_at": "2026-11-28T20:00:00Z",
+        "tenant_id": "x",
+        "submission_id": "x",
+        "policy_id": "x",
+        "policy_revision": 1,
+        "resource_id": "x",
+        "access_grant_id": null,
+        "state": "RECORDED",
+        "outcome_code": "DENIED",
+        "denial_reason": "RESOURCE_REMOVED"
+      },
+      "expected_schema_valid": true,
+      "runtime": "NOT_RUN"
+    }
+  ],
+  "runtime": "NOT_RUN"
+}

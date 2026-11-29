@@ -916,6 +916,12 @@
         },
         {
           "$ref": "../EVENT_CATALOG.json#/events/279/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/280/schema/properties/payload"
+        },
+        {
+          "$ref": "../EVENT_CATALOG.json#/events/281/schema/properties/payload"
         }
       ]
     }

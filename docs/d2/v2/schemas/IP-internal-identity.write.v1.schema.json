@@ -572,7 +572,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: CREATE_RESERVED: exact private Admission.identity_id reserved CSPRNG once; create ACTIVE/v1/identity_epoch1. EXISTING_EXACT_BINDING: preserve loaded ACTIVE InternalIdentity and current epoch, no new identity or reset."
+              "description": "Trusted owner computes: NON_BOOTSTRAP existing Identity owner source: CSPRNG opaque id allocated once at aggregate creation BOOTSTRAP: CREATE_RESERVED: exact private Admission.identity_id reserved CSPRNG once; create canonical ESTABLISHED/v1/identity_epoch1. EXISTING_EXACT_BINDING: preserve loaded live ESTABLISHED InternalIdentity and current epoch, no new identity or reset."
             },
             "version": {
               "type": "object",
@@ -792,7 +792,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: New reserved identity1; exact reuse loaded current epoch unchanged, no implicit merge/recovery/reset."
+              "description": "Trusted owner computes: NON_BOOTSTRAP existing Identity owner source: Owner increments authoritative internal_identity.identity_epoch when bound identity/binding/permission/privacy generation changes; runner/read rechecks under §08security_reference_semantics and §10restore BOOTSTRAP: New reserved identity1; exact reuse loaded current epoch unchanged, no implicit merge/recovery/reset."
             }
           },
           "required": [

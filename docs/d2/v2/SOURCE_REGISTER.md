@@ -67,3 +67,9 @@ Cold recovery source b32429d07bd99ed9bd5a1184bd885f2258651f5c: COLD_RESTORE.md/C
 - Chief [ba41de7](https://github.com/Burn2288/Genezis-Platform/tree/ba41de7d46349c9085ca88b7cf31fde76b521a7c/docs/d2/v2): фактические S3 bytes и S4 late cold source; canonical unconditional ACK и only-custody lane prose ещё требуют согласования.
 
 Exact paths/bytes/SHA256 в [FINAL_SOURCE_READBACK](evidence/r1/stream-1/FINAL_SOURCE_READBACK.json); полный disposition в [FINAL_FEATURE_DISPOSITIONS](evidence/r1/stream-1/FINAL_FEATURE_DISPOSITIONS.json). S3 editor SOURCE_CORRECTED не принят за independent runtime acceptance. Historical ZIP source по-прежнему читается через verified derivatives, прямое ZIP чтение не заявлено.
+
+## D2-RESUME-01 — ограниченный source readback
+
+Начальная ревизия7000614147ee37b1b3ea297880a5f8a4b232acf3/tree b5c3be19cf5bfc235b4940d45354f15fb871f20e проверена непосредственно. Owner directive64daa4a8ed9c5bb80f74681c426bc3b0b0d2bb2a и current AGENTS прочитаны в этом существующем чате; новая Git-ветка не является новой AI-сессией. Пауза снята только в пределах остатка. Старый7afde5e review и211source register сохраняются; повторное чтение всех оригиналов не выполняется. Legacy checkout не объявлен восстановленным; CRLF не изменялся.
+
+Используются только нужные текущие excerpts BUILD_RUN_CONFIG/14_OPERATIONS/OPERATIONAL_STORAGE, RELEASE_TRUST/OP_SECURITY, actual config/release/operational/op schemas, product bootstrap/resource references и единый DOC-P registry. Точные input hashes — RESUME_INPUTS.json в собственном evidence. WIP e0777cf не включён S1 молча; пофайловый disposition выполняет назначенный sole editor S3. INPUT_REQUIRED_SHA: chief предоставляет exact accepted integrated S3/S4 source и paths из RESUME_INTERFACE_DELTA; до этого S1 результат является checkpoint, не final closure.

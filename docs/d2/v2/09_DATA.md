@@ -4,7 +4,7 @@ This v2 specification supersedes v1 storage definitions. The dictionary and enti
 
 All IDs are opaque strings1–128, versions/revisions positive integers, times UTC instants. SQL NULL denotes absent; UNKNOWN is an explicit external outcome. Client selectors never supply authority. Every owner port derives actor/tenant/global identity from verified context. JSONB is validated by closed referenced schemas; unknown/unversioned payloads fail admission. Secret material remains in custody and never appears in exported rows or common logs.
 
-[DATA_DICTIONARY](DATA_DICTIONARY.csv) is the field inventory. [INTERNAL_PROTOCOLS](INTERNAL_PROTOCOLS.json) defines trusted writers; public Registry contracts remain their own authority gates. This document's current DDL replaces all ancestor CREATE/ALTER candidates. A future migration compares source schema version, validates/backfills before cutover and explicitly fences old writers. No ad-hoc appended ALTER is part of the current model.
+[DATA_DICTIONARY](DATA_DICTIONARY.csv) is the field inventory. [INTERNAL_PROTOCOLS](INTERNAL_PROTOCOLS.json) defines trusted writers; public Registry contracts remain their own authority gates. This document's current DDL replaces all ancestor CREATE/ALTER candidates. A future migration compares source schema version, validates/backfills before cutover and explicitly fences old writers. Current named CREATE/ALTER/index blocks below form one design; ancestor ad-hoc candidates are not competing migration scripts. SQL execution/compilation remains NOT_RUN.
 
 ## Complete current DDL
 
@@ -2301,7 +2301,7 @@ Unbound STAGE uses the explicitly tagged CREATE/absent-binding target branch: ex
 
 ## Current personal resource, OP and semantic reconciliation
 
-Current product inventory99 entities/1333 fields; public143 IDs; operational OP26 and cold16 records remain separately enumerated, not product-field inflation. Current source graph is RESOURCE_ADMISSION.md, OP_INTEGRATION.md and SEMANTIC_SOURCE_CORRECTIONS.md; these selected definitions supersede ancestor prose/counts. The complete CREATE blocks above include all current product columns. RESOURCE_STORAGE.sql.md/SEMANTIC_STORAGE.sql.md explain provenance and future migration choices, not competing execution scripts. Existing support rows need proven authoritative backfill/quarantine, never guessed kinds. OP_STORAGE/COLD_RESTORE_STORAGE define their own separate operational SQL domains and exact current inventory/ports.
+The preserved d8 source cut had99 product entities/1333 fields and143 public IDs. Current product inventory is102 entities/1397 fields and146 public IDs; operational OP26 and cold16 records remain separately enumerated, not product-field inflation. Current source graph is RESOURCE_ADMISSION.md, OP_INTEGRATION.md and SEMANTIC_SOURCE_CORRECTIONS.md; these selected definitions supersede ancestor prose/counts. The complete CREATE blocks above include all current product columns. RESOURCE_STORAGE.sql.md/SEMANTIC_STORAGE.sql.md explain provenance and future migration choices, not competing execution scripts. Existing support rows need proven authoritative backfill/quarantine, never guessed kinds. OP_STORAGE/COLD_RESTORE_STORAGE define their own separate operational SQL domains and exact current inventory/ports.
 
 ```sql
 CREATE UNIQUE INDEX resource_confirmed_chat ON resource(provider_chat_id) WHERE provider_chat_id IS NOT NULL AND kind IN ('BASIC_GROUP','SUPERGROUP','CHANNEL');
@@ -2435,3 +2435,21 @@ ALTER TABLE attribution_touch ADD CONSTRAINT attribution_campaign_pair CHECK ((c
 ```
 
 The immutable attribution observation (route, campaign revision, acceptance time, membership episode) remains distinct from the mutable self-report projection. source.submit / correction changes self_report only from the validated stored source answer under the same Submission/Touch/Head transaction and CAS; source deletion erases that self-report under the privacy barrier and invalidates the head. These are audited value-component updates, not fabricated lifecycle transitions. Captured route evidence cannot be rewritten by an answer. A privacy cleanup may erase authorized sensitive values; it does not fabricate a new observed route or preserve an erased answer for analytics. Empty, unauthorized or suppression-limited reads do not disclose private head revisions.
+
+
+### Exact673a987 source audit/storage joins
+
+OP_CASE readers store the complete closed OpCaseReadAudit under audit_event.safe_metadata.op_case_read (same existing JSONB column). The ordinary closed safe_metadata branch is unchanged; no arbitrary user details are accepted. Outer actor is actual separate OpPrincipal (NULL before authentication), outer tenant is actual authorized scope or NULL; outer aggregate_id/version use actual authorized case or the allocated AuditEvent.id/allowed version0 self-audit before target resolution. The closed nested projection keeps unresolved case/version NULL; no field constraint is relaxed. Required MOD07 audit commit precedes response; audit failure returns no body. This is no new table or product domain Event/Operation. Bootstrap GLOBAL_OWNER MutationReceipt/audit/idempotency uses tenant_id=NULL and actual reserved/existing identity, Session/version1 and final-receipt namespace; no fake Tenant/Intent/previous Session. Existing normal/BYOB Identity source remains separate.
+
+
+### Actual OP_CASE product linkage
+
+```sql
+CREATE UNIQUE INDEX jit_grant_approval_once ON jit_grant(approval_id);
+ALTER TABLE jit_grant ADD CONSTRAINT jit_product_approval_fk FOREIGN KEY(approval_id) REFERENCES approval(id) DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE jit_grant ADD CONSTRAINT jit_product_case_fk FOREIGN KEY(operator_case_id) REFERENCES operator_case(id) DEFERRABLE INITIALLY DEFERRED;
+```
+
+ST-277 creates the actual PENDING Approval as an internal child of the request UOW; ST-278 is its independent decision child. No new public command. Actual Approval.intent_id=Grant.id and the inverse Grant.approval_id relation plus private request source identify the TENANT_CASE namespace; UUID equality alone does not. Ordinary approve/revoke/auth reads cannot mutate or disclose that private row. Request/decision OpMutationReceipt and bound OpProof/current source chains are resolved through the actual OP namespace and same-primary owner UOW, with no duplicated shadow grant table. Cross-authority/current trust references remain checked logical owner links, not fabricated tenant Identity FKs. Canonical live InternalIdentity state is ESTABLISHED; canonical rejected Approval is DECLINED (JitGrant REJECTED); S4 narrative ACTIVE/REJECTED is translated without new enum values.
+
+The two new scoped control facts OpCaseApprovalRequested/Decided feed only private case read models and security audit. No normal tenant rule/effect/export/log fanout or new execution authority follows a pending/approved fact; readers always recheck current source state. Own close keeps historical Approval and source proof, needs no new factor/proof, writes only exact own Grant CLOSED+receipt/audit under current private session.

@@ -1,6 +1,6 @@
 # Resource admission — CE22
 
-Documentation contract only; no provider, SQL or runtime execution. Three manifest2 children supplement resource.update. Authority is platform authority, never token possession. CR-01.project.create transaction/semantics remain exactly root44d25f2; bootstrap.admit alone consumes ISSUED/REVIEWED nomination.
+Documentation contract only; no provider, SQL or runtime execution. Three manifest2 children supplement resource.update. Authority is platform authority, never token possession. CR-01.project.create preserves root44d25f2 nomination/Tenant/resource authority phases; its existing Community transaction now initializes the MOD04 analytics head component from actual DB time/audit, without new rights or history claims. bootstrap.admit alone consumes ISSUED/REVIEWED nomination.
 
 ## Reachable first and second resources
 

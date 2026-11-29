@@ -166,6 +166,8 @@ for t in transitions:
    try:
     path=schema_root/(entity+'.entity.schema.json');schema,base=get(path.as_uri());schema=copy.deepcopy(schema);schema['$id']=path.as_uri();fixture=value(schema,base)
     fixture=specialize(fixture,schema,entity,target)
+    if t['transition_id'] in ['ST-277','ST-278']:
+     source=json.loads((root/'evidence/streams/stream-3/resume-01/SECURITY_CROSS_RECORD_FIXTURE.json').read_text())['op_case'];fixture=copy.deepcopy(source['pending_approval'] if t['transition_id']=='ST-277' else source['approved_approval']);fixture['state']=target
     if entity=='session' and t['transition_id']=='ST-220':fixture.update(audience_source_kind='INDEPENDENT_BOOTSTRAP',audience_binding_id=None,binding_epoch=None,bootstrap_nomination_id='nomination1',purpose='STANDARD',session_epoch=2)
     if entity=='session' and t['action'] in ['CR-02.session.refresh.v1','internal.session.refresh.reuse.revoke.v1']:fixture.update(refresh_generation=2,access_token_hash='c'*64,refresh_token_hash='d'*64)
     checkpoint_source=None

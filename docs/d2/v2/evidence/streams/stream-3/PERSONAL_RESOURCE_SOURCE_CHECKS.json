@@ -1820,6 +1820,13 @@
       "witness": null
     },
     {
+      "case": "complete current DDL fields analytics_projection_head",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
       "case": "complete current DDL fields approval",
       "expected": [],
       "actual": [],
@@ -2031,6 +2038,13 @@
     },
     {
       "case": "complete current DDL fields event_record",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields export_download_receipt",
       "expected": [],
       "actual": [],
       "matched": true,
@@ -2437,6 +2451,13 @@
     },
     {
       "case": "complete current DDL fields session",
+      "expected": [],
+      "actual": [],
+      "matched": true,
+      "witness": null
+    },
+    {
+      "case": "complete current DDL fields session_refresh_use",
       "expected": [],
       "actual": [],
       "matched": true,
@@ -3318,7 +3339,7 @@
       "witness": null
     }
   ],
-  "count": 200,
+  "count": 203,
   "mismatches": 0,
   "runtime": "NOT_RUN",
   "SQL": "NOT_RUN",

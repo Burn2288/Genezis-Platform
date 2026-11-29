@@ -207,6 +207,36 @@
               "command_id"
             ]
           }
+        },
+        {
+          "not": {
+            "properties": {
+              "command_id": {
+                "enum": [
+                  "CR-02.op.challenge.begin.v1",
+                  "CR-02.op.session.establish.v1",
+                  "CR-02.op.session.read.v1",
+                  "CR-02.op.session.revoke.v1",
+                  "CR-10.op.case.diagnostics.read.v1",
+                  "CR-14.assurance.jit.close.v1",
+                  "CR-14.assurance.jit.decide.v1",
+                  "CR-14.assurance.jit.read.v1",
+                  "CR-14.assurance.jit.request.v1",
+                  "CR-14.assurance.jit.revoke.v1",
+                  "CR-14.op.case.open.v1",
+                  "CR-14.op.jit.decide.v1",
+                  "CR-14.op.jit.read.v1",
+                  "CR-14.op.jit.request.v1",
+                  "CR-14.op.jit.revoke.v1",
+                  "CR-14.op.proof.establish.v1"
+                ]
+              }
+            },
+            "required": [
+              "command_id"
+            ]
+          },
+          "$comment": "Reserved private OP children cannot be downgraded to NORMAL/SECRET_INTAKE; private source/credential/PDP tuple is mandatory."
         }
       ]
     },

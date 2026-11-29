@@ -1,0 +1,269 @@
+{
+  "changes": [
+    {
+      "operation_id": "CR-14.assurance.jit.request.v1",
+      "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+      "old_examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "case_id": "demo_case_id",
+            "purpose": "demo_purpose",
+            "resource_id": "demo_resource_id",
+            "actions": [
+              "diagnostics.read"
+            ],
+            "resource_ids": [
+              "resource_demo"
+            ]
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "PENDING",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 1
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "case_id": "demo_case_id",
+              "purpose": "demo_purpose",
+              "resource_id": "demo_resource_id",
+              "actions": [
+                "diagnostics.read"
+              ],
+              "resource_ids": [
+                "resource_demo"
+              ]
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks capability operator.jit or does not satisfy selected admission authority",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "reason": "Align actual scoped request/Grant/receipt IDs and independent OpProof source; request resource_id must belong resource_ids. Public field IDs/schema expectations unchanged."
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.close.v1",
+      "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+      "old_examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "jit_id": "demo_jit_id"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1
+        },
+        "valid_result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "reference_id": "demo_reference_id",
+            "state": "CLOSED",
+            "expires_at": "2026-11-28T00:00:00Z",
+            "version": 2
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "jit_id": "demo_jit_id"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1
+          },
+          "precondition": "actor lacks capability operator.jit or does not satisfy selected admission authority",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "reason": "Align actual scoped request/Grant/receipt IDs and independent OpProof source; request resource_id must belong resource_ids. Public field IDs/schema expectations unchanged."
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.decide.v1",
+      "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+      "old_examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "jit_id": "demo_jit_id",
+            "decision": "APPROVE"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "valid_result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "jit_id": "demo_jit_id",
+            "version": 2,
+            "state": "ACTIVE",
+            "expires_at": "2026-11-28T20:30:00Z"
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "jit_id": "demo_jit_id",
+              "decision": "APPROVE"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "proof_demo"
+            }
+          },
+          "precondition": "actor lacks capability operator.jit.decide or does not satisfy selected admission authority",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "reason": "Align actual scoped request/Grant/receipt IDs and independent OpProof source; request resource_id must belong resource_ids. Public field IDs/schema expectations unchanged."
+    },
+    {
+      "operation_id": "CR-14.assurance.jit.revoke.v1",
+      "source_sha": "443334a918bd55b59509c3456dc2088ca41993d7",
+      "old_examples": {
+        "valid_request": {
+          "request_id": "demo_request_id",
+          "scope": {
+            "kind": "TENANT",
+            "tenant_id": "fixture_tenant_id"
+          },
+          "input": {
+            "jit_id": "demo_jit_id",
+            "reason_code": "demo_reason_code"
+          },
+          "idempotency_key": "demo_idempotency_key",
+          "expected_version": 1,
+          "security_references": {
+            "proof_id": "proof_demo"
+          }
+        },
+        "valid_result": {
+          "request_id": "fixture_request_id",
+          "result": {
+            "jit_id": "demo_jit_id",
+            "version": 2,
+            "state": "REVOKED"
+          },
+          "correlation_id": "fixture_correlation_id"
+        },
+        "valid_error": {
+          "code": "FORBIDDEN",
+          "correlation_id": "correlation_demo",
+          "retryable": false
+        },
+        "schema_invalid": {
+          "value": {
+            "unexpected": true
+          },
+          "reason": "closed envelope requires request_id/scope/input; unexpected forbidden"
+        },
+        "semantic_negative": {
+          "request": {
+            "request_id": "demo_request_id",
+            "scope": {
+              "kind": "TENANT",
+              "tenant_id": "fixture_tenant_id"
+            },
+            "input": {
+              "jit_id": "demo_jit_id",
+              "reason_code": "demo_reason_code"
+            },
+            "idempotency_key": "demo_idempotency_key",
+            "expected_version": 1,
+            "security_references": {
+              "proof_id": "proof_demo"
+            }
+          },
+          "precondition": "actor lacks capability operator.jit.revoke or does not satisfy selected admission authority",
+          "expected_error": "FORBIDDEN",
+          "expected_effect_count": 0,
+          "runtime_status": "NOT_RUN"
+        }
+      },
+      "reason": "Align actual scoped request/Grant/receipt IDs and independent OpProof source; request resource_id must belong resource_ids. Public field IDs/schema expectations unchanged."
+    }
+  ],
+  "expected_validity_not_flipped": true,
+  "normative_source": "S4 actual673a987 request/decision target/version/scope/receipt linkage; preexisting request resource subset predicate"
+}

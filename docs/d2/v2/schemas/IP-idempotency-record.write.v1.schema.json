@@ -553,7 +553,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified command context actor"
+              "description": "Trusted owner computes: Actual verified command actor; bootstrap reserved/existing InternalIdentity.id from sealed source, never caller UID."
             },
             "target_key": {
               "type": "object",
@@ -597,7 +597,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: canonical resolved typed target identity;NULL for absentcreate,empty forbidden,semanticuniqueNULLsafe"
+              "description": "Trusted owner computes: Ordinary exact resolved typed target. Bootstrap exact final receipt_id in command-scoped key; bind private context/admission/candidate/nomination uniqueness before replay, changed source cannot replay another context."
             },
             "client_key": {
               "type": "object",
@@ -905,7 +905,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: verified trusted context tenant after exact owner-port scope check"
+              "description": "Trusted owner computes: Actual tenant for TENANT; GLOBAL_OWNER/bootstrap NULL."
             },
             "command_id": {
               "type": "object",
@@ -993,7 +993,7 @@
                 "observed_at"
               ],
               "additionalProperties": false,
-              "description": "Trusted owner computes: exact validated child result serialized after aggregate/event/outbox commit preparation in same transaction;secret/rawsource fields excluded;delivery rechecks visibility"
+              "description": "Trusted owner computes: Exact validated actual child result in same UOW. Bootstrap committed Session/subject/nomination refs only, telegram_identity_verified=true; no session secret re-emission, raw JWT/cookie or private source dump; recheck current same context/visibility on replay."
             },
             "expires_at": {
               "type": "object",

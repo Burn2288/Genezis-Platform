@@ -24,7 +24,7 @@ Selected retention under delegated design: эксплуатационные за
 
 ## Runbooks
 
-Каждый запуск runbook создаёт Case с case_id, reason_code, affected scope, assigned OP, started_at, approved_action, expected_version и результатом. OP использует отдельную identity, phishing-resistant MFA и case-bound JIT. Истечение, отзыв, отсутствие нужного approval или сбой MFA/аудита блокируют следующий шаг.
+Обычный postREADY runbook использует case с case_id, reason_code, affected scope, assigned OP, started_at, approved_action, expected_version и результатом через опубликованные OP owners. При полной потере primary первоначальную authority и recovery case создаёт независимый COLD_RESTORE controller, не отсутствующая local OP session/JIT. OP использует отдельную identity, phishing-resistant MFA и case-bound JIT. Истечение, отзыв, отсутствие нужного approval или сбой MFA/аудита блокируют следующий шаг.
 
 | Случай | Последовательность и критерий выхода |
 | --- | --- |
@@ -104,8 +104,31 @@ OP-RECOVERY-01 uses COLD_RESTORE.md rather than a lost local OP Case/JIT. Native
 
 ## Current S3 resource and configuration binding
 
-Source d8cd637367ebb8db611f03a4d026ace0c518b357 canonically has143 children (129+10OP+3resource+1GLOBAL_OWNER deletion read). RESOURCE_ADMISSION.md at that source separates staged platform setup from actual Telegram control/rights. S4_RESOURCE_SECURITY_READBACK.md records bounded accepted guards and remaining literal producer joins; do not imply that project ownership or a token proves Telegram control. CAPABILITY_MATRIX is synchronized to current143 exact IDs/schema pointers/assurance.
+The selected product command set is the exact accepted COMMAND_CATALOG/CAPABILITY_MATRIX pair, not a fixed count. Prior d8cd637143 and saved WIP144 are observations of different source cuts. RESOURCE_ADMISSION separates logical setup from actual Telegram control; DOC-P01 still requires the S4 semantic receipt/writer and S3 canonical inclusion before first-control reachability is closed. DOC-P02 OP_CASE readers likewise require their own exact private contracts; deployment OP login does not supply tenant-case reads.
 
 Static entitlement_policy_ref and entitlement_policy_sha256 bind immutable EntitlementPolicyBundle bytes inside the approved configuration digest, with no circular config hash inside the bundle. MOD06.config.entitlement.publish.v1 is fixed trusted current-config activation, exact source plan-policy-source.schema.json PublishRequest/Result/error. Initial DEFAULT follows verified installation config; later PLAN/MANUAL changes require existing ConfigApply OP case/proof/JIT/approval and current configuration authority. NULL unlimited only from an explicitly approved MANUAL directive; platform resource management cannot sign or invent it. Archive exact policy bytes90d plus referenced/restore horizon; current policy/head overrides restored entitlement projections. Resolver verifies digest, strict private file version and signed config authority before activation; no client-selected feature or arbitrary publisher.
 
 Cold restore can replay only already independently approved exact configuration/policy bytes through fixed reconciliation, never create a new MANUAL/unlimited directive or obtain general ConfigApply from a cold receipt. Missing current policy/config authority keeps readiness closed. Backup config/plan rows do not supersede current independently approved policy/revocation facts. RPO/RTO remain unchanged and unmeasured.
+
+## D2-RESUME-01: handover и измерение восстановления
+
+Основной будущий clean-start/upgrade/rollback маршрут находится в BUILD_RUN_CONFIG §7; seeded доменный harness не является clean-room доказательством. Product maintenance останавливает ingress/worker/all, сохраняя compatible op serve; потеря primary закрывает local OP и требует independent cold entry. Genesis NORMAL/fence0/no case/no lease не требует ACK несуществующего restore; после любого cold lease требуется предусмотренная COLD_RESTORE current-generation/target ACK цепочка. Canonical включение DOC-P04 проверяется на новом source S4/S3, не объявлено закрытым только этим текстом.
+
+RTO включает ожидание human approval, ключей, пригодной копии, target reconciliation и ReadyAck внутри окна Mon–Fri[07:00,15:00)UTC. Friday14:00→Monday10:00 даёт4 рабочих часа; Sunday00:00→Monday07:00 даёт0 рабочих часов, но elapsed incident duration сохраняется. RPO измеряется от пригодного verified cut, не от расписания или даты файла; missing/unverified latest snapshot не даёт автоматическое соблюдение24h. Поздний успешный restore/backup не стирает зафиксированное нарушение. Таймеры не продлевают proof/JIT/cold lease. Бюджет3000RUB/календарный месяц и отдельное procurement authorization сохранены.
+
+## DOC-P03/P05 operational source consistency
+
+Operational source files/rows are inert unless current ACTIVE config and the actual admitting READY/applied process select their verified ref/digest under the same generation. Config/mapping replays preserve original publication provenance and prior touch campaign/revision pairs; they never bypass current config/restore/privacy checks. A configured unavailable or corrupt source input closes its admission. No configured mapping or unmatched trusted route yields UNKNOWN, distinct from a failed configured-source verification. Source retention is90d plus all linked config/touch/backup/replay holds; no invitation secret or person-level source dossier is introduced. Source storage is specified once in OPERATIONAL_STORAGE, physical inventory by S4, common consumers by S3. OPS-DAILY-UTC-1/3000RUB/Core-first remain unchanged.
+
+## DOC-P01 policy provisioning / actual readiness handover
+
+Required STATIC bootstrap_telegram_policy_ref and bootstrap_telegram_policy_sha256 use the type/source/validation/required-moment/absence table in BUILD_RUN_CONFIG. Provision the actual registered platform Telegram client/origin, current verifier/nomination issuer roles/scopes/keys and distinct reviewer registry through trusted deployment input; no application BotBinding, seed UID or token/getMe substitutes. Config owner verifies canonical policy hash before activation, MOD02 repeats current policy/signature/nonce/profile.id/identity/epoch checks before consume. Incomplete/missing/expired/hash-mismatched policy closes ordinary bootstrap/readiness as specified, never creates a new issuer/root or skips review. No raw JWT/private key enters runbook/audit/diagnostics. Publication673a987 is documentary authority, not evidence of actual provider setup.
+
+## DOC-P04 — exact ordinary readiness from S4 673a987
+
+One predicate applies to product startup/worker, OP entry, ordinary bootstrap and OP_CASE readers. First require independently current OpAnchorPin/OpAuthorityHead/RecoveryControl, matching valid policy/profile/current auth_generation, safe clock, existing verified installation/config/release/schema/current key/privacy/audit prerequisites and no unresolved restore/migration barrier. Missing current authority or state!=NORMAL denies; NORMAL alone is insufficient.
+
+- Genesis: NORMAL AND fence=0 AND case_id=NULL AND lease_id=NULL, with consistent never-restored history. No RecoveryReadyAck exists or is required. Any fence0 with nonnull case/lease or contradictory history is invalid, not fallback genesis.
+- Post-cold: NORMAL AND fence>=1 AND retained COMPLETED case/exact restored target, current-generation signed RecoveryReadyAck/exact final receipt+fence and current privacy/consumer/key/UNKNOWN/OP-invalidation evidence. Missing/wrong/stale evidence denies. RESTORE_LOCKED/REOPEN_PENDING deny even with an old ACK. Head/control generation mirrors update together in custody or readiness closes. Policy update/product snapshot cannot reset fence/history into genesis.
+
+Cold reconciliation also terminalizes restored unconsumed bootstrap context/admission/provider receipt generations and preserves consumed source bindings. A restored nonce/receipt cannot issue another Session; a cold receipt grants no ordinary OP_CASE diagnostic access. Cold proof/lease/ticket/marker/readback semantics remain S4-owned; product DB and external authority commits are separate. RPO24h/backup30d/RTO4 accumulated Mon–Fri07–15UTC hours and effects=false launch boundary remain unchanged.
