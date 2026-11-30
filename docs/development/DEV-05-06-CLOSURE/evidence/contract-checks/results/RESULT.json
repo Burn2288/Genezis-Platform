@@ -91,10 +91,19 @@
     "value-diagnostics.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "snapshot.stderr": "dd96d5c0b9eb1823c77651ca6386db4b932f5d682c098bafebfb56eccf1fd334",
     "value-diagnostics.stdout": "acff39f53fb739399465f5f889284ccd6434ec7bc2e1223bd39a05c137e2f277",
-    "docker-build.stderr": "8b3a702cc8e64a29b92be308b7ad145c23e8f0d1e726e3ba911b4e33d9b75b98",
     "public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Cargo.toml": "b47fd24e608679af384c49411b22599e6b2e821712be63319f1dc08f1b2c1198",
     "Cargo.lock": "7a493d6f1e6f08205763f4f8203085d3cab2db89b32c271a5a1528ebc2ff3ea2",
-    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-  }
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docker-build.redacted.stderr": "d8f8efcf4a1f9f9fcfac2ae509758255cd0f4203c75b775df0456f9c8562efbe"
+  },
+  "redactions": [
+    {
+      "manifest": "../REDACTION_MANIFEST.json",
+      "command": "docker-build",
+      "stream": "stderr",
+      "representation": "explicit redacted copy, not raw",
+      "original_sha256": "8b3a702cc8e64a29b92be308b7ad145c23e8f0d1e726e3ba911b4e33d9b75b98"
+    }
+  ]
 }
