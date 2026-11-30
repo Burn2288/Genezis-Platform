@@ -1,0 +1,27 @@
+{
+  "finding": "DEV06-AUD-F01 QUALIFICATION_TEST_NONDETERMINISM",
+  "baseline": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "source": "c190b680ac0df28b59b3bb8a25030bcdb8ca5a6c",
+  "source_tree": "cf917526c19ab5d30511f0b0923b73cab6dfeb69",
+  "parent_exact_X6": true,
+  "sole_changed_path": "crates/runtime/src/secret_resolver/linux/tests.rs",
+  "old_blob": "b88766045d4232c8eaf79beb99513ca66068f317",
+  "new_blob": "1cb33fdd673f93fdf90ac1aa921851f942ce72f5",
+  "production_and_all_other_files": "byte-identical by full Git tree comparison except sole test path",
+  "historical_failed_ci": {
+    "run": 46537532409,
+    "job": 142267329136,
+    "url": "https://github.com/Burn2288/Genezis-Platform/actions/runs/46537532409/job/142267329136",
+    "reported_runtime_inventory": "121 passed, 1 failed, line115",
+    "provenance": "Chief/auditor finding supplied in task; not independently replayed or relabeled as current test result"
+  },
+  "change": "owned root mode0700; before fstat through pinned FD; positive same control; chmod0750; after fstat same FD; explicit modes/difference/!same; restore0700",
+  "preserved": [
+    "production same/SecretResolver",
+    "UID10001/mode0600/type assertions",
+    "TTL and epoch coverage",
+    "D2/main/X6/D6/M immutable objects"
+  ],
+  "prohibited_workarounds_used": false,
+  "full_qualification": "not run by S3; assigned S5"
+}
