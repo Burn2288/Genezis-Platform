@@ -1,0 +1,37 @@
+{
+  "status": "COMPONENT_CHECKS_COMPLETE_WAITING_CHIEF_EXACT_X_PRIME",
+  "base": "359490c38dfd94a67f8f45248ed28da8dc2049e9",
+  "source": "e2cb06d0bcbf2aa38f8f656a81c70c1e4f149ba3",
+  "source_tree": "5c81cafba416e229d48351e9c651f8f2bbf1d79e",
+  "dependencies": {
+    "S2": "a43f61ecf68c45f9dcd9092bdd2593354df31c2d",
+    "S4": "0a0566ee2c282e7487cf782a4b3fe636c18e0dfa"
+  },
+  "composition": "exact base plus cherry-picks S2/S4, with source installed_release_verifier Rust files copied unchanged; no foreign paths in source commit",
+  "command": "cargo test --locked -p genezis-runtime --lib installed_release_verifier::",
+  "rust_cargo": "1.85.0",
+  "result": {
+    "exit_code": 0,
+    "passed": 15,
+    "failed": 0,
+    "filtered_out": 74
+  },
+  "checks": [
+    "rustfmt --edition 2024 --check on own Rust files: exit 0",
+    "git diff --check: exit 0"
+  ],
+  "test_changes": {
+    "retained": "authorization_size_bound_is_explicit_without_echo_or_special_file_data_open",
+    "replacement": "success at 65536/65537/131072 for real signed JSON with whitespace; bound is actual pinned stat size; metadata mutation/directory/FIFO/device refusals",
+    "moved_and_updated": "strings_escaped_in_valid_signed_authorization_preserve_final_time_check: time::escaped_tests -> tests; full snapshot verification + retained authority recheck, large valid/invalid signature, selected key expiry and exact fractional boundary",
+    "removed": "time::tests::accepted_authorization_is_rechecked_after_io: obsolete partial JSON time-only parser test; full accepted snapshot recheck replaces it",
+    "added": "regular_file_io_failure_is_closed_without_echo: actual Linux proc mem EIO"
+  },
+  "limitations": [
+    "Not full integrated qualification; exact Chief X prime pending",
+    "UID1000 component checks do not replace actual fixed-path privileged installed CLI qualification",
+    "No independent audit or global READY/PASS claim"
+  ],
+  "historical_reports": "CHECKS.json and COMPOSITION_FOLLOWUP.json unchanged",
+  "log_sha256": "a860f8f47c33883d33380fa417b727bf58182587f7ad471dedf3b70421935463"
+}

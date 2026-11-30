@@ -1,0 +1,23 @@
+   Compiling genezis-runtime v0.1.0 (/tmp/dev-05-r1-s3-check/crates/runtime)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running unittests src/lib.rs (/tmp/dev-05-s3-target/debug/deps/genezis_runtime-7f315d809d2fdb77)
+
+running 15 tests
+test installed_release_verifier::tests::containment_is_component_based_without_normalization ... ok
+test installed_release_verifier::tests::regular_file_io_failure_is_closed_without_echo ... ok
+test installed_release_verifier::tests::exact_custody_metadata_policy_is_root_owned_and_closed ... ok
+test installed_release_verifier::tests::final_release_root_path_replacement_cannot_hide_behind_the_held_fd ... ok
+test installed_release_verifier::tests::retained_pin_rejects_replacement_and_invalid_names ... ok
+test installed_release_verifier::tests::root_identity_and_registry_hardlink_alias_are_real_inode_checks ... ok
+test installed_release_verifier::tests::symlink_final_and_intermediate_are_not_read ... ok
+test installed_release_verifier::tests::unprivileged_directory_cannot_be_custody_and_errors_never_echo ... ok
+test installed_release_verifier::tests::writable_mount_is_not_immutable_registry ... ok
+test installed_release_verifier::time::tests::stale_future_backward_and_clock_jump_fail ... ok
+test installed_release_verifier::tests::versions_compare_mathematically_and_pin_exact_revision ... ok
+test installed_release_verifier::time::tests::subnanoseconds_not_truncated_and_padding_is_equivalent ... ok
+test installed_release_verifier::time::tests::window_is_positive_at_most_300s_and_expiry_is_exclusive ... ok
+test installed_release_verifier::tests::authorization_size_bound_is_explicit_without_echo_or_special_file_data_open ... ok
+test installed_release_verifier::tests::strings_escaped_in_valid_signed_authorization_preserve_final_time_check ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.07s
+
