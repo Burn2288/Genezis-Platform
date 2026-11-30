@@ -154,7 +154,8 @@ def main():
     record.update(status='INCOMPLETE_REQUIRES_AUDITOR_REVIEW', staged_files={}, missing_files=[], blocked_files=[])
     try:
         assert os.environ.get('GITHUB_ACTIONS') == 'true'
-        assert os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+        assert os.environ.get('GITHUB_EVENT_NAME') == 'push'
+        assert os.environ.get('GITHUB_REF') == 'refs/heads/auditor/dev06-approved-qualification'
         assert os.environ.get('GITHUB_RUN_ID', '').isdigit()
         assert re.fullmatch('[0-9a-f]{40}', os.environ.get('CONTROL_SHA', ''))
         source = verify_source(args.repo)

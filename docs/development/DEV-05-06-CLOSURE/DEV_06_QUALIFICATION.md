@@ -16,7 +16,7 @@ S2 подготовил исполняемую инструкцию; незав�
 
 Файлы для проверки:
 
-- `.github/workflows/dev06-independent-qualification.yml` — единственное событие `workflow_dispatch`, без push/PR/schedule/workflow_run triggers, без автоматического вызова аудитора.
+- `.github/workflows/dev06-independent-qualification.yml` — единственное событие `push`, только точная ветка `auditor/dev06-approved-qualification`; без wildcard, PR/schedule/workflow_dispatch/workflow_run triggers и автоматического вызова аудитора. Push в closure/stream/main и любые другие ветки не запускает этот workflow.
 - `evidence/qualification/collect_outputs.py` — read-only preflight, проверка фактических результатов и guarded staging.
 - `evidence/qualification/EXPECTED_ARTIFACTS.json` — ожидаемые группы/числа и выходы.
 - `evidence/qualification/test_collect_outputs.py` — offline проверки collector; они не исполняют Core/runner и не заменяют независимый run.
@@ -27,20 +27,24 @@ S2 подготовил исполняемую инструкцию; незав�
 
 Все Actions зависимости закреплены полными Git SHA: checkout `11bd71901bbe5b1630ceea73d27597364c9af683`, setup-python `a26af69be951a213d495a4c3e4e4022e16d87065`, upload-artifact `ea165f8d65b6e75b540449e92b4886f43607fa02`. Их существование проверено через GitHub API. Доступ job — только `contents: read`; checkout не сохраняет credentials. Нет push, deployment, merge, runtime secret или дополнительных AI sessions.
 
-**Ограничение размещения GitHub:** [workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch) доступен, когда файл workflow существует на default branch hosting-репозитория. Добавление файла только в integration-ветку Genezis не даёт обещания немедленного dispatch; main пока запрещено менять. Для запуска до merge независимый аудитор может по своим полномочиям разместить ровно этот workflow и collector в default branch отдельно контролируемого auditor-hosting репозитория и выбрать проверенный ref. Workflow поддерживает это: control checkout использует текущий hosting-репозиторий, source checkout явно фиксирован на `Burn2288/Genezis-Platform` и X6. Поток S2 не создаёт hosting repo, не меняет чужой default branch и не запускает workflow. При отсутствии разрешённого hosting — честный блокер, без обхода push-trigger.
+**Штатный запуск до merge:** Главный аудитор после проверки и утверждения подготовленного commit сам создаёт и публикует единственную ветку `auditor/dev06-approved-qualification` в `Burn2288/Genezis-Platform`. Push в неё запускает workflow непосредственно из этой ветки, не требуя присутствия файла на main/default branch или другого hosting-репозитория. Это устраняет прежнее ненормативное dispatch-only ограничение. Обычная публикация подготовки в integration/closure/stream ветки ничего не запускает.
 
-На hosting default branch должны присутствовать workflow и collector по указанным путям; на выбранном ref — их проверенная версия. Репозиторий Genezis публичный; отдельные credential secrets не нужны. При копировании пакета сохраняется содержимое файлов, записывается исходный preparation commit и новый hosting control commit. Любое изменение программы требует нового review.
+Ветка должна содержать утверждённые workflow и collector по указанным путям. Product source всегда загружается отдельно по X6; commit ветки фиксирует только просмотренную управляющую программу и её окружение. Репозиторий Genezis публичный; отдельные credential secrets не нужны. Поток S2 не создаёт auditor-ветку и не делает в неё push. Любое последующее изменение этой ветки вызовет новый run и требует нового review.
 
 Только после review/утверждения аудитор сам выполняет в своём окружении (это инструкция, S2 команды не исполняет):
 
 ```sh
-gh workflow run dev06-independent-qualification.yml --repo AUDITOR/HOST --ref REVIEWED_BRANCH_OR_TAG
-gh run list --repo AUDITOR/HOST --workflow dev06-independent-qualification.yml --event workflow_dispatch
-gh run view RUN_ID --repo AUDITOR/HOST --log
-gh run download RUN_ID --repo AUDITOR/HOST --name dev06-independent-x6-RUN_ID-RUN_ATTEMPT
+# APPROVED_CONTROL_SHA — точный просмотренный commit с workflow и collector.
+# Проверить отсутствие существующей ветки; если она уже существует — сначала
+# рассмотреть её содержимое/историю и не делать force-push.
+git ls-remote --heads origin refs/heads/auditor/dev06-approved-qualification
+git push origin APPROVED_CONTROL_SHA:refs/heads/auditor/dev06-approved-qualification
+gh run list --repo Burn2288/Genezis-Platform --branch auditor/dev06-approved-qualification --event push
+gh run view RUN_ID --repo Burn2288/Genezis-Platform --log
+gh run download RUN_ID --repo Burn2288/Genezis-Platform --name dev06-independent-x6-RUN_ID-RUN_ATTEMPT
 ```
 
-Записать run URL, job URL, run attempt, actor, hosting commit/tree, время и проверенную независимую роль. Перед и после dispatch сверить выбранный ref с просмотренным commit. Если фактический workflow_sha не совпал, run не является исполнением утверждённой программы. В исходном Genezis команды применимы только после отдельно разрешённого появления workflow на default branch; эта инструкция такого разрешения не выдаёт.
+Записать run URL, job URL, run attempt, actor, управляющий commit/tree, время и проверенную независимую роль. Сверить head_sha и фактический workflow_sha с утверждённым commit и точный ref `refs/heads/auditor/dev06-approved-qualification`; collector допускает только этот push event/ref. Если программа не совпала, run не является исполнением утверждённой программы. Эта инструкция не разрешает S2 выполнить push в auditor-ветку, запуск CI или изменение main.
 
 ## Окружение и точная команда
 
