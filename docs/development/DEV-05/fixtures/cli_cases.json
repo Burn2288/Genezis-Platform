@@ -1,0 +1,620 @@
+[
+  {
+    "id": "P_initial",
+    "class": 0,
+    "mutation": "none",
+    "exit": 0,
+    "variant": "initial"
+  },
+  {
+    "id": "P_upgrade",
+    "class": 0,
+    "mutation": "none",
+    "exit": 0,
+    "variant": "upgrade"
+  },
+  {
+    "id": "P_noop",
+    "class": 0,
+    "mutation": "none",
+    "exit": 0,
+    "variant": "noop"
+  },
+  {
+    "id": "P_empty_0",
+    "class": 0,
+    "mutation": "directory:web/ordinary/ordinary/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_1",
+    "class": 0,
+    "mutation": "directory:web/ordinary/.env.example/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_2",
+    "class": 0,
+    "mutation": "directory:web/ordinary/node_modules-guide.js/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_3",
+    "class": 0,
+    "mutation": "directory:web/ordinary/fixtures-guide.txt/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_4",
+    "class": 0,
+    "mutation": "directory:web/ordinary/credentials-policy.md/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_5",
+    "class": 0,
+    "mutation": "directory:web/ordinary/.ENV/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_6",
+    "class": 0,
+    "mutation": "directory:web/ordinary/Node_Modules/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_7",
+    "class": 0,
+    "mutation": "directory:web/ordinary/Fixtures/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_8",
+    "class": 0,
+    "mutation": "directory:web/ordinary/Credentials/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_9",
+    "class": 0,
+    "mutation": "directory:web/ordinary/．env/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_10",
+    "class": 0,
+    "mutation": "directory:web/ordinary/nοde_modules/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_11",
+    "class": 0,
+    "mutation": "directory:web/ordinary/fixturеs/empty",
+    "exit": 0
+  },
+  {
+    "id": "P_empty_12",
+    "class": 0,
+    "mutation": "directory:web/ordinary/credеntials/empty",
+    "exit": 0
+  },
+  {
+    "id": "N01_context_missing",
+    "class": 1,
+    "mutation": "context_missing",
+    "exit": 78
+  },
+  {
+    "id": "N01_context_mode",
+    "class": 1,
+    "mutation": "context_mode",
+    "exit": 78
+  },
+  {
+    "id": "N01_context_owner",
+    "class": 1,
+    "mutation": "context_owner",
+    "exit": 78
+  },
+  {
+    "id": "N01_unprivileged",
+    "class": 1,
+    "mutation": "unprivileged",
+    "exit": 78
+  },
+  {
+    "id": "N02_root_identity",
+    "class": 2,
+    "mutation": "root_identity",
+    "exit": 78
+  },
+  {
+    "id": "N02_root_substitute",
+    "class": 2,
+    "mutation": "root_substitute",
+    "exit": 78
+  },
+  {
+    "id": "N03_manifest",
+    "class": 3,
+    "mutation": "manifest",
+    "exit": 78
+  },
+  {
+    "id": "N04_registry_inside",
+    "class": 4,
+    "mutation": "registry_inside",
+    "exit": 78
+  },
+  {
+    "id": "N05_rogue_signature",
+    "class": 5,
+    "mutation": "rogue_authorization",
+    "exit": 78
+  },
+  {
+    "id": "N05_rogue_registry_argv",
+    "class": 5,
+    "mutation": "rogue_authorization",
+    "exit": 78,
+    "argv": [
+      "artifact",
+      "verify",
+      "--manifest",
+      "release.json",
+      "--authorization",
+      "/inputs/authorization.json",
+      "--release-trust",
+      "/opt/genezis/release/rogue-registry.json"
+    ]
+  },
+  {
+    "id": "N06_registry_owner",
+    "class": 6,
+    "mutation": "registry_owner",
+    "exit": 78
+  },
+  {
+    "id": "N06_registry_mode_640",
+    "class": 6,
+    "mutation": "registry_mode_640",
+    "exit": 78
+  },
+  {
+    "id": "N06_registry_mode_400",
+    "class": 6,
+    "mutation": "registry_mode_400",
+    "exit": 78
+  },
+  {
+    "id": "N06_registry_mode_604",
+    "class": 6,
+    "mutation": "registry_mode_604",
+    "exit": 78
+  },
+  {
+    "id": "N06_registry_fifo",
+    "class": 6,
+    "mutation": "registry_fifo",
+    "exit": 78
+  },
+  {
+    "id": "N06_registry_directory",
+    "class": 6,
+    "mutation": "registry_directory",
+    "exit": 78
+  },
+  {
+    "id": "N06_registry_rw",
+    "class": 6,
+    "mutation": "none",
+    "exit": 78,
+    "registry_rw": true
+  },
+  {
+    "id": "N07_context_symlink",
+    "class": 7,
+    "mutation": "context_symlink",
+    "exit": 78
+  },
+  {
+    "id": "N07_registry_symlink",
+    "class": 7,
+    "mutation": "registry_symlink",
+    "exit": 78
+  },
+  {
+    "id": "N07_registry_changed_pin",
+    "class": 7,
+    "mutation": "registry_changed_pin",
+    "exit": 78
+  },
+  {
+    "id": "N07_auth_symlink",
+    "class": 7,
+    "mutation": "auth_symlink",
+    "exit": 78
+  },
+  {
+    "id": "N07_auth_large",
+    "class": 7,
+    "mutation": "auth_large",
+    "exit": 78
+  },
+  {
+    "id": "N08_registry_old",
+    "class": 8,
+    "mutation": "registry_old",
+    "exit": 78
+  },
+  {
+    "id": "N08_registry_revoked",
+    "class": 8,
+    "mutation": "registry_revoked",
+    "exit": 78
+  },
+  {
+    "id": "N08_context_version",
+    "class": 8,
+    "mutation": "context_version",
+    "exit": 78
+  },
+  {
+    "id": "N08_key_expired",
+    "class": 8,
+    "mutation": "key_expired",
+    "exit": 78
+  },
+  {
+    "id": "N09_auth_expired",
+    "class": 9,
+    "mutation": "auth_expired",
+    "exit": 78
+  },
+  {
+    "id": "N09_auth_future",
+    "class": 9,
+    "mutation": "auth_future",
+    "exit": 78
+  },
+  {
+    "id": "N10_time_missing",
+    "class": 10,
+    "mutation": "time_missing",
+    "exit": 78
+  },
+  {
+    "id": "N10_time_stale",
+    "class": 10,
+    "mutation": "time_stale",
+    "exit": 78
+  },
+  {
+    "id": "N10_time_future",
+    "class": 10,
+    "mutation": "time_future",
+    "exit": 78
+  },
+  {
+    "id": "N11_deployment_id",
+    "class": 11,
+    "mutation": "context_deployment_id",
+    "exit": 78
+  },
+  {
+    "id": "N11_channel",
+    "class": 11,
+    "mutation": "context_channel",
+    "exit": 78
+  },
+  {
+    "id": "N12_release_id",
+    "class": 12,
+    "mutation": "context_release_id",
+    "exit": 78
+  },
+  {
+    "id": "N12_source_commit",
+    "class": 12,
+    "mutation": "context_source_commit",
+    "exit": 78
+  },
+  {
+    "id": "N12_source_tree",
+    "class": 12,
+    "mutation": "context_source_tree",
+    "exit": 78
+  },
+  {
+    "id": "N13_payload_0",
+    "class": 13,
+    "mutation": "payload:bin/genezis-core",
+    "exit": 78
+  },
+  {
+    "id": "N13_payload_1",
+    "class": 13,
+    "mutation": "payload:web/vendor/telegram-web-app.js",
+    "exit": 78
+  },
+  {
+    "id": "N13_payload_2",
+    "class": 13,
+    "mutation": "payload:web/assets/main.js",
+    "exit": 78
+  },
+  {
+    "id": "N13_payload_3",
+    "class": 13,
+    "mutation": "payload:migrations/phase0.sql",
+    "exit": 78
+  },
+  {
+    "id": "N13_payload_4",
+    "class": 13,
+    "mutation": "payload:vendor-lock.json",
+    "exit": 78
+  },
+  {
+    "id": "N14_migration_false",
+    "class": 14,
+    "mutation": "migration_false",
+    "exit": 78
+  },
+  {
+    "id": "N14_migration_missing",
+    "class": 14,
+    "mutation": "migration_missing",
+    "exit": 78
+  },
+  {
+    "id": "N14_migration_from",
+    "class": 14,
+    "mutation": "migration_from",
+    "exit": 78
+  },
+  {
+    "id": "N15_recomputed_hashes",
+    "class": 15,
+    "mutation": "recomputed_hashes",
+    "exit": 78
+  },
+  {
+    "id": "N16_0_root",
+    "class": 16,
+    "mutation": "directory:.env",
+    "exit": 78
+  },
+  {
+    "id": "N16_0_nested",
+    "class": 16,
+    "mutation": "directory:web/.env",
+    "exit": 78
+  },
+  {
+    "id": "N16_0_deep",
+    "class": 16,
+    "mutation": "directory:web/ordinary/.env/empty/leaf",
+    "exit": 78
+  },
+  {
+    "id": "N16_1_root",
+    "class": 16,
+    "mutation": "directory:node_modules",
+    "exit": 78
+  },
+  {
+    "id": "N16_1_nested",
+    "class": 16,
+    "mutation": "directory:web/node_modules",
+    "exit": 78
+  },
+  {
+    "id": "N16_1_deep",
+    "class": 16,
+    "mutation": "directory:web/ordinary/node_modules/empty/leaf",
+    "exit": 78
+  },
+  {
+    "id": "N16_2_root",
+    "class": 16,
+    "mutation": "directory:fixtures",
+    "exit": 78
+  },
+  {
+    "id": "N16_2_nested",
+    "class": 16,
+    "mutation": "directory:web/fixtures",
+    "exit": 78
+  },
+  {
+    "id": "N16_2_deep",
+    "class": 16,
+    "mutation": "directory:web/ordinary/fixtures/empty/leaf",
+    "exit": 78
+  },
+  {
+    "id": "N16_3_root",
+    "class": 16,
+    "mutation": "directory:credentials",
+    "exit": 78
+  },
+  {
+    "id": "N16_3_nested",
+    "class": 16,
+    "mutation": "directory:web/credentials",
+    "exit": 78
+  },
+  {
+    "id": "N16_3_deep",
+    "class": 16,
+    "mutation": "directory:web/ordinary/credentials/empty/leaf",
+    "exit": 78
+  },
+  {
+    "id": "N17_usage_0",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": []
+  },
+  {
+    "id": "N17_usage_1",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "verify"
+    ]
+  },
+  {
+    "id": "N17_usage_2",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "serve"
+    ]
+  },
+  {
+    "id": "N17_usage_3",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "migrate"
+    ]
+  },
+  {
+    "id": "N17_usage_4",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "compatibility"
+    ]
+  },
+  {
+    "id": "N17_usage_5",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "release",
+      "switch"
+    ]
+  },
+  {
+    "id": "N17_usage_6",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "verify",
+      "--manifest",
+      "release.json",
+      "--authorization",
+      "/inputs/authorization.json"
+    ]
+  },
+  {
+    "id": "N17_usage_7",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "verify",
+      "--manifest",
+      "release.json",
+      "--authorization",
+      "/inputs/authorization.json",
+      "--release-trust",
+      "/opt/genezis/release/rogue-registry.json",
+      "--unknown"
+    ]
+  },
+  {
+    "id": "N17_usage_8",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "verify",
+      "--manifest",
+      "release.json",
+      "--authorization",
+      "/inputs/authorization.json",
+      "--release-trust",
+      "/opt/genezis/release/rogue-registry.json",
+      "--manifest",
+      "release.json"
+    ]
+  },
+  {
+    "id": "N17_usage_9",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "verify",
+      "--manifest",
+      "/opt/genezis/release/release.json",
+      "--authorization",
+      "/inputs/authorization.json",
+      "--release-trust",
+      "/opt/genezis/release/rogue-registry.json"
+    ]
+  },
+  {
+    "id": "N17_usage_10",
+    "class": 17,
+    "mutation": "none",
+    "exit": 64,
+    "argv": [
+      "artifact",
+      "verify",
+      "--manifest",
+      "../release.json",
+      "--authorization",
+      "/inputs/authorization.json",
+      "--release-trust",
+      "/opt/genezis/release/rogue-registry.json"
+    ]
+  },
+  {
+    "id": "N18_observation",
+    "class": 18,
+    "mutation": "none",
+    "exit": 0
+  },
+  {
+    "id": "N01_context_parent_mode",
+    "class": 1,
+    "mutation": "context_parent_mode",
+    "exit": 78
+  },
+  {
+    "id": "N01_context_parent_owner",
+    "class": 1,
+    "mutation": "context_parent_owner",
+    "exit": 78
+  },
+  {
+    "id": "N07_registry_parent_mode",
+    "class": 7,
+    "mutation": "registry_parent_mode",
+    "exit": 78
+  },
+  {
+    "id": "N07_registry_parent_owner",
+    "class": 7,
+    "mutation": "registry_parent_owner",
+    "exit": 78
+  }
+]
