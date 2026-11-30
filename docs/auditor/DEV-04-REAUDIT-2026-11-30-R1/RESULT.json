@@ -1,0 +1,47 @@
+{
+  "verdict": "BLOCKED_INDEPENDENT_REPLAY",
+  "finding": "DEV04-R1-01",
+  "finding_status": "CLOSED_SOURCE_AND_VERIFIED_ENGINEERING_EVIDENCE",
+  "source_sha": "25d8bb63224bd7f491de4323865962846bdfaabc",
+  "source_tree": "73958009a94ae9c6afb14f01fcb13a63af813489",
+  "delivery_sha": "d0fc8777511ee9fc2810b6719ab48d0f27bcf12d",
+  "delivery_tree": "e21c0249c85ebaf5f893ebf2321fd3294105b3a5",
+  "independent_rust_replay": "NOT_RUN_ENVIRONMENT_BLOCKED",
+  "independent": {
+    "git_entries_unchanged": 2815,
+    "allowed_report_additions": 111,
+    "frozen_D2_subtree": "edc8f929ceea476e7a3a269e6417b69d10247f5f",
+    "key_raw_log_hashes_matched": 8,
+    "all_log_path_and_step_hash_records_consistent": 108,
+    "source_input_paths_and_sizes_matched": [
+      2752,
+      2815
+    ],
+    "baseline_raw_observations": 49,
+    "final_raw_observations": 49,
+    "fixture_invariant_checked": true
+  },
+  "verified_engineering_records": {
+    "exit_codes_matched": [
+      27,
+      27
+    ],
+    "rust_tests": [
+      163,
+      166
+    ],
+    "old163_preserved": true,
+    "baseline_reserved_accepts": 12,
+    "final_reserved_rejects": 12,
+    "positive_controls_each": 37
+  },
+  "formal_confirmed_DEV04_weight_percent": 10,
+  "DEV01_audit_1": "PASS",
+  "DEV02_audit_1": "PASS",
+  "DEV03_audit_1": "BLOCKED_INDEPENDENT_REPLAY",
+  "DEV04_audit_1": "BLOCKED_INDEPENDENT_REPLAY",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE",
+  "main": "c40fefe4fd4641304b2aeb902df1263f8fd292a0",
+  "next_package": "NOT_ASSIGNED"
+}

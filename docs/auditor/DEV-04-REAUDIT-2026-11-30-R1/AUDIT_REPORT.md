@@ -1,0 +1,25 @@
+# DEV-04-CORRECTION-R1 — повторный аудит 2026-11-30
+
+**DEV04-R1-01: CLOSED_SOURCE_AND_VERIFIED_ENGINEERING_EVIDENCE.**
+**DEV-04.audit_1: BLOCKED_INDEPENDENT_REPLAY.** Это не PASS реализации и не новое требование исправления кода. Независимый Rust replay не выполнен. DEV-05 не назначен. Main, frozen D2 и инженерные ветки не изменяются.
+
+## Точные объекты
+- Аудиторская база: 8f965d55d6ef4ad07b34c1a013a9f2b0d3cee0d5 / 722c6fd1d1bf577e090fbd7ff5f25409c3811a53.
+- Старый X4: b59637172fe87cd5d60de4ed0901c64b9a19a09f / a60abe62043590aed1f7ac8fc0c15088589b4630.
+- X′: 25d8bb63224bd7f491de4323865962846bdfaabc / 73958009a94ae9c6afb14f01fcb13a63af813489.
+- D′: d0fc8777511ee9fc2810b6719ab48d0f27bcf12d / e21c0249c85ebaf5f893ebf2321fd3294105b3a5.
+- Рабочая ветка dev/dev-04-correction-r1 при чтении: D′. Main: c40fefe4fd4641304b2aeb902df1263f8fd292a0.
+
+## Независимая статическая проверка
+Прочитан исходный AUDIT_REPORT.md и RESULT.json предыдущего аудита, AGENTS.md, README DEV-04, изменение source, оба verifier, тесты, generator, fixtures и инженерный handoff. GitHub Compare base→X′: 12 путей (3 изменены, 9 добавлены); производственная логика изменена только в release_filesystem/mod.rs (+7, -0). excluded_path сравнивает точные case-sensitive компоненты .env, node_modules, fixtures, credentials. path_valid вызывается перед классификацией обнаруженного объекта, поэтому запрещённые пустые каталоги уже не могут исчезнуть из flattened snapshot. Неизменённый wrapper маппирует отказ в InvalidFilesystem. Неизменённое правило release_integrity совпадает по компонентам; добавлен тест эквивалентности. Положительные имена с иным регистром, похожими и Unicode-отличающимися компонентами не исключаются. Проверка не вводит анализ содержимого и не меняет гарантию owned bytes. Три новых теста покрывают файлы, пустые каталоги на трёх глубинах, вложенные пустые деревья, допустимые имена, неизменность owned bytes и эквивалентность правила. Дополнительный r1_probe.rs — внешний probe, не включён в mod.rs. Новых оснований для коррекции в согласованном предмете не обнаружено.
+
+## Независимая сверка Git и свидетельств
+Полные recursive trees не усечены: X′ 2815 blobs, D′ 2926 blobs. Все 2815 совпадают по path/mode/type/blob. Ровно 111 новых путей под docs/development/DEV-04/CORRECTION-R1/; GitHub Compare подтверждает только добавления. D2 subtree X4, base, X′, D′ одинаков: edc8f929ceea476e7a3a269e6417b69d10247f5f. Исходные манифесты baseline 2752 и final 2815 уникальных путей; имена/размеры совпадают с соответствующими полными Git trees. SHA256 каждого исходного файла аудитором не пересчитывался.
+В обоих RESULT.json по 27 expected/actual exit codes без расхождений; 54/54 записей log_hashes каждого прогона согласованы с steps; 108 отчётных журнальных путей найдены. Самостоятельно пересчитаны SHA256 восьми сырых файлов (base64 GitHub → bytes): для каждого из baseline и final workspace_tests.stdout.txt, empty_directories_execute.stdout.txt, release_build.stderr.txt, rustc_version.stdout.txt. 8/8 совпали. В raw workspace stdout 163/166 строк test ... ok, все summaries без failed/ignored; сравнение имён в RESULT: 163 сохранены, добавлены 3 адресных. Оба raw JSONL наблюдения по 49 строк совпадают с RESULT. На baseline оба API приняли 49 (12 запрещённых +37 допустимых); на final оба отказали 12 с InvalidPath/InvalidFilesystem и приняли 37. Все 49 входных fixtures различаются добавленными директориями/метаданными ожидания, но сохраняют одинаковые entries, authorization, registry, expected и now; 12 запрещённых комбинаций независимо выведены из точного компонентного правила.
+Инженерный отчёт фиксирует регрессии 66/35/151/12/86/106, CLI 0/64 и отсутствие изменений исходников во время тестов. Все 108 SHA256 и бинарный digest аудитором отдельно не пересчитаны; сведения о прочих регрессиях и фактическом исполнении — инженерные, не независимый runtime replay.
+
+## Граница и следующий шаг
+Локальный аудиторский контейнер: cargo/rustc отсутствуют в PATH, git ls-remote не разрешает github.com (exit 128). GitHub connector даёт чтение/сверку, не локальный checkout и Rust execution. Не запускались дополнительные ИИ-сессии, deployment, SQL, live, продуктовый код не изменялся. Не требуется повторно запускать пять потоков только из-за ограничения аудитора. Сохранить кандидат D′. Для окончательного PASS первого аудита остаётся независимый исполняемый replay на точном X′ в доступном Linux/Rust 1.85.0 контуре с обязательными проверками. Независимый replay DEV-03 также открыт. Не назначать DEV-05 автоматически; дальнейшее направление — ручное решение владельца.
+
+DEV-01.audit_1=PASS; DEV-02.audit_1=PASS; DEV-03.audit_1=BLOCKED_INDEPENDENT_REPLAY; DEV-04.audit_1=BLOCKED_INDEPENDENT_REPLAY; audit_2=UNASSIGNED; achieved_level=NONE; next_package=NOT_ASSIGNED.
+D2:100% принятого объёма; инженерное выполнение R1:100%; формально подтверждённый вес DEV-04:10% (сохранён прежний критерий базы/владения; остальные требуют исполняемой приёмки); FUNCTIONAL_TEST:0/105 окончательно принятых функций. Это не оценка написанного кода.
