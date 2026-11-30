@@ -1,14 +1,15 @@
 //! Linux FD-anchored materialization, without filesystem-derived authority.
 use crate::release_integrity::{EntryKind, SnapshotEntry};
+use rustix::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd};
 use rustix::{
-    fs::{self, Dir, FileType, Mode, OFlags, ResolveFlags, Stat},
+    fs::{self, FileType, Mode, OFlags, RawDir, ResolveFlags, Stat},
     io::Errno,
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,
     fmt,
-    os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
+    os::fd::{AsRawFd as StdAsRawFd, BorrowedFd as StdBorrowedFd},
 };
 
 #[derive(Clone, Copy)]
@@ -151,6 +152,48 @@ fn reopen(
     }
     Ok(fd)
 }
+fn directory_names(fd: BorrowedFd<'_>) -> Result<Vec<String>, FilesystemError> {
+    // fs-only RawDir: no rustix std/alloc feature and no pathname reopening.
+    let mut buffer = Vec::<u8>::new();
+    buffer
+        .try_reserve_exact(8192)
+        .map_err(|_| FilesystemError::Enumeration)?;
+    let mut names = Vec::new();
+    loop {
+        let mut grow = false;
+        {
+            let mut dir = RawDir::new(fd, buffer.spare_capacity_mut());
+            while let Some(result) = dir.next() {
+                let item = match result {
+                    Ok(item) => item,
+                    Err(Errno::INTR) => continue,
+                    Err(Errno::INVAL) => {
+                        grow = true;
+                        break;
+                    }
+                    Err(_) => return Err(FilesystemError::Enumeration),
+                };
+                let raw = item.file_name().to_bytes();
+                if raw == b"." || raw == b".." {
+                    continue;
+                }
+                let name = std::str::from_utf8(raw).map_err(|_| FilesystemError::InvalidPath)?;
+                names.push(name.to_owned());
+            }
+        }
+        if !grow {
+            return Ok(names);
+        }
+        let capacity = buffer
+            .capacity()
+            .checked_mul(2)
+            .ok_or(FilesystemError::Enumeration)?;
+        buffer
+            .try_reserve_exact(capacity)
+            .map_err(|_| FilesystemError::Enumeration)?;
+    }
+}
+
 struct Pin {
     path: String,
     fd: OwnedFd,
@@ -198,9 +241,13 @@ impl ReadContext {
 }
 
 pub fn read_snapshot(
-    root: BorrowedFd<'_>,
+    root: StdBorrowedFd<'_>,
     declarations: &[MigrationDeclaration<'_>],
 ) -> Result<OwnedSnapshot, FilesystemError> {
+    // SAFETY: caller's standard BorrowedFd guarantees a live descriptor for this
+    // synchronous call. The rustix no_std borrowed handle never owns/closes it,
+    // never escapes this function and the returned snapshot contains no FDs.
+    let root = unsafe { BorrowedFd::borrow_raw(root.as_raw_fd()) };
     read_impl(root, declarations, &mut ReadContext::default())
 }
 fn read_impl(
@@ -235,14 +282,7 @@ fn read_impl(
     while let Some(index) = dirs.pop() {
         check_pin(root, &pins[index])?;
         let readable = reopen(proc.as_fd(), pins[index].fd.as_fd(), &pins[index].before)?;
-        let mut dir = Dir::new(readable).map_err(|_| FilesystemError::Enumeration)?;
-        while let Some(result) = dir.next() {
-            let item = result.map_err(|_| FilesystemError::Enumeration)?;
-            let raw = item.file_name().to_bytes();
-            if raw == b"." || raw == b".." {
-                continue;
-            }
-            let name = std::str::from_utf8(raw).map_err(|_| FilesystemError::InvalidPath)?;
+        for name in directory_names(readable.as_fd())? {
             let path = if pins[index].path == "." {
                 name.to_owned()
             } else {
@@ -306,10 +346,7 @@ fn read_impl(
             });
             pins.push(pin);
         }
-        if !same(
-            &pins[index].before,
-            &dir.stat().map_err(|_| FilesystemError::Enumeration)?,
-        ) {
+        if !same(&pins[index].before, &stat(readable.as_fd())?) {
             return Err(FilesystemError::Changed);
         }
         check_pin(root, &pins[index])?;
