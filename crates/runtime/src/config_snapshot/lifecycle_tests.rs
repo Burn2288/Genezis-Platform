@@ -9,7 +9,8 @@ fn fixture() -> Value {
         "allowed_browser_origins":["http://127.0.0.1:8080"],"webauthn_rp_id":"127.0.0.1",
         "op_public_origin":"https://s4-op.example.invalid","op_bind":"127.0.0.1:8443",
         "op_session_hash_key_version":1,"session_credential_hash_key_version":1});
-    for &field in policy::CONFIG_FIELDS {
+    for typed in crate::effective_config::Field::ALL {
+        let field = typed.as_str();
         if field.ends_with("_ref") {
             value[field] = json!("file:///s4_synthetic_ref?version=1");
         }
@@ -222,7 +223,19 @@ fn snapshot_activation_reload_and_rejection_preserve_old_readers() {
 #[test]
 fn literal_policy_agrees_with_s2_for_every_field() {
     use crate::effective_config::{Field, FieldClass as C};
-    assert_eq!(Field::ALL.len(), policy::CONFIG_FIELDS.len());
+    let schema: Value = serde_json::from_str(include_str!(
+        "../../../../docs/d2/v2/schemas/deployment-config.schema.json"
+    ))
+    .unwrap();
+    let schema_fields: std::collections::BTreeSet<_> = schema["properties"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let typed_fields: std::collections::BTreeSet<_> =
+        Field::ALL.iter().map(|f| f.as_str()).collect();
+    assert_eq!(typed_fields, schema_fields);
     for field in Field::ALL {
         let want = match field.classification() {
             C::Hot => FieldClass::Hot,

@@ -1,6 +1,5 @@
-use super::{FieldClass, SnapshotError, policy::field_class, version};
+use super::{FieldClass, SnapshotError, policy::field_class};
 use crate::effective_config::EffectiveConfig;
-use std::cmp::Ordering;
 
 /// Redacted field names only, never values, references or authority receipts.
 #[derive(Debug)]
@@ -18,8 +17,7 @@ pub fn classify_changes(
     previous: &EffectiveConfig,
     candidate: &EffectiveConfig,
 ) -> Result<HotChanges, SnapshotError> {
-    if version::compare(candidate.config_version(), previous.config_version()) != Ordering::Greater
-    {
+    if candidate.config_version() <= previous.config_version() {
         return Err(SnapshotError::VersionNotIncreasing);
     }
     let mut changed = Vec::new();
