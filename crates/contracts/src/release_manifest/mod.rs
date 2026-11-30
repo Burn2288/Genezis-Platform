@@ -319,7 +319,7 @@ fn value(node: &Node) -> Result<Value, ManifestError> {
     }
 }
 
-fn datetime(s: &str) -> bool {
+pub(crate) fn datetime(s: &str) -> bool {
     let b = s.as_bytes();
     if b.len() < 20
         || b.get(4) != Some(&b'-')
