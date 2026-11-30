@@ -1,5 +1,12 @@
 # DEV-01–DEV-06 — merge candidate preparation
 
+**FINAL_REFRESH_BLOCKED — CLOSURE-S5-PRIVACY-01.** The current S3 Docker build
+log echoes source fixture-value literals. The non-disclosing witness and minimal
+owner-routed correction are in [FINDINGS.json](evidence/integration/FINDINGS.json).
+Initial snapshot-3af97f2 remains historical and lacks S2/S3/S4; it must not be used
+as the final closure-head applicability proof. Product X6/D6 and their1435
+qualification artifacts remain unchanged. No final merge approval is implied.
+
 S5 prepares the candidate and evidence bindings. Chief integrates the five existing
 streams and creates the Draft PR. This document and the checker never authorize or
 perform a merge, launch an auditor/workflow, change product code/D2/main or start DEV07.
