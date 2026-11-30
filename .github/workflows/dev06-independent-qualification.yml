@@ -1,7 +1,9 @@
-name: DEV06 independent qualification (auditor dispatch only)
-# Preparation only. The authorized independent auditor reviews and dispatches.
+name: DEV06 independent qualification (auditor-approved branch)
+# Preparation only. The independent auditor reviews, approves, then creates/pushes this branch.
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - auditor/dev06-approved-qualification
 permissions:
   contents: read
 concurrency:
