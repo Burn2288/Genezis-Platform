@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
@@ -17,8 +18,14 @@ OUTPUT = ROOT / 'docs/development/DEV-06/evidence/final'
 class CollectorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = c.tree_entries(ROOT, c.X)
+        cls.source = c.tree_entries(ROOT, c.HISTORICAL_X)
         cls.result = json.loads((OUTPUT / 'RESULT.json').read_bytes())
+
+    def setUp(self):
+        # Legacy fixture validates unchanged result gates, never X6-prime CI.
+        fixture = patch.multiple(c, X=c.HISTORICAL_X, TREE=c.HISTORICAL_TREE)
+        fixture.start()
+        self.addCleanup(fixture.stop)
 
     def test_existing_engineering_delivery_exercises_positive_validation_only(self):
         result = c.validate_results(ROOT, OUTPUT, self.source)
@@ -117,6 +124,68 @@ class CollectorTests(unittest.TestCase):
         patterns = privacy.fixture_patterns(ROOT / c.HERE / 'fixtures/secret_cases.json')
         with self.assertRaises(privacy.PrivateOutputBlocked):
             privacy.inspect(b'DEV06_S5_PRIVATE_DO_NOT_PUBLISH', patterns)
+
+
+class CorrectionGraphTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.old = c.tree_entries(ROOT, c.HISTORICAL_X)
+        cls.delivery = c.tree_entries(ROOT, c.HISTORICAL_D)
+        cls.new = c.tree_entries(ROOT, c.X)
+
+    def test_exact_test_only_delta_needs_no_future_delivery(self):
+        self.assertEqual(c.verify_source_graph(self.old, self.delivery, self.new), self.new)
+        self.assertEqual(c.context()['future_delivery'], 'NOT_YET_CREATED_NOT_A_PREFLIGHT_INPUT')
+
+    def test_old_source_cannot_pass_as_corrected_source(self):
+        with self.assertRaises(AssertionError): c.verify_source_graph(self.old, self.delivery, self.old)
+
+    def test_same_path_wrong_blob_mode_or_kind_denied(self):
+        for field, value in [('git_blob','0'*40), ('mode','100755'), ('type','tree')]:
+            bad = deepcopy(self.new); bad[c.CORRECTION_PATH][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                c.verify_source_graph(self.old, self.delivery, bad)
+
+    def test_second_production_or_checker_file_change_denied(self):
+        for path in ['Cargo.lock','crates/runtime/src/secret_resolver/linux.rs','docs/development/DEV-06/evidence/run_checks.py']:
+            bad = deepcopy(self.new); bad[path]['git_blob'] = '0'*40
+            with self.subTest(path=path), self.assertRaises(AssertionError):
+                c.verify_source_graph(self.old, self.delivery, bad)
+
+    def test_added_or_removed_source_entry_denied(self):
+        for added in [True, False]:
+            bad = deepcopy(self.new)
+            if added: bad['extra.rs'] = bad['Cargo.toml'].copy()
+            else: del bad['Cargo.toml']
+            with self.subTest(added=added), self.assertRaises(AssertionError):
+                c.verify_source_graph(self.old, self.delivery, bad)
+
+    def test_historical_delivery_must_preserve_historical_source(self):
+        bad = deepcopy(self.delivery); bad[c.CORRECTION_PATH] = self.new[c.CORRECTION_PATH]
+        with self.assertRaises(AssertionError): c.verify_source_graph(self.old, bad, self.new)
+
+    def test_old_delivery_outputs_cannot_claim_corrected_qualification(self):
+        with self.assertRaises(AssertionError): c.validate_results(ROOT, OUTPUT, self.new)
+
+    def test_diagnostics_binding_changes_only_identity_pins_after_gate(self):
+        marker = object()
+        helper = SimpleNamespace(X6=c.HISTORICAL_X, TREE=c.HISTORICAL_TREE, algorithm=marker)
+        with patch.object(c, 'verify_source', return_value=self.new) as gate:
+            c.bind_failure_diagnostics(helper, ROOT)
+            gate.assert_called_once_with(ROOT)
+        self.assertEqual((helper.X6, helper.TREE), (c.X, c.TREE))
+        self.assertIs(helper.algorithm, marker)
+
+    def test_failed_identity_gate_does_not_rebind_diagnostics(self):
+        helper = SimpleNamespace(X6=c.HISTORICAL_X, TREE=c.HISTORICAL_TREE)
+        with patch.object(c, 'verify_source', side_effect=AssertionError):
+            with self.assertRaises(AssertionError): c.bind_failure_diagnostics(helper, ROOT)
+        self.assertEqual((helper.X6,helper.TREE), (c.HISTORICAL_X,c.HISTORICAL_TREE))
+
+    def test_unexpected_helper_identity_is_not_silently_overridden(self):
+        helper = SimpleNamespace(X6='0'*40, TREE='0'*40)
+        with patch.object(c, 'verify_source', return_value=self.new):
+            with self.assertRaises(AssertionError): c.bind_failure_diagnostics(helper, ROOT)
 
 
 if __name__ == '__main__':
