@@ -69,7 +69,9 @@ pub struct VerifiedReleaseAuthorization {
 }
 impl fmt::Debug for VerifiedReleaseAuthorization {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("VerifiedReleaseAuthorization([redacted])")
+        f.debug_struct("VerifiedReleaseAuthorization")
+            .field("_private", &())
+            .finish()
     }
 }
 impl VerifiedReleaseAuthorization {

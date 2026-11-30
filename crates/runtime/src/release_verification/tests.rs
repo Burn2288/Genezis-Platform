@@ -312,3 +312,22 @@ fn verified_release_rechecks_selected_key_not_just_authorization_expiry() {
         VerificationError::Authorization(release_authorization::VerificationError::KeyNotCurrent)
     );
 }
+
+#[test]
+fn success_debug_preserves_legacy_compact_and_pretty_formats() {
+    let files = fixture();
+    let proof = verify_release(
+        &entries(&files),
+        &sign(authorization(&files)),
+        Some(&registry()),
+        Some(&selected()),
+        TrustedTime::KnownUtc(NOW),
+    )
+    .unwrap();
+    assert_eq!(format!("{proof:?}"), "VerifiedRelease { _private: () }");
+    assert_eq!(
+        format!("{proof:#?}"),
+        "VerifiedRelease {\n    _private: (),\n}"
+    );
+    assert_eq!(proof.recheck_at(TrustedTime::KnownUtc(NOW)), Ok(()));
+}
