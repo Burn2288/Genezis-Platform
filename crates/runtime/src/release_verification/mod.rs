@@ -34,7 +34,15 @@ impl std::error::Error for VerificationError {}
 /// Local success only: no public construction, serialization or bearer payload.
 #[derive(Debug)]
 pub struct VerifiedRelease {
-    _private: (),
+    authorization: release_authorization::VerifiedReleaseAuthorization,
+}
+impl VerifiedRelease {
+    /// Final time admission over the same successfully verified authority.
+    pub(crate) fn recheck_at(&self, time: TrustedTime<'_>) -> Result<(), VerificationError> {
+        self.authorization
+            .recheck_at(time)
+            .map_err(VerificationError::Authorization)
+    }
 }
 
 pub fn verify_release(
@@ -67,9 +75,10 @@ pub fn verify_release(
         migration_from: selected.from_schema,
         migration_target: integrity.migration_target(),
     };
-    release_authorization::verify(authorization, registry, Some(&context), time)
-        .map_err(VerificationError::Authorization)?;
-    Ok(VerifiedRelease { _private: () })
+    let authorization =
+        release_authorization::verify(authorization, registry, Some(&context), time)
+            .map_err(VerificationError::Authorization)?;
+    Ok(VerifiedRelease { authorization })
 }
 
 #[cfg(test)]
