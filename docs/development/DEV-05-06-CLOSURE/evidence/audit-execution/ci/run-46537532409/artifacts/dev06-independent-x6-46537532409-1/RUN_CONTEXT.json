@@ -1,0 +1,20 @@
+{
+  "workflow_sha": "0fcbb1afb1ca61c33651a0403c113aa5a16d4e11",
+  "repository": "Burn2288/Genezis-Platform",
+  "run_id": "46537532409",
+  "run_attempt": "1",
+  "source": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "source_tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "delivery_reference": "88bbec838000f2a39eebfb95d84ad554b3348327",
+  "delivery_tree": "2933bf22ee78f572cae42579d263d5e9de3740a7",
+  "audit_1": "PENDING_INDEPENDENT_REVIEW",
+  "audit_2": "NOT_GRANTED_BY_THIS_WORKFLOW",
+  "production_ready": false,
+  "merge_authorized": false,
+  "status": "PREFLIGHT_ONLY_NOT_QUALIFIED",
+  "staged_files": {},
+  "missing_files": [],
+  "blocked_files": [],
+  "source_entries": 6871,
+  "allowlisted_outputs": 1435
+}

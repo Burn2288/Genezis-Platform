@@ -1,0 +1,12 @@
+genezis-core — installed release verification
+
+Usage: genezis-core --help | --version
+genezis-core artifact verify --manifest release.json --authorization AUTH_FILE --release-trust ABS_FILE
+
+Options:
+  -h, --help     Show this help
+  -V, --version  Show the package version
+
+Verification uses independently provisioned installed context and current trust.
+Static configuration validation is available to the Rust harness only.
+Serving, startup, listeners, database access and readiness are not implemented.
