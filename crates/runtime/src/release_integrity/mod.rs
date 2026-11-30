@@ -52,6 +52,7 @@ pub enum IntegrityError {
     InvalidSchemaRange,
     MigrationGap,
     InvalidPlan,
+    ExcludedPath,
 }
 impl fmt::Display for IntegrityError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -124,6 +125,14 @@ fn check_paths<'a>(paths: impl IntoIterator<Item = &'a str>) -> Result<(), Integ
                 return Err(IntegrityError::PrefixCollision);
             }
         }
+    }
+    // Semantic layout exclusions apply equally to snapshot and manifest paths.
+    // Match literal Linux components only, after existing structural diagnostics.
+    if unique.iter().any(|path| {
+        path.split('/')
+            .any(|part| matches!(part, ".env" | "node_modules" | "fixtures" | "credentials"))
+    }) {
+        return Err(IntegrityError::ExcludedPath);
     }
     Ok(())
 }
