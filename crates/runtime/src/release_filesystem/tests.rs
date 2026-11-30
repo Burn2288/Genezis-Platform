@@ -467,3 +467,87 @@ fn r1_literal_policy_is_equivalent_to_accepted_integrity_policy() {
         }
     }
 }
+
+#[test]
+fn crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before_data() {
+    let t = Temp::new();
+    t.put("sub/file", b"synthetic");
+    let root = t.root();
+    for path in [".", "sub", "sub/file"] {
+        let selected = select(root.as_fd(), path).unwrap();
+        let meta = stat(selected.as_fd()).unwrap();
+        let forbidden = [ObjectIdentity {
+            device: meta.st_dev as u64,
+            inode: meta.st_ino as u64,
+        }];
+        let reads = Arc::new(AtomicUsize::new(0));
+        let observed = reads.clone();
+        let mut ctx = ReadContext {
+            hook: Some(Box::new(move |stage, _, _| {
+                if stage == Stage::BeforeRead {
+                    observed.fetch_add(1, Ordering::Relaxed);
+                }
+            })),
+            ..Default::default()
+        };
+        assert_eq!(
+            error(read_impl_rejecting(root.as_fd(), &[], &mut ctx, &forbidden)),
+            FilesystemError::InvalidPath
+        );
+        assert_eq!(reads.load(Ordering::Relaxed), 0);
+    }
+    let outside = Temp::new();
+    outside.put("registry", b"pinned registry");
+    let ext = outside.root();
+    let selected = select(ext.as_fd(), "registry").unwrap();
+    let meta = stat(selected.as_fd()).unwrap();
+    let forbidden = [ObjectIdentity {
+        device: meta.st_dev as u64,
+        inode: meta.st_ino as u64,
+    }];
+    stdfs::hard_link(outside.0.join("registry"), t.0.join("alias")).unwrap();
+    assert_eq!(
+        error(read_impl_rejecting(
+            root.as_fd(),
+            &[],
+            &mut ReadContext::default(),
+            &forbidden
+        )),
+        FilesystemError::InvalidPath
+    );
+}
+
+#[test]
+fn empty_forbidden_list_preserves_public_snapshot_and_combined_refusal_is_fixed() {
+    use crate::release_authorization::TrustedTime;
+    use crate::release_filesystem_verification::{
+        FilesystemVerificationError, verify_filesystem_release_rejecting,
+    };
+    let t = Temp::new();
+    t.put("payload", b"owned bytes");
+    let root = t.root();
+    // SAFETY: root remains owned/live through the synchronous adapter calls.
+    let borrowed = unsafe { StdBorrowedFd::borrow_raw(root.as_raw_fd()) };
+    let public = read_snapshot(borrowed, &[]).unwrap();
+    let internal = read_snapshot_rejecting(borrowed, &[], &[]).unwrap();
+    assert_eq!(public.entries()[0].path, internal.entries()[0].path);
+    assert_eq!(public.entries()[0].bytes, internal.entries()[0].bytes);
+    let s = stat(root.as_fd()).unwrap();
+    let forbidden = [ObjectIdentity {
+        device: s.st_dev as u64,
+        inode: s.st_ino as u64,
+    }];
+    let result = verify_filesystem_release_rejecting(
+        borrowed,
+        &[],
+        b"unused",
+        None,
+        None,
+        TrustedTime::Uncertain,
+        &forbidden,
+    );
+    assert_eq!(
+        result.err(),
+        Some(FilesystemVerificationError::InvalidFilesystem)
+    );
+}

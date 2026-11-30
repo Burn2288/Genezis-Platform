@@ -2,7 +2,7 @@
 //! No trust provisioning, clock acquisition, candidate execution or startup.
 use crate::{
     release_authorization::{TrustedIssuerRegistry, TrustedTime},
-    release_filesystem::{MigrationDeclaration, read_snapshot},
+    release_filesystem::{MigrationDeclaration, ObjectIdentity, read_snapshot_rejecting},
     release_verification::{self, ExpectedSnapshot, VerifiedRelease, verify_release},
 };
 use std::{fmt, os::fd::BorrowedFd};
@@ -30,7 +30,27 @@ pub fn verify_filesystem_release(
     expected: Option<&ExpectedSnapshot<'_>>,
     time: TrustedTime<'_>,
 ) -> Result<VerifiedRelease, FilesystemVerificationError> {
-    let snapshot = read_snapshot(root, declarations)
+    verify_filesystem_release_rejecting(
+        root,
+        declarations,
+        authorization,
+        registry,
+        expected,
+        time,
+        &[],
+    )
+}
+
+pub(crate) fn verify_filesystem_release_rejecting(
+    root: BorrowedFd<'_>,
+    declarations: &[MigrationDeclaration<'_>],
+    authorization: &[u8],
+    registry: Option<&TrustedIssuerRegistry>,
+    expected: Option<&ExpectedSnapshot<'_>>,
+    time: TrustedTime<'_>,
+    forbidden: &[ObjectIdentity],
+) -> Result<VerifiedRelease, FilesystemVerificationError> {
+    let snapshot = read_snapshot_rejecting(root, declarations, forbidden)
         .map_err(|_| FilesystemVerificationError::InvalidFilesystem)?;
     // Borrow only from this one owned snapshot; no path is reopened here.
     let entries = snapshot.entries();
