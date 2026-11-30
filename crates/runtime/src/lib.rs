@@ -11,5 +11,3 @@ pub mod release_filesystem;
 pub mod release_filesystem_verification;
 #[cfg(target_os = "linux")]
 pub mod installed_release_verifier;
-#[cfg(target_os = "linux")]
-pub mod installed_release_verifier;
