@@ -90,11 +90,18 @@ fn same(a: &Stat, b: &Stat) -> bool {
         && a.st_ctime == b.st_ctime
         && a.st_ctime_nsec == b.st_ctime_nsec
 }
+// Keep the DEV-03/R1 literal Linux-component policy at traversal time too:
+// empty directories never enter the flattened integrity snapshot.
+fn excluded_path(p: &str) -> bool {
+    p.split('/')
+        .any(|part| matches!(part, ".env" | "node_modules" | "fixtures" | "credentials"))
+}
 fn path_valid(p: &str) -> bool {
     !p.is_empty()
         && !p.contains('\\')
         && !p.chars().any(char::is_control)
         && p.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+        && !excluded_path(p)
 }
 fn numbered(p: &str) -> bool {
     let Some(name) = p.strip_prefix("migrations/") else {

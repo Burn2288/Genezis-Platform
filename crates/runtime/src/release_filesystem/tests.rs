@@ -370,3 +370,100 @@ fn regular_payload_over_64k_is_read_to_eof_without_an_artificial_limit() {
     assert_eq!(snapshot.entries().len(), 1);
     assert_eq!(snapshot.entries()[0].bytes, bytes);
 }
+
+#[test]
+fn r1_literal_exclusions_apply_to_discovered_files_and_empty_directories() {
+    for literal in [".env", "node_modules", "fixtures", "credentials"] {
+        for prefix in ["", "web/", "web/deep/"] {
+            let path = format!("{prefix}{literal}");
+            for directory in [false, true] {
+                let t = Temp::new();
+                if directory {
+                    stdfs::create_dir_all(t.0.join(&path)).unwrap();
+                } else {
+                    t.put(&path, b"synthetic only");
+                }
+                assert_eq!(
+                    error(call(t.root().as_fd(), &[])),
+                    FilesystemError::InvalidPath
+                );
+            }
+            let t = Temp::new();
+            stdfs::create_dir_all(t.0.join(format!("{path}/empty/deeper"))).unwrap();
+            assert_eq!(
+                error(call(t.root().as_fd(), &[])),
+                FilesystemError::InvalidPath
+            );
+        }
+    }
+}
+
+#[test]
+fn r1_empty_legal_and_similar_directories_remain_flattened_and_owned() {
+    for name in [
+        "ordinary",
+        ".env.example",
+        "node_modules-guide.js",
+        "fixtures-guide.txt",
+        "credentials-policy.md",
+        ".ENV",
+        "Node_modules",
+        "Fixtures",
+        "Credentials",
+        "credentiаls",
+        "nоde_modules",
+    ] {
+        let t = Temp::new();
+        t.put("web/payload", b"owned original");
+        stdfs::create_dir_all(t.0.join(format!("web/deep/{name}/empty/deeper"))).unwrap();
+        let owned = call(t.root().as_fd(), &[]).unwrap();
+        assert_eq!(owned.entries().len(), 1, "{name}");
+        assert_eq!(owned.entries()[0].path, "web/payload");
+        stdfs::write(t.0.join("web/payload"), b"later source").unwrap();
+        assert_eq!(owned.entries()[0].bytes, b"owned original");
+    }
+}
+
+#[test]
+fn r1_literal_policy_is_equivalent_to_accepted_integrity_policy() {
+    use crate::release_integrity::{IntegrityError, verify_integrity};
+    for name in [
+        ".env",
+        "node_modules",
+        "fixtures",
+        "credentials",
+        "ordinary",
+        ".env.example",
+        "node_modules-guide.js",
+        "fixtures-guide.txt",
+        "credentials-policy.md",
+        ".ENV",
+        "Node_modules",
+        "Fixtures",
+        "Credentials",
+        "credentiаls",
+        "nоde_modules",
+    ] {
+        for path in [
+            name.to_owned(),
+            format!("web/{name}"),
+            format!("web/deep/{name}/leaf"),
+        ] {
+            let entry = SnapshotEntry {
+                path: &path,
+                bytes: b"synthetic",
+                kind: EntryKind::File,
+                migration_transactional: None,
+            };
+            let integrity = verify_integrity(&[entry], 0).err();
+            assert_eq!(
+                excluded_path(&path),
+                integrity == Some(IntegrityError::ExcludedPath),
+                "{path}"
+            );
+            if !excluded_path(&path) {
+                assert_eq!(integrity, Some(IntegrityError::MissingManifest));
+            }
+        }
+    }
+}
