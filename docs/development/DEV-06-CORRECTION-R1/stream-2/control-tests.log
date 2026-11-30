@@ -1,0 +1,25 @@
+test_all_historical_allowlisted_outputs_remain_guarded_and_hash_bound (__main__.CollectorTests.test_all_historical_allowlisted_outputs_remain_guarded_and_hash_bound) ... ok
+test_existing_engineering_delivery_exercises_positive_validation_only (__main__.CollectorTests.test_existing_engineering_delivery_exercises_positive_validation_only) ... ok
+test_implicit_ready_or_authority_success_refused (__main__.CollectorTests.test_implicit_ready_or_authority_success_refused) ... ok
+test_incomplete_or_failed_run_refused (__main__.CollectorTests.test_incomplete_or_failed_run_refused) ... ok
+test_missing_isolated_or_startup_execution_refused (__main__.CollectorTests.test_missing_isolated_or_startup_execution_refused) ... ok
+test_nonallowlisted_paths_and_secret_outputs_refused (__main__.CollectorTests.test_nonallowlisted_paths_and_secret_outputs_refused) ... ok
+test_source_and_checker_mismatch_refused (__main__.CollectorTests.test_source_and_checker_mismatch_refused) ... ok
+test_tampered_logs_and_source_manifest_refused (__main__.CollectorTests.test_tampered_logs_and_source_manifest_refused) ... ok
+test_test_inventory_and_legacy_counts_are_enforced (__main__.CollectorTests.test_test_inventory_and_legacy_counts_are_enforced) ... ok
+test_unexecuted_requirement_refused (__main__.CollectorTests.test_unexecuted_requirement_refused) ... ok
+test_added_or_removed_source_entry_denied (__main__.CorrectionGraphTests.test_added_or_removed_source_entry_denied) ... ok
+test_diagnostics_binding_changes_only_identity_pins_after_gate (__main__.CorrectionGraphTests.test_diagnostics_binding_changes_only_identity_pins_after_gate) ... ok
+test_exact_test_only_delta_needs_no_future_delivery (__main__.CorrectionGraphTests.test_exact_test_only_delta_needs_no_future_delivery) ... ok
+test_failed_identity_gate_does_not_rebind_diagnostics (__main__.CorrectionGraphTests.test_failed_identity_gate_does_not_rebind_diagnostics) ... ok
+test_historical_delivery_must_preserve_historical_source (__main__.CorrectionGraphTests.test_historical_delivery_must_preserve_historical_source) ... ok
+test_old_delivery_outputs_cannot_claim_corrected_qualification (__main__.CorrectionGraphTests.test_old_delivery_outputs_cannot_claim_corrected_qualification) ... ok
+test_old_source_cannot_pass_as_corrected_source (__main__.CorrectionGraphTests.test_old_source_cannot_pass_as_corrected_source) ... ok
+test_same_path_wrong_blob_mode_or_kind_denied (__main__.CorrectionGraphTests.test_same_path_wrong_blob_mode_or_kind_denied) ... ok
+test_second_production_or_checker_file_change_denied (__main__.CorrectionGraphTests.test_second_production_or_checker_file_change_denied) ... ok
+test_unexpected_helper_identity_is_not_silently_overridden (__main__.CorrectionGraphTests.test_unexpected_helper_identity_is_not_silently_overridden) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.667s
+
+OK
