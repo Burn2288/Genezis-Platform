@@ -43,6 +43,14 @@ impl Drop for Temp {
         let _ = stdfs::remove_dir_all(&self.0);
     }
 }
+fn call(
+    root: BorrowedFd<'_>,
+    declarations: &[MigrationDeclaration<'_>],
+) -> Result<OwnedSnapshot, FilesystemError> {
+    // SAFETY: test caller retains the rustix borrowed FD for the synchronous API.
+    let root = unsafe { StdBorrowedFd::borrow_raw(root.as_raw_fd()) };
+    read_snapshot(root, declarations)
+}
 fn error(result: Result<OwnedSnapshot, FilesystemError>) -> FilesystemError {
     result.err().expect("must fail closed")
 }
@@ -54,7 +62,7 @@ fn actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations() 
     t.put("migrations/1_one.sql", b"never executed");
     stdfs::create_dir(t.0.join("empty-directory")).unwrap();
     let root = t.root();
-    let out = read_snapshot(
+    let out = call(
         root.as_fd(),
         &[MigrationDeclaration {
             path: "migrations/1_one.sql",
@@ -73,18 +81,10 @@ fn actual_tree_is_materialized_with_immutable_bytes_and_explicit_declarations() 
 #[test]
 fn empty_tree_and_invalid_root() {
     let t = Temp::new();
-    assert!(
-        read_snapshot(t.root().as_fd(), &[])
-            .unwrap()
-            .entries()
-            .is_empty()
-    );
+    assert!(call(t.root().as_fd(), &[]).unwrap().entries().is_empty());
     t.put("file", b"x");
-    let fd = fs::open(t.0.join("file"), OFlags::PATH, Mode::empty()).unwrap();
-    assert_eq!(
-        error(read_snapshot(fd.as_fd(), &[])),
-        FilesystemError::InvalidRoot
-    );
+    let fd = fs::open(t.0.join("file").as_path(), OFlags::PATH, Mode::empty()).unwrap();
+    assert_eq!(error(call(fd.as_fd(), &[])), FilesystemError::InvalidRoot);
 }
 #[test]
 fn final_and_intermediate_symlinks_are_never_followed() {
@@ -101,7 +101,7 @@ fn final_and_intermediate_symlinks_are_never_followed() {
             t.0.join("escape"),
         )
         .unwrap();
-        assert!(read_snapshot(t.root().as_fd(), &[]).is_err());
+        assert!(call(t.root().as_fd(), &[]).is_err());
     }
 }
 #[test]
@@ -117,13 +117,13 @@ fn fifo_socket_and_device_are_classified_without_data_open() {
     )
     .unwrap();
     assert_eq!(
-        error(read_snapshot(root.as_fd(), &[])),
+        error(call(root.as_fd(), &[])),
         FilesystemError::UnsupportedEntry
     );
     stdfs::remove_file(t.0.join("fifo")).unwrap();
     let _socket = UnixListener::bind(t.0.join("socket")).unwrap();
     assert_eq!(
-        error(read_snapshot(root.as_fd(), &[])),
+        error(call(root.as_fd(), &[])),
         FilesystemError::UnsupportedEntry
     );
     let dev = fs::open("/dev", OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
@@ -144,7 +144,7 @@ fn invalid_utf8_or_non_normalized_names_fail_without_lossy_conversion() {
         let t = Temp::new();
         stdfs::write(t.0.join(std::ffi::OsString::from_vec(bytes)), b"x").unwrap();
         assert_eq!(
-            error(read_snapshot(t.root().as_fd(), &[])),
+            error(call(t.root().as_fd(), &[])),
             FilesystemError::InvalidPath
         );
     }
@@ -162,7 +162,7 @@ fn declarations_are_exact_unique_and_must_name_a_present_numbered_file() {
         "migrations/2_missing.sql",
     ] {
         assert_eq!(
-            error(read_snapshot(
+            error(call(
                 root.as_fd(),
                 &[MigrationDeclaration {
                     path: p,
@@ -177,15 +177,15 @@ fn declarations_are_exact_unique_and_must_name_a_present_numbered_file() {
         transactional: true,
     }; 2];
     assert_eq!(
-        error(read_snapshot(root.as_fd(), &declarations)),
+        error(call(root.as_fd(), &declarations)),
         FilesystemError::InvalidDeclarations
     );
     assert_eq!(
-        read_snapshot(root.as_fd(), &[]).unwrap().entries()[0].migration_transactional,
+        call(root.as_fd(), &[]).unwrap().entries()[0].migration_transactional,
         None
     );
     assert_eq!(
-        read_snapshot(
+        call(
             root.as_fd(),
             &[MigrationDeclaration {
                 path: "migrations/1_one.sql",
@@ -219,7 +219,12 @@ fn deterministic_replacement_by_fifo_after_selection_never_opens_it() {
         hook: Some(Box::new(move |stage, path, _fd| {
             if stage == Stage::Selected && path == "file" {
                 stdfs::rename(dir.join("file"), dir.join("old")).unwrap();
-                let fd = fs::open(&dir, OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
+                let fd = fs::open(
+                    dir.as_path(),
+                    OFlags::PATH | OFlags::DIRECTORY,
+                    Mode::empty(),
+                )
+                .unwrap();
                 fs::mknodat(fd, "file", FileType::Fifo, Mode::RUSR | Mode::WUSR, 0).unwrap();
             }
             if stage == Stage::BeforeRead {
