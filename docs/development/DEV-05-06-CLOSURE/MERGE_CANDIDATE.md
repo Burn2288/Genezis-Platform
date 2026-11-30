@@ -1,11 +1,21 @@
 # DEV-01–DEV-06 — merge candidate preparation
 
-**FINAL_REFRESH_BLOCKED — CLOSURE-S5-PRIVACY-01.** The current S3 Docker build
-log echoes source fixture-value literals. The non-disclosing witness and minimal
-owner-routed correction are in [FINDINGS.json](evidence/integration/FINDINGS.json).
-Initial snapshot-3af97f2 remains historical and lacks S2/S3/S4; it must not be used
-as the final closure-head applicability proof. Product X6/D6 and their1435
-qualification artifacts remain unchanged. No final merge approval is implied.
+**CLOSURE-S5-PRIVACY-01 — CLOSED (reporting correction).** S3 correction
+`f640427653899a32838b3f4d6815c3c9ef4eed95` removes the unsafe raw log from the
+current tree and labels its edited copy explicitly. Original log SHA, exact line
+replacement, unchanged actual probe records, guard tests and safe build are checked
+in [PRIVACY_CLOSURE.json](evidence/integration/PRIVACY_CLOSURE.json). No product
+requalification was performed or required by Chief. The historical witness is
+retained without values. The edited copy is never represented as raw evidence.
+
+The final technical binding is in
+[evidence/integration/final/CANDIDATE_CHECKS.json](evidence/integration/final/CANDIDATE_CHECKS.json),
+with [separate applicability](evidence/integration/final/EVIDENCE_APPLICABILITY.json)
+and [Draft PR body](evidence/integration/final/DRAFT_PR_BODY.md) for Chief.
+Only `READY_FOR_FINAL_AUDIT_AND_MERGE_REVIEW` is permitted. GATE-02/03/04/06
+remain pending; audit applicability/final owner authorization and merge are not
+granted by S5. Initial snapshot-3af97f2 is historical and is superseded by this
+final technical binding after all stream refs were integrated through Chief.
 
 S5 prepares the candidate and evidence bindings. Chief integrates the five existing
 streams and creates the Draft PR. This document and the checker never authorize or
@@ -92,7 +102,7 @@ second auditor. GATE-05 requires final candidate content and both audit-applicab
 reviews. GATE-06 requires owner permission for that exact candidate. GATE-07 is not
 performed by S5 in this assignment. No engineering checker fabricates these gates.
 
-Current state: candidate preparation, not `READY_FOR_MAIN_MERGE` or completed
+Current state: technical final-review preparation, not `READY_FOR_MAIN_MERGE` or completed
 closure. No product-wide FUNCTIONAL_TEST, Core READY, pilot launch or DB activation
 is claimed. Historical audit statuses are retained with their original source;
 only actual new verdicts may advance them.
