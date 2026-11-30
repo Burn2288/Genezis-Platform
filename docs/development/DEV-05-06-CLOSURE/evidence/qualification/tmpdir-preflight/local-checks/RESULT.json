@@ -1,0 +1,195 @@
+{
+  "status": "LOCAL_INFRASTRUCTURE_CHARACTERIZATION_ONLY",
+  "local_kernel": "6.18.57",
+  "local_glibc": [
+    "glibc",
+    "2.41"
+  ],
+  "hosted_runner_preflight_executed": false,
+  "product_test_executed": false,
+  "CI_run_started": false,
+  "retry_until_success": false,
+  "cases": [
+    {
+      "case": "native_default",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "observation": {
+        "status": "OBSERVATION_ONLY_NOT_QUALIFICATION",
+        "selected_TMPDIR": "/tmp",
+        "rust_temp_dir_matches": true,
+        "TMPDIR_was_set": false,
+        "filesystem_magic": 2035054128,
+        "tmpfs": false,
+        "available_bytes_before_probe": 48025837568,
+        "required_available_bytes": 536870912,
+        "before": [
+          27,
+          3157603,
+          16832,
+          1000,
+          1000,
+          2,
+          0,
+          4096,
+          1796082613333293842,
+          1796082613333293842
+        ],
+        "after": [
+          27,
+          3157603,
+          16832,
+          1000,
+          1000,
+          2,
+          0,
+          4096,
+          1796082613339557297,
+          1796082613339557297
+        ],
+        "field_order": [
+          "dev",
+          "ino",
+          "mode",
+          "uid",
+          "gid",
+          "nlink",
+          "rdev",
+          "size",
+          "mtime_ns",
+          "ctime_ns"
+        ],
+        "directory_size_changed": false,
+        "timestamps_changed": true,
+        "same_comparison_fields": false,
+        "observations": 1,
+        "sleep_or_retry": false,
+        "product_test_run": false
+      },
+      "stdout_sha256": "625788841934fbf4e0ad3b6bf98c934943de46c1fa0b5944b0a675b90f73916d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "tmpfs_1GiB",
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "observation": {
+        "status": "TMPFS_CAPABILITY_PREFLIGHT_PASSED_NOT_QUALIFICATION",
+        "selected_TMPDIR": "/scratch",
+        "rust_temp_dir_matches": true,
+        "TMPDIR_was_set": true,
+        "filesystem_magic": 16914836,
+        "tmpfs": true,
+        "available_bytes_before_probe": 1073741824,
+        "required_available_bytes": 536870912,
+        "before": [
+          57,
+          2,
+          16877,
+          1000,
+          1000,
+          2,
+          0,
+          40,
+          1796082616428655200,
+          1796082616428655200
+        ],
+        "after": [
+          57,
+          2,
+          16877,
+          1000,
+          1000,
+          2,
+          0,
+          60,
+          1796082616430169749,
+          1796082616430169749
+        ],
+        "field_order": [
+          "dev",
+          "ino",
+          "mode",
+          "uid",
+          "gid",
+          "nlink",
+          "rdev",
+          "size",
+          "mtime_ns",
+          "ctime_ns"
+        ],
+        "directory_size_changed": true,
+        "timestamps_changed": true,
+        "same_comparison_fields": false,
+        "observations": 1,
+        "sleep_or_retry": false,
+        "product_test_run": false
+      },
+      "stdout_sha256": "65ae013a7e3f1395bd37be06f6006210542ad56a9ac1ae58183524b58a008998",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "tmpfs_64MiB_rejected",
+      "actual_exit": 2,
+      "expected_exit": 2,
+      "observation": {
+        "status": "INFRASTRUCTURE_UNAVAILABLE_NO_PRODUCT_RUN",
+        "selected_TMPDIR": "/scratch",
+        "rust_temp_dir_matches": true,
+        "TMPDIR_was_set": true,
+        "filesystem_magic": 16914836,
+        "tmpfs": true,
+        "available_bytes_before_probe": 67108864,
+        "required_available_bytes": 536870912,
+        "before": [
+          57,
+          2,
+          16877,
+          1000,
+          1000,
+          2,
+          0,
+          40,
+          1796082618233260654,
+          1796082618233260654
+        ],
+        "after": [
+          57,
+          2,
+          16877,
+          1000,
+          1000,
+          2,
+          0,
+          60,
+          1796082618236616623,
+          1796082618236616623
+        ],
+        "field_order": [
+          "dev",
+          "ino",
+          "mode",
+          "uid",
+          "gid",
+          "nlink",
+          "rdev",
+          "size",
+          "mtime_ns",
+          "ctime_ns"
+        ],
+        "directory_size_changed": true,
+        "timestamps_changed": true,
+        "same_comparison_fields": false,
+        "observations": 1,
+        "sleep_or_retry": false,
+        "product_test_run": false
+      },
+      "stdout_sha256": "ea34e43a74119d0e189495d00d97ee95d832c34bb0da32ec01f2a6ebb770ea8b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_sha256": {
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/tmpdir-preflight/probe.rs": "379239c488830de9e29f7abfa5a438a63d14a6c6894f2d52b22830e5ab81630f",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/tmpdir-preflight/run.py": "7beb112d23f1b977216a873f5f0fe29cfd4c4fea9d7c0abde58d57f3ec98cb92"
+  }
+}

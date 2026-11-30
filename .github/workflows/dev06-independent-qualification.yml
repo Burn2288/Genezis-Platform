@@ -58,6 +58,18 @@ jobs:
           "$RUNNER_TEMP/dev06-signing/bin/python" -m pip install -r source/docs/development/DEV-05/fixtures/requirements.txt
           python control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_outputs.py preflight \
             --repo "$GITHUB_WORKSPACE/source" --stage "$RUNNER_TEMP/dev06-public"
+      - name: Check fixed tmpfs metadata capability before qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc +1.85.0 --edition=2024 \
+            control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/tmpdir-preflight/probe.rs \
+            -o "$RUNNER_TEMP/dev06-fs-probe"
+          fs_tmp="/dev/shm/genezis-dev06-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          python control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/tmpdir-preflight/run.py \
+            --repo "$GITHUB_WORKSPACE/source" --probe "$RUNNER_TEMP/dev06-fs-probe" \
+            --tmpdir "$fs_tmp" --report-stage "$RUNNER_TEMP/dev06-tmpdir-preflight"
+          printf 'TMPDIR=%s\n' "$fs_tmp" >> "$GITHUB_ENV"
       - name: Run the unmodified X6 full qualification
         id: replay
         shell: bash
@@ -103,4 +115,13 @@ jobs:
           name: dev06-failure-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dev06-failure-diagnostics/
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish infrastructure tmpdir preflight, never qualification PASS
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dev06-tmpdir-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev06-tmpdir-preflight/
+          if-no-files-found: warn
           retention-days: 30

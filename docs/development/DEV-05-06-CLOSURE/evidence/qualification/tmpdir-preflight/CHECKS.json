@@ -1,0 +1,66 @@
+{
+  "status": "WORKFLOW_ONLY_TMPFS_PROPOSAL_PREPARED_NOT_EXECUTED_IN_CI",
+  "base_control": "9317e0f0cbfb828aa5811d6a9645bff86b616571",
+  "M": "4c3f0cfe2bc5d3f4eca2a25d5696fc051088b96d",
+  "X6": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "failed_run": 46537532409,
+  "published_diagnostics_source": "ac58eedc5ee0f4bcae5e89363c018330c924d0d3",
+  "failed_step": "workspace_tests",
+  "exit": 101,
+  "failure": "exact_service_custody_and_metadata_policy tests.rs115 parent metadata equal",
+  "actual_failed_VM_fs_type": "NOT_RECORDED",
+  "actual_failed_VM_TMPDIR": "NOT_RECORDED; prior workflow did not set it",
+  "failed_environment": {
+    "kernel": "6.8.0-1073-azure",
+    "glibc": "2.35"
+  },
+  "qualified_environment": {
+    "kernel": "6.18.57",
+    "glibc": "2.41",
+    "fs_type": "NOT_RECORDED"
+  },
+  "local_environment": {
+    "kernel": "6.18.57",
+    "machine": "x86_64",
+    "glibc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "proposal": {
+    "fixed_TMPDIR": "/dev/shm/genezis-dev06-<run>-<attempt>",
+    "minimum_available_bytes": 536870912,
+    "admission": "tmpfs AND parent size changed AND capacity met; timestamp change alone never admits",
+    "observations_per_job": {
+      "native_default": 1,
+      "selected_tmpfs": 1
+    },
+    "fallbacks": 0,
+    "delays": 0,
+    "retries": 0,
+    "old_environment_assumption_universally_fixed": false,
+    "original_test_and_expectations_changed": false
+  },
+  "checks": {
+    "standalone_probe_compiled_with_rustc": "1.85.0",
+    "local_infrastructure_cases": 3,
+    "small_tmpfs_rejection_exit": 2,
+    "actionlint_exit": 0,
+    "shellcheck_executed": false,
+    "yaml_bash_python_syntax": "PASS",
+    "all_previous_workflow_steps_trigger_and_permissions_preserved": true,
+    "TMPDIR_inherited_through_unchanged_runner_chain": true
+  },
+  "source_input_sha256": {
+    ".github/workflows/dev06-independent-qualification.yml": "1f7202d24c32065c9109e7e9345a8ba6799d5d4719b19ab074c16b9228901381",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/tmpdir-preflight/run.py": "7beb112d23f1b977216a873f5f0fe29cfd4c4fea9d7c0abde58d57f3ec98cb92",
+    "docs/development/DEV-05-06-CLOSURE/evidence/qualification/tmpdir-preflight/probe.rs": "379239c488830de9e29f7abfa5a438a63d14a6c6894f2d52b22830e5ab81630f"
+  },
+  "product_test_execution": false,
+  "hosted_preflight_execution": false,
+  "CI_run_started": false,
+  "auditor_branch_created_or_updated": false,
+  "M_X6_main_changed": false,
+  "qualification_PASS_granted": false,
+  "auditor_review_required": true
+}
