@@ -83,7 +83,12 @@ fn empty_tree_and_invalid_root() {
     let t = Temp::new();
     assert!(call(t.root().as_fd(), &[]).unwrap().entries().is_empty());
     t.put("file", b"x");
-    let fd = fs::open(t.0.join("file").as_path(), OFlags::PATH, Mode::empty()).unwrap();
+    let fd = fs::open(
+        t.0.join("file").to_str().unwrap(),
+        OFlags::PATH,
+        Mode::empty(),
+    )
+    .unwrap();
     assert_eq!(error(call(fd.as_fd(), &[])), FilesystemError::InvalidRoot);
 }
 #[test]
@@ -220,7 +225,7 @@ fn deterministic_replacement_by_fifo_after_selection_never_opens_it() {
             if stage == Stage::Selected && path == "file" {
                 stdfs::rename(dir.join("file"), dir.join("old")).unwrap();
                 let fd = fs::open(
-                    dir.as_path(),
+                    dir.to_str().unwrap(),
                     OFlags::PATH | OFlags::DIRECTORY,
                     Mode::empty(),
                 )
