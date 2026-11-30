@@ -131,8 +131,14 @@ fn fifo_socket_and_device_are_classified_without_data_open() {
         error(call(root.as_fd(), &[])),
         FilesystemError::UnsupportedEntry
     );
-    let dev = fs::open("/dev", OFlags::PATH | OFlags::DIRECTORY, Mode::empty()).unwrap();
-    let null = select(dev.as_fd(), "null").unwrap();
+    // Metadata-only fixture: /dev/null may itself be a container bind mount,
+    // so selecting it from /dev with NO_XDEV can correctly deny first.
+    let null = fs::open(
+        "/dev/null",
+        OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .unwrap();
     let meta = stat(null.as_fd()).unwrap();
     assert_eq!(
         FileType::from_raw_mode(meta.st_mode),
@@ -326,4 +332,31 @@ fn fake_proc_directory_is_not_accepted_as_kernel_procfs() {
     let t = Temp::new();
     let fd = t.root();
     assert_eq!(require_proc(fd.as_fd()), Err(FilesystemError::Procfs));
+}
+
+#[test]
+fn internal_symlinks_loops_and_proc_magiclinks_are_not_data_sources() {
+    let t = Temp::new();
+    t.put("payload", b"selected bytes");
+    symlink("payload", t.0.join("internal-link")).unwrap();
+    assert_eq!(
+        error(call(t.root().as_fd(), &[])),
+        FilesystemError::UnsupportedEntry
+    );
+    stdfs::remove_file(t.0.join("internal-link")).unwrap();
+    symlink("loop", t.0.join("loop")).unwrap();
+    assert_eq!(
+        error(call(t.root().as_fd(), &[])),
+        FilesystemError::UnsupportedEntry
+    );
+    let proc = proc_fd().unwrap();
+    assert_eq!(require_proc(proc.as_fd()), Ok(()));
+    let name = proc.as_raw_fd().to_string();
+    let pin = select(proc.as_fd(), &name).unwrap();
+    let meta = stat(pin.as_fd()).unwrap();
+    assert_eq!(FileType::from_raw_mode(meta.st_mode), FileType::Symlink);
+    assert_eq!(
+        reopen(proc.as_fd(), pin.as_fd(), &meta).err(),
+        Some(FilesystemError::UnsupportedEntry)
+    );
 }
