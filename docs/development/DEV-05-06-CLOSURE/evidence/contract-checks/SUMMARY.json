@@ -1,0 +1,115 @@
+{
+  "status": "TARGETED_ENGINEERING_CHECKS_COMPLETE",
+  "candidate_X6": "ec2534650b3b61b9c6fa7c281153ac7987bee980",
+  "candidate_tree": "c7b66b4970b93c7e907778cf18e05d4d1dd427c1",
+  "probe_source": "950ca72b346ae26f35bb4965bb347cacf172d11f",
+  "probe_tree": "c29653836539393603a0957f1cb5ac0e29756529",
+  "contract_groups": 14,
+  "completed": 14,
+  "product_discrepancies_reproduced": 0,
+  "bounds": "Only the documented targeted matrix; no global correctness or audit/merge approval claim",
+  "public_controls": [
+    {
+      "id": "C01_exact_config_version",
+      "result": "PASS"
+    },
+    {
+      "id": "C02_schema_defaults_and_provenance",
+      "result": "PASS"
+    },
+    {
+      "id": "C03_strict_loader",
+      "result": "PASS"
+    },
+    {
+      "id": "C04_typed_refs",
+      "result": "PASS"
+    },
+    {
+      "id": "C05_production_startup_fail_order",
+      "result": "PASS"
+    },
+    {
+      "id": "C06_redaction",
+      "result": "PASS"
+    }
+  ],
+  "real_file_controls": [
+    {
+      "id": "C07_actual_uid10001_ordinary_recovery",
+      "result": "PASS"
+    },
+    {
+      "id": "TTL_OBSERVATION_BEFORE",
+      "elapsed_ms": 31000
+    },
+    {
+      "id": "C08_ttl_before_60_actual",
+      "result": "PASS"
+    },
+    {
+      "id": "TTL_OBSERVATION_AFTER",
+      "elapsed_ms": 62001
+    },
+    {
+      "id": "C09_ttl_after_60_actual",
+      "result": "PASS"
+    },
+    {
+      "id": "C10_revoke_evicts_denies_old_epoch",
+      "result": "PASS"
+    }
+  ],
+  "service_uid_debug_controls": [
+    {
+      "id": "C14_actual_secret_value_debug_redacted",
+      "result": "PASS"
+    }
+  ],
+  "snapshot_tests": {
+    "passed": 3,
+    "failed": 0,
+    "method": "unchanged exact source imported into external harness; existing cfg(test) Synthetic ports only"
+  },
+  "lock_check": "All resolved package name/version/source tuples exist in X6 lock except the external probe package itself",
+  "candidate_input_objects": {
+    "crates/runtime": "be449275a855204be093ffb1417ad2a7ceeffa93",
+    "crates/contracts": "4c7b3a783925c3c2974ffea85a34c46bbf83820b",
+    "Cargo.toml": "6641f7385cacc42d1c6904e2c0aa6ff32548164c",
+    "Cargo.lock": "b5bb766759570c45f0394ac2cc7196a5bc99f4da",
+    "docs/d2/v2": "edc8f929ceea476e7a3a269e6417b69d10247f5f"
+  },
+  "toolchain": {
+    "cargo": "cargo 1.85.0 (d73d2caf9 2024-12-31)",
+    "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)"
+  },
+  "docker_image": "sha256:a37219777eb6d99e331aa0a899ced6f8fb34be5a276059545ae2e8bfdbfe474d",
+  "base_image": "#4 [1/3] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+  "probe_binary_sha256": "9bf997009a80491a62365c808282d5139c762290d5883b8c56eb5792826ac765",
+  "initial_infrastructure_failure": "Docker COPY mode0600 prevented process start; fixed external Dockerfile chmod755; initial stderr retained, not counted as product defect",
+  "warning_scope": "Three dead-code warnings from imported snapshot source in narrow external harness; production build errors none",
+  "gates": "This is S3 engineering evidence. No auditor launched. Audit1 DEV06, independent audit2 and exact-candidate owner merge permission remain separate required decisions.",
+  "artifact_sha256": {
+    "run.py": "e9534933a26b01b25cd2a5142ce4c50b773c098f5cd47c03d985b35d76fa59eb",
+    "build.rs": "827eb9e663b5568c61613e46dbb8b3d797b3b2f4ceb7302acb32d72d15fb382c",
+    "src/snapshot_probe.rs": "218256128449a1f903cbed2215c0cdd1269236b9cbc17d39cec0d316cbba4621",
+    "src/main.rs": "e04057a3a70bfc9bdaf36a493565c4336156d36ee09a8fa4d000c813d5ddb668",
+    "results/real-secrets.stdout": "3266406d992018dcd579acc7f80645b645531ef924f160aa13ec7f9526239dca",
+    "results/snapshot.stdout": "ffb85e4c2358ebb23759aab8e80c43a03344bfde6f97de05c6ef4d01426189c8",
+    "results/Dockerfile": "1441803e98d9bb1afa6ab4663bb6a544e5ce0a8321c5a28351850b8f898cbc30",
+    "results/public.stdout": "efc1678d72a8aeffba35696f12c58252621c3b90d8b5e34a97bbc619e2832cc5",
+    "results/build.stderr": "179c5a30154f68dcdcd35dd6f3795e673f5df7763266a7de9a8d6efe8091fcc5",
+    "results/real-secrets.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/docker-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/value-diagnostics.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/snapshot.stderr": "dd96d5c0b9eb1823c77651ca6386db4b932f5d682c098bafebfb56eccf1fd334",
+    "results/value-diagnostics.stdout": "acff39f53fb739399465f5f889284ccd6434ec7bc2e1223bd39a05c137e2f277",
+    "results/docker-build.stderr": "8b3a702cc8e64a29b92be308b7ad145c23e8f0d1e726e3ba911b4e33d9b75b98",
+    "results/public.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results/Cargo.toml": "b47fd24e608679af384c49411b22599e6b2e821712be63319f1dc08f1b2c1198",
+    "results/Cargo.lock": "7a493d6f1e6f08205763f4f8203085d3cab2db89b32c271a5a1528ebc2ff3ea2",
+    "results/RESULT.json": "fd4e75bec203b6ffac07776f2673ccc6fc45b883b3816b974174a3994badc5ab",
+    "results/build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "infrastructure-history/initial-copy-mode.stderr": "db2e7bbede06b10bfe4752d5c506dee93581526b12d9a078903f368cc29cbe10"
+  }
+}
