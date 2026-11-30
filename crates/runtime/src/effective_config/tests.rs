@@ -234,7 +234,29 @@ fn dependencies_cover_every_reference_including_nested_recovery_and_optional_pai
         .map(|d| d.field().as_str())
         .collect();
     assert_eq!(expected, actual);
-    assert!(config.dependency_ref(Field::DatabaseRef).is_some());
+    assert!(matches!(
+        config.dependency_ref(Field::DatabaseRef),
+        Some(DependencyReference::Secret(_))
+    ));
+    assert!(matches!(
+        config.dependency_ref(Field::RecoveryProfileRef),
+        Some(DependencyReference::Recovery(_))
+    ));
+    assert_eq!(
+        config.recovery_policy_ref().version(),
+        &"9999999999999999".parse().unwrap()
+    );
+    assert_eq!(config.database_ref().version(), &"1".parse().unwrap());
+    assert_eq!(
+        config
+            .dependency_refs()
+            .iter()
+            .find(|d| d.field() == Field::RecoveryPolicyRef)
+            .unwrap()
+            .reference()
+            .version(),
+        config.recovery_policy_ref().version()
+    );
     assert!(config.dependency_ref(Field::ProcessMode).is_none());
     assert_eq!(
         format!("{:?}", config.dependency_refs()[0]),
