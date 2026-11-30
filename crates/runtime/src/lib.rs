@@ -15,3 +15,5 @@ pub mod installed_release_verifier;
 pub mod secret_resolver;
 
 pub mod effective_config;
+
+pub mod config_snapshot;
