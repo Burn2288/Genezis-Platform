@@ -1,0 +1,62 @@
+[
+    {
+        "Id": "sha256:040d2a1de2f5d758734b32d7d56684e51f32e6cfc57b76ae1c396dedd9c4142c",
+        "RepoTags": [
+            "genezis-dev05-s5-tools:bookworm"
+        ],
+        "RepoDigests": [],
+        "Parent": "",
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-11-30T20:25:09.607592383Z",
+        "DockerVersion": "",
+        "Author": "",
+        "Config": {
+            "Hostname": "",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "PYTHONDONTWRITEBYTECODE=1"
+            ],
+            "Cmd": [
+                "bash"
+            ],
+            "Image": "",
+            "Volumes": null,
+            "WorkingDir": "/",
+            "Entrypoint": null,
+            "OnBuild": null,
+            "Labels": {
+                "genezis.dev05.dockerfile_sha256": "002239502ec4f4968c215ca2ac90be6875c703d9c3f97994c18dcc72f5184841"
+            }
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 120562581,
+        "GraphDriver": {
+            "Data": {
+                "LowerDir": "/var/lib/docker/overlay2/df047d0791f44d9ab7a8b903a7c57bd9bef019fbd651ea70e507ca7c260739c6/diff",
+                "MergedDir": "/var/lib/docker/overlay2/yohzhu98ym0xoogydecnhqksc/merged",
+                "UpperDir": "/var/lib/docker/overlay2/yohzhu98ym0xoogydecnhqksc/diff",
+                "WorkDir": "/var/lib/docker/overlay2/yohzhu98ym0xoogydecnhqksc/work"
+            },
+            "Name": "overlay2"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:606229031e76a82c486df00d2565c45a89bb848a4df0fb315d9c4c47b3682530",
+                "sha256:ddc19ebb1d2166d58ae655aff15152c0aa3ed2c0801a6ef9e490e9f40aaac798"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-11-30T20:25:10.005458229Z"
+        }
+    }
+]

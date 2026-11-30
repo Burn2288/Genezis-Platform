@@ -1,0 +1,13 @@
+10    execve("/opt/genezis/trusted/genezis-core", ["/opt/genezis/trusted/genezis-core", "artifact", "verify", "--manifest", "/opt/genezis/release/release.json", "--authorization", "/inputs/authorization.json", "--release-trust", "/opt/genezis/release/rogue-registry.json"], 0x7ffc3f34b750 /* 5 vars */) = 0
+10    access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+10    openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+10    newfstatat(3, "", {st_mode=S_IFREG|0644, st_size=5895, ...}, AT_EMPTY_PATH) = 0
+10    openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = 3
+10    newfstatat(3, "", {st_mode=S_IFREG|0644, st_size=125312, ...}, AT_EMPTY_PATH) = 0
+10    openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3
+10    newfstatat(3, "", {st_mode=S_IFREG|0644, st_size=911904, ...}, AT_EMPTY_PATH) = 0
+10    openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+10    newfstatat(3, "", {st_mode=S_IFREG|0755, st_size=1926232, ...}, AT_EMPTY_PATH) = 0
+10    openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+10    newfstatat(3, "", {st_mode=S_IFREG|0444, st_size=0, ...}, AT_EMPTY_PATH) = 0
+10    exit_group(64)                    = ?

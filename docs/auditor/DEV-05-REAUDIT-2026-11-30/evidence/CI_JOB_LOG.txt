@@ -1,0 +1,356 @@
+replay	Set up job	﻿2026-11-30T20:24:43.6669189Z Current runner version: '2.338.2'
+replay	Set up job	2026-11-30T20:24:43.6690914Z ##[group]Runner Image Provisioner
+replay	Set up job	2026-11-30T20:24:43.6691659Z Hosted Compute Agent
+replay	Set up job	2026-11-30T20:24:43.6692227Z Version: 20261111.635
+replay	Set up job	2026-11-30T20:24:43.6692801Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+replay	Set up job	2026-11-30T20:24:43.6693439Z Build Date: 2026-11-11T01:49:01Z
+replay	Set up job	2026-11-30T20:24:43.6694040Z Worker ID: {c722661e-23f1-4ff2-99fa-4c055114cd07}
+replay	Set up job	2026-11-30T20:24:43.6694636Z Region: eastus2
+replay	Set up job	2026-11-30T20:24:43.6695164Z Cloud: Azure
+replay	Set up job	2026-11-30T20:24:43.6695694Z ##[endgroup]
+replay	Set up job	2026-11-30T20:24:43.6697120Z ##[group]Operating System
+replay	Set up job	2026-11-30T20:24:43.6697980Z Ubuntu
+replay	Set up job	2026-11-30T20:24:43.6698463Z 22.04.5
+replay	Set up job	2026-11-30T20:24:43.6698974Z LTS
+replay	Set up job	2026-11-30T20:24:43.6699427Z ##[endgroup]
+replay	Set up job	2026-11-30T20:24:43.6699900Z ##[group]Runner Image
+replay	Set up job	2026-11-30T20:24:43.6700486Z Image: ubuntu-22.04
+replay	Set up job	2026-11-30T20:24:43.6700997Z Version: 20261122.372.1
+replay	Set up job	2026-11-30T20:24:43.6701916Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261122.372/images/ubuntu/Ubuntu2204-Readme.md
+replay	Set up job	2026-11-30T20:24:43.6703757Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261122.372
+replay	Set up job	2026-11-30T20:24:43.6704658Z ##[endgroup]
+replay	Set up job	2026-11-30T20:24:43.6705608Z ##[group]GITHUB_TOKEN Permissions
+replay	Set up job	2026-11-30T20:24:43.6707411Z Contents: read
+replay	Set up job	2026-11-30T20:24:43.6708234Z Metadata: read
+replay	Set up job	2026-11-30T20:24:43.6708813Z ##[endgroup]
+replay	Set up job	2026-11-30T20:24:43.6710821Z Secret source: Actions
+replay	Set up job	2026-11-30T20:24:43.6711672Z Cache mode: write
+replay	Set up job	2026-11-30T20:24:43.6712449Z Prepare workflow directory
+replay	Set up job	2026-11-30T20:24:43.6979038Z Prepare all required actions
+replay	Set up job	2026-11-30T20:24:43.7017253Z Getting action download info
+replay	Set up job	2026-11-30T20:24:43.9222119Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+replay	Set up job	2026-11-30T20:24:44.0163799Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+replay	Set up job	2026-11-30T20:24:44.1393967Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+replay	Set up job	2026-11-30T20:24:44.3869564Z Complete job name: replay
+replay	Run actions/checkout@v4	﻿2026-11-30T20:24:44.4554665Z ##[group]Run actions/checkout@v4
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4555338Z with:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4555725Z   ref: 5a80dd16efa837bbdf9c073a362a269621fbea07
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4556216Z   fetch-depth: 0
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4556603Z   repository: Burn2288/Genezis-Platform
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4559889Z   token: ***
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4560283Z   ssh-strict: true
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4560637Z   ssh-user: git
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4561000Z   persist-credentials: true
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4561387Z   clean: true
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4561749Z   sparse-checkout-cone-mode: true
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4562165Z   fetch-tags: false
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4562520Z   show-progress: true
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4562879Z   lfs: false
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4563214Z   submodules: false
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4563576Z   set-safe-directory: true
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4563987Z   allow-unsafe-pr-checkout: false
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.4564564Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6055479Z Syncing repository: Burn2288/Genezis-Platform
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6058112Z ##[group]Getting Git version info
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6059190Z Working directory is '/home/runner/work/Genezis-Platform/Genezis-Platform'
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6060531Z [command]/usr/bin/git version
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6097860Z git version 2.56.1
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6115271Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6128345Z Temporarily overriding HOME='/home/runner/work/_temp/08fa6137-4a9c-4ea1-baf2-620fd9dbe217' before making global git config changes
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6129547Z Adding repository directory to the temporary git global config as a safe directory
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6132496Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6169147Z Deleting the contents of '/home/runner/work/Genezis-Platform/Genezis-Platform'
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6172695Z ##[group]Initializing the repository
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6176427Z [command]/usr/bin/git init /home/runner/work/Genezis-Platform/Genezis-Platform
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6254103Z hint: Using 'master' as the name for the initial branch. This default branch name
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6255853Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6256806Z hint: to use in all of your new repositories, which will suppress this warning,
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6258249Z hint: call:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6258746Z hint:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6259481Z hint: 	git config --global init.defaultBranch <name>
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6260418Z hint:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6261186Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6262166Z hint: 'development'. The just-created branch can be renamed via this command:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6262742Z hint:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6263086Z hint: 	git branch -m <name>
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6263466Z hint:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6263960Z hint: Disable this message with "git config set advice.defaultBranchName false"
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6264825Z Initialized empty Git repository in /home/runner/work/Genezis-Platform/Genezis-Platform/.git/
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6266223Z [command]/usr/bin/git remote add origin https://github.com/Burn2288/Genezis-Platform
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6312901Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6313878Z ##[group]Disabling automatic garbage collection
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6316981Z [command]/usr/bin/git config --local gc.auto 0
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6352119Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6353172Z ##[group]Setting up auth
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6360881Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6396898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6728865Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.6767070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.7001471Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.7038671Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.7284261Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.7331134Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.7332085Z ##[group]Fetching the repository
+replay	Run actions/checkout@v4	2026-11-30T20:24:44.7340487Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5627620Z From https://github.com/Burn2288/Genezis-Platform
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5629472Z  * [new branch]      auditor/context-transfer-2026-11-29 -> origin/auditor/context-transfer-2026-11-29
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5630967Z  * [new branch]      auditor/d1-documentation-assignment-2026-11-27 -> origin/auditor/d1-documentation-assignment-2026-11-27
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5632149Z  * [new branch]      auditor/d1-review-2026-11-27-r1 -> origin/auditor/d1-review-2026-11-27-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5633085Z  * [new branch]      auditor/d2-checkpoint-2026-11-28 -> origin/auditor/d2-checkpoint-2026-11-28
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5634094Z  * [new branch]      auditor/d2-contract-manifest-2026-11-28 -> origin/auditor/d2-contract-manifest-2026-11-28
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5635081Z  * [new branch]      auditor/d2-reaudit-2026-11-29 -> origin/auditor/d2-reaudit-2026-11-29
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5635949Z  * [new branch]      auditor/d2-resume-2026-11-29 -> origin/auditor/d2-resume-2026-11-29
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5636853Z  * [new branch]      auditor/d2-review-r1-2026-11-28 -> origin/auditor/d2-review-r1-2026-11-28
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5638203Z  * [new branch]      auditor/dev-01-bootstrap-2026-11-29 -> origin/auditor/dev-01-bootstrap-2026-11-29
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5640258Z  * [new branch]      auditor/dev-01-reaudit-2026-11-29-r1 -> origin/auditor/dev-01-reaudit-2026-11-29-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5641264Z  * [new branch]      auditor/dev-01-review-2026-11-29 -> origin/auditor/dev-01-review-2026-11-29
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5642173Z  * [new branch]      auditor/dev-02-audit-2026-11-30 -> origin/auditor/dev-02-audit-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5643113Z  * [new branch]      auditor/dev-02-reaudit-2026-11-30-r1 -> origin/auditor/dev-02-reaudit-2026-11-30-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5644191Z  * [new branch]      auditor/dev-03-04-acceptance-2026-11-30 -> origin/auditor/dev-03-04-acceptance-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5645481Z  * [new branch]      auditor/dev-03-04-independent-replay-2026-11-30 -> origin/auditor/dev-03-04-independent-replay-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5646562Z  * [new branch]      auditor/dev-03-audit-2026-11-30 -> origin/auditor/dev-03-audit-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5647963Z  * [new branch]      auditor/dev-03-reaudit-2026-11-30-r1 -> origin/auditor/dev-03-reaudit-2026-11-30-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5649235Z  * [new branch]      auditor/dev-04-audit-2026-11-30 -> origin/auditor/dev-04-audit-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5650191Z  * [new branch]      auditor/dev-04-reaudit-2026-11-30-r1 -> origin/auditor/dev-04-reaudit-2026-11-30-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5651124Z  * [new branch]      auditor/dev-05-audit-2026-11-30 -> origin/auditor/dev-05-audit-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5652178Z  * [new branch]      auditor/dev-05-independent-replay-2026-11-30 -> origin/auditor/dev-05-independent-replay-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5653378Z  * [new branch]      auditor/dev-05-r1-independent-replay-2026-11-30 -> origin/auditor/dev-05-r1-independent-replay-2026-11-30
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5654450Z  * [new branch]      auditor/no-subagents-2026-11-28 -> origin/auditor/no-subagents-2026-11-28
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5655395Z  * [new branch]      auditor/owner-directive-2026-11-28 -> origin/auditor/owner-directive-2026-11-28
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5656301Z  * [new branch]      dev/dev-01-core-bootstrap -> origin/dev/dev-01-core-bootstrap
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5657405Z  * [new branch]      dev/dev-01-correction-r1 -> origin/dev/dev-01-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5658503Z  * [new branch]      dev/dev-01-r1-stream-1 -> origin/dev/dev-01-r1-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5659241Z  * [new branch]      dev/dev-01-r1-stream-2 -> origin/dev/dev-01-r1-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5660056Z  * [new branch]      dev/dev-01-r1-stream-3 -> origin/dev/dev-01-r1-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5660892Z  * [new branch]      dev/dev-01-r1-stream-4 -> origin/dev/dev-01-r1-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5661616Z  * [new branch]      dev/dev-01-r1-stream-5 -> origin/dev/dev-01-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5662320Z  * [new branch]      dev/dev-01-stream-1    -> origin/dev/dev-01-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5663008Z  * [new branch]      dev/dev-01-stream-2    -> origin/dev/dev-01-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5663704Z  * [new branch]      dev/dev-01-stream-3    -> origin/dev/dev-01-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5664398Z  * [new branch]      dev/dev-01-stream-4    -> origin/dev/dev-01-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5665075Z  * [new branch]      dev/dev-01-stream-5    -> origin/dev/dev-01-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5665797Z  * [new branch]      dev/dev-02-correction-r1 -> origin/dev/dev-02-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5666533Z  * [new branch]      dev/dev-02-r1-stream-4 -> origin/dev/dev-02-r1-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5667244Z  * [new branch]      dev/dev-02-r1-stream-5 -> origin/dev/dev-02-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5668359Z  * [new branch]      dev/dev-02-release-authorization -> origin/dev/dev-02-release-authorization
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5669190Z  * [new branch]      dev/dev-02-stream-1    -> origin/dev/dev-02-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5669887Z  * [new branch]      dev/dev-02-stream-2    -> origin/dev/dev-02-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5670608Z  * [new branch]      dev/dev-02-stream-3    -> origin/dev/dev-02-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5671464Z  * [new branch]      dev/dev-02-stream-4    -> origin/dev/dev-02-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5672168Z  * [new branch]      dev/dev-02-stream-5    -> origin/dev/dev-02-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5672903Z  * [new branch]      dev/dev-03-correction-r1 -> origin/dev/dev-03-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5673650Z  * [new branch]      dev/dev-03-r1-stream-3 -> origin/dev/dev-03-r1-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5674365Z  * [new branch]      dev/dev-03-r1-stream-5 -> origin/dev/dev-03-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5675154Z  * [new branch]      dev/dev-03-release-integrity -> origin/dev/dev-03-release-integrity
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5675936Z  * [new branch]      dev/dev-03-stream-1    -> origin/dev/dev-03-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5676629Z  * [new branch]      dev/dev-03-stream-2    -> origin/dev/dev-03-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5677314Z  * [new branch]      dev/dev-03-stream-3    -> origin/dev/dev-03-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5678191Z  * [new branch]      dev/dev-03-stream-4    -> origin/dev/dev-03-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5678888Z  * [new branch]      dev/dev-03-stream-5    -> origin/dev/dev-03-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5679622Z  * [new branch]      dev/dev-04-correction-r1 -> origin/dev/dev-04-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5680476Z  * [new branch]      dev/dev-04-correction-r1-stream-3 -> origin/dev/dev-04-correction-r1-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5681415Z  * [new branch]      dev/dev-04-correction-r1-stream-5 -> origin/dev/dev-04-correction-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5682324Z  * [new branch]      dev/dev-04-release-filesystem -> origin/dev/dev-04-release-filesystem
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5683103Z  * [new branch]      dev/dev-04-stream-1    -> origin/dev/dev-04-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5683792Z  * [new branch]      dev/dev-04-stream-3    -> origin/dev/dev-04-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5684471Z  * [new branch]      dev/dev-04-stream-4    -> origin/dev/dev-04-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5685154Z  * [new branch]      dev/dev-04-stream-5    -> origin/dev/dev-04-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5686166Z  * [new branch]      dev/dev-05-correction-r1 -> origin/dev/dev-05-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5687908Z  * [new branch]      dev/dev-05-correction-r1-stream-2 -> origin/dev/dev-05-correction-r1-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5689527Z  * [new branch]      dev/dev-05-correction-r1-stream-3 -> origin/dev/dev-05-correction-r1-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5691120Z  * [new branch]      dev/dev-05-correction-r1-stream-4 -> origin/dev/dev-05-correction-r1-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5692702Z  * [new branch]      dev/dev-05-correction-r1-stream-5 -> origin/dev/dev-05-correction-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5694460Z  * [new branch]      dev/dev-05-correction-r1-stream-5-program -> origin/dev/dev-05-correction-r1-stream-5-program
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5696074Z  * [new branch]      dev/dev-05-installed-verifier -> origin/dev/dev-05-installed-verifier
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5696966Z  * [new branch]      dev/dev-05-stream-2    -> origin/dev/dev-05-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5697950Z  * [new branch]      dev/dev-05-stream-3    -> origin/dev/dev-05-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5698651Z  * [new branch]      dev/dev-05-stream-4    -> origin/dev/dev-05-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5699328Z  * [new branch]      dev/dev-05-stream-5    -> origin/dev/dev-05-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5700031Z  * [new branch]      docs/d1-correction-r1  -> origin/docs/d1-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5700753Z  * [new branch]      docs/d1-integration-v1 -> origin/docs/d1-integration-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5701456Z  * [new branch]      docs/d1-r1-stream-1    -> origin/docs/d1-r1-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5702133Z  * [new branch]      docs/d1-r1-stream-2    -> origin/docs/d1-r1-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5702812Z  * [new branch]      docs/d1-r1-stream-3    -> origin/docs/d1-r1-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5703497Z  * [new branch]      docs/d1-r1-stream-4    -> origin/docs/d1-r1-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5704179Z  * [new branch]      docs/d1-r1-stream-5    -> origin/docs/d1-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5705026Z  * [new branch]      docs/d1-stream-1-v1    -> origin/docs/d1-stream-1-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5705720Z  * [new branch]      docs/d1-stream-2-v1    -> origin/docs/d1-stream-2-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5706407Z  * [new branch]      docs/d1-stream-3-v1    -> origin/docs/d1-stream-3-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5707103Z  * [new branch]      docs/d1-stream-4-v1    -> origin/docs/d1-stream-4-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5708008Z  * [new branch]      docs/d1-stream-5-v1    -> origin/docs/d1-stream-5-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5708789Z  * [new branch]      docs/d2-contract-manifest-v1 -> origin/docs/d2-contract-manifest-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5709588Z  * [new branch]      docs/d2-correction-r1  -> origin/docs/d2-correction-r1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5710289Z  * [new branch]      docs/d2-r1-stream-1    -> origin/docs/d2-r1-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5710966Z  * [new branch]      docs/d2-r1-stream-2    -> origin/docs/d2-r1-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5711644Z  * [new branch]      docs/d2-r1-stream-3    -> origin/docs/d2-r1-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5712334Z  * [new branch]      docs/d2-r1-stream-4    -> origin/docs/d2-r1-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5713018Z  * [new branch]      docs/d2-r1-stream-5    -> origin/docs/d2-r1-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5713760Z  * [new branch]      docs/d2-resume-01-stream-1 -> origin/docs/d2-resume-01-stream-1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5714572Z  * [new branch]      docs/d2-resume-01-stream-2 -> origin/docs/d2-resume-01-stream-2
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5715375Z  * [new branch]      docs/d2-resume-01-stream-3 -> origin/docs/d2-resume-01-stream-3
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5716169Z  * [new branch]      docs/d2-resume-01-stream-4 -> origin/docs/d2-resume-01-stream-4
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5716965Z  * [new branch]      docs/d2-resume-01-stream-5 -> origin/docs/d2-resume-01-stream-5
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5717869Z  * [new branch]      docs/d2-stream-1-v1    -> origin/docs/d2-stream-1-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5718565Z  * [new branch]      docs/d2-stream-2-v1    -> origin/docs/d2-stream-2-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5719265Z  * [new branch]      docs/d2-stream-3-v1    -> origin/docs/d2-stream-3-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5720079Z  * [new branch]      docs/d2-stream-4-v1    -> origin/docs/d2-stream-4-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5720777Z  * [new branch]      docs/d2-stream-5-v1    -> origin/docs/d2-stream-5-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5721557Z  * [new branch]      docs/development-roadmap-v1 -> origin/docs/development-roadmap-v1
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5722283Z  * [new branch]      main                   -> origin/main
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5723908Z [command]/usr/bin/git rev-parse --verify --quiet 5a80dd16efa837bbdf9c073a362a269621fbea07^{object}
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5724702Z 5a80dd16efa837bbdf9c073a362a269621fbea07
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5725908Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5726538Z ##[group]Determining the checkout info
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5727224Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5727816Z [command]/usr/bin/git sparse-checkout disable
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5777753Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5889840Z ##[group]Checking out the ref
+replay	Run actions/checkout@v4	2026-11-30T20:24:46.5894018Z [command]/usr/bin/git checkout --progress --force 5a80dd16efa837bbdf9c073a362a269621fbea07
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2268547Z Note: switching to '5a80dd16efa837bbdf9c073a362a269621fbea07'.
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2270070Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2270776Z You are in 'detached HEAD' state. You can look around, make experimental
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2272386Z changes and commit them, and you can discard any commits you make in this
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2273983Z state without impacting any branches by switching back to a branch.
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2274920Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2275586Z If you want to create a new branch to retain commits you create, you may
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2277118Z do so (now or later) by using -c with the switch command. Example:
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2278215Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2278645Z   git switch -c <new-branch-name>
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2279327Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2279741Z Or undo this operation with:
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2280802Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2281162Z   git switch -
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2281637Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2282521Z Turn off this advice by setting config variable advice.detachedHead to false
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2283709Z 
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2284530Z HEAD is now at 5a80dd1 Preserve opaque verifier success Debug compatibility
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2387635Z ##[endgroup]
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2389843Z [command]/usr/bin/git log -1 --format=%H
+replay	Run actions/checkout@v4	2026-11-30T20:24:47.2415550Z 5a80dd16efa837bbdf9c073a362a269621fbea07
+replay	Run actions/setup-python@v5	﻿2026-11-30T20:24:47.2794067Z ##[group]Run actions/setup-python@v5
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2795085Z with:
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2795839Z   python-version: 3.12
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2796683Z   check-latest: false
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2805045Z   token: ***
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2805820Z   update-environment: true
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2806714Z   allow-prereleases: false
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2807689Z   freethreaded: false
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.2808513Z ##[endgroup]
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.3919964Z ##[group]Installed versions
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.3993778Z (node:1880) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.3996675Z (Use `node --trace-deprecation ...` to show where the warning was created)
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.3998866Z Successfully set up CPython (3.12.16)
+replay	Run actions/setup-python@v5	2026-11-30T20:24:47.4000979Z ##[endgroup]
+replay	Replay pinned qualification	﻿2026-11-30T20:24:47.4191662Z ##[group]Run set -euo pipefail
+replay	Replay pinned qualification	2026-11-30T20:24:47.4193131Z ^[[36;1mset -euo pipefail^[[0m
+replay	Replay pinned qualification	2026-11-30T20:24:47.4194553Z ^[[36;1mtest "$(git rev-parse HEAD^{tree})" = 598886ef1082480deccf4d12d28f6a618ec309e7^[[0m
+replay	Replay pinned qualification	2026-11-30T20:24:47.4196262Z ^[[36;1mrustup toolchain install 1.85.0 --profile minimal^[[0m
+replay	Replay pinned qualification	2026-11-30T20:24:47.4197802Z ^[[36;1mpython -m venv --copies "$RUNNER_TEMP/signing"^[[0m
+replay	Replay pinned qualification	2026-11-30T20:24:47.4199857Z ^[[36;1m"$RUNNER_TEMP/signing/bin/python" -m pip install -r docs/development/DEV-05/fixtures/requirements.txt^[[0m
+replay	Replay pinned qualification	2026-11-30T20:24:47.4209728Z ^[[36;1mpython docs/development/DEV-05/CORRECTION-R1/evidence/run_checks.py --repo "$PWD" --source-sha 5a80dd16efa837bbdf9c073a362a269621fbea07 --source-tree 598886ef1082480deccf4d12d28f6a618ec309e7 --checker-sha 5a80dd16efa837bbdf9c073a362a269621fbea07 --mode final --qualification-authorized --output "$RUNNER_TEMP/replay" --cargo-home "${CARGO_HOME:-$HOME/.cargo}" --rustup-home "${RUSTUP_HOME:-$HOME/.rustup}" --signing-python "$RUNNER_TEMP/signing/bin/python"^[[0m
+replay	Replay pinned qualification	2026-11-30T20:24:47.4912549Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+replay	Replay pinned qualification	2026-11-30T20:24:47.4913806Z env:
+replay	Replay pinned qualification	2026-11-30T20:24:47.4914743Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Replay pinned qualification	2026-11-30T20:24:47.4916229Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+replay	Replay pinned qualification	2026-11-30T20:24:47.4917909Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Replay pinned qualification	2026-11-30T20:24:47.4919261Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Replay pinned qualification	2026-11-30T20:24:47.4920606Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Replay pinned qualification	2026-11-30T20:24:47.4921973Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+replay	Replay pinned qualification	2026-11-30T20:24:47.4923152Z ##[endgroup]
+replay	Replay pinned qualification	2026-11-30T20:24:47.5225721Z info: syncing channel updates for 1.85.0-x86_64-unknown-linux-gnu
+replay	Replay pinned qualification	2026-11-30T20:24:47.7629840Z info: latest update on 2025-02-20 for version 1.85.0 (4d91de4e4 2025-02-17)
+replay	Replay pinned qualification	2026-11-30T20:24:47.7630374Z info: downloading 3 components
+replay	Replay pinned qualification	2026-11-30T20:24:54.1232206Z 
+replay	Replay pinned qualification	2026-11-30T20:24:54.1324197Z   1.85.0-x86_64-unknown-linux-gnu installed - rustc 1.85.0 (4d91de4e4 2025-02-17)
+replay	Replay pinned qualification	2026-11-30T20:24:54.1324615Z 
+replay	Replay pinned qualification	2026-11-30T20:24:57.7019037Z Collecting cryptography==46.0.4 (from -r docs/development/DEV-05/fixtures/requirements.txt (line 1))
+replay	Replay pinned qualification	2026-11-30T20:24:57.7270382Z   Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (5.7 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:57.7644434Z Collecting rfc8785==0.1.4 (from -r docs/development/DEV-05/fixtures/requirements.txt (line 2))
+replay	Replay pinned qualification	2026-11-30T20:24:57.7714116Z   Downloading rfc8785-0.1.4-py3-none-any.whl.metadata (3.4 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:57.8755669Z Collecting cffi==2.1.1 (from -r docs/development/DEV-05/fixtures/requirements.txt (line 3))
+replay	Replay pinned qualification	2026-11-30T20:24:57.8826806Z   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:57.9168518Z Collecting pycparser==3.12 (from -r docs/development/DEV-05/fixtures/requirements.txt (line 4))
+replay	Replay pinned qualification	2026-11-30T20:24:57.9239258Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:57.9422132Z Downloading cryptography-46.0.4-cp311-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+replay	Replay pinned qualification	2026-11-30T20:24:58.0447778Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 49.7 MB/s eta 0:00:00
+replay	Replay pinned qualification	2026-11-30T20:24:58.0527343Z Downloading rfc8785-0.1.4-py3-none-any.whl (9.2 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:58.0687891Z Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:58.0933110Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+replay	Replay pinned qualification	2026-11-30T20:24:58.1113898Z Installing collected packages: rfc8785, pycparser, cffi, cryptography
+replay	Replay pinned qualification	2026-11-30T20:24:58.3625922Z Successfully installed cffi-2.1.1 cryptography-46.0.4 pycparser-3.12 rfc8785-0.1.4
+replay	Replay pinned qualification	2026-11-30T20:24:58.4802368Z 
+replay	Replay pinned qualification	2026-11-30T20:24:58.4802930Z [notice] A new release of pip is available: 25.0.1 -> 26.3
+replay	Replay pinned qualification	2026-11-30T20:24:58.4803526Z [notice] To update, run: /home/runner/work/_temp/signing/bin/python -m pip install --upgrade pip
+replay	Replay pinned qualification	2026-11-30T20:27:38.3253043Z {"status": "S5_DEV05_R1_ENGINEERING_CHECKS_COMPLETE", "steps": 36, "changed_inputs": 0, "missing_outputs": 0}
+replay	Run actions/upload-artifact@v4	﻿2026-11-30T20:27:38.3420884Z ##[group]Run actions/upload-artifact@v4
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3421129Z with:
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3421305Z   name: auditor-dev05-r1-evidence
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3421527Z   path: /home/runner/work/_temp/replay
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3421748Z   if-no-files-found: warn
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3421943Z   compression-level: 6
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3422125Z   overwrite: false
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3422301Z   include-hidden-files: false
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3422491Z env:
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3422690Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3423039Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3423366Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3423663Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3423958Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3424259Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.3424550Z ##[endgroup]
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.4859904Z (node:36140) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:38.4860732Z (Use `node --trace-deprecation ...` to show where the warning was created)
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:39.0484326Z With the provided path, there will be 5868 files uploaded
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:39.0489953Z Artifact name is valid!
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:39.0491024Z Root directory input is valid!
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:39.3360198Z Beginning upload of artifact content to blob storage
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:40.3629394Z (node:36140) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:40.5529666Z Uploaded bytes 8388608
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:41.3371736Z Uploaded bytes 16777216
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:42.3919318Z Uploaded bytes 25165824
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:43.7467094Z Uploaded bytes 33554432
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:44.5814465Z Uploaded bytes 41943040
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:45.2899343Z Uploaded bytes 50331648
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:46.0056242Z Uploaded bytes 58720256
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:46.7117077Z Uploaded bytes 67108864
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:47.4074134Z Uploaded bytes 75497472
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:48.0754840Z Uploaded bytes 83886080
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:48.7259599Z Uploaded bytes 92274688
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:49.4460779Z Uploaded bytes 100663296
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:50.0812149Z Uploaded bytes 109051904
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:50.6635602Z Uploaded bytes 117440512
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:51.3132329Z Uploaded bytes 125829120
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:51.8383940Z Uploaded bytes 134217728
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:52.5232772Z Uploaded bytes 142606336
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:53.1635082Z Uploaded bytes 150994944
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:53.8411845Z Uploaded bytes 159383552
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:54.4019792Z Uploaded bytes 167772160
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:54.9612491Z Uploaded bytes 176160768
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:55.5205862Z Uploaded bytes 184549376
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:56.1275658Z Uploaded bytes 192937984
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:56.6004906Z Uploaded bytes 199117027
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:56.6184488Z Finished uploading artifact content to blob storage!
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:56.6187218Z SHA256 digest of uploaded artifact zip is 28a9b7ad5b6e2cf864f5f44dc4b177edbbce02042f048181befe2f6ca930b104
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:56.6189200Z Finalizing artifact upload
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:57.0326080Z Artifact auditor-dev05-r1-evidence.zip successfully finalized. Artifact ID 15419983948
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:57.0326927Z Artifact auditor-dev05-r1-evidence has been successfully uploaded! Final size is 199117027 bytes. Artifact ID is 15419983948
+replay	Run actions/upload-artifact@v4	2026-11-30T20:27:57.0333857Z Artifact download URL: https://github.com/Burn2288/Genezis-Platform/actions/runs/46505787263/artifacts/15419983948
+replay	Post Run actions/setup-python@v5	﻿2026-11-30T20:27:57.0679333Z Post job cleanup.
+replay	Post Run actions/setup-python@v5	2026-11-30T20:27:57.1729810Z (node:36157) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+replay	Post Run actions/setup-python@v5	2026-11-30T20:27:57.1730448Z (Use `node --trace-deprecation ...` to show where the warning was created)
+replay	Post Run actions/checkout@v4	﻿2026-11-30T20:27:57.1881273Z Post job cleanup.
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2653963Z [command]/usr/bin/git version
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2691272Z git version 2.56.1
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2728085Z Temporarily overriding HOME='/home/runner/work/_temp/60c9917e-6f7c-4a14-9df4-64c3b4744d75' before making global git config changes
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2729319Z Adding repository directory to the temporary git global config as a safe directory
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2733044Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Genezis-Platform/Genezis-Platform
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2776030Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.2814593Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.3173327Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.3215422Z http.https://github.com/.extraheader
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.3228854Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.3270693Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.3600771Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+replay	Post Run actions/checkout@v4	2026-11-30T20:27:57.3649092Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+replay	Complete job	﻿2026-11-30T20:27:57.4026405Z Cleaning up orphan processes
+replay	Complete job	2026-11-30T20:27:57.4326631Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

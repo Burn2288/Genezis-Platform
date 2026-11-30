@@ -1,0 +1,42 @@
+{
+  "status": "READY_FOR_FINAL_AUDITOR_VERDICT",
+  "final_independent_PASS": "PENDING_CHIEF_AUDITOR",
+  "run": 46505787263,
+  "job": 142155576002,
+  "workflow_commit": "1eccdab56590646e5bb60e6fc89fe41ced103682",
+  "source": "5a80dd16efa837bbdf9c073a362a269621fbea07",
+  "source_tree": "598886ef1082480deccf4d12d28f6a618ec309e7",
+  "delivery": "389691da75e27c15cf8dd07607af4fa87228184c",
+  "delivery_tree": "15083acc704246c55178cdd431717f327f0c01e1",
+  "source_entries_preserved": 3852,
+  "source_manifest_sha256_verified": 3852,
+  "ci_output_hashes_verified": 1254,
+  "Rust_tests": 209,
+  "CLI": 89,
+  "audit_probes": 9,
+  "extra_controls": 31,
+  "legacy": [
+    66,
+    35,
+    151,
+    12,
+    86,
+    106
+  ],
+  "DEV04R1": 49,
+  "signing_dependencies": {
+    "cryptography": "46.0.4",
+    "rfc8785": "0.1.4",
+    "cffi": "2.1.1",
+    "pycparser": "3.12"
+  },
+  "binary": {
+    "sha256": "e9dc2af8f14c0351384aeb97fe6d4a068f80350e78c76389742be302c96a0eac",
+    "bytes": 1506672
+  },
+  "uncorroborated_required_checks": [],
+  "provenance": "Fresh execution by auditor GitHub Actions, technical evidence review by chief engineer. Historical engineering baseline retained separately.",
+  "audit_1": "PENDING_REAUDIT",
+  "audit_2": "UNASSIGNED",
+  "achieved_level": "NONE"
+}
