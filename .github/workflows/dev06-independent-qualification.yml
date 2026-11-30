@@ -86,3 +86,21 @@ jobs:
           path: ${{ runner.temp }}/dev06-public/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Preserve guarded nested failure diagnostics separately
+        if: always() && steps.replay.outcome != 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python control/docs/development/DEV-05-06-CLOSURE/evidence/qualification/collect_failure_diagnostics.py \
+            --repo "$GITHUB_WORKSPACE/source" --output "$RUNNER_TEMP/dev06-replay" \
+            --stage "$RUNNER_TEMP/dev06-failure-diagnostics" \
+            --replay-outcome "${{ steps.replay.outcome || 'unknown' }}"
+      - name: Publish failure diagnostics only, never qualification PASS
+        if: always() && steps.replay.outcome != 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dev06-failure-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev06-failure-diagnostics/
+          if-no-files-found: error
+          retention-days: 30
