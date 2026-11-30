@@ -47,6 +47,13 @@ writing an artifact and suppress any unexpected private output. Syscall tracing
 uses file/process/network categories without read/write data buffers. Setup and
 fixture mutation are explicitly test-only operations, separate from product calls.
 
+`privacy.py` checks both captured streams before either is persisted or hashed.
+Known fixture bytes, their single-LF normalization and long repeated prefixes
+are blocked with a fixed error. This supplementary guard does not replace
+predicate-only tests or prove safety of arbitrary transformed diagnostics.
+`fixtures/snapshot_cases.json` records18 independent J/K/L scenarios without
+speculative Rust imports. These are plans, not executed product checks.
+
 ## Required final program
 
 Before exact X, publish all program inputs separately from evidence. Final only
