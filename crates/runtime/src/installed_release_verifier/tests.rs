@@ -149,7 +149,7 @@ fn root_identity_and_registry_hardlink_alias_are_real_inode_checks() {
     host::hard_link(outside.0.join("registry"), t.0.join("aliased-registry")).unwrap();
     assert_eq!(
         crate::release_filesystem::read_snapshot_rejecting(std_root, &[], &forbidden).err(),
-        Some(crate::release_filesystem::FilesystemError::ForbiddenIdentity)
+        Some(crate::release_filesystem::FilesystemError::InvalidPath)
     );
 }
 #[test]

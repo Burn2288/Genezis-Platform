@@ -492,7 +492,7 @@ fn crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before
         };
         assert_eq!(
             error(read_impl_rejecting(root.as_fd(), &[], &mut ctx, &forbidden)),
-            FilesystemError::ForbiddenIdentity
+            FilesystemError::InvalidPath
         );
         assert_eq!(reads.load(Ordering::Relaxed), 0);
     }
@@ -513,7 +513,7 @@ fn crate_private_forbidden_identity_covers_root_directories_and_hardlinks_before
             &mut ReadContext::default(),
             &forbidden
         )),
-        FilesystemError::ForbiddenIdentity
+        FilesystemError::InvalidPath
     );
 }
 

@@ -107,3 +107,7 @@ caller-supplied installed trust identity is added. One traversal does selection,
 classification, forbidden-object refusal, data reads and all original mutation
 checks. Installed custody has no names/no_alias/RawDir loop. The old component
 CHECKS.json remains pinned history; COMPOSITION_FOLLOWUP.json describes this source.
+
+Alias refusal uses the existing InvalidPath diagnostic (and fixed InvalidFilesystem
+in the filesystem composition). The public exhaustive FilesystemError enum and
+public DEV-04 signatures remain unchanged; all extra seams are crate-private.

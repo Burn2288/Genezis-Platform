@@ -29,7 +29,6 @@ pub enum FilesystemError {
     Enumeration,
     DataRead,
     Changed,
-    ForbiddenIdentity,
 }
 impl fmt::Display for FilesystemError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -49,7 +48,7 @@ fn reject_identity(meta: &Stat, forbidden: &[ObjectIdentity]) -> Result<(), File
         u64::try_from(meta.st_dev).ok() == Some(id.device)
             && u64::try_from(meta.st_ino).ok() == Some(id.inode)
     }) {
-        return Err(FilesystemError::ForbiddenIdentity);
+        return Err(FilesystemError::InvalidPath);
     }
     Ok(())
 }
