@@ -1,0 +1,37 @@
+{
+  "status": "EVIDENCE_PUBLICATION_HOLD",
+  "candidate": "5a74fa7e446b63357437a0b93a17556995bb9369",
+  "source_path": "docs/development/DEV-05-06-CLOSURE/evidence/contract-checks/src/main.rs",
+  "artifact": "docs/development/DEV-05-06-CLOSURE/evidence/contract-checks/results/docker-build.stderr",
+  "matches": [
+    {
+      "source_comparison_ordinals": [
+        0,
+        2
+      ],
+      "literal_length_bytes": 11,
+      "log_line": 27,
+      "byte_offset": 823,
+      "occurrences": 1,
+      "docker_build_RUN_echo": true,
+      "contains_provisioning_printf": true
+    },
+    {
+      "source_comparison_ordinals": [
+        1
+      ],
+      "literal_length_bytes": 18,
+      "log_line": 27,
+      "byte_offset": 865,
+      "occurrences": 1,
+      "docker_build_RUN_echo": true,
+      "contains_provisioning_printf": true
+    }
+  ],
+  "resolved_values_emitted": false,
+  "fixture_values_emitted": false,
+  "value_hashes_computed_or_emitted": false,
+  "product_runtime_defect_claimed": false,
+  "audit_verdict_granted": false,
+  "merge_allowed": false
+}
