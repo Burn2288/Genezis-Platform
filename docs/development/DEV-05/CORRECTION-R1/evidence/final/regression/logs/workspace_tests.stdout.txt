@@ -39,7 +39,7 @@ test rejects_invalid_json_number_tokens_in_full ... ok
 test rejects_zero_negative_and_nonintegral_numbers_without_rounding ... ok
 test scaled_one_400_and_scaled_one_fraction_400_are_exact ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 
 
 running 5 tests
@@ -49,7 +49,7 @@ test equivalent_decimal_and_exponent_forms_give_identical_comparisons ... ok
 test huge_exponent_and_long_significand_do_not_need_expansion ... ok
 test minimum_zero_one_and_u64_boundary_are_exact ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
 
 running 15 tests
@@ -92,7 +92,7 @@ test unsupported_invocations_fail_with_usage_without_echoing_arguments ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
 
-running 89 tests
+running 91 tests
 test config::tests::closed_required_surface_and_all_schema_defaults ... ok
 test config::tests::defaults_and_reader_port_are_real_static_results ... ok
 test config::tests::duplicate_decoded_keys_nested_duplicates_and_trailing_documents_rejected ... ok
@@ -136,6 +136,7 @@ test release_authorization::tests::rfc8785_layout_unicode_escapes_and_scope_utf8
 test release_authorization::tests::schema_objects_cannot_be_supplied_as_positional_arrays ... ok
 test release_authorization::tests::signed_numbers_are_canonical_and_interoperable_not_rounded ... ok
 test release_authorization::tests::strict_crypto_and_canonical_base64url_and_redacted_failures ... ok
+test release_authorization::tests::success_debug_preserves_legacy_compact_and_pretty_formats ... ok
 test release_authorization::tests::utc_fraction_edges_lifetime_half_open_and_calendar ... ok
 test release_authorization::tests::valid_detached_signature_current_trust_exact_context_and_no_size_ceiling ... ok
 test release_authorization::tests::verified_intervals_recheck_exact_authorization_and_safe_clock ... ok
@@ -180,10 +181,11 @@ test release_integrity::tests::valid_snapshot_plan_and_canonical_manifest_bind_a
 test release_verification::tests::correctly_signed_unselected_release_cannot_replace_selection ... ok
 test release_verification::tests::exact_snapshot_and_current_external_authority_are_required ... ok
 test release_verification::tests::signed_context_cannot_substitute_computed_digests_or_selected_facts ... ok
+test release_verification::tests::success_debug_preserves_legacy_compact_and_pretty_formats ... ok
 test release_verification::tests::verified_release_rechecks_selected_key_not_just_authorization_expiry ... ok
 test release_verification::tests::verified_release_retains_checked_authorization_for_final_time_admission ... ok
 
-test result: ok. 89 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+test result: ok. 91 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
 
 
 running 17 tests
@@ -205,7 +207,7 @@ test rfc8785_is_independent_of_wire_order_whitespace_and_unicode_escapes ... ok
 test signed_numbers_require_canonical_unsigned_safe_integer_tokens ... ok
 test strict_ed25519_rejects_tampering_other_key_weak_points_and_bad_base64 ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
 
 
 running 37 tests
@@ -247,7 +249,7 @@ test dev03_p04_wire ... ok
 test dev03_p05_utf8_sort ... ok
 test dev03_p06_integer_spellings ... ok
 
-test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
 
 
 running 11 tests
@@ -263,7 +265,7 @@ test dev04_rejects_regular_file_as_root_and_directory_as_payload ... ok
 test dev04_rejects_unix_socket_and_invalid_utf8 ... ok
 test dev04_root_descriptor_remains_anchor_after_root_rename ... ok
 
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
 
 
 running 0 tests
