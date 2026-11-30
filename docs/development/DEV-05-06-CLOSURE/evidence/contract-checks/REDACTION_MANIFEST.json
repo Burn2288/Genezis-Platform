@@ -1,0 +1,18 @@
+{
+  "kind": "EXPLICIT_REDACTED_EVIDENCE_COPY",
+  "original_commit": "36a8193effbbab0d24dc3ad44d159794c19c09e0",
+  "original_path": "results/docker-build.stderr",
+  "original_sha256": "8b3a702cc8e64a29b92be308b7ad145c23e8f0d1e726e3ba911b4e33d9b75b98",
+  "original_bytes": 1295,
+  "redacted_path": "results/docker-build.redacted.stderr",
+  "redacted_sha256": "d8f8efcf4a1f9f9fcfac2ae509758255cd0f4203c75b775df0456f9c8562efbe",
+  "redacted_original_line_numbers": [
+    27
+  ],
+  "marker": "[REDACTED: synthetic secret fixture provisioning instruction]",
+  "reason": "S5 found build instruction echo containing synthetic fixture contents; remove complete affected instruction lines from the published evidence copy",
+  "raw_status": "Replacement is explicitly edited, never claimed byte-identical to raw output. Original remains addressable in Git history; no force/history rewrite.",
+  "product_execution": "All fourteen original actual probe results unchanged; no product rerun",
+  "guard": "Future subprocess stdout and stderr checked in memory against fixture inventory before either stream is saved; errors omit blocked content",
+  "privacy_runner_source": "1e8bc90f4d4132c28e652c66d08a90b570da7ba0"
+}

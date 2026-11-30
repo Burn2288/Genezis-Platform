@@ -1,0 +1,21 @@
+{
+  "scope": "build/setup and output guard only; product not executed",
+  "guard_tests": {
+    "exit": 0,
+    "passed": 3
+  },
+  "safe_build": {
+    "argv": [
+      "docker",
+      "build",
+      "-t",
+      "genezis-closure-s3-safe-setup",
+      "/tmp/closure-safe-build"
+    ],
+    "exit": 0,
+    "streams": "raw bytes, fixture guard checked before saving"
+  },
+  "original_actual_probes": "14 groups retained; original stdout/exit results unchanged",
+  "privacy_runner_source": "1e8bc90f4d4132c28e652c66d08a90b570da7ba0",
+  "privacy_runner_tree": "bd50ffdadbeef32995cdb0af8cbfef330a2ef5db"
+}
