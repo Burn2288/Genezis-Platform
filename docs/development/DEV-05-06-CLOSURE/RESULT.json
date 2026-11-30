@@ -59,7 +59,6 @@
   "blockers": [
     "Independent DEV06 CI and first-auditor verdict pending",
     "Second independent auditor not appointed",
-    "Final both-audit applicability and exact-candidate merge authorization pending",
-    "workflow_dispatch needs reviewed workflow on an authorized auditor-hosting default branch"
+    "Final both-audit applicability and exact-candidate merge authorization pending"
   ]
 }
